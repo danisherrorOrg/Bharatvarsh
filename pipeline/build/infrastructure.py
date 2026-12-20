@@ -371,7 +371,7 @@ def check(web_dir: Path) -> list[tuple[str, str]]:
     grid = _neighbours(world["grid"])
     owner = world.get("owner") or []
     n = grid.size
-    county_ids = {c["geoid"] for c in world.get("counties", [])}
+    county_ids = {c.get("code", c.get("geoid")) for c in world.get("counties", [])}  # code: India (Phase 3); geoid: US
     cpath = Path(web_dir) / "cities.json"
     city_ids = {c["id"] for c in json.loads(cpath.read_text())} if cpath.exists() else None
     spath = Path(web_dir) / "sources.json"

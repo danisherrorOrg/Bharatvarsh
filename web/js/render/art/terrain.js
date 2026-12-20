@@ -152,7 +152,7 @@ function texFamily(w, i) {
   switch (cv) {
     case COVER.DECIDUOUS: case COVER.EVERGREEN: case COVER.MIXED: return "canopy";
     case COVER.SCRUB: return "sand";
-    case COVER.WETLAND: return "marsh";
+    case COVER.WETLAND: case COVER.MANGROVE: return "marsh"; // mangrove: marsh art until its own (TODO.md Phase 7)
     case COVER.URBAN: return "grass";
     case COVER.BARREN: return "rock";
     case COVER.NONE: return w.raw.elev[i] > 1500 ? "rock" : "grass";
@@ -746,6 +746,7 @@ function planCell(env, i) {
       if (near && h(111) < 0.22) up("barn", "", vary(112, 4), (h(113) - 0.5) * 0.7, 0.1 + (h(114) - 0.5) * 0.5, 0.9);
       break;
     case COVER.WETLAND:
+    case COVER.MANGROVE: // marsh art until mangroves get their own (TODO.md Phase 7)
       if (!onHill) flat("marsh", "", vary(120, 8));
       break;
     case COVER.URBAN:
@@ -861,7 +862,7 @@ function planMountains(c) {
 function mtnStyle({ alpine, cv, desert, snowy, isForest }, plateau) {
   if (alpine) return snowy ? "peak" : "arid";
   if (desert) return snowy ? "rocksnow" : plateau ? "desert" : "arid";
-  if (isForest || cv === COVER.GRASS || cv === COVER.PASTURE || cv === COVER.CROP || cv === COVER.WETLAND) return snowy ? "greensnow" : "green";
+  if (isForest || cv === COVER.GRASS || cv === COVER.PASTURE || cv === COVER.CROP || cv === COVER.WETLAND || cv === COVER.MANGROVE) return snowy ? "greensnow" : "green";
   return snowy ? "rocksnow" : "rock";
 }
 

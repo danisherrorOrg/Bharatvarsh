@@ -606,7 +606,7 @@ def check(web_dir) -> list[tuple[str, str]]:
     g = world.get("grid") or {}
     n_cells = (g.get("cols") or 0) * (g.get("rows") or 0)
     owner = world.get("owner") or []
-    counties = {c["geoid"] for c in world.get("counties") or []}
+    counties = {c.get("code", c.get("geoid")) for c in world.get("counties") or []}  # code: India (Phase 3); geoid: US
     city_ids = {c["id"] for c in cities}
 
     def cell_ok(c):

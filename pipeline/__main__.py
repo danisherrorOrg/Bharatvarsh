@@ -32,15 +32,21 @@ from pathlib import Path
 from types import ModuleType
 
 from .build import BUILDERS
+from .build import PENDING as PENDING_BUILDERS
 from .core import fetch
 from .core.paths import INTERIM, WEB, WEB_DATA
 from .core.store import save_interim
 from .sources import BY_ID, SOURCES
+from .sources import PENDING as PENDING_SOURCES
 
 
-def _pick(names, registry, kind):
+def _pick(names, registry, kind, pending=None):
+    """The named entries, or with no names every entry that is not pending (US data awaiting a TODO.md phase)."""
     if not names:
-        return list(registry)
+        skipped = [n for n in registry if n in (pending or {})]
+        if skipped:
+            print(f"[{kind}] skipping {len(skipped)} pending (US data, see TODO.md): {', '.join(skipped)}")
+        return [n for n in registry if n not in skipped]
     unknown = [n for n in names if n not in registry]
     if unknown:
         sys.exit(f"unknown {kind}: {', '.join(unknown)}  (try: list)")
@@ -51,7 +57,7 @@ def cmd_fetch(names, force=False):
     if fetch.OFFLINE and force:
         sys.exit("--force re-downloads, which --offline forbids")
     missing = []
-    for sid in _pick(names, BY_ID, "source"):
+    for sid in _pick(names, BY_ID, "source", PENDING_SOURCES):
         print(f"[fetch] {sid}{' (--offline: checking the cache)' if fetch.OFFLINE else ''}")
         if not fetch.OFFLINE:
             BY_ID[sid].fetch(force=force)
@@ -66,7 +72,7 @@ def cmd_fetch(names, force=False):
 
 
 def cmd_process(names):
-    for sid in _pick(names, BY_ID, "source"):
+    for sid in _pick(names, BY_ID, "source", PENDING_SOURCES):
         t = time.time()
         print(f"[process] {sid}")
         data = BY_ID[sid].process()
@@ -91,7 +97,7 @@ def select_builders(names, builders: dict[str, ModuleType], with_deps: bool = Fa
     No names → all of them. With `with_deps`, upstream producers of the named
     builders' REQUIRES are added transitively.
     """
-    chosen = set(_pick(names, builders, "builder"))
+    chosen = set(_pick(names, builders, "builder", PENDING_BUILDERS if builders is BUILDERS else None))
     if with_deps:
         producer = {out: n for n, m in builders.items() for out in m.PRODUCES}
         todo = list(chosen)
@@ -153,10 +159,12 @@ def cmd_check() -> int:
 def cmd_list():
     print("sources:")
     for s in SOURCES:
-        print(f"  {s.id:20} {s.info.title}")
+        tag = f"  [pending: {PENDING_SOURCES[s.id]}]" if s.id in PENDING_SOURCES else ""
+        print(f"  {s.id:20} {s.info.title}{tag}")
     print("builders (in order):")
     for name, mod in BUILDERS.items():
-        print(f"  {name:20} needs {', '.join(mod.REQUIRES) or '-'}")
+        tag = f"  [pending: {PENDING_BUILDERS[name]}]" if name in PENDING_BUILDERS else ""
+        print(f"  {name:20} needs {', '.join(mod.REQUIRES) or '-'}{tag}")
 
 
 def cmd_serve(port=8765):

@@ -50,10 +50,13 @@ const SELECT_ANIM_MS = 33; // ~30 fps while a state's border highlight animates
 const isMobile = () => matchMedia("(max-width: 700px)").matches;
 
 async function main() {
-  const [world, cities, nation, lenses, sources, resources, statesData] = await Promise.all([
-    loadJSON("world"), loadJSON("cities"), loadJSON("nation"),
+  const [world, citiesData, nationData, lenses, sources, resources, statesData] = await Promise.all([
+    loadJSON("world"), loadJSON("cities", true), loadJSON("nation", true),
     loadJSON("lenses", true), loadJSON("sources", true), loadJSON("resources", true), loadJSON("states", true),
   ]);
+  // Until Bharatvarsh's cities and yields are built (TODO.md Phase 4) the map runs without them.
+  const cities = Array.isArray(citiesData) ? citiesData : [];
+  const nation = nationData || { vintage: "", year: null, gdp_vintage: null, nation: {}, yields: [], industries: {} };
   const lensFile = lenses && Array.isArray(lenses.lenses) ? lenses : { vintage: "", groups: [], lenses: [] };
   const w = prepareWorld(world, cities, { resources });
   const state = {
@@ -612,7 +615,7 @@ async function main() {
     read() {
       const sel = state.selectedCity ? { city: state.selectedCity.id }
         : state.selectedState != null ? {
-          state: stateHashRef && stateHashRef.idx === state.selectedState ? stateHashRef.raw : w.raw.states[state.selectedState]?.fips,
+          state: stateHashRef && stateHashRef.idx === state.selectedState ? stateHashRef.raw : (w.raw.states[state.selectedState]?.code ?? w.raw.states[state.selectedState]?.fips),
         } : {};
       return {
         lens: state.lens?.id || null,

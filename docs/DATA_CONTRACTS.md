@@ -15,9 +15,12 @@ Per-cell arrays have length `grid.cols * grid.rows`, with index `row * cols + co
 * **Builders** (`pipeline/build/*.py`) are discovered automatically: a module with `REQUIRES`, `PRODUCES` and `build()`.
   They run in dependency order. Interims made by builders start with `_`. Helpers without `build()` (e.g. `yields.py`) are fine.
 * The **`_world` interim** (made by `world`) holds: `grid`, `projection` (`MapProjection` kwargs), `owner`, `county`,
-  `county_samples` (7 county indices per US cell, `[]` for other cells; sample 0 = centre), `states` (fips list, same order as
-  world.json states), `counties` (geoid list), `water`, `cover`, `pct` (same as world.json). Builders that need to know whether a
-  cell is land must use `owner[cell] >= 0`.
+  `county_samples` (7 district indices per Indian cell, `[]` for other cells; sample 0 = centre), `states` (state/UT code
+  list, same order as world.json states), `counties` (district code list), `water`, `cover`, `pct` (same as world.json).
+  Builders that need to know whether a cell is land must use `owner[cell] >= 0`.
+* **Pending (transitional).** `PENDING` in `pipeline/sources/__init__.py` and `pipeline/build/__init__.py` lists the US
+  sources and builders that a later `TODO.md` phase replaces. With no names, `fetch`/`process`/`build` (and `all`) skip them,
+  `sources.json` leaves them out, and `pipeline check` reports a missing output of a pending builder as a NOTE.
 * Python is **standard library only**. Downloads go through `Source.download()` (or `Source.download_prefix()` for the
   leading block of a big sorted file), which cache them and record provenance in `data/raw/<id>/manifest.json`;
   `Source.discard(rel_path)` forgets a cached file that turned out to be bad. All three wrap `core.fetch`.
@@ -46,38 +49,51 @@ Per-cell arrays have length `grid.cols * grid.rows`, with index `row * cols + co
   "version": 2,
   "grid": {"radius": 16, "cols": 136, "rows": 157},
   "width": 3733.6, "height": 3730.1, "margin": 0,
-  "projection": {    // map km ⇄ lon/lat. x_albers = x + min_x - margin, y_albers = max_y + margin - y
+  "projection": {    // required. map km ⇄ lon/lat. x_albers = x + min_x - margin, y_albers = max_y + margin - y
     "min_x": -1810.4, "max_y": 2064.4, "margin": 0,
     "albers": {"lat1": 12, "lat2": 28, "lat0": 20, "lon0": 82}   // degrees; sphere of radius 6371.0088 km
   },
-  "owner":  [int],   // -1 water, -2 foreign land (Canada, Mexico, the Caribbean), >=0 index into states
-  "county": [int],   // index into counties, -1 if none
+  "owner":  [int],   // -1 water, -2 foreign land (Pakistan, China, Nepal, Bangladesh, Sri Lanka…), >=0 index into states
+  "county": [int],   // index into counties (districts), -1 if none
   "elev":   [int],   // metres. Land: mean of land samples only. Water: mean of the hex's ETOPO samples below sea
                      // level (its depth, <= 0); lakes: min(mean, 0); -4000 where ETOPO has no samples
   "elev_max": [int], // optional: metres, the highest land sample in the hex (0 for water); the art uses it for snow
-  "water":  [int],   // 0 land, 1 ocean, 2 coast (next to land or shallower than 200 m), 3 lake
+  "water":  [int],   // 0 land, 1 ocean, 2 coast (next to land or shallower than 200 m), 3 lake (incl. coastal lagoons)
   "relief": [int],   // 0 flat, 1 hills, 2 mountains, 3 peaks (alpine). 0 for water. A hex whose lower 60% of land
                      // samples is flat lowland (spread < 60 m, under 400 m) is eased one class (valley floors)
-  "cover":  [int],   // land-cover id (see tables.cover). 0 = unknown/none (water, foreign land outside NLCD)
-  "pct": {           // share of the cell's land samples, 0..100 ints (US cells; 0 elsewhere)
+  "cover":  [int],   // land-cover id (see tables.cover). 0 = unknown/none (water, foreign land)
+  "pct": {           // share of the cell's land samples, 0..100 ints (Indian cells; 0 elsewhere)
     "forest": [int], "crop": [int], "pasture": [int], "grass": [int], "shrub": [int],
     "wetland": [int], "developed": [int]
   },
   "tables": {
     "water":  [{"id": 0, "name": "Land"}, {"id": 1, "name": "Ocean", "color": "#1b4266", "rule": "..."}, ...],
     "relief": [{"id": 0, "name": "Flat", "rule": "..."}, ...],
-    "cover":  [{"id": 1, "key": "forest_deciduous", "name": "Deciduous forest", "color": "#4f7a35", "nlcd": [41], "rule": "..."}, ...]
+    "cover":  [{"id": 1, "key": "forest_deciduous", "name": "Broadleaf forest", "color": "#4f7a35", "worldcover": [10], "rule": "..."}, ...],
+    "notes":  {"water": "...", "relief": "...", "cover": "..."}
   },
-  "states":   [{"fips": "01", "abbr": "AL", "name": "Alabama"}],
-  "counties": [{"geoid": "01001", "name": "Autauga County"}],
-  "rivers":   [{"name": "Mississippi", "rank": 1, "pts": [x0, y0, x1, y1, ...]}]   // clipped to the map; no lake centerlines
+  "states":   [{"code": "IN-UP", "abbr": "UP", "name": "Uttar Pradesh", "type": "state"}],   // all 36 states/UTs
+  "counties": [{"code": "76128533B75548370501185", "name": "Ashoknagar", "state": "IN-MP"}], // all 735 districts
+  "rivers":   [{"name": "Ganga", "rank": 1, "pts": [x0, y0, x1, y1, ...]}]   // clipped to the map; no lake centerlines
 }
 ```
 
-Cover ids (fixed): 0 none · 1 forest_deciduous · 2 forest_evergreen · 3 forest_mixed · 4 scrub (scrub & desert) ·
-5 grassland · 6 pasture · 7 cropland · 8 wetland · 9 urban · 10 barren · 11 ice.
-Dominant cover per cell = the largest group among its land samples. A cell is **urban** if NLCD 22+23+24 (developed
-low/med/high) ≥ 30% of land samples. NLCD 21 (developed open space) counts toward grassland.
+* **`states`**: the 36 states and union territories, sorted by name. `code` is the ISO 3166-2:IN code, `abbr` its part
+  after `IN-`, `type` is `"state"` or `"ut"`. Every state/UT owns at least one hex (small UTs and island groups are forced
+  onto the map, see `tables.notes.water`).
+* **`counties`**: the 735 districts (geoBoundaries ADM2, 2021), sorted by state code then name. The US-era key names
+  `county` / `counties` are kept so `web/` needs no renaming; the UI calls them districts. `code` is the geoBoundaries
+  shapeID until LGD codes arrive with the 2011 → current district crosswalk (TODO.md Phase 4.3); `state` is the state/UT
+  `code` whose polygon holds the district.
+* **Boundary rule.** The map must show India's official boundary. `pipeline check` (the world builder's `check()`) FAILs
+  unless Gilgit (74.31E, 35.92N), Aksai Chin (79.3E, 35.2N) and Tawang (91.86E, 27.59N) fall on Indian land hexes.
+
+Cover ids (fixed): 0 none · 1 forest_deciduous (broadleaf forest) · 2 forest_evergreen (conifer forest) · 3 forest_mixed ·
+4 scrub (scrub & desert) · 5 grassland · 6 pasture · 7 cropland · 8 wetland · 9 urban · 10 barren · 11 ice · 12 mangrove.
+Dominant cover per cell = the largest group among its ESA WorldCover land samples (permanent water 80 is ignored). A cell
+is **urban** if WorldCover built-up (50) ≥ 30% of land samples. Tree cover (10) is conifer (2) at a mean elevation of
+2,000 m or more, else broadleaf (1). WorldCover has no mixed-forest or pasture class, so ids 3 and 6 are never written,
+and `pct.pasture` is always 0. Moss and lichen (100) counts as grassland; mangroves (95) count as `pct.wetland` only.
 
 ## cities.json
 

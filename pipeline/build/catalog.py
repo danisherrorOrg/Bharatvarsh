@@ -6,7 +6,7 @@ or every manifest entry if it did not say.
 
 from ..core.fetch import read_manifest
 from ..core.store import load_interim_payload, write_web
-from ..sources import SOURCES
+from ..sources import PENDING, SOURCES
 
 REQUIRES: list[str] = []
 PRODUCES = ["sources.json"]
@@ -16,6 +16,8 @@ RUN_LAST = True
 def build() -> None:
     out = []
     for s in SOURCES:
+        if s.id in PENDING:  # US source awaiting its TODO.md phase: nothing on the map uses it
+            continue
         try:
             payload = load_interim_payload(s.id)
         except FileNotFoundError:

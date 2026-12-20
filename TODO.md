@@ -130,52 +130,107 @@ to work again: Phase 3 replaces its sources.
 
 New or rewritten sources in `pipeline/sources/` (one `Source` subclass per file, each with a `SourceInfo`):
 
-- [ ] **`etopo.py`:** set `LAT, LON = (3, 40), (61, 104)` and change the host to `upwell.pfeg.noaa.gov`.
+- [x] **`etopo.py`:** set `LAT, LON = (3, 40), (61, 104)` and change the host to `upwell.pfeg.noaa.gov`.
       (Not `(5, 38), (66, 99)`: the hex grid reaches lon 62.1–103.3, lat 3.8–38.9, see Phase 2. Hexes with no
       samples become "deep ocean", which would be wrong on the land in the top corners.)
-      Keep `STRIDE = 5` (~9 km). Optionally fall back to coastwatch if upwell fails.
-- [ ] **`india_boundaries.py`** (replaces `census_boundaries.py`): download geoBoundaries IND ADM1 and ADM2
+      (done 2026-12-20: upwell first, coastwatch as a fallback mirror. **`STRIDE` is 3 (~5.5 km), not 5**: at 16 km
+      hexes stride 5 gave only ~8 samples per hex and the Western Ghats read as flat; stride 3 gives ~23, as the US
+      map had at 25 km. The file is 21.8 MB. Highest sample in the window 8,266 m;
+      highest in an Indian hex 7,406 m.)
+- [x] **`india_boundaries.py`** (replaces `census_boundaries.py`, now deleted): download geoBoundaries IND ADM1 and ADM2
       (simplified GeoJSON). Get the URLs from the API: `https://www.geoboundaries.org/api/current/gbOpen/IND/ADM1/`
       and `.../ADM2/`, fields `simplifiedGeometryGeoJSON` and `gjDownloadURL`.
       Write interim states (`code`, `name`, `type`: state or UT) and districts (`code`, `name`, `state_code`).
-      Use **LGD codes** as IDs in place of FIPS. If geoBoundaries lacks them, keep a small CSV lookup in the repo.
-- [ ] **`natural_earth.py`:** set `BBOX = (61.0, 3.0, 104.0, 40.0)` (covers the hex grid, see Phase 2). Use `ne_10m_admin_0_countries_ind` for country
+      (done 2026-12-20: 36 states/UTs (8 UTs), 735 districts. **IDs:** geoBoundaries carries **no LGD codes** and ADM2
+      has no parent state. States use **ISO 3166-2:IN** codes (`IN-UP`), with three geoBoundaries codes corrected to
+      the current list (`IN-MA`→`IN-MZ`, `IN-DD`→`IN-DH`, `IN-TG`→`IN-TS`; https://en.wikipedia.org/wiki/ISO_3166-2:IN).
+      Districts use the geoBoundaries `shapeID` for now, and their state is the ADM1 polygon that holds them, except
+      three whose simplified outlines miss it (`STATE_OVERRIDE`: Dadra and Nagar Haveli, Yanam, Phek). Names are
+      whitespace-cleaned; "Hydrabad" → Hyderabad; the source's unnamed ("DATA NOT AVAILABLE") polygon over
+      Gilgit-Baltistan and PoK is called "Gilgit-Baltistan and PoK (no district data)".
+      **LGD codes move to Phase 4.3**, where the 2011 → current district crosswalk needs them anyway.)
+- [x] **`natural_earth.py`:** set `BBOX = (61.0, 3.0, 104.0, 40.0)` (covers the hex grid, see Phase 2). Use `ne_10m_admin_0_countries_ind` for country
       outlines. The comments mention Canada and Mexico: change them to India's neighbours.
-- [ ] **Land cover (replaces `nlcd.py`).** Pick one option:
-  - [ ] **A (recommended):** a one-off script, `pipeline/tools/worldcover_downsample.py`, allowed to use
-        `rasterio` and **excluded** from the standard-library rule. It reads the 102 WorldCover tiles (or their
-        overviews, using HTTP range requests), resamples to a ~2 km grid with nearest neighbour, and writes a text
-        grid. The `worldcover` source then reads that file. Store the file under `data/raw/` and record the method
-        in `SourceInfo`.
-  - [ ] **B:** decode the COG overviews with `zlib` and `struct` in pure Python. This keeps the no-dependency rule but is more code.
-  - [ ] **C:** use a coarser global product (MODIS MCD12Q1 / Copernicus 100 m).
-- [ ] Rewrite the cover table in `pipeline/build/world.py` (`COVER`, `COVER_NOTE`) for WorldCover classes:
+      (done 2026-12-20; river names Ganges/Godävari/Mahäna Nadï are written Ganga/Godavari/Mahanadi. The 1:50m
+      rivers have only ~10 Indian rivers (no Kaveri, Tapi, Chambal…); the 1:10m file has more. Optional upgrade for
+      Phase 7. Neither the 1:50m nor the 1:10m lakes file has Chilika: see the lagoon rule below.)
+      `NaturalEarthRoads` in the same file still filters `sov_a3 == "USA"`: Phase 6 changes it.
+- [x] **Land cover (replaces `nlcd.py`, now deleted).** Pick one option:
+  - [ ] **A:** a one-off script using `rasterio`. Not needed: see B.
+  - [x] **B (chosen 2026-12-20):** decode the COG overviews with `zlib` and `struct` in pure Python.
+        `pipeline/sources/worldcover.py`. Each WorldCover tile keeps its smallest overview (562 × 562 px, ~590 m,
+        one DEFLATE tile) inside its first ~95 kB at most, so `fetch` makes **one 128 kB range request per tile** (102 tiles,
+        ~13 MB in all, instead of ~10 GB) and `process` resamples by nearest neighbour to a 1 arc-minute grid.
+        So the standard-library rule holds with no exception. The overviews were built by ESA; the file does not say
+        with which resampling (the codes are all valid classes).
+  - [ ] **C:** use a coarser global product. Not needed.
+- [x] Rewrite the cover table in `pipeline/build/world.py` (`COVER`, `COVER_NOTE`) for WorldCover classes:
       10 tree cover, 20 shrubland, 30 grassland, 40 cropland, 50 built-up, 60 bare/sparse, 70 snow/ice,
       80 water, 90 herbaceous wetland, 95 mangroves, 100 moss/lichen.
       **Keep the cover `id`s fixed by `DATA_CONTRACTS.md`**, or change the contract and `web/js/terrain.js`
       together. Add a **Mangrove** cover for the Sundarbans; it needs new art (Phase 7).
       Forests can't be split into deciduous, conifer and mixed from WorldCover. Use elevation as a proxy
       (conifer above ~2,000 m in the Himalaya), or merge them into one forest cover.
-- [ ] `pipeline/build/world.py`:
-  - [ ] `REQUIRES = ["india_boundaries", "natural_earth", "etopo", "worldcover"]`.
-  - [ ] Delete `AlbersEllipsoid` from `pipeline/core/geo.py` with the NLCD block (decided in Phase 2).
-  - [ ] Remove `CONUS_EXCLUDE`. Keep every state and UT, including islands. Decide whether the island UTs
+      (done 2026-12-20: ids 0–11 kept; **12 `mangrove` added** in the contract, `check.py`, `web/js/terrain.js`
+      and `render/art/terrain.js`, which draws it with the marsh art until Phase 7. Tree cover is "Broadleaf forest"
+      (id 1) below a hex mean of 2,000 m and "Conifer forest" (id 2) above. Ids 3 (mixed) and 6 (pasture) are never
+      written. Moss/lichen counts as grassland, and mangroves count in `pct.wetland` only.)
+- [x] `pipeline/build/world.py`:
+  - [x] `REQUIRES = ["india_boundaries", "natural_earth", "etopo", "worldcover"]`.
+  - [x] Delete `AlbersEllipsoid` from `pipeline/core/geo.py` with the NLCD block (decided in Phase 2).
+        (done; the unused KML reader `read_kml_placemarks` went too.)
+  - [x] Remove `CONUS_EXCLUDE`. Keep every state and UT, including islands. Decide whether the island UTs
         (Andaman and Nicobar, Lakshadweep) get their own hexes: islands smaller than a hex may vanish. Force at
         least one land hex per island group.
-  - [ ] Check the water rules still work for the Rann of Kutch (a salt marsh, seasonally flooded), the Sundarbans
+        (done: a state/UT that wins no hex gets the hex at its largest part's centroid (Chandigarh, Lakshadweep,
+        Puducherry), and in the two island UTs every island ≥ 100 km² whose centre hex is water becomes land
+        (4 in the Andaman and Nicobar Islands). 4,939 Indian land hexes; every state/UT has at least one.
+        A forced hex's elevation is at least 0 m, and if none of its points hits a district it takes its state's
+        nearest one. Lakshadweep's hex is too small an island for any WorldCover land point, so its cover is 0.)
+  - [x] Check the water rules still work for the Rann of Kutch (a salt marsh, seasonally flooded), the Sundarbans
         delta, Chilika Lake and the Gulf of Khambhat. Tune `TIDAL_SEA_SHARE` if needed.
-  - [ ] Check the relief thresholds. The Himalaya will give many `PEAKS` hexes; that's correct.
+        (done: `TIDAL_SEA_SHARE` unchanged. The Rann is land (inside Gujarat, above sea level; WorldCover marks it
+        water, which the cover ignores). The Sundarbans are land with Mangrove cover. The Gulf of Khambhat is water.
+        **New lagoon rule:** a land hex that touches the sea and is ≥ 60% WorldCover permanent water becomes a lake.
+        It turns 6 hexes into lakes: Chilika, two at Kori Creek (really tidal creeks), the Kollam backwaters, one
+        hex of the Godavari delta and one of Mumbai harbour. The inner Rann has no sea neighbour, so it stays land.)
+  - [x] Check the relief thresholds. The Himalaya will give many `PEAKS` hexes; that's correct.
         Make sure the Western Ghats read as hills or mountains and the Deccan plateau as flat or hills.
-  - [ ] Rewrite every text in `WATER_NOTE`, `RELIEF_NOTE`, `COVER_NOTE` and the rule strings, which mention
+        (done with stride 3: thresholds unchanged. Above 2,000 m: 403 peaks, 59 mountains. Western Ghats crest:
+        29 mountains, 25 hills, 18 flat (the Maharashtra plateau rim). Deccan interior: 447 flat, 34 hills.
+        Ganga plain and Thar: flat.)
+  - [x] Rewrite every text in `WATER_NOTE`, `RELIEF_NOTE`, `COVER_NOTE` and the rule strings, which mention
         Census, NLCD and the Chesapeake.
-- [ ] Update `world.json` in `docs/DATA_CONTRACTS.md` (states → states/UTs, counties → districts, ID format).
-- [ ] Add a `check()` to the world builder for the **boundary rule** in Phase 0.
-- [ ] `pipeline/check.py`: require `world.json` `projection` with `min_x`, `max_y`, `margin` and
+- [x] Update `world.json` in `docs/DATA_CONTRACTS.md` (states → states/UTs, counties → districts, ID format).
+      (done: states are `{code, abbr, name, type}`, districts `{code, name, state}`. The keys `county`/`counties`
+      stay, so `web/` needs no renaming; the UI calls them districts. `web/js/world.js` and `main.js` now resolve a
+      state by `code`, so links read `#state=IN-RJ`.)
+- [x] Add a `check()` to the world builder for the **boundary rule** in Phase 0.
+      (done: it FAILs unless Gilgit, Aksai Chin and Tawang are Indian land hexes, or if a state/UT has no hex;
+      `tests/test_world_boundary.py`.)
+- [x] `pipeline/check.py`: require `world.json` `projection` with `min_x`, `max_y`, `margin` and
       `albers {lat1, lat2, lat0, lon0}` (added in Phase 2; the US file lacks it, so this waits for the rebuild).
+
+**Transition scaffold (added 2026-12-20).** The US sources and builders that later phases replace are listed in
+`PENDING` (`pipeline/sources/__init__.py`, `pipeline/build/__init__.py`) with their phase. `all`/`fetch`/`process`/
+`build` with no names skip them, `sources.json` leaves them out, and `check` reports their missing outputs as NOTEs.
+Their stale US files were removed from `web/data/` (US cities on the India grid made no sense), and `main.js` loads
+`cities.json` and `nation.json` as optional. **Each later phase removes its entries from both `PENDING` lists.**
+The pending builders' `check()`s for districts read `code` (or the US `geoid`).
 
 **Done when:** `uv run python -m pipeline all --offline` builds `world.json`, the check passes, and `serve` shows
 India's outline, the Himalaya, the Thar desert, the Ganga plain and the Deccan, with state colours and rivers.
 **This is the first milestone: show it before continuing.**
+(done 2026-12-20: `all --offline` builds `world.json` and `sources.json`; `check`: 6 pass, 0 warn, 0 fail (NOTEs
+only for pending files), boundary rule PASS; 194 tests pass. `serve` shows the official outline, including
+Gilgit-Baltistan and Aksai Chin, with all of the above. Left for later phases: the state panel still says "metro" and
+"36 mapped states + DC" (Phase 7), and `check.py`'s county-coverage line still talks of ACS (Phase 8).
+An independent review (a second agent) re-ran everything and checked the boundary points with its own projection
+code; its findings were fixed: a Python 3.11 syntax error, three districts in the wrong state, the unnamed
+Gilgit-Baltistan district, the Lakshadweep hex without a district, and wrong numbers in notes. Tests now cover
+the WorldCover reader, the cover rules, district states, `PENDING`, and the lagoon and forced-island rules
+(`mark_lagoons`, `force_small_land` in `world.py`). Accepted as is: Puducherry's one forced hex is at Karaikal, its
+largest part in geoBoundaries, not Puducherry town; the two Kori Creek hexes are tidal creeks drawn as lake.)
 
 ---
 

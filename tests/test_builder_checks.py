@@ -78,8 +78,10 @@ class BuilderChecksTest(unittest.TestCase):
 
     def test_real_builder_checks_do_not_fail_on_a_dataset_without_their_files(self):
         # A builder's check() must report its missing output as a NOTE, never a FAIL or WARN (see check.py).
+        # The world builder's check() is left out: the dataset *has* a world.json, a 3×2 toy grid that cannot pass the
+        # boundary rule (India's whole outline on the map); tests/test_world_boundary.py covers that check.
         rep = self.run_with(None)
-        names = {n for n, _ in check.builder_checks()}
+        names = {n for n, _ in check.builder_checks()} - {"world"}
         bad = [(lv, m) for lv, m in rep.lines if lv in ("FAIL", "WARN") and m.split(":")[0] in names]
         self.assertEqual(bad, [])
 

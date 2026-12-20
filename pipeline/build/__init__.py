@@ -52,6 +52,22 @@ def _order(mods: dict[str, ModuleType]) -> list[str]:
 _MODS = _discover()
 BUILDERS = {name: _MODS[name] for name in _order(_MODS)}
 
+# Transitional (TODO.md): builders that still read US sources, with the phase that rewrites them. With no names,
+# `build` (and so `all`) skips them, and `check` reports their missing outputs as NOTEs, not FAILs. Remove an entry
+# when its phase rewrites the builder.
+PENDING = {
+    "cities": "Phase 4", "citizens": "Phase 6", "counties": "Phase 4", "states": "Phase 4", "lenses": "Phase 5",
+    "disasters": "Phase 6", "districts": "Phase 6", "infrastructure": "Phase 6", "military": "Phase 6",
+    "resources": "Phase 6", "trade": "Phase 6", "wonders": "Phase 6",
+}
+if set(PENDING) - set(BUILDERS):
+    raise RuntimeError(f"PENDING names unknown builders: {sorted(set(PENDING) - set(BUILDERS))}")
+
+
+def pending_outputs() -> dict[str, str]:
+    """web/data file (or interim) name → the phase that brings back its pending builder."""
+    return {out: PENDING[n] for n, m in BUILDERS.items() if n in PENDING for out in m.PRODUCES}
+
 
 def producers_of(outputs) -> list[str]:
     """Builder names producing any of the given interim/web names."""

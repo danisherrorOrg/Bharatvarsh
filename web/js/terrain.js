@@ -35,13 +35,14 @@ export const DEFAULT_TABLES = {
     { id: 9, key: "urban", name: "Urban", color: "#8c8780" },
     { id: 10, key: "barren", name: "Barren", color: "#b9ab94" },
     { id: 11, key: "ice", name: "Ice & snow", color: "#e8eef2" },
+    { id: 12, key: "mangrove", name: "Mangrove", color: "#3d6b4f" },
   ],
 };
 
 // Cover ids (fixed by the data contract).
 export const COVER = {
   NONE: 0, DECIDUOUS: 1, EVERGREEN: 2, MIXED: 3, SCRUB: 4, GRASS: 5, PASTURE: 6, CROP: 7, WETLAND: 8, URBAN: 9,
-  BARREN: 10, ICE: 11,
+  BARREN: 10, ICE: 11, MANGROVE: 12,
 };
 
 // Merge the file's tables over the defaults (by id), so a missing colour or name never breaks rendering.

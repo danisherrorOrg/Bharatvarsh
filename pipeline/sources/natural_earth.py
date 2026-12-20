@@ -4,22 +4,31 @@ from ..core.source import Source, SourceInfo
 # Pinned to a release tag so the content (and sha256) cannot change under the same URL.
 TAG = "v5.1.2"
 BASE = f"https://raw.githubusercontent.com/nvkelso/natural-earth-vector/{TAG}/geojson"
-BBOX = (-132.0, 20.0, -60.0, 56.0)  # lon/lat window around the lower 48 and the map margin
+# lon/lat window (west, south, east, north) that covers the whole hex grid, which reaches lon 62.1-103.3,
+# lat 3.8-38.9 at its corners (MAP_BBOX in core/geo.py plus the Albers curvature).
+BBOX = (61.0, 3.0, 104.0, 40.0)
+# Country outlines come from Natural Earth's India point-of-view file, which draws India's official boundary
+# (all of Jammu and Kashmir, Ladakh, Aksai Chin and Arunachal Pradesh). Never use the default admin-0 file.
+COUNTRIES = "ne_10m_admin_0_countries_ind"
+# River names as they are written in India (Natural Earth spells some with stray diacritics or in English).
+RIVER_NAMES = {"Ganges": "Ganga", "Godävari": "Godavari", "Mahäna Nadï": "Mahanadi"}
 
 
 class NaturalEarth(Source):
     info = SourceInfo(
         id="natural_earth",
-        title="Natural Earth 1:50m (countries, lakes, rivers)",
+        title="Natural Earth (countries from the 1:10m India point-of-view file; 1:50m lakes and rivers)",
         publisher="Natural Earth",
         homepage="https://www.naturalearthdata.com/",
         license="Public domain",
-        description="Neighbouring countries (Canada, Mexico, Cuba, the Bahamas; shown fogged), large lakes and major rivers. "
+        description="Neighbouring countries (Pakistan, Afghanistan, China, Nepal, Bhutan, Bangladesh, Myanmar, Sri Lanka "
+        "and others in the map window; shown fogged), large lakes and major rivers. Country outlines are the 1:10m "
+        "India point-of-view file, so the borders match India's official boundary. "
         f"Files are pinned to the natural-earth-vector release {TAG}.",
-        used_for=["Foreign land (Canada, Mexico, Caribbean)", "Lakes", "Rivers"],
+        used_for=["Foreign land (India's neighbours)", "Lakes", "Rivers"],
     )
 
-    FILES = ["ne_50m_admin_0_countries", "ne_50m_lakes", "ne_50m_rivers_lake_centerlines"]
+    FILES = [COUNTRIES, "ne_50m_lakes", "ne_50m_rivers_lake_centerlines"]
 
     def _path(self, name):
         return f"{TAG}/{name}.geojson"
@@ -32,11 +41,11 @@ class NaturalEarth(Source):
         return load_geojson(self.raw_dir / self._path(name))
 
     def process(self):
-        # Every non-US country with land in the window (Canada, Mexico, Cuba, the Bahamas, Bermuda...),
+        # Every country but India with land in the window (Pakistan, China, Nepal, Bangladesh, Sri Lanka...),
         # keeping only its rings there, so foreign coasts inside the map are land rather than sea.
         countries = []
-        for f in self._features("ne_50m_admin_0_countries"):
-            if f["properties"].get("ADM0_A3") == "USA":
+        for f in self._features(COUNTRIES):
+            if "IND" in (f["properties"].get("ADM0_A3"), f["properties"].get("ADM0_A3_IN")):
                 continue
             rings = [r for r in geojson_rings(f["geometry"]) if bbox_intersects(r, BBOX)]
             if rings:
@@ -52,10 +61,10 @@ class NaturalEarth(Source):
             for line in geojson_lines(f["geometry"]):
                 if bbox_intersects(line, BBOX):
                     rivers.append(
-                        {"name": p.get("name"), "rank": p.get("scalerank", 10), "featurecla": p.get("featurecla"), "line": line}
+                        {"name": RIVER_NAMES.get(p.get("name"), " ".join(str(p.get("name") or "").split()) or None), "rank": p.get("scalerank", 10), "featurecla": p.get("featurecla"), "line": line}
                     )
         return {
-            "vintage": f"Natural Earth {TAG} (1:50m)",
+            "vintage": f"Natural Earth {TAG} (1:10m India-view countries, 1:50m lakes and rivers)",
             "_files": [self._path(n) for n in self.FILES],
             "countries": countries,
             "lakes": lakes,

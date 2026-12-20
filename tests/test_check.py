@@ -21,6 +21,7 @@ def dataset():
     owner = [0, 0, -1, 0, 0, -2]
     world = {
         "version": 2, "grid": {"radius": 25.0, "cols": 3, "rows": 2}, "width": 120.0, "height": 60.0, "margin": 0,
+        "projection": {"min_x": 0.0, "max_y": 0.0, "margin": 0, "albers": {"lat1": 12, "lat2": 28, "lat0": 20, "lon0": 82}},
         "owner": owner, "county": [0, 0, -1, 1, 1, -1], "elev": [10, 20, -50, 30, 40, 100],
         "water": [0, 0, 1, 0, 0, 0], "relief": [0, 1, 0, 0, 2, 1], "cover": [1, 7, 0, 9, 5, 0],
         "pct": {k: [50 if k == "forest" and o >= 0 else 0 for o in owner] for k in check.PCT_KEYS},
@@ -30,8 +31,9 @@ def dataset():
             "cover": [{"id": 0, "key": "none", "name": "None"}]
             + [{"id": i, "key": k, "name": k, "color": "#123456"} for i, k in enumerate(check.COVER_KEYS) if i],
         },
-        "states": [{"fips": "01", "abbr": "AL", "name": "Alabama"}, {"fips": "02", "abbr": "AK", "name": "Alaska"}],
-        "counties": [{"geoid": "01001", "name": "A County"}, {"geoid": "01003", "name": "B County"}],
+        "states": [{"code": "IN-AL", "abbr": "AL", "name": "Alabama", "type": "state"},
+                   {"code": "IN-AK", "abbr": "AK", "name": "Alaska", "type": "ut"}],
+        "counties": [{"code": "01001", "name": "A County", "state": "IN-AL"}, {"code": "01003", "name": "B County", "state": "IN-AL"}],
         "rivers": [{"name": "Big", "rank": 1, "pts": [1.0, 1.0, 50.0, 30.0]}],
     }
     # Ranks: equal values keep population order; Small has the higher GDP per person (same GDP, fewer people).
@@ -100,7 +102,9 @@ class CheckTest(unittest.TestCase):
                     (wd / name).write_text(json.dumps(doc))
             for name, doc in interim.items():
                 (idir / f"{name}.json").write_text(json.dumps(doc))
-            return check.run(wd, idir, quiet=True)
+            # The world builder's boundary rule needs a real India grid, not this 3×2 toy (tests/test_world_boundary.py).
+            checks = [(n, fn) for n, fn in check.builder_checks() if n != "world"]
+            return check.run(wd, idir, quiet=True, builder_checks_=checks)
 
     def levels(self, rep, level):
         return [m for lv, m in rep.lines if lv == level]
@@ -283,7 +287,7 @@ class CheckTest(unittest.TestCase):
 
     def _add_unsampled_county(self, web, interim, pop):
         interim["_world"]["data"]["counties"].append("01005")
-        web["world.json"]["counties"].append({"geoid": "01005", "name": "C County"})
+        web["world.json"]["counties"].append({"code": "01005", "name": "C County", "state": "IN-AL"})
         interim["acs_5yr"]["data"]["geos"]["0500000US01005"] = {"B01003_001": pop}
 
     def test_unsampled_county_placed_is_noted(self):
