@@ -65,6 +65,10 @@ const INDUSTRY_ICON = {
   utilities: ["r-hydro", "#2a5f86"], information: ["y-science", "#25557e"], finance: ["y-gold", "#7a6420"],
   real_estate: ["l-home", "#6b4a2f"], professional: ["y-science", "#25557e"], education: ["l-degrees", "#2a3f7a"],
   health: ["l-uninsured", "#7a2f2f"], arts: ["y-culture", "#5b3a7e"], accommodation: ["y-culture", "#5b3a7e"],
+  // Census of India 2011 B-04 industry groups (nation.json industries)
+  cultivators: ["y-food", "#4f7a2a"], agri_labourers: ["y-food", "#4f7a2a"], plantation: ["y-food", "#4f7a2a"],
+  trade: ["y-gold", "#7a6420"], finance_professional: ["y-science", "#25557e"],
+  education_health: ["l-degrees", "#2a3f7a"], other_services: ["y-culture", "#5b3a7e"],
 };
 const MIN_SHARE = 0.02; // an industry must hold at least 2% of a city's jobs to count as its specialty
 
@@ -149,7 +153,8 @@ function measure(ctx, city, yields, nation, L) {
   const capW = Math.ceil(Math.max(L.capMin, popW + chevW + 14));
   ctx.font = L.yieldFont;
   const parts = (yields || []).map((yd) => {
-    const t = compact(city.yields?.[yd.key]);
+    const v = city.yields?.[yd.key];
+    const t = (yd.unit === "inr" && v != null ? "₹" : "") + compact(v);
     return { yd, t, w: ctx.measureText(t).width };
   });
   const yieldsW = parts.reduce((a, p) => a + L.yieldIcon + 2 + p.w + L.yieldGap, 0) - L.yieldGap;

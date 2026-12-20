@@ -6,7 +6,7 @@ files; under --offline the cached API answer is used.
 
 IDs: a state/UT is keyed by its ISO 3166-2:IN code (`IN-UP`), a district by its geoBoundaries shapeID.
 geoBoundaries ADM2 carries no LGD (Local Government Directory) codes and no parent state; the state comes from the
-ADM1 polygon that holds the district (three exceptions in STATE_OVERRIDE). LGD codes come with the 2011 → current district crosswalk (TODO Phase 4.3).
+ADM1 polygon that holds the district (four exceptions in STATE_OVERRIDE). LGD codes come with the 2011 → current district crosswalk (TODO Phase 4.3).
 """
 
 from __future__ import annotations
@@ -32,6 +32,7 @@ STATE_OVERRIDE = {
     "76128533B43252171579976": "IN-DH",  # Dadra & Nagar Haveli (centroid lands in Gujarat)
     "76128533B83105693975079": "IN-PY",  # Yanam, an enclave of Puducherry (centroid lands in Andhra Pradesh)
     "76128533B13733639953372": "IN-NL",  # Phek, Nagaland (centroid lands in Manipur)
+    "76128533B38230828972906": "IN-AS",  # Kamrup Metropolitan (Guwahati), Assam (centroid lands in Meghalaya)
 }
 # District names fixed or filled in (keyed by shapeID). The ADM2 polygon over Gilgit-Baltistan and
 # Pakistan-occupied Kashmir has no name in the source ("DATA NOT AVAILABLE").
@@ -104,8 +105,8 @@ class IndiaBoundaries(Source):
         description="Simplified outlines of India's 36 states and union territories and 735 districts (2021), drawn to "
         "India's official boundary. They decide which state/UT and district each hex belongs to. State codes are "
         "ISO 3166-2:IN (three geoBoundaries codes corrected to the current list); a district's state is the "
-        "state/UT polygon that contains it, corrected by hand for three districts whose simplified outlines miss it "
-        "(Dadra and Nagar Haveli, Yanam, Phek). The source's unnamed district over Gilgit-Baltistan and PoK is "
+        "state/UT polygon that contains it, corrected by hand for four districts whose simplified outlines miss it "
+        "(Dadra and Nagar Haveli, Yanam, Phek, Kamrup Metropolitan). The source's unnamed district over Gilgit-Baltistan and PoK is "
         "labelled as having no district data.",
         used_for=["Map: land vs. water", "State/UT borders", "District lookup for lenses"],
     )

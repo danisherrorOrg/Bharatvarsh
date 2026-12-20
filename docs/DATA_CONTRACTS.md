@@ -13,7 +13,7 @@ Per-cell arrays have length `grid.cols * grid.rows`, with index `row * cols + co
   `process()` returns a dict. It may include `"vintage"` (str) and `"_files"` (list of raw-file paths relative to
   `data/raw/<id>/` that this processing actually used; the Almanac cites only those).
 * **Builders** (`pipeline/build/*.py`) are discovered automatically: a module with `REQUIRES`, `PRODUCES` and `build()`.
-  They run in dependency order. Interims made by builders start with `_`. Helpers without `build()` (e.g. `yields.py`) are fine.
+  They run in dependency order. Interims made by builders start with `_`. Helpers without `build()` (e.g. `economy.py`) are fine.
 * The **`_world` interim** (made by `world`) holds: `grid`, `projection` (`MapProjection` kwargs), `owner`, `county`,
   `county_samples` (7 district indices per Indian cell, `[]` for other cells; sample 0 = centre), `states` (state/UT code
   list, same order as world.json states), `counties` (district code list), `water`, `cover`, `pct` (same as world.json).
@@ -83,8 +83,8 @@ Per-cell arrays have length `grid.cols * grid.rows`, with index `row * cols + co
   onto the map, see `tables.notes.water`).
 * **`counties`**: the 735 districts (geoBoundaries ADM2, 2021), sorted by state code then name. The US-era key names
   `county` / `counties` are kept so `web/` needs no renaming; the UI calls them districts. `code` is the geoBoundaries
-  shapeID until LGD codes arrive with the 2011 → current district crosswalk (TODO.md Phase 4.3); `state` is the state/UT
-  `code` whose polygon holds the district.
+  shapeID (geoBoundaries carries no LGD codes; Census 2011 figures are matched by outline, see counties.json); `state`
+  is the state/UT `code` whose polygon holds the district (four corrected by hand, `india_boundaries.STATE_OVERRIDE`).
 * **Boundary rule.** The map must show India's official boundary. `pipeline check` (the world builder's `check()`) FAILs
   unless Gilgit (74.31E, 35.92N), Aksai Chin (79.3E, 35.2N) and Tawang (91.86E, 27.59N) fall on Indian land hexes.
 
@@ -97,111 +97,108 @@ and `pct.pasture` is always 0. Moss and lichen (100) counts as grassland; mangro
 
 ## cities.json
 
-A list sorted by population, descending:
+A list sorted by population, descending: the Census 2011 **urban agglomerations** (UAs) and the **towns outside any
+UA** of 1 lakh (100,000) people or more, 298 + 170 = 468 cities (`pipeline/build/cities.py`).
 
 ```jsonc
 {
-  "id": "35620",                  // 5-digit CBSA code
-  "name": "New York", "full": "New York-Newark-Jersey City, NY-NJ Metro Area",
-  "states": ["NY", "NJ"], "metro": true, "capital": false,   // capital: the national capital (Washington)
-  "x": 3912.1, "y": 1100.4,       // principal city's true position (map km)
+  "id": "27-501300000",           // Census 2011 state code + "-" + UA code (UA) or town code (town); unique
+  "name": "Mumbai", "full": "Greater Mumbai UA",   // name in use today; the Census 2011 name
+  "kind": "ua",                   // "ua" | "town"
+  "states": ["MH"], "metro": true, "capital": false,   // states: abbr of the state/UT it lies in. metro: kind == "ua".
+                                                       // capital: the national capital (Delhi UA)
+  "x": 3912.1, "y": 1100.4,       // position of the main town (GeoNames, or POSITION in cities.py), map km
   "cell": 4567,                   // land cell (owner >= 0), unique per city where possible; banners anchor here
-  "population": 20112448, "employed": 9876543,
-  "yields": {"food": 15523, "production": 1059252, "gold": 2.1e12, "science": 1470849, "culture": 252479},  // any may be null
-  "jobs": {"agriculture": 123, "...": null},
-  "median_income": 98000, "median_rent": 1700, "home_value": 650000, "unemployment": 0.0578, "rent_burden": 0.227,
-  "gdp": 2.1e12, "gdp_year": 2024,                       // BEA, current dollars; null if unavailable
-  "gdp_by_industry": {"manufacturing": 1.2e11, "...": null},  // optional. BEA-withheld (D) county values are
-                       // recovered from parent/sibling lines, else the parent's remainder is split in national proportions
-  "gdp_undisclosed": null,          // optional: total minus the industries above when some stay null (usd), else null
-  "gdp_estimated": ["utilities"],   // optional: industries whose value includes an apportioned county figure, or null
-  "growth": 0.0174, "growth_years": [2021, 2025],         // population change, see below
-  "counties": ["34003", "36005", "..."],                  // member county GEOIDs (OMB delineation, list 1), sorted
-  "footprint": [3721, 3722, 3845, "..."],                 // US land cells of the metro, sorted (see below)
-  "pop_series": {"2020": 20081935, "2021": 19708911, "...": null, "2025": 20112448},  // PEP, or null
-  "ranks": {"population": 1, "gdp": 1, "gdp_per_capita": 12, "growth": 301,
-            "food": 1, "production": 1, "gold": 1, "science": 1, "culture": 1},     // 1 = top; null if value null
-  "peers": ["31080", "16980", "..."]                      // ids of the 5 cities closest in population
+  "population": 18394912,         // Census 2011 (1 March 2011)
+  "population_2026": 20590000,    // ≈ population × its state's projected growth 2011 → 2026, or null
+  "households": 4185000, "employed": 7064000, "workers": 7400000,   // employed = main workers; workers = main + marginal
+  "yields": {"food": 60356, "production": 2580029, "gold": 7.57e12, "science": 513083, "culture": 631107},  // any may be null
+  "jobs": {"cultivators": 1, "...": null},   // main workers per industry (nation.json industries)
+  "jobs_estimated": true,         // jobs other than cultivators/agricultural labourers are ≈ (see below)
+  "literacy": 0.89, "sex_ratio": 853, "urban_share": null, "sc_share": 0.06, "st_share": 0.01, "census_year": 2011,
+  "median_income": null, "median_rent": null, "home_value": null, "unemployment": null, "rent_burden": null,  // US-only: always null
+  "gdp": 7.57e12, "gdp_year": "2024-25",   // ₹ (INR), current prices; Indian fiscal year
+  "gdp_estimated": true,          // true = a share of the state's GSDP (by population), ≈
+  "gdp_by_industry": null, "gdp_undisclosed": null,   // not published for India: null
+  "growth": null, "growth_years": [2011, 2026],      // no city projections: growth is null for cities
+  "towns": ["Greater Mumbai", "..."],                // the UA's member towns (Census names), first = main town
+  "districts_2011": ["518", "519"],                  // Census 2011 district codes the UA lies in
+  "counties": ["76128533B..."],                      // world.json district codes under the footprint, sorted
+  "footprint": [3721, 3722],                         // land cells of the city, sorted (see below)
+  "pop_series": null,                                // no yearly series for Indian cities: null
+  "ranks": {"population": 1, "gdp": 2, "gdp_per_capita": 12, "growth": null,
+            "food": 1, "production": 1, "gold": 2, "science": 1, "culture": 1},     // 1 = top; null if value null
+  "peers": ["07-500100000", "..."]                   // ids of the 5 cities closest in population
 }
 ```
 
-* **`footprint`**: the hexes that make up the metro on the map (City view). A US land cell (`owner >= 0`) belongs to
-  a city when at least 4 of its 7 county samples (`_world.county_samples`) fall in the CBSA's member counties. The
-  city's own `cell` is always included, even when it fails that test (a small metro, or a banner cell nudged away), so
-  `footprint` is never empty. A cell is in at most one footprint by the majority rule, but a city's own `cell` may also
-  sit in a bigger neighbour's footprint.
-* **`counties`**: the CBSA's member counties from the OMB delineation (`cbsa_delineation`, list 1), the same list GDP is
-  summed over. Some may be outside the map's county list (none are, today).
-* **`pop_series`**: `{year (string): population}` for every year of the population-estimates vintage (2020 … latest,
-  `pep_population`), on today's metro borders. A year without an estimate is `null`; the whole field is `null` when the
-  CBSA is not in the estimates or its county list there differs from the delineation (the same guard as `growth`).
-  These are PEP numbers, so the latest year will not equal the ACS `population`.
-* **`ranks`**: rank among all cities in cities.json (metro and micro), 1 = highest, for `population`, `gdp`,
-  `gdp_per_capita` (`gdp / population`), `growth` (1 = fastest growing) and each yield key. `null` where the value is
-  null; non-null ranks are a permutation of 1..N, ties broken by population.
+* **Numbers.** Every count is the Census's own for the UA or town (Primary Census Abstract 2011, source
+  `census2011_pca`), except: **jobs** other than cultivators and agricultural labourers are not tabulated for UAs, so the
+  city's other main workers are split in the proportions of the urban B-04 main workers of its 2011 district(s),
+  weighted by its people in each (≈, `jobs_estimated`); **Gold** is the state's GSDP × the city's share of the
+  state's 2011 population (≈, `gdp_estimated`). Food, Production, Science and Culture follow nation.json `yields`.
+* **`footprint`**: the banner `cell` plus, for a city of 10 lakh or more (1 ring) or 50 lakh or more (2 rings), the
+  neighbouring Indian land hexes that are at least 30% built up (world.json `pct.developed`). Never empty.
+* **`ranks`**: rank among all cities, 1 = highest, for `population`, `gdp`, `gdp_per_capita`, `growth` and each yield
+  key. Because a city's Gold is its state's GSDP per person × its people, `gdp_per_capita` ranks the cities' states
+  (ties broken by population), not the cities themselves. `null` where the value is null; non-null ranks are a permutation of 1..N, ties broken by population.
 * **`peers`**: the 5 other cities whose population is closest to this one's, by ratio (|log(p / q)|), nearest first.
 
-**Growth** (cities, states and `nation.nation`): `growth = population(end) / population(2021) - 1`, a fraction
-(0.0174 = +1.74%), over `growth_years = [2021, end]`, where `end` equals nation.json `year` (the ACS year the panels
-show). Both populations come from one vintage of the Census population estimates (PEP, source `pep_population`), which
-estimates every year on the current (July 2023) metro delineations and with the same methods. So a city's growth is
-like for like: no county added or dropped between the two years (e.g. Chicago without Kenosha County in both years,
-Connecticut's planning regions back to 2020, renamed areas such as Kiryas Joel-Poughkeepsie-Newburgh), and no mix of
-estimate vintages. `population` itself stays the ACS 1-year total; the two are different estimates and will not
-divide exactly. The same `growth_years` is used in every file; it is null only when no estimates were fetched.
-`growth` is **null** (never a guess) when:
-
-* |growth| > 25% (a sanity cap; no area comes near it);
-* for cities: the CBSA is not in the PEP metro file, or its member counties there differ from the OMB delineation
-  the rest of the map uses (`cbsa_delineation`). See `pipeline/build/growth.py`.
-
-Currently every city, every state and the nation have a rate. `check` fails if a state or the nation has none while
-`growth_years` is set, if rows disagree on `growth_years`, or if it does not end at nation.json `year`.
+**Growth** (states and `nation.nation`): `growth = projected population 2026 / population 2011 − 1` (0.1756 =
++17.56%), `growth_years = [2011, 2026]`, from the NCP/MoHFW *Population Projections 2011–2036* (source
+`population_projections`): a projection (≈), not a count. Cities have `growth: null` (there are no city projections)
+but the same `growth_years`. `check` fails if a state or the nation has no growth while `growth_years` is set.
 
 ## states.json
 
-A list in the same order as world.json `states`, each with the same economic fields as a city (`population`, `employed`,
-`yields`, `jobs`, medians, `unemployment`, `rent_burden`, `gdp`, …) plus `fips`, `abbr`, `name`,
-`growth`/`growth_years` (as above), `ranks: {yieldKey: 1..49}` (1 = largest), and `label: {x, y, angle, size}` (null
-for a state without hexes, i.e. DC). `label` is an optional suggested anchor for the big state name: `angle` in degrees
-clockwise, `size` a suggested font height in map km, clamped to 14..110 km. The 14 km minimum can exceed very small
-states (RI, DE), so the frontend should still clamp or hide those labels. The frontend may compute its own.
+A list in the same order as world.json `states` (all 36 states and union territories), each with the same economic
+fields as a city plus `code`, `abbr`, `name`, `type` (`"state"` | `"ut"`), `pc_nsdp` (per capita Net State Domestic
+Product, ₹, current prices, same year as `gdp_year`; RBI table 19), `population_2026` (≈ projection),
+`growth`/`growth_years` (as above), `ranks: {yieldKey: 1..36}` (1 = largest; null where the yield is null) and
+`label: {x, y, angle, size}`. Census figures are the sums of the state's current districts (counties.json), i.e.
+Census 2011 on today's borders. `gdp` is the state's GSDP (RBI Handbook of Statistics on Indian States, table 21) for
+the newest year most states report (2024-25), an earlier year where a state has not reported it (`gdp_year` says
+which); `null` for Dadra and Nagar Haveli and Daman and Diu, and Lakshadweep, which RBI does not cover.
+`gdp_estimated` is `false`. `label` is an optional suggested anchor for the big state name: `angle` in degrees clockwise,
+`size` a suggested font height in map km, clamped to 14..110 km. The 14 km minimum can exceed very small UTs, so the
+frontend should still clamp or hide those labels.
 
 Also, per state:
 
 ```jsonc
-"land": {"forest": 0.312, "crop": 0.204, "pasture": 0.051, "grass": 0.12, "shrub": 0.08, "wetland": 0.06,
-         "developed": 0.044},   // or null (no hexes, i.e. DC)
-"energy": {"unit": "MW", "total": 30530,
-           "by_type": {"nuclear": 3937, "hydro": 0, "coal_plant": 0, "gas_plant": 5100, "geothermal": 0,
-                       "pumped_storage": 0, "wind": 0, "solar": 7250, "battery": 4200},
-           "sites": {"nuclear": 1, "hydro": 0, "...": 0},
-           "note": "Only the mapped sites in resources.json ... not the state's total capacity."}
+"land": {"forest": 0.312, "crop": 0.204, "pasture": 0, "grass": 0.12, "shrub": 0.08, "wetland": 0.06,
+         "developed": 0.044},   // or null (no hexes with land-cover samples)
+"energy": null                  // {unit, total, by_type, sites, note} once resources.json is built (Phase 6)
 ```
 
 * **`land`**: land-cover shares as **0..1 fractions**: the mean of world.json `pct` over the state's cells
-  (`owner == index`) that have land-cover samples (`cover > 0`). Keys are world.json `pct` keys. `null` for a state
-  without such cells (DC).
+  (`owner == index`) that have land-cover samples (`cover > 0`). Keys are world.json `pct` keys.
 * **`energy`**: MW summed from resources.json items whose `cell` is in the state, for every resource type with unit
-  `MW` (all such types appear; `0` means no mapped site, a real zero for the map, not for the state). **It only counts
-  the mapped sites above each type's threshold** (e.g. gas plants ≥ 1,500 MW, wind ≥ 500 MW per hex; see the types'
-  `description`), so it is **not** the state's total generating capacity; `note` says so in plain words for the UI.
-  Items count in their resources.json `state`; a site EIA files once per state (Hoover Dam, AZ + NV) is one item
-  and counts in the state of its larger part. `sites` = number of mapped sites per type.
-  `energy` is `null` if resources.json was not built.
+  `MW`; **only the mapped sites above each type's threshold**, so not the state's total capacity; `note` says so.
+  `null` while resources.json is not built.
 
 ## nation.json
 
 ```jsonc
 {
-  "vintage": "ACS 2025 1-year", "year": 2025,
-  "gdp_vintage": "BEA CAGDP2, 2024",
-  "nation": { /* same economic shape as a city */ },
+  "vintage": "Census of India 2011, Primary Census Abstract", "year": 2011,
+  "gdp_vintage": "RBI Handbook of Statistics on Indian States 2025-26, tables 19 and 21 (current prices); GSDP 2024-25",
+  "projection_vintage": "NCP/MoHFW Population Projections 2011-2036 (July 2020), Table 21",
+  "currency": "INR",
+  "nation": { /* same economic shape as a city; gdp = Σ GSDP of the states that report the year, "gdp_states": 32 */ },
   "yields": [{"key": "food", "icon": "y-food", "emoji": "🌾", "label": "Food", "color": "#7fbf3f",
-              "unit": "workers|usd", "description": "..."}],
-  "industries": {"agriculture": "Agriculture, forestry, fishing & hunting"}
+              "unit": "workers|inr", "industries": ["cultivators", "agri_labourers"], "description": "..."}],
+  "industries": {"cultivators": "Cultivators", "...": "..."},   // jobs keys → labels (Census 2011 B-04 groups)
+  "gdp_industries": {}
 }
 ```
+
+The yields (`pipeline/build/economy.py`): **Food** = main cultivators + main agricultural labourers (PCA);
+**Production** = main workers in mining, manufacturing (household industry included) and construction (B-04);
+**Gold** = GSDP in ₹ (unit `inr`); **Science** = main workers in information & communication and finance, real estate
+and professional services (B-04 J, K–M); **Culture** = main workers in arts, entertainment and other services,
+domestic work included (B-04 R–U, one group in the Census). Main workers worked six months or more in the year before
+1 March 2011; all job counts are from 2011.
 
 ## lenses.json
 
@@ -300,38 +297,38 @@ additive: oil and gas items each carry their whole play's area, so summing them 
 
 ## counties.json
 
-One row per county on the map (the lower 48 + DC, world.json `counties` order), **column-oriented**:
+One row per **district** on the map (world.json `counties` order, all 735; the file keeps its US-era name so `web/`
+needs no renaming, and `districts.json` already means City-view districts), **column-oriented**:
 
 ```jsonc
 {
-  "vintage": "ACS 2024 5-year",
+  "vintage": "Census of India 2011 on 2021 district borders (geoBoundaries); GSDP: RBI Handbook 2025-26",
+  "method": "...",   // the crosswalk rules (pipeline/build/census_districts.py), for the Almanac
   "fields": [{"key": "population", "label": "Population", "format": "int", "unit": "people", "higher_is": "neutral",
-              "source": "acs_5yr", "description": "..."}],    // one entry per column, in column order
-  "columns": ["geoid", "name", "state", "population", "land_km2", "density", "income", "home_value", "poverty",
-              "median_age", "foreign_born", "bachelors", "broadband", "commute", "homeownership", "uninsured",
-              "forest", "crop", "pasture", "developed", "cbsa", "cell"],
-  "rows": [["01001", "Autauga County", "AL", 59285, 1539.6, 38.5, 69841, 197900, 0.11, 39.1, ...,  "33860"]]
+              "source": "census2011_pca", "description": "..."}],    // one entry per column, in column order
+  "columns": ["code", "name", "state", "population", "population_2026", "households", "land_km2", "density",
+              "literacy", "sex_ratio", "urban", "sc", "st", "employed", "food", "production", "science", "culture",
+              "gold", "forest", "crop", "grass", "developed", "method", "census_2011", "city", "cell"],
+  "rows": [["76128533B87833640460819", "Hardwar", "UK", 1890422, 2247901, 338104, 2306, 820.0, 0.7343, 880, ...]]
 }
 ```
 
-`rows[i][j]` is column `columns[j]` of county i; `fields` describes each column (`fields[j].key == columns[j]`).
-`format` is one of the lens formats plus `text` (geoid, name, state, cbsa) and `km2`; as in lenses, `pct` values are
-**0..1 fractions**. County metrics are computed exactly as the matching lenses (lens id `age` → `median_age`, `home` →
-`home_value`). `density` = ACS population ÷ Gazetteer land area (people / km²). Land shares (`forest`, `crop`,
-`pasture`, `developed`, same groupings as world.json `pct`) are the mean of the hex shares over the county's sample
-points (`_world.county_samples`: a hex counts once per sample of the county in it), `null` for small counties that no
-sample hits. `cbsa` is the cities.json id of the metro/micro area the county belongs to (OMB delineation), or `null`
-(not in a CBSA, or in one too small for ACS 1-year data and so not in cities.json). `cell` (format `int`) is a
-representative US land cell: the one nearest the county's Gazetteer centre point, in its own state where possible, so a
-county smaller than a hex can still be ringed and framed. `null` always means no data.
+`rows[i][j]` is column `columns[j]` of district i; `fields` describes each column (`fields[j].key == columns[j]`).
+`format` is one of the lens formats plus `text`, `km2` and `inr` (rupees); `pct` values are **0..1 fractions**.
 
-**Faith, wellbeing, disaster and veteran columns** (`pipeline/build/counties.py` `community_fields`; `fields` describe
-each, same null rules), after `cell`, in this order: `faith` (float, adherents per 100 residents, 1 decimal; null for CT), `faith_tradition` (text: a `faith_tradition`
-category id), `amenities` (float index, 1 decimal), `mhlth` (pct, PLACES age-adjusted frequent mental distress),
-`loneliness` (pct, PLACES; null in about 845 counties of states PLACES 2025 left out), `disasters` (int, DR declarations
-since 2000-01-01, 0 = none), `veterans` (int, `B21001_002`), `veterans_pct` (pct of civilians 18+), `armed_forces` (int,
-ACS `B23025_006`), `armed_forces_pct` (pct of population 16+). A column whose source interim is missing is all null.
-Categorical county columns are `text` (the category id), not `category`.
+* **Census 2011 on today's districts** (`pipeline/build/census_districts.py`). Each 2011 district (DataMeet outline)
+  is sampled on an equal-area grid and the points are looked up in today's districts. Rural people (and every rural
+  count) follow area, urban people follow built-up land (ESA WorldCover), only into districts of the state(s) the 2011
+  state became; slivers under 2% are dropped and the rest rescaled, so each person is counted once. `method`:
+  `"exact"` = the district is one 2011 district (the census's own figures); `"estimate"` = its borders changed (≈);
+  `null` = no census data (the polygon over Gilgit-Baltistan and PoK, where the Census could not count; every count is
+  then null). `census_2011` lists the 2011 district codes, biggest share first.
+* `population_2026` ≈ 2011 population × the state's projected growth to 2026. `gold` ≈ the state's GSDP × the
+  district's share of the state's 2011 population (null for the two UTs without GSDP). `density` = population ÷
+  `land_km2` (area of the simplified geoBoundaries outline). Land shares (`forest`, `crop`, `grass`, `developed`) are
+  the mean of the hex shares over the district's sample points, null for districts no sample hits.
+* `city` is the cities.json id of the biggest city whose `counties` include the district, or null. `cell` (format
+  `int`) is a representative Indian land cell near the district's centre, in its own state where possible.
 
 ## Optional map-layer files
 

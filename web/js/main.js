@@ -560,11 +560,27 @@ async function main() {
     afterSelect();
   }
 
-  function selectState(idx, { fly = false } = {}) {
+  // The clicked district (index into world.json counties) as a counties.json row object, or null.
+  function districtRow(k) {
+    const d = app.data?.counties;
+    if (k == null || k < 0 || !d?.rows?.[k]) return null;
+    return Object.fromEntries(d.columns.map((c, j) => [c, d.rows[k][j]]));
+  }
+
+  function selectState(idx, { fly = false, cell = null } = {}) {
     if (idx == null || !w.raw.states[idx]) return clearSelection();
     state.selectedCity = null;
     state.selectedState = idx;
-    app.panels.state(idx, panelCtx());
+    // A cell owned by one state but sampled into another state's district (border slivers) shows the state only.
+    let k = cell != null && cell >= 0 ? w.raw.county[cell] : -1;
+    if (k >= 0 && w.raw.counties[k]?.state !== w.raw.states[idx].code) k = -1;
+    state.selectedDistrict = k >= 0 ? k : null;
+    const open = () => app.panels.state(idx, { ...panelCtx(), district: districtRow(state.selectedDistrict),
+      districtFields: app.data?.counties?.fields || null, districtLoading: state.selectedDistrict != null && !app.data?.counties });
+    open();
+    if (state.selectedDistrict != null && !app.data?.counties) {
+      loadData("counties").then(() => { if (state.selectedState === idx && state.selectedDistrict === k) open(); });
+    }
     if (fly) focusState(idx);
     announce(`${stateName(idx)} selected.`);
     afterSelect();
@@ -574,6 +590,7 @@ async function main() {
     const had = state.selectedCity || state.selectedState != null;
     state.selectedCity = null;
     state.selectedState = null;
+    state.selectedDistrict = null;
     app.panels.close();
     if (had) announce("Selection closed.");
     afterSelect();
@@ -1040,7 +1057,8 @@ async function main() {
       if (city) selectCity(city);
       else if (owner >= 0) {
         // On phones the bottom sheet would hide the state, so bring it into the visible part of the map.
-        if (owner !== state.selectedState) selectState(owner, { fly: isMobile() });
+        const k = w.raw.county[cell];
+        if (owner !== state.selectedState || (k >= 0 && k !== state.selectedDistrict)) selectState(owner, { fly: isMobile() && owner !== state.selectedState, cell });
       } else if (state.selectedCity || state.selectedState != null) clearSelection();
     }, DOUBLE_MS);
     // A click changes what is on screen (a panel, a mode, a flight), so drop the tooltip until the pointer moves again.

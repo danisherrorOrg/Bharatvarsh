@@ -1,13 +1,18 @@
-"""States: the same economic profile as a city (ACS 1-year + BEA GDP), ranks, and a label anchor.
+"""States and union territories: the same economic profile as a city (Census 2011 + RBI GSDP), ranks, a label anchor.
 
+Census figures are the sums of the state's current districts (census_districts.py), i.e. Census 2011 on today's
+borders: for a state whose borders have not changed they equal the census's own state totals; Andhra Pradesh and
+Telangana, Jammu and Kashmir and Ladakh, and the merged Dadra and Nagar Haveli and Daman and Diu are re-assembled
+from their districts. `population_2026` and `growth` (2011 → 2026) are the NCP/MoHFW projections (≈). Gold is the
+state's GSDP (RBI), null for the two UTs RBI does not cover (Dadra and Nagar Haveli and Daman and Diu, Lakshadweep).
 Also land-cover shares over the state's hexes and the MW of the power plants mapped in resources.json
 (only the sites above each type's threshold, so not the state's total capacity).
 
-Ranks are among the lower 48 + DC (1 = largest). The label anchor is the state's
+Ranks are among the 36 states and UTs (1 = largest). The label anchor is the state's
 "pole of inaccessibility" on the hex map (the hex farthest from the border, by hex
 steps, or one nearly as deep that fits a bigger name), turned along the state's long axis
 when that helps, and sized to fit the run of the state's own hexes through the anchor.
-`size` assumes ~0.6 em per character; for very small states (RI, DE) the 14 km minimum
+`size` assumes ~0.6 em per character; for very small UTs (Chandigarh, Puducherry) the 14 km minimum
 can exceed the state, so the frontend should still clamp or hide those labels.
 """
 
@@ -20,17 +25,16 @@ from collections import deque
 from ..core.hexgrid import HexGrid
 from ..core.paths import WEB_DATA
 from ..core.store import load_interim, write_web
-from .growth import Growth
-from .yields import YIELDS, economy, gdp_profile
+from .economy import YIELDS, jobs_from_b04, latest_gsdp, newest_common_year, profile
 
-REQUIRES = ["_world", "census_boundaries", "acs_1yr", "bea_gdp", "pep_population", "resources.json"]
+REQUIRES = ["_world", "_census_districts", "rbi_gsdp", "population_projections", "resources.json"]
 PRODUCES = ["states.json"]
 
 MIN_LABEL_KM, MAX_LABEL_KM = 14.0, 110.0  # suggested font height range, map km
 
 
 def label_anchor(grid: HexGrid, owner: list[int], s: int, name: str) -> dict | None:
-    """{x, y, angle, size} for state index `s`, or None if it owns no hex (e.g. DC).
+    """{x, y, angle, size} for state index `s`, or None if it owns no hex.
 
     angle: degrees, clockwise on screen (y down), in (-90, 90]. size: suggested font height in map km.
     """
@@ -119,7 +123,7 @@ ENERGY_NOTE = ("Only the power plants and wind/solar/battery clusters mapped as 
 
 
 def land_shares(world: dict, s: int) -> dict | None:
-    """Mean world `pct` (0..100) over the state's cells with land-cover samples, as 0..1 fractions."""
+    """Mean world `pct` (0..100) over the state's cells with land-cover samples, as 0..1 fractions; None if none."""
     pct, cover, owner = world.get("pct"), world.get("cover"), world["owner"]
     if not pct or not cover:
         return None
@@ -151,38 +155,77 @@ def energy_by_state() -> dict[str, dict] | None:
     return out
 
 
+GROWTH_FROM, GROWTH_TO = "2011", "2026"
+
+
+def add_records(recs: list[dict | None]) -> dict | None:
+    """Key-wise sum of count records (PCA or B-04); None if there are none or one is missing."""
+    recs = [r for r in recs]
+    if not recs or any(r is None for r in recs):
+        return None
+    out = {}
+    for k in recs[0]:
+        vals = [r.get(k) for r in recs]
+        out[k] = None if any(v is None for v in vals) else sum(vals)
+    return out
+
+
+def projected(proj: dict | None) -> tuple[int | None, float | None, list[int] | None]:
+    """(population 2026, growth 2011 → 2026, [2011, 2026]) from a projections row (≈)."""
+    if not proj or not proj.get(GROWTH_FROM) or not proj.get(GROWTH_TO):
+        return None, None, None
+    return proj[GROWTH_TO], round(proj[GROWTH_TO] / proj[GROWTH_FROM] - 1, 4), [int(GROWTH_FROM), int(GROWTH_TO)]
+
+
+def state_census(state_codes: list[str], state_of: dict[str, str], census: dict) -> list[dict]:
+    """Per state: {"pca": total, "urban": urban PCA, "b04": B-04 total} summed over its current districts."""
+    rows = census["districts"]
+    out = []
+    for code in state_codes:
+        mine = [r for r in rows if state_of[r["code"]] == code and r["pca"] is not None]
+        out.append({
+            "pca": add_records([r["pca"]["total"] for r in mine]),
+            "urban": add_records([r["pca"]["urban"] for r in mine]),
+            "b04": add_records([r["b04"]["total"] for r in mine]),
+        })
+    return out
+
+
 def build() -> None:
     world = load_interim("_world")
-    acs_all = load_interim("acs_1yr")
-    acs = acs_all["geos"]
-    growth = Growth(load_interim("pep_population"), acs_all["year"])  # Census estimates, see growth.py
-    bea = load_interim("bea_gdp")
+    census = load_interim("_census_districts")
+    rbi = load_interim("rbi_gsdp")
+    proj = load_interim("population_projections")
     grid = HexGrid(**world["grid"])
     owner = world["owner"]
-    names = {s["fips"]: s for s in load_interim("census_boundaries")["states"]}
+    meta = json.loads((WEB_DATA / "world.json").read_text())
+    state_of = {c["code"]: c["state"] for c in meta["counties"]}
+    names = {s["code"]: s for s in meta["states"]}
 
     energy = energy_by_state()
     if energy is None:
         print("    resources.json not built yet: energy left null")
     states = []
-    for i, fips in enumerate(world["states"]):
-        meta = names.get(fips, {"abbr": None, "name": fips})
-        rec = acs.get("0400000US" + fips, {})
-        econ = economy(rec, gdp_profile(bea["states"].get(fips), bea["year"]))
-        states.append(
-            {
-                "fips": fips,
-                "abbr": meta["abbr"],
-                "name": meta["name"],
-                **econ,
-                "growth": growth.state(fips),
-                "growth_years": growth.years,
-                "ranks": {},
-                "label": label_anchor(grid, owner, i, meta["name"]),
-                "land": land_shares(world, i),
-                "energy": dict(energy.get(meta["abbr"]) or energy[""]) if energy is not None else None,
-            }
-        )
+    for i, (code, cen) in enumerate(zip(world["states"], state_census(world["states"], state_of, census))):
+        m = names[code]
+        gold, year = latest_gsdp(rbi, code)
+        pop26, growth, years = projected(proj["states"].get(code))
+        pc = rbi["pc_nsdp"].get(code, {}).get(year) if year else None
+        states.append({
+            "code": code,
+            "abbr": m["abbr"],
+            "name": m["name"],
+            "type": m["type"],
+            **profile(cen["pca"], jobs_from_b04(cen["b04"]), urban=cen["urban"], gold=gold, gold_year=year),
+            "pc_nsdp": round(pc) if pc is not None else None,
+            "population_2026": pop26,
+            "growth": growth,
+            "growth_years": years,
+            "ranks": {},
+            "label": label_anchor(grid, owner, i, m["name"]),
+            "land": land_shares(world, i),
+            "energy": dict(energy.get(m["abbr"]) or energy[""]) if energy is not None else None,
+        })
     for y in YIELDS:
         key = y["key"]
         ranked = sorted((s for s in states if s["yields"][key] is not None), key=lambda s: -s["yields"][key])
@@ -191,6 +234,7 @@ def build() -> None:
         for s in states:
             s["ranks"].setdefault(key, None)
     write_web("states.json", states)
-    no_label = [s["abbr"] for s in states if not s["label"]]
-    print(f"    {len(states)} states" + (f"; no hexes (no label anchor): {', '.join(no_label)}" if no_label else ""))
-
+    no_gold = [s["abbr"] for s in states if s["yields"]["gold"] is None]
+    older = [f"{s['abbr']} {s['gdp_year']}" for s in states if s["gdp_year"] and s["gdp_year"] != newest_common_year(rbi)]
+    print(f"    {len(states)} states/UTs; Gold (GSDP) {newest_common_year(rbi)}"
+          + (f", older year for {', '.join(older)}" if older else "") + (f"; no GSDP: {', '.join(no_gold)}" if no_gold else ""))

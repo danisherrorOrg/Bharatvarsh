@@ -30,7 +30,7 @@ class ParentStateTest(unittest.TestCase):
         self.assertEqual(ib.parent_state([square(-5, 3, 1)], STATES), 0)  # an island off state A's coast
 
     def test_overrides_and_names(self):
-        self.assertEqual(set(ib.STATE_OVERRIDE.values()), {"IN-DH", "IN-PY", "IN-NL"})
+        self.assertEqual(set(ib.STATE_OVERRIDE.values()), {"IN-DH", "IN-PY", "IN-NL", "IN-AS"})
         self.assertEqual(ib.clean("North  & Middle Andaman"), "North & Middle Andaman")
         self.assertEqual(ib.clean("North "), "North")
         self.assertTrue(set(ib.ISO_FIX.values()) <= ib.UTS | {"IN-MZ", "IN-TS"})
@@ -57,5 +57,6 @@ class PendingTest(unittest.TestCase):
 
     def test_pending_outputs(self):
         out = pending_outputs()
-        self.assertEqual(out["cities.json"], "Phase 4")
+        self.assertEqual(out["lenses.json"], "Phase 5")
+        self.assertNotIn("cities.json", out)
         self.assertNotIn("world.json", out)

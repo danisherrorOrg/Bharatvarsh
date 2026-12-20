@@ -1,80 +1,86 @@
-"""Cities = metro/micro areas with ACS 1-year data, placed at their principal city.
+"""Cities = Census 2011 urban agglomerations (UAs) and towns of 1 lakh (100,000) people or more, at their main town.
 
-Each city keeps its true position (x, y) and gets one land cell for its banner:
-the cell under the principal city, snapped to the nearest US land cell when that
-is water or foreign, and nudged up to 2 rings away when a bigger city already
-holds it. GDP (Gold) is the sum of the metro's counties from BEA CAGDP2.
-Population growth (2021 → the ACS year) comes from the Census population estimates, which
-cover every year on today's metro borders (see growth.py).
-For the City view each city also gets its member counties, a hex footprint (cells where most
-county samples are member counties), its yearly population series, ranks among all cities and
-its 5 nearest peers by population (see docs/DATA_CONTRACTS.md).
+The Census list has 298 UAs (a city and its contiguous suburbs, e.g. Greater Mumbai UA) and 170 towns outside any UA;
+the UA's member towns play the part that a US metro's member counties played. Every number is the Census's own for
+the UA (Primary Census Abstract), except:
+
+* the industries other than farming (Production, Science, Culture and the jobs list) are not tabulated for UAs: the
+  UA's main workers who are not cultivators or agricultural labourers are split in the proportions of the **urban**
+  B-04 counts of the 2011 district(s) the UA lies in, weighted by the UA's people in each (≈, `jobs_estimated`);
+* Gold is the state's GSDP times the UA's share of the state's people in 2011 (≈, `gdp_estimated`), see economy.py.
+
+Position: GeoNames (no coordinates in the Census). The UA's name and its first member town are matched against
+GeoNames names and their other spellings, among places in the UA's 2011 state(s) (a hex's state, by the map); the
+biggest match wins. Places GeoNames misses are listed in POSITION (Wikipedia
+coordinates); a GeoNames point counts as in a state if a hex within STATE_REACH rings belongs to it (coasts, borders). Each city keeps its true position (x, y) and gets
+one land cell for its banner, as before: the cell under its point, snapped to the nearest Indian land cell when that is
+water or foreign, and nudged up to 2 rings away when a bigger city already holds it.
 """
 
 from __future__ import annotations
 
+import json
 import math
 import re
+import unicodedata
 
 from ..core.geo import MapProjection
 from ..core.hexgrid import HexGrid
+from ..core.paths import WEB_DATA
 from ..core.store import load_interim, load_interim_payload, write_web
-from .growth import Growth
-from .yields import GDP_INDUSTRIES, INDUSTRY_LINES, YIELDS, bea_combos, economy, gdp_profile, sum_counties
+from .census_districts import STATES_2011
+from .economy import INDUSTRIES, YIELDS, census_state_pop, jobs_from_b04, latest_gsdp, newest_common_year, profile, share_gold
+from .states import add_records, projected
 
-REQUIRES = ["_world", "census_gazetteer", "acs_1yr", "acs_5yr", "cbsa_delineation", "bea_gdp", "pep_population"]
+REQUIRES = ["_world", "_census_districts", "census2011_pca", "census2011_b04", "geonames_cities", "rbi_gsdp",
+            "population_projections"]
 PRODUCES = ["cities.json", "nation.json"]
 
-NON_CONUS = {"AK", "HI", "PR"}
-CAPITAL_CBSA = "47900"  # Washington-Arlington-Alexandria, DC-VA-MD-WV
-DISPLAY_NAME = {"Boise City": "Boise"}  # official CBSA names that read oddly on a map
-HYPHENATED = {"Winston-Salem", "Wilkes-Barre", "Sedro-Woolley", "Lee's Summit", "Coeur d'Alene"}
-PLACE_SUFFIX = re.compile(
-    r" (city|town|village|borough|municipality|CDP|city and borough|urban county|"
-    r"metropolitan government|consolidated government|unified government)\b.*$"
-)
+CAPITAL = "07-500100000"  # Delhi UA
+# Census 2011 names → names in use today (official renamings since 2011) or the usual short form.
+DISPLAY_NAME = {
+    "Greater Mumbai": "Mumbai", "Bruhat Bangalore": "Bengaluru", "Ahmadabad": "Ahmedabad", "Gurgaon": "Gurugram",
+    "Allahabad": "Prayagraj", "Mysore": "Mysuru", "Mangalore": "Mangaluru", "Belgaum": "Belagavi",
+    "Gulbarga": "Kalaburagi", "Hubli-Dharwad": "Hubballi-Dharwad", "Bellary": "Ballari", "Shimoga": "Shivamogga",
+    "Tumkur": "Tumakuru", "Ahmadnagar": "Ahilyanagar", "GVMC": "Visakhapatnam", "Nanded Waghala": "Nanded",
+    "Raurkela": "Rourkela", "Medninagar": "Medininagar", "S.A.S. Nagar": "Mohali", "Bulandshahar": "Bulandshahr",
+}
+# Census names that GeoNames spells otherwise (and that DISPLAY_NAME does not already cover).
+ALIAS = {"Chilakaluripet": "Chilakalurupet", "Ahmadnagar": "Ahilyanagar"}
+# Towns GeoNames cities15000 lacks: (lon, lat) from the English Wikipedia article's coordinates, read through
+# https://en.wikipedia.org/w/api.php?action=query&prop=coordinates&titles=<article> on 2026-12-20.
+POSITION: dict[str, tuple[float, float]] = {
+    "08-500800000": (76.71594, 26.47171),  # Gangapur City
+    "19-502400000": (88.52, 23.08),        # Chakdaha
+    "19-503000000": (88.297085, 22.681041),  # Dankuni
+    "32-501000000": (76.33, 10.3),         # Chalakudy
+    "32-501200000": (76.59542, 10.0683),   # Kothamangalam, Kerala
+    "34-500100000": (79.82902833, 11.93401361),  # Puducherry ("Pondicherry"; its hex is drawn as Tamil Nadu)
+    # Ballia, Uttar Pradesh: GeoNames has only a Ballia in Bihar; Wikidata Q7180187 coordinate (P625),
+    # https://www.wikidata.org/wiki/Special:EntityData/Q7180187.json
+    "09-505900000": (84.151944444444, 25.7625),
+}
+STATE_REACH = 2  # a GeoNames point counts as in a state if a hex of it lies within this many rings (borders, coasts)
+FOOTPRINT_RINGS = [(5_000_000, 2), (1_000_000, 1)]  # cities of at least this many people take this many rings
+FOOTPRINT_DEVELOPED = 30  # % built-up (world pct.developed) for a neighbouring hex to join a footprint
+PEERS = 5
+RANK_KEYS = ["population", "gdp", "gdp_per_capita", "growth"] + [y["key"] for y in YIELDS]
+STATUS = re.compile(r"\s*\((?:[^()]*)\)\s*$")  # "(M Corp.)", "(M Cl + OG)", "(CT)" …
 
 
-def parse_cbsa_name(full: str) -> tuple[str, list[str]]:
-    """'Dallas-Fort Worth-Arlington, TX Metro Area' → ('Dallas', ['TX'])."""
-    base = re.sub(r" (Metro|Micro) Area$", "", full)
-    cities, _, states = base.rpartition(", ")
-    first = cities
-    for h in HYPHENATED:
-        if cities.startswith(h):
-            first = h
-            break
-    else:
-        first = re.split(r"--|-|/", cities)[0]
-    return first.strip(), states.split("-")
+def clean_name(name: str) -> str:
+    """'Greater Mumbai UA' → 'Greater Mumbai'; 'Ludhiana (M Corp.)' → 'Ludhiana'; '(a) Srinagar (M Corp.+OG)' →
+    'Srinagar'."""
+    name = re.sub(r"^\([a-z]+\)\s*", "", " ".join(name.split()))
+    name = re.sub(r"\s+U\.?\s*A\.?$", "", name)
+    while STATUS.search(name):
+        name = STATUS.sub("", name)
+    return name.strip()
 
 
-def name_matches(pname: str, name: str) -> bool:
-    return pname == name or pname.startswith((name + " ", name + "-", name + "/"))
-
-
-def principal_place(places_by_state: dict, name: str, state: str):
-    """Fallback: the Gazetteer place best matching `name` in `state` (exact name first, then largest)."""
-    best = None
-    for p in places_by_state.get(state, ()):
-        pname = p["name"]
-        if not name_matches(pname, name):
-            continue
-        rest = PLACE_SUFFIX.sub("", pname)
-        exact = rest == name or rest.startswith(name + "-")
-        score = (exact, p["aland_km2"])
-        if best is None or score > best[0]:
-            best = (score, p)
-    return best[1] if best else None
-
-
-def delineated_place(principals: list[dict], places_by_geoid: dict, name: str, states: list[str]):
-    """The OMB principal city that the CBSA title names first, as a Gazetteer place."""
-    for p in principals:
-        place = places_by_geoid.get(p["place_geoid"])
-        if place and name_matches(PLACE_SUFFIX.sub("", p["name"]), name) and place["usps"] in states:
-            return place
-    return None
+def norm(s: str) -> str:
+    s = unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode().lower()
+    return re.sub(r"[^a-z]", "", s)
 
 
 def ring_search(grid: HexGrid, start: int, max_rings: int):
@@ -94,7 +100,7 @@ def ring_search(grid: HexGrid, start: int, max_rings: int):
 
 
 def nearest_land(grid: HexGrid, owner: list[int], cell: int, x: float, y: float, state: int, max_rings=8):
-    """Nearest US land cell to (x, y), preferring `state`: the first ring with land, plus one more."""
+    """Nearest Indian land cell to (x, y), preferring `state`: the first ring with land, plus one more."""
     found_ring = None
     best = None
     for ring, c in ring_search(grid, cell, max_rings):
@@ -123,38 +129,6 @@ def free_cell(grid: HexGrid, owner, taken: set, cell: int, x: float, y: float, s
     return best[1] if best else None
 
 
-FOOTPRINT_MAJORITY = 4  # of a cell's 7 county samples
-PEERS = 5
-RANK_KEYS = ["population", "gdp", "gdp_per_capita", "growth"] + [y["key"] for y in YIELDS]
-
-
-def footprints(world: dict, members: dict[str, list[str]]) -> dict[str, set[int]]:
-    """CBSA code → US land cells where at least FOOTPRINT_MAJORITY of the 7 county samples are member counties."""
-    cbsa_of = {g: code for code, geoids in members.items() for g in geoids}
-    by_index = [cbsa_of.get(g) for g in world["counties"]]
-    out: dict[str, set[int]] = {}
-    for cell, s in enumerate(world["county_samples"]):
-        if not s or world["owner"][cell] < 0:
-            continue
-        votes: dict[str, int] = {}
-        for k in s:
-            code = by_index[k] if k >= 0 else None
-            if code:
-                votes[code] = votes.get(code, 0) + 1
-        for code, n in votes.items():
-            if n >= FOOTPRINT_MAJORITY:
-                out.setdefault(code, set()).add(cell)
-    return out
-
-
-def pop_series(pep: dict | None, code: str, members: list[str] | None) -> dict | None:
-    """{year: population} from the PEP metro file, or None (missing, or a different county list, as for growth)."""
-    rec = pep["cbsa"].get(code) if pep else None
-    if not rec or not rec.get("pop") or (members is not None and set(members) != set(rec["counties"])):
-        return None
-    return {str(y): (round(v) if v is not None else None) for y, v in zip(pep["years"], rec["pop"])}
-
-
 def add_ranks(cities: list[dict]) -> None:
     """ranks: 1 = highest among all cities, null where the value is null (cities are sorted by population,
     so ties keep population order). peers: the PEERS cities closest in population (by ratio)."""
@@ -180,103 +154,138 @@ def add_ranks(cities: list[dict]) -> None:
         c["peers"] = [cities[j]["id"] for _, j in near[:PEERS]]
 
 
+def city_jobs(ua: dict, b04: dict) -> dict[str, int | None]:
+    """≈ main workers per industry for a UA: its own cultivators and agricultural labourers (PCA), and its other
+    main workers split like the urban B-04 workers of its 2011 districts (weighted by the UA's people in each)."""
+    farm = {"cultivators": ua["MAIN_CL_P"], "agri_labourers": ua["MAIN_AL_P"]}
+    rest = (ua["MAINWORK_P"] or 0) - sum(v or 0 for v in farm.values())
+    total_pop = sum(ua["district_pop"].values()) or 1
+    mix = dict.fromkeys(INDUSTRIES, 0.0)
+    for dt, pop in ua["district_pop"].items():
+        urban = b04.get(dt, {}).get("urban")
+        if not urban:
+            continue
+        jobs = jobs_from_b04(urban)
+        other = {k: v for k, v in jobs.items() if k not in farm}
+        n = sum(other.values())
+        for k, v in other.items():
+            mix[k] += (pop / total_pop) * (v / n if n else 0)
+    weight = sum(v for k, v in mix.items() if k not in farm)
+    out = dict(farm)
+    for k in INDUSTRIES:
+        if k not in farm:
+            out[k] = round(rest * mix[k] / weight) if weight else None
+    return out
+
+
+def locate(ua: dict, by_name: dict[str, list[dict]], allowed_states: set[str], states_near) -> tuple[dict | None, str]:
+    """The GeoNames place for a UA: its name, then its first member town, in its own state(s); biggest wins."""
+    names = [clean_name(ua["name"])] + [clean_name(t) for t in ua["towns"][:1]]
+    names = [ALIAS.get(n) or DISPLAY_NAME[n] for n in names if n in DISPLAY_NAME or n in ALIAS] + names
+    for n in names:
+        for part in [n] + re.split(r"[-/]", n)[:1]:
+            hits = [p for p in by_name.get(norm(part), []) if states_near(p["lon"], p["lat"]) & allowed_states]
+            if hits:
+                return max(hits, key=lambda p: p["population"]), part
+    return None, ""
+
+
 def build() -> None:
     world = load_interim("_world")
-    gaz = load_interim("census_gazetteer")
-    acs_payload = load_interim_payload("acs_1yr")
-    acs = acs_payload["data"]
-    acs5 = load_interim("acs_5yr")["geos"]
-    deline = load_interim("cbsa_delineation")
-    bea_payload = load_interim_payload("bea_gdp")
-    bea = bea_payload["data"]
+    pca_payload = load_interim_payload("census2011_pca")
+    pca = pca_payload["data"]
+    b04 = load_interim("census2011_b04")["districts"]
+    geo = load_interim("geonames_cities")["places"]
+    rbi_payload = load_interim_payload("rbi_gsdp")
+    rbi = rbi_payload["data"]
+    proj_payload = load_interim_payload("population_projections")
+    projections = proj_payload["data"]
+    census = load_interim("_census_districts")
     proj = MapProjection(**world["projection"])
     grid = HexGrid(**world["grid"])
     owner = world["owner"]
+    state_codes = world["states"]
+    abbr = {code: code.removeprefix("IN-") for code in state_codes}
 
-    state_index = {fips: i for i, fips in enumerate(world["states"])}
-    fips_of_usps = {g["usps"]: geoid[:2] for geoid, g in gaz["counties"].items()}
-    places_by_state: dict[str, list] = {}
-    for p in gaz["places"]:
-        places_by_state.setdefault(p["usps"], []).append(p)
-    places_by_geoid = {p["geoid"]: p for p in gaz["places"]}
-    county_pop = {k[9:]: r.get("B01003_001") for k, r in acs5.items()}
-    combos = bea_combos(bea, gaz["counties"])
-    pep = load_interim("pep_population")
-    growth = Growth(pep, acs["year"])
-    no_growth: dict[str, list[str]] = {}
+    by_name: dict[str, list[dict]] = {}
+    for p in geo:
+        for n in {p["name"], p["ascii"], *p["alt"]}:
+            by_name.setdefault(norm(n), []).append(p)
 
-    cities = []
-    fallbacks, centroid, split_gdp, no_gdp = [], [], [], []
-    for cbsa_id, rec in acs["cbsa"].items():
-        meta = gaz["cbsa"].get(cbsa_id)
-        if not meta:
-            continue
-        short, states = parse_cbsa_name(meta["name"])
-        if states[0] in NON_CONUS:
-            continue
-        econ_pop = rec.get("B01003_001")
-        if not econ_pop:
-            continue
-        place = delineated_place(deline["principal_cities"].get(cbsa_id, []), places_by_geoid, short, states)
-        if not place:
-            place = principal_place(places_by_state, short, states[0])
-            fallbacks.append(meta["name"])
-        if place:
+    def states_near(lon, lat) -> set[str]:
+        """States/UTs with a hex within STATE_REACH rings of the point (tolerates borders and coasts)."""
+        c = grid.cell_at(*proj(lon, lat))
+        if c < 0:
+            return set()
+        return {state_codes[owner[n]] for _, n in ring_search(grid, c, STATE_REACH) if owner[n] >= 0}
+
+    # A state's Census 2011 population on today's borders (the sum of its districts, as counties.json and
+    # states.json have it), so the Gold shares use one denominator everywhere.
+    meta = json.loads((WEB_DATA / "world.json").read_text())
+    state_pop = census_state_pop(census["districts"], {c["code"]: c["state"] for c in meta["counties"]})
+    gold_of = {code: latest_gsdp(rbi, code) for code in state_codes}
+
+    cities, unplaced, fallback = [], [], []
+    for ua in pca["uas"]:
+        allowed = set(STATES_2011.get(ua["state"], []))
+        name = clean_name(ua["name"])
+        if ua["id"] in POSITION:
+            lon, lat = POSITION[ua["id"]]
+        else:
+            place, matched = locate(ua, by_name, allowed, states_near)
+            if place is None:
+                unplaced.append(ua["name"])
+                continue
+            if norm(matched) != norm(name):
+                fallback.append(f"{name}→{place['name']}")
             lon, lat = place["lon"], place["lat"]
-        else:
-            lon, lat = meta["lon"], meta["lat"]
-            centroid.append(meta["name"])
         x, y = proj(lon, lat)
-
-        members = deline["counties"].get(cbsa_id)
-        est: set = set()
-        if members:
-            lines, split = sum_counties(members, bea, combos, county_pop, est)
-            if split:
-                split_gdp.append(meta["name"])
-        else:
-            lines = None
-        gdp = gdp_profile(lines, bea["year"], est)
-        if gdp["total"] is None:
-            no_gdp.append(meta["name"])
-
-        g, why = growth.cbsa(cbsa_id, members)
-        if why:
-            no_growth.setdefault(why, []).append(meta["name"])
-
-        cities.append(
-            {
-                "id": cbsa_id,
-                "name": DISPLAY_NAME.get(short, short),
-                "full": meta["name"],
-                "states": states,
-                "metro": meta["metro"],
-                "capital": cbsa_id == CAPITAL_CBSA,
-                "x": round(x, 1),
-                "y": round(y, 1),
-                "cell": grid.cell_at(x, y),
-                **economy(rec, gdp),
-                "growth": g,
-                "growth_years": growth.years,
-                "counties": sorted(members or []),
-                "pop_series": pop_series(pep, cbsa_id, members),
-            }
-        )
+        cell = grid.cell_at(x, y)
+        st = state_codes[owner[cell]] if cell >= 0 and owner[cell] >= 0 else None
+        if st not in allowed:  # on the coast or just across a state line: the nearest hex of its own state(s)
+            near = [(r, state_codes[owner[n]]) for r, n in ring_search(grid, max(cell, 0), 4)
+                    if owner[n] >= 0 and state_codes[owner[n]] in allowed]
+            st = near[0][1] if near else sorted(allowed)[0]
+        gold, year = gold_of[st]
+        pop26, growth, years = projected(projections["states"].get(st))
+        jobs = city_jobs(ua, b04)
+        econ = profile(ua, jobs, gold=share_gold(gold, ua["TOT_P"], state_pop[st]), gold_year=year,
+                       gold_estimated=True)
+        cities.append({
+            "id": ua["id"],
+            "name": DISPLAY_NAME.get(name, name),
+            "full": ua["name"] if ua["kind"] == "ua" else f"{ua['name']} (town)",
+            "kind": ua["kind"],
+            "states": [abbr[st]],
+            "metro": ua["kind"] == "ua",
+            "capital": ua["id"] == CAPITAL,
+            "x": round(x, 1),
+            "y": round(y, 1),
+            "cell": cell,
+            **econ,
+            "jobs_estimated": True,
+            "population_2026": round(ua["TOT_P"] * (1 + growth)) if growth is not None else None,
+            "growth": None,
+            "growth_years": years,
+            "towns": [clean_name(t) for t in ua["towns"]],
+            "districts_2011": sorted(ua["district_pop"]),
+            "pop_series": None,
+        })
     cities.sort(key=lambda c: -c["population"])
 
-    # Banner cells: on US land, one city per cell where possible (bigger cities choose first).
+    # Banner cells: on Indian land, one city per cell where possible (bigger cities choose first).
+    state_index = {code: i for i, code in enumerate(state_codes)}
     taken: set[int] = set()
     snapped, pulled, moved, shared = [], [], [], []
     for c in cities:
-        own = {state_index.get(fips_of_usps.get(u), -1) for u in c["states"]}
-        state = state_index.get(fips_of_usps.get(c["states"][0]), -1)
+        state = state_index["IN-" + c["states"][0]]
         cell = c["cell"]
         if cell < 0 or owner[cell] < 0:
             cell = nearest_land(grid, owner, max(cell, 0), c["x"], c["y"], state)
             snapped.append(c["name"])
-        elif owner[cell] not in own:
-            # A border city whose point falls just across the line: pull it back into its
-            # first state if that state has a free cell within 2 rings (the same reach as below).
+        elif owner[cell] != state:
+            # A border town whose point falls just across the line (Panchkula, Mohali by Chandigarh): pull it back
+            # into its own state if that state has a free cell within 2 rings.
             alt = free_cell(grid, owner, taken, cell, c["x"], c["y"], state)
             if alt is not None and owner[alt] == state:
                 cell = alt
@@ -291,49 +300,50 @@ def build() -> None:
         taken.add(cell)
         c["cell"] = cell
 
-    feet = footprints(world, deline["counties"])
-    own_only = []
+    # Footprint: the banner cell plus, for big cities, neighbouring Indian hexes that are mostly built up.
+    developed = world["pct"]["developed"]
+    county_code = world["counties"]
     for c in cities:
-        cells = feet.get(c["id"], set())
-        if c["cell"] not in cells:
-            if not cells:
-                own_only.append(c["name"])
-            cells = cells | {c["cell"]}
+        rings = next((r for p, r in FOOTPRINT_RINGS if c["population"] >= p), 0)
+        cells = {c["cell"]}
+        for _, n in ring_search(grid, c["cell"], rings):
+            if owner[n] >= 0 and developed[n] >= FOOTPRINT_DEVELOPED:
+                cells.add(n)
         c["footprint"] = sorted(cells)
+        c["counties"] = sorted({county_code[world["county"][k]] for k in cells if world["county"][k] >= 0})
     add_ranks(cities)
-    no_series = [c["name"] for c in cities if c["pop_series"] is None]
 
-    print(f"    {len(cities)} cities; principal city from OMB list 2 for {len(cities) - len(fallbacks)}")
+    print(f"    {len(cities)} cities ({sum(c['kind'] == 'ua' for c in cities)} UAs, "
+          f"{sum(c['kind'] == 'town' for c in cities)} towns)")
     for label, items in (
-        ("placed by name heuristic (no OMB principal-city match)", fallbacks),
-        ("placed at area centroid", centroid),
+        ("not placed (no GeoNames match; add to POSITION)", unplaced),
+        ("placed by their member town or another spelling", fallback),
         ("snapped off water/foreign cells", snapped),
         ("pulled back across a state line into their own state", pulled),
         ("moved to a free neighbouring cell", moved),
         ("still sharing a cell", shared),
-        ("GDP uses a population split of a BEA combined area", split_gdp),
-        ("without GDP", no_gdp),
-        ("with a one-hex footprint (no cell with a county-sample majority)", own_only),
-        ("without a population series", no_series),
-        *((f"without growth: {why}", names) for why, names in sorted(no_growth.items())),
     ):
         if items:
-            print(f"    {len(items)} {label}: {', '.join(items[:8])}{' …' if len(items) > 8 else ''}")
+            print(f"    {len(items)} {label}: {', '.join(items[:10])}{' …' if len(items) > 10 else ''}")
 
-    nat_rec = acs["geos"].get("0100000US", {})
-    nation = economy(nat_rec, gdp_profile(bea["nation"], bea["year"]))
-    nation["growth"] = growth.nation()
-    nation["growth_years"] = growth.years
+    # The nation: Census 2011 totals; Gold = the sum of the states' GSDP for the newest common year.
+    n_rec = pca["nation"]
+    year = newest_common_year(rbi)
+    gsdp = [r.get(year) for r in rbi["gsdp"].values() if r.get(year) is not None]
+    nat_jobs = jobs_from_b04(add_records([r["b04"]["total"] for r in census["districts"] if r["b04"]]))
+    nation = profile(n_rec["total"], nat_jobs, urban=n_rec["urban"], gold=sum(gsdp), gold_year=year)
+    pop26, growth, years = projected(projections["nation"])
+    nation.update({"population_2026": pop26, "growth": growth, "growth_years": years,
+                   "gdp_states": len(gsdp)})
     write_web("cities.json", cities)
-    write_web(
-        "nation.json",
-        {
-            "vintage": acs_payload["vintage"],
-            "year": acs["year"],
-            "gdp_vintage": bea_payload["vintage"],
-            "nation": nation,
-            "yields": YIELDS,
-            "industries": {k: label for k, (_, label) in INDUSTRY_LINES.items()},
-            "gdp_industries": GDP_INDUSTRIES,
-        },
-    )
+    write_web("nation.json", {
+        "vintage": pca_payload["vintage"],
+        "year": 2011,
+        "gdp_vintage": f"{rbi_payload['vintage']}; GSDP {year}",
+        "projection_vintage": proj_payload["vintage"],
+        "currency": "INR",
+        "nation": nation,
+        "yields": [{k: v for k, v in y.items() if k != "industries"} | {"industries": y["industries"]} for y in YIELDS],
+        "industries": {k: label for k, (label, _) in INDUSTRIES.items()},
+        "gdp_industries": {},
+    })

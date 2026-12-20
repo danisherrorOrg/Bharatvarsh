@@ -148,7 +148,8 @@ New or rewritten sources in `pipeline/sources/` (one `Source` subclass per file,
       three whose simplified outlines miss it (`STATE_OVERRIDE`: Dadra and Nagar Haveli, Yanam, Phek). Names are
       whitespace-cleaned; "Hydrabad" → Hyderabad; the source's unnamed ("DATA NOT AVAILABLE") polygon over
       Gilgit-Baltistan and PoK is called "Gilgit-Baltistan and PoK (no district data)".
-      **LGD codes move to Phase 4.3**, where the 2011 → current district crosswalk needs them anyway.)
+      **LGD codes move to Phase 4.3**, where the 2011 → current district crosswalk needs them anyway. → Phase 4.3
+      matched by outline instead; no LGD codes needed.)
 - [x] **`natural_earth.py`:** set `BBOX = (61.0, 3.0, 104.0, 40.0)` (covers the hex grid, see Phase 2). Use `ne_10m_admin_0_countries_ind` for country
       outlines. The comments mention Canada and Mexico: change them to India's neighbours.
       (done 2026-12-20; river names Ganges/Godävari/Mahäna Nadï are written Ganga/Godavari/Mahanadi. The 1:50m
@@ -234,42 +235,71 @@ largest part in geoBoundaries, not Puducherry town; the two Kori Creek hexes are
 
 ---
 
-## Phase 4: Cities, states, districts and yields
+## Phase 4: Cities, states, districts and yields ✅
+
+Sources added (all in `pipeline/sources/`, listed in `web/data/sources.json`): `census2011_pca` (Primary Census
+Abstract, districts and UAs, NADA catalogues 6191 and 45261, https://censusindia.gov.in/nada/index.php/catalog),
+`census2011_b04` (B-04 main workers by industry, one .xls per state, catalogues 43037–43071; read with the stdlib
+reader `_xls.py`), `rbi_gsdp` and `population_projections` (transcribed by hand into `data/manual/`, see
+`data/manual/README.md`: RBI's server blocks scripted downloads and the projection PDF has no usable text layer),
+`datameet_districts_2011` (2011 outlines, used only for the crosswalk, never drawn) and `geonames_cities`.
 
 ### 4.1 Cities (`cities.py` → `cities.json`, `nation.json`)
-- [ ] Replace US metros (CBSA) with Census 2011 **Urban Agglomerations** (UAs) of 1 lakh+ people.
-      UA member towns play the part that metro member counties play now.
-- [ ] Positions: Natural Earth populated places or Census town coordinates.
-- [ ] Population: Census 2011, plus projections from the MoHFW/NCP *Population Projections for India and States
-      2011–2036* report. Label projections with ≈.
-- [ ] Remove the dependency on `census_gazetteer`, `acs_1yr`, `cbsa_delineation` and `pep_population`.
+- [x] Replace US metros (CBSA) with Census 2011 **Urban Agglomerations** (UAs) of 1 lakh+ people.
+      UA member towns play the part that metro member counties play now. → 298 UAs + 170 towns outside any UA
+      (468 cities). Ids are `<2011 state code>-<UA or town code>` (UA codes repeat across states). Delhi UA is the
+      capital. Names in use today replace old census names (`DISPLAY_NAME`: Mumbai, Bengaluru, Prayagraj, …).
+- [x] Positions: Natural Earth populated places or Census town coordinates. → GeoNames cities15000 (Census
+      gives no coordinates), matched by name inside the UA's own state; 7 hand positions (`POSITION`: 6 from English Wikipedia
+      coordinates, Ballia from Wikidata; URLs in `cities.py`).
+- [x] Population: Census 2011, plus projections from the MoHFW/NCP *Population Projections for India and States
+      2011–2036* report. Label projections with ≈. → `population_2026` ≈ (state growth applied to the city);
+      cities have `growth: null` (no city projections); states and the nation have growth 2011 → 2026.
+- [x] Remove the dependency on `census_gazetteer`, `acs_1yr`, `cbsa_delineation` and `pep_population`.
+      → `bea_gdp.py`, `pep.py`, `build/yields.py`, `build/growth.py` deleted. The other three sources stay listed
+      as pending in `sources/__init__.py` until Phases 5–6 replace their last users (lenses, citizens …).
 
-### 4.2 Yields: redefine the five game yields for India
+### 4.2 Yields: redefine the five game yields for India (`pipeline/build/economy.py`)
 Every yield must trace to a public number. Write the rules into the data files, as the US version does.
-- [ ] **Gold** = GSDP (state, from RBI/MoSPI). Districts: the District Domestic Product where states publish it
-      (Maharashtra, Karnataka, Tamil Nadu, Kerala, Gujarat, UP…). Otherwise share out the state GSDP by population
-      and mark it ≈. Never write 0 for "unknown"; write `null`.
-- [ ] **Food** = cultivators + agricultural labourers (Census 2011 PCA main workers).
-- [ ] **Production** = household industry + other workers in manufacturing (Census 2011 B-04 industrial category).
-- [ ] **Science / Culture** = workers in education/research and arts/entertainment from Census 2011 B-series
-      NIC categories, or literacy and higher-education counts if the B-series tables can't be used.
-- [ ] Note in the Almanac that most job counts are from **2011**.
+- [x] **Gold** = GSDP (state, from RBI/MoSPI). → RBI Handbook of Statistics on Indian States 2025-26, table 21,
+      current prices, newest year most states report (2024-25; Ladakh and Nagaland 2023-24; none for DH and LD).
+      Districts and cities: the state GSDP × their share of the state's 2011 people (Census on today's borders, so
+      a state's districts add up to its GSDP), marked ≈ (`gdp_estimated`).
+      **Not done:** District Domestic Product where states publish it (no single machine-readable source found;
+      revisit if a state DDP table is wanted).
+- [x] **Food** = cultivators + agricultural labourers (Census 2011 PCA main workers).
+- [x] **Production** = household industry + other workers in manufacturing → plus mining and construction
+      (B-04 sections B, C, F), to stay close to the US "goods-producing" yield.
+- [x] **Science / Culture** → Science = B-04 J (information & communication) + K–M (finance, real estate,
+      professional); Culture = B-04 R–U (arts, entertainment, other services, domestic work: one group in the
+      Census). B-04 is from the census's sample of households, so it is close to but not exactly the PCA count.
+- [x] Note in the Almanac that most job counts are from **2011**. → in each yield's `description` (nation.json)
+      and the panels' source lines. City jobs other than farming are ≈ (the district's urban B-04 mix).
 
 ### 4.3 States (`states.py` → `states.json`) and districts (`counties.py` → `counties.json`)
-- [ ] States: GSDP and per-capita NSDP (RBI), population, literacy, sex ratio, urban share.
-- [ ] Districts: Census 2011 PCA. **District changes since 2011:** 640 districts in 2011, 735 today. Build a
-      crosswalk (2011 district → current district, from LGD "district changes"). When a district was split, give
-      both parts the parent's figures, marked ≈, or show them on the 2011 boundaries. Write the method down.
-- [ ] Decide whether to keep the file name `counties.json`, which avoids changes in `web/`, or rename it to
-      `districts_map.json`. Careful: `districts.json` already means *city districts* (industry plaques).
-      **Recommendation:** keep the file names and change only the labels shown on screen.
+- [x] States: GSDP and per-capita NSDP (RBI), population, literacy, sex ratio, urban share.
+- [x] Districts: Census 2011 PCA on today's 735 districts. → No LGD crosswalk is downloadable (and geoBoundaries
+      has no LGD codes), so `build/census_districts.py` matches by outline instead: rural people follow area,
+      urban people follow WorldCover built-up land, only into the 2011 state's successor states; each person is
+      counted once (state totals match the census within 0.6%). `method` is `exact` (287), `estimate` ≈ (447) or
+      null (the PoK polygon, no census). Written in `counties.json` `method` and DATA_CONTRACTS.md.
+      Known gaps: Ladakh gets ≈ 3.45 lakh people vs 2.74 lakh in the census (2011 outline of Leh/Kargil is
+      larger than today's map); Andhra Pradesh / Telangana are off by about ±0.5%.
+- [x] Decide whether to keep the file name `counties.json` → kept; the screen says "district".
+- [x] Kamrup Metropolitan (Guwahati) was assigned to Meghalaya by its centroid: fixed in
+      `india_boundaries.STATE_OVERRIDE` (Phase 3 bug found by the crosswalk).
 
 ### 4.4 Formatting money and numbers (`web/js/format.js`)
-- [ ] Use ₹ and Indian grouping (lakh / crore: `₹12.3 lakh crore`), with an optional US$ toggle.
-- [ ] Population can be in lakh/crore or million. Choose one and use it everywhere.
+- [x] Use ₹ and Indian grouping (lakh / crore: `₹12.3 lakh cr`). The optional US$ toggle is moved to Phase 7
+      (it needs a dated exchange rate and a settings control).
+- [x] Population can be in lakh/crore or million → lakh/crore everywhere (`1.84 cr`, `60 lakh`, `12,34,567`).
+
+Panels: the state panel shows the state (literacy, sex ratio, urban, SC/ST, GSDP, NSDP per person, ≈ 2026
+population, ranks among 36) and, for the clicked district, its yields, people and how its figures were made. The
+city panel shows the same people rows, ≈ GDP and its member towns. The US amenities rows (incomes, rents) are gone.
 
 **Done when:** city banners show real Indian cities with all five yields, and clicking a state or district shows
-its panel with numbers and sources.
+its panel with numbers and sources. ✅ (`check`: 0 fail, 0 warn.)
 
 ---
 
@@ -329,9 +359,12 @@ outside India.
       `ext/advisors/core/data.js`, `ext/cityView/screen.js`, `ext/cityView/model.js`, `ui/statePanel.js`,
       `ui/tooltip.js`, `ui/pedia.js`, `main.js`, `world.js`.
 - [ ] **Advisors (`web/js/ext/advisors/views/`):** rewrite `economy.js`, `people.js`, `prosperity.js`,
-      `knowledge.js`, `energy.js`, `land.js`, `culture.js` and `commerce.js` for the new fields. Remove `military.js`
+      `knowledge.js`, `energy.js`, `land.js`, `culture.js` and `commerce.js` for the new fields (they still cite the
+      deleted `bea_gdp` / `pep_population` sources and show "$" and "BEA"). Remove `military.js`
       and register only the advisors that remain in `ext/advisors/index.js`.
 - [ ] **Explorer:** it reads columns from the data, so check that it works with district and UA columns.
+- [ ] **US$ toggle** (moved from Phase 4.4): a setting that shows money in US$ as well as ₹, with a dated RBI
+      reference rate written next to it. `web/js/format.js` `money()` is the one place to change.
 - [ ] **Terrain art (`web/js/render/art/terrain.js`, `web/js/terrain.js`):** the art is tuned for US places
       (Great Basin, Colorado Plateau mesas). Add or retune styles for: the Himalaya and Karakoram (snow), the Thar
       desert (dunes), the Rann of Kutch (white salt flats), the Ganga–Brahmaputra plain (dense cropland),

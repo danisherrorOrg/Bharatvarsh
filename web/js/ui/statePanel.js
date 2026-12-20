@@ -1,51 +1,87 @@
 import { css } from "../color.js";
-import { esc, popShort } from "../format.js";
+import { compact, esc, int, money, pct, popShort } from "../format.js";
 import { isCapital } from "../world.js";
-import { yieldGrid, amenities, industries, gdpRow, popLine, growthSpan, showPanel } from "./infoPanel.js";
+import { yieldGrid, people, industries, gdpRow, popLine, growthSpan, showPanel } from "./infoPanel.js";
+
+// The clicked district's figures (a counties.json row object): yields, people, and how its census figures were made.
+function districtSection(d, fields, nation) {
+  const f = Object.fromEntries((fields || []).map((x) => [x.key, x]));
+  const tip = (k) => esc(f[k]?.description || "");
+  const approx = d.method === "estimate";
+  const ap = approx ? "≈ " : "";
+  const row = (k, label, v) =>
+    `<div class="stat-row" title="${tip(k)}"><span class="sl">${esc(label)}</span><span><b>${v}</b></span></div>`;
+  if (d.method == null) {
+    return `<p class="muted"><b>${esc(d.name)}</b>: no census data (the Census of India could not count here).</p>`;
+  }
+  const yields = nation.yields.map((y) => {
+    const v = d[y.key];
+    const s = y.unit === "inr" || y.unit === "usd" ? money(v) : compact(v);
+    return `<div class="yield-tile" title="${esc(y.label)}: ${tip(y.key)}"><div class="val" style="color:${esc(y.color)}">${
+      y.key === "gold" || approx ? "≈" : ""}${s}</div><div class="lbl">${esc(y.key === "gold" ? "GDP" : y.label)}</div></div>`;
+  }).join("");
+  const how = approx
+    ? `Borders changed since 2011: figures apportioned from Census 2011 district(s) ${esc(d.census_2011 || "")} (≈).`
+    : `Census 2011 district ${esc(d.census_2011 || "")}: the census's own figures.`;
+  return `<div class="cp-full"><b>${esc(d.name)}</b> district</div>
+    <div class="yield-grid">${yields}</div>
+    ${row("population", "People (2011)", ap + int(d.population))}
+    ${row("population_2026", "People 2026 ≈ (projected)", int(d.population_2026))}
+    ${row("density", "People per km²", int(d.density))}
+    ${row("literacy", "Literacy (age 7+)", pct(d.literacy))}
+    ${row("sex_ratio", "Females per 1,000 males", int(d.sex_ratio))}
+    ${row("urban", "Urban share", pct(d.urban))}
+    ${row("employed", "Main workers", ap + int(d.employed))}
+    <p class="muted" title="${tip("method")}">${how}</p>`;
+}
 
 /**
  * Opens the panel for state `idx` (index into world.json states / states.json).
- * ctx: {w, nation, states (states.json or null), cities, onClose, onPedia, onCity(city)}
+ * ctx: {w, nation, states (states.json or null), cities, onClose, onPedia, onCity(city),
+ *       district (a counties.json row object or null), districtFields, districtLoading}
  */
 export function openStatePanel(idx, ctx) {
   const { w, nation } = ctx;
   const n = nation.nation;
   const geo = w.raw.states[idx] || {};
-  // states.json is in the same order as world.json states; fall back to matching by fips.
+  // states.json is in the same order as world.json states; fall back to matching by code.
   let st = ctx.states?.[idx];
-  if (st && geo.fips && st.fips && st.fips !== geo.fips) st = ctx.states.find((s) => s.fips === geo.fips);
+  if (st && geo.code && st.code && st.code !== geo.code) st = ctx.states.find((s) => s.code === geo.code);
   st = st || { ...geo };
   const name = st.name || geo.name || "State";
   const abbr = st.abbr || geo.abbr || "";
   const count = ctx.states?.length || w.raw.states.length;
+  const kind = (st.type || geo.type) === "ut" ? "Union territory" : "State";
 
   const cities = (ctx.cities || []).filter((c) => (c.states || []).includes(abbr)).slice(0, 8);
   const cityRows = cities.length
     ? `<div class="city-list">${cities
-        .map((c) => {
-          const multi = (c.states || []).length > 1 ? `<span class="muted"> · ${esc(c.states.join("–"))}</span>` : "";
-          return `<button class="city-row" data-city="${esc(c.id)}" title="${esc(c.full || c.name)}">
-            <span class="cr-name">${isCapital(c) ? "★ " : ""}${esc(c.name)}${multi}</span>
-            <span class="cr-pop">${popShort(c.population)}</span><span class="cr-go" aria-hidden="true">›</span></button>`;
-        })
+        .map((c) => `<button class="city-row" data-city="${esc(c.id)}" title="${esc(c.full || c.name)}">
+            <span class="cr-name">${isCapital(c) ? "★ " : ""}${esc(c.name)}</span>
+            <span class="cr-pop">${popShort(c.population)}</span><span class="cr-go" aria-hidden="true">›</span></button>`)
         .join("")}</div>`
-    : `<p class="muted">No metro or micro areas in this state's data.</p>`;
+    : `<p class="muted">No city of 1 lakh people or more here (Census 2011).</p>`;
 
+  const district = ctx.district
+    ? districtSection(ctx.district, ctx.districtFields, nation)
+    : ctx.districtLoading ? `<p class="muted">Loading district figures…</p>` : "";
   const hasEcon = st.population != null || st.yields;
   showPanel({
     kind: "state",
     stripe: css(w.stateColor[idx] || [190, 190, 190]),
     title: name,
-    sub: `${esc(abbr)}${geo.fips ? ` · FIPS ${esc(geo.fips)}` : ""}`,
+    sub: `${esc(kind)} · ${esc(geo.code || st.code || abbr)}`,
     headExtra: hasEcon ? popLine(st, growthSpan(st, n)) : "",
     sections: [
-      st.yields && { title: "Yields · rank among states", html: `<div class="yield-grid">${yieldGrid(nation, st.yields, st.ranks, count)}</div>` },
-      hasEcon && { title: "Amenities &amp; Housing", html: amenities(st, n) + gdpRow(st) },
-      st.jobs && { title: "Top industries · where people work", html: industries(st, nation, 8) },
+      district && { title: "District", html: district },
+      st.yields && { title: `Yields · rank among ${count} states &amp; UTs`, html: `<div class="yield-grid">${yieldGrid(nation, st.yields, st.ranks, count)}</div>` },
+      hasEcon && { title: "People &amp; income", html: people(st, n) + gdpRow(st) },
+      st.jobs && { title: "Top industries · main workers, 2011", html: industries(st, nation, 8) },
       { title: "Biggest cities", html: cityRows },
       !hasEcon && { title: "Data", html: `<p class="muted">State statistics are not in this data build (states.json is missing).</p>` },
     ],
-    foot: `Source: ${esc(nation.vintage)}${nation.gdp_vintage ? `; GDP: ${esc(nation.gdp_vintage)}` : ""}. Ranks are among the ${count} mapped states + DC (1 = largest).`,
+    foot: `Source: ${esc(nation.vintage)} (on today's borders)${nation.gdp_vintage ? `; GSDP: ${esc(nation.gdp_vintage)}` : ""}${
+      nation.projection_vintage ? `; projections: ${esc(nation.projection_vintage)}` : ""}. Production, Science and Culture: Census 2011 table B-04. Ranks are among the ${count} states and union territories (1 = largest); — = not published.`,
     onClose: ctx.onClose,
     onPedia: ctx.onPedia,
     wire(panel) {

@@ -111,7 +111,7 @@ def select_builders(names, builders: dict[str, ModuleType], with_deps: bool = Fa
 
 
 def helper_files(module_file: Path, seen: set[Path] | None = None) -> set[Path]:
-    """The module file plus sibling modules it imports relatively (e.g. build/yields.py), transitively."""
+    """The module file plus sibling modules it imports relatively (e.g. build/economy.py), transitively."""
     module_file = Path(module_file)
     seen = set() if seen is None else seen
     if module_file in seen or not module_file.exists():

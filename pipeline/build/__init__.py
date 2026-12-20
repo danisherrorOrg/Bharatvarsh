@@ -7,7 +7,7 @@ A builder is any module in this package that defines:
     def build() -> None
 
 Optionally RUN_LAST = True (e.g. the catalog, which describes everything else).
-Modules without a `build` function (e.g. yields.py) are helpers, not builders.
+Modules without a `build` function (e.g. economy.py) are helpers, not builders.
 """
 
 from __future__ import annotations
@@ -56,7 +56,7 @@ BUILDERS = {name: _MODS[name] for name in _order(_MODS)}
 # `build` (and so `all`) skips them, and `check` reports their missing outputs as NOTEs, not FAILs. Remove an entry
 # when its phase rewrites the builder.
 PENDING = {
-    "cities": "Phase 4", "citizens": "Phase 6", "counties": "Phase 4", "states": "Phase 4", "lenses": "Phase 5",
+    "citizens": "Phase 6", "lenses": "Phase 5",
     "disasters": "Phase 6", "districts": "Phase 6", "infrastructure": "Phase 6", "military": "Phase 6",
     "resources": "Phase 6", "trade": "Phase 6", "wonders": "Phase 6",
 }

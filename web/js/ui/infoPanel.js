@@ -1,5 +1,5 @@
 // Shared building blocks for the city and state panels (both render into #city-panel).
-import { compact, dollars, esc, int, money, pct, yieldValue } from "../format.js";
+import { compact, esc, int, money, pct, yieldValue } from "../format.js";
 import { icon, glyph } from "./icon.js";
 
 // Industry → a "district" glyph: SVG icons i-<key> from icons.js; these emoji are only the fallback.
@@ -8,6 +8,9 @@ export const DISTRICT_ICON = {
   transportation: "🚢", utilities: "⚡", information: "📡", finance: "🏦", real_estate: "🏘️", professional: "🔬",
   management: "🏢", admin: "🗂️", education: "🎓", health: "🏥", arts: "🎭", accommodation: "🍽️", other: "🔧",
   public_admin: "🏛️",
+  // Census of India 2011 B-04 industry groups
+  cultivators: "🌾", agri_labourers: "🧑‍🌾", plantation: "🌳", trade: "🛍️", transport: "🚚",
+  finance_professional: "🏦", admin_public: "🏛️", education_health: "🎓", other_services: "🎭",
 };
 
 const panelEl = () => document.getElementById("city-panel");
@@ -28,26 +31,36 @@ export function yieldGrid(nation, yields, ranks = null, rankOf = 0) {
     .join("");
 }
 
-// One "value ▲ US value" row. higherIsGood: true / false / null (neutral).
+// One "value ▲ India value" row. higherIsGood: true / false / null (neutral).
 export function statRow(ic, fallback, label, v, nv, fmt, higherIsGood) {
   let cmp = "";
   if (v != null && nv != null && nv !== 0) {
     const ratio = v / nv;
     const cls = Math.abs(ratio - 1) < 0.03 || higherIsGood == null ? "" : (higherIsGood ? ratio >= 1 : ratio <= 1) ? "good" : "bad";
-    // Within 3% of the U.S. value reads as level: no arrow, no colour (the colour uses the same band).
+    // Within 3% of the India value reads as level: no arrow, no colour (the colour uses the same band).
     const arrow = Math.abs(ratio - 1) < 0.03 ? "≈" : ratio > 1 ? "▲" : "▼";
-    cmp = `<span class="cmp ${cls}">${arrow} US ${fmt(nv)}</span>`;
+    cmp = `<span class="cmp ${cls}">${arrow} India ${fmt(nv)}</span>`;
   }
   return `<div class="stat-row"><span class="sl">${icon(ic, fallback, { size: 14 })}${esc(label)}</span><span><b>${fmt(v)}</b>${cmp}</span></div>`;
 }
 
-export function amenities(o, n) {
-  return `
-    ${statRow("unemployment", "😐", "Unemployment", o.unemployment, n.unemployment, (x) => pct(x), false)}
-    ${statRow("l-income", "💵", "Median household income", o.median_income, n.median_income, dollars, true)}
-    ${statRow("l-home", "🏠", "Median home value", o.home_value, n.home_value, dollars, null)}
-    ${statRow("l-homeownership", "🔑", "Median gross rent / mo", o.median_rent, n.median_rent, dollars, false)}
-    ${statRow(null, "⚖️", "Rent ÷ income", o.rent_burden, n.rent_burden, (x) => pct(x), false)}`;
+// Census-of-India profile rows (people, not money): literacy, sex ratio, urban share, SC/ST, projected population.
+export function people(o, n) {
+  const ratio = (x) => (x == null ? "–" : Math.round(x).toLocaleString("en-IN"));
+  const rows = [
+    statRow("l-degrees", "📖", "Literacy (age 7+)", o.literacy, n.literacy, (x) => pct(x), true),
+    statRow(null, "⚖️", "Females per 1,000 males", o.sex_ratio, n.sex_ratio, ratio, null),
+    o.urban_share != null ? statRow(null, "🏙️", "Urban share", o.urban_share, n.urban_share, (x) => pct(x), null) : "",
+    statRow(null, "🪪", "Scheduled Castes", o.sc_share, n.sc_share, (x) => pct(x), null),
+    statRow(null, "🪪", "Scheduled Tribes", o.st_share, n.st_share, (x) => pct(x), null),
+  ];
+  if (o.population_2026 != null) {
+    rows.push(statRow("pop", "👥", "Population 2026 ≈ (projected)", o.population_2026, null, int, null));
+  }
+  if (o.pc_nsdp != null) {
+    rows.push(statRow("y-gold", "💰", `Income per person (NSDP${o.gdp_year ? `, ${o.gdp_year}` : ""})`, o.pc_nsdp, null, money, true));
+  }
+  return rows.join("");
 }
 
 // Workforce by industry with location quotients vs. the nation ("specialisation"). limit = max rows (0 = all).
@@ -66,9 +79,10 @@ export function industries(o, nation, limit = 0) {
       const share = v / total;
       const nShare = (n.jobs?.[k] || 0) / nTotal;
       const lq = nShare > 0 ? share / nShare : 1;
-      const tip = `Share of jobs is ${lq.toFixed(1)}× the national share`;
-      const badge = lq >= 1.3 ? `<span class="lq hi" title="${tip}">×${lq.toFixed(1)}</span>`
-        : lq <= 0.6 ? `<span class="lq lo" title="${tip}">×${lq.toFixed(1)}</span>` : "";
+      const lqs = lq < 0.1 ? "<0.1" : lq.toFixed(1); // "×0.0" would read as "none"
+      const tip = `Share of jobs is ${lqs}× India's share`;
+      const badge = lq >= 1.3 ? `<span class="lq hi" title="${esc(tip)}">×${esc(lqs)}</span>`
+        : lq <= 0.6 ? `<span class="lq lo" title="${esc(tip)}">×${esc(lqs)}</span>` : "";
       return `<div class="ind"><span aria-hidden="true">${icon(`i-${k}`, DISTRICT_ICON[k] || "•")}</span>
         <span>${esc(nation.industries?.[k] || k)}${badge}</span><span class="n">${compact(v)} · ${pct(share, 0)}</span>
         <div class="bar"><i style="width:${(share / maxShare) * 100}%;background:${lq >= 1.3 ? "#9fd76a" : "#c9a45c"}"></i></div></div>`;
@@ -76,28 +90,29 @@ export function industries(o, nation, limit = 0) {
     .join("");
 }
 
+// GDP (Gold). `gdp_estimated` (a district's or city's share of its state's GSDP) is marked ≈.
 export const gdpRow = (o) =>
   o.gdp != null
-    ? `<div class="stat-row"><span class="sl">${icon("y-gold", "💰", { size: 14 })}GDP${o.gdp_year ? ` (${o.gdp_year})` : ""}</span><span><b>${money(o.gdp)}</b>${
-        o.population ? `<span class="cmp">${money(o.gdp / o.population)} per person</span>` : ""}</span></div>`
+    ? `<div class="stat-row"><span class="sl">${icon("y-gold", "💰", { size: 14 })}${o.gdp_estimated ? "GDP ≈ (state share)" : "GSDP"}${
+        o.gdp_year ? ` (${o.gdp_year})` : ""}</span><span><b>${o.gdp_estimated ? "≈ " : ""}${money(o.gdp)}</b></span></div>`
     : "";
 
-// " · ▲ 3.4% since 2021" from growth / growth_years (cities and states), compared with the U.S. in the tooltip.
+// " · ▲ 17.6% since 2011" from growth / growth_years (states and the nation; projections), compared with India.
 // Empty when growth is missing (null means "not measured", never zero).
 export function growthSpan(o, n = null) {
   if (!Number.isFinite(o?.growth)) return "";
   const yrs = Array.isArray(o.growth_years) && o.growth_years.length === 2 ? o.growth_years : null;
   const p = (g) => `${g >= 0 ? "+" : "−"}${Math.abs(g * 100).toFixed(1)}%`;
   const period = yrs ? `${yrs[0]}–${yrs[1]}` : "the last few years";
-  const us = Number.isFinite(n?.growth) ? ` (U.S. ${p(n.growth)})` : "";
-  const tip = `Population change ${period}, Census population estimates: ${p(o.growth)}${us}`;
+  const india = Number.isFinite(n?.growth) ? ` (India ${p(n.growth)})` : "";
+  const tip = `≈ Projected population change ${period} (NCP/MoHFW projections): ${p(o.growth)}${india}`;
   const cls = o.growth >= 0 ? "good" : "bad";
   return ` · <span class="growth ${cls}" title="${esc(tip)}">${o.growth >= 0 ? "▲" : "▼"} ${Math.abs(o.growth * 100).toFixed(1)}%${
     yrs ? ` <span class="since">since ${yrs[0]}</span>` : ""}</span>`;
 }
 
 export const popLine = (o, extra = "") =>
-  `<div class="cp-pop">${icon("pop", "👥", { size: 16 })} <b>${int(o.population)}</b> people · ${int(o.employed)} employed${extra}</div>`;
+  `<div class="cp-pop">${icon("pop", "👥", { size: 16 })} <b>${int(o.population)}</b> people${o.census_year ? ` (${o.census_year})` : ""} · ${int(o.employed)} main workers${extra}</div>`;
 
 /**
  * Fill and show the panel.
