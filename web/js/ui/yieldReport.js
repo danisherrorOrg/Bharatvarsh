@@ -14,7 +14,8 @@ const TOP = 8;
 const GDP_ROWS = 8; // industries shown before "Show all"
 // A related map lens for some reports (shown only when lenses.json has it). These are related measures, not the
 // report's own total, and the button says so.
-const LENS_FOR = { population: "density", gold: "income", food: "farmland", unemployment: "poverty" };
+// Yield → the lenses.json lens that maps it best (Gold, GSDP, is per state and has no hex lens).
+const LENS_FOR = { population: "density", food: "farmland" };
 // The advisor dashboard (ext/advisors) that explores each report further; `industry` preselects the Economy
 // advisor's specialisation ranking. Buttons show only when the advisors extension is installed.
 const ADVISOR_FOR = {
@@ -157,7 +158,7 @@ export function buildReport(key, { nation, states, cities, lenses, lensVintage }
   const lensId = LENS_FOR[key];
   const lens = lensId && Array.isArray(lenses) ? lenses.find((l) => l.id === lensId) : null;
   if (lens) {
-    const vintage = lens.source && /^acs/i.test(lens.source) && typeof lensVintage === "string" ? lensVintage : "";
+    const vintage = lens.source && /^census2011/i.test(lens.source) ? "Census 2011" : "";
     rep.lens = { id: lens.id, name: lens.name || lens.id, unit: lens.unit || "", vintage };
   }
 

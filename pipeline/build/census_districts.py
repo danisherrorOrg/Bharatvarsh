@@ -14,9 +14,12 @@ Rules:
   = the share of its built-up land (each point weighted by the ESA WorldCover built-up share of the 3 × 3 arc-minute
   block around it; area where the district has none). Shares under MIN_SHARE are dropped as outline slivers and the
   rest rescaled to 1, so every person of 2011 is counted exactly once.
-* A current district gets, for every count of the PCA and of B-04 (people, workers, literates …), Σ rural share ×
+* A current district gets, for every count of the PCA, B-04, C-01 (religion) and the houselisting tables (people,
+  workers, literates, households with electricity …), Σ rural share ×
   the 2011 district's rural count + Σ urban share × its urban count. Rates (literacy, sex ratio …) are then taken
-  of those sums, so a district cut from one 2011 district keeps its parent's rural and urban rates.
+  of those sums, so a district cut from one 2011 district keeps its parent's rural and urban rates. A-02 gives
+  only totals (2001 and 2011 people on the 2011 district's borders): each part of a 2011 district gets the same
+  fraction of its 2001 people as of its 2011 people (so a part keeps its parent's 2001–2011 growth).
 * `method` is "exact" when one 2011 district lies wholly in the current district (after slivers, both ways) and
   covers at least EXACT of its area: its numbers are the census's own totals. Otherwise "estimate": a split or
   redrawn district, whose counts are apportioned as above, an estimate (≈). The two outline sets are drawn from
@@ -34,7 +37,8 @@ import math
 from ..core.geo import MapProjection, Shape, ShapeIndex
 from ..core.store import load_interim, save_interim
 
-REQUIRES = ["_world", "india_boundaries", "datameet_districts_2011", "census2011_pca", "census2011_b04", "worldcover"]
+REQUIRES = ["_world", "india_boundaries", "datameet_districts_2011", "census2011_pca", "census2011_b04", "census2011_c01",
+            "census2011_hl", "census2011_a02", "worldcover"]
 PRODUCES = ["_census_districts"]
 
 MIN_SHARE = 0.02    # smaller pieces of a 2011 district are outline slivers, not real transfers
@@ -130,6 +134,33 @@ def crosswalk(old: list[dict], new_shapes: list[Shape], new_states: list[str], a
     return shares, from_parent
 
 
+TABLES = ("pca", "b04", "c01", "hl", "a02")
+
+
+def carry_a02(a02: dict, pca: dict, parents: dict[str, dict[str, float]], exact: str | None) -> dict | None:
+    """{"p2001", "p2011"} of a current district from its 2011 parents (A-02 counts on 2011 borders).
+
+    Each parent contributes the fraction of its 2011 people that the crosswalk gives this district (rural share ×
+    rural people + urban share × urban people, ÷ all its people) of both its 2001 and its 2011 count."""
+    if exact:
+        a = a02.get(exact)
+        return None if not a or a.get("p2001") is None or a.get("p2011") is None else {
+            "p2001": a["p2001"], "p2011": a["p2011"]}
+    out = {"p2001": 0.0, "p2011": 0.0}
+    for oc, w in parents.items():
+        a, p = a02.get(oc), pca.get(oc)
+        if not a or not p or a.get("p2001") is None or a.get("p2011") is None:
+            return None
+        tot = (p.get("total") or {}).get("TOT_P")
+        r, u = (p.get("rural") or {}).get("TOT_P"), (p.get("urban") or {}).get("TOT_P")
+        if not tot or r is None or u is None:
+            return None
+        frac = (w["rural"] * r + w["urban"] * u) / tot
+        out["p2001"] += frac * a["p2001"]
+        out["p2011"] += frac * a["p2011"]
+    return {k: round(v) for k, v in out.items()}
+
+
 def _mix(parts: list[tuple[dict | None, float]]) -> dict | None:
     """Σ weight × record over records with the same int keys; None if any part is missing."""
     if not parts or any(p is None for p, _ in parts):
@@ -148,6 +179,9 @@ def build() -> None:
     dm = load_interim("datameet_districts_2011")["districts"]
     pca = load_interim("census2011_pca")["districts"]
     b04 = load_interim("census2011_b04")["districts"]
+    c01 = load_interim("census2011_c01")["districts"]
+    hl = load_interim("census2011_hl")["districts"]
+    a02 = load_interim("census2011_a02")["districts"]
     proj = MapProjection(**world["projection"])
 
     def shape(rings):
@@ -195,7 +229,7 @@ def build() -> None:
         ps = parents.get(k, {})
         area = round(shape_area(new_shapes[k]), 1)
         if not ps:
-            rows.append({"code": code, "area_km2": area, "method": None, "parents": [], "pca": None, "b04": None})
+            rows.append({"code": code, "area_km2": area, "method": None, "parents": [], **{t: None for t in TABLES}})
             counts["none"] += 1
             continue
         top = max(ps, key=lambda oc: ps[oc]["rural"])
@@ -207,8 +241,8 @@ def build() -> None:
         rec = {"code": code, "area_km2": area, "method": method,
                "parents": sorted(([oc, round(w["rural"], 4), round(w["urban"], 4)] for oc, w in ps.items()),
                                  key=lambda p: -p[1] - p[2]),
-               "pca": {}, "b04": {}}
-        for src, table in (("pca", pca), ("b04", b04)):
+               **{t: {} for t in TABLES if t != "a02"}}
+        for src, table in (("pca", pca), ("b04", b04), ("c01", c01), ("hl", hl)):
             for tru in ("rural", "urban"):
                 rec[src][tru] = _mix([(table.get(oc, {}).get(tru), 1.0 if exact else w[tru]) for oc, w in ps.items()])
             r, u = rec[src]["rural"], rec[src]["urban"]
@@ -217,6 +251,7 @@ def build() -> None:
             else:
                 rec[src]["total"] = None if r is None or u is None else {
                     key: None if r[key] is None or u[key] is None else r[key] + u[key] for key in r}
+        rec["a02"] = carry_a02(a02, pca, ps, top if exact else None)
         rows.append(rec)
 
     lost = sorted(oc for oc, sh in shares.items() if not sh["rural"])

@@ -938,6 +938,10 @@ export const ALIASES = {
   'm-fort': 'm-army',
   'w-natural': 'w-park',
   'l-faith_tradition': 'l-faith-tradition',
+  // India lenses reusing a glyph (the others fall back to their emoji)
+  'l-literacy': 'l-degrees',
+  'l-growth': 'pop',
+  'l-cyclones': 'l-disasters',
   'd-commercial_hub': 'd-commercial-hub',
   'd-industrial_zone': 'd-industrial-zone',
   'd-theater_square': 'd-theater-square',

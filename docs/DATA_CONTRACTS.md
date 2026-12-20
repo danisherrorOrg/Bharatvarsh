@@ -202,66 +202,62 @@ domestic work included (B-04 R–U, one group in the Census). Main workers worke
 
 ## lenses.json
 
-Produced by `pipeline/build/lenses.py`.
+Produced by `pipeline/build/lenses.py` from the district columns of counties.json (so it runs after `counties`),
+the hex land-cover shares of `_world`, and two hazard interims (`ibtracs_ni`, `usgs_earthquakes`).
 
 ```jsonc
 {
-  "vintage": "ACS 2024 5-year",
-  "groups": [{"id": "people", "name": "People"}, {"id": "prosperity", "name": "Prosperity"}, {"id": "knowledge", "name": "Knowledge"},
-             {"id": "life", "name": "Daily life"}, {"id": "land", "name": "Land"}],
+  "vintage": "Census of India 2011 (houselisting 2010); NFHS-5 2019–21; ESA WorldCover 2021; IBTrACS 1990–2025; USGS ComCat",
+  "groups": [{"id": "people", "name": "People"}, {"id": "knowledge", "name": "Knowledge"}, {"id": "faith", "name": "Religion"},
+             {"id": "health", "name": "Health"}, {"id": "homes", "name": "Homes"}, {"id": "land", "name": "Land"},
+             {"id": "hazards", "name": "Hazards"}],
   "lenses": [{
     "id": "density", "group": "people", "name": "Population", "icon": "l-people", "emoji": "👥",
-    "unit": "people / km²", "format": "int|usd|pct|float|minutes|years",   // pct values are 0..1 fractions
-    "scale": "log|linear", "domain": [1, 2000],   // 2nd-98th percentile of the hex values, computed at build time "ramp": ["#..", "..."], "higher_is": "good|bad|neutral",
-    "source": "acs_5yr", "description": "...",
-    "values": [number|null],       // per cell; null on non-US cells
-    "note": "..."                  // optional: a short caveat the legend always shows (e.g. what a count does not measure)
+    "unit": "people / km²", "format": "int|inr|pct|signed|float|category",   // pct: 0..1 fractions; signed: a change, ≥ −1
+    "scale": "log|linear", "domain": [1.8, 1500],   // 2nd-98th percentile of the hex values, computed at build time
+    "ramp": ["#..", "..."], "higher_is": "good|bad|neutral",
+    "source": "census2011_pca", "description": "...",
+    "note": "...",                 // required: the caveat the legend always shows (year of the data, what it does not measure)
+    "values": [number|null]        // per cell; null off India's land and where there is no data (never 0 for missing)
   }]
 }
 ```
 
 **Categorical lenses** (`"format": "category"`): each value is an integer index into `categories` (or null);
-`"categories": [{"id": "catholic", "name": "Catholic", "color": "#…", "description"?: "…"}]` (≥ 2), `ramp` = the
+`"categories": [{"id": "hindu", "name": "Hindu", "color": "#…", "description"?: "…"}]` (≥ 2), `ramp` = the
 categories' colours in the same order, `"scale": "linear"`, `"domain": [0, n - 1]` (so the ramp stops land exactly on the
 colours). The legend shows swatches (click one to show only it) and tooltips show the category name. `check` enforces all
 of this.
 
-**County lenses from the Religion Census, CDC PLACES, FEMA and ACS veterans** (ids are a contract with the frontend, which may link to them):
+**How a hex gets its value.** Each Indian hex has 7 sample points (world.py). A district's 2011 population is spread
+over its hexes by its share of sample points; a district no point hits is placed whole on its counties.json `cell`, so
+the density lens conserves the census total exactly (`check`: "density conservation"). A district lens is the mean of
+the districts in the hex weighted by those people. Land lenses are the hex's own WorldCover shares; hazard lenses count
+events within 100 km of the hex centre (0 is a real zero on land).
 
-| id | group | format | values | note (legend caveat) |
+**The lenses** (ids are a contract with the frontend: URLs, the lens dock's defaults `density, literacy, religion`,
+the yield reports and the advisors' `COUNTY_LENS`). Each comes from the counties.json column of the same key unless said:
+
+| id | group | format | source | values |
 |---|---|---|---|---|
-| `faith` | `faith` (group "Faith") | `float`, unit `adherents per 100 residents`, domain clamped to `[0, 100]` | 2020 U.S. Religion Census adherents ÷ 2020 population × 100 (compute it; do not trust the RATE columns), per county spread to hexes like the other county lenses. Can exceed 100 (adherents are counted where the congregation is) | required: counts congregations' adherents where they worship, not residents' beliefs; about half of Americans are counted; some traditions (notably historically Black churches) are under-reported; 2020 data |
-| `faith_tradition` | `faith` | `category`: `evangelical`, `mainline`, `black_protestant`, `catholic`, `orthodox`, `lds`, `other` (Latter-day Saints split out of ARDA's "Other") | the county's largest tradition by adherents; null where no adherents were reported | same caveat |
-| `amenities` | `life` | `float`, unit `index`, `higher_is: good` | 100 − 10 × mean z-score of the CDC PLACES age-adjusted shares of frequent mental distress, depression, fair/poor health and no leisure-time activity (state the exact recipe in `description`); null where PLACES has no BRFSS core data (all of KY and PA in the 2025 release): never imputed | required: model-based estimates, not a happiness survey |
-| `disasters` | `hazards` (group "Hazards") | `int`, unit `declarations` | distinct FEMA major-disaster (DR) declarations naming the county since 2000 (Biological/COVID excluded; deduplicated by disaster number) | required: a declaration is an administrative act, not a measure of damage |
-| `veterans` | `people` | `pct` (0..1) | ACS 5-year `B21001_002 / B21001_001` (veterans among civilian adults 18+) | |
+| `density` | people | `int`, log | `census2011_pca` | people per km² of land, 2011 |
+| `decadal_growth` | people | `signed` | `census2011_a02` | population change 2001 → 2011 on 2011 borders |
+| `urban`, `sc`, `st` | people | `pct` | `census2011_pca` | urban, Scheduled Caste, Scheduled Tribe share of people |
+| `sex_ratio` | people | `int` | `census2011_pca` | females per 1,000 males |
+| `literacy` | knowledge | `pct` | `census2011_pca` | literates among people aged 7+ |
+| `religion` | faith | `category`: `hindu, muslim, christian, sikh, buddhist, jain, other_religions` | `census2011_c01` | the religion with most people summed over the hex's district parts ("not stated" never wins) |
+| `hindu`, `muslim`, `christian`, `sikh`, `buddhist` | faith | `pct` | `census2011_c01` | share of people |
+| `stunting`, `institutional_births` | health | `pct` | `nfhs5_districts` | NFHS-5 (2019–21) |
+| `clean_fuel`, `sanitation` | homes | `pct` | `nfhs5_districts` | NFHS-5 (2019–21) |
+| `electricity`, `tap_water`, `latrine`, `banking`, `phone`, `two_wheeler`, `no_assets` | homes | `pct` | `census2011_hl` | share of households, houselisting 2010 |
+| `forest`, `farmland`, `developed` | land | `pct` | `worldcover` | the hex's land-cover share (`_world.pct`; farmland = `crop`, the counties.json column the advisors link to it) |
+| `cyclones` | hazards | `int` | `ibtracs_ni` | storms of the 1990–2025 seasons whose track, while IMD rated it ≥ 34 kt, passed within 100 km |
+| `earthquakes` | hazards | `int` | `usgs_earthquakes` | M5+ epicentres 1976–2025 within 100 km |
 
-Connecticut: the map's counties are the 2022 planning regions (`09110`…`09190`). Sources on the 8 legacy counties (USRC,
-FEMA) need an overlap crosswalk, or CT stays null and the lens `note`/`description` says so.
-
-**As built** (`pipeline/build/lenses.py` `community_lenses`, appended after the land lenses so the
-existing lenses keep their array positions; every county value is spread to hexes with the same population weights as
-the other county lenses, and the county formulas are shared with counties.json):
-
-* `faith` (source `usrc_2020`): county `adherents / POP2020 × 100` (1 decimal); hex = population-weighted mean;
-  `domain` fixed `[0, 100]` (no percentile note); counties can exceed 100 (max ≈ 450). **CT is null** (USRC's 8 old
-  counties are not apportioned: no town-level adherent counts exist), as are the two counties with a blank total.
-* `faith_tradition` (`usrc_2020`): categories in this order `evangelical, mainline, black_protestant, catholic, orthodox,
-  lds, other` (each `{id, name, color, description}`; `other` = ARDA "Other" minus Latter-day Saints). Hex value = the
-  tradition with the most adherents after summing each county's adherents × the share of the county in the hex; null
-  where none were reported. Icon `l-faith-tradition`, name "Largest tradition".
-* `amenities` (`cdc_places`), **named "Wellbeing"** (the id stays `amenities` for URLs and icons; the description says
-  it stands in for the strategy-game Amenities): `100 − 10 × mean(z)` over `mhlth, depression, ghlth, lpa` (`_adjprev`), z against the
-  unweighted mean ± SD of all mapped counties that have all four (the values are printed in `description`); unit
-  `index (100 = average county)`, 1 decimal. Null for KY, PA (and Loving County, TX). PLACES already uses CT planning
-  regions.
-* `disasters` (`fema_declarations`): hex = population-weighted mean of the county counts **rounded to a whole number**
-  (`format: int`); no nulls (0 = no declaration, a real zero). CT regions count a disaster declared for any old county
-  they overlap (Census town crosswalk `ct_cou_to_cousub_crosswalk.xlsx`).
-* `veterans` (`acs_5yr`): pct, 4 decimals; no `note`.
-* Icons (fall back to the emoji until `web/js/icons.js` has them): `l-faith` 🕍, `l-faith-tradition` ⛪, `l-amenities` 🎭,
-  `l-disasters` 🌪️, `l-veterans` 🎖️. Groups `faith` and `hazards` sit between `life` and `land`.
-* `lenses.py` defines `check(web_dir)` (presence, required notes, faith domain, a short coverage summary).
+Hazard lenses have domain `[0, 98th percentile]`; the others the 2nd–98th percentile (the description says so).
+`lenses.py` defines `check(web_dir)`: every lens has a `note` and a `source` (FAIL otherwise), the religion categories,
+a coverage summary, and a NOTE for any expected lens missing. The US lenses (income, home value, poverty, age, born
+abroad, degrees, broadband, commute, homeowners, uninsured, faith, wellbeing, FEMA disasters, veterans) are gone.
 
 ## resources.json
 
@@ -307,14 +303,19 @@ needs no renaming, and `districts.json` already means City-view districts), **co
   "fields": [{"key": "population", "label": "Population", "format": "int", "unit": "people", "higher_is": "neutral",
               "source": "census2011_pca", "description": "..."}],    // one entry per column, in column order
   "columns": ["code", "name", "state", "population", "population_2026", "households", "land_km2", "density",
-              "literacy", "sex_ratio", "urban", "sc", "st", "employed", "food", "production", "science", "culture",
+              "literacy", "sex_ratio", "urban", "sc", "st", "decadal_growth",
+              "hindu", "muslim", "christian", "sikh", "buddhist", "jain", "other_religions", "religion_not_stated",
+              "religion", "electricity", "tap_water", "latrine", "banking", "tv", "phone", "computer", "two_wheeler",
+              "car", "no_assets", "stunting", "institutional_births", "clean_fuel", "sanitation", "nfhs_match",
+              "nfhs_district", "employed", "food", "production", "science", "culture",
               "gold", "forest", "crop", "grass", "developed", "method", "census_2011", "city", "cell"],
   "rows": [["76128533B87833640460819", "Hardwar", "UK", 1890422, 2247901, 338104, 2306, 820.0, 0.7343, 880, ...]]
 }
 ```
 
 `rows[i][j]` is column `columns[j]` of district i; `fields` describes each column (`fields[j].key == columns[j]`).
-`format` is one of the lens formats plus `text`, `km2` and `inr` (rupees); `pct` values are **0..1 fractions**.
+`format` is one of the lens formats plus `text`, `km2` and `inr` (rupees); `pct` values are **0..1 fractions**;
+`signed` values are changes (fractions ≥ −1, e.g. `decadal_growth` 0.17 = +17%).
 
 * **Census 2011 on today's districts** (`pipeline/build/census_districts.py`). Each 2011 district (DataMeet outline)
   is sampled on an equal-area grid and the points are looked up in today's districts. Rural people (and every rural
@@ -327,6 +328,14 @@ needs no renaming, and `districts.json` already means City-view districts), **co
   district's share of the state's 2011 population (null for the two UTs without GSDP). `density` = population ÷
   `land_km2` (area of the simplified geoBoundaries outline). Land shares (`forest`, `crop`, `grass`, `developed`) are
   the mean of the hex shares over the district's sample points, null for districts no sample hits.
+* **Phase 5 columns.** `decadal_growth` = A-02 2011 ÷ 2001 − 1 (both on 2011 borders; a part of a split 2011
+  district gets the same fraction of its parent's 2001 and 2011 people, so it keeps the parent's growth). Religion
+  shares (`hindu` … `religion_not_stated`) are C-01 counts ÷ total, carried through the crosswalk like the PCA;
+  `religion` is the largest of the seven religion ids (never `religion_not_stated`). Amenities (`electricity` …
+  `no_assets`) are houselisting counts (HL-06/07/08/12, 2010) ÷ households. `stunting`, `institutional_births`,
+  `clean_fuel`, `sanitation` are NFHS-5 (2019–21) percentages ÷ 100, matched by name (`pipeline/build/health.py`);
+  `nfhs_match` is `"district"` (own fact sheet), `"merged"` (mean of the fact sheets it covers: Bhiwani with Charkhi Dadri),
+  `"parent"` (the district it was carved from, ≈) or null; `nfhs_district` names the fact sheet(s).
 * `city` is the cities.json id of the biggest city whose `counties` include the district, or null. `cell` (format
   `int`) is a representative Indian land cell near the district's centre, in its own state where possible.
 
@@ -735,8 +744,8 @@ Built by `pipeline/build/disasters.py` from the sources `fema_declarations` (`pi
 ```
 
 NOAA events span many states: never add state costs together into a national figure (use `national`). The shared
-helper `disasters.county_declarations(fema_interim, geoids)` gives the per-county counts used by the `disasters` lens,
-the counties.json column and this file, so the three always agree.
+helper `disasters.county_declarations(fema_interim, geoids)` gives the per-county counts of this file. (US-only and
+pending until Phase 6 of TODO.md; the India hazard lenses `cyclones` and `earthquakes` are in lenses.json.)
 
 ## sources.json
 

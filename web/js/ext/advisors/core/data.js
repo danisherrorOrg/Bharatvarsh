@@ -8,12 +8,13 @@
 import { fin, ratio } from "./util.js";
 import { frameBox } from "./frame.js";
 
+// counties.json column → the lenses.json lens that maps it (pipeline/build/lenses.py: most lenses share their column's key).
 const COUNTY_LENS = {
-  density: "density", income: "income", home_value: "home", poverty: "poverty", median_age: "age", foreign_born: "foreign_born",
-  bachelors: "bachelors", broadband: "broadband", commute: "commute", homeownership: "homeownership", uninsured: "uninsured",
-  forest: "forest", developed: "developed",
-  // county lenses: Religion Census, CDC PLACES wellbeing (id amenities), FEMA disasters, ACS veterans
-  faith: "faith", faith_tradition: "faith_tradition", amenities: "amenities", disasters: "disasters", veterans_pct: "veterans",
+  density: "density", decadal_growth: "decadal_growth", urban: "urban", sex_ratio: "sex_ratio", sc: "sc", st: "st",
+  literacy: "literacy", religion: "religion", hindu: "hindu", muslim: "muslim", christian: "christian", sikh: "sikh",
+  buddhist: "buddhist", stunting: "stunting", institutional_births: "institutional_births", clean_fuel: "clean_fuel",
+  sanitation: "sanitation", electricity: "electricity", tap_water: "tap_water", latrine: "latrine", banking: "banking",
+  phone: "phone", two_wheeler: "two_wheeler", no_assets: "no_assets", forest: "forest", crop: "farmland", developed: "developed",
 };
 // County measures we can roll up to states and metros as population-weighted means.
 const ROLLUP = ["density", "poverty", "median_age", "foreign_born", "bachelors", "broadband", "commute", "homeownership", "uninsured", "faith", "amenities"];

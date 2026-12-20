@@ -57,6 +57,7 @@ class PendingTest(unittest.TestCase):
 
     def test_pending_outputs(self):
         out = pending_outputs()
-        self.assertEqual(out["lenses.json"], "Phase 5")
+        self.assertEqual(out["disasters.json"], "Phase 6")
+        self.assertNotIn("lenses.json", out)
         self.assertNotIn("cities.json", out)
         self.assertNotIn("world.json", out)

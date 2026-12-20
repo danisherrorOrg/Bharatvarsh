@@ -303,25 +303,54 @@ its panel with numbers and sources. ✅ (`check`: 0 fail, 0 warn.)
 
 ---
 
-## Phase 5: Lenses (`lenses.py` → `lenses.json`)
+## Phase 5: Lenses (`lenses.py` → `lenses.json`) ✅
 
 Replace the US lenses with Indian ones at **district** level. Each lens needs its source, year and caveat text.
+→ 29 lenses in 7 groups. Each district value is a counties.json column (so the district panel and Explorer get it
+too), spread to hexes by population like the US version; every lens has a `source` and a legend caveat (`note`).
+New sources (all in `pipeline/sources/`): `census2011_c01`, `census2011_a02`, `census2011_hl` (NADA catalogue,
+one file per 2011 state, like B-04; https://censusindia.gov.in/nada/index.php/catalog/11361, /43333, /8576),
+`nfhs5_districts`, `ibtracs_ni`, `usgs_earthquakes`. C-01, A-02 and the houselisting counts go through the
+2011 → 2021 district crosswalk (`census_districts.py`); their India totals match the census.
 
-- [ ] Literacy rate (Census 2011)
-- [ ] Sex ratio (Census 2011; NFHS-5)
-- [ ] Urbanisation share (Census 2011)
-- [ ] Population density and decadal growth 2001–2011 (Census)
-- [ ] Scheduled Castes / Scheduled Tribes share (Census 2011)
-- [ ] Religion (Census 2011 C-01). Replaces the faith lenses. Say clearly that this is self-reported census data.
-- [ ] Health (NFHS-5 district fact sheets): stunting, institutional births, clean cooking fuel, improved sanitation. Replaces CDC PLACES.
-- [ ] Household amenities (Census 2011 houselisting): electricity, tap water, latrine, assets.
-- [ ] Land cover shares (from Phase 3, same as now)
-- [ ] Disasters (EM-DAT or NDMA): floods, cyclones, droughts by state or district. Replaces FEMA.
-- [ ] Remove: veterans, broadband, US income and poverty measures. (The MPI from NITI Aayog's *National
-      Multidimensional Poverty Index* report can replace poverty at district level.)
-- [ ] Update `web/js/ui/lenses.js` and `web/js/ext/advisors/core/lenses.js` wherever lens IDs are hard-coded.
+- [x] Literacy rate (Census 2011) → `literacy`.
+- [x] Sex ratio (Census 2011; NFHS-5) → `sex_ratio` from the census (the NFHS-5 figure is not mapped).
+- [x] Urbanisation share (Census 2011) → `urban`.
+- [x] Population density and decadal growth 2001–2011 (Census) → `density`, `decadal_growth` (table A-02, 2001
+      recast to 2011 borders; new lens/column format `signed`). The extremes are real census results (Longleng
+      −55%, Kurung Kumey +113%).
+- [x] Scheduled Castes / Scheduled Tribes share (Census 2011) → `sc`, `st`.
+- [x] Religion (Census 2011 C-01). Replaces the faith lenses. Say clearly that this is self-reported census data.
+      → `religion` (largest, categorical) and `hindu`, `muslim`, `christian`, `sikh`, `buddhist` shares; the caveat
+      says self-reported. Jain and other shares are counties.json columns only.
+- [x] Health (NFHS-5 district fact sheets): stunting, institutional births, clean cooking fuel, improved sanitation.
+      Replaces CDC PLACES. → IIPS publishes PDFs only; the CSV conversion github.com/SaiSiddhardhaKalla/NFHS
+      (all 707 districts, pinned commit; no licence file, figures are IIPS's) agrees exactly with Pratap Vardhan's
+      CC BY phase-1 conversion on 340 districts. Matched by name (`build/health.py`: 705 own, 1 merged (Bhiwani + Charkhi Dadri), 28 from the
+      district they were carved from, the PoK polygon null). **Open:** ask the converter for a licence, or swap in
+      an official machine-readable file if IIPS/data.gov.in publishes one.
+- [x] Household amenities (Census 2011 houselisting): electricity, tap water, latrine, assets. → HL-06/07/08/12:
+      `electricity`, `tap_water`, `latrine`, `banking`, `phone`, `two_wheeler`, `no_assets` lenses (+ `tv`,
+      `computer`, `car` columns). Counted in 2010, which the caveat says.
+- [x] Land cover shares (from Phase 3, same as now) → `forest`, `farmland`, `developed` (WorldCover).
+- [~] Disasters (EM-DAT or NDMA): floods, cyclones, droughts by state or district. Replaces FEMA.
+      → EM-DAT needs a login and NDMA has no data files, so two hazard lenses from open event lists instead:
+      `cyclones` (IBTrACS North Indian basin, IMD winds ≥ 34 kt, 1990–2025, tracks within 100 km) and `earthquakes`
+      (USGS ComCat M5+, 1976–2025, within 100 km). **Not done: floods and droughts** (the Dartmouth Flood
+      Observatory archive did not answer on 2026-12-20; revisit it, or IMD rainfall-based drought data).
+      `disasters.py` (FEMA/NOAA) stays pending for Phase 6.
+- [x] Remove: veterans, broadband, US income and poverty measures. (The MPI from NITI Aayog's *National
+      Multidimensional Poverty Index* report can replace poverty at district level.) → all US lenses gone;
+      `usrc_2020` and `cdc_places` deleted. **MPI not done:** NITI Aayog publishes the district MPI only as PDF
+      tables; `no_assets` (HL-12) stands in until it is transcribed into `data/manual/`.
+- [x] Update `web/js/ui/lenses.js` and `web/js/ext/advisors/core/lenses.js` wherever lens IDs are hard-coded.
+      → default lenses `density, literacy, religion`; `signed` and `inr` formats; advisors' `COUNTY_LENS` map,
+      `yieldReport.js` `LENS_FOR`, source ids in `core/lenses.js`, icon aliases. The advisor views that read the
+      old lenses (`culture.js`, `military.js`) are rewritten or removed in Phase 7 / Phase 6.
 
-**Done when:** every lens draws, its histogram legend can be brushed, and it shows a caveat and a source.
+**Done when:** every lens draws, its histogram legend can be brushed, and it shows a caveat and a source. ✅
+(Checked in Chrome on 2026-12-20: all 29 lenses colour the map, show their caveat and source line, and the ramp
+drag sets a band; `check`: 0 fail, 0 warn; tests pass.)
 
 ---
 
@@ -345,7 +374,8 @@ Replace the US lenses with Indian ones at **district** level. Each lens needs it
       its Map-menu toggle, and `tests/test_military.py`.
 - [ ] **Trade:** delete `trade.py` and `faf5`, its view code and `tests/test_trade.py`. Or replace them with a
       static Dedicated Freight Corridor layer.
-- [ ] **Disasters (`disasters.py`):** the new disaster source (Phase 5).
+- [ ] **Disasters (`disasters.py`):** rebuild on the Phase 5 hazard sources (`ibtracs_ni`, `usgs_earthquakes`), or
+      delete it with the FEMA/NOAA sources and the Disasters advisor view; the lenses already cover the map.
 - [ ] Delete every US source file left in `pipeline/sources/`. Delete or rewrite its test.
 
 **Done when:** the Map menu toggles roads, rail, ports, airports, power plants and wonders, and none of them shows

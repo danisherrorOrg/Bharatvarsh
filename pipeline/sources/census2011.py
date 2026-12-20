@@ -15,6 +15,7 @@ their 3-digit Census code; the builders map them onto today's 735 (see pipeline/
 from __future__ import annotations
 
 import re
+from pathlib import Path
 
 from ._resource_util import xlsx_rows
 from ._xls import xls_rows
@@ -63,19 +64,72 @@ def _int(v) -> int | None:
         return None
 
 
-def _catalog_file(source: Source, catalog: int, force: bool) -> str:
-    """Download a NADA catalogue entry's data file; returns its cached path relative to the raw dir.
-
-    The entry's "related materials" page names the file and its download link; it is cached too, so --offline
-    needs no request."""
-    page = source.download(f"{NADA}/{catalog}/related-materials", f"catalog_{catalog}.html", force=force)
-    html = page.read_text(encoding="utf-8", errors="replace")
+def _catalog_links(html: str, catalog: int) -> list[tuple[str, str]]:
+    """(download URL, file name) of every file on a NADA "related materials" page, in page order."""
+    pairs = re.findall(rf'href="({NADA}/{catalog}/download/\d+)"\s+title="([^"]+)"', html)
+    if pairs:
+        return [(u, n.strip()) for u, n in pairs]
+    # Older page layout: one link and one file name.
     link = re.search(rf"{NADA}/{catalog}/download/\d+", html)
     name = re.search(r"([A-Za-z0-9_-][A-Za-z0-9_.-]*\.xlsx?)\b", html)
-    if not link or not name:
-        raise RuntimeError(f"no data file on {NADA}/{catalog}/related-materials")
-    source.download(link.group(), name.group(1), force=force, expect_binary=True)
-    return name.group(1)
+    return [(link.group(), name.group(1))] if link and name else []
+
+
+def _local_name(name: str) -> str:
+    """The cached file name: the published one with spaces as underscores ("DDW00C-01 MDDS.XLS" → DDW00C-01_MDDS.XLS)."""
+    return "_".join(name.split())
+
+
+def _catalog_file(source: Source, catalog: int, force: bool) -> str:
+    """Download a NADA catalogue entry's spreadsheet; returns its cached name relative to the raw dir.
+
+    The entry's "related materials" page names the files and their download links; it is cached too, so --offline
+    needs no request. Where an entry also has a PDF copy, the spreadsheet is the one taken."""
+    page = source.download(f"{NADA}/{catalog}/related-materials", f"catalog_{catalog}.html", force=force)
+    return _catalog_download(source, catalog, page.read_text(encoding="utf-8", errors="replace"), force)
+
+
+def _catalog_download(source: Source, catalog: int, html: str, force: bool) -> str:
+    sheets = [(u, n) for u, n in _catalog_links(html, catalog) if n.lower().endswith((".xls", ".xlsx"))]
+    if not sheets:
+        raise RuntimeError(f"no spreadsheet on {NADA}/{catalog}/related-materials")
+    url, name = sheets[0]
+    source.download(url, _local_name(name), force=force, expect_binary=True)
+    return _local_name(name)
+
+
+def _cached_file(source: Source, catalog: int) -> Path:
+    """The spreadsheet _catalog_file saved for an entry (from the cached page, so it works offline)."""
+    html = (source.raw_dir / f"catalog_{catalog}.html").read_text(encoding="utf-8", errors="replace")
+    sheets = [n for _, n in _catalog_links(html, catalog) if n.lower().endswith((".xls", ".xlsx"))]
+    if not sheets:
+        raise RuntimeError(f"no spreadsheet named on the cached page of catalogue entry {catalog}")
+    return source.raw_dir / _local_name(sheets[0])
+
+
+def sheet_rows(path: Path) -> list[list]:
+    """The first worksheet of an .xls or .xlsx file as lists of cells ('' when empty), whatever its extension says."""
+    head = Path(path).read_bytes()[:8]
+    if head.startswith(b"PK"):
+        out = []
+        for row in xlsx_rows(path):
+            if not row:
+                out.append([])
+                continue
+            width = max(_col_index(k) for k in row) + 1
+            cells = [""] * width
+            for k, v in row.items():
+                cells[_col_index(k)] = v
+            out.append(cells)
+        return out
+    return xls_rows(path)
+
+
+def _col_index(letters: str) -> int:
+    n = 0
+    for ch in letters:
+        n = n * 26 + ord(ch) - 64
+    return n - 1
 
 
 class CensusPCA(Source):
@@ -223,3 +277,186 @@ class CensusB04(Source):
             "states": states,
             "districts": districts,
         }
+
+
+# ---------------------------------------------------------------- C-01, A-02 and the houselisting tables (Phase 5)
+
+C01_CATALOG = range(11362, 11397)  # C-01 population by religious community, one .xls per 2011 state/UT
+A02_CATALOG = range(43334, 43369)  # A-02 decadal variation in population 1901-2011, one file per 2011 state/UT
+# Houselisting and Housing Census 2011 (April-September 2010), one .xls per 2011 state/UT and table. Each is 35
+# consecutive catalogue entries (the India file comes just before): https://censusindia.gov.in/nada/index.php/catalog/8576
+HL_CATALOG = {
+    "hl06": range(8445, 8480),   # HL-06 main source of drinking water and its location
+    "hl07": range(8544, 8579),   # HL-07 main source of lighting
+    "hl08": range(8643, 8678),   # HL-08 latrine facility
+    "hl12": range(9039, 9074),   # HL-12 banking services and assets
+}
+RELIGIONS = ["hindu", "muslim", "christian", "sikh", "buddhist", "jain", "other", "not_stated"]
+LICENSE = "Government of India open data (National Data Sharing and Accessibility Policy); attribution: Census of India 2011"
+ORGI = "Office of the Registrar General & Census Commissioner, India (Ministry of Home Affairs)"
+
+
+def _area_rows(rows: list[list], tru_col: int):
+    """(state code, district code, TRU, row) of every state and district row of a Census "DDW" table: rows whose
+    sub-district and town codes are all zeros. TRU is total, rural or urban."""
+    for r in rows:
+        if len(r) <= tru_col:
+            continue
+        st, dt, sub, town = (str(x).strip() for x in r[1:5])
+        tru = str(r[tru_col]).strip().lower()
+        if not (st.isdigit() and dt.isdigit()) or tru not in ("total", "rural", "urban"):
+            continue
+        if sub.strip("0") or town.strip("0"):
+            continue
+        yield st.zfill(2), dt.zfill(3), tru, r
+
+
+class CensusC01(Source):
+    info = SourceInfo(
+        id="census2011_c01",
+        title="Census of India 2011: C-01, population by religious community",
+        publisher=ORGI,
+        homepage=f"{NADA}/11361",
+        license=LICENSE,
+        description="People of every 2011 district by the religion they stated to the census enumerator, total, rural "
+        "and urban: Hindu, Muslim, Christian, Sikh, Buddhist, Jain, other religions and persuasions, and religion not "
+        "stated. Self-reported answers of 1 March 2011, not a measure of practice or belief.",
+        used_for=["Religion lenses", "District religion shares"],
+    )
+
+    def fetch(self, force=False):
+        for catalog in C01_CATALOG:
+            _catalog_file(self, catalog, force)
+
+    def process(self):
+        files, districts, states = [], {}, {}
+        for catalog in C01_CATALOG:
+            path = _cached_file(self, catalog)
+            files.append(path.name)
+            for st, dt, tru, r in _area_rows(sheet_rows(path), 6):
+                vals = [_int(r[7 + 3 * i]) for i in range(1 + len(RELIGIONS))]
+                rec = {"TOT_P": vals[0], **dict(zip(RELIGIONS, vals[1:]))}
+                if None not in vals and sum(vals[1:]) != vals[0]:
+                    raise ValueError(f"{path.name} {st}/{dt} {tru}: religions add up to {sum(vals[1:])}, not {vals[0]}")
+                if dt == "000":
+                    states.setdefault(st, {})[tru] = rec
+                else:
+                    districts.setdefault(dt, {"state": st})[tru] = rec
+        print(f"    C-01: {len(states)} states/UTs, {len(districts)} districts")
+        if len(districts) != 640:
+            raise ValueError(f"expected the 640 districts of 2011, got {len(districts)}")
+        return {"vintage": "Census of India 2011, table C-01 (population by religious community)", "_files": files,
+                "religions": RELIGIONS, "states": states, "districts": districts}
+
+
+class CensusA02(Source):
+    info = SourceInfo(
+        id="census2011_a02",
+        title="Census of India 2011: A-02, decadal variation in population 1901-2011",
+        publisher=ORGI,
+        homepage=f"{NADA}/43333",
+        license=LICENSE,
+        description="Population of every 2011 district at each census since 1901, recast by the Census to the "
+        "district's 2011 borders. Used for the 2001 and 2011 counts, from which the decadal growth 2001-2011 is taken.",
+        used_for=["Decadal growth 2001-2011 lens"],
+    )
+
+    def fetch(self, force=False):
+        for catalog in A02_CATALOG:
+            _catalog_file(self, catalog, force)
+
+    def process(self):
+        files, districts, states = [], {}, {}
+        for k, catalog in enumerate(A02_CATALOG):
+            path = _cached_file(self, catalog)
+            files.append(path.name)
+            file_state = f"{k + 1:02d}"  # entries are in Census state-code order, 01..35
+            cur = None
+            for r in sheet_rows(path):
+                r = [str(x).strip() if not isinstance(x, float) else x for x in r] + [""] * 6
+                st, dt, name = str(r[0]).split(".")[0], str(r[1]).split(".")[0], str(r[2]).strip()
+                # A block starts with a district code and a name. Skip the column-numbering row ("1", "2", "3"),
+                # and where the state-code cell is blank (Tamil Nadu after its 16th district) use the file's state.
+                if dt.isdigit() and name and not re.fullmatch(r"[\d.]+", name):
+                    st = st if st.isdigit() else file_state
+                    if st.zfill(2) != file_state:
+                        raise ValueError(f"{path.name}: state code {st} in the file of state {file_state}")
+                    cur = {"state": st.zfill(2), "district": dt.zfill(3), "name": name}
+                    (states if cur["district"] == "000" else districts)[
+                        cur["state"] if cur["district"] == "000" else cur["district"]] = cur
+                year = re.match(r"\s*(\d{4})", str(int(r[3]) if isinstance(r[3], float) else r[3]))
+                if cur is None or not year or year.group(1) not in ("2001", "2011"):
+                    continue
+                cur[f"p{year.group(1)}"] = _int(r[4])
+        bad = [k for k, v in districts.items() if v.get("p2001") is None or v.get("p2011") is None]
+        print(f"    A-02: {len(states)} states/UTs, {len(districts)} districts"
+              + (f"; without a 2001 or 2011 count: {bad}" if bad else ""))
+        if len(districts) != 640:
+            raise ValueError(f"expected the 640 districts of 2011, got {len(districts)}")
+        return {"vintage": "Census of India 2011, table A-02 (decadal variation in population since 1901)",
+                "_files": files, "states": states, "districts": districts}
+
+
+# Kept columns of each houselisting table (0-based, after the 7 identifying columns), summed into one count each.
+HL_COLUMNS = {
+    "hl06": {"hh_water": [8], "tap": [9, 10]},
+    "hl07": {"hh_light": [7], "electricity": [8]},
+    "hl08": {"hh_latrine": [7], "latrine": [8]},
+    "hl12": {"hh_assets": [7], "banking": [8], "tv": [10], "computer": [11, 12], "phone": [13, 14, 15],
+             "two_wheeler": [17], "car": [18], "no_assets": [20]},
+}
+
+
+class CensusHouselisting(Source):
+    info = SourceInfo(
+        id="census2011_hl",
+        title="Census of India 2011: houselisting tables HL-06, HL-07, HL-08 and HL-12 (household amenities and assets)",
+        publisher=ORGI,
+        homepage=f"{NADA}/8576",
+        license=LICENSE,
+        description="Households of every 2011 district (institutional households excluded), total, rural and urban: "
+        "by main source of drinking water (HL-06; tap water, treated or not), main source of lighting (HL-07; "
+        "electricity), latrine within the premises (HL-08), and banking services and assets (HL-12: television, "
+        "computer, telephone or mobile phone, scooter or motorcycle, car, none of the listed assets). Counted in the "
+        "houselisting operations of April to September 2010.",
+        used_for=["Household amenities lenses", "District amenities"],
+    )
+
+    def fetch(self, force=False):
+        for cats in HL_CATALOG.values():
+            for catalog in cats:
+                _catalog_file(self, catalog, force)
+
+    def process(self):
+        files, districts, states = [], {}, {}
+        for table, cats in HL_CATALOG.items():
+            cols = HL_COLUMNS[table]
+            for catalog in cats:
+                path = _cached_file(self, catalog)
+                files.append(path.name)
+                for st, dt, tru, r in _area_rows(sheet_rows(path), 6):
+                    if table == "hl06":
+                        if str(r[7]).strip().lower() != "total":  # one row per location of the source; keep "Total"
+                            continue
+                    rec = {}
+                    for key, cs in cols.items():
+                        vals = [_int(r[c]) for c in cs]
+                        rec[key] = None if None in vals else sum(vals)
+                    target = states.setdefault(st, {}) if dt == "000" else districts.setdefault(dt, {"state": st})
+                    target.setdefault(tru, {}).update(rec)
+        for dt, d in districts.items():
+            for tru in ("total", "rural", "urban"):
+                rec = d.get(tru)
+                if not rec:
+                    continue
+                hh = {rec.get(k) for k in ("hh_water", "hh_light", "hh_latrine", "hh_assets")}
+                if len(hh) != 1:
+                    raise ValueError(f"houselisting {dt} {tru}: the four tables disagree on households {sorted(hh, key=str)}")
+                rec["hh"] = rec.pop("hh_light")
+                for k in ("hh_water", "hh_latrine", "hh_assets"):
+                    rec.pop(k)
+        print(f"    houselisting: {len(states)} states/UTs, {len(districts)} districts")
+        if len(districts) != 640:
+            raise ValueError(f"expected the 640 districts of 2011, got {len(districts)}")
+        return {"vintage": "Census of India 2011, Houselisting and Housing Census (2010), tables HL-06, HL-07, HL-08, HL-12",
+                "_files": files, "states": states, "districts": districts}

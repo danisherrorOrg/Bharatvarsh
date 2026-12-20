@@ -56,7 +56,7 @@ BUILDERS = {name: _MODS[name] for name in _order(_MODS)}
 # `build` (and so `all`) skips them, and `check` reports their missing outputs as NOTEs, not FAILs. Remove an entry
 # when its phase rewrites the builder.
 PENDING = {
-    "citizens": "Phase 6", "lenses": "Phase 5",
+    "citizens": "Phase 6",
     "disasters": "Phase 6", "districts": "Phase 6", "infrastructure": "Phase 6", "military": "Phase 6",
     "resources": "Phase 6", "trade": "Phase 6", "wonders": "Phase 6",
 }

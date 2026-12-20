@@ -2,8 +2,10 @@
 
 The 735 districts of world.json (geoBoundaries 2021), each with its Census 2011 figures carried onto today's borders
 by census_districts.py (`method` says whether they are the census's own or apportioned, ≈), the five yields (Gold
-≈: the state's GSDP shared out by population), land-cover shares averaged over the district's hex samples
-(world.py `pct`), a representative hex, and the biggest city whose footprint reaches it.
+≈: the state's GSDP shared out by population), decadal growth 2001–2011 (A-02), religion (C-01), household amenities
+(houselisting 2010, HL-06/07/08/12), four NFHS-5 (2019–21) health figures matched by name (health.py), land-cover
+shares averaged over the district's hex samples (world.py `pct`), a representative hex, and the biggest city whose
+footprint reaches it. lenses.py maps these columns.
 """
 
 from __future__ import annotations
@@ -16,10 +18,12 @@ from ..core.hexgrid import HexGrid
 from ..core.paths import WEB_DATA
 from ..core.store import load_interim, load_interim_payload, write_web
 from .cities import nearest_land
+from .health import match_nfhs
 from .economy import census_state_pop, jobs_from_b04, latest_gsdp, profile, share_gold
 from .states import projected
 
-REQUIRES = ["_world", "_census_districts", "india_boundaries", "rbi_gsdp", "population_projections", "cities.json"]
+REQUIRES = ["_world", "_census_districts", "india_boundaries", "rbi_gsdp", "population_projections", "cities.json",
+            "census2011_pca", "nfhs5_districts"]
 PRODUCES = ["counties.json"]
 
 CENSUS = "census2011_pca"
@@ -32,6 +36,51 @@ LAND = {  # output key → (world pct key, label, description)
 }
 LAND_NOTE = (", averaged over the hex samples that fall in the district (each hex's share counted once per sample). "
              "Null for small districts that no sample hits.")
+C01 = "census2011_c01"
+HL = "census2011_hl"
+NFHS = "nfhs5_districts"
+# Religion columns: key → (C-01 key, label). "religion" (the largest) is one of RELIGION_IDS, never "not stated".
+RELIGIONS = {
+    "hindu": ("hindu", "Hindu"), "muslim": ("muslim", "Muslim"), "christian": ("christian", "Christian"),
+    "sikh": ("sikh", "Sikh"), "buddhist": ("buddhist", "Buddhist"), "jain": ("jain", "Jain"),
+    "other_religions": ("other", "Other religions"), "religion_not_stated": ("not_stated", "Religion not stated"),
+}
+RELIGION_IDS = ["hindu", "muslim", "christian", "sikh", "buddhist", "jain", "other_religions"]
+SELF_REPORTED = (" Self-reported to the census enumerator on 1 March 2011 (C-01); not a measure of practice or "
+                 "belief.")
+# Household amenities: key → (houselisting key, label, description).
+AMENITIES = {
+    "electricity": ("electricity", "Electricity", "Households whose main source of lighting is electricity (HL-07)"),
+    "tap_water": ("tap", "Tap water", "Households whose main source of drinking water is tap water, treated or "
+                  "untreated (HL-06)"),
+    "latrine": ("latrine", "Latrine at home", "Households with a latrine within the premises (HL-08)"),
+    "banking": ("banking", "Banking", "Households availing banking services (HL-12)"),
+    "tv": ("tv", "Television", "Households with a television (HL-12)"),
+    "phone": ("phone", "Phone", "Households with a telephone or mobile phone, landline or mobile or both (HL-12)"),
+    "computer": ("computer", "Computer", "Households with a computer or laptop, with or without internet (HL-12)"),
+    "two_wheeler": ("two_wheeler", "Two-wheeler", "Households with a scooter, motorcycle or moped (HL-12)"),
+    "car": ("car", "Car", "Households with a car, jeep or van (HL-12)"),
+    "no_assets": ("no_assets", "None of the assets", "Households with none of radio, TV, computer, phone, bicycle, "
+                  "two-wheeler or car (HL-12)"),
+}
+HOUSELISTING = (", share of households (institutional households excluded) in the Houselisting and Housing Census, "
+                "April–September 2010.")
+# NFHS-5 figures: key → (label, unit, higher_is, description).
+HEALTH = {
+    "stunting": ("Stunting", "of children under 5", "bad",
+                 "Children under 5 years who are stunted (height for age below −2 SD of the WHO standard)"),
+    "institutional_births": ("Institutional births", "of births", "good",
+                             "Births in the 5 years before the survey that took place in a health facility"),
+    "clean_fuel": ("Clean cooking fuel", "of households", "good",
+                   "Households using clean fuel for cooking (electricity, LPG/natural gas, biogas)"),
+    "sanitation": ("Improved sanitation", "of people", "good",
+                   "People living in households that use an improved sanitation facility (flush or pour-flush to a "
+                   "sewer, septic tank or pit latrine; ventilated improved pit; pit latrine with slab; twin pit or "
+                   "composting toilet)"),
+}
+NFHS_NOTE = (", NFHS-5 district fact sheet (survey of 2019–21; sample estimate). A district made after 2017 has its "
+             "parent's figure, ≈ (nfhs_match).")
+
 APPROX = (" For a district whose borders changed since 2011 (method \"estimate\") this is the census count of its "
           "2011 district(s) apportioned to today's borders (≈).")
 
@@ -66,6 +115,26 @@ def fields() -> list[dict]:
                "Share of people living in towns (statutory and census towns), 2011."),
         _field("sc", "Scheduled Castes", "pct", "of people", "neutral", CENSUS, "Scheduled Castes share of people, 2011."),
         _field("st", "Scheduled Tribes", "pct", "of people", "neutral", CENSUS, "Scheduled Tribes share of people, 2011."),
+        _field("decadal_growth", "Growth 2001–11", "signed", "population change", "neutral", "census2011_a02",
+               "Population change from 1 March 2001 to 1 March 2011, both counted on the 2011 district's borders "
+               "(Census A-02)." + APPROX.replace("this is the census count", "the 2001 and 2011 counts are those")),
+        *[_field(key, label, "pct", "of people", "neutral", C01,
+                 f"{label} share of people, 2011." + SELF_REPORTED + APPROX.replace("this is the census count",
+                                                                                   "the shares are of the counts"))
+          for key, (_, label) in RELIGIONS.items()],
+        _field("religion", "Largest religion", "text", None, "neutral", C01,
+               "The religion with the most people in the district in 2011 (one of " + ", ".join(RELIGION_IDS)
+               + "; religion not stated is never the largest)." + SELF_REPORTED),
+        *[_field(key, label, "pct", "of households", "good" if key != "no_assets" else "bad", HL,
+                 desc + HOUSELISTING + APPROX.replace("this is the census count", "the shares are of the counts"))
+          for key, (_, label, desc) in AMENITIES.items()],
+        *[_field(key, label, "pct", unit, hi, NFHS, desc + NFHS_NOTE) for key, (label, unit, hi, desc) in HEALTH.items()],
+        _field("nfhs_match", "NFHS-5 district", "text", None, "neutral", NFHS,
+               "How the NFHS-5 figures were found: \"district\" (the fact sheet of this district), \"merged\" "
+               "(the mean of the fact sheets of the NFHS districts it covers: Bhiwani), \"parent\" (the fact sheet of the "
+               "district it was carved from, ≈) or null (none)."),
+        _field("nfhs_district", "NFHS-5 fact sheet", "text", None, "neutral", NFHS,
+               "Name(s) of the NFHS-5 district fact sheet(s) used, ';'-separated."),
         _field("employed", "Main workers", "int", "people", "neutral", CENSUS,
                "Main workers: worked six months or more in the year before the 2011 census." + APPROX),
         _field("food", "Food", "int", "workers", "neutral", CENSUS,
@@ -103,11 +172,15 @@ def fields() -> list[dict]:
 def _round(v, fmt):
     if v is None:
         return None
-    if fmt == "pct":
+    if fmt in ("pct", "signed"):
         return round(v, 4)
     if fmt in ("int", "inr"):
         return round(v)
     return round(v, 1) if abs(v) < 1000 else round(v)
+
+
+def _share(n, d) -> float | None:
+    return n / d if n is not None and d else None
 
 
 def centre(rings) -> tuple[float, float] | None:
@@ -129,6 +202,10 @@ def build() -> None:
     proj, grid, owner = MapProjection(**world["projection"]), HexGrid(**world["grid"]), world["owner"]
     state_idx = {code: k for k, code in enumerate(world["states"])}
     pct, cover = world.get("pct"), world.get("cover")
+    pca11 = load_interim("census2011_pca")["districts"]
+    nfhs = load_interim("nfhs5_districts")
+    parent_name = {c: (pca11[r["parents"][0][0]]["name"] if r["parents"] else None) for c, r in census.items()}
+    health = match_nfhs(nfhs["districts"], [bounds[c] for c in world["counties"]], parent_name, list(HEALTH))
 
     city_of: dict[str, str] = {}
     for c in cities:  # sorted by population: the biggest city claims a district first
@@ -169,6 +246,12 @@ def build() -> None:
             c = nearest_land(grid, owner, max(grid.cell_at(x, y), 0), x, y, state_idx.get(st, -9))
             cell = c if c >= 0 else None
         methods[cen["method"]] += 1
+        c01 = (cen.get("c01") or {}).get("total")
+        hl = (cen.get("hl") or {}).get("total")
+        a02 = cen.get("a02")
+        rel = {key: _share((c01 or {}).get(k), (c01 or {}).get("TOT_P")) for key, (k, _) in RELIGIONS.items()}
+        biggest = max(RELIGION_IDS, key=lambda k: rel[k] or 0) if c01 else None
+        hm = health[code]
         row = {
             "code": code, "name": b["name"], "state": st.removeprefix("IN-"),
             "population": pop,
@@ -177,7 +260,13 @@ def build() -> None:
             "land_km2": area or None,
             "density": pop / area if pop is not None and area else None,
             "literacy": econ["literacy"], "sex_ratio": econ["sex_ratio"], "urban": econ["urban_share"],
-            "sc": econ["sc_share"], "st": econ["st_share"], "employed": econ["employed"],
+            "sc": econ["sc_share"], "st": econ["st_share"],
+            "decadal_growth": a02["p2011"] / a02["p2001"] - 1 if a02 and a02.get("p2001") else None,
+            **rel, "religion": biggest if biggest and rel[biggest] else None,
+            **{key: _share((hl or {}).get(k), (hl or {}).get("hh")) for key, (k, _, _) in AMENITIES.items()},
+            **{key: (v / 100 if v is not None else None) for key, v in hm["values"].items()},
+            "nfhs_match": hm["match"], "nfhs_district": hm["nfhs"],
+            "employed": econ["employed"],
             **{y: econ["yields"][y] for y in ("food", "production", "science", "culture", "gold")},
             **{key: (land_sum[k][key] / land_n[k] / 100 if land_n[k] else None) for key in LAND},
             "method": cen["method"],
@@ -192,6 +281,7 @@ def build() -> None:
         "method": census_payload["data"]["method"],
         "fields": fs, "columns": columns, "rows": rows,
     })
+    print(f"    NFHS-5 match: {dict(Counter(h['match'] for h in health.values()))}")
     print(f"    {len(rows)} districts: {methods['exact']} with the census's own figures, {methods['estimate']} "
           f"apportioned (≈), {methods[None]} without census data; {sum(1 for r in rows if r[columns.index('city')])} "
           f"reached by a city")

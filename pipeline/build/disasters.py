@@ -1,8 +1,8 @@
 """disasters.json – FEMA major-disaster declarations by county and state, and NOAA billion-dollar disasters
 by state (lazy-loaded by the Disasters advisor and the City View; see docs/DATA_CONTRACTS.md).
 
-Also the shared helper `county_declarations()`, used by the Disasters lens (lenses.py) and the
-counties.json `disasters` column, so all three count declarations the same way.
+Also the helper `county_declarations()`. US-only: pending until Phase 6 of TODO.md, which rebuilds it on the India
+hazard sources (pipeline/sources/hazards.py) that the cyclones and earthquakes lenses already use.
 """
 
 from __future__ import annotations

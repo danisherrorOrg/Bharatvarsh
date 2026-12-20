@@ -1,57 +1,115 @@
-"""County lenses: Faith (USRC 2020), Amenities (CDC PLACES), Disasters (OpenFEMA, NOAA), Veterans (ACS)."""
+"""District lenses for India (lenses.py, health.py, census_districts.carry_a02) and the US disasters builder, which
+stays until Phase 6 of TODO.md replaces it (OpenFEMA, NOAA)."""
 
 import json
 import tempfile
 import unittest
 from pathlib import Path
 
-from pipeline.build import disasters, lenses
+from pipeline.build import census_districts, counties, disasters, health, lenses
 from pipeline.sources import noaa_billion, openfema
 
 
-class FaithTest(unittest.TestCase):
-    def rec(self, **kw):
-        base = {"pop": 1000, "adherents": 600, "evangelical": 100, "mainline": 50, "black_protestant": 0,
-                "catholic": 150, "orthodox": 0, "other": 300, "lds": 280}
-        return {**base, **kw}
+class SpreadTest(unittest.TestCase):
+    """District values onto hexes: people by sample share, rates by population-weighted mean."""
 
-    def test_rate_is_computed_from_counts(self):
-        f = lenses.faith_county(self.rec())
-        self.assertAlmostEqual(f["faith"], 60.0)
+    world = {"county_samples": [[0, 0, 0, 0, 1, 1, 1], [1, 1, 1, 1, 1, 1, 1], [-1] * 7, []]}
 
-    def test_lds_is_split_out_of_other(self):
-        f = lenses.faith_county(self.rec())
-        self.assertEqual(f["trad"]["other"], 20)
-        self.assertEqual(f["trad"]["lds"], 280)
-        cats = [c["id"] for c in lenses.FAITH_CATEGORIES]
-        self.assertEqual(cats[lenses.dominant_tradition(f["trad"])], "lds")
+    def test_people_are_counted_once(self):
+        people, weights = lenses.spread_population(self.world, [700, 1100, 50], [0, 1, 2])
+        self.assertAlmostEqual(people[0], 700 + 1100 * 3 / 10)
+        self.assertAlmostEqual(people[1], 1100 * 7 / 10)
+        self.assertAlmostEqual(people[2], 50)  # district 2 is hit by no sample: placed whole on its cell
+        self.assertAlmostEqual(sum(p for p in people if p), 1850)
 
-    def test_blank_total_is_null_not_zero(self):
-        self.assertIsNone(lenses.faith_county(self.rec(adherents=None)))
-        self.assertIsNone(lenses.faith_county(None))
+    def test_mean_is_weighted_and_skips_nulls(self):
+        _, weights = lenses.spread_population(self.world, [700, 1100, None], [0, 1, 2])
+        vals = lenses.spread_mean(weights, [0.5, 0.9, 0.1], 4)
+        self.assertAlmostEqual(vals[0], (0.5 * 700 + 0.9 * 330) / 1030, places=4)
+        self.assertEqual(vals[1], 0.9)
+        self.assertIsNone(vals[2])  # a district with no population is no data, never 0
+        self.assertIsNone(lenses.spread_mean(weights, [None, None, None], 4)[0])
 
-    def test_no_adherents_has_no_dominant_tradition(self):
-        zero = {c["id"]: 0 for c in lenses.FAITH_CATEGORIES}
-        self.assertIsNone(lenses.dominant_tradition(zero))
+    def test_largest_religion_sums_people(self):
+        _, weights = lenses.spread_population(self.world, [700, 1100], [0, 1])
+        shares = {rid: [0.0, 0.0] for rid in counties.RELIGION_IDS}
+        shares["hindu"] = [0.9, 0.2]
+        shares["muslim"] = [0.1, 0.7]
+        out = lenses.largest_religion(weights, shares, [700, 1100])
+        # hex 0: Hindu 630 + 66, Muslim 70 + 231 → Hindu; hex 1: Muslim
+        self.assertEqual([counties.RELIGION_IDS[i] for i in out[:2]], ["hindu", "muslim"])
+        self.assertIsNone(out[2])
 
-    def test_categories_match_the_contract(self):
-        self.assertEqual([c["id"] for c in lenses.FAITH_CATEGORIES],
-                         ["evangelical", "mainline", "black_protestant", "catholic", "orthodox", "lds", "other"])
+
+class HazardsTest(unittest.TestCase):
+    def setUp(self):
+        from pipeline.core.hexgrid import HexGrid
+
+        class Flat:  # lon/lat taken as map km, to test the geometry alone
+            def __call__(self, lon, lat):
+                return lon, lat
+
+        self.grid = HexGrid(radius=10.0, cols=30, rows=30)
+        self.proj = Flat()
+        self.owner = [0] * self.grid.size
+
+    def test_a_storm_counts_once_per_hex_and_only_while_strong(self):
+        cx, cy = self.grid.center(15, 15)
+        track = [[cx - 300, cy + 50, 40], [cx, cy + 50, 40], [cx + 300, cy + 50, 40]]  # 50 km off, twice near
+        weak = [[cx - 300, cy, 20], [cx + 300, cy, 20]]
+        i = self.grid.index(15, 15)
+        counts = lenses.cyclone_counts(self.grid, self.proj, self.owner, [{"points": track}, {"points": weak}], 34, 100)
+        self.assertEqual(counts[i], 1)
+        far = self.grid.index(15, 2)
+        self.assertEqual(counts[far], 0)  # a real zero on land, not null
+
+    def test_quakes_within_radius(self):
+        cx, cy = self.grid.center(10, 10)
+        quakes = [{"lon": cx + 30, "lat": cy}, {"lon": cx + 150, "lat": cy}]
+        counts = lenses.quake_counts(self.grid, self.proj, self.owner, quakes, 100)
+        self.assertEqual(counts[self.grid.index(10, 10)], 1)
 
 
-class AmenitiesTest(unittest.TestCase):
-    def test_index_centres_on_100_and_never_imputes(self):
-        places = {
-            "a": {"mhlth": 10, "depression": 20, "ghlth": 10, "lpa": 20},
-            "b": {"mhlth": 20, "depression": 30, "ghlth": 20, "lpa": 30},
-            "c": {"mhlth": None, "depression": 30, "ghlth": 20, "lpa": 30},
-        }
-        idx, stats = lenses.amenities_by_county(places, ["a", "b", "c", "d"])
-        self.assertAlmostEqual(idx["a"], 110.0)  # one SD better on all four measures
-        self.assertAlmostEqual(idx["b"], 90.0)
-        self.assertIsNone(idx["c"])  # a measure missing (e.g. Kentucky in PLACES 2025)
-        self.assertIsNone(idx["d"])  # no PLACES row
-        self.assertAlmostEqual(stats["mhlth"][0], 15.0)
+class NfhsMatchTest(unittest.TestCase):
+    nfhs = [
+        {"state": "IN-WB", "name": "Darjeeling", "stunting": 30.0},
+        {"state": "IN-HR", "name": "Bhiwani", "stunting": 30.0},
+        {"state": "IN-HR", "name": "Dadri", "stunting": 20.0},
+        {"state": "IN-WB", "name": "Kolkata", "stunting": 29.6},
+        {"state": "IN-UP", "name": "Muzaffarnagar", "stunting": 40.0},
+    ]
+
+    def test_kinds_of_match(self):
+        districts = [{"code": c, "name": n, "state_code": s} for c, n, s in [
+            ("a", "Kolkata", "IN-WB"), ("b", "Darjiling", "IN-WB"), ("c", "Bhiwani", "IN-HR"),
+            ("d", "Kalimpong", "IN-WB"), ("e", "Samli", "IN-UP"), ("f", "Nowhere", "IN-UP")]]
+        parents = {"e": "Muzaffarnagar", "f": None}
+        m = health.match_nfhs(self.nfhs, districts, parents, ["stunting"])
+        self.assertEqual((m["a"]["match"], m["a"]["values"]["stunting"]), ("district", 29.6))
+        self.assertEqual(m["b"]["match"], "district")  # spelling alias
+        self.assertEqual((m["c"]["match"], m["c"]["values"]["stunting"]), ("merged", 25.0))
+        self.assertEqual((m["d"]["match"], m["d"]["nfhs"]), ("parent", "Darjeeling"))  # carved after the survey
+        self.assertEqual((m["e"]["match"], m["e"]["nfhs"]), ("parent", "Muzaffarnagar"))  # by its 2011 parent
+        self.assertEqual(m["f"], {"values": {"stunting": None}, "match": None, "nfhs": None})
+
+    def test_norm(self):
+        self.assertEqual(health.norm("Warangal (U)"), "warangalu")
+        self.assertEqual(health.norm("Dadra & Nagar Haveli"), "dadraandnagarhaveli")
+
+
+class CarryA02Test(unittest.TestCase):
+    a02 = {"001": {"p2001": 800, "p2011": 1000}, "002": {"p2001": 500, "p2011": 500}}
+    pca = {"001": {"total": {"TOT_P": 1000}, "rural": {"TOT_P": 600}, "urban": {"TOT_P": 400}},
+           "002": {"total": {"TOT_P": 500}, "rural": {"TOT_P": 500}, "urban": {"TOT_P": 0}}}
+
+    def test_part_keeps_parent_growth(self):
+        part = census_districts.carry_a02(self.a02, self.pca, {"001": {"rural": 0.5, "urban": 0.25}}, None)
+        # 0.5 × 600 + 0.25 × 400 = 400 of the 1000 people of 2011: 40% of both counts
+        self.assertEqual(part, {"p2001": 320, "p2011": 400})
+
+    def test_exact_and_missing(self):
+        self.assertEqual(census_districts.carry_a02(self.a02, self.pca, {}, "002"), {"p2001": 500, "p2011": 500})
+        self.assertIsNone(census_districts.carry_a02(self.a02, self.pca, {"009": {"rural": 1, "urban": 1}}, None))
 
 
 class DeclarationsTest(unittest.TestCase):
@@ -102,8 +160,15 @@ class ChecksTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             self.assertEqual({lv for lv, _ in disasters.check(tmp)}, {"NOTE"})
             self.assertEqual({lv for lv, _ in lenses.check(tmp)}, {"NOTE"})
-            (Path(tmp) / "lenses.json").write_text(json.dumps({"vintage": "x", "groups": [], "lenses": []}))
-            self.assertEqual({lv for lv, _ in lenses.check(tmp)}, {"NOTE"})
+
+    def test_lens_without_note_or_lenses_missing_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "lenses.json").write_text(json.dumps({"vintage": "x", "groups": [], "lenses": [
+                {"id": "density", "source": "census2011_pca", "values": []}]}))
+            msgs = [m for lv, m in lenses.check(tmp) if lv == "FAIL"]
+            self.assertTrue(any("note" in m for m in msgs), msgs)
+            notes = [m for lv, m in lenses.check(tmp) if lv == "NOTE"]
+            self.assertTrue(any("not built" in m for m in notes), notes)
 
     def doc(self):
         cols = ["geoid", "total", *disasters.TYPE_IDS, "last_date"]
@@ -139,21 +204,24 @@ class ChecksTest(unittest.TestCase):
 
 
 class ContractTest(unittest.TestCase):
-    """The faith, wellbeing, disaster and veteran lenses in the built file (skipped when web/data has not been built with them)."""
+    """The built lenses.json (skipped when web/data has not been built)."""
 
     def test_built_lenses(self):
         path = Path(__file__).resolve().parents[1] / "web" / "data" / "lenses.json"
         if not path.exists():
             self.skipTest("web/data/lenses.json not built")
-        by_id = {l["id"]: l for l in json.loads(path.read_text())["lenses"]}
-        if "faith" not in by_id:
-            self.skipTest("faith/wellbeing/disaster/veteran lenses not built yet")
-        self.assertEqual(by_id["faith"]["domain"], [0, 100])
-        self.assertEqual(by_id["faith_tradition"]["format"], "category")
-        for lid in ("faith", "faith_tradition", "amenities", "disasters"):
-            self.assertTrue(by_id[lid].get("note"), lid)
-        self.assertTrue(all(v is None or 0 <= v <= 1 for v in by_id["veterans"]["values"]))
-        self.assertTrue(all(v is None or isinstance(v, int) for v in by_id["disasters"]["values"]))
+        doc = json.loads(path.read_text())
+        by_id = {l["id"]: l for l in doc["lenses"]}
+        self.assertEqual([lid for lid in lenses.EXPECTED if lid not in by_id], [])
+        for lid, lens in by_id.items():
+            self.assertTrue(lens.get("note"), lid)
+            self.assertTrue(lens.get("source"), lid)
+        self.assertEqual(by_id["religion"]["format"], "category")
+        self.assertEqual([c["id"] for c in by_id["religion"]["categories"]], counties.RELIGION_IDS)
+        self.assertTrue(all(v is None or v >= -1 for v in by_id["decadal_growth"]["values"]))
+        for lid in ("cyclones", "earthquakes"):
+            self.assertTrue(all(v is None or isinstance(v, int) for v in by_id[lid]["values"]), lid)
+        self.assertFalse({"faith", "amenities", "veterans", "income", "poverty", "broadband"} & set(by_id))
 
 
 if __name__ == "__main__":
