@@ -1,5 +1,6 @@
-"""districts builder: county sums with suppression, location quotients, the district rule, badges and check()."""
+"""City districts: the B-04 location-quotient rule, badges, the city mix and districts.json's check()."""
 
+import copy
 import json
 import tempfile
 import unittest
@@ -7,194 +8,143 @@ from pathlib import Path
 
 from pipeline.build import districts as D
 
-OWNS = [1, 2, 3, 5]
+# A nation of 1,000,000 urban main workers spread evenly over the non-farm groups.
+GROUPS = [g for g in D.GROUPS if g not in D.FARM]
+NAT = {g: 1_000_000 / len(GROUPS) for g in GROUPS} | dict.fromkeys(D.FARM, 0)
+NAT_TOTAL = 1_000_000
 
 
-def priv(emp, wages=None, chg=0):
-    """A county entry with only private (own 5) jobs."""
-    return [0, 0, 0, [emp, wages if wages is not None else emp * 50000, chg]]
-
-
-def qcew():
-    """Nation of 1,000,000 jobs; metro A = counties 01001 + 01003, B = 02001 (inland)."""
-    us_frac = {"31_33": 0.08, "3361": 0.006, "3344": 0.003, "483": 0.0005, "4883": 0.0007}
-    us = {c: [None, None, None, None] for c in D.BY_ID["industrial_zone"]["naics"]}
-    codes = {c for d in D.CATALOG for c in d["naics"] + list(d["sub"])}
-    us = {c: [None, None, None, [int(1_000_000 * us_frac.get(c, 0.01)), 1, 0]] for c in codes}
-    counties = {c: {} for c in codes}
-    # A: 100,000 jobs; manufacturing 20,000 (LQ 2.5), autos 6,000 (LQ 10)
-    counties["31_33"]["01001"] = priv(15000)
-    counties["31_33"]["01003"] = [0, 0, 0, None]  # suppressed
-    counties["3361"]["01001"] = priv(6000, chg=1000)
-    counties["483"]["01001"] = priv(3000)
-    counties["4883"]["01001"] = priv(2000)
-    # B: 50,000 jobs; plain-sized manufacturing (LQ 1.0) but semiconductors at LQ 8
-    counties["31_33"]["02001"] = priv(4000)
-    counties["3344"]["02001"] = priv(1200)
-    counties["483"]["02001"] = priv(3000)
-    return {"year": 2025, "vintage": "BLS QCEW 2025 annual averages", "owns": OWNS, "us": us,
-            "us_total": [1_000_000, 60_000_000_000, 0],
-            "totals": {"01001": [80000, 4e9, 0], "01003": [20000, 1e9, 0], "02001": [50000, 2e9, 0], "02003": None},
-            "counties": counties, "codes": {c: c for c in codes}}
-
-
-class MetricsTest(unittest.TestCase):
-    def setUp(self):
-        self.m = D.Metrics(qcew())
-
-    def test_suppressed_counties_are_left_out_and_counted(self):
-        v = self.m.industry(["31_33"], OWNS, ["01001", "01003"])
-        self.assertEqual(v["emp"], 15000)
-        self.assertEqual(v["suppressed"], 1)
-
-    def test_all_suppressed_is_null_and_absent_is_zero(self):
-        self.assertIsNone(self.m.industry(["31_33"], OWNS, ["01003"])["emp"])
-        self.assertEqual(self.m.industry(["3254"], OWNS, ["01001"])["emp"], 0)
-
-    def test_totals_skip_suppressed(self):
-        self.assertEqual(self.m.total(["01001", "01003", "02003"]), {"emp": 100000, "wages": 5e9, "known": 2})
-        self.assertIsNone(self.m.total(["02003"])["emp"])
-
-    def test_lq(self):
-        self.assertAlmostEqual(D.lq(20000, 100000, 80000, 1_000_000), 2.5)
-        self.assertIsNone(D.lq(None, 100000, 80000, 1_000_000))
-        self.assertIsNone(D.lq(5, 0, 80000, 1_000_000))
-        self.assertEqual(D.excess(1000, 0.8), 0)
-        self.assertAlmostEqual(D.excess(1000, 4), 750)
+def city(**over):
+    """A city of 100,000 workers spread like the nation, with some groups changed (others scaled to keep 100,000)."""
+    base = {g: 100_000 / len(GROUPS) for g in GROUPS}
+    rest = 100_000 - sum(over.values())
+    scale = rest / sum(v for g, v in base.items() if g not in over)
+    return {g: (over[g] if g in over else v * scale) for g, v in base.items()} | dict.fromkeys(D.FARM, 0)
 
 
 class RuleTest(unittest.TestCase):
-    def setUp(self):
-        self.m = D.Metrics(qcew())
+    def run_rule(self, emp):
+        return D.evaluate(emp, sum(emp.values()), NAT, NAT_TOTAL)
 
-    def test_broad_district_with_lower_bound(self):
-        ds = D.evaluate(self.m, ["01001", "01003"], 100000)
-        iz = next(d for d in ds if d["id"] == "industrial_zone")
-        self.assertEqual(iz["via"], "broad")
-        self.assertEqual(iz["sub"], "3361")
-        self.assertTrue(iz["lower_bound"])
-        self.assertEqual(iz["suppressed"], 1)
+    def test_even_city_has_no_district(self):
+        self.assertEqual(self.run_rule(city()), [])
+
+    def test_broad_district(self):
+        out = self.run_rule(city(admin_public=15_000))
+        self.assertEqual([d["id"] for d in out], ["government_plaza"])
+        d = out[0]
+        self.assertEqual(d["via"], "broad")
+        self.assertAlmostEqual(d["lq"], 15_000 / 100_000 / (1 / len(GROUPS)), places=2)
+        self.assertIsNone(d["avg_pay"])
+        self.assertIsNone(d["sub"])  # single-group districts have no speciality
 
     def test_specialty_district(self):
-        ds = D.evaluate(self.m, ["02001"], 50000, wet=False)
-        iz = next(d for d in ds if d["id"] == "industrial_zone")
-        self.assertEqual(iz["via"], "specialty")
-        self.assertEqual(iz["sub"], "3344")
-        self.assertLess(iz["lq"], D.MIN_LQ)
+        # household industry passes the speciality rule, but the Industrial zone as a whole stays under 1.25
+        hhi = 18_000  # over 3× the norm (5,882), while the three groups together (20,000) stay under 1.25 × 17,647
+        out = self.run_rule(city(manufacturing_hhi=hhi, manufacturing=1_000, mining=1_000))
+        ind = [d for d in out if d["id"] == "industrial_zone"]
+        self.assertEqual(len(ind), 1)
+        self.assertEqual((ind[0]["via"], ind[0]["sub"]), ("specialty", "manufacturing_hhi"))
+        self.assertLess(ind[0]["lq"], D.MIN_LQ)
 
-    def test_specialty_needs_min_jobs(self):
-        q = qcew()
-        q["counties"]["3344"]["02001"] = priv(400)
-        ds = D.evaluate(D.Metrics(q), ["02001"], 50000, wet=False)
-        self.assertNotIn("industrial_zone", [d["id"] for d in ds])
-
-    def test_harbor_needs_water(self):
-        self.assertIn("harbor", [d["id"] for d in D.evaluate(self.m, ["02001"], 50000, wet=True)])
-        self.assertNotIn("harbor", [d["id"] for d in D.evaluate(self.m, ["02001"], 50000, wet=False)])
+    def test_small_cities_pass_by_share_but_specialities_need_min_jobs(self):
+        emp = {g: v / 100 for g, v in city(admin_public=15_000).items()}  # 1,000 workers in all
+        self.assertEqual([d["id"] for d in self.run_rule(emp)], ["government_plaza"])  # 15% ≥ MIN_SHARE
+        emp = {g: v / 100 for g, v in city(manufacturing_hhi=18_000, manufacturing=1_000, mining=1_000).items()}
+        self.assertEqual(self.run_rule(emp), [])  # the speciality has 180 workers, under MIN_JOBS
 
     def test_ranked_by_strength_and_capped(self):
-        ds = D.evaluate(self.m, ["01001", "01003"], 100000)
-        self.assertEqual([d["strength"] for d in ds], sorted((d["strength"] for d in ds), reverse=True))
-        self.assertLessEqual(len(ds), D.MAX_PER_CITY)
+        out = self.run_rule(city(admin_public=12_000, utilities=20_000, accommodation=11_000))
+        self.assertEqual([d["id"] for d in out], ["aqueduct", "government_plaza", "entertainment_complex"])
+        self.assertEqual([d["strength"] for d in out], sorted((d["strength"] for d in out), reverse=True))
+        self.assertLessEqual(len(self.run_rule(city(**{g: 9_000 for g in GROUPS[:9]}))), D.MAX_PER_CITY)
 
-    def test_badges(self):
-        ds = D.evaluate(self.m, ["01001", "01003"], 100000)
-        b = D.badge_for(ds[0])
-        self.assertEqual(b["district"], ds[0]["id"])
-        self.assertIsNone(D.badge_for(None))
-        best = {"id": "industrial_zone", "lq": 1.4, "sub": "3361", "sub_lq": 7.0}
-        self.assertEqual(D.badge_for(best)["label"], "Motor city")
-        self.assertEqual(D.badge_for(dict(best, sub_lq=2.0))["label"], "Factory town")
-        gov = {"id": "government_plaza", "lq": 3.0, "sub": "926", "sub_lq": 5.0}
+
+class BadgeTest(unittest.TestCase):
+    def test_labels(self):
+        gov = {"id": "government_plaza", "lq": 1.5, "share": 0.1, "sub": None, "sub_lq": None, "strength": 5}
+        self.assertEqual(D.badge_for(gov)["label"], "Government town")
         self.assertEqual(D.badge_for(gov, capital=True)["label"], "Capital city")
-
-    def test_one_vocabulary_of_nicknames(self):
-        for d in D.CATALOG:
-            label = d["badge"]["label"]
-            self.assertNotRegex(label, r"(al|ic|ary)$", d["id"])  # no bare adjectives ('Industrial', 'Militaristic')
-            self.assertIn(" ", label)
+        ind = {"id": "industrial_zone", "lq": 1.4, "share": 0.2, "sub": "manufacturing_hhi", "sub_lq": 3.5, "strength": 9}
+        self.assertEqual(D.badge_for(ind)["label"], "Craft town")
+        self.assertEqual(D.badge_for(dict(ind, sub_lq=2.0))["label"], "Factory town")
+        self.assertEqual(D.badge_for(ind)["basis"], "census2011_b04")
+        self.assertIsNone(D.badge_for(None))
 
     def test_extreme_district_names_the_badge(self):
-        # Huntsville-like: a big factory base ranks first, but defense civilians are 13× and 4.7% of jobs
-        ds = [{"id": "industrial_zone", "lq": 1.6, "share": 0.13, "strength": 13245},
-              {"id": "encampment", "lq": 13.0, "share": 0.047, "strength": 11693},
-              {"id": "aerodrome", "lq": 3.0, "share": 0.028, "strength": 5730}]
-        self.assertEqual(D.badge_district(ds)["id"], "encampment")
-        ds[1]["share"] = 0.02  # extreme but small: the strongest district stays
-        self.assertEqual(D.badge_district(ds)["id"], "industrial_zone")
-        self.assertIsNone(D.badge_district([]))
+        a = {"id": "commercial_hub", "lq": 1.4, "share": 0.3, "strength": 9000}
+        b = {"id": "aqueduct", "lq": 7.0, "share": 0.05, "strength": 3000}
+        self.assertIs(D.badge_district([a, b]), b)
+        self.assertIs(D.badge_district([a, dict(b, share=0.01)]), a)
 
-    def test_college_town_when_campus_withheld(self):
-        univ = [("Penn State", 50000)]
-        b = D.college_badge(univ, 160000, campus_withheld=True)
-        self.assertEqual((b["label"], b["district"], b["basis"], b["withheld"]), ("College town", "campus", "ipeds", True))
-        self.assertIsNone(D.college_badge(univ, 160000, campus_withheld=False))
-        self.assertIsNone(D.college_badge(univ, 1_000_000, campus_withheld=True))  # 5% < 15%
-        self.assertIsNone(D.college_badge([], 160000, campus_withheld=True))
+    def test_every_catalog_label_and_speciality(self):
+        for d in D.CATALOG:
+            self.assertTrue(set(d["sub"]) <= set(d["groups"]), d["id"])
+            self.assertTrue(set(d["badge"]["labels"]) <= set(d["sub"]), d["id"])
+            self.assertTrue(set(d["groups"]) <= set(D.GROUPS), d["id"])
+
+
+class CityMixTest(unittest.TestCase):
+    def test_weighted_by_people_and_farm_from_pca(self):
+        urban_a = dict.fromkeys(D.GROUPS, 0) | {"manufacturing": 100, "trade": 100, "cultivators": 999}
+        urban_b = dict.fromkeys(D.GROUPS, 0) | {"trade": 100}
+        b04 = {"001": {"urban": urban_a}, "002": {"urban": urban_b}}
+        ua = {"MAINWORK_P": 1100, "MAIN_CL_P": 60, "MAIN_AL_P": 40, "district_pop": {"001": 3000, "002": 1000}}
+        mix = D.city_mix(ua, b04)
+        self.assertEqual((mix["cultivators"], mix["agri_labourers"]), (60, 40))
+        self.assertAlmostEqual(mix["manufacturing"], 1000 * 0.75 * 0.5)
+        self.assertAlmostEqual(mix["trade"], 1000 * (0.75 * 0.5 + 0.25))
+        self.assertAlmostEqual(sum(mix.values()), 1100)
+
+    def test_no_b04_is_none(self):
+        self.assertIsNone(D.city_mix({"MAINWORK_P": 10, "MAIN_CL_P": 0, "MAIN_AL_P": 0, "district_pop": {"9": 1}}, {}))
+
+
+def good_doc():
+    row = {"emp": 100000, "avg_pay": None, "counties": None,
+           "top": [{"group": "utilities", "emp": 20000, "lq": 3.0, "avg_pay": None, "oty_pct": None,
+                    "suppressed": 0, "lower_bound": False}],
+           "districts": [{"id": "aqueduct", "lq": 3.0, "emp": 20000, "share": 0.2, "strength": 13000},
+                         {"id": "government_plaza", "lq": 1.5, "emp": 12000, "share": 0.12, "strength": 4000}],
+           "badge": {"id": "utility", "label": "Utility town", "district": "aqueduct", "basis": "census2011_b04"}}
+    return {"version": 1, "vintage": "v", "year": 2011, "sources": ["census2011_b04"],
+            "rule": {"text": "t", "max_per_city": 5}, "catalog": D.CATALOG,
+            "industries": {g: {"title": t} for g, t in D.GROUPS.items()}, "national": {"emp": 1},
+            "cities": {"c1": row, "c2": None}, "counties": {"D1": {"emp": 5, "districts": []}}}
 
 
 class CheckTest(unittest.TestCase):
-    def doc(self):
-        m = D.Metrics(qcew())
-        ds = D.evaluate(m, ["01001", "01003"], 100000)
-        return {"version": 1, "vintage": "v", "year": 2025, "sources": ["bls_qcew"], "rule": {"text": D.RULE_TEXT},
-                "catalog": D.CATALOG, "industries": {"3361": {"title": "x", "us_emp": 6000}},
-                "national": {"emp": 1_000_000, "avg_pay": 60000},
-                "cities": {"A": {"emp": 100000, "avg_pay": 50000, "counties": [2, 2],
-                                 "top": [{"naics": "3361", "emp": 6000, "lq": 10.0}],
-                                 "districts": ds, "badge": D.badge_for(ds[0])},
-                           "B": None},
-                "counties": {}}
-
-    def run_check(self, doc, cities=None):
+    def run_check(self, doc):
         with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "cities.json").write_text(json.dumps([{"id": "c1"}, {"id": "c2"}]))
+            (Path(tmp) / "world.json").write_text(json.dumps({"counties": [{"code": "D1"}]}))
             if doc is not None:
                 (Path(tmp) / "districts.json").write_text(json.dumps(doc))
-            if cities is not None:
-                (Path(tmp) / "cities.json").write_text(json.dumps(cities))
             return D.check(Path(tmp))
 
     def test_missing_file_is_a_note(self):
         self.assertEqual([lv for lv, _ in self.run_check(None)], ["NOTE"])
 
     def test_valid(self):
-        lines = self.run_check(self.doc(), [{"id": "A"}, {"id": "B"}])
-        self.assertFalse([m for lv, m in lines if lv == "FAIL"], lines)
+        self.assertEqual([lv for lv, _ in self.run_check(good_doc())], ["PASS"])
 
     def test_violations(self):
         cases = {
-            "badge": lambda d: d["cities"]["A"].update(badge=None),
-            "badge district": lambda d: d["cities"]["A"]["badge"].update(district="spaceport"),
-            "ipeds badge": lambda d: d["cities"]["A"].update(badge={"district": "campus", "basis": "ipeds"}),
-            "lower_bound": lambda d: d["cities"]["A"]["districts"][0].update(lower_bound=False, suppressed=3),
-            "unknown": lambda d: d["cities"]["A"]["districts"].append({"id": "spaceport", "emp": 1}),
-            "catalog": lambda d: d["catalog"].pop(),
-            "top": lambda d: d["cities"]["A"]["top"].append({"naics": "9999"}),
+            "unknown district": lambda d: d["cities"]["c1"]["districts"][0].update(id="harbor"),
+            "order": lambda d: d["cities"]["c1"]["districts"].reverse(),
+            "badge district": lambda d: d["cities"]["c1"]["badge"].update(district="campus"),
+            "zero workers": lambda d: d["cities"]["c1"]["districts"][0].update(emp=0),
+            "unknown group": lambda d: d["cities"]["c1"]["top"][0].update(group="5417"),
+            "city ids": lambda d: d["cities"].pop("c2"),
+            "district code": lambda d: d["counties"].update({"99999": {"emp": 1, "districts": []}}),
+            "catalog group": lambda d: d["catalog"].append(dict(D.CATALOG[0], id="x", groups=["naics"])),
+            "missing key": lambda d: d.pop("rule"),
         }
         for what, change in cases.items():
-            d = self.doc()
-            change(d)
+            doc = copy.deepcopy(good_doc())
+            change(doc)
             with self.subTest(what=what):
-                self.assertTrue(any(lv == "FAIL" for lv, _ in self.run_check(d)), what)
-        self.assertTrue(any(lv == "FAIL" for lv, _ in self.run_check(self.doc(), [{"id": "A"}, {"id": "C"}])))
-
-
-class CapitalTest(unittest.TestCase):
-    def test_state_capital_metros_only(self):
-        h = D.holds_state_capital
-        self.assertTrue(h({"full": "Sacramento-Roseville-Folsom, CA Metro Area", "states": ["CA"]}))
-        self.assertTrue(h({"full": "Minneapolis-St. Paul-Bloomington, MN-WI Metro Area", "states": ["MN", "WI"]}))
-        self.assertFalse(h({"full": "Fresno, CA Metro Area", "states": ["CA"]}))
-        self.assertFalse(h({"full": "Columbia, MO Metro Area", "states": ["MO"]}))  # Columbia is SC's capital
-        self.assertFalse(h({"full": "Parkersburg-Vienna, WV Metro Area", "states": ["WV"]}))
-
-    def test_seat_of_government_label(self):
-        best = {"id": "government_plaza", "sub": "921", "sub_lq": 9.0, "lq": 2.0, "lower_bound": False,
-                "sub_lower_bound": True}
-        self.assertEqual(D.badge_for(best, state_capital=True)["label"], "Seat of government")
-        b = D.badge_for(best, state_capital=False)
-        self.assertNotEqual(b["label"], "Seat of government")
-        self.assertIn("≥9.0×", b["text"])
+                self.assertTrue([m for lv, m in self.run_check(doc) if lv == "FAIL"], what)
 
 
 if __name__ == "__main__":

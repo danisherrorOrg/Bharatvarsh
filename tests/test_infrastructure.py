@@ -56,45 +56,50 @@ class HexLineTest(unittest.TestCase):
         self.assertEqual(len(runs), 2)
 
 
+class NoForeign:
+    def locate(self, x, y):
+        return -1
+
+
 class RoadsTest(unittest.TestCase):
-    def test_classes_names_and_land_rules(self):
+    def test_classes_and_land_rules(self):
         owner = [0] * GRID.size
         foreign = GRID.index(9, 5)
         owner[foreign] = -2
         y = centre(GRID.index(0, 5))[1]
         y2 = centre(GRID.index(0, 7))[1]
+        y1 = centre(GRID.index(0, 1))[1]
         ne = {"roads": [
-            {"level": "Interstate", "type": "Major Highway", "name": "80", "expressway": 1, "scalerank": 3,
-             "lines": [[(1.0, y), (190.0, y)]]},
-            {"level": "Federal", "type": "Major Highway", "name": "30", "expressway": 0, "scalerank": 5,
+            {"type": "Major Highway", "expressway": 0, "scalerank": 3, "lines": [[(1.0, y), (190.0, y)]]},
+            {"type": "Road", "expressway": 0, "scalerank": 4,
              "lines": [[(1.0, y), (60.0, y)], [(1.0, y2), (100.0, y2)]]},
-            {"level": "State", "type": "Secondary Highway", "name": "9", "expressway": 0, "scalerank": 8,
-             "lines": [[(1.0, centre(GRID.index(0, 1))[1]), (150.0, centre(GRID.index(0, 1))[1])]]},
+            {"type": "Unknown", "expressway": 0, "scalerank": infra.ROAD_MAX_SCALERANK + 1,
+             "lines": [[(1.0, y1), (150.0, y1)]]},
         ]}
-        roads = infra.build_roads(GRID, IdentityProj(), owner, ne)
+        roads = infra.build_roads(GRID, IdentityProj(), owner, ne, NoForeign())
         pairs = [(a, b) for a, b, *_ in roads]
         self.assertEqual(len(pairs), len(set(pairs)))
         for a, b, cls, name in roads:
             self.assertLess(a, b)
             self.assertIn(b, GRID.neighbours(a))
             self.assertNotIn(foreign, (a, b))
-            self.assertEqual(name, {0: "I-80", 1: "US 30"}[cls])
+            self.assertIsNone(name)  # Natural Earth gives South Asian roads no route numbers
         row5 = [r for r in roads if GRID.col_row(r[0])[1] == 5 and GRID.col_row(r[1])[1] == 5]
-        self.assertTrue(row5 and all(r[2] == 0 for r in row5), "Interstate wins over the US route on shared links")
+        self.assertTrue(row5 and all(r[2] == 0 for r in row5), "a major highway wins over a road on shared links")
         self.assertTrue(any(r[2] == 1 for r in roads))
-        self.assertFalse(any(GRID.col_row(r[0])[1] == 1 for r in roads), "low-rank secondary roads are left out")
+        self.assertFalse(any(GRID.col_row(r[0])[1] == 1 for r in roads), "low-rank roads are left out")
 
-    def test_route_name_order(self):
-        self.assertEqual(min(["I-295", "I-95", "I-5"], key=infra._route_key), "I-5")
-        self.assertEqual(infra._route_name("Interstate", "I-5"), "I-5")
-        self.assertIsNone(infra._route_name("State", None))
+    def test_hub_classes(self):
+        self.assertEqual([infra._hub(n) for n in (79_000_000, 10_000_000, 2_000_000, 150_000)], ["L", "L", "M", "S"])
+        self.assertEqual(set(infra.HUBS), {"L", "M", "S"})
 
 
 def write_world(web, owner=None):
     owner = owner if owner is not None else [0] * GRID.size
     (web / "world.json").write_text(json.dumps({
-        "grid": GRID.to_dict(), "owner": owner, "counties": [{"geoid": "01001", "name": "A"}]}))
-    (web / "cities.json").write_text(json.dumps([{"id": "10100"}]))
+        "grid": GRID.to_dict(), "owner": owner, "states": [{"code": "IN-MH", "abbr": "MH"}],
+        "counties": [{"code": "D1", "name": "A", "state": "IN-MH"}]}))
+    (web / "cities.json").write_text(json.dumps([{"id": "27-501300000"}]))
 
 
 def good_doc():
@@ -104,11 +109,11 @@ def good_doc():
     return {
         "version": 1, "vintage": {"roads": "v"}, "sources": ["natural_earth_roads"],
         "road_classes": infra.ROAD_CLASSES, "rail_tiers": infra.RAIL_TIERS,
-        "roads": [[min(a, b), max(a, b), 0, "I-1"]], "rail": [[min(a, b), max(a, b), 1]],
-        "ports": [{"id": "1", "name": "P", "tons": 5, "domestic": None, "foreign": 0, "imports": None, "exports": None,
-                   "rank": 1, "x": x, "y": y, "cell": a, "county": "01001", "cbsa": "10100"}],
-        "airports": [{"id": "AAA", "hub": "L", "enplanements": 10, "enplanements_prev": None, "cargo_lbs": None,
-                      "x": x + 3, "y": y, "cell": a, "county": None, "cbsa": None}],
+        "roads": [[min(a, b), max(a, b), 0, None]], "rail": [[min(a, b), max(a, b), 1]],
+        "ports": [{"id": "JNPA", "name": "P", "type": "coastal", "tons": 5, "overseas": 4, "coastal": 1, "tons_prev": None,
+                   "rank": 1, "x": x, "y": y, "cell": a, "county": "D1", "cbsa": "27-501300000", "state": "MH"}],
+        "airports": [{"id": "BOM", "hub": "L", "passengers": 10, "passengers_prev": None,
+                      "x": x + 3, "y": y, "cell": a, "county": None, "cbsa": None, "state": "MH"}],
     }
 
 
@@ -146,12 +151,15 @@ class CheckTest(unittest.TestCase):
         def bad_cbsa(d):
             d["airports"][0]["cbsa"] = "99999"
 
+        def bad_state(d):
+            d["ports"][0]["state"] = "TX"
+
         def missing_key(d):
             del d["airports"]
 
         owner = [0] * GRID.size
         owner[0] = -1
-        for change in (non_neighbour, dup, water_site, bad_cbsa, missing_key):
+        for change in (non_neighbour, dup, water_site, bad_cbsa, bad_state, missing_key):
             doc = good_doc()
             change(doc)
             with self.subTest(change.__name__):

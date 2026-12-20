@@ -63,30 +63,29 @@ def dataset():
                          for k in check.YIELD_KEYS]}
     # Population 2000 + 1000 spread as density over full-land cells → conserves exactly.
     d0, d1 = 1000 / (2 * HEX_AREA), 2000 / (2 * HEX_AREA)
-    lenses = {"vintage": "ACS 2024 5-year", "groups": [{"id": "people", "name": "People"}],
+    lenses = {"vintage": "Census 2011", "groups": [{"id": "people", "name": "People"}],
               "lenses": [{"id": "density", "group": "people", "name": "Population", "icon": "l-people", "emoji": "*",
                           "unit": "people / km²", "format": "float", "scale": "log", "domain": [1, 2000],
-                          "ramp": ["#000000", "#ffffff"], "higher_is": "neutral", "source": "acs_5yr", "description": "d", "note": "n",
+                          "ramp": ["#000000", "#ffffff"], "higher_is": "neutral", "source": "census2011_pca", "description": "d", "note": "n",
                           "values": [d0, d0, None, d1, d1, None]}]}
-    sources = [{"id": "acs_5yr", "title": "ACS", "publisher": "Census", "homepage": "h", "license": "pd", "description": "d",
+    sources = [{"id": "census2011_pca", "title": "PCA", "publisher": "Census", "homepage": "h", "license": "pd", "description": "d",
                 "used_for": ["lenses"], "vintage": "2024", "files": [{"file": "a", "url": "u", "retrieved": "t", "sha256": "s", "bytes": 1}]}]
     resources = {"types": [{"id": "nuclear", "name": "Nuclear", "category": "energy", "emoji": "*", "icon": "r-n", "color": "#e8d44d",
-                            "unit": "MW", "description": "≥ 1 MW", "source": "acs_5yr"}],
+                            "unit": "MW", "description": "≥ 1 MW", "source": "census2011_pca"}],
                  "items": [{"type": "nuclear", "name": "P", "x": 5.0, "y": 5.0, "cell": 0, "value": 100, "detail": "",
                             "state": "AL", "cbsa": "07-500100000"}],
                  "summary": {"note": "mapped sites only", "national": {"nuclear": {"count": 1, "value": 100, "unit": "MW"}},
                              "states": {"AL": {"nuclear": {"count": 1, "value": 100, "unit": "MW"}}}}}
-    county_fields = [{"key": k, "label": k, "format": f, "unit": None, "higher_is": "neutral", "source": "acs_5yr",
+    county_fields = [{"key": k, "label": k, "format": f, "unit": None, "higher_is": "neutral", "source": "census2011_pca",
                       "description": "d"}
                      for k, f in [("code", "text"), ("name", "text"), ("state", "text"), ("population", "int"),
                                   ("land_km2", "km2"), ("density", "float"), ("literacy", "pct"), ("city", "text"),
                                   ("gold", "inr"), ("method", "text")]]
-    counties = {"vintage": "ACS 2024 5-year", "fields": county_fields, "columns": [f["key"] for f in county_fields],
+    counties = {"vintage": "Census 2011", "fields": county_fields, "columns": [f["key"] for f in county_fields],
                 "rows": [["01001", "A County", "AL", 1000, 100.0, 10.0, 0.72, "07-500100000", 1e9, "exact"],
                          ["01003", "B County", "AL", 2000, 50.0, 40.0, None, None, None, "estimate"]]}
     interim = {
         "_world": {"data": {"counties": ["01001", "01003"], "county_samples": [[0] * 7, [0] * 7, [], [1] * 7, [1] * 7, []]}},
-        "acs_5yr": {"data": {"geos": {"0500000US01001": {"B01003_001": 1000.0}, "0500000US01003": {"B01003_001": 2000.0}}}},
     }
     return {"world.json": world, "cities.json": cities, "states.json": states, "nation.json": nation,
             "lenses.json": lenses, "sources.json": sources, "resources.json": resources, "counties.json": counties}, interim
@@ -128,15 +127,15 @@ class CheckTest(unittest.TestCase):
         self.assertIn("resources.json", notes)
         self.assertIn("counties.json", notes)
 
-    def test_oil_summary_value_is_null(self):
+    def test_oil_summary_value_is_summed(self):
         web, interim = dataset()
         res = web["resources.json"]
-        res["types"].append({**res["types"][0], "id": "oil", "unit": "km² play area"})
+        res["types"].append({**res["types"][0], "id": "oil", "unit": "thousand t/yr"})
         res["items"].append({**res["items"][0], "type": "oil", "value": 5000})
-        res["summary"]["national"]["oil"] = {"count": 1, "value": None, "unit": "km² play area"}
-        res["summary"]["states"]["AL"]["oil"] = {"count": 1, "value": None, "unit": "km² play area"}
+        res["summary"]["national"]["oil"] = {"count": 1, "value": 5000, "unit": "thousand t/yr"}
+        res["summary"]["states"]["AL"]["oil"] = {"count": 1, "value": 5000, "unit": "thousand t/yr"}
         self.assertFalse(self.run_check(web, interim).failed)
-        res["summary"]["national"]["oil"]["value"] = 5000
+        res["summary"]["national"]["oil"]["value"] = None  # oil production adds up (US play areas did not)
         self.assertTrue(self.run_check(web, interim).failed)
 
     def test_missing_required_fails(self):
@@ -293,7 +292,7 @@ class CheckTest(unittest.TestCase):
     def _add_unsampled_county(self, web, interim, pop):
         interim["_world"]["data"]["counties"].append("01005")
         web["world.json"]["counties"].append({"code": "01005", "name": "C County", "state": "IN-AL"})
-        interim["acs_5yr"]["data"]["geos"]["0500000US01005"] = {"B01003_001": pop}
+        web["counties.json"]["rows"].append(["01005", "C County", "AL", pop, 10.0, pop / 10, None, None, None, "exact"])
 
     def test_unsampled_county_placed_is_noted(self):
         """The lens carries the unsampled county's people (ratio exactly 1), so the line is only a NOTE."""

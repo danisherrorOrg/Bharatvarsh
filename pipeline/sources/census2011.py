@@ -460,3 +460,80 @@ class CensusHouselisting(Source):
             raise ValueError(f"expected the 640 districts of 2011, got {len(districts)}")
         return {"vintage": "Census of India 2011, Houselisting and Housing Census (2010), tables HL-06, HL-07, HL-08, HL-12",
                 "_files": files, "states": states, "districts": districts}
+
+
+# --- City tables (Class I cities: towns of 1 lakh or more) ---------------------------------------------------------
+
+C14_CITY = 1640   # C-14 City: population in five-year age groups (DDWCT-0000C-14.xls)
+C08_CITY = 2392   # C-08 City: educational level by age, population 7 and above (DDWCT-0000C-08.xlsx)
+C14_AGES = ["0-4", "5-9", "10-14", "15-19", "20-24", "25-29", "30-34", "35-39", "40-44", "45-49", "50-54", "55-59",
+            "60-64", "65-69", "70-74", "75-79", "80+", "Age not stated"]
+# C-08 education columns (persons), 0-based sheet columns: the levels add up to the total (column 6).
+C08_LEVELS = {"illiterate": 9, "literate_no_level": 15, "below_primary": 18, "primary": 21, "middle": 24,
+              "matric": 27, "higher_secondary": 30, "diploma_non_technical": 33, "diploma_technical": 36,
+              "graduate": 39, "unclassified": 42}
+C08_ADULT_AGES = ["25-29", "30-34", "35-39", "40-44", "45-49", "50-54", "55-59", "60-64", "65-69", "70-74", "75-79", "80+"]
+
+
+class CensusCities(Source):
+    info = SourceInfo(
+        id="census2011_cities",
+        title="Census of India 2011: C-14 City and C-08 City (age and education in Class I cities)",
+        publisher="Office of the Registrar General & Census Commissioner, India",
+        homepage=f"{NADA}/{C14_CITY}",
+        license="Government of India open data (GODL-India); attribution: Census of India 2011",
+        description="Two city tables for the 505 Class I cities (statutory towns of 1 lakh or more, with their "
+        "outgrowths): C-14 City, people in five-year age groups, and C-08 City, educational level by age for people "
+        "aged 7 and above. Keyed by Census 2011 town code. A UA is the sum of its member towns that are Class I "
+        "cities; a UA whose towns are all smaller has no row. "
+        f"C-08 City: {NADA}/{C08_CITY}.",
+        used_for=["Citizens (City View): age and education rows"],
+    )
+
+    def fetch(self, force=False):
+        for catalog in (C14_CITY, C08_CITY):
+            _catalog_file(self, catalog, force)
+
+    def process(self):
+        cities: dict[str, dict] = {}
+        p14, p08 = _cached_file(self, C14_CITY), _cached_file(self, C08_CITY)
+        for r in sheet_rows(p14):
+            if not str(r[0]).startswith("C") or len(r) < 6:
+                continue
+            key = f"{str(r[1]).zfill(2)}-{str(r[2]).strip()}"
+            c = cities.setdefault(key, {"name": str(r[3]).strip(), "age": {}, "education": None})
+            label = str(r[4]).strip()
+            if label == "All ages":
+                c["population"] = _int(r[5])
+            elif label in C14_AGES:
+                c["age"][label] = _int(r[5])
+        edu: dict[str, dict] = {}
+        for r in sheet_rows(p08):
+            if not str(r[0]).startswith("C") or len(r) < 43 or str(r[4]).strip() != "Urban":
+                continue
+            key = f"{str(r[1]).zfill(2)}-{str(r[2]).strip()}"
+            age = str(r[5]).strip()
+            vals = {k: _int(r[c]) for k, c in C08_LEVELS.items()}
+            total = _int(r[6])
+            if None in vals.values() or total is None or sum(vals.values()) != total:
+                raise ValueError(f"C-08 City {key} age {age}: levels add up to {sum(v or 0 for v in vals.values())}, not {total}")
+            e = edu.setdefault(key, {"adults": dict.fromkeys(C08_LEVELS, 0), "adult_ages": 0, "age7": None})
+            if age == "All ages":
+                e["age7"] = vals
+            elif age in C08_ADULT_AGES:
+                e["adult_ages"] += 1
+                for k, v in vals.items():
+                    e["adults"][k] += v
+        for key, c in cities.items():
+            if set(c["age"]) != set(C14_AGES) or sum(c["age"].values()) != c.get("population"):
+                raise ValueError(f"C-14 City {key}: age groups do not add up to {c.get('population')}")
+            e = edu.get(key)
+            if e is None or e["adult_ages"] != len(C08_ADULT_AGES):
+                raise ValueError(f"C-08 City has no complete adult rows for {key} ({c['name']})")
+            c["education"] = e["adults"]   # people aged 25 and above
+            c["education_7plus"] = e["age7"]
+        if set(edu) - set(cities):
+            raise ValueError(f"C-08 City towns missing from C-14 City: {sorted(set(edu) - set(cities))[:5]}")
+        print(f"    {len(cities)} Class I cities")
+        return {"vintage": "Census of India 2011, tables C-14 City and C-08 City", "_files": [p14.name, p08.name],
+                "ages": C14_AGES, "levels": list(C08_LEVELS), "cities": cities}

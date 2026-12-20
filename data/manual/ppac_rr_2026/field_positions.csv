@@ -1,0 +1,17 @@
+area,name,state,lat,lon,offshore,position_source,note
+Assam,Upper Assam oil and gas fields,AS,27.3667,95.3167,0,https://en.wikipedia.org/wiki/Duliajan,"Oil India and ONGC fields of Upper Assam, shown at Duliajan (Oil India's headquarters)"
+Assam & Arunachal Pradesh,Upper Assam gas fields,AS,27.3667,95.3167,0,https://en.wikipedia.org/wiki/Duliajan,"Gas from Assam and Arunachal Pradesh together, as PPAC reports it, shown at Duliajan"
+Arunachal Pradesh,Kharsang oil field,AR,27.32,95.9,0,https://en.wikipedia.org/wiki/Kharsang,
+Andhra Pradesh,Krishna–Godavari onshore fields,AP,16.5787,82.0061,0,https://en.wikipedia.org/wiki/Amalapuram,"ONGC's onshore fields in the Godavari delta (Konaseema), shown at Amalapuram"
+Gujarat,Cambay basin onshore fields,GJ,21.6,73.0,0,https://www.wikidata.org/wiki/Q588924,"Onshore fields of the Cambay basin (Ankleshwar, Mehsana, Ahmedabad), shown at Ankleshwar"
+Rajasthan,Barmer basin (Mangala),RJ,25.9586495,71.5095209,0,https://en.wikipedia.org/wiki/Mangala_Area,"Cairn/Vedanta's Barmer basin fields (Mangala, Bhagyam, Aishwariya, Raageshwari gas), shown at Mangala"
+Tamil Nadu,Cauvery basin onshore fields,TN,10.77355139,79.63663389,0,https://en.wikipedia.org/wiki/Thiruvarur,"ONGC's Cauvery asset fields (Narimanam, Kuthalam, Nannilam), shown at Thiruvarur"
+Tripura,Tripura gas fields,TR,23.83138889,91.28694444,0,https://en.wikipedia.org/wiki/Agartala,"ONGC's Tripura asset (Rokhia, Konaban, Baramura and others), shown at Agartala"
+Jharkhand,Jharkhand coal-bed methane,JH,23.75155556,86.42033333,0,https://www.wikidata.org/wiki/Q16951020,"Coal-bed methane from the Jharia and Bokaro coalfields, shown at Jharia"
+Madhya Pradesh,Sohagpur coal-bed methane,MP,23.28,81.35,0,https://en.wikipedia.org/wiki/Shahdol,"Coal-bed methane from the Sohagpur coalfield, shown at Shahdol"
+West Bengal,Raniganj coal-bed methane,WB,23.55,87.31666667,0,https://en.wikipedia.org/wiki/Durgapur,"Coal-bed methane from the Raniganj coalfield, shown at Durgapur"
+Western Offshore,Mumbai High,MH,19.41667,71.33333,1,https://en.wikipedia.org/wiki/Mumbai_High_Field,"All western offshore fields (Mumbai High, Bassein, Panna-Mukta and others), about 160 km off the coast"
+Mumbai High + Eastern Offshore,Mumbai High,MH,19.41667,71.33333,1,https://en.wikipedia.org/wiki/Mumbai_High_Field,"ONGC's offshore gas: Mumbai High and the western fields plus ONGC's eastern offshore, as PPAC reports them together"
+Eastern Offshore,Krishna–Godavari offshore,AP,16.96611111,82.255,1,https://en.wikipedia.org/wiki/Kakinada,"Offshore fields of the Krishna–Godavari basin (ONGC's KG-DWN-98/2, Reliance's KG-D6), shown at Kakinada"
+Private / JVCs offshore,Krishna–Godavari offshore,AP,16.96611111,82.255,1,https://en.wikipedia.org/wiki/Kakinada,"Gas from all private and joint-venture offshore fields, most of it Reliance–BP's KG-D6, shown at Kakinada"
+Gujarat Offshore,Gulf of Khambhat offshore fields,GJ,20.73052,72.29749,1,https://www.wikidata.org/wiki/Q654010,

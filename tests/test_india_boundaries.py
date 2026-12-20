@@ -52,12 +52,14 @@ class PendingTest(unittest.TestCase):
         self.assertIn("world", builders)
         self.assertFalse(set(builders) & set(PENDING_BUILDERS))
 
-    def test_named_pending_still_runs(self):
-        self.assertEqual(cli._pick(["acs_1yr"], BY_ID, "source", PENDING_SOURCES), ["acs_1yr"])
+    def test_no_us_sources_or_builders_left(self):
+        """Phase 6 deleted the last US source and builder."""
+        self.assertEqual(PENDING_SOURCES, {})
+        self.assertEqual(PENDING_BUILDERS, {})
 
     def test_pending_outputs(self):
         out = pending_outputs()
-        self.assertEqual(out["disasters.json"], "Phase 6")
+        self.assertNotIn("disasters.json", out)
         self.assertNotIn("lenses.json", out)
         self.assertNotIn("cities.json", out)
         self.assertNotIn("world.json", out)

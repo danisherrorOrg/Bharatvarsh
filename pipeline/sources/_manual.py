@@ -16,8 +16,10 @@ from ..core.paths import MANUAL
 from ..core.store import atomic_write_text
 
 
-def copy_manual(source, folder: str, files: dict[str, str], force: bool = False) -> None:
-    """Copy data/manual/<folder>/<name> to data/raw/<source id>/<name> for each {name: original url}."""
+def copy_manual(source, folder: str, files: dict[str, str], force: bool = False, transcribed_from: str = "PDF") -> None:
+    """Copy data/manual/<folder>/<name> to data/raw/<source id>/<name> for each {name: original url}.
+
+    `transcribed_from` says what the copy was made from (a PDF table, or hand positions looked up on a page)."""
     manifest = read_manifest(source.id)
     source.raw_dir.mkdir(parents=True, exist_ok=True)
     for name, url in files.items():
@@ -27,7 +29,7 @@ def copy_manual(source, folder: str, files: dict[str, str], force: bool = False)
         if dest.exists() and not force and manifest.get(name, {}).get("sha256") == sha:
             continue
         shutil.copyfile(src, dest)
-        manifest[name] = {"url": url, "sha256": sha, "bytes": len(data), "transcribed_from": "PDF",
+        manifest[name] = {"url": url, "sha256": sha, "bytes": len(data), "transcribed_from": transcribed_from,
                           "copied_from": f"data/manual/{folder}/{name}",
                           "retrieved": datetime.now(timezone.utc).isoformat(timespec="seconds")}
     atomic_write_text(manifest_path(source.id), json.dumps(manifest, indent=2, sort_keys=True))

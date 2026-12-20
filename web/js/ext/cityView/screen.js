@@ -1,5 +1,5 @@
 // The city screen: a docked dashboard (a bottom sheet on phones) with the header (and its city-type badge),
-// Citizens (figure rows from citizens.json), Districts (districts.json + military.json), Economy, Workforce,
+// Citizens (figure rows from citizens.json), Districts (districts.json), Economy, Workforce,
 // Resources and Compare. Plain HTML strings + inline SVG charts; render(el, model, handlers) fills `el`. The
 // citizens and districts files load on demand (h.loadData) and fill their sections when they arrive.
 import { dollars, esc, int, pct } from "../../format.js";
@@ -175,7 +175,7 @@ function districts(m) {
   return `
   <section class="cv-sec" id="cv-districts" data-sec="districts" aria-labelledby="cv-h-districts">
     <h3 id="cv-h-districts">${icon("l-developed", "🏙", { size: 15 })}Districts</h3>
-    <div data-districts>${districtsHtml(m, undefined, null)}</div>
+    <div data-districts>${districtsHtml(m, undefined)}</div>
   </section>`;
 }
 
@@ -246,7 +246,7 @@ function workforce(m) {
     <h3 id="cv-h-workforce">${icon("y-production", "⚙️", { size: 15 })}Workforce</h3>
     <p class="cv-lead">Where the metro's ${int(m.city.employed)} employed residents work, by industry. <span class="cv-lq hi">×N</span> compares an industry's share of jobs with its U.S. share.</p>
     <div class="cv-blds">${cards || `<p class="muted cv-note">No industry data.</p>`}</div>
-    <p class="cv-note">${esc(m.nation.vintage)}, table C24030 (where residents work, by where they live). The map's districts come from jobs counted where the employers are (BLS QCEW): see Districts.</p>
+    <p class="cv-note">${esc(m.nation.vintage)}, table C24030 (where residents work, by where they live). The map's districts come from Census 2011 workers by industry (B-04): see Districts.</p>
   </section>`;
 }
 
@@ -327,7 +327,7 @@ function compare(m) {
 function footer(m) {
   const nat = m.nation;
   return `<div class="cv-foot">Sources: ${esc(nat.vintage)}${nat.gdp_vintage ? `; GDP: ${esc(nat.gdp_vintage)}` : ""}; Census population
-    estimates; ACS 5-year county estimates; EIA, MSHA and USGS sites. Ranks are among all ${m.cityList.length} metro and micro areas on the map.
+    estimates; ACS 5-year county estimates; power plants (WRI), coal mines (Coal Directory) and oil and gas fields (PPAC). Ranks are among all ${m.cityList.length} metro and micro areas on the map.
     <a href="#" data-pedia>Almanac ›</a></div>`;
 }
 
@@ -420,12 +420,12 @@ export function render(el, m, h) {
   }, () => { if (czHost.isConnected) czHost.innerHTML = citizensHtml(m, null); });
   const dHost = el.querySelector("[data-districts]");
   const typeSlot = el.querySelector("[data-ctype]");
-  Promise.all([h.loadData?.("districts"), Promise.resolve(h.loadData?.("military")).catch(() => null)]).then(([dd, mil]) => {
+  Promise.resolve(h.loadData?.("districts")).then((dd) => {
     if (!dHost.isConnected) return;
-    dHost.innerHTML = districtsHtml(m, dd ?? null, mil ?? null);
+    dHost.innerHTML = districtsHtml(m, dd ?? null);
     typeSlot.innerHTML = badgeHtml(m, dd ?? null);
-    h.onDistricts?.(dd ? cityDistricts(dd, mil, m.city.id) : []);
-  }, () => { if (dHost.isConnected) dHost.innerHTML = districtsHtml(m, null, null); });
+    h.onDistricts?.(dd ? cityDistricts(dd, m.city.id) : []);
+  }, () => { if (dHost.isConnected) dHost.innerHTML = districtsHtml(m, null); });
 
   // Member counties arrive with counties.json (loaded once, on demand).
   const host = el.querySelector("[data-counties]");

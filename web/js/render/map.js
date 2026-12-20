@@ -28,7 +28,7 @@ export { cityIsDot } from "./art/city.js";
  *   45  tile improvements under the rivers (farms, terrain decals)
  *   55  roads and railroads (above rivers and borders, below the city tiles)
  *   58  restricted ground / protected land hatching on hexes
- *   65  sites on hexes: ports, airports, forts, wonders, district plaques (above city tiles, under the fog)
+ *   65  sites on hexes: ports, airports, wonders, district plaques (above city tiles, under the fog)
  *   85  trade routes and other long lines over everything on the map (above resources, below state names)
  *   95  labels above the state names (rarely needed)
  */
@@ -411,15 +411,21 @@ function overviewItems(w, filter = null, sig = "") {
   return out;
 }
 
-/** A predicate for app.state.resourceFilter ({types?: Set<typeId>, minValue?: number}), or null for "all". */
+/** A predicate for app.state.resourceFilter ({types?: Set<typeId>, exclude?: Set<typeId>, minValue?: number}), or null
+ * for "all". `exclude` comes from the Map menu's switches (e.g. Power plants off); `types` from an advisor. */
 export function resourcePredicate(f) {
-  if (!f || (!f.types && !(f.minValue > 0))) return null;
-  return (it) => (!f.types || f.types.has(it.type)) && (!(f.minValue > 0) || (Number.isFinite(it.value) && it.value >= f.minValue));
+  if (!f || (!f.types && !f.exclude?.size && !(f.minValue > 0))) return null;
+  return (it) => (!f.types || f.types.has(it.type)) && !f.exclude?.has(it.type) &&
+    (!(f.minValue > 0) || (Number.isFinite(it.value) && it.value >= f.minValue));
 }
 /** A string that changes whenever the filter's effect changes (for cache keys). */
 export function resourceFilterSig(f) {
   if (!f) return "";
-  return `${f.types ? [...f.types].sort().join(",") : "*"}|${f.minValue ?? ""}`;
+  return `${f.types ? [...f.types].sort().join(",") : "*"}|${f.exclude?.size ? [...f.exclude].sort().join(",") : ""}|${f.minValue ?? ""}`;
+}
+/** The filter actually drawn: an advisor's filter (or none) with the switched-off resource types left out. */
+export function effectiveResourceFilter(f, exclude) {
+  return exclude?.size ? { ...(f || {}), exclude } : f || null;
 }
 
 function drawResources(ctx, vp, w, r0, r1, c0, c1, Rpx, filterSpec = null) {

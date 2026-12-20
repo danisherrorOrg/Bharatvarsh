@@ -8,7 +8,7 @@
 //
 //   loadPainter() → Promise<void>          try render/art/people.js once
 //   figureCanvas(row, key, cssH, dpr) → canvas   a cached canvas of one figure, cssH css px tall, 2:3 aspect
-//   CATEGORY_COLOR[row][key]                the colour a category uses in legends and the U.S. bar
+//   CATEGORY_COLOR[row][key]                the colour a category uses in legends and the urban India bar
 
 let external = null; // render/art/people.js's drawCitizen, once loaded
 let tried = null;
@@ -30,17 +30,13 @@ export function loadPainter() {
 // Category colours (clothing / vehicle body). Picked to stay apart within a row and readable on the dark dock.
 export const CATEGORY_COLOR = {
   workforce: {
-    executive: "#3d4f86", engineer: "#2f8fc4", scholar: "#8a5bc4", healer: "#d8dde4", service: "#d07a3a",
-    clerk: "#c9a23a", farmer: "#6c9a3a", builder: "#e0b020", maker: "#8a5a3a",
+    farmer: "#6c9a3a", maker: "#8a5a3a", builder: "#e0b020", trader: "#c9a23a", mover: "#d07a3a",
+    service: "#c45a7a", office: "#2f8fc4", official: "#3d4f86", teacher: "#8a5bc4",
   },
   age: { child: "#7cc4e8", young: "#5fae6a", midlife: "#c08a4a", elder: "#a8a4b8" },
-  commute: {
-    drove_alone: "#c0503a", carpool: "#d0a040", transit: "#3a8ad0", walk: "#5fae6a", other: "#9a6ac4", home: "#c9a45c",
-  },
   education: {
-    less_than_hs: "#7a7f88", high_school: "#a88a5a", some_college: "#5f9ac4", bachelors: "#3a6ad0", graduate: "#7a3ac4",
+    no_schooling: "#7a7f88", below_secondary: "#a88a5a", secondary: "#5f9ac4", diploma: "#3a9a8a", graduate: "#7a3ac4",
   },
-  nativity: { born_in_state: "#c9a45c", other_state: "#5f9a7a", native_abroad: "#5a8ac0", foreign_born: "#c45a7a" },
 };
 
 const SKIN = "#e9cfa4"; // one parchment tone for every figure: the rows show occupations, ages and journeys, not race

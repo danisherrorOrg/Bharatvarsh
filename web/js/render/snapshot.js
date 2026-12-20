@@ -2,7 +2,7 @@
 // It never touches main.js's on-screen cache: the static layer is drawn fresh, straight into the target canvas,
 // through a temporary camera sized to that canvas.
 import { Camera } from "../camera.js";
-import { drawStatic, drawOverlay } from "./map.js";
+import { drawStatic, drawOverlay, effectiveResourceFilter } from "./map.js";
 import { drawBanners } from "./banners.js";
 import { drawHighlight, drawOverlays } from "./overlays.js";
 
@@ -46,7 +46,8 @@ export function renderToCanvas(target, cam, w, state, nation, opts = {}) {
   const hitsOut = {};
   const app = opts.app ?? null;
   drawStatic(ctx, vp, w, {
-    lens: state.lens, showResources: state.showResources, resourceFilter: state.resourceFilter, selectedCity: state.selectedCity, hits: hitsOut,
+    lens: state.lens, showResources: state.showResources, resourceFilter: effectiveResourceFilter(state.resourceFilter, state.resourceExclude),
+    selectedCity: state.selectedCity, hits: hitsOut,
     layers: opts.staticLayers || [], app, snapshot: true,
   });
 

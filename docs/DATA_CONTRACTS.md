@@ -33,14 +33,6 @@ Per-cell arrays have length `grid.cols * grid.rows`, with index `row * cols + co
   tests run every discovered check against a dataset without your files); a check that raises is reported as a FAIL.
   Validate your file's shape against this document (keys, types, null rules, cell ranges against world.json) and add a
   short data-quality summary (counts, coverage) as PASS/NOTE lines.
-* **ACS interims.** `acs_1yr` keeps every estimate line (`<TABLE>_<line>`, e.g. `C24010_007`) of its tables for the nation
-  (`geos["0100000US"]`), the states (`geos["0400000USss"]`) and every CBSA (`cbsa["<5-digit code>"]`): `b01003 c24030 b19025
-  b19013 b25064 b25077 b23025` plus, for citizens, `c24010` (occupation; male lines 002-037, female = male + 36), `b01001`
-  (age; male 003-025, female = male + 24), `b01002` (median age), `c08301` (commute), `c15003` (education 25+) and `b05002`
-  (place of birth). Sexes are **not** summed in the interim: builders add male + female lines. Census leaves some small
-  CBSAs out of a table entirely (C24010 has 520 of 536 CBSAs, C08301 525, B05002 535): the CBSA's record then simply lacks
-  those keys (treat as null). `acs_5yr` (`geos["0500000USsscc"]`, counties) adds `b21001` (veterans: `B21001_001` civilian
-  population 18+, `_002` veterans) and `b23025` (`B23025_001` population 16+, `_006` in the armed forces, by residence).
 
 ## world.json
 
@@ -261,20 +253,30 @@ abroad, degrees, broadband, commute, homeowners, uninsured, faith, wellbeing, FE
 
 ## resources.json
 
+Built by `pipeline/build/resources.py` from `wri_gppd` (power plants), `coal_directory` (coalfields) and
+`ppac_oil_gas` (oil and gas production), placed with `pipeline/build/sites.py`.
+
 ```jsonc
 {
   "types": [{"id": "nuclear", "name": "Nuclear plant", "category": "energy|mineral|agri",
              "emoji": "☢️", "icon": "r-nuclear", "color": "#e8d44d",
-             "unit": "MW", "description": "...", "source": "eia_860m"}],
-  "items": [{"type": "nuclear", "name": "Palo Verde", "x": 1234.5, "y": 2345.6, "cell": 4321,
-             "value": 3937, "detail": "3 units, Arizona Public Service"}]
+             "unit": "MW", "description": "...", "source": "wri_gppd"}],
+  "items": [{"type": "nuclear", "name": "Kudankulam", "x": 1234.5, "y": 2345.6, "cell": 4321,
+             "value": 2000, "detail": "commissioned 2015; ...", "state": "TN", "county": "<district code>",
+             "cbsa": "33-...|null"}]
 }
 ```
 
-Each item also has `"state": "AZ"` (the state the source files the site under, e.g. EIA's plant state; for oil/gas
-play hexes, or when that state is not on the map, the state owning its `cell`; a border site such as Vogtle, GA, can sit
-in a hex another state owns) and `"cbsa": "38060"` (the id of the
-cities.json city whose member counties contain the county at the cell's centre, `world.county[cell]`, or `null`).
+Type ids (rank order): `nuclear`, `hydro`, `coal_mine` (a **coalfield**: value = geological resources in Mt), `coal_plant`,
+`gas_plant`, `oil` (value = crude oil and condensate, thousand t/yr), `gas` (gross gas, MMSCM/yr), `wind`, `solar`
+(both summed per hex). Power-plant capacities are WRI GPPD v1.3, i.e. the Central Electricity Authority's figures for
+2019: every description says so. Oil and gas items are PPAC's producing areas (an onshore state, a coal-bed methane state
+or an offshore area), each shown at its main field; offshore areas sit on the nearest Indian coast hex (up to 12 hexes).
+
+Each item also has `"state"` (a world.json state/UT abbr: the state the source files the site under, e.g. a coalfield's
+largest part or an offshore area's coast state, else the state owning its `cell`), `"county"` (the district code at the
+cell's centre, or `null`) and `"cbsa"` (the id of the cities.json city whose footprint holds the cell, the most populous if
+several do, else `null`; the key keeps its usaciv name).
 
 Items are the meaningful sites only (thresholds are documented in each type's `description`). The frontend draws at most
 one icon per cell at low zoom (the highest-ranked type wins) and may show more when zoomed in.
@@ -282,14 +284,14 @@ one icon per cell at low zoom (the highest-ranked type wins) and may show more w
 ```jsonc
 "summary": {
   "note": "Totals of the mapped sites only (each type's threshold applies) ...",
-  "national": {"nuclear": {"count": 54, "value": 96952, "unit": "MW"}, "oil": {"count": 120, "value": null, "unit": "km² play area"}},
-  "states":   {"AZ": {"nuclear": {"count": 1, "value": 3937, "unit": "MW"}, "...": {}}}   // only types present
+  "national": {"nuclear": {"count": 7, "value": 6780, "unit": "MW"}, "oil": {"count": 8, "value": 27884, "unit": "thousand t/yr"}},
+  "states":   {"TN": {"nuclear": {"count": 1, "value": 2000, "unit": "MW"}, "...": {}}}   // only types present
 }
 ```
 
 `summary.national` has every type in `types`; `summary.states` has, per state abbr with at least one item, the types
-present there. `value` is the sum of the items' `value` (nulls skipped), or `null` for a type whose values are not
-additive: oil and gas items each carry their whole play's area, so summing them is meaningless.
+present there. `value` is the sum of the items' `value` (nulls skipped). Every Indian type adds up (`NOT_ADDITIVE` in
+`resources.py` and `check.py` is empty; the US oil and gas play areas were the exception).
 
 ## counties.json
 
@@ -346,406 +348,217 @@ a `check(web_dir)` (see Pipeline conventions). Shared rules:
 
 * Top level always has `"version": 1`, `"vintage"` (a human string, or `{part: string}`), and `"sources": [source ids]`
   (sources.json ids, so the Almanac can cite them).
-* `cell` = a world.json cell index (pointy-top odd-r, `row * cols + col`); a site's `cell` is a US land cell (`owner >= 0`)
-  unless stated. `x`, `y` = map km. `county` = 5-digit GEOID from world.json `counties` (or null), `cbsa` = a cities.json
-  `id` (or null), `state` = postal abbr.
-* Money is **US dollars** (not thousands or millions) unless the key says otherwise (`_musd`); shares are 0..1 fractions;
+* `cell` = a world.json cell index (pointy-top odd-r, `row * cols + col`); a site's `cell` is an Indian land cell
+  (`owner >= 0`) unless stated. `x`, `y` = map km. `county` = a district code from world.json `counties` (or null), `cbsa`
+  = a cities.json `id` (or null), `state` = the state/UT abbr (world.json `states[].abbr`).
+* Money is **rupees (₹, INR)**, whole rupees (not lakh or crore) unless the key says otherwise; shares are 0..1 fractions;
   `null` = unknown, never `0`. A value that is a **lower bound** (suppressed parts left out) says so (`lower_bound: true`
   or a `suppressed` count).
 * Rules that pick things (districts, wonders, routes) are published inside the file as text (`rule` / `rules`) so the UI
   and the Almanac can quote them.
-* **Loading** (browser): `infrastructure`, `military`, `wonders`, `trade` load eagerly right after the first frame (keep
-  each **under ~300 kB**); `citizens`, `districts`, `disasters` load on demand with `app.loadData(name)`.
+* **Loading** (browser): `infrastructure`, `wonders` load eagerly right after the first frame (keep
+  each **under ~300 kB**); `citizens`, `districts` load on demand with `app.loadData(name)`.
 
 ### citizens.json (lazy)
 
-Per metro, the citizen mix for the City View's person icons, from ACS 1-year (`acs_1yr`), built by
-`pipeline/build/citizens.py`. Figures are computed in the pipeline with **largest-remainder rounding** (each row's
-figures sum exactly to its `figures` count), so the frontend only draws icons. About 950 kB: load on demand.
+Per city, the citizen mix for the City View's person icons, from Census 2011, built by `pipeline/build/citizens.py`.
+Figures are computed in the pipeline with **largest-remainder rounding** (each row's figures sum exactly to its
+`figures` count), so the frontend only draws icons. About 600 kB: load on demand.
 
 ```jsonc
 {
-  "version": 1, "vintage": "ACS 2025 1-year", "year": 2025, "sources": ["acs_1yr"],
-  "figures": {"workforce": 20, "age": 10, "commute": 10},   // icons per row (education/nativity have no figures)
-  "rows": {"workforce": "Employed civilians 16+ by occupation", "age": "…", "commute": "…", "education": "…", "nativity": "…"},
-  "groups": {   // the categories of each row, in display order
-    "workforce": [{"key": "executive", "label": "Executives & managers", "icon": "c-executive",
-                   "lines": "C24010 004 (male lines; female = male + 36)"},
-                  {"key": "engineer"}, {"key": "scholar"}, {"key": "healer"}, {"key": "service"}, {"key": "clerk"},
-                  {"key": "farmer"}, {"key": "builder"}, {"key": "maker"}],
-    "age": [{"key": "child"}, {"key": "young"}, {"key": "midlife"}, {"key": "elder"}],
-    "commute": [{"key": "drove_alone"}, {"key": "carpool"}, {"key": "transit"}, {"key": "walk"}, {"key": "other"}, {"key": "home"}],
-    "education": [{"key": "less_than_hs"}, {"key": "high_school"}, {"key": "some_college"}, {"key": "bachelors"}, {"key": "graduate"}],
-    "nativity": [{"key": "born_in_state"}, {"key": "other_state"}, {"key": "native_abroad"}, {"key": "foreign_born"}]
-  },   // every entry has "label", "lines" and a suggested "icon" id (c-*; not yet in icons.js: fall back to a person)
+  "version": 1, "vintage": "Census of India 2011 (B-04, C-14 City, C-08 City)", "year": 2011,
+  "sources": ["census2011_b04", "census2011_pca", "census2011_cities"],
+  "figures": {"workforce": 20, "age": 10, "education": 10},   // icons per row
+  "rows": {"workforce": "Main workers by industry (…, ≈)", "age": "…", "education": "…"},
+  "groups": {   // the categories of each row, in display order; "lines" names the summed Census parts
+    "workforce": [{"key": "farmer", "label": "Farming, plantation, forestry and fishing", "icon": "c-farmer",
+                   "lines": "cultivators + agri_labourers + plantation"},
+                  {"key": "maker"}, {"key": "builder"}, {"key": "trader"}, {"key": "mover"}, {"key": "service"},
+                  {"key": "office"}, {"key": "official"}, {"key": "teacher"}],
+    "age": [{"key": "child"}, {"key": "young"}, {"key": "midlife"}, {"key": "elder"}],          // 0–14, 15–29, 30–59, 60+
+    "education": [{"key": "no_schooling"}, {"key": "below_secondary"}, {"key": "secondary"}, {"key": "diploma"}, {"key": "graduate"}]
+  },
   "rule": {"specialist_high": 1.5, "specialist_low": 0.67, "min_share": 0.01, "max_high": 4, "max_low": 2, "text": "…"},
-  "national": { /* a row for the US (geos 0100000US); "specialists": [] and no "reliable" */ },
-  "cities": {"41940": { /* a row */ }}   // every cities.json id; a city absent from all five tables → null
+  "national": { /* a row for urban India; "specialists": [] */ },
+  "cities": {"29-501300000": { /* a row */ }}   // every cities.json id; a city with no row at all → null
 }
 // a row:
 {
-  "workforce": {"total": 1056000, "counts": {"executive": 211000, …}, "shares": {"executive": 0.2, …},
-                "figures": {"executive": 4, …}} | null,      // null when Census left the CBSA out of C24010
-  "age": {"total": …, "counts": {…}, "shares": {…}, "figures": {…}, "median": 38.4 /* B01002_001, or null */} | null,
-  "commute": {"total": …, "counts": {…}, "shares": {…}, "figures": {…}} | null,   // workers 16+ (C08301_001)
-  "education": {"total": …, "counts": {…}, "shares": {…}, "bachelors_plus": 0.57} | null,  // adults 25+
-  "nativity": {"total": …, "counts": {…}, "shares": {…}, "foreign_born": 0.42, "born_in_state": 0.31} | null,
-  "specialists": [{"row": "workforce", "key": "engineer", "share": 0.26, "national": 0.074, "ratio": 3.5}],
-  "reliable": true   // false for micropolitan areas (1-year margins of error are large there; the UI greys them)
+  "workforce": {"total": 3800000, "counts": {"farmer": …}, "shares": {…}, "figures": {…}} | null,
+  "age": {"total": …, "counts": {…}, "shares": {…}, "figures": {…}, "median": 28.2} | null,
+  "education": {"total": …, "counts": {…}, "shares": {…}, "figures": {…}, "graduates": 0.274} | null,   // people 25+
+  "specialists": [{"row": "workforce", "key": "office", "share": 0.148, "national": 0.056, "ratio": 2.64}],
+  "reliable": true,
+  "towns_counted": ["BBMP (M. Corp.+OG)"]       // the C-14/C-08 City towns summed for age and education
 }
 ```
 
-* `counts` are whole people (rounded estimates); `shares` = count ÷ `total`, 3 decimals; every category of a row is
-  present (a category can be 0). A row is null when Census left the CBSA out of that table (2025: 15 cities have no
-  C24010 row, 10 no C08301 row) — never zeros.
-* `specialists`: categories of any row whose share is ≥ 1.5× (up to 4, strongest first) or ≤ 0.67× (up to 2,
-  strongest first) the national share; categories under 1% both in the city and nationally are skipped as noise.
-  Ratios are computed from unrounded shares. Use them for the up/down chevrons and the "great person" call-out.
-
-Category → lines (C24010 male line, female = +36): executive 004; engineer 007; scholar 011; healer 016 + 020; service
-019 − 020; clerk 027; farmer 031; builder 030 − 031; maker 034 (they sum to `C24010_001`). Age (B01001 male, female = +24):
-child 003-006, young 007-012, midlife 013-019, elder 020-025. Commute (C08301): drove_alone 003, carpool 004, transit 008,
-walk 009, other 010, home 011 (shares of workers, not of all people). Education (C15003): less_than_hs 002-009,
-high_school 010-011, some_college 012-014, bachelors 015, graduate 016-018. Nativity (B05002): born_in_state 003,
-other_state 004, native_abroad 002 − 003 − 004, foreign_born 013. All five sums were verified to equal each table's
-total line on the national row. Labels are plain words (original names; no game's unit names).
+* **workforce**: main workers. Cultivators and agricultural labourers are the city's own (PCA); its other main workers
+  are split like the urban B-04 workers of its 2011 district(s), weighted by its people in each (as cities.json
+  `jobs` and districts.json): an estimate. Groups (B-04 keys): farmer = cultivators + agri_labourers + plantation;
+  maker = manufacturing + manufacturing_hhi + mining; builder = construction + utilities; trader = trade + trade_hhi;
+  mover = transport; service = accommodation + other_services + other_services_hhi; office = information +
+  information_hhi + finance_professional; official = admin_public; teacher = education_health.
+* **age** (C-14 City, five-year groups; "Age not stated" left out): child 0–14, young 15–29, midlife 30–59, elder 60+.
+  `median` is interpolated linearly within its five-year group (80+ taken as 80–89).
+* **education** (C-08 City, people aged 25+, "unclassified" left out): no_schooling = illiterate; below_secondary =
+  literate without level + below primary + primary + middle; secondary = matric + higher secondary; diploma =
+  technical + non-technical diplomas not equal to a degree; graduate = graduate and above. `graduates` = its share.
+* C-14 City and C-08 City cover the 505 Class I cities (statutory towns of 1 lakh+, with outgrowths). A town uses its
+  own row (by Census town code); a UA sums its member towns that are Class I cities (matched by name within the
+  state); a UA of smaller towns (48 of them) has null age and education rows, never zeros.
+* **national**: workforce = India's urban B-04 main workers; age and education = all 505 Class I cities together
+  (the city tables have no all-India row). `specialists` compare with these: ≥ 1.5× (up to 4) or ≤ 0.67× (up to 2),
+  categories under 1% in both skipped.
+* The US version's commute row is gone (the Census has no commuting table). Where people were born (D-series
+  migration; D-03 Cities exists per state) is not fetched yet, so there is no origins row.
 
 ### districts.json (lazy)
 
-Real industry specialisation from BLS QCEW annual averages (`bls_qcew`, ~40 industry slices), as strategy-game
-districts, built by `pipeline/build/districts.py`. 2025 QCEW publishes metros as totals only, so **metro values are
-sums of member counties** (cities.json `counties`), and LQ = (metro jobs in the district's NAICS ÷ metro total covered
-jobs) ÷ (the same US ratio). The total is QCEW industry 10, all ownerships. About 670 kB: load on demand.
+A city's industry specialisation as strategy-game districts, from Census 2011 table B-04 (main workers by industrial
+category, `census2011_b04`) and the PCA (`census2011_pca`). Built by `pipeline/build/districts.py`. About 730 kB: load
+on demand. B-04 is not tabulated for urban agglomerations, so **a city's mix is the urban B-04 mix of its 2011
+district(s)**, weighted by the city's people in each (as cities.json `jobs`), applied to its own main workers other than
+cultivators and agricultural labourers; farm workers are the city's own PCA counts. Every city number is ≈.
 
 ```jsonc
 {
-  "version": 1, "vintage": "BLS QCEW 2025 annual averages", "year": 2025, "sources": ["bls_qcew", "ipeds"],
-  "rule": {"min_lq": 1.25, "min_jobs": 1000, "min_share": 0.01, "specialty_lq": 3.0, "specialty_jobs": 5000, "specialty_share": 0.005, "max_per_city": 5,
-           "harbor_needs_water": true, "badge_lq": 6.0, "badge_share": 0.03, "college_share": 0.15, "text": "…(quote this in the UI)…", "county_note": "…"},
+  "version": 1, "vintage": "Census of India 2011, table B-04 (main workers, based on estimates)", "year": 2011,
+  "sources": ["census2011_b04", "census2011_pca"],
+  "rule": {"min_lq": 1.25, "min_jobs": 1000, "min_share": 0.01, "specialty_lq": 3.0, "specialty_jobs": 5000,
+           "specialty_share": 0.005, "max_per_city": 5, "badge_lq": 6.0, "badge_share": 0.03,
+           "text": "…(quote this in the UI)…", "county_note": "…"},
   "catalog": [{
-    "id": "campus", "name": "Campus", "icon": "d-campus", "color": "#4a7bd0",
-    "naics": ["5417", "6113", "5415", "5132", "5182"],   // codes summed for the district's score
-    "own": [1, 2, 3, 5],                                  // QCEW ownership codes summed
-    "sub": {"5417": "Research labs", "6113": "Universities", "5132": "Software", …},  // the listed specialities
-    "badge": {"id": "scientific", "label": "Knowledge city", "labels": {"6113": "College town", "5132": "Tech city", …}},
-    "description": "…", "caveat": null        // e.g. encampment: "Civilian defense staff only; …"
+    "id": "industrial_zone", "name": "Industrial zone", "icon": "d-industrial-zone", "color": "#c2643a",
+    "groups": ["manufacturing", "manufacturing_hhi", "mining"],     // B-04 groups summed for the district's score
+    "sub": {"manufacturing": "Factories", "manufacturing_hhi": "Household industry", "mining": "Mining & quarrying"},
+    "badge": {"id": "industrial", "label": "Factory town", "labels": {"manufacturing_hhi": "Craft town", "mining": "Mining town", …}},
+    "description": "…", "caveat": null
   }],
-  "industries": {"3344": {"title": "Semiconductor and other electronic component manufacturing", "us_emp": 380000}},
-  "national": {"emp": 155732363, "avg_pay": 76000},
-  "cities": {"41940": {
-    "emp": 1180000, "avg_pay": 152000, "counties": [2, 2],      // [counties with a disclosed total, member counties]
-    "top": [{"naics": "3344", "emp": 45000, "lq": 15.1, "avg_pay": 251000, "oty_pct": 0.021,
-             "suppressed": 0, "lower_bound": false}],           // up to 8 fetched industries by LQ (≥ 1,000 jobs,
-                                                                // all ownerships; the 2-digit 31_33/52/22 excluded)
-    "districts": [{"id": "campus", "lq": 2.82, "emp": 157377, "share": 0.133, "avg_pay": 190000,
-                   "sub": "5415", "sub_lq": 4.66, "sub_emp": 60000,  // strongest speciality (null if none ≥ 1,000 jobs, LQ > 1)
-                   "sub_lower_bound": false,  // the speciality's own value is a lower bound (show ≥)
-                   "via": "broad",            // "broad" (the district passes) | "specialty" (only a speciality does)
-                   "strength": 101000,        // jobs above the national norm, emp − emp/LQ: the ranking key
-                   "suppressed": 2, "lower_bound": true}],   // passing the rule, strongest first, ≤ 5
-    "badge": {"id": "scientific", "label": "Tech city", "district": "campus", "basis": "qcew",
-              "text": "Computer services: 4.7× the national share of jobs"}  // "≥4.7×" when a lower bound;
-                                                    // "Seat of government"/"Capital city" only for capital metros
-           | {"id": "scientific", "label": "College town", "district": "campus", "basis": "ipeds", "withheld": true,
-              "text": "Pennsylvania State University: R1 research university enrolment equal to 34% …"}
-           | null
-  } | null},                                                    // null: no member county has QCEW data
-  "counties": {"06085": {"emp": 1100000, "districts": [["campus", 2.9, 150000]]}}  // [id, lq, emp], same rule
-}                                                               // (no Harbor water test), every county with a total
+  "industries": {"manufacturing_hhi": {"title": "Manufacturing, household industry", "nat_emp": 3218000}},   // every B-04 group; nat_emp: urban India
+  "national": {"emp": 125000000, "emp_total": 362000000, "avg_pay": null},   // urban / all main workers
+  "cities": {"27-501300000": {
+    "emp": 6832935, "avg_pay": null, "counties": null,              // emp: the city's main workers (PCA)
+    "top": [{"group": "manufacturing", "emp": 2086053, "lq": 1.44, "avg_pay": null, "oty_pct": null,
+             "suppressed": 0, "lower_bound": false}],               // up to 8 non-farm groups by LQ (≥ 1,000 workers)
+    "districts": [{"id": "industrial_zone", "lq": 1.44, "emp": 2100328, "share": 0.31, "avg_pay": null,
+                   "sub": "manufacturing", "sub_lq": 1.6, "sub_emp": 2086053, "sub_lower_bound": false,
+                   "via": "broad|specialty", "strength": 640000, "suppressed": 0, "lower_bound": false}],   // ≤ 5
+    "badge": {"id": "industrial", "label": "Factory town", "district": "industrial_zone", "basis": "census2011_b04",
+              "text": "Industrial zone: 1.4× India's urban share of workers"} | null
+  } | null},                                                        // null: the city has no B-04 mix
+  "counties": {"<district code>": {"emp": 812000, "districts": [["government_plaza", 1.9, 41000]]}}   // [id, lq, emp]
+}
 ```
 
-Districts (fixed ids, in this order; NAICS 2022):
+Districts (fixed ids, in this order; B-04 groups are NIC 2008 sections as the Census groups them):
 
-| id | name | summed NAICS (own) | specialities (`sub`) | badge id |
+| id | name | summed groups | specialities (`sub`) → badge label | badge id, generic label |
 |---|---|---|---|---|
-| campus | Campus | 5417, 6113, 5415, 5132, 5182 (all) | research labs, universities, software, computer services, data hosting | scientific |
-| commercial_hub | Commercial hub | 52 (all) | 5231 securities, 524 insurance | commercial |
-| industrial_zone | Industrial zone | 31-33, 211, 2121 (all) | 3361 autos, 3344 chips, 3254 pharma, 3241 refining, 331 metals, 211 oil & gas, 2121 coal | industrial |
-| harbor | Harbor | 483, 4883 (all) | shipping lines, port services | maritime |
-| theater_square | Theater square | 711, 512, 516 (all) | arts & sports, film, broadcasting | cultural |
-| entertainment_complex | Entertainment complex | 713, 721 (all) | 7132 casinos, 713 amusement, 721 hotels | entertainment |
-| aerodrome | Aerodrome | 481, 4881, 3364 (all) | airlines, airport services, aerospace | aviation |
-| government_plaza | Government plaza | 921-927 (federal, state) | offices, courts/police/prisons, benefits, economic agencies, 927 space | governmental |
-| encampment | Encampment | 928110 (federal, state) | defense civilians | militaristic |
-| aqueduct | Aqueduct & dam | 22 (all) | 2211 power, 2213 water | utility |
+| campus | Campus | information, information_hhi, education_health | information → Tech city; education_health → Knowledge city | scientific, Knowledge city |
+| commercial_hub | Commercial hub | trade, trade_hhi, finance_professional | trade → Market town; finance_professional → Finance city | commercial, Trading city |
+| industrial_zone | Industrial zone | manufacturing, manufacturing_hhi, mining | manufacturing → Factory town; manufacturing_hhi → Craft town; mining → Mining town | industrial, Factory town |
+| entertainment_complex | Entertainment complex | accommodation (hotels and restaurants) | – | entertainment, Tourist town |
+| government_plaza | Government plaza | admin_public (NIC N and O, incl. defence) | – | governmental, Government town |
+| aqueduct | Aqueduct & dam | utilities (NIC D and E) | – | utility, Utility town |
 
-* **Rule** (also in `rule.text`): a district appears when its summed LQ ≥ 1.25 and it has ≥ 1,000 jobs or ≥ 1% of the
-  metro's jobs (`via: "broad"`), or when one of its specialities has LQ ≥ 3 with ≥ 1,000 jobs (`via: "specialty"`, e.g.
-  Houston's oil and gas inside an average-sized Industrial zone: `lq` is then below 1.25). Districts are ranked by
-  `strength` (jobs above the national norm, the larger of the district's and its qualifying speciality's), so a small,
-  extreme speciality does not outrank what most of a city does; up to 5. Harbor needs a footprint hex that is water or
-  next to water, or that a world.json river crosses.
-* **Badge** = the strongest district's `badge`, unless a listed district has LQ ≥ `badge_lq` (6) and ≥ `badge_share`
-  (3%) of the metro's jobs, in which case the strongest such district (Huntsville, Alamogordo: Military town). So
-  `badge.district` is one of the city's `districts`, not always the first. The label is the speciality's nickname
-  (`labels[sub]`) when that speciality has LQ ≥ 3, else the district's generic nickname — one vocabulary of nicknames:
-  Knowledge city, Finance city, Factory town, Port city, Arts city, Resort city, Air hub, Government town, Military
-  town, Utility town. A Government plaza in the national capital (cities.json `capital`) is "Capital city".
-  `basis: "ipeds"`: when no Campus district passes because BLS withheld some of a member county's Campus rows, and R1
-  universities' IPEDS 12-month enrolment is ≥ `college_share` (15%) of the metro's population, the badge is
-  "College town" (`district: "campus"`, `withheld: true`; the campus is *not* in `districts`; State College, Ithaca,
-  Champaign, Ames …). null when no district passes and no such rule applies ("diversified").
-* Suppressed county rows (`disclosure_code` N, published as 0) are left out of the sums: `suppressed` = how many member
-  counties had a withheld part of that value, `lower_bound` = suppressed > 0 (the UI shows "≥"). A value with no
-  disclosed county at all is null, never 0. Big single employers are often withheld (e.g. the University of Michigan in
-  Ann Arbor, Penn State), so Campus undercounts some college towns.
-* Encampment here is QCEW NAICS 928110 (civilian DoD staff and state Guard employees). Uniformed troops come from
-  military.json `cities`: the City View shows an Encampment when either file has one, with military.json's tier label.
-* QCEW leaves out the self-employed, most farm workers, railroads and uniformed military; jobs are counted where the
-  employer's establishment is, not where workers live.
+* **Rule** (also in `rule.text`): LQ = the city's share of main workers in the district's groups ÷ urban India's share.
+  A district appears when its LQ ≥ 1.25 and it has ≥ 1,000 workers or ≥ 1% of the city's (`via: "broad"`), or when a
+  speciality has LQ ≥ 3 with ≥ 5,000 workers or ≥ 0.5% of the city's, never under 1,000 (`via: "specialty"`). Ranked by
+  `strength` (workers above the national norm, emp − emp/LQ, the larger of the district's and its qualifying
+  speciality's); up to 5. Two cities in one 2011 district share its mix, so their districts match.
+* **Badge** = the strongest district's, unless one has LQ ≥ 6 and ≥ 3% of the city's workers. Labelled by the
+  speciality when its LQ ≥ 3, else the generic label. A Government plaza in the national capital (cities.json
+  `capital`) is "Capital city". null when no district passes ("diversified").
+* **Map districts** (`counties`, keyed by world.json `counties[].code`): rural + urban B-04 workers carried onto today's
+  districts (`_census_districts`), against India's total; same rule.
+* B-04 has no pay, no yearly change and no withheld cells: `avg_pay`, `oty_pct` are null, `suppressed` 0,
+  `lower_bound` false (kept so the City View reads one shape). No water-transport, air or arts group exists in B-04, so
+  Harbor, Aerodrome, Theater square and Encampment are not in the catalog.
 
 ### infrastructure.json (eager)
 
-Tile improvements: roads and rail rasterised onto hex links (no polylines), plus ports and airports as sites. Built by
-`pipeline/build/infrastructure.py` from `natural_earth_roads` (NE 1:10m roads + railroads, pinned v5.1.2), `usace_ports`
-and `faa_airports` (both in `pipeline/sources/transport_hubs.py`). About 200 kB.
+Tile improvements: highways and railways rasterised onto hex links (no polylines), plus ports and airports as sites.
+Built by `pipeline/build/infrastructure.py` from `natural_earth_roads` (NE 1:10m roads + railroads, pinned v5.1.2),
+`mopsw_ports` and `aai_airports` (both in `pipeline/sources/transport_hubs.py`). About 80 kB.
 
 ```jsonc
 {
   "version": 1,
-  "vintage": {"roads": "Natural Earth v5.1.2 (1:10m)", "rail": "…", "ports": "USACE principal ports, CY2023 tonnage",
-              "airports": "FAA CY2025 enplanements, CY2025 all-cargo"},
-  "sources": ["natural_earth_roads", "usace_ports", "faa_airports"],
+  "vintage": {"roads": "Natural Earth v5.1.2 (1:10m)", "rail": "…", "ports": "MoPSW, cargo handled at Major Ports, April-March 2024-25 (provisional)",
+              "airports": "AAI traffic news, Annexure III-C, April 2024-March 2025; OurAirports"},
+  "sources": ["natural_earth_roads", "mopsw_ports", "aai_airports"],
   "rules": {"roads": "…", "rail": "…", "ports": "…", "airports": "…"},   // selection rules, quotable in the UI
-  "road_classes": [{"id": "interstate", "name": "Interstate"}, {"id": "major", "name": "Major highway"}],
+  "road_classes": [{"id": "major", "name": "Major highway"}, {"id": "highway", "name": "Highway"}],
   "rail_tiers": [{"id": "main", "name": "Main line"}, {"id": "secondary", "name": "Secondary line"}],
-  "hubs": {"L": "Large hub", "M": "Medium hub", "S": "Small hub", "N": "Nonhub primary"},
-  "roads": [[3721, 3722, 0, "I-95"]],   // [cell a, cell b, class index, route name or null]; a < b, neighbours, unique pair
+  "hubs": {"L": "10 million+ passengers", "M": "1–10 million passengers", "S": "100,000–1 million passengers"},
+  "roads": [[3721, 3722, 0, null]],     // [cell a, cell b, class index, route name: always null for India]; a < b, neighbours, unique pair
   "rail": [[3721, 3845, 0]],            // [a, b, tier index]; a < b, neighbours, unique pair
-  "ports": [{"id": "2031", "name": "Houston Port Authority", "type": "coastal|great_lakes|inland", "rank": 1,
-             "tons": 309531236, "domestic": …, "foreign": …, "imports": …, "exports": …, "year": 2023,   // short tons
-             "x": …, "y": …, "cell": 9123, "county": "48201", "cbsa": "26420", "state": "TX"}],     // sorted by rank
-  "airports": [{"id": "ATL", "name": "Hartsfield/Jackson Atlanta International", "city": "Atlanta", "hub": "L|M|S|N|null",
-                "enplanements": 51459786, "enplanements_prev": 52511402, "cargo_lbs": 2864017498 | null, "year": 2025,
-                "x": …, "y": …, "cell": …, "county": …, "cbsa": …, "state": "GA"}]   // sorted by enplanements, desc
+  "ports": [{"id": "Paradip", "name": "Paradip Port", "type": "coastal|inland", "rank": 1,
+             "tons": 150408438, "overseas": …, "coastal": …, "tons_prev": …, "year": "2024-25",   // tonnes
+             "x": …, "y": …, "cell": 9123, "county": "<district code>", "cbsa": "<city id>|null", "state": "OD"}],   // sorted by rank
+  "airports": [{"id": "DEL", "name": "Indira Gandhi International Airport", "city": "New Delhi", "aai_name": "DELHI",
+                "hub": "L|M|S", "passengers": 79259890, "passengers_prev": 73673708, "year": "2024-25",
+                "x": …, "y": …, "cell": …, "county": …, "cbsa": …, "state": "DL"}]   // sorted by passengers, desc
 }
 ```
 
-* **Links** join **neighbouring** cells, at least one end on US land (`owner >= 0`) and neither end foreign land
-  (`owner == -2`). Each line is sampled every 4 km, gaps are filled by a hex line walk, and a cell the line only clips
-  at a corner is dropped (so a road along a row boundary does not zigzag). A pair appears once, with its best class
-  (an Interstate link is never also a major link). Rail samples inside Canada or Mexico are dropped.
-* **Road classes**: 0 = every NE road with `level == "Interstate"`; 1 = other roads at NE scale rank ≤ 6 plus
-  expressways typed "Major Highway"/"Beltway". Route names: `I-95`, `US 101`, or the NE name for state roads; where
-  several routes share a link the lowest number wins. **Rail tiers**: 0 = NE scale rank ≤ 5, 1 = 6–7.
-  Natural Earth road and rail work is map art, not statistics (older alignment, about half the real rail network).
-* **Ports**: USACE principal ports in the lower 48 (port-area centroid; long river ports are approximate). **Airports**:
-  every primary airport (`hub` L/M/S/N) plus every airport in FAA's all-cargo table (`hub` null if not primary),
-  placed by FAA id with the NASR airport master. `enplanements` null when the airport is only in the cargo table;
-  `cargo_lbs` (all-cargo landed weight) null when it is not in the cargo table (not zero cargo).
-* A site's `cell` is the US land cell at its point, else the nearest within 2 hexes; `x`/`y` stay the true position (a
-  port's may be on water). `county`/`cbsa` come from that cell's centre county (OMB delineation, cities.json ids only).
-  Tons and pounds are as published (short tons, landed lbs).
-
-### trade.json (eager)
-
-Freight "trade routes" between FAF5 zones (`faf5`), domestic flows only (`trade_type` 1), newest FAF year. Built by
-`pipeline/build/trade.py` (after infrastructure, whose road links the drawn paths follow). About 70 kB.
-
-```jsonc
-{
-  "version": 1, "vintage": "FAF5.7.1, 2024", "year": 2024, "sources": ["faf5"],
-  "rule": "The 40 largest domestic freight flows by value between FAF zones in different states …",   // quote in the UI
-  "path_note": "FAF gives a shipment's start and end zones, not its route: …",                          // quote in the UI
-  "units": {"value_musd": "million current US dollars", "tons_k": "thousand short tons", "tmiles_m": "million ton-miles"},
-  "modes": [{"id": "truck", "name": "Truck"}, {"id": "rail", …}, {"id": "water"}, {"id": "air"}, {"id": "multiple"},
-            {"id": "pipeline"}, {"id": "other"}],                  // FAF dms_mode 1..7, in this order
-  "commodities": {"43": "Mixed freight"},                          // SCTG2 code → FAF's short name (codes used below)
-  "national_musd": {"domestic": 19788731.6, "import": 3134841.1, "export": 2045950.5},   // all zones incl. AK and HI
-  "zones": [{"id": "092", "faf": ["092", "341", "363", "423"], "name": "New York-Newark, NY-NJ-CT-PA", "short": "New York",
-             "kind": "metro|rest_of_state", "states": ["CT", "NJ", "NY", "PA"], "cities": ["35620", "…"],   // population order
-             "counties": 30,                                          // member counties on the map
-             "anchor": {"cell": 3845, "x": …, "y": …, "city": "35620" | null} | null,
-             "partners": [["251", 61923.5, "truck"]],                // top 5 partner zones, any state: [zone, value_musd, top mode]
-             "totals_musd": {"within": …, "other_zones": …, "import": …, "export": …}}],   // sorted by id
-  "routes": [{"a": "092", "b": "251", "rank": 1, "value_musd": 61923.5, "tons_k": 15089.1, "tmiles_m": 3471.2,
-              "modes": {"truck": 0.7268, "rail": 0.01, "...": 0}, "top_mode": "truck", "top_commodity": "43",
-              "dist_km": 306, "path": [3845, 3846, "…"]}]           // rank order (value, desc)
-}
-```
-
-* **Zones**: Alaska and Hawaii are dropped (115 zones remain). The parts of one CFS area split by a state line
-  (same CSA/CBSA code) are **merged** into one zone: `id` = its lowest FAF code, `faf` lists the parts. Member counties
-  come from the 2023 OMB delineation (CSA or CBSA code within the part's state; Knoxville's 2017 CSA 314 is today's 315);
-  a rest-of-state zone holds the state's other counties. Each cities.json city joins the zone holding most of its
-  member counties. `anchor` = the biggest city's banner cell, or (no city) the land cell nearest the middle of the
-  zone's cells; `null` only if neither exists.
-* **Routes**: only flows between FAF parts in **different states** count, the two zones may share no state, and their
-  anchors must be ≥ 250 km apart; both directions are summed; the 40 largest by value are kept. `modes` are value
-  shares (sum to 1). `top_commodity` is the largest SCTG2 by value among each part pair's top 5. `path` is a chain of
-  neighbouring cells from `a`'s anchor to `b`'s along the cheapest road links (Interstate < major < rail < cross-country
-  < water steps): a drawing aid, not data (FAF assigns no route).
-* Values are FAF model estimates in **million current dollars** (`value_musd`) and **thousand short tons** (`tons_k`), as
-  FAF publishes them; say so in the UI. Pipeline-dominated routes (crude, gas) are real and should get their own style.
-
-### military.json (eager)
-
-Built by `pipeline/build/military.py` from `mirta` (`sources/mirta.py`), `dmdc_personnel` (`sources/dmdc.py`),
-`oldcc_spending` (`sources/oldcc.py`) and `acs_5yr`. About 280 kB (mostly installations).
-
-```jsonc
-{
-  "version": 1,
-  "vintage": {"installations": "DoD MIRTA FY2025 (layer edited …)", "personnel": "DMDC, as of September 30, 2026",
-              "spending": "OLDCC FY2024", "acs": "ACS 2024 5-year"},
-  "sources": ["mirta", "dmdc_personnel", "oldcc_spending", "acs_5yr"],
-  "rule": "A metro gets an Encampment when …",           // the Encampment rule, quotable as is
-  "rules": {"tier": "…", "ranges": "…", "encampment": "…", "installations": "…",   // every selection rule as text
-            "names": "…"},                       // the 2025 Army renames applied to MIRTA names, with the source URL
-  "flagships": ["Naval Station Norfolk", …],             // the curated flagship list (names as in MIRTA)
-  "caveats": "…",                                         // show where installation/personnel numbers appear
-  "components": [{"id": "army", "name": "Army", "codes": ["usa"]}, {"id": "navy"}, {"id": "air_force"}, {"id": "marines"},
-                 {"id": "army_reserve"}, {"id": "navy_reserve"}, {"id": "air_force_reserve"}, {"id": "marine_reserve"},
-                 {"id": "army_guard"}, {"id": "air_guard"}, {"id": "other"}],   // Space Force sites are filed as air_force
-  "installations": [{"id": "fort-bragg-usa", "name": "Fort Bragg", "component": "army", "joint": false,
-                     "name_mirta": "Fort Cavazos",          // optional: only when `name` differs (see rules.names);
-                                                           // ids keep the MIRTA spelling (fort-cavazos-usa = Fort Hood)
-                     "status": "act|semi|care",           // closed (clsd) and excess (excs) sites are left out
-                     "tier": "major|base|site",            // rules.tier: by boundary area / component, never headcount
-                     "curated": false,                     // true: a flagship base made 'major' by the published list
-                     "area_km2": 628.4 | null,             // null: MIRTA has no boundary for the site (incl. folded parts)
-                     "parts": ["NNSY St Helena", …],       // optional: small parcels folded into this installation
-                     "components": ["air_force", "marines"],   // optional: when the folded parts span components
-                     "cells": [..] | null,                 // hexes whose centre the boundary covers (boundaries >= 200 km²)
-                     "x": …, "y": …, "cell": …, "county": "37051" | null, "cbsa": "22180" | null,
-                     "state": "NC",                        // where the point lies (county, else hex owner)
-                     "state_filed": "NC"}],                // the state MIRTA files it under (UTTR: NV)
-                                                           // sorted major → base → site, then by area
-  "ranges": [{"id": "nevada-test-and-training-range-usaf", "name": "Nevada Test and Training Range",
-              "component": "air_force", "area_km2": 11702.8, "cells": [..],   // never empty (see rules.ranges)
-              "state": "NV",                  // its installation's point state when mapped (Fort Bliss: TX), else hex_state
-              "hex_state": "NV",              // the state holding most of its hexes (Fort Bliss: NM)
-              "installation": "…" | null, "name_mirta": "…",   // name_mirta optional, as for installations
-              "components": ["air_force", "marines"]}],   // optional; the 30 largest boundaries: restricted ground
-  "states": {"NC": {                                       // postal abbr; 50 states, DC and PR (no data → null)
-    "personnel": {"active": {"army": …, "navy": …, "marines": …, "air_force": …, "space_force": …, "coast_guard": …, "total": …},
-                  "guard_reserve": {"army_guard": …, "army_reserve": …, "navy_reserve": …, "marine_reserve": …,
-                                    "air_guard": …, "air_force_reserve": …, "coast_guard_reserve": …, "total": …},
-                  "civilian": {"army": …, "navy": …, "marines": …, "air_force": …, "defense_wide": …, "total": …},
-                  "total": …} | null,                     // DMDC, by duty state
-    "spending": {"total": 1.2e10, "contracts": …, "grants": …, "payroll": …,          // OLDCC, US dollars
-                 "payroll_parts": {"civilian": …, "active_duty": …, "guard_reserve": …},
-                 "pct_gdp": 0.021, "per_resident": 1150, "personnel": …,              // OLDCC's own personnel count
-                 "top_counties": [{"name": "Onslow", "county": "37133" | null, "contracts": …}],   // top 10, OLDCC names
-                 "top_vendors": [{"name": "Austal", "contracts": …}]} | null}},       // top 5 contractors
-  "national": {"personnel": {…same shape…}, "personnel_scope": "50 states, DC and US territories …",
-               "spending": {"total": …, "contracts": …, "grants": …, "payroll": …, "pct_gdp": …, "per_resident": …,
-                            "scope": "50 states and DC"},
-               "veterans": 16900000, "armed_forces_resident": 1100000, "acs_scope": "…"},   // ACS 5-year, 50 states + DC
-  "cities": {"22180": {"tier": "garrison|fortress", "armed_forces": 36721, "share": 0.1212, "naval": false,
-                       "installations": ["fort-bragg-usa"],   // up to 8 ids, largest first
-                       "installation_count": 1}}             // only cities that pass the Encampment rule
-}
-```
-
-* Tiers: `major` = active-duty (or other DoD) boundary ≥ 100 km², or one of the curated `flagships` (large bases on
-  small land: Naval Station Norfolk, Naval Base San Diego, Wright-Patterson …; `curated: true`). Guard and Reserve
-  sites are never `major` (`base` from 10 km², else `site`). Other active-duty sites are `base` from 1 km², else `site`.
-  Parcels under 1 km² sharing a hex and component with a larger installation are folded into the nearest one
-  (`parts`); the two Barry M. Goldwater Range halves (Air Force, Marine Corps) are one installation and one range.
-* Encampment (cities): (a) an active non-Guard installation of tier `major` or `base` in one of the metro's member
-  counties, or a range covering one of its hexes, **and** (b) ACS armed forces (`B23025_006`, by residence, summed over
-  member counties) ≥ 1% of the 16+ population, or ≥ 2,000 **and** ≥ 0.3%: `fortress` at ≥ 3%, else `garrison`.
-  `naval` when the qualifying Navy and Marine installations outweigh the Army and Air Force ones, a `major` counting 4
-  and a `base` 1 (so a cluster of small Navy parcels does not make Washington naval). New York and Detroit do not
-  qualify; the smallest qualifying shares are about 0.3% (Tampa, Kansas City, Providence).
-* Installation-level headcounts are not published; never invent them. Veterans and armed forces by county live in
-  counties.json (`veterans`, `armed_forces`), not here.
-* `top_counties[].county` is null where OLDCC's county name does not match one on the map (Connecticut: OLDCC uses the
-  old counties, the map the 2022 planning regions; Alaska and Hawaii are not on the map). Contract dollars are by place
-  of performance, not where bases are.
-* Not on the map: sites outside the lower 48 and a few island sites with no US land hex within two rings (Key West,
-  San Clemente and San Nicolas Islands).
+* **Links** join **neighbouring** cells, at least one end on Indian land (`owner >= 0`) and neither end foreign land
+  (`owner == -2`); samples inside a neighbouring country are dropped. Each line is sampled every 4 km, gaps are filled by
+  a hex line walk, and a cell the line only clips at a corner is dropped. A pair appears once, with its best class.
+* **Road classes**: 0 = NE roads typed "Major Highway" or marked expressway; 1 = other NE roads at scale rank ≤ 7.
+  Natural Earth gives South Asian roads no name, route number or country, so National Highways are not marked and route
+  names are null. **Rail tiers**: 0 = NE scale rank ≤ 7, 1 = 8–9. Natural Earth line work is map art, not statistics.
+* **Ports**: the twelve Major Ports (MoPSW Table 1), Syama Prasad Mookerjee Port split into Kolkata Dock System
+  (`KDS`, type `inland`) and Haldia Dock Complex (`HDC`); `rank` is by 2024-25 tonnes among those 13. Private and state
+  ports are not in the table. **Airports**: every AAI airport with ≥ 100,000 passengers (domestic + international,
+  arriving + departing); `hub` is the passenger band; `id` is the IATA code (ICAO ident if there is none). An airport whose
+  island has no land hex (Agatti) is named in `rules.airports` instead.
+* A site's `cell` is the Indian land cell at its point, else the nearest within 2 hexes; `x`/`y` stay the true position.
+  `state`, `county`, `cbsa` as for resources.json (`pipeline/build/sites.py`); a port's `state` is the one it is filed under.
 
 ### wonders.json (eager)
 
-Built by `pipeline/build/wonders.py` from `nps_boundaries` (`sources/nps.py`), `nps_visits`, `ipeds`, `herd`
-(`sources/nsf_herd.py`) and `nhl_landmarks` (`sources/nrhp_nhl.py`). About 20 kB, 52 wonders.
+Named sites chosen by published rules, never by hand. Built by `pipeline/build/wonders.py` from `unesco_whc`
+(UNESCO open data, dataset whc001), `nirf` (NIRF Overall ranking) and `geonames_cities` (university positions).
+About 26 kB.
 
 ```jsonc
 {
   "version": 1,
-  "vintage": {"parks": "NPS recreation visits 2025", "boundaries": "…", "universities": "NSF HERD FY2025; IPEDS …",
-              "landmarks": "NPS National Register GIS (NHL subset)"},
-  "sources": ["nps_boundaries", "nps_visits", "ipeds", "herd", "nhl_landmarks"],
-  "rules": [{"id": "national_park", "kind": "natural", "kinds": ["natural", "recreation", "coastal", "monument"],
-             "year": 2025, "text": "The 15 lower-48 National Parks …"},
-            {"id": "park_unit", "kind": "natural", "kinds": […same…], "year": 2025, "text": "The 5 most-visited other …"},
-            {"id": "research_university", "kind": "university", "year": 2025, "text": "The 20 universities …"},
-            {"id": "landmark", "kind": "landmark", "curated": true, "text": "Hand-picked by this project …"}],
-  "national": {"park_visits": 323014305, "park_visits_year": 2025, "r1_universities": 187},
-  "wonders": [{"id": "nps-GRSM", "name": "Great Smoky Mountains National Park", "short": "Great Smoky Mountains",
-               "kind": "natural|recreation|coastal|monument|university|landmark",   // must be in its rule's `kinds`
-               "rule": "national_park", "rank": 1,   // rank within its rule
-               "metrics": {…},                    // see below; unknown values are null
-               "x": …, "y": …, "cell": …, "cells": [..] | null,   // cells: hexes a big park covers (protected land)
-               "county": "37173" | null, "cbsa": "…" | null, "state": "NC", "curated": false,
-               "listed_as": "…",                  // landmarks only: the name in the NPS layer
-               "state_note": "…"}]                // optional: why state/county differ from the publisher's (Statue of Liberty → NY)
+  "vintage": {"heritage": "UNESCO World Heritage List (45 sites in India)", "universities": "NIRF 2025, Overall"},
+  "sources": ["unesco_whc", "nirf", "geonames_cities"],
+  "rules": [   // one per rule; `text` is quotable in the UI; `kinds` lists the kinds the rule may give
+    {"id": "world_heritage", "kind": "landmark", "kinds": ["natural", "landmark"], "year": 2026, "text": "…"},
+    {"id": "nirf", "kind": "university", "kinds": ["university"], "year": 2025, "text": "…"}
+  ],
+  "national": {"world_heritage_sites": 45, "world_heritage_year": 2026, "nirf_year": 2025, "nirf_ranked": 100},
+  "wonders": [{
+    "id": "whc-252",              // "whc-<UNESCO id_no>" or "nirf-<NIRF institute id>"
+    "name": "Taj Mahal", "short": "Taj Mahal",   // short: the name before its first ", " / ": " / " – "
+    "kind": "natural|landmark|university",       // Cultural → landmark; Natural and Mixed → natural
+    "rule": "world_heritage", "rank": 4,          // world_heritage: order of inscription (oldest first); nirf: NIRF rank
+    "metrics": {"inscribed": 1983, "category": "Cultural", "area_ha": null, "components": 1, "in_danger": false,
+                "transboundary": null},           // nirf: {"nirf_rank", "score", "year", "city"}
+    "x": …, "y": …, "cell": 6168, "cells": null,  // cells: always null for India (no park outlines yet)
+    "state": "DL", "county": "<district code>|null", "cbsa": "<city id>|null", "curated": false
+  }]
 }
 ```
 
-* `metrics` by rule. Parks: `{visits, year, area_km2, unit_type}`; the merged National Mall (`nps-MALL`) adds
-  `visits_of` (the memorial its `visits` come from), `memorials` ({code: visits}) and a `note`: never add the memorial
-  counts together. Universities: `{rd_usd, federal_usd, year, enrollment, enrollment_year, r1, med_school,
-  reported_as?}` (dollars; `enrollment` is IPEDS 12-month unduplicated headcount, which includes online students;
-  `reported_as` names a combined HERD report matched to its lead campus, e.g. Texas A&M with its Health Science Center).
-  Landmarks: NPS sites `{visits, year, unit_type}`, NHLs `{designated, nhl_ref, note?}` (`note` when a value the
-  NHL layer leaves blank was filled in by hand: Wrigley Field's 2020 designation).
-* Park `kind` follows the NPS unit type: National Recreation Areas → `recreation` (Golden Gate, Gateway, Lake Mead),
-  seashores and lakeshores → `coastal` (Gulf Islands), memorials, historic sites and battlefields → `monument`, plus
-  overrides for the National Mall and the Gateway Arch (a National Park, but a monument); everything else `natural`.
-  `rule.kind` stays "natural" for old readers; `rule.kinds` lists what the rule allows. Parks of any of these kinds
-  have `metrics.visits` and may have `cells` (protected land): readers should key on `rule` (national_park,
-  park_unit), not `kind`, for visits and protected land.
-* `rank` is 1-based within the wonder's rule; curated landmarks are ranked alphabetically (not by importance).
-  Recreation visits are counted differently by unit type, so parks are ranked only within their rule (the rule text
-  says so). Wonders are in rule order: national_park, park_unit, research_university, landmark.
-* `state`/`county`: the publisher's filed state wins when the point lands across a border river on the 1:20M county
-  outlines (Gateway Arch → St. Louis city). The curated landmarks never repeat a site a park rule already holds
-  (Hoover Dam was dropped for Golden Spike because Lake Mead NRA is a park-unit wonder). Statue of Liberty: NPS files it under NJ,
-  but Liberty Island is part of New York County, so `state` "NY", `county` "36061" with a `state_note`.
-
-### disasters.json (lazy)
-
-Built by `pipeline/build/disasters.py` from the sources `fema_declarations` (`pipeline/sources/openfema.py`) and
-`noaa_billions` (`pipeline/sources/noaa_billion.py`). About 160 kB.
-
-```jsonc
-{
-  "version": 1, "sources": ["fema_declarations", "noaa_billions"],
-  "vintage": {"fema": "OpenFEMA declarations as of 2026-11-25", "noaa": "NOAA NCEI billion-dollar disasters 1980–2024 (final release)"},
-  "fema": {
-    "window": ["2000-01-01", "2026-11-25"], "as_of": "2026-11-25",     // as_of = the day the declarations were fetched
-    "rule": "Distinct major-disaster (DR) declarations naming the county …",   // full text, quote it in the UI
-    "types": [{"id": "hurricane", "name": "Hurricanes & tropical storms", "incident_types": ["Hurricane", "Tropical Storm", "Tropical Depression", "Typhoon"]},
-              {"id": "flood", …}, {"id": "fire", …}, {"id": "severe_storm", …}, {"id": "winter", …},
-              {"id": "other", "incident_types": []}],          // other = every FEMA incidentType not listed above
-    "counties": {"columns": ["geoid", "total", "hurricane", "flood", "fire", "severe_storm", "winter", "other", "last_date"],
-                 "rows": [["01001", 14, 3, 2, 0, 8, 1, 0, "2025-04-02"]]},   // world.json counties order; 0 = none declared; last_date null if none
-    "states": {"TX": {"total": 120, "statewide": 3, "by_type": {"hurricane": 30, "...": 0}}},   // every DR disaster in the state (incl. AK, HI, territories)
-    "recent_days": 365,
-    "recent": [{"disaster": 4870, "type": "hurricane", "incident_type": "Hurricane", "title": "Severe Storms And Flooding",
-                "date": "2026-10-02", "state": "FL", "counties": ["12086"], "statewide": false, "areas": 1}]
-                // declared within recent_days of as_of, newest first; counties = map GEOIDs only (CT mapped to regions),
-                // areas = FEMA's designated-county count (also counts areas off the map, e.g. Alaska or Puerto Rico)
-  },
-  "noaa": {
-    "years": [1980, 2024], "final": true, "unit": "USD, CPI-adjusted", "rule": "…",
-    "types": [{"id": "drought", "name": "Drought"}, {"id": "flooding"}, {"id": "freeze"}, {"id": "severe_storm"},
-              {"id": "tropical_cyclone"}, {"id": "wildfire"}, {"id": "winter_storm"}],
-    "states": {"TX": {"count": {"drought": 20, "...": 0}, "cost_usd": {"drought": 4.4e10, "...": 0}}},   // incl. AK, HI, PR, VI, GU
-    "national": {"events": 403, "cost_usd": 2.92e12, "deaths": 16000,
-                 "by_year": [{"year": 1980, "events": 3, "cost_usd": …}],      // from the national event list
-                 "costliest": [{"name": "Hurricane Katrina (August 2005)", "type": "Tropical Cyclone", "begin": "2005-08-25",
-                                "cost_usd": 2.0e11, "deaths": 1833}]}          // top 10 by CPI-adjusted cost
-  }
-}
-```
-
-NOAA events span many states: never add state costs together into a national figure (use `national`). The shared
-helper `disasters.county_declarations(fema_interim, geoids)` gives the per-county counts of this file. (US-only and
-pending until Phase 6 of TODO.md; the India hazard lenses `cyclones` and `earthquakes` are in lenses.json.)
+* **world_heritage**: every World Heritage Site in India, at its first listed component in India's window (a
+  transboundary site, Le Corbusier's works, keeps only Chandigarh). A site whose point has no Indian land within 2
+  hexes is named in the rule text instead. `area_ha` is null where UNESCO gives 0.
+* **nirf**: the 20 highest-ranked institutions of NIRF's Overall ranking, placed at the most populous GeoNames place
+  of their city's name that lies in NIRF's state (a build error if there is none).
+* `cell` is Indian land (`owner >= 0`). If the hex at the point belongs to a state other than the one whose official
+  outline holds the point (a 16 km hex at Delhi's edge can be Uttar Pradesh's), the site moves to the nearest adjacent
+  hex of its own state, and x/y to that hex's centre. `state`, `county` and `cbsa` come from the cell, as in
+  resources.json. Ranks are distinct within a rule. `check` fails on an unknown rule, a kind the rule does not allow,
+  a non-land cell, an unknown state, district or city, or x/y more than 3 hexes from the cell.
+* Front end: `ext/layers/model.js` `WONDER_MOTIF_BY_ID` picks each site's sprite by id; `ext/layers/tips.js` writes
+  the tooltip. National parks are not wonders yet (TODO.md Phase 6).
 
 ## sources.json
 
@@ -771,14 +584,14 @@ saved by `download_prefix()` has a `partial` note in the manifest, and its `sha2
 ## Browser extension API (window.__app; main.js "extension API", app/api.js)
 
 Extensions live in `web/js/ext/<name>/index.js` and export `install(app)`; `ext/index.js` loads `cityView`, `advisors` and
-`layers` (roads, rail, forts, ports, airports, wonders and trade routes). The API:
+`layers` (roads, rail, ports, airports and wonders; the fort layers stay inert until Phase 7 removes them). The API:
 
 **Data.**
 * `app.data.<name>`: the core files (`world`, `cities`, `states`, `nation`, `lenses`, `resources`, `sources`) are loaded
   before anything runs. Optional files: `undefined` until loaded, `null` when missing (404) or invalid.
 * `app.loadData(name) → Promise<data | null>`: loads `data/<name>.json` once (cached promise; later calls return the same
-  promise) and sets `app.data[name]`. Emits `"data"` `{name, data}` when it arrives. `infrastructure`, `military`,
-  `wonders`, `trade` are requested automatically right after the first frame; `citizens`, `districts`, `disasters` (and
+  promise) and sets `app.data[name]`. Emits `"data"` `{name, data}` when it arrives. `infrastructure`,
+  `wonders` are requested automatically right after the first frame; `citizens`, `districts` (and
   `counties`) only when something calls `loadData`. `app.loadCounties()` = `app.loadData("counties")`.
 
 **Static map layers** (art that belongs in the cached map, drawn once per cache render):
@@ -808,7 +621,7 @@ off();   // or app.unregisterStaticLayer("roads" | layer)
   (city tiles), `FOG 70` (edge mist), `RESOURCES 80` (screen-space icons), `LABELS 90` (state names). A layer with z
   between two steps draws after the lower one; equal to a step = right after it. Suggested slots: 45 terrain
   improvements, **55 roads and rail**, 58 restricted ground / protected land hatching, **65 sites** (ports, airports,
-  forts, wonders, plaques), **85 trade routes** (above resources, under state names).
+  wonders, plaques).
 * The cache key includes every layer's id, `visible()` and `sig()`, so toggling or restyling re-renders the cache and
   nothing else does. Errors in `draw`/`hit`/`sig`/... are logged once per layer and the layer is skipped.
 * **Performance**: nothing may animate continuously (an idle map draws no frames); keep each layer under ~3 ms per cache
@@ -826,7 +639,7 @@ first (true consumes it), then the `"mapclick"` handlers, then the default (sele
 **Map toggles.** `app.ui.addMapToggle({id, label, icon, get() → bool, set(on), title?, default?}) → remove()`: a switch
 in the "Map" menu next to the Resources toggle in the lens dock (one button + a small menu, so it fits phones). `set` is
 yours (flip the state your layer's `visible()` reads); main redraws. The hash key `layers` lists the switches that are on
-(`#layers=roads,rail,military`, `layers=none`) and is written only while some switch differs from its default; switches
+(`#layers=roads,rail,wonders`, `layers=none`) and is written only while some switch differs from its default; switches
 added after load are set from it, and ids whose extension has not loaded yet stay in the URL. `app.ui.mapToggles()` →
 `[{id, label, on}]`. `app.ui.setMapToggle(id, on) → bool` switches one from code exactly as the menu would (redraw,
 hash), e.g. an advisor's "show roads, rail and forts" button; false if no toggle has that id (yet).
@@ -853,9 +666,8 @@ hash), e.g. an advisor's "show roads, rail and forts" button; false if no toggle
   `{kind: "fort"|"range"|"port"|"airport"|"wonder"|"route", data}` (route items: `data.route` with `a`/`b`); the
   advisors rely on that shape for map-to-dashboard links, so keep it.
 
-**Who reads which fields.** The advisors read every counties.json column after `cell`, military.json `states`, districts.json
-`cities` and `counties`, and citizens.json `cities`; the City View reads citizens.json, districts.json, military.json
-`cities`, trade.json zones and infrastructure.json `cbsa`. Update `web/js/ext/advisors` and `web/js/ext/cityView`
+**Who reads which fields.** The advisors read every counties.json column after `cell`, districts.json
+`cities` and `counties`, and citizens.json `cities`; the City View reads citizens.json, districts.json and infrastructure.json `cbsa`. Update `web/js/ext/advisors` and `web/js/ext/cityView`
 when renaming a field in those files.
 
 **Lenses.** Legend ticks print numbers only (plus short units: %, $, min, /km²); a longer `unit` is printed once under

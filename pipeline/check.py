@@ -61,7 +61,7 @@ PEERS = 5
 COUNTY_FORMATS = (LENS_FORMATS - {"category"}) | {"text", "km2"}  # categorical county columns are "text"
 COUNTY_TEXT = ["code", "name", "state", "method", "census_2011", "city"]
 CITY_ID = re.compile(r"\d{2}-\d{6,9}")  # Census 2011 state code - UA or town code
-NOT_ADDITIVE = {"oil", "gas"}  # resource types whose item values are play areas (summary value is null)
+NOT_ADDITIVE: set[str] = set()  # resource types whose item values cannot be summed (summary value null); India has none
 
 
 # ---------------------------------------------------------------- reporting
@@ -623,7 +623,7 @@ def _check_resource_summary(r: Report, summary, types: dict, items: list) -> Non
         if got["count"] != want[0] or (types.get(t) and got["unit"] != types[t]["unit"]):
             return f"{what}: count/unit {got['count']}/{got['unit']!r} do not match the items ({want[0]})"
         if t in NOT_ADDITIVE:
-            return None if got["value"] is None else f"{what}: value must be null (play areas are not additive)"
+            return None if got["value"] is None else f"{what}: value must be null (values are not additive)"
         if not is_num(got["value"]) or abs(got["value"] - want[1]) > 1:
             return f"{what}: value {got['value']!r} != sum of item values {round(want[1])}"
         return None
@@ -732,17 +732,6 @@ def _interim(interim_dir: Path, name: str):
     return json.loads(p.read_text()) if p.exists() else None
 
 
-def county_population(acs5: dict, geoids) -> dict[str, float]:
-    """ACS county population (B01003_001) for the given geoids, where known."""
-    geos = acs5.get("data", {}).get("geos", {})
-    out = {}
-    for g in geoids:
-        pop = geos.get("0500000US" + g, {}).get("B01003_001")
-        if is_num(pop):
-            out[g] = pop
-    return out
-
-
 def district_population(doc) -> dict[str, float]:
     """{district code: 2011 population} from counties.json (Census 2011 on today's districts), where known."""
     if not isinstance(doc, dict) or "code" not in (doc.get("columns") or []):
@@ -795,9 +784,9 @@ def quality_density(r: Report, ctx: dict, lenses: dict, samples, county_pop: dic
         s = samples[i] if samples and i < len(samples) else None
         land = sum(1 for k in s if k >= 0) / len(s) if s else 1.0
         total += v * hex_area * land
-    acs_total = sum(county_pop.values())
-    ratio = total / acs_total
-    msg = (f"density conservation: Σ density × land area = {total / 1e6:.1f}M vs district census total {acs_total / 1e6:.1f}M "
+    census_total = sum(county_pop.values())
+    ratio = total / census_total
+    msg = (f"density conservation: Σ density × land area = {total / 1e6:.1f}M vs district census total {census_total / 1e6:.1f}M "
            f"({ratio:.2%}; tolerance ±{CONSERVATION_TOLERANCE:.1%}; land share {'from _world samples' if samples else 'assumed 1'})")
     (r.ok if abs(ratio - 1) <= CONSERVATION_TOLERANCE else r.warn)(msg)
     return ratio
@@ -875,9 +864,9 @@ def quality_rivers(r: Report, ctx: dict) -> None:
         r.ok(f"rivers: all {len(ctx['rivers'])} inside the map")
 
 
-def quality_counties(r: Report, ctx: dict, world_interim: dict | None, county_pop: dict[str, float], gaz: dict | None,
+def quality_counties(r: Report, ctx: dict, world_interim: dict | None, county_pop: dict[str, float],
                      ratio: float | None = None, placed: set | None = None) -> None:
-    """Counties with ACS population that no hex sample hits, and whether their centre lands on a US cell.
+    """Districts with census population that no hex sample hits and that counties.json does not anchor on land.
 
     A group of such counties is a WARN unless the density lens conserves population to
     within the smaller of the tolerance and half that group's share. Dropping the group
@@ -906,34 +895,6 @@ def quality_counties(r: Report, ctx: dict, world_interim: dict | None, county_po
         f"county coverage: {len(unsampled)} counties ({un_pop / 1e6:.2f}M people, {un_pop / total_pop:.2%}) are hit by no sample; "
         + ("the density ratio is consistent with them being placed by their centre" if consistent(un_pop)
            else "the density ratio cannot confirm they are placed (builders must place them by their centre)"))
-    if not (gaz and ctx["owner"] and "projection" in world_interim):
-        return
-    try:
-        from .core.geo import MapProjection
-        from .core.hexgrid import HexGrid
-
-        proj, grid = MapProjection(**world_interim["projection"]), HexGrid(**ctx["grid"])
-    except Exception as exc:  # geo.py is shared code; don't let it take the report down
-        r.note(f"county coverage: cannot project centres ({exc})")
-        return
-    off = []
-    for geoid, pop in unsampled:
-        g = gaz.get("counties", {}).get(geoid)
-        if not g:
-            off.append((geoid, pop, "no gazetteer point"))
-            continue
-        cell = grid.cell_at(*proj(g["lon"], g["lat"]))
-        if cell < 0 or ctx["owner"][cell] < 0:
-            off.append((geoid, pop, g.get("name")))
-    if off:
-        off_pop = sum(p for _, p, _ in off)
-        placed = consistent(off_pop)
-        names = _sample([f"{n} {g}" for g, _, n in sorted(off, key=lambda t: -t[1])])
-        (r.note if placed else r.warn)(
-            f"county coverage: {len(off)} unsampled counties ({off_pop:,.0f} people) have their centre off US land: {names}; "
-            + ("the density ratio is consistent with them being snapped onto land" if placed else "unless a builder snaps them they are dropped"))
-    else:
-        r.ok("county coverage: every unsampled county's centre is on a US land cell")
 
 
 def quality_lens_nulls(r: Report, ctx: dict, lenses: dict) -> None:
@@ -1052,17 +1013,13 @@ def run(web_dir: Path = WEB_DATA, interim_dir: Path = INTERIM, quiet: bool = Fal
         return r
     wi = _interim(interim_dir, "_world")
     world_interim = wi.get("data") if wi else None
-    acs5 = _interim(interim_dir, "acs_5yr")
-    gaz = _interim(interim_dir, "census_gazetteer")
-    geoids = [c.get("code") for c in ctx["counties"] if isinstance(c, dict)]
-    geoids = [g for g in geoids if isinstance(g, str)]
-    county_pop = county_population(acs5, geoids) if acs5 else district_population(docs.get("counties.json"))
+    county_pop = district_population(docs.get("counties.json"))
     samples = world_interim.get("county_samples") if world_interim else None
     ratio = None
     if isinstance(docs["lenses.json"], dict):
         ratio = quality_density(r, ctx, docs["lenses.json"], samples, county_pop)
         quality_lens_nulls(r, ctx, docs["lenses.json"])
-    quality_counties(r, ctx, world_interim, county_pop, gaz.get("data") if gaz else None, ratio,
+    quality_counties(r, ctx, world_interim, county_pop, ratio,
                      district_cells(docs.get("counties.json"), ctx))
     if isinstance(docs["cities.json"], list):
         cities = [c for c in docs["cities.json"] if isinstance(c, dict)]

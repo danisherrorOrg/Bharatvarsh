@@ -1,9 +1,9 @@
-// The map-art model: turns the optional map-layer files (infrastructure, military, wonders, trade) into what the layers
+// The map-art model: turns the optional map-layer files (infrastructure, wonders) into what the layers
 // draw, once per data arrival, and decides where each site stands inside its hex so sites never sit on a city tile
 // or on each other.
 //
 //   createModel(w) → model; model.setData(name, data) (re-runs the placement); model.version (bumps on change)
-//   model fields: net, ports, airports, installations, ranges (cell sets), parks (cell sets), wonders, routes, data
+//   model fields: net, ports, airports, parks (cell sets), wonders, data
 //   each site item: {kind, data, cell, x, y (km, where it is drawn), size(Rpx) → css px, minRpx, prio}
 //   visibleSites(model, layerId, Rpx) → items drawn at this zoom (decluttered, cached per zoom bucket)
 //   wonderMotif(wonder) → the sprite motif for a wonders.json row (WONDER_MOTIF_BY_ID, else a generic one by kind)
@@ -11,8 +11,8 @@
 // Sites whose true hex is a city tile (or a big metro's spill tile, or the hexes its banner covers) are drawn on the
 // nearest free hex one ring out, leaning toward their true point; item.cell stays the true hex and item.drawCell is
 // where the glyph stands (item.nudged = true). Tooltips always describe the true site.
-import { prepareNetwork, prepareRoutes, portTier, airportTier } from "../../render/art/improvements.js";
-import { prepareCellSet, fortKind, isAirfieldName } from "../../render/art/sites.js";
+import { prepareNetwork, portTier, airportTier } from "../../render/art/improvements.js";
+import { prepareCellSet } from "../../render/art/sites.js";
 import { metroSpill } from "../../render/art/city.js";
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -23,19 +23,18 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
  * their kind (see sites.js drawWonder).
  */
 export const WONDER_MOTIF_BY_ID = {
-  // national parks and park units
-  "nps-GRCA": "canyon", "nps-ZION": "canyon",
-  "nps-ROMO": "peak", "nps-GLAC": "peak", "nps-GRTE": "peak", "nps-YOSE": "peak",
-  "nps-GRSM": "forest", "nps-OLYM": "forest", "nps-ACAD": "forest", "nps-CUVA": "forest", "nps-INDU": "forest",
-  "nps-JOTR": "desert",
-  "nps-YELL": "geyser", "nps-HOSP": "geyser",
-  "nps-JEFF": "arch", "nps-MALL": "obelisk",
-  "nps-GOGA": "bridge", "nps-GATE": "coast", "nps-GUIS": "coast",
-  "nps-LAKE": "dam",
-  // landmarks
-  "nps-STLI": "statue", "nhl-66000808": "mission", "nhl-84003872": "gantry", "nhl-66000899": "mound",
-  "nhl-66000496": "adobe", "nhl-87002652": "ballpark", "nps-INDE": "brickhall", "nhl-66000826": "rotunda",
-  "nps-MORU": "carved", "nhl-66000377": "quarter", "nps-WRBR": "flight", "nps-GOSP": "spike",
+  // natural and mixed World Heritage Sites
+  "whc-335": "peak", "whc-1406": "peak", "whc-1513": "peak",
+  "whc-1342": "forest", "whc-337": "forest", "whc-338": "forest", "whc-340": "forest",
+  "whc-452": "coast",
+  // cultural World Heritage Sites (until Phase 7 draws Indian motifs, the nearest existing sprite)
+  "whc-242": "carved", "whc-243": "carved", "whc-244": "carved", "whc-925": "carved",
+  "whc-524": "mound", "whc-1711": "mound",
+  "whc-252": "rotunda", "whc-232": "rotunda",
+  "whc-251": "brickhall", "whc-231": "brickhall", "whc-945": "brickhall",
+  "whc-233": "obelisk", "whc-1338": "obelisk",
+  "whc-1605": "quarter", "whc-1551": "quarter", "whc-1480": "quarter",
+  "whc-944": "spike",
 };
 const UNI_MOTIFS = ["hall", "redhall", "spire"];
 
@@ -62,10 +61,6 @@ export const SITE_RULES = {
     minRpx: (tier) => [10, 15, 22, 36, 36][tier],
     size: (tier, Rpx) => clamp(Rpx * [1.0, 0.86, 0.72, 0.62, 0.62][tier], 12, [62, 54, 46, 40, 40][tier]),
   },
-  fort: {
-    minRpx: (f) => (f.tier === "major" ? 8 : f.tier === "base" ? 22 : 40),
-    size: (tier, Rpx) => clamp(Rpx * (tier === "major" ? 1.0 : tier === "base" ? 0.8 : 0.62), 12, tier === "major" ? 66 : 52),
-  },
   wonder: {
     minRpx: () => 2.4,
     size: (rank, Rpx) => clamp(Rpx * 1.3, rank <= 5 ? 15 : 13, 88),
@@ -75,8 +70,7 @@ export const SITE_RULES = {
 export function createModel(w) {
   const m = {
     w, version: 0, data: {},
-    net: null, ports: [], airports: [], installations: [], ranges: [], parks: [], wonders: [], routes: [],
-    rangeById: new Map(),
+    net: null, ports: [], airports: [], parks: [], wonders: [],
     _vis: new Map(),
   };
   m.setData = (name, data) => {
@@ -91,13 +85,6 @@ export function createModel(w) {
         const tier = airportTier(a);
         return { kind: "airport", data: a, cell: a.cell, tier, prio: 400 + tier * 1000 + k, minRpx: SITE_RULES.airport.minRpx(tier), pref: towards(w, a, 30) };
       });
-    } else if (name === "military") {
-      m.installations = (data?.installations || []).filter(okCell(w)).map((f, k) => ({
-        kind: "fort", data: f, cell: f.cell, tier: f.tier, fort: fortKind(f.component), prio: 200 + k,
-        minRpx: SITE_RULES.fort.minRpx(f), pref: 150, muted: f.status && f.status !== "act", coastal: nearWater(w, f.cell), airfield: isAirfieldName(f.name),
-      }));
-      m.ranges = (data?.ranges || []).filter((r) => Array.isArray(r.cells) && r.cells.length).map((r) => ({ range: r, ...prepareCellSet(w, r.cells) }));
-      m.rangeById = new Map(m.ranges.map((r) => [r.range.id, r]));
     } else if (name === "wonders") {
       m.wonders = (data?.wonders || []).filter(okCell(w)).map((x, k) => ({
         kind: "wonder", data: x, cell: x.cell, wkind: x.kind, prio: (x.rank || 99) * 4 + k * 0.01, minRpx: SITE_RULES.wonder.minRpx(),
@@ -105,8 +92,6 @@ export function createModel(w) {
       }));
       m.parks = (data?.wonders || []).filter((x) => x.kind === "natural" && Array.isArray(x.cells) && x.cells.length > 1)
         .map((x) => ({ wonder: x, ...prepareCellSet(w, x.cells) }));
-    } else if (name === "trade") {
-      m.routes = data ? prepareRoutes(w, data) : [];
     }
     place(m);
     m._vis.clear();
@@ -143,15 +128,6 @@ function waterAngle(w, p) {
   return 90;
 }
 
-function nearWater(w, cell) {
-  if (w.water?.[cell]) return true;
-  for (let d = 0; d < 6; d++) {
-    const j = w.grid.neighbour(cell, d);
-    if (j >= 0 && w.water?.[j]) return true;
-  }
-  return false;
-}
-
 const angDist = (a, b) => {
   const d = Math.abs((((a - b) % 360) + 360) % 360);
   return Math.min(d, 360 - d);
@@ -185,15 +161,17 @@ function chooseCell(m, it, blocked, load) {
   const ty = Number.isFinite(it.data.y) ? it.data.y : grid.cy(it.cell);
   const own = new Set(Array.isArray(it.data.cells) ? it.data.cells : []);
   const waterOk = it.kind === "port" || WATER_OK.has(it.motif); // a harbour, a bridge or a lighthouse may stand on water
+  const owner = m.w.raw?.owner;
   const ring1 = new Set();
   for (let d = 0; d < 6; d++) ring1.add(grid.neighbour(it.cell, d));
-  // a fort or park that spans several hexes may stand anywhere on its own ground nearby
+  // a park that spans several hexes may stand anywhere on its own ground nearby
   for (const c of own) if (Math.hypot(grid.cx(c) - tx, grid.cy(c) - ty) < 2.6 * grid.R) ring1.add(c);
   const pick = (cand, extra) => {
     let best = -1, bestS = Infinity;
     for (const c of cand) {
       if (!(c >= 0) || c === it.cell || blocked.has(c)) continue;
       if (m.w.water?.[c] && !waterOk) continue;
+      if (owner && owner[c] < 0 && !(waterOk && m.w.water?.[c])) continue; // never onto a foreign hex (owner -2)
       const sc = Math.hypot(grid.cx(c) - tx, grid.cy(c) - ty) / grid.R + extra + (load.get(c) || 0) * 0.7 - (own.has(c) ? 0.4 : 0) +
         (m.w.resources?.byCell?.get(c)?.length ? 0.3 : 0);
       if (sc < bestS) { bestS = sc; best = c; }
@@ -213,7 +191,7 @@ function chooseCell(m, it, blocked, load) {
 function place(m) {
   const { grid } = m.w;
   const R = grid.R;
-  const all = [...m.wonders, ...m.installations, ...m.ports, ...m.airports].sort((a, b) => a.prio - b.prio);
+  const all = [...m.wonders, ...m.ports, ...m.airports].sort((a, b) => a.prio - b.prio);
   const res = m.w.resources?.byCell;
   const blocked = blockedCells(m.w);
   const load = new Map(); // drawCell → sites so far
@@ -257,7 +235,6 @@ export function siteSize(it, Rpx) {
   const k = Rpx >= 16 ? it.k ?? 1 : 1; // zoomed out only one site per hex shows anyway
   if (it.kind === "port") return k * SITE_RULES.port.size(it.tier, Rpx);
   if (it.kind === "airport") return k * SITE_RULES.airport.size(it.tier, Rpx);
-  if (it.kind === "fort") return k * SITE_RULES.fort.size(it.tier, Rpx);
   return k * SITE_RULES.wonder.size(it.data.rank || 99, Rpx);
 }
 

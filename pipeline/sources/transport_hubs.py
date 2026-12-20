@@ -1,235 +1,134 @@
-"""Transport hubs as tile improvements: USACE principal ports (tonnage) and FAA airports (boardings, cargo).
+"""Transport hubs as tile improvements: India's major ports (cargo tonnes) and airports (passengers).
 
 Two sources:
 
-* `usace_ports`  – USACE Waterborne Commerce principal ports (BTS NTAD layer), the port-area polygons'
-                   centroids with total/domestic/foreign/import/export short tons.
-* `faa_airports` – FAA calendar-year passenger boardings (enplanements) and all-cargo landed weight, placed
-                   with the NTAD Aviation Facilities layer (FAA NASR airport master: ARPT_ID = the FAA Locid).
-
-Both ArcGIS REST layers are keyless but not version-pinned, so the sha256 in the manifest is what pins a run.
+* `mopsw_ports`  – cargo handled at the twelve Major Ports in 2024-25, from the Ministry of Ports, Shipping and
+                   Waterways' monthly report for March 2025 (Table 1), transcribed into data/manual/mopsw_ports_2025/
+                   with a hand position per port (shipmin.gov.in does not answer scripts; the copy read was the Internet
+                   Archive's capture of the PDF).
+* `aai_airports` – total passengers (domestic + international) per airport in 2024-25, from the Airports Authority of
+                   India's traffic Annexure III-C (transcribed into data/manual/aai_traffic_2025/; aai.aero now serves
+                   only a JavaScript app, so the copy read was the Internet Archive's capture of AAI's PDF), placed with
+                   OurAirports (public domain) by IATA code.
 """
 
 from __future__ import annotations
 
-import json
+import csv
+import io
 import re
-import urllib.parse
-from datetime import date
 
 from ..core.source import Source, SourceInfo
-from ._resource_util import download_checked, num, xlsx_records
+from ._manual import copy_manual
 
-USACE_LAYER = "https://services7.arcgis.com/n1YM8pTrFmm7L4hs/arcgis/rest/services/Principal_Ports/FeatureServer/0/query"
-NTAD_AIRPORTS = ("https://services.arcgis.com/xOi1kZaI0eWDREZv/arcgis/rest/services/NTAD_Aviation_Facilities/"
-                 "FeatureServer/0/query")
-FAA_PAGE = "https://www.faa.gov/airports/planning_capacity/passenger_allcargo_stats/passenger"
-FAA_FILES = {  # kind → file-name pattern on the FAA page (the case of "arp-cy" changes between years)
-    "enplanements": r"arp-cy(\d{4})-commercial-service-enplanements\.xlsx",
-    "cargo": r"arp-cy(\d{4})-all-cargo-airports\.xlsx",
+ARCHIVE = "http://web.archive.org/web/"
+PORTS_PDF = ARCHIVE + "2025id_/https://shipmin.gov.in/sites/default/files/Report%20Monthly%20Major%20Port%20March%202025.pdf"
+AAI_PDF = ARCHIVE + "20250428122509id_/https://www.aai.aero/sites/default/files/traffic-news/Mar2k25Annex3.pdf"
+OURAIRPORTS = "https://davidmegginson.github.io/ourairports-data/airports.csv"
+
+# AAI names that do not match an OurAirports municipality or airport name by themselves → OurAirports ident
+# (ICAO) codes. Juhu has no IATA code.
+AAI_IDENT = {
+    "AYODHYA": "IN-0025", "KOZHIKODE": "VOCL", "RAJKOT (HIRASAR)": "VAHS", "RAJKOT": "VARK", "DELHI": "VIDP",
+    "SAFDARJUNG": "VIDD", "HYDERABAD (GHIAL)": "VOHS", "HYDERABAD (BEGUMPET)": "VOHY", "MUMBAI (MIAL)": "VABB",
+    "PATNA": "VEPT", "AGRA": "VIAG", "BARAPANI (SHILLONG)": "VEBI", "GAGGAL (KANGRA)": "VIGG", "HUBBALI": "VAHB",
+    "JUHU": "VAJJ", "MOHANBARI (DIBRUGARH)": "VEMN", "AIZAWL(LENGPUI)": "VELP", "NASIK (HAL OZAR)": "VAOZ",
+    "SHIVAMOGGA": "IN-0301", "BENGALURU (HAL)": "VOBG", "BENGALURU (BIAL)": "VOBL", "GOA": "VOGO", "GOA (MOPA)": "VOGA",
+    "COOCHBEHER": "VECO", "CUDDAPAH": "VOCP", "KOTA": "VIKO", "MYSURU": "VOMY", "PUDUCHERRY": "VOPC",
+    "SHOLAPUR": "VASL", "MUNDRA": "VAMA", "PITHORAGARH": "VIDF", "VIJAYANAGAR": "VOJV",
 }
-PORT_TYPES = {"coastal": "coastal", "great lakes": "great_lakes", "internal": "inland", "inland": "inland"}
 
 
-def _query(base: str, **params) -> str:
-    return base + "?" + urllib.parse.urlencode(params)
+def _norm(s: str) -> str:
+    return re.sub(r"[^A-Z]", "", s.upper())
 
 
-class UsacePorts(Source):
+class MopswPorts(Source):
     info = SourceInfo(
-        id="usace_ports",
-        title="Principal Ports of the United States (tonnage)",
-        publisher="U.S. Army Corps of Engineers, Waterborne Commerce Statistics Center (via BTS National Transportation Atlas Database)",
-        homepage="https://doi.org/10.21949/1529073",
-        license="Public domain (U.S. Government work; no use restrictions)",
-        description="The 150 principal US ports ranked by total cargo tonnage (short tons), with domestic, foreign, "
-        "import and export tonnage. Each port is a port statistical area, often miles of waterfront along a river, so "
-        "its map position is the area's centroid and only approximate for long river ports.",
-        used_for=["Ports on the map (harbour icons sized by tonnage)"],
+        id="mopsw_ports",
+        title="Cargo handled at Major Ports, April-March 2024-25 (MoPSW monthly report, March 2025, Table 1)",
+        publisher="Ministry of Ports, Shipping and Waterways, Government of India",
+        homepage="https://shipmin.gov.in/",
+        license="Government of India publication (GODL-India); attribution: Ministry of Ports, Shipping and "
+        "Waterways. Port positions: Wikipedia / Wikidata",
+        description="Overseas, coastal and total cargo (tonnes) at the twelve Major Ports in 2024-25 and 2023-24, "
+        "with Syama Prasad Mookerjee Port split into its Kolkata Dock System and Haldia Dock Complex: 853.6 million "
+        "tonnes in all. Major Ports carry a little over half of India's sea cargo; the private and state ports "
+        "(Mundra, Sikka, Krishnapatnam ...) are not in this table.",
+        used_for=["Ports on the map"],
     )
-
-    FILE = "principal_ports.json"
-    URL = _query(USACE_LAYER, where="1=1", outFields="*", outSR="4326", returnGeometry="false",
-                 returnCentroid="true", f="json")
-
-    LAYER = "principal_ports_layer.json"
+    FOLDER = "mopsw_ports_2025"
+    TABLE = "table1_major_ports_cargo_tonnes.csv"
+    POSITIONS = "port_positions.csv"
 
     def fetch(self, force=False):
-        self.download(self.URL, self.FILE, force=force)
-        self.download(USACE_LAYER.rsplit("/", 1)[0] + "?f=json", self.LAYER, force=force)
+        copy_manual(self, self.FOLDER, {self.TABLE: PORTS_PDF}, force)
+        copy_manual(self, self.FOLDER, {self.POSITIONS: "https://en.wikipedia.org/"}, force,
+                    transcribed_from="hand positions (Wikipedia / Wikidata; the URL of each is in the file)")
 
     def process(self):
-        doc = json.loads((self.raw_dir / self.FILE).read_text())
-        if "features" not in doc:
-            raise ValueError(f"unexpected USACE response: {str(doc)[:200]}")
-        ports = []
-        for f in doc["features"]:
-            a, c = f.get("attributes", {}), f.get("centroid") or {}
-            name = (a.get("PORTNAME") or "").strip()
-            m = re.search(r",\s*([A-Z]{2})(?=,|$)", name)
-            state = m.group(1) if m else None
-            if m:
-                name = (name[:m.start()] + name[m.end():]).strip(" ,")
-            if name.endswith(", Port of"):
-                name = "Port of " + name[: -len(", Port of")]
-            # Tonnage fields are short tons; the year is in the layer description (CY2023 as of 2026).
-            ports.append({
-                "id": str(a.get("PORT")).strip(),
-                "name": name,
-                "state": state,
-                "type": PORT_TYPES.get((a.get("TYPE") or "").strip().lower()),
-                "rank": a.get("RANK"),
-                "tons": a.get("TOTAL"),
-                "domestic": a.get("DOMESTIC"),
-                "foreign": a.get("FOREIGN_"),
-                "imports": a.get("IMPORTS"),
-                "exports": a.get("EXPORTS"),
-                "lon": round(c["x"], 5) if c.get("x") is not None else None,
-                "lat": round(c["y"], 5) if c.get("y") is not None else None,
-            })
-        ports.sort(key=lambda p: (p["rank"] is None, p["rank"] or 0))
-        # The rows carry no year: it is in the layer's description ("... calendar year 2023 ...").
-        layer = json.loads((self.raw_dir / self.LAYER).read_text())
-        text = " ".join(str(layer.get(k) or "") for k in ("description", "name", "copyrightText"))
-        years = [int(y) for y in re.findall(r"(?:CY|[Cc]alendar [Yy]ear|year)\s*(20\d\d)", text)]
-        year = max(years) if years else None
-        if year is None:
-            print("    ! tonnage year not found in the layer description")
-        return {"vintage": f"USACE principal ports, CY{year} tonnage" if year else "USACE principal ports",
-                "_files": [self.FILE, self.LAYER], "year": year,
-                "ports": ports}
+        with open(self.raw_dir / self.TABLE, newline="") as f:
+            cargo = {r["port"]: {k: int(v) for k, v in r.items() if k != "port"} for r in csv.DictReader(f)}
+        with open(self.raw_dir / self.POSITIONS, newline="") as f:
+            pos = {r["port"]: r for r in csv.DictReader(f)}
+        if set(cargo) != set(pos):
+            raise ValueError(f"ports without a position or table row: {sorted(set(cargo) ^ set(pos))}")
+        ports = [{"id": k, "name": pos[k]["name"], "state": pos[k]["state"], "lat": float(pos[k]["lat"]),
+                  "lon": float(pos[k]["lon"]), "tons": v["total_2024_25"], "overseas": v["overseas_2024_25"],
+                  "coastal": v["coastal_2024_25"], "tons_prev": v["total_2023_24"]} for k, v in cargo.items()]
+        ports.sort(key=lambda p: -p["tons"])
+        for rank, p in enumerate(ports, 1):
+            p["rank"] = rank
+        return {"vintage": "MoPSW, cargo handled at Major Ports, April-March 2024-25 (provisional)",
+                "_files": [self.TABLE, self.POSITIONS], "year": "2024-25", "ports": ports}
 
 
-class FaaAirports(Source):
+class AaiAirports(Source):
     info = SourceInfo(
-        id="faa_airports",
-        title="FAA passenger boardings and all-cargo data, with NASR airport locations",
-        publisher="Federal Aviation Administration (Office of Airports; NASR airport master via BTS NTAD)",
-        homepage=FAA_PAGE,
-        license="Public domain (U.S. Government work)",
-        description="Calendar-year passenger boardings (enplanements) at every commercial-service airport, with the "
-        "previous year's figure and the FAA hub class (large, medium, small, nonhub), plus landed weight of all-cargo "
-        "aircraft (pounds) at the busiest cargo airports. FAA's tables have no coordinates, so airports are placed by "
-        "their FAA location id in the NTAD Aviation Facilities layer (certificated airports).",
-        used_for=["Airports on the map (runway icons sized by hub class)"],
+        id="aai_airports",
+        title="AAI airport traffic 2024-25 (Annexure III-C, total passengers) placed with OurAirports",
+        publisher="Airports Authority of India; positions: OurAirports",
+        homepage="https://aai.aero/",
+        license="AAI figures: Government of India publication (GODL-India), attribution Airports Authority of India. "
+        "OurAirports: public domain",
+        description="Passengers (domestic + international, arriving and departing) at each of the 140 airports AAI "
+        "reports, April 2024 to March 2025 and the year before: 411.8 million in all. Positions and IATA codes from "
+        "OurAirports' airports.csv.",
+        used_for=["Airports on the map"],
     )
-
-    COORDS = "ntad_aviation_facilities.geojson"
-    EXTRA = "ntad_aviation_facilities_extra.geojson"
-
-    def _cached(self, kind: str):
-        found = []
-        for p in self.raw_dir.glob("*.xlsx"):
-            if m := re.fullmatch(FAA_FILES[kind], p.name.lower()):
-                found.append((int(m.group(1)), p))
-        return max(found) if found else None
-
-    def _coords_url(self, ids: list[str] | None = None, only: bool = False) -> str:
-        # Certificated airports (the field holds '' rather than NULL), or the listed FAA ids.
-        where = "ARPT_ID IN (" + ",".join(f"'{i}'" for i in ids) + ")" if only else "FAR_139_TYPE_CODE <> ''"
-        return _query(NTAD_AIRPORTS, where=where,
-                      outFields="ARPT_ID,ICAO_ID,ARPT_NAME,CITY,STATE_CODE,COUNTY_NAME,SITE_TYPE_CODE,"
-                                "FAR_139_TYPE_CODE,LAT_DECIMAL,LONG_DECIMAL,EFF_DATE",
-                      outSR="4326", f="geojson")
+    FOLDER = "aai_traffic_2025"
+    TABLE = "annex3c_total_passengers.csv"
+    AIRPORTS = "airports.csv"
 
     def fetch(self, force=False):
-        if force or not (self._cached("enplanements") and self._cached("cargo")):
-            links = {}
-            page = download_checked(self, FAA_PAGE, "index.html", force=True, skip_errors=True)
-            if page:
-                for href in re.findall(r'href="([^"]+\.xlsx)"', page.read_text(errors="replace"), re.I):
-                    for kind, pat in FAA_FILES.items():
-                        if m := re.search(pat, href.lower()):
-                            url = urllib.parse.urljoin("https://www.faa.gov", href)
-                            if kind not in links or int(m.group(1)) > links[kind][0]:
-                                links[kind] = (int(m.group(1)), url, href.rsplit("/", 1)[-1])
-            for kind in FAA_FILES:
-                if kind in links:
-                    year, url, name = links[kind]
-                    cands = [(url, name)]
-                else:  # page unavailable: guess the last few years' names
-                    stem = "commercial-service-enplanements" if kind == "enplanements" else "all-cargo-airports"
-                    cands = [(f"{FAA_PAGE}/arp-cy{y}-{stem}.xlsx", f"arp-cy{y}-{stem}.xlsx")
-                             for y in range(date.today().year - 1, date.today().year - 4, -1)]
-                for url, name in cands:
-                    if download_checked(self, url, name, force=force, magic=b"PK", binary=True, skip_errors=True):
-                        break
-                else:
-                    raise RuntimeError(f"no FAA {kind} workbook could be downloaded")
-        coords = self.download(self._coords_url(), self.COORDS, force=force)
-        # Airports in FAA's tables that are not certificated (small commuter fields) are looked up by id.
-        have = {f["properties"].get("ARPT_ID") for f in json.loads(coords.read_text()).get("features", [])}
-        want = set()
-        for kind in FAA_FILES:
-            if cached := self._cached(kind):
-                want |= {r.get("Locid", "").strip() for r in xlsx_records(cached[1], "Locid") if num(r.get("Rank"))}
-        extra = sorted(w for w in want - have if re.fullmatch(r"[A-Z0-9]{3,4}", w))
-        if extra:
-            self.download(self._coords_url(extra, only=True), self.EXTRA, force=force)
+        copy_manual(self, self.FOLDER, {self.TABLE: AAI_PDF}, force)
+        self.download(OURAIRPORTS, self.AIRPORTS, force=force)
 
-    def _table(self, kind: str, value_col: str, prev_col: str):
-        cached = self._cached(kind)
-        if not cached:
-            raise FileNotFoundError(f"no FAA {kind} workbook – run: uv run python -m pipeline fetch faa_airports")
-        year, path = cached
-        rows = {}
-        for rec in xlsx_records(path, "Locid"):
-            rank = num(rec.get("Rank"))
-            loc = (rec.get("Locid") or "").strip()
-            if rank is None or not loc:  # trailer and total rows have no numeric rank
+    def process(self):
+        with open(self.raw_dir / self.TABLE, newline="") as f:
+            traffic = list(csv.DictReader(f))
+        text = (self.raw_dir / self.AIRPORTS).read_text(encoding="utf-8")
+        india = [r for r in csv.DictReader(io.StringIO(text)) if r["iso_country"] == "IN"]
+        by_ident = {r["ident"]: r for r in india}
+        named = [r for r in india if r["iata_code"] and r["type"] in ("large_airport", "medium_airport", "small_airport")]
+        airports, unmatched = [], []
+        for t in traffic:
+            name = t["airport"]
+            if name in AAI_IDENT:
+                hit = by_ident.get(AAI_IDENT[name])
+            else:
+                base = _norm(re.sub(r"\(.*?\)", "", name))
+                cands = [r for r in named if _norm(r["municipality"]) == base or base in _norm(r["name"])]
+                hit = cands[0] if len(cands) == 1 else None
+            if hit is None:
+                unmatched.append(name)
                 continue
-            keys = {k.replace("\n", " ").strip(): v for k, v in rec.items()}
-            val = next((num(v) for k, v in keys.items() if re.fullmatch(value_col.format(yy=year % 100, y=year), k)), None)
-            prev = next((num(v) for k, v in keys.items()
-                         if re.fullmatch(prev_col.format(yy=(year - 1) % 100, y=year - 1), k)), None)
-            rows[loc] = {"rank": int(rank), "state": keys.get("ST"), "name": keys.get("Airport Name"),
-                         "city": keys.get("City"), "level": keys.get("S/L") or keys.get("Svc Lvl"),
-                         "hub": (keys.get("Hub") or "").strip() or None, "value": val, "prev": prev}
-        return year, path, rows
-
-    def process(self):
-        e_year, e_path, enpl = self._table("enplanements", r"CY {yy} Enplanements", r"CY {yy} Enplanements")
-        c_year, c_path, cargo = self._table("cargo", r"{y} Landed Weight \(lbs\.\)", r"{y} Landed Weight \(lbs\.\)")
-        files = [self.COORDS] + ([self.EXTRA] if (self.raw_dir / self.EXTRA).exists() else [])
-        feats = [f for name in files for f in json.loads((self.raw_dir / name).read_text()).get("features", [])]
-        where = {}
-        for f in feats:
-            p = f["properties"]
-            lat, lon = num(p.get("LAT_DECIMAL")), num(p.get("LONG_DECIMAL"))
-            if p.get("ARPT_ID") and lat is not None and lon is not None:
-                where[p["ARPT_ID"].strip()] = {"lat": round(lat, 5), "lon": round(lon, 5),
-                                              "faa_name": p.get("ARPT_NAME"), "eff": p.get("EFF_DATE")}
-        airports, missing = [], []
-        for loc in sorted(set(enpl) | set(cargo)):
-            e, c, w = enpl.get(loc), cargo.get(loc), where.get(loc)
-            if w is None:
-                missing.append(loc)
-            base = e or c
-            hub = (e or {}).get("hub")
             airports.append({
-                "id": loc,
-                "name": base["name"],
-                "city": base["city"],
-                "state": base["state"],
-                "level": (e or {}).get("level"),            # P primary, CS non-primary commercial service, ...
-                "hub": hub if hub in ("L", "M", "S", "N") else None,
-                "enplanements": e["value"] if e else None,
-                "enplanements_prev": e["prev"] if e else None,
-                "enplanements_rank": e["rank"] if e else None,
-                "cargo_lbs": c["value"] if c else None,     # all-cargo landed weight (only the cargo table's airports)
-                "cargo_lbs_prev": c["prev"] if c else None,
-                "cargo_rank": c["rank"] if c else None,
-                "lat": w["lat"] if w else None,
-                "lon": w["lon"] if w else None,
+                "id": hit["iata_code"] or hit["ident"], "aai_name": name, "name": hit["name"],
+                "city": hit["municipality"] or None, "lat": float(hit["latitude_deg"]), "lon": float(hit["longitude_deg"]),
+                "passengers": int(t["passengers_2024_25"]), "passengers_prev": int(t["passengers_2023_24"]),
             })
-        print(f"    {len(enpl)} airports with boardings (CY{e_year}), {len(cargo)} cargo airports (CY{c_year}); "
-              f"{len(missing)} without NTAD coordinates")
-        effs = sorted({w["eff"] for w in where.values() if w.get("eff")})
-        return {
-            "vintage": f"FAA CY{e_year} enplanements, CY{c_year} all-cargo",
-            "_files": [e_path.name, c_path.name, *files],
-            "year": e_year, "cargo_year": c_year,
-            "nasr_effective": effs[-1] if effs else None,
-            "airports": airports,
-            "missing_coords": missing,
-        }
+        print(f"    {len(airports)} of {len(traffic)} AAI airports placed; unmatched: {unmatched}")
+        return {"vintage": "AAI traffic news, Annexure III-C, April 2024-March 2025; OurAirports",
+                "_files": [self.TABLE, self.AIRPORTS], "year": "2024-25", "airports": airports,
+                "unmatched": unmatched}

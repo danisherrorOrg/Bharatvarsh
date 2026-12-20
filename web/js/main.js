@@ -15,7 +15,7 @@ import { icon } from "./ui/icon.js";
 import { initSearch } from "./app/search.js";
 import { createEmitter, createHashState, createModes, createUi, createMapToggles } from "./app/api.js";
 import { drawHighlight, drawOverlays, invalidateHighlight, highlightBounds } from "./render/overlays.js";
-import { resourceFilterSig, layerActive, layerError, Z as LAYER_Z } from "./render/map.js";
+import { resourceFilterSig, effectiveResourceFilter, layerActive, layerError, Z as LAYER_Z } from "./render/map.js";
 import { installExtensions } from "./ext/index.js";
 import { initShare } from "./app/share.js";
 import { initHelp } from "./app/help.js";
@@ -35,7 +35,7 @@ async function loadJSON(name, optional = false) {
 
 // Optional data files (docs/DATA_CONTRACTS.md). Small map-layer files are fetched right after the first frame; the
 // others only when something asks for them (app.loadData(name)). A missing file (404) loads as null.
-const EAGER_DATA = ["infrastructure", "military", "wonders", "trade"];
+const EAGER_DATA = ["infrastructure", "wonders"];
 const DATA_NAME = /^[a-z0-9_-]+$/;
 
 // render/snapshot.js draws a whole view into any canvas; optional, with a local fallback.
@@ -62,7 +62,8 @@ async function main() {
   const state = {
     cities, lens: null, band: null, hoverCell: -1, selectedCity: null, selectedState: null, showResources: !!w.resources,
     highlight: null, // {cells?, cities?, states?, resources?, dimOthers?, color?} (render/overlays.js)
-    resourceFilter: null, // {types?: Set<typeId>, minValue?: number}
+    resourceFilter: null, // {types?: Set<typeId>, minValue?: number}, set by advisors
+    resourceExclude: new Set(), // resource types switched off in the Map menu (Power plants)
   };
   const states = Array.isArray(statesData) ? statesData : null;
   const lensById = new Map(lensFile.lenses.map((l) => [l.id, l]));
@@ -121,7 +122,7 @@ async function main() {
   }).join(";");
   const cacheKey = () =>
     `${state.lens?.id ?? "terrain"}|${state.band ? state.band.join(",") : ""}|${state.showResources ? 1 : 0}|${dpr}|${cam.w}x${cam.h}` +
-    `|${state.selectedCity?.id ?? ""}|${resourceFilterSig(state.resourceFilter)}|${layersSig()}`;
+    `|${state.selectedCity?.id ?? ""}|${resourceFilterSig(effectiveResourceFilter(state.resourceFilter, state.resourceExclude))}|${layersSig()}`;
 
   // lead: [-1|0|1, -1|0|1], the direction a pan ran off the cache; the new cache reaches further that way (and less
   // the other way, same size), so a steady pan re-renders less often.
@@ -142,8 +143,8 @@ async function main() {
     }
     const hitsOut = {};
     drawStatic(cctx, vp, w, {
-      lens: state.lens, showResources: state.showResources, resourceFilter: state.resourceFilter, selectedCity: state.selectedCity, hits: hitsOut,
-      layers: staticLayers, app,
+      lens: state.lens, showResources: state.showResources, resourceFilter: effectiveResourceFilter(state.resourceFilter, state.resourceExclude),
+      selectedCity: state.selectedCity, hits: hitsOut, layers: staticLayers, app,
     });
     cache.hits = { resources: hitsOut.resources || [] };
     cache.vp = vp;
@@ -1222,6 +1223,11 @@ async function main() {
     setHighlight(h) { state.highlight = h || null; requestDraw(); },
     highlightBounds: (h = state.highlight) => highlightBounds(w, h),
     setResourceFilter(f) { state.resourceFilter = f || null; requestDraw(); },
+    // Map-menu switches: hide or show resource types whatever an advisor's filter says.
+    setResourceTypesHidden(types, hidden) {
+      for (const t of types) hidden ? state.resourceExclude.add(t) : state.resourceExclude.delete(t);
+      requestDraw();
+    },
     setShowResources(on) {
       if (!!on !== state.showResources && w.resources) resBtn?.click();
     },

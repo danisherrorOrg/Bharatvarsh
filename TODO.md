@@ -155,7 +155,7 @@ New or rewritten sources in `pipeline/sources/` (one `Source` subclass per file,
       (done 2026-12-20; river names Ganges/Godävari/Mahäna Nadï are written Ganga/Godavari/Mahanadi. The 1:50m
       rivers have only ~10 Indian rivers (no Kaveri, Tapi, Chambal…); the 1:10m file has more. Optional upgrade for
       Phase 7. Neither the 1:50m nor the 1:10m lakes file has Chilika: see the lagoon rule below.)
-      `NaturalEarthRoads` in the same file still filters `sov_a3 == "USA"`: Phase 6 changes it.
+      `NaturalEarthRoads` now takes the India bounding box (Phase 6).
 - [x] **Land cover (replaces `nlcd.py`, now deleted).** Pick one option:
   - [ ] **A:** a one-off script using `rasterio`. Not needed: see B.
   - [x] **B (chosen 2026-12-20):** decode the COG overviews with `zlib` and `struct` in pure Python.
@@ -338,7 +338,7 @@ one file per 2011 state, like B-04; https://censusindia.gov.in/nada/index.php/ca
       `cyclones` (IBTrACS North Indian basin, IMD winds ≥ 34 kt, 1990–2025, tracks within 100 km) and `earthquakes`
       (USGS ComCat M5+, 1976–2025, within 100 km). **Not done: floods and droughts** (the Dartmouth Flood
       Observatory archive did not answer on 2026-12-20; revisit it, or IMD rainfall-based drought data).
-      `disasters.py` (FEMA/NOAA) stays pending for Phase 6.
+      `disasters.py` (FEMA/NOAA) was deleted in Phase 6.
 - [x] Remove: veterans, broadband, US income and poverty measures. (The MPI from NITI Aayog's *National
       Multidimensional Poverty Index* report can replace poverty at district level.) → all US lenses gone;
       `usrc_2020` and `cdc_places` deleted. **MPI not done:** NITI Aayog publishes the district MPI only as PDF
@@ -356,30 +356,94 @@ drag sets a band; `check`: 0 fail, 0 warn; tests pass.)
 
 ## Phase 6: Resources, infrastructure, wonders, optional layers
 
-- [ ] **Resources (`resources.py`):** WRI power plants (replaces `eia_860m`). Coal fields and mines from the
+- [x] **Resources (`resources.py`):** WRI power plants (replaces `eia_860m`). Coal fields and mines from the
       Ministry of Coal / IBM (replaces `eia_coal`, `msha_mines`). Oil and gas basins from DGH India (replaces
       `eia_shale_plays`). Keep the same `resources.json` shape.
-- [ ] **Infrastructure (`infrastructure.py`):** roads and railways from Natural Earth clipped to India.
+      → Same shape, 213 sites in 9 types. `wri_gppd` (GPPD v1.3, CC BY 4.0: capacities are CEA's 2019 figures, the
+      database is no longer updated, which every type's description says; wind and solar lists are incomplete).
+      `coal_directory`: Coal Directory of India 2024-25 Table 2.3 (field-wise resources, PDF only, transcribed with a
+      parse script, all state totals match), 20 coalfields ≥ 2,000 Mt at Wikidata positions (Aurangabad, Sonhat,
+      Tatapani-Ramkola have no published position and are named, not mapped). `ppac_oil_gas`: DGH publishes no
+      machine-readable basin data, so PPAC Ready Reckoner 2025-26 Tables 2.5A/3.5A (state-wise oil and gas
+      production, which PPAC sources from ONGC, OIL and DGH) instead: 8 oil and 10 gas producing areas at their
+      main field (hand positions with URLs in `data/manual/ppac_rr_2026/`). Shared site placement in
+      `build/sites.py`; items carry `state`, `county` (district code) and `cbsa` (a cities.json id).
+      **Not done:** metal mines (IBM's Indian Minerals Yearbook is PDF-only with no mine positions); revisit with
+      IBM's mine list or the GSI/NGDR portal. Newer plant capacities need CEA's installed-capacity reports.
+- [x] **Infrastructure (`infrastructure.py`):** roads and railways from Natural Earth clipped to India.
       Ports: the 12 major ports, ranked by Indian Ports Association cargo tonnage. Airports: OurAirports positions
       ranked by AAI passenger traffic. Rename "Interstates" to "National Highways".
-- [ ] **Wonders (`wonders.py`):** write a published selection rule, for example: "all UNESCO World Heritage Sites
+      → Roads (1,414 links) and rail (1,458 links) from Natural Earth, stopped at the border. IPA's site did not answer,
+      so ports come from MoPSW's March 2025 monthly report, Table 1 (`mopsw_ports`, 2024-25 tonnes; Kolkata and Haldia
+      docks apart: 13 sites). Airports: AAI Annexure III-C 2024-25 passengers (`aai_airports`, 140 airports matched to
+      OurAirports; the 85 with ≥ 100,000 passengers are mapped; Agatti's island has no land hex and is named in the
+      rule). Both PDFs were read from Internet Archive captures (shipmin.gov.in times out; aai.aero is a JS app) and
+      transcribed into `data/manual/`. **Not done: "National Highways".** Natural Earth's South Asian roads have no
+      name, route number or country, so the classes are "Major highway" (NE type Major Highway / expressway) and
+      "Highway"; marking NHs needs an NH dataset (NHAI has none open; OpenStreetMap `ref=NH*` is a possible ODbL source).
+- [x] **Wonders (`wonders.py`):** write a published selection rule, for example: "all UNESCO World Heritage Sites
       in India + the top N national parks by area + the top N NIRF institutions". Replace `nps_*`, `ipeds`, `herd`
       and `nhl_landmarks` with `unesco_whc`, `wdpa_india` and `nirf`.
-- [ ] **City districts (`districts.py`):** the US version uses BLS QCEW location quotients. Use the Census 2011
+      → Two rules: all 45 World Heritage Sites (`unesco_whc`, from UNESCO's open-data portal
+      https://data.unesco.org/explore/dataset/whc001/ (CC BY-SA 4.0), because whc.unesco.org answers scripts with 403;
+      37 landmarks, 8 natural) and the NIRF 2025 Overall top 20 (`nirf`; nirfindia.org answers scripts with 403, so the
+      page is read from the Internet Archive's 15 October 2026 capture, which matches the live page). A site whose
+      16 km hex belongs to the next state moves to an adjacent hex of its own state (Humayun's Tomb, Fatehpur Sikri).
+      US sources `nps`, `nps_visits`, `ipeds`, `nsf_herd`, `nrhp_nhl` deleted. **Not done: national parks.** WDPA's
+      India download (https://www.protectedplanet.net/country/IND, 534 MB) splits parks into hundreds of unnamed
+      fragments ("Phalut2", "Sabarkum9") with no usable area; Wikidata gives an area for only 75 of 132 parks; WII's
+      ENVIS park table (wiienvis.nic.in) no longer resolves. A clean park list with areas (WII's national park
+      database, or a transcribed MoEFCC table) would allow "top N national parks by area". Sprites: Indian sites reuse
+      the nearest US motif (`ext/layers/model.js`) until Phase 7 draws Indian ones.
+- [x] **City districts (`districts.py`):** the US version uses BLS QCEW location quotients. Use the Census 2011
       industrial categories of workers per UA, or the Economic Census 2013 (6th) establishment counts by district.
       Rename badges for India (for example "IT city" for Bengaluru, "Textile city" for Surat).
-- [ ] **Citizens (`citizens.py`):** rebuild from Census 2011 tables: age (C-13), education (C-08), workers
+      → Census 2011 B-04 main workers. B-04 is not tabulated per UA, so a city's mix is the urban mix of its 2011
+      district(s) applied to its own main workers (≈). Six districts (Campus, Commercial hub, Industrial zone,
+      Entertainment complex, Government plaza, Aqueduct); badges include Tech city (Bengaluru, Hyderabad, Chennai),
+      Craft town (household industry: Varanasi), Mining town (Dhanbad), Market town. B-04 has no group for water
+      transport, aviation or the arts, so Harbor, Aerodrome and Theater square are gone; transport (NIC H) has no
+      district yet ("Rail town" would need an icon: Phase 7). No "Textile city": B-04 does not split manufacturing.
+      Map districts get the same rule on rural + urban workers. `bls_qcew` deleted. The advisors now key district rows
+      by `code` (counties.json), not `geoid`.
+- [x] **Citizens (`citizens.py`):** rebuild from Census 2011 tables: age (C-13), education (C-08), workers
       (B-series), migration (D-series). Drop the US commute fields, or use Census 2011 "distance to work" (B-28).
-- [ ] **Military:** delete `military.py`, the `mirta`, `dmdc` and `oldcc` sources, `web/js/ext/advisors/views/military.js`,
+      → New source `census2011_cities`: the city versions of the tables, C-14 City (five-year age groups,
+      https://censusindia.gov.in/nada/index.php/catalog/1640) and C-08 City (education by age,
+      https://censusindia.gov.in/nada/index.php/catalog/2392), for the 505 Class I cities; a UA sums its member towns
+      that are Class I cities (420 of 468 cities have age and education). Workforce: the B-04 industry mix (≈), as in
+      districts.json. Commute dropped. **Not done: migration.** D-03 Cities ("migrants by place of last residence",
+      one file per state, catalogue entries 10938-10967) would give an origins row; not fetched yet.
+- [x] **Military:** delete `military.py`, the `mirta`, `dmdc` and `oldcc` sources, `web/js/ext/advisors/views/military.js`,
       its Map-menu toggle, and `tests/test_military.py`.
-- [ ] **Trade:** delete `trade.py` and `faf5`, its view code and `tests/test_trade.py`. Or replace them with a
+      → Done, with the Military advisor, its columns in the advisors' data model, the eager load in `main.js` and the
+      City View's military.json request. The fort and restricted-ground art (`render/art/sites.js`, the inert `forts`
+      and `restricted` layers in `ext/layers/layers.js`, the art gallery's samples) and the US trailer
+      (`web/dev/trailer/`) still mention it: Phase 7 (art, branding) removes or reuses them.
+- [x] **Trade:** delete `trade.py` and `faf5`, its view code and `tests/test_trade.py`. Or replace them with a
       static Dedicated Freight Corridor layer.
-- [ ] **Disasters (`disasters.py`):** rebuild on the Phase 5 hazard sources (`ibtracs_ni`, `usgs_earthquakes`), or
+      → Deleted, with the Trade routes map toggle, its layer, tooltip and arc art (`render/art/improvements.js`), and
+      the gallery samples. The Commerce advisor now shows only major ports and airports. No DFC layer (no open data).
+- [x] **Disasters (`disasters.py`):** rebuild on the Phase 5 hazard sources (`ibtracs_ni`, `usgs_earthquakes`), or
       delete it with the FEMA/NOAA sources and the Disasters advisor view; the lenses already cover the map.
-- [ ] Delete every US source file left in `pipeline/sources/`. Delete or rewrite its test.
+      → Deleted `disasters.py`, `openfema.py`, `noaa_billion.py`, their tests and the Disasters section of the Culture
+      advisor (whose tiles and wonder lists now read the UNESCO/NIRF fields). The Cyclones and Earthquakes lenses
+      (`hazards.py`) cover the map.
+- [x] Delete every US source file left in `pipeline/sources/`. Delete or rewrite its test.
+      → Deleted `acs.py`, `cbsa_delineation.py`, `census_gazetteer.py` and `tests/test_offline_fetch.py` (it tested the
+      ACS fetch). `check.py` now takes district populations only from `counties.json`. Both `PENDING` lists are empty
+      but kept for later replacements.
 
 **Done when:** the Map menu toggles roads, rail, ports, airports, power plants and wonders, and none of them shows
 outside India.
+(done 2026-12-20, checked by script over the built files and by running `ext/layers/model.js` in Node: every road and
+rail link, resource, port, airport and wonder is drawn on an Indian cell; `chooseCell` no longer moves a site onto a
+foreign hex (it had put Amritsar and Agartala airports in Pakistan and Bangladesh). The Map menu has separate Roads,
+Railways, Ports, Airports, Power plants and Wonders switches; Power plants hides the MW resource types from the
+resource overlay, which the Resources button (R) still shows or hides as a whole. The fort and range layers, their
+art and the City View Encampment code are deleted; the Culture advisor's US Faith/Amenities sections are replaced by
+a Census 2011 religion section. Left for Phase 7: the US trailer (`web/dev/trailer/`, which still reads
+`military.json` and the `m-*` icons in `icons.js`) and the faith/amenities rollups in `advisors/core/data.js`.)
 
 ---
 

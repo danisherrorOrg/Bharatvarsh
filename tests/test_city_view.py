@@ -28,17 +28,18 @@ class RanksTest(unittest.TestCase):
 
 class ResourceSummaryTest(unittest.TestCase):
     def test_summary(self):
-        types = [{"id": "wind", "unit": "MW"}, {"id": "oil", "unit": "km² play area"}, {"id": "gold", "unit": "employees"}]
-        items = [{"type": "wind", "value": 500, "state": "TX"}, {"type": "wind", "value": 700.4, "state": "TX"},
-                 {"type": "wind", "value": 600, "state": "IA"}, {"type": "oil", "value": 9000, "state": "TX"},
-                 {"type": "oil", "value": 9000, "state": "TX"}]
+        types = [{"id": "wind", "unit": "MW"}, {"id": "oil", "unit": "thousand t/yr"},
+                 {"id": "coal_mine", "unit": "Mt coal resources"}]
+        items = [{"type": "wind", "value": 500, "state": "TN"}, {"type": "wind", "value": 700.4, "state": "TN"},
+                 {"type": "wind", "value": 600, "state": "GJ"}, {"type": "oil", "value": 5183, "state": "GJ"},
+                 {"type": "oil", "value": 188, "state": "GJ"}, {"type": "oil", "value": None, "state": "GJ"}]
         s = resources.summarize(items, types)
         self.assertEqual(s["national"]["wind"], {"count": 3, "value": 1800, "unit": "MW"})
-        self.assertEqual(s["national"]["oil"], {"count": 2, "value": None, "unit": "km² play area"})
-        self.assertEqual(s["national"]["gold"], {"count": 0, "value": 0, "unit": "employees"})
-        self.assertEqual(list(s["states"]), ["IA", "TX"])
-        self.assertEqual(s["states"]["TX"]["wind"]["value"], 1200)
-        self.assertNotIn("gold", s["states"]["TX"])
+        self.assertEqual(s["national"]["oil"], {"count": 3, "value": 5371, "unit": "thousand t/yr"})  # nulls skipped
+        self.assertEqual(s["national"]["coal_mine"], {"count": 0, "value": 0, "unit": "Mt coal resources"})
+        self.assertEqual(list(s["states"]), ["GJ", "TN"])
+        self.assertEqual(s["states"]["TN"]["wind"]["value"], 1200)
+        self.assertNotIn("coal_mine", s["states"]["TN"])
         self.assertTrue(s["note"])
 
 

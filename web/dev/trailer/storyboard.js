@@ -268,7 +268,7 @@ export function buildStoryboard(stage, cfg = CONFIG) {
   const spec = (cit.specialists || []).find((s) => s.row === "workforce" && s.ratio > 1) || null;
   const specLabel = spec ? groups.find((g) => g.key === spec.key)?.label : null;
   const badge = badgeOf(data.districts, sj.id);
-  const dists = cityDistricts(data.districts, data.military, sj.id).slice(0, 2);
+  const dists = cityDistricts(data.districts, sj.id).slice(0, 2);
   // The district's own location quotient: the same number its map plaque shows (≥ when suppressed counties make
   // it a lower bound), and the leading industry inside it by name.
   const lqLine = (d) => {

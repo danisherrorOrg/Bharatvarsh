@@ -343,6 +343,10 @@ const ALIAS = {
   "c-edu0": "less_than_hs", "c-edu1": "high_school", "c-edu2": "some_college", "c-edu3": "bachelors", "c-edu4": "graduate",
   "c-local": "born_in_state", "c-newcomer": "other_state", "c-abroad": "native_abroad", "c-immigrant": "foreign_born",
   car: "drove_alone", bike: "other", artist: "scholar", worker: "maker", adult: "midlife", senior: "elder",
+  // Bharatvarsh categories (citizens.json, Census 2011) drawn with the nearest figure until Phase 7 draws their own
+  trader: "clerk", mover: "maker", office: "engineer", official: "executive", teacher: "scholar",
+  "c-trader": "clerk", "c-mover": "maker", "c-office": "engineer", "c-official": "executive", "c-teacher": "scholar",
+  no_schooling: "less_than_hs", below_secondary: "high_school", secondary: "some_college", diploma: "bachelors",
 };
 
 export function citizenKind(id) {

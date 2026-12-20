@@ -1,0 +1,71 @@
+state,field,proved_mt,indicated_mt,inferred_mt,total_mt
+West Bengal,Raniganj,17093.48,6461.02,2834.04,26388.54
+West Bengal,Barjora,200.79,0.00,0.00,200.79
+West Bengal,Birbhum,1458.06,4963.77,1359.93,7781.76
+West Bengal,Darjeeling,0.00,0.00,15.00,15.00
+Jharkhand,Raniganj,2007.80,430.89,0.00,2438.69
+Jharkhand,Jharia,17735.43,2059.00,35.25,19829.68
+Jharkhand,East Bokaro,3977.19,3552.66,761.88,8291.73
+Jharkhand,West Bokaro,3922.75,1278.59,17.05,5218.39
+Jharkhand,Ramgarh,936.65,911.77,58.05,1906.47
+Jharkhand,North Karanpura,13372.85,5955.93,2025.21,21353.99
+Jharkhand,South Karanpura,6044.83,1266.60,1082.78,8394.21
+Jharkhand,Aurangabad,1391.49,1743.56,1054.95,4190.00
+Jharkhand,Hutar,190.79,26.55,32.48,249.82
+Jharkhand,Daltongunj,83.86,60.10,0.00,143.96
+Jharkhand,Deogarh,326.24,73.60,0.00,399.84
+Jharkhand,Rajmahal,10300.59,9762.39,774.30,20837.28
+Bihar,Rajmahal,2346.36,6970.41,36.66,9353.43
+Madhya Pradesh,Johilla,185.08,262.59,32.83,480.50
+Madhya Pradesh,Umaria,177.70,3.59,0.00,181.29
+Madhya Pradesh,Pench-Kanhan,2112.46,922.85,2045.05,5080.36
+Madhya Pradesh,Pathakhera,290.80,88.13,68.00,446.93
+Madhya Pradesh,Gurgunda,0.00,84.92,53.39,138.31
+Madhya Pradesh,Mohpani,7.83,0.00,0.00,7.83
+Madhya Pradesh,Sohagpur,3630.13,4992.59,490.64,9113.36
+Madhya Pradesh,Singrauli,10010.28,5440.90,2663.86,18115.04
+Chhattisgarh,Sohagpur,94.30,434.30,0.00,528.60
+Chhattisgarh,Sonhat,950.06,2054.68,3.73,3008.47
+Chhattisgarh,Jhilimili,228.20,38.90,0.00,267.10
+Chhattisgarh,Chirimiri,320.33,10.83,31.00,362.16
+Chhattisgarh,Bisrampur,2014.24,678.25,5.15,2697.64
+Chhattisgarh,East Bisrampur,0.00,629.45,0.00,629.45
+Chhattisgarh,Lakhanpur,455.88,3.35,0.00,459.23
+Chhattisgarh,Panchbahini,0.00,11.00,0.00,11.00
+Chhattisgarh,Hasdeo-Arand,2032.28,3273.42,223.12,5528.82
+Chhattisgarh,Sendurgarh,152.89,126.32,0.00,279.21
+Chhattisgarh,Korba,10101.46,3218.31,13.52,13333.29
+Chhattisgarh,Mand-Raigarh,26276.04,25011.88,1098.37,52386.29
+Chhattisgarh,Tatapani-Ramkola,2837.01,2849.49,85.46,5771.96
+Uttar Pradesh,Singrauli,884.04,177.76,0.00,1061.80
+Maharashtra,Wardha-Valley,5282.43,1730.55,1411.09,8424.07
+Maharashtra,Kamptee,2046.24,937.91,274.04,3258.19
+Maharashtra,Umrer-Makardhokra,308.41,0.00,160.70,469.11
+Maharashtra,Nand Bander,691.44,596.19,117.70,1405.33
+Maharashtra,Bokhara,10.00,0.00,20.00,30.00
+Odisha,Ib-River,20469.56,21340.48,2345.66,44155.70
+Odisha,Talcher,34540.18,17440.03,4839.87,56820.08
+Andhra Pradesh,Godavari Valley,1024.65,2368.94,778.17,4171.76
+Telangana,Godavari Valley,11256.78,8626.94,3404.90,23288.62
+Sikkim,Rangit Valley,0.00,58.25,42.98,101.23
+Assam,Singrimari,0.00,14.49,0.00,14.49
+Assam,Makum,432.09,20.70,0.00,452.79
+Assam,Dilli-Jeypore,32.00,22.02,0.00,54.02
+Assam,Mikir Hills,0.69,0.00,3.02,3.71
+Arunachal Pradesh,Namchik-Namphuk,61.96,22.74,0.00,84.70
+Arunachal Pradesh,Miao Bum,0.00,0.00,6.00,6.00
+Meghalaya,West-Darangiri,65.40,0.00,59.60,125.00
+Meghalaya,East Darangiri,0.00,0.00,34.19,34.19
+Meghalaya,Balphakram-Pendenguru,0.00,0.00,107.03,107.03
+Meghalaya,Siju,0.00,0.00,125.00,125.00
+Meghalaya,Langrin,18.40,16.65,104.85,139.90
+Meghalaya,Mawlong Shelia,2.17,0.00,3.83,6.00
+Meghalaya,Khasi Hills,0.00,0.00,10.10,10.10
+Meghalaya,Bapung,11.01,0.00,22.65,33.66
+Meghalaya,Jayanti Hill,0.00,0.00,2.34,2.34
+Nagaland,Borjan,5.50,0.00,4.50,10.00
+Nagaland,Jhanzi-Disai,2.00,21.83,109.26,133.09
+Nagaland,Tiensang,1.26,0.00,33.90,35.16
+Nagaland,Tiru Valley,0.00,0.00,6.60,6.60
+Nagaland,Changki,0.00,0.00,31.89,31.89
+Nagaland,Dgm,0.00,0.00,293.47,293.47

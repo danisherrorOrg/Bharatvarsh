@@ -1,0 +1,14 @@
+port,name,state,lat,lon,position_source
+KDS,Kolkata Dock System (Syama Prasad Mookerjee Port),WB,22.54611111,88.31472222,https://en.wikipedia.org/wiki/Port_of_Kolkata
+HDC,Haldia Dock Complex (Syama Prasad Mookerjee Port),WB,22.04472222,88.08888889,https://www.wikidata.org/wiki/Q29053931
+Paradip,Paradip Port,OD,20.2654,86.67628333,https://www.wikidata.org/wiki/Q7134171
+Visakhapatnam,Visakhapatnam Port,AP,17.6983,83.2786,https://www.wikidata.org/wiki/Q7935583
+Kamarajar,Kamarajar Port (Ennore),TN,13.25164,80.32683,https://en.wikipedia.org/wiki/Kamarajar_Port
+Chennai,Chennai Port,TN,13.08441,80.2899,https://en.wikipedia.org/wiki/Chennai_Port
+V.O.C.,V. O. Chidambaranar Port (Thoothukudi),TN,8.473,78.1215,https://en.wikipedia.org/wiki/V._O._Chidambaranar_Port
+Cochin,Cochin Port,KL,9.96756,76.26816,https://en.wikipedia.org/wiki/Cochin_Port
+Mormugao,Mormugao Port,GA,15.4089,73.8012,https://en.wikipedia.org/wiki/Mormugao_Port
+New Mangalore,New Mangalore Port (Panambur),KA,12.929,74.822,https://en.wikipedia.org/wiki/Panambur (Panambur; the port has no coordinate on Wikipedia or Wikidata)
+Mumbai,Mumbai Port,MH,18.939427,72.842156,https://www.wikidata.org/wiki/Q15260223
+JNPA,Jawaharlal Nehru Port (Nhava Sheva),MH,18.95,72.95,https://en.wikipedia.org/wiki/Jawaharlal_Nehru_Port
+Deendayal,Deendayal Port (Kandla),GJ,23.000271,70.2208838,https://en.wikipedia.org/wiki/Kandla_Port

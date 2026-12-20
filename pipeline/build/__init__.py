@@ -54,12 +54,8 @@ BUILDERS = {name: _MODS[name] for name in _order(_MODS)}
 
 # Transitional (TODO.md): builders that still read US sources, with the phase that rewrites them. With no names,
 # `build` (and so `all`) skips them, and `check` reports their missing outputs as NOTEs, not FAILs. Remove an entry
-# when its phase rewrites the builder.
-PENDING = {
-    "citizens": "Phase 6",
-    "disasters": "Phase 6", "districts": "Phase 6", "infrastructure": "Phase 6", "military": "Phase 6",
-    "resources": "Phase 6", "trade": "Phase 6", "wonders": "Phase 6",
-}
+# when its phase rewrites the builder. Empty since Phase 6.
+PENDING: dict[str, str] = {}
 if set(PENDING) - set(BUILDERS):
     raise RuntimeError(f"PENDING names unknown builders: {sorted(set(PENDING) - set(BUILDERS))}")
 

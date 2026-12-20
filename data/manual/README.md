@@ -33,3 +33,52 @@ The PDF's text layer splits many numbers into pieces ("12,|267"), so the one tab
   boundaries (Telangana and Ladakh separate); Dadra & Nagar Haveli and Daman & Diu are separate rows, coded
   `IN-DH/DNH` and `IN-DH/DD` here, and add up to today's IN-DH. "Uttaranchal" is Uttarakhand. The 2011 column is
   the Census count.
+
+## `coal_directory_2025/`: *Coal Directory of India 2024-25* (Coal Controller's Organisation, Ministry of Coal)
+
+Page: https://coalcontroller.gov.in/coal-directory-india. PDF (266 pages):
+https://www.coalcontroller.gov.in/files/annual_coal_directories_document/28-11-2025a-stc.pdf
+
+* `table2_3_coal_resources_mt.csv`: Table 2.3, field-wise inventory of geological resources of coal as on 1 April 2025
+  (Geological Survey of India), million tonnes, summed over coal type and depth for each state and field. Made on
+  2026-12-20 by `parse_table2_3.py` from the PDF's text layer (pypdf, a one-off tool outside the pipeline). Names the
+  PDF splits over two lines are joined (`Umrer-Makardhokra`, `Namchik-Namphuk`, `Balphakram-Pendenguru`, `Makum`), and
+  the one row that leaves "Proved" blank (Madhya Pradesh, Sohagpur, semi coking, 300-600 m) is read as 0, as the
+  state total says. Every state total and the all-India total (400,715.45 Mt) match the table.
+* `coalfield_positions.csv`: one point per coalfield of at least 2,000 Mt, from Wikidata (CC0) or, where Wikidata has
+  none, the Wikipedia coordinate of the town the field is named after; the URL is on each row. No coordinate could be
+  found for Aurangabad, Sonhat and Tatapani-Ramkola, so they are not mapped (the type's description names them).
+
+## `ppac_rr_2026/`: *PPAC Ready Reckoner* FY 2025-26 (Petroleum Planning & Analysis Cell, MoPNG)
+
+PDF: https://ppac.gov.in/download.php?file=rep_studies/1784899305_The_PPAC_Ready_Reckoner_FY_2025%E2%80%9326_Final.pdf
+(the state-wise Excel files on ppac.gov.in need a login). Copied on 2026-12-20 from the PDF's text layer:
+
+* `table2_5a_crude_oil_tmt.csv`: Table 2.5A, state-wise crude oil production including condensate, thousand tonnes,
+  2019-20 to 2025-26 (onshore states and the three offshore areas). The rows add up to the table's totals (32,170 in
+  2019-20, 27,954 in 2025-26).
+* `table3_5a_natural_gas_mmscm.csv`: Table 3.5A, state-wise natural gas production, gross, MMSCM (onshore states,
+  coal-bed methane states, ONGC's offshore "Mumbai High + Eastern Offshore" and "Private / JVCs" offshore). The rows add
+  up to the table's onshore (9,733) and offshore (25,043) totals for 2025-26.
+* `field_positions.csv`: where each producing area is drawn: its main field, or the town its fields are run from
+  (Wikipedia / Wikidata coordinate; URL and a note on each row).
+
+## `mopsw_ports_2025/`: cargo handled at Major Ports, April-March 2024-25 (Ministry of Ports, Shipping and Waterways)
+
+shipmin.gov.in does not answer from here, so the PDF was read from the Internet Archive's capture of
+https://shipmin.gov.in/sites/default/files/Report%20Monthly%20Major%20Port%20March%202025.pdf on 2026-12-20.
+
+* `table1_major_ports_cargo_tonnes.csv`: Table 1 (port-wise cargo, tonnes): overseas, coastal and total for April-March
+  2024-25, and the 2023-24 total. Syama Prasad Mookerjee Port is kept as its two dock systems (KDS Kolkata, HDC Haldia).
+  The ports add up to the table's total (853,568,537 t in 2024-25; 819,004,011 t in 2023-24), and overseas + coastal =
+  total on every row.
+* `port_positions.csv`: one point per port, Wikipedia or Wikidata (URL on each row); New Mangalore at Panambur.
+
+## `aai_traffic_2025/`: Airports Authority of India, traffic news, Annexure III, March 2025
+
+aai.aero now serves only a JavaScript app, so the PDF was read from the Internet Archive's capture of
+https://www.aai.aero/sites/default/files/traffic-news/Mar2k25Annex3.pdf (28 April 2025) on 2026-12-20.
+
+* `annex3c_total_passengers.csv`: Annexure III-C, total passengers (domestic + international) per airport, April-March
+  2024-25 and 2023-24, made by `parse_annex3c.py` from the PDF's text layer. 140 airports; they add up to the table's
+  grand total (411,784,852 in 2024-25; 376,426,164 in 2023-24).

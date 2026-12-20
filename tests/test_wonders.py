@@ -1,5 +1,4 @@
-"""Wonders: the selection rules (parks within unit types, the National Mall merge, R1 universities with a
-per-metro cap, curated landmarks) and wonders.json's check()."""
+"""Wonders: the World Heritage and NIRF rules, short names, placement by state, and wonders.json's check()."""
 
 import copy
 import json
@@ -9,121 +8,95 @@ from pathlib import Path
 from unittest import mock
 
 from pipeline.build import wonders
-from pipeline.sources import nps
+from pipeline.sources import nirf as nirf_source
 
 from test_check import dataset
 
 
-def unit(code, type_, state="UT", rings=None, park=None):
-    return {"code": code, "name": f"{code} {type_}", "park": park or code, "type": type_, "state": state,
-            "lon": -100.0, "lat": 40.0, "area_km2": 10.0, "rings": rings}
+def fake_at(sites, state_of, lon, lat):
+    """Points west of 70° E are off the map; others land in state 'AA', or 'BB' east of 80° E."""
+    if lon < 70:
+        return None
+    return {"x": lon, "y": lat, "cell": 0, "state": "BB" if lon > 80 else "AA", "county": "D1", "cbsa": None}
 
 
-def fake_place(loc, lon, lat, rings=2, filed=None, county=None):
-    if filed == "AK":
-        return None  # outside the lower 48
-    return {"x": 1.0, "y": 1.0, "cell": 0, "county": "01001", "cbsa": county or "10000", "state": filed or "AL"}
+def whs(id_, name, category, year, points, transboundary=False):
+    return {"id": id_, "name": name, "category": category, "inscribed": year, "area_ha": None, "danger": False,
+            "transboundary": transboundary, "countries": ["India", "France"] if transboundary else ["India"],
+            "points": points}
 
 
-class ParkRulesTest(unittest.TestCase):
-    def test_parks_rank_within_type_merge_the_mall_and_skip_linear_units(self):
-        units = {c: unit(c, t, state=s) for c, t, s in [
-            ("BLRI", "Parkway", "NC"), ("GOGA", "National Recreation Area", "CA"), ("ZION", "National Park", "UT"),
-            ("DENA", "National Park", "AK"), ("YELL", "National Park", "WY"), ("LINC", "National Memorial", "DC"),
-            ("VIVE", "National Memorial", "DC"), ("APPA", "National Scenic Trail", "CT")]}
-        visits = {"BLRI": 16e6, "GOGA": 15e6, "ZION": 5e6, "DENA": 9e6, "YELL": 4e6, "LINC": 7e6, "VIVE": 6e6,
-                  "APPA": 8e6}
-        visits = {k: {"visits": int(v)} for k, v in visits.items()}
-        with mock.patch.object(wonders, "_place", fake_place), mock.patch.object(wonders, "_park_cells",
-                                                                               lambda loc, u: None):
-            out = wonders.parks(None, units, visits, 2025)
-        by_rule = {}
-        for w in out:
-            by_rule.setdefault(w["rule"], []).append(w)
-        self.assertEqual([w["id"] for w in by_rule["national_park"]], ["nps-ZION", "nps-YELL"])  # DENA is in AK
-        self.assertEqual([w["rank"] for w in by_rule["national_park"]], [1, 2])
-        self.assertEqual([w["id"] for w in by_rule["park_unit"]], ["nps-GOGA", "nps-MALL"])
-        mall = by_rule["park_unit"][1]
-        self.assertEqual(mall["metrics"]["visits"], 7_000_000)  # the busiest memorial, never the 13M sum
-        self.assertEqual(set(mall["metrics"]["memorials"]), {"LINC", "VIVE"})
-        self.assertFalse(any(w["id"] in ("nps-BLRI", "nps-APPA") for w in out))
-        kinds = {w["id"]: w["kind"] for w in out}
-        self.assertEqual(kinds, {"nps-ZION": "natural", "nps-YELL": "natural", "nps-GOGA": "recreation",
-                                 "nps-MALL": "monument"})  # the Mall and NRAs are not natural wonders
+class HeritageTest(unittest.TestCase):
+    def test_kinds_ranks_and_off_map(self):
+        whc = {"sites": [whs(252, "Taj Mahal", "Cultural", 1983, [[78.0, 27.2]]),
+                         whs(335, "Nanda Devi and Valley of Flowers National Parks", "Natural", 1988, [[79.8, 30.4], [79.6, 30.7]]),
+                         whs(1513, "Khangchendzonga National Park", "Mixed", 2016, [[88.4, 27.8]]),
+                         whs(9, "Reef", "Natural", 2000, [[60.0, 10.0]]),
+                         whs(1321, "The Architectural Work of Le Corbusier, an Outstanding Contribution", "Cultural", 2016,
+                             [[76.8, 30.8]], transboundary=True)]}
+        with mock.patch.object(wonders, "_at", fake_at):
+            out, off = wonders.heritage(None, None, whc)
+        self.assertEqual(off, ["Reef"])
+        self.assertEqual([w["id"] for w in out], ["whc-252", "whc-335", "whc-1513", "whc-1321"])
+        self.assertEqual([w["kind"] for w in out], ["landmark", "natural", "natural", "landmark"])
+        self.assertEqual([w["rank"] for w in out], [1, 2, 3, 5])  # the off-map site keeps its place in the order
+        self.assertEqual(out[1]["metrics"]["components"], 2)
+        self.assertEqual(out[3]["metrics"]["transboundary"], ["India", "France"])
+        self.assertIsNone(out[0]["metrics"]["transboundary"])
+        self.assertEqual(out[3]["short"], "The Architectural Work of Le Corbusier")
+        self.assertEqual(out[2]["state"], "BB")
 
-    def test_park_kinds(self):
-        self.assertEqual(wonders.park_kind("JEFF", "National Park"), "monument")  # the Gateway Arch
-        self.assertEqual(wonders.park_kind("GUIS", "National Seashore"), "coastal")
-        self.assertEqual(wonders.park_kind("LAKE", "National Recreation Area"), "recreation")
-        self.assertEqual(wonders.park_kind("GRCA", "National Park"), "natural")
-        self.assertEqual(wonders.park_kind("MUWO", "National Monument"), "natural")  # many monuments are landscapes
-
-    def test_unit_type_normalisation(self):
-        self.assertEqual(nps.unit_type("National Parks"), "National Park")
-        self.assertEqual(nps.unit_type("Parkways"), "Parkway")
-        self.assertEqual(nps.unit_type("National Recreation Areas"), "National Recreation Area")
-        self.assertEqual(nps.unit_type("National Park"), "National Park")
+    def test_short_names(self):
+        self.assertEqual(wonders._short_whs("Humayun's Tomb, Delhi"), "Humayun's Tomb")
+        self.assertEqual(wonders._short_whs("Moidams – the Mound-Burial System of the Ahom Dynasty"), "Moidams")
+        self.assertEqual(wonders._short_whs("Dholavira: a Harappan City"), "Dholavira")
+        self.assertEqual(wonders._short_whs("Group of Monuments at Hampi"), "Group of Monuments at Hampi")
+        self.assertEqual(wonders._short_inst("Indian Institute of Technology Madras"), "IIT Madras")
+        self.assertEqual(wonders._short_inst("All India Institute of Medical Sciences, Delhi"), "AIIMS Delhi")
+        self.assertEqual(wonders._short_inst("Jadavpur University"), "Jadavpur University")
 
 
 class UniversityRuleTest(unittest.TestCase):
-    def test_r1_only_cap_per_metro_and_missing_ids(self):
-        inst = {str(u): {"name": f"U{u}", "research": r, "lat": 40.0, "lon": -100.0, "state": "AL", "county": None,
-                         "cbsa": m, "enrollment": 1000}
-                for u, r, m in [(1, 1, "A"), (2, 1, "A"), (3, 1, "A"), (4, 2, "B"), (5, 1, "B"), (6, 1, None)]}
-        herd = {"year": 2025, "institutions": [
-            {"name": "No id", "unitid": None, "rd_usd": 9e9},
-            {"name": "U1", "unitid": "1", "rd_usd": 5e9, "federal_usd": 2e9},
-            {"name": "U2", "unitid": "2", "rd_usd": 4e9},
-            {"name": "U3", "unitid": "3", "rd_usd": 3e9},  # third in metro A: capped
-            {"name": "U4", "unitid": "4", "rd_usd": 2e9},  # R2: not eligible
-            {"name": "U5", "unitid": "5", "rd_usd": 1e9},
-            {"name": "U6", "unitid": "6", "rd_usd": 0.5e9}]}
-        def place(loc, lon, lat, rings=2, filed=None, county=None):  # no metro on the map: IPEDS CBSA is used
-            return {"x": 1.0, "y": 1.0, "cell": 0, "county": None, "cbsa": None, "state": "AL"}
+    PLACES = [{"name": "Aurangabad", "ascii": "Aurangabad", "alt": [], "lon": 75.3, "lat": 19.9, "population": 1_000_000},
+              {"name": "Aurangabad", "ascii": "Aurangabad", "alt": [], "lon": 84.4, "lat": 24.8, "population": 100_000},
+              {"name": "Pilani", "ascii": "Pilani", "alt": [], "lon": 75.6, "lat": 28.4, "population": 30_000}]
+    STATES = {"AA": "Maharashtra", "BB": "Bihar"}
 
-        with mock.patch.object(wonders, "_place", place):
-            out, skipped = wonders.universities(None, herd, {"institutions": inst, "enrollment_year": 2024}, 2024)
-        self.assertEqual([w["id"] for w in out], ["univ-1", "univ-2", "univ-5", "univ-6"])
-        self.assertEqual(skipped, ["U3"])
-        self.assertEqual([w["rank"] for w in out], [1, 2, 3, 4])
-        self.assertEqual(out[0]["metrics"]["rd_usd"], 5_000_000_000)
-        self.assertIsNone(out[1]["metrics"]["federal_usd"])  # unknown stays null
+    def nirf(self, *rows):
+        return {"year": 2025, "institutions": [
+            {"id": f"IR-{k}", "name": n, "city": c, "state": s, "score": 50.0, "rank": r} for k, (n, c, s, r) in enumerate(rows)]}
 
-    def test_landmarks_are_curated_alphabetical_and_skip_taken(self):
-        nhl = {ref: {"name": name, "lon": -100.0, "lat": 40.0, "state": "TEXAS", "designated": "1966"}
-               for _, ref, name in wonders.LANDMARKS}
-        units = {key: unit(key, "National Monument", state="NY") for src, key, _ in wonders.LANDMARKS if src == "nps"}
-        loc = mock.Mock(state_names={"TEXAS": "TX"})
-        with mock.patch.object(wonders, "_place", fake_place):
-            out, missing = wonders.landmarks(loc, units, {}, 2025, nhl, {"nps-STLI"})
-        self.assertEqual(missing, [])
-        self.assertEqual(len(out), len(wonders.LANDMARKS) - 1)
-        self.assertTrue(all(w["curated"] and w["rule"] == "landmark" for w in out))
-        self.assertEqual([w["name"] for w in out], sorted(w["name"] for w in out))
-        self.assertIsNone(next(w for w in out if w["id"].startswith("nps-"))["metrics"]["visits"])  # null, not 0
+    def test_top_n_by_rank_placed_in_their_state(self):
+        rows = [("U2", "Aurangabad", "Bihar", 2), ("U1", "Aurangabad", "Maharashtra", 1), ("Unranked", "Pilani", "Maharashtra", None)]
+        with mock.patch.object(wonders, "_at", fake_at):
+            out = wonders.universities(None, None, self.nirf(*rows), self.PLACES, self.STATES)
+        self.assertEqual([(w["name"], w["rank"], w["state"]) for w in out], [("U1", 1, "AA"), ("U2", 2, "BB")])
+        self.assertEqual(out[0]["metrics"], {"nirf_rank": 1, "score": 50.0, "year": 2025, "city": "Aurangabad"})
 
-    def test_statue_of_liberty_is_in_new_york(self):
-        units = {"STLI": unit("STLI", "National Monument", state="NJ")}
-        loc = mock.Mock(state_names={}, cbsa_of={"36061": "35620"})
-        with mock.patch.object(wonders, "_place", fake_place), mock.patch.object(wonders, "LANDMARKS",
-                                                                               [("nps", "STLI", "Statue of Liberty")]):
-            out, _ = wonders.landmarks(loc, units, {}, 2025, {}, set())
-        self.assertEqual((out[0]["state"], out[0]["county"], out[0]["cbsa"]), ("NY", "36061", "35620"))
-        self.assertTrue(out[0]["state_note"])
+    def test_a_city_not_in_its_state_is_an_error(self):
+        with mock.patch.object(wonders, "_at", fake_at), self.assertRaises(ValueError):
+            wonders.universities(None, None, self.nirf(("U", "Pilani", "Bihar", 1)), self.PLACES, self.STATES)
+
+    def test_nirf_page_parser(self):
+        row = ('<tr><td>IR-O-U-0456</td><td>\n  Indian Institute of Technology Madras\n <div style="x"><a>More</a></div>'
+               '<div class="tbl_hidden"><table><tr><td>90.58</td></tr></table></div></td>'
+               '<td>Chennai</td><td>Tamil Nadu</td><td>87.31</td><td>1</td></tr>')
+        self.assertEqual(nirf_source.parse(row), [{"id": "IR-O-U-0456", "name": "Indian Institute of Technology Madras",
+                                                   "city": "Chennai", "state": "Tamil Nadu", "score": 87.31, "rank": 1}])
 
 
 def good_doc():
     return {
-        "version": 1, "sources": ["nps_visits"],
-        "rules": [{"id": "national_park", "kind": "natural", "text": "t"},
-                  {"id": "landmark", "kind": "landmark", "curated": True, "text": "t"}],
-        "wonders": [{"id": f"nps-P{k}", "name": "P", "short": "P", "kind": "natural", "rule": "national_park",
-                     "rank": k, "metrics": {"visits": 10, "year": 2025}, "x": 1.0, "y": 1.0, "cell": 0,
-                     "cells": [0, 1] if k == 1 else None, "county": "01001", "cbsa": "07-500100000", "state": "AL",
-                     "curated": False} for k in range(1, 31)]
-                   + [{"id": "nhl-1", "name": "L", "short": "L", "kind": "landmark", "rule": "landmark", "rank": 1,
-                       "metrics": {}, "x": 1.0, "y": 1.0, "cell": 3, "cells": None, "county": None, "cbsa": None,
-                       "state": "AL", "curated": True}],
+        "version": 1, "vintage": {}, "sources": ["unesco_whc", "nirf"],
+        "rules": [{"id": "world_heritage", "kind": "landmark", "kinds": ["natural", "landmark"], "text": "t"},
+                  {"id": "nirf", "kind": "university", "kinds": ["university"], "text": "t"}],
+        "wonders": [{"id": f"whc-{k}", "name": "P", "short": "P", "kind": "landmark" if k % 2 else "natural",
+                     "rule": "world_heritage", "rank": k, "metrics": {"inscribed": 1983}, "x": 1.0, "y": 1.0, "cell": 0,
+                     "cells": None, "county": "01001", "cbsa": "07-500100000", "state": "AL", "curated": False}
+                    for k in range(1, 6)]
+                   + [{"id": "nirf-1", "name": "U", "short": "U", "kind": "university", "rule": "nirf", "rank": 1,
+                       "metrics": {"nirf_rank": 1}, "x": 1.0, "y": 1.0, "cell": 0, "cells": None, "county": None,
+                       "cbsa": None, "state": "AL", "curated": False}],
     }
 
 
@@ -143,24 +116,20 @@ class WondersCheckTest(unittest.TestCase):
     def test_valid_file_passes(self):
         lines = self.run_check(good_doc())
         self.assertFalse([m for lv, m in lines if lv in ("FAIL", "WARN")], lines)
-        doc = good_doc()
-        doc["rules"][0]["kinds"] = wonders.PARK_KINDS
-        doc["wonders"][0]["kind"] = "monument"
-        lines = self.run_check(doc)
-        self.assertFalse([m for lv, m in lines if lv in ("FAIL", "WARN")], lines)
 
     def test_violations_fail(self):
         cases = {
             "ocean cell": lambda d: d["wonders"][0].update(cell=2),
+            "foreign cell": lambda d: d["wonders"][0].update(cell=5),
             "rule": lambda d: d["wonders"][0].update(rule="nope"),
-            "kind": lambda d: d["wonders"][0].update(kind="landmark"),
-            "kind not in kinds": lambda d: d["wonders"][0].update(kind="monument"),
-            "unknown kinds": lambda d: d["rules"][0].update(kinds=["natural", "castle"]),
+            "kind not in kinds": lambda d: d["wonders"][0].update(kind="university"),
             "rank": lambda d: d["wonders"][1].update(rank=1),
-            "curated": lambda d: d["wonders"][-1].update(curated=False),
-            "visits zero": lambda d: d["wonders"][0]["metrics"].update(visits=0),
-            "cells": lambda d: d["wonders"][0].update(cells=[5]),
+            "duplicate id": lambda d: d["wonders"][1].update(id="whc-1"),
+            "state": lambda d: d["wonders"][0].update(state="TX"),
+            "district": lambda d: d["wonders"][0].update(county="99999"),
             "cbsa": lambda d: d["wonders"][0].update(cbsa="99999"),
+            "far": lambda d: d["wonders"][0].update(x=5000.0),
+            "metrics": lambda d: d["wonders"][0].update(metrics=None),
         }
         for what, change in cases.items():
             doc = copy.deepcopy(good_doc())
