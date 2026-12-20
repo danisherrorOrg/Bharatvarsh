@@ -84,21 +84,45 @@ the points below fall outside India's land: Gilgit (74.31E, 35.92N), Aksai Chin 
 
 ## Phase 2: Projection and hex grid
 
-- [ ] `pipeline/core/geo.py`: set the `Albers` parameters for India: `lat1=12, lat2=28, lat0=20, lon0=82`.
-      Update the module docstring.
-- [ ] `AlbersEllipsoid` (EPSG:5070) is used only to read NLCD. Delete it, or replace it with whatever the new
+- [x] `pipeline/core/geo.py`: set the `Albers` parameters for India: `lat1=12, lat2=28, lat0=20, lon0=82`.
+      Update the module docstring. (done 2026-12-20: they are the defaults, stored in `ALBERS_INDIA`.)
+- [x] `AlbersEllipsoid` (EPSG:5070) is used only to read NLCD. Delete it, or replace it with whatever the new
       land-cover raster needs. WorldCover is in plain lon/lat (EPSG:4326), so it may need no projection at all.
-- [ ] Choose the hex size. India's land area is ~3.29 M km², against ~8.1 M km² for the lower 48. At the current
+      (decided 2026-12-20: **delete it in Phase 3**, together with `nlcd.py` and the NLCD block in `world.py` that
+      still uses it. WorldCover tiles are "3x3 degree tiles as Cloud Optimized GeoTIFFs (COGs) in EPSG:4326",
+      https://esa-worldcover.org/en/data-access, so `proj.inverse` gives the lon/lat to look up directly.)
+- [x] Choose the hex size. India's land area is ~3.29 M km², against ~8.1 M km² for the lower 48. At the current
       `HEX_RADIUS_KM = 25` India would get only ~2,000 land hexes. **Use `HEX_RADIUS_KM = 16`**, which gives ~5,000,
       about as dense as the US map. Set it in `pipeline/build/world.py`.
-- [ ] `web/js/hex.js` mirrors `pipeline/core/hexgrid.py`. Keep both identical. The grid size is read from
+      (done 2026-12-20: the grid is 136 × 157 = 21,352 hexes, about 4,900 of them Indian land. The US grid was
+      117 × 90 = 10,530, so the browser draws about twice as many cells: watch frame times in Phase 7.)
+- [x] `web/js/hex.js` mirrors `pipeline/core/hexgrid.py`. Keep both identical. The grid size is read from
       `world.json`, so check for constants hard-coded in either file.
-- [ ] Recreate `tests/fixtures/hex_cases.json` with `tests/make_hex_fixture.py`. Update `tests/test_hexgrid.py`.
-- [ ] Set the map's bounding box to lon 66–99, lat 5–38. That covers India, the Andaman and Nicobar Islands,
+      (done 2026-12-20: neither file has grid constants, and neither changed. `hex.js` matches all 1,045 cases in the
+      new fixture, checked with Node. One hard-coded US copy was found elsewhere: `web/js/render/art/terrain.js` had
+      its own Albers parameters and a `SHIPPED_PROJ` fallback for the 25 km US grid. Now `world.json` carries
+      `projection` (with `albers` parameters, see `DATA_CONTRACTS.md`) and `terrain.js` reads it, so nothing needs
+      syncing. Until Phase 3 rebuilds `world.json`, the US file has no `projection`, so the US-only art (mesas,
+      basin-and-range, township fields) falls back to its "no projection" behaviour.)
+- [x] Recreate `tests/fixtures/hex_cases.json` with `tests/make_hex_fixture.py`. Update `tests/test_hexgrid.py`.
+      (done 2026-12-20: fixture grid is 16 km, 12 × 9, with 69 rounding ties; `test_hexgrid` uses the production
+      grid computed from `MAP_BBOX` and `HEX_RADIUS_KM`. New `tests/test_geo.py` covers the projection.)
+- [x] Set the map's bounding box to lon 66–99, lat 5–38. That covers India, the Andaman and Nicobar Islands,
       Lakshadweep, and a margin into its neighbours and the sea. Andaman sits far to the east: either keep it in the
       main map, or plan an inset (as the US README plans for Alaska and Hawaii).
+      (done 2026-12-20: `MAP_BBOX` in `geo.py`; `MapProjection.fit` makes the map the projected rectangle that
+      encloses it, so `world.py` no longer fits the map to the state outlines and `MARGIN_KM` is 0. **Andaman and
+      Nicobar stay in the main map, no inset**: Indira Point (93.84E, 6.75N) is well inside the grid.)
+      Because Albers parallels curve, that rectangle reaches lon 62.3–103.0, lat 4.1–38.7 at its corners, and the
+      hex grid (`HexGrid.covering` adds a column and a row) reaches **lon 62.1–103.3, lat 3.8–38.9** counting hex
+      corners. Phase 3 data windows must cover the grid, not just the box (see `etopo.py` and `natural_earth.py`).
 
 **Done when:** `test_hexgrid` passes, and a point at Delhi (77.2E, 28.6N) projects into the grid and back within 1 km.
+(done 2026-12-20: `tests/test_geo.py` `test_delhi_round_trip`; 181 tests pass.)
+
+Note: `Albers()` now defaults to India. `pipeline/sources/mirta.py` (US military, deleted in Phase 6) uses it only for
+polygon areas, which a spherical Albers keeps correct whatever its parameters. The US `world` build is not expected
+to work again: Phase 3 replaces its sources.
 
 ---
 
@@ -106,14 +130,16 @@ the points below fall outside India's land: Gilgit (74.31E, 35.92N), Aksai Chin 
 
 New or rewritten sources in `pipeline/sources/` (one `Source` subclass per file, each with a `SourceInfo`):
 
-- [ ] **`etopo.py`:** set `LAT, LON = (5, 38), (66, 99)` and change the host to `upwell.pfeg.noaa.gov`.
+- [ ] **`etopo.py`:** set `LAT, LON = (3, 40), (61, 104)` and change the host to `upwell.pfeg.noaa.gov`.
+      (Not `(5, 38), (66, 99)`: the hex grid reaches lon 62.1–103.3, lat 3.8–38.9, see Phase 2. Hexes with no
+      samples become "deep ocean", which would be wrong on the land in the top corners.)
       Keep `STRIDE = 5` (~9 km). Optionally fall back to coastwatch if upwell fails.
 - [ ] **`india_boundaries.py`** (replaces `census_boundaries.py`): download geoBoundaries IND ADM1 and ADM2
       (simplified GeoJSON). Get the URLs from the API: `https://www.geoboundaries.org/api/current/gbOpen/IND/ADM1/`
       and `.../ADM2/`, fields `simplifiedGeometryGeoJSON` and `gjDownloadURL`.
       Write interim states (`code`, `name`, `type`: state or UT) and districts (`code`, `name`, `state_code`).
       Use **LGD codes** as IDs in place of FIPS. If geoBoundaries lacks them, keep a small CSV lookup in the repo.
-- [ ] **`natural_earth.py`:** set `BBOX = (66.0, 5.0, 99.0, 38.0)`. Use `ne_10m_admin_0_countries_ind` for country
+- [ ] **`natural_earth.py`:** set `BBOX = (61.0, 3.0, 104.0, 40.0)` (covers the hex grid, see Phase 2). Use `ne_10m_admin_0_countries_ind` for country
       outlines. The comments mention Canada and Mexico: change them to India's neighbours.
 - [ ] **Land cover (replaces `nlcd.py`).** Pick one option:
   - [ ] **A (recommended):** a one-off script, `pipeline/tools/worldcover_downsample.py`, allowed to use
@@ -132,6 +158,7 @@ New or rewritten sources in `pipeline/sources/` (one `Source` subclass per file,
       (conifer above ~2,000 m in the Himalaya), or merge them into one forest cover.
 - [ ] `pipeline/build/world.py`:
   - [ ] `REQUIRES = ["india_boundaries", "natural_earth", "etopo", "worldcover"]`.
+  - [ ] Delete `AlbersEllipsoid` from `pipeline/core/geo.py` with the NLCD block (decided in Phase 2).
   - [ ] Remove `CONUS_EXCLUDE`. Keep every state and UT, including islands. Decide whether the island UTs
         (Andaman and Nicobar, Lakshadweep) get their own hexes: islands smaller than a hex may vanish. Force at
         least one land hex per island group.
@@ -143,6 +170,8 @@ New or rewritten sources in `pipeline/sources/` (one `Source` subclass per file,
         Census, NLCD and the Chesapeake.
 - [ ] Update `world.json` in `docs/DATA_CONTRACTS.md` (states → states/UTs, counties → districts, ID format).
 - [ ] Add a `check()` to the world builder for the **boundary rule** in Phase 0.
+- [ ] `pipeline/check.py`: require `world.json` `projection` with `min_x`, `max_y`, `margin` and
+      `albers {lat1, lat2, lat0, lon0}` (added in Phase 2; the US file lacks it, so this waits for the rebuild).
 
 **Done when:** `uv run python -m pipeline all --offline` builds `world.json`, the check passes, and `serve` shows
 India's outline, the Himalaya, the Thar desert, the Ganga plain and the Deccan, with state colours and rivers.

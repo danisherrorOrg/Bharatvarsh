@@ -1,7 +1,9 @@
 # Data contracts (v2)
 
 The pipeline (Python) and the browser (web/js) agree on these files in `web/data/`. Change a contract here first, then on
-both sides. All coordinates are **map km**: Albers equal-area, origin top-left, y **down** (see `pipeline/core/geo.py`).
+both sides. All coordinates are **map km**: Albers equal-area (spherical; India parameters: standard parallels 12°N and 28°N,
+origin 20°N 82°E), origin top-left, y **down** (see `pipeline/core/geo.py`). The map is the projected rectangle that
+encloses the lon/lat window `MAP_BBOX` = lon 66–99°E, lat 5–38°N.
 Per-cell arrays have length `grid.cols * grid.rows`, with index `row * cols + col` (pointy-top, odd-r layout, see
 `pipeline/core/hexgrid.py` ⇄ `web/js/hex.js`). `null` always means "no data". Never write `0` as a stand-in for "unknown".
 
@@ -42,8 +44,12 @@ Per-cell arrays have length `grid.cols * grid.rows`, with index `row * cols + co
 ```jsonc
 {
   "version": 2,
-  "grid": {"radius": 25, "cols": 117, "rows": 90},
-  "width": 5002.0, "height": 3301.7, "margin": 200,
+  "grid": {"radius": 16, "cols": 136, "rows": 157},
+  "width": 3733.6, "height": 3730.1, "margin": 0,
+  "projection": {    // map km ⇄ lon/lat. x_albers = x + min_x - margin, y_albers = max_y + margin - y
+    "min_x": -1810.4, "max_y": 2064.4, "margin": 0,
+    "albers": {"lat1": 12, "lat2": 28, "lat0": 20, "lon0": 82}   // degrees; sphere of radius 6371.0088 km
+  },
   "owner":  [int],   // -1 water, -2 foreign land (Canada, Mexico, the Caribbean), >=0 index into states
   "county": [int],   // index into counties, -1 if none
   "elev":   [int],   // metres. Land: mean of land samples only. Water: mean of the hex's ETOPO samples below sea

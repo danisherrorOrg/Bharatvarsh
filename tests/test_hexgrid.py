@@ -5,13 +5,16 @@ import math
 import unittest
 from pathlib import Path
 
+from pipeline.build.world import HEX_RADIUS_KM, MARGIN_KM
+from pipeline.core.geo import MAP_BBOX, MapProjection
 from pipeline.core.hexgrid import HexGrid
 
 FIXTURE = Path(__file__).parent / "fixtures" / "hex_cases.json"
 
 
 class HexGridTest(unittest.TestCase):
-    grid = HexGrid(25.0, 117, 90)  # the production map size
+    _, _w, _h = MapProjection.fit(MAP_BBOX, MARGIN_KM)
+    grid = HexGrid.covering(_w, _h, HEX_RADIUS_KM)  # the production map size (136 × 157 for India)
 
     def test_center_roundtrip(self):
         g = self.grid
@@ -55,8 +58,8 @@ class HexGridTest(unittest.TestCase):
 
     def test_js_rounding_on_ties(self):
         """Exact .5 ties round up like JS Math.round, not to even like Python's round()."""
-        g = HexGrid(25.0, 12, 9)
-        x, y = -math.sqrt(3) * 25 / 2, 75.0  # the left edge of cell (0, 2): round() would say "outside"
+        g = HexGrid(16.0, 12, 9)
+        x, y = -math.sqrt(3) * 16 / 2, 48.0  # the left edge of cell (0, 2): round() would say "outside"
         self.assertEqual(g.cell_at(x, y), g.index(0, 2))
 
     def test_golden_fixture(self):

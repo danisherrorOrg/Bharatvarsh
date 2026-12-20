@@ -9,15 +9,16 @@ from __future__ import annotations
 import math
 from collections import Counter
 
-from ..core.geo import AlbersEllipsoid, MapProjection, Shape, ShapeIndex
+from ..core.geo import ALBERS_INDIA, MAP_BBOX, AlbersEllipsoid, MapProjection, Shape, ShapeIndex
 from ..core.hexgrid import SQRT3, HexGrid
 from ..core.store import load_interim, save_interim, write_web
 
 REQUIRES = ["census_boundaries", "natural_earth", "etopo", "nlcd"]
 PRODUCES = ["_world", "world.json"]
 
-HEX_RADIUS_KM = 25.0
-MARGIN_KM = 200.0
+# 16 km hexes give India (~3.29 M km²) about 4,900 land hexes, as dense as the US map was at 25 km.
+HEX_RADIUS_KM = 16.0
+MARGIN_KM = 0.0  # MAP_BBOX already includes a margin into the neighbours and the sea
 CONUS_EXCLUDE = {"02", "15", "60", "66", "69", "72", "78"}  # AK, HI, territories
 
 # Cell owner codes (besides state index >= 0)
@@ -257,18 +258,8 @@ def build() -> None:
     counties = [c for c in bounds["counties"] if c["state_fips"] not in CONUS_EXCLUDE]
     counties.sort(key=lambda c: c["geoid"])
 
-    # Projection: fit the lower-48 with a margin.
-    probe = MapProjection(0, 0, 0)
-    xs, ys = [], []
-    for s in states:
-        for ring in s["rings"]:
-            for lon, lat in ring:
-                x, y = probe._albers(lon, lat)
-                xs.append(x)
-                ys.append(y)
-    proj = MapProjection(min(xs), max(ys), MARGIN_KM)
-    width = max(xs) - min(xs) + 2 * MARGIN_KM
-    height = max(ys) - min(ys) + 2 * MARGIN_KM
+    # Projection: the rectangle enclosing the fixed lon/lat window MAP_BBOX.
+    proj, width, height = MapProjection.fit(MAP_BBOX, MARGIN_KM)
     grid = HexGrid.covering(width, height, HEX_RADIUS_KM)
     print(f"    grid {grid.cols}×{grid.rows} = {grid.size} hexes of {HEX_RADIUS_KM:g} km")
 
@@ -513,6 +504,7 @@ def build() -> None:
             "width": round(width, 1),
             "height": round(height, 1),
             "margin": MARGIN_KM,
+            "projection": {**proj.to_dict(), "albers": ALBERS_INDIA},
             "owner": owner,
             "county": county,
             "elev": elev,
