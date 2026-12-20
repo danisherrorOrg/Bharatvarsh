@@ -60,16 +60,23 @@ the points below fall outside India's land: Gilgit (74.31E, 35.92N), Aksai Chin 
 
 ## Phase 1: Set up the fork
 
-- [ ] Copy the project to a new folder or a git branch named `india`. Keep `LICENSE` and the credit to the original usaciv.
+- [x] Copy the project to a new folder or a git branch named `india`. Keep `LICENSE` and the credit to the original usaciv.
+      (done 2026-12-20: branch `india` from `main` at `5e88a2f`; `LICENSE` and the README credit are unchanged.)
 - [x] Rename the project to **Bharatvarsh** (done 2026-12-20): `pyproject.toml`, `uv.lock`, `.gitignore`,
       `pipeline/package.py` (`bharatvarsh.zip`, `bharatvarsh-source.zip`), `pipeline/__main__.py`, `web/index.html`
       (title, top-bar brand, social tags), `web/js/app/help.js`, `web/js/app/share.js` (`SITE_URL` empty until hosted),
       `web/dev/trailer/storyboard.js`, and the `README.md` heading.
-- [ ] Run the tests to make sure the US version passes before you change anything: `uv run python -m unittest discover -s tests`.
-- [ ] Make a list of US terms to replace (`state`, `county`, `FIPS`, `GEOID`, `CBSA`, `metro`, `$`, `ACS`, `BEA`…):
-      `grep -rniE "fips|geoid|cbsa|county|lower 48|conus" pipeline web/js docs > /tmp/us_terms.txt`.
-      About 37 files in `web/js` mention them. The most are in `ext/advisors/core/data.js` (46),
-      `ext/cityView/screen.js`, `ext/advisors/views/culture.js` and `military.js`.
+- [x] Run the tests to make sure the US version passes before you change anything: `uv run python -m unittest discover -s tests`.
+      (done 2026-12-20: 176 tests, all OK.)
+- [x] Make a list of US terms to replace (`state`, `county`, `FIPS`, `GEOID`, `CBSA`, `metro`, `$`, `ACS`, `BEA`…).
+      (done 2026-12-20.) The list is kept in the repo at **`docs/us_terms.txt`**, not `/tmp`, because Phase 7 works
+      through it. Its header gives the three greps used to regenerate it:
+      A, the narrow grep `fips|geoid|cbsa|county|lower 48|conus` over `pipeline web/js docs`: 23 files in `web/js`,
+      65 files in all. `ext/advisors/core/data.js` has the most (46), then `ext/cityView/screen.js`,
+      `ext/advisors/views/culture.js` and `military.js` (11 each).
+      B, the broader web grep, which adds `united states|acs|bea|census bureau|metro(s)|counties`: 37 files in
+      `web/js`. C: money in `web/js` (`$` amounts, `money(`, `dollars(`, `usd`), a starting point only.
+      `state` is not grepped: the word is too common in code. Phase 7 deletes the file.
 
 **Done when:** the fork exists, the US tests pass and you have the list of US terms.
 
@@ -259,6 +266,8 @@ outside India.
 - [ ] **Minimap (`ui/minimap.js`)** and **share images (`render/snapshot.js`)**: check the framing for India's tall
       shape, and the Andaman inset if there is one.
 - [ ] **Mobile:** test in a phone-sized window.
+- [ ] Delete `docs/us_terms.txt` (the Phase 1 list) once every term in it is handled. `pipeline/package.py`
+      puts all of `docs/` into the source zip, so the file must not ship.
 
 **Done when:** nothing on screen says US, $, county, FIPS, ACS, BEA or Census Bureau. Check with
 `grep -rniE "united states|county|fips|\\\$[0-9]|acs|bea\\b" web/js web/index.html`. Every remaining match must be deliberate.

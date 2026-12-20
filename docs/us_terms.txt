@@ -1,0 +1,1438 @@
+# US terms to replace in Bharatvarsh (Phase 1 of TODO.md). Generated 2026-12-20 on branch india from commit 5e88a2f.
+# Regenerate with the commands below. Phase 7 works through this list; delete this file when Phase 7 is done.
+# The word 'state' is not grepped: it is too common in code (UI state) to be useful.
+#
+# Section A, narrow:   grep -rniE "fips|geoid|cbsa|county|lower 48|conus" --exclude=us_terms.txt --include='*.py' --include='*.js' --include='*.md' pipeline web/js docs
+# Section B, broader:  grep -rniE "united states|\bacs\b|\bbea\b|census bureau|\bmetros?\b|\bcounties\b" web/js web/index.html
+# Section C, money:    grep -rniE '\$[0-9]|"\$"|money\(|dollars\(|\busd\b' web/js
+#   (C is a starting point: money is also formatted in web/js/format.js and ext/advisors/core/fmt.js.)
+
+## Files by match count (A + B, web/js and web/index.html)
+  94 web/js/ext/advisors/core/data.js
+  44 web/js/ui/yieldReport.js
+  43 web/js/ext/advisors/views/culture.js
+  36 web/js/ext/advisors/views/people.js
+  33 web/js/ext/cityView/screen.js
+  31 web/js/ext/advisors/views/knowledge.js
+  28 web/js/ext/advisors/views/prosperity.js
+  28 web/js/ext/advisors/views/economy.js
+  26 web/js/ext/advisors/views/military.js
+  16 web/js/ext/advisors/views/explorer.js
+  14 web/js/ext/advisors/core/lenses.js
+  12 web/js/ext/cityView/index.js
+  12 web/js/ext/cityView/districts.js
+  10 web/js/ui/pedia.js
+  10 web/js/ext/cityView/model.js
+   8 web/js/ext/advisors/views/commerce.js
+   7 web/js/ext/cityView/mapLayer.js
+   7 web/js/ext/cityView/citizens.js
+   6 web/js/main.js
+   5 web/js/ext/advisors/views/land.js
+   4 web/js/ui/statePanel.js
+   3 web/js/world.js
+   3 web/js/render/art/city.js
+   3 web/js/ext/layers/model.js
+   3 web/js/ext/advisors/index.js
+   2 web/js/ui/tooltip.js
+   2 web/js/ext/cityView/bannerFocus.js
+   2 web/js/app/share.js
+   1 web/js/render/map.js
+   1 web/js/render/banners.js
+   1 web/js/icons.js
+   1 web/js/ext/layers/layers.js
+   1 web/js/ext/cityView/charts.js
+   1 web/js/ext/advisors/core/table.js
+   1 web/js/ext/advisors/core/link.js
+   1 web/js/ext/advisors/core/frame.js
+   1 web/js/ext/advisors/core/fmt.js
+
+## Files by match count (A, pipeline and docs)
+  81 docs/DATA_CONTRACTS.md
+  62 pipeline/check.py
+  59 pipeline/build/military.py
+  53 pipeline/build/lenses.py
+  51 pipeline/build/counties.py
+  36 pipeline/build/cities.py
+  30 pipeline/build/wonders.py
+  29 pipeline/build/world.py
+  22 pipeline/sources/acs.py
+  22 pipeline/build/districts.py
+  21 pipeline/sources/faf5.py
+  20 pipeline/sources/bls_qcew.py
+  17 pipeline/build/yields.py
+  16 pipeline/sources/openfema.py
+  16 pipeline/build/trade.py
+  16 pipeline/build/disasters.py
+  15 pipeline/build/infrastructure.py
+  14 pipeline/sources/usrc_2020.py
+  14 pipeline/sources/pep.py
+  13 pipeline/sources/cbsa_delineation.py
+  13 pipeline/sources/bea_gdp.py
+  10 pipeline/sources/census_gazetteer.py
+  10 pipeline/sources/cdc_places.py
+  10 pipeline/build/resources.py
+   8 pipeline/build/states.py
+   8 pipeline/build/growth.py
+   5 pipeline/sources/nlcd.py
+   5 pipeline/sources/ipeds.py
+   5 pipeline/sources/census_boundaries.py
+   3 pipeline/sources/oldcc.py
+   3 pipeline/sources/nrhp_nhl.py
+   2 pipeline/sources/mirta.py
+   2 pipeline/sources/eia_shale_plays.py
+   2 pipeline/core/geo.py
+   1 pipeline/sources/transport_hubs.py
+   1 pipeline/sources/natural_earth.py
+   1 pipeline/sources/etopo.py
+   1 pipeline/sources/eia_coal.py
+   1 pipeline/sources/eia_860m.py
+   1 pipeline/sources/dmdc.py
+   1 pipeline/core/fetch.py
+   1 pipeline/build/citizens.py
+
+## A: narrow terms
+pipeline/core/fetch.py:221:    For big line-sorted files where one block is needed (e.g. the county rows of an ACS
+pipeline/check.py:33:# Density lens total vs ACS county total. Tight because lenses.py uses the same
+pipeline/check.py:37:CONUS_EXCLUDE = {"02", "15", "60", "66", "69", "72", "78"}  # AK, HI, territories
+pipeline/check.py:62:COUNTY_FORMATS = (LENS_FORMATS - {"category"}) | {"text", "km2"}  # categorical county columns are "text"
+pipeline/check.py:63:COUNTY_TEXT = ["geoid", "name", "state", "cbsa"]
+pipeline/check.py:164:    need_keys(r, "world.json", w, ["width", "height", "margin", "owner", "county", "elev", "water", "relief", "cover", "pct", "tables", "states", "counties", "rivers"])
+pipeline/check.py:170:    if not all(isinstance(s, dict) and {"fips", "abbr", "name"} <= s.keys() for s in states):
+pipeline/check.py:171:        r.fail("world.json states: every entry needs fips, abbr, name")
+pipeline/check.py:172:    if not all(isinstance(c, dict) and {"geoid", "name"} <= c.keys() for c in counties):
+pipeline/check.py:173:        r.fail("world.json counties: every entry needs geoid, name")
+pipeline/check.py:178:    ok &= check_cells(r, "world.json county", w.get("county"), n, -1, len(counties) - 1)
+pipeline/check.py:275:    fixed += [(f"states.json {s.get('abbr') or s.get('fips')}", s) for s in states]
+pipeline/check.py:311:        r.fail(f"cities.json: ids must be 5-digit CBSA strings: {_sample(bad_id)}")
+pipeline/check.py:358:        r.fail(f"{what}: counties must be a list of 5-digit GEOID strings")
+pipeline/check.py:398:    if ctx and [s.get("fips") for s in states] != [s.get("fips") for s in ctx["states"]]:
+pipeline/check.py:399:        r.fail("states.json: not in the same order (fips) as world.json states")
+pipeline/check.py:402:        if not need_keys(r, what, s, ["fips", "abbr", "name", "ranks"] + ECON_KEYS):
+pipeline/check.py:571:        if not isinstance(it, dict) or not {"type", "name", "x", "y", "cell", "value", "detail", "state", "cbsa"} <= it.keys():
+pipeline/check.py:577:                it["cbsa"] is None or (city_ids is None and isinstance(it["cbsa"], str)) or (city_ids and it["cbsa"] in city_ids)):
+pipeline/check.py:584:        r.fail(f"resources.json: {bad_shape} items malformed (need type, name, x, y, cell, value number|null, detail, state, cbsa)")
+pipeline/check.py:586:        r.fail(f"resources.json: {bad_place} items with a state that is not a world.json abbr or a cbsa that is not a cities.json id")
+pipeline/check.py:651:    bad = [f["key"] for f in fields if f["format"] not in COUNTY_FORMATS or f["higher_is"] not in HIGHER_IS]
+pipeline/check.py:653:        r.fail(f"counties.json fields: bad format/higher_is for {_sample(bad)} (formats {sorted(COUNTY_FORMATS)})")
+pipeline/check.py:654:    missing = [k for k in ["geoid", "name", "state", "population", "land_km2", "density", "cbsa"] if k not in cols]
+pipeline/check.py:673:        if not (isinstance(rec["geoid"], str) and re.fullmatch(r"\d{5}", rec["geoid"])):
+pipeline/check.py:674:            errs["geoid not 5 digits"] += 1
+pipeline/check.py:675:        if city_ids is not None and rec["cbsa"] is not None and rec["cbsa"] not in city_ids:
+pipeline/check.py:676:            errs["cbsa not a cities.json id"] += 1
+pipeline/check.py:680:        want = [c.get("geoid") for c in ctx["counties"] if isinstance(c, dict)]
+pipeline/check.py:681:        if [row[cols.index("geoid")] for row in rows] != want:
+pipeline/check.py:719:def county_population(acs5: dict, geoids) -> dict[str, float]:
+pipeline/check.py:720:    """ACS county population (B01003_001) for the given geoids, where known."""
+pipeline/check.py:723:    for g in geoids:
+pipeline/check.py:730:def quality_density(r: Report, ctx: dict, lenses: dict, samples, county_pop: dict[str, float]) -> float | None:
+pipeline/check.py:736:    if not county_pop:
+pipeline/check.py:737:        r.note("density conservation: no ACS county populations (acs_5yr interim missing)")
+pipeline/check.py:747:    acs_total = sum(county_pop.values())
+pipeline/check.py:749:    msg = (f"density conservation: Σ density × land area = {total / 1e6:.1f}M vs ACS county total {acs_total / 1e6:.1f}M "
+pipeline/check.py:787:    """{CBSA code: worker yields} recomputed from the acs_1yr interim, to tell real zeros from bugs."""
+pipeline/check.py:792:    return {code: economy(rec)["yields"] for code, rec in (acs1.get("data", {}).get("cbsa") or {}).items()}
+pipeline/check.py:827:def quality_counties(r: Report, ctx: dict, world_interim: dict | None, county_pop: dict[str, float], gaz: dict | None,
+pipeline/check.py:836:    if not world_interim or "county_samples" not in world_interim:
+pipeline/check.py:837:        r.note("county coverage: _world interim missing")
+pipeline/check.py:839:    geoids = world_interim.get("counties") or [c.get("geoid") for c in ctx["counties"]]
+pipeline/check.py:840:    hit = {k for s in world_interim["county_samples"] for k in s if k >= 0}
+pipeline/check.py:841:    hit |= {k for k in (world_interim.get("county") or []) if is_int(k) and k >= 0}
+pipeline/check.py:842:    unsampled = [(geoids[k], county_pop[geoids[k]]) for k in range(len(geoids)) if k not in hit and geoids[k] in county_pop]
+pipeline/check.py:844:        r.ok("county coverage: every county with ACS population is hit by a hex sample")
+pipeline/check.py:846:    total_pop = sum(county_pop.values())
+pipeline/check.py:853:        f"county coverage: {len(unsampled)} counties ({un_pop / 1e6:.2f}M people, {un_pop / total_pop:.2%}) are hit by no sample; "
+pipeline/check.py:864:        r.note(f"county coverage: cannot project centres ({exc})")
+pipeline/check.py:867:    for geoid, pop in unsampled:
+pipeline/check.py:868:        g = gaz.get("counties", {}).get(geoid)
+pipeline/check.py:870:            off.append((geoid, pop, "no gazetteer point"))
+pipeline/check.py:874:            off.append((geoid, pop, g.get("name")))
+pipeline/check.py:880:            f"county coverage: {len(off)} unsampled counties ({off_pop:,.0f} people) have their centre off US land: {names}; "
+pipeline/check.py:883:        r.ok("county coverage: every unsampled county's centre is on a US land cell")
+pipeline/check.py:997:    geoids = [c.get("geoid") for c in ctx["counties"] if isinstance(c, dict)]
+pipeline/check.py:998:    geoids = [g for g in geoids if isinstance(g, str) and g[:2] not in CONUS_EXCLUDE]
+pipeline/check.py:999:    county_pop = county_population(acs5, geoids) if acs5 else {}
+pipeline/check.py:1000:    samples = world_interim.get("county_samples") if world_interim else None
+pipeline/check.py:1003:        ratio = quality_density(r, ctx, docs["lenses.json"], samples, county_pop)
+pipeline/check.py:1005:    quality_counties(r, ctx, world_interim, county_pop, gaz.get("data") if gaz else None, ratio)
+pipeline/sources/eia_shale_plays.py:1:"""EIA tight-oil and shale-gas play boundaries (Lower 48)."""
+pipeline/sources/eia_shale_plays.py:19:        title="Tight Oil and Shale Gas Plays, Lower 48 States",
+pipeline/core/geo.py:21:    """Albers equal-area conic, standard USGS parameters for the lower 48."""
+pipeline/core/geo.py:47:    Defaults are EPSG:5070 (NAD83 / Conus Albers): GRS80, lat0 23, lon0 -96,
+pipeline/sources/ipeds.py:54:        description="The directory of every US college and university: name, location (coordinates, county and "
+pipeline/sources/ipeds.py:93:            county = (r.get("COUNTYCD") or "").strip()
+pipeline/sources/ipeds.py:94:            cbsa = (r.get("CBSA") or "").strip()
+pipeline/sources/ipeds.py:100:                "county": county.zfill(5) if county.isdigit() and int(county) > 0 else None,
+pipeline/sources/ipeds.py:101:                "cbsa": cbsa.zfill(5) if cbsa.isdigit() and int(cbsa) > 0 else None,
+pipeline/sources/nrhp_nhl.py:15:FIELDS = "NRIS_Refnum,RESNAME,ResType,City,County,State,CertDate"
+pipeline/sources/nrhp_nhl.py:40:        "Register, with reference number, name, type, city, county, state and certification date. The public GIS "
+pipeline/sources/nrhp_nhl.py:64:                            "type": p.get("ResType"), "city": p.get("City"), "county": p.get("County"),
+pipeline/sources/nlcd.py:7:# 2418 × 1567 pixels over the CONUS extent ≈ 2.0 km pixels. Nearest neighbour keeps class codes intact.
+pipeline/sources/nlcd.py:32:        title=f"National Land Cover Database {YEAR} (CONUS)",
+pipeline/sources/nlcd.py:34:        homepage="https://www.mrlc.gov/data/nlcd-2021-land-cover-conus",
+pipeline/sources/nlcd.py:36:        description=f"30 m land cover classes for the lower 48 ({YEAR}), resampled by MRLC's web coverage service "
+pipeline/sources/nlcd.py:37:        "(nearest neighbour) to a ~2 km grid in NAD83 Conus Albers (EPSG:5070). Each hex's biome "
+pipeline/sources/dmdc.py:58:        "their assigned unit or duty station. State totals only: DMDC publishes no per-installation or per-county "
+pipeline/sources/census_boundaries.py:17:        description="Generalized state and county outlines. Used to decide which state and county each hex belongs to.",
+pipeline/sources/census_boundaries.py:18:        used_for=["Map: land vs. water", "State borders", "County lookup for lenses"],
+pipeline/sources/census_boundaries.py:21:    FILES = {"states": f"cb_{YEAR}_us_state_20m", "counties": f"cb_{YEAR}_us_county_20m"}
+pipeline/sources/census_boundaries.py:34:            {"fips": p["STATEFP"], "abbr": p["STUSPS"], "name": p["NAME"], "rings": rings}
+pipeline/sources/census_boundaries.py:38:            {"geoid": p["GEOID"], "name": p.get("NAMELSAD") or p["NAME"], "state_fips": p["STATEFP"], "rings": rings}
+pipeline/sources/faf5.py:8:Zones are 2017 Commodity Flow Survey areas: a metro area's part of one state (a CSA or CBSA code,
+pipeline/sources/faf5.py:10:crosswalk and the July 2023 OMB delineation (CSA/CBSA → counties, restricted to the zone's state);
+pipeline/sources/faf5.py:31:# The CFS areas are CSAs/CBSAs: their member counties come from the OMB delineation (the same file the
+pipeline/sources/faf5.py:32:# cbsa_delineation source uses; that source does not keep CSA codes, so a copy is cached here).
+pipeline/sources/faf5.py:39:# 2017 CFS areas whose CSA/CBSA code is no longer in the 2023 delineation, mapped to today's code that
+pipeline/sources/faf5.py:96:                "state_fips": rec["STFIPS"].strip().zfill(2),
+pipeline/sources/faf5.py:105:        """(code → set of county GEOIDs) for CSA and CBSA codes, plus {code: title}."""
+pipeline/sources/faf5.py:107:        for rec in xlsx_records(self.raw_dir / self.DELINEATION, "CBSA Code"):
+pipeline/sources/faf5.py:108:            st, co = rec.get("FIPS State Code", ""), rec.get("FIPS County Code", "")
+pipeline/sources/faf5.py:111:            geoid = st.zfill(2) + co.zfill(3)
+pipeline/sources/faf5.py:112:            for code_key, title_key in (("CBSA Code", "CBSA Title"), ("CSA Code", "CSA Title")):
+pipeline/sources/faf5.py:115:                    members[code].add(geoid)
+pipeline/sources/faf5.py:120:        """Fill each zone's `counties` (sorted GEOIDs). Returns warnings for unmatched codes."""
+pipeline/sources/faf5.py:123:        taken = defaultdict(set)  # state fips → counties held by its metro zones
+pipeline/sources/faf5.py:128:            got = sorted(g for g in members.get(code, ()) if g[:2] == z["state_fips"])
+pipeline/sources/faf5.py:133:            taken[z["state_fips"]].update(got)
+pipeline/sources/faf5.py:135:        for geoids in members.values():
+pipeline/sources/faf5.py:136:            for g in geoids:
+pipeline/sources/faf5.py:140:                # The rest of the state: every county not in one of its metro zones. Counties outside any CBSA are
+pipeline/sources/faf5.py:141:                # not in the delineation file, so the builder adds them from the map's county list (marked by None).
+pipeline/sources/faf5.py:142:                z["counties"] = sorted(all_counties[z["state_fips"]] - taken[z["state_fips"]])
+pipeline/sources/eia_860m.py:127:                "id": int(pid), "name": r["Plant Name"], "state": r["Plant State"], "county": r["County"],
+pipeline/sources/eia_coal.py:55:                "county": r["Mine County"],
+pipeline/sources/etopo.py:6:# whole map rectangle (lower 48 plus the margin into Canada, Mexico and the oceans).
+pipeline/sources/cdc_places.py:1:"""CDC PLACES: county data (GIS-friendly wide format), model-based estimates of adult health measures.
+pipeline/sources/cdc_places.py:21:FILE, META = "places_county_gis.csv", "places_county_gis_meta.json"
+pipeline/sources/cdc_places.py:39:        title="PLACES: Local Data for Better Health, county data",
+pipeline/sources/cdc_places.py:43:        description="Model-based county estimates of adult health measures from the Behavioral Risk Factor "
+pipeline/sources/cdc_places.py:49:        used_for=["Wellbeing lens (id amenities)", "County Explorer health columns"],
+pipeline/sources/cdc_places.py:56:        if "countyfips" not in head:
+pipeline/sources/cdc_places.py:58:            raise RuntimeError(f"{URL} did not return the PLACES county CSV (Socrata API may have changed)")
+pipeline/sources/cdc_places.py:65:            fips = (row.get("countyfips") or "").strip()
+pipeline/sources/cdc_places.py:66:            if not (len(fips) == 5 and fips.isdigit()):
+pipeline/sources/cdc_places.py:76:            counties[fips] = {"state": row.get("stateabbr"), **{m: val(m) for m in MEASURES}}
+pipeline/sources/mirta.py:5:county, size or headcount field: area comes from the polygons (equal-area projection) and the builder finds the
+pipeline/sources/mirta.py:6:county and hex.
+pipeline/sources/openfema.py:1:"""OpenFEMA Disaster Declarations Summaries (v2): FEMA declarations by county, keyless REST API.
+pipeline/sources/openfema.py:4:named every county), are kept. The API is live and refreshed daily, so each fetch is saved as a dated
+pipeline/sources/openfema.py:28:          "incidentEndDate,fipsStateCode,fipsCountyCode,designatedArea")
+pipeline/sources/openfema.py:36:# Retired county codes that FEMA rows may still use → the code on the map.
+pipeline/sources/openfema.py:58:        description="Every county named in a presidential major-disaster declaration (DR) since 1 January 2000, "
+pipeline/sources/openfema.py:59:        "with the incident type. Each disaster is counted once per county (FEMA lists New England towns "
+pipeline/sources/openfema.py:60:        "separately under the same county code). Biological declarations (the 2020 COVID-19 pandemic, which "
+pipeline/sources/openfema.py:61:        "named every county) and emergency (EM) and fire-management (FM) declarations are left out. A "
+pipeline/sources/openfema.py:65:        "it overlaps a declared county.",
+pipeline/sources/openfema.py:67:                  "County Explorer disasters column"],
+pipeline/sources/openfema.py:116:        """Old CT county GEOID → planning-region GEOIDs containing any of its towns."""
+pipeline/sources/openfema.py:120:            st, old, new = k.get("STATEFP"), k.get("OLD_COUNTYFP"), k.get("NEW_COUNTYFP")
+pipeline/sources/openfema.py:134:        county_pairs = set()
+pipeline/sources/openfema.py:145:                st, co = (row["fipsStateCode"] or "").zfill(2), (row["fipsCountyCode"] or "").zfill(3)
+pipeline/sources/openfema.py:151:                    county_pairs.add((num, g))
+pipeline/sources/openfema.py:165:            "county_pairs": len(county_pairs),
+pipeline/sources/census_gazetteer.py:1:"""Census Gazetteer: names, land areas and internal points of CBSAs, counties and places."""
+pipeline/sources/census_gazetteer.py:22:        used_for=["City locations", "County land area (density)"],
+pipeline/sources/census_gazetteer.py:25:    FILES = {"cbsa": "cbsa_national", "counties": "counties_national", "places": "place_national"}
+pipeline/sources/census_gazetteer.py:45:        cbsa = {
+pipeline/sources/census_gazetteer.py:46:            r["GEOID"]: {
+pipeline/sources/census_gazetteer.py:48:                "metro": r["CBSA_TYPE"] == "1",
+pipeline/sources/census_gazetteer.py:52:            for r in self._rows(self.FILES["cbsa"])
+pipeline/sources/census_gazetteer.py:55:            r["GEOID"]: {
+pipeline/sources/census_gazetteer.py:66:                "geoid": r["GEOID"],
+pipeline/sources/census_gazetteer.py:77:            "cbsa": cbsa,
+pipeline/sources/bea_gdp.py:1:"""BEA CAGDP2: GDP in current dollars by county and industry (keyless bulk zip).
+pipeline/sources/bea_gdp.py:24:        title="GDP by county and industry (CAGDP2)",
+pipeline/sources/bea_gdp.py:28:        description="Gross domestic product in current dollars for every county, state and the nation, by "
+pipeline/sources/bea_gdp.py:29:        "industry. Metro GDP is the sum of the metro's counties. BEA withholds some county-industry values to "
+pipeline/sources/bea_gdp.py:59:            fips, name, line = row[0].strip(), row[1].strip(), row[4].strip()
+pipeline/sources/bea_gdp.py:60:            if not (fips.isdigit() and line.isdigit()):
+pipeline/sources/bea_gdp.py:68:            if fips == "00000":
+pipeline/sources/bea_gdp.py:70:            elif fips.endswith("000") and fips < "90000":
+pipeline/sources/bea_gdp.py:71:                states.setdefault(fips[:2], {})[line] = value
+pipeline/sources/bea_gdp.py:72:            elif fips < "90000":
+pipeline/sources/bea_gdp.py:73:                counties.setdefault(fips, {})[line] = value
+pipeline/sources/bea_gdp.py:74:                names[fips] = name
+pipeline/sources/bea_gdp.py:85:            "county_names": names,
+pipeline/sources/bls_qcew.py:1:"""BLS Quarterly Census of Employment and Wages (QCEW), annual averages by county, for a set of industries.
+pipeline/sources/bls_qcew.py:3:QCEW counts jobs covered by unemployment insurance (about 95% of U.S. jobs) by the county of the employer's
+pipeline/sources/bls_qcew.py:4:establishment. BLS publishes one small CSV "slice" per industry and year covering every county, the states and
+pipeline/sources/bls_qcew.py:11:Suppression: a county row whose disclosure_code is "N" is published with zeros. It is kept as `null`
+pipeline/sources/bls_qcew.py:17:    owns:   [1, 2, 3, 5]                           the ownership codes of every per-county list below
+pipeline/sources/bls_qcew.py:20:    totals: {fips: [emp, wages, oty_chg] | null}   county all-industry totals (own 0); null = suppressed
+pipeline/sources/bls_qcew.py:21:    counties: {naics: {fips: [entry for each own]}}  entry: [emp, wages, oty_chg]; null = suppressed;
+pipeline/sources/bls_qcew.py:98:def _is_county(fips: str) -> bool:
+pipeline/sources/bls_qcew.py:99:    return len(fips) == 5 and fips.isdigit() and not fips.endswith(("000", "999"))
+pipeline/sources/bls_qcew.py:105:        title="Quarterly Census of Employment and Wages, annual averages by county",
+pipeline/sources/bls_qcew.py:109:        description="Jobs and wages by county for about 40 industries (manufacturing, autos, chips, finance, "
+pipeline/sources/bls_qcew.py:113:        "the county where the employer's establishment is. It leaves out the self-employed, most farm "
+pipeline/sources/bls_qcew.py:115:        "metro figures add up their member counties. County rows withheld for confidentiality are left out, "
+pipeline/sources/bls_qcew.py:163:                    fips, own = row["area_fips"], int(row["own_code"])
+pipeline/sources/bls_qcew.py:175:                        if fips == "US000":
+pipeline/sources/bls_qcew.py:177:                        elif _is_county(fips):
+pipeline/sources/bls_qcew.py:178:                            totals[fips] = entry
+pipeline/sources/bls_qcew.py:183:                    if fips == "US000":
+pipeline/sources/bls_qcew.py:185:                    elif _is_county(fips):
+pipeline/sources/bls_qcew.py:186:                        per.setdefault(fips, [0] * len(OWNS))[k] = entry
+pipeline/sources/oldcc.py:120:        for r in xlsx_records(path, "County", COUNTIES):
+pipeline/sources/oldcc.py:121:            st, cn, v = r.get("State", "").strip(), r.get("County", "").strip(), num(r.get(f"Spending FY{fy}"))
+pipeline/sources/oldcc.py:123:                counties.setdefault(st, []).append({"county": cn, "contracts": v})
+pipeline/sources/pep.py:6:so a metro's growth never mixes two different county sets or two estimate vintages. The Census
+pipeline/sources/pep.py:46:            "cbsa": (f"{d}/metro/totals/cbsa-est{vintage}-alldata.csv", f"{vintage}/cbsa-est{vintage}-alldata.csv"),
+pipeline/sources/pep.py:53:            if url_exists(self._files(v)["cbsa"][0]):
+pipeline/sources/pep.py:77:            if not first.startswith(b"CBSA," if kind == "cbsa" else b"SUMLEV,"):
+pipeline/sources/pep.py:100:        cbsa: dict[str, dict] = {}
+pipeline/sources/pep.py:101:        for r in self._rows(files["cbsa"][1]):
+pipeline/sources/pep.py:102:            code = r["CBSA"].strip()
+pipeline/sources/pep.py:106:                cbsa[code] = {
+pipeline/sources/pep.py:111:            elif r["LSAD"] == "County or equivalent":
+pipeline/sources/pep.py:112:                cbsa.setdefault(code, {"name": None, "pop": None, "counties": []})["counties"].append(r["STCOU"].zfill(5))
+pipeline/sources/pep.py:113:        if not nation or len(states) < 51 or len(cbsa) < 900:
+pipeline/sources/pep.py:114:            raise RuntimeError(f"PEP vintage {v}: unexpected contents ({len(states)} states, {len(cbsa)} CBSAs)")
+pipeline/sources/pep.py:115:        for rec in cbsa.values():
+pipeline/sources/pep.py:123:            "cbsa": cbsa,
+pipeline/sources/transport_hubs.py:131:                      outFields="ARPT_ID,ICAO_ID,ARPT_NAME,CITY,STATE_CODE,COUNTY_NAME,SITE_TYPE_CODE,"
+pipeline/sources/usrc_2020.py:1:"""2020 U.S. Religion Census, county file with religious-tradition totals (ARDA "RCMSCY20", hosted on OSF).
+pipeline/sources/usrc_2020.py:3:Keeps, per county: the 2020 population the census used, total adherents, adherents of the six ARDA
+pipeline/sources/usrc_2020.py:9:so the app ships only derived county figures (rates and the largest tradition), never the raw file.
+pipeline/sources/usrc_2020.py:42:        title="2020 U.S. Religion Census: county file (RCMSCY20)",
+pipeline/sources/usrc_2020.py:47:        "use; only derived county figures are published here. Credit: the data were downloaded from the "
+pipeline/sources/usrc_2020.py:50:        description="Congregations and their adherents by county in 2020, as reported by the participating religious bodies. "
+pipeline/sources/usrc_2020.py:53:        "some groups (notably many historically Black denominations) are under-reported, and a county with a "
+pipeline/sources/usrc_2020.py:58:        used_for=["Faith lens", "Dominant faith tradition lens", "County Explorer faith columns"],
+pipeline/sources/usrc_2020.py:70:            fips = (rec.get("FIPS") or "").strip()
+pipeline/sources/usrc_2020.py:71:            if not fips.isdigit():
+pipeline/sources/usrc_2020.py:73:            fips = fips.zfill(5)
+pipeline/sources/usrc_2020.py:80:            counties[fips] = {
+pipeline/sources/usrc_2020.py:88:            raise RuntimeError(f"{FILE}: only {len(counties)} county rows (expected ~3,140)")
+pipeline/sources/usrc_2020.py:91:            raise RuntimeError(f"{FILE}: Los Angeles County (06037) adherents look wrong: {la}")
+pipeline/sources/acs.py:7:sorted by GEO_ID and the county rows form one contiguous block near the top.
+pipeline/sources/acs.py:8:For county-only sources we therefore stream each file only up to the end of the
+pipeline/sources/acs.py:9:county block (about 0.1–2 MB per table) and record that in the manifest.
+pipeline/sources/acs.py:25:GEO_CBSAS = ("310M600US", "310M700US")  # metro + micro areas (2020 / 2023 delineations)
+pipeline/sources/acs.py:26:GEO_COUNTY = "0500000US"
+pipeline/sources/acs.py:71:        """(geos, cbsa) estimate dicts {geo or 5-digit CBSA code: {"B01003_001": value|None, ...}}."""
+pipeline/sources/acs.py:73:        cbsa: dict[str, dict[str, float | None]] = {}
+pipeline/sources/acs.py:81:                    if geo.startswith(GEO_CBSAS) and geo.startswith(self.geo_prefixes):
+pipeline/sources/acs.py:82:                        rec = cbsa.setdefault(geo[-5:], {})  # key metros by their 5-digit CBSA code
+pipeline/sources/acs.py:93:        return geos, cbsa
+pipeline/sources/acs.py:97:        geos, cbsa = self._read(year, self.tables)
+pipeline/sources/acs.py:102:            "cbsa": cbsa,
+pipeline/sources/acs.py:134:    geo_prefixes = (GEO_NATION, GEO_STATE, *GEO_CBSAS)
+pipeline/sources/acs.py:137:class AcsCounty5Yr(AcsSource):
+pipeline/sources/acs.py:144:        description="County population, income, home value, education, age, poverty, broadband, commuting, "
+pipeline/sources/acs.py:146:        "(by where they live), pooled over five years so every county (not just large ones) has an estimate. "
+pipeline/sources/acs.py:147:        "Only the county rows of each national table file are downloaded.",
+pipeline/sources/acs.py:149:            "County lenses (people, prosperity, knowledge, daily life)",
+pipeline/sources/acs.py:150:            "Military layer (veterans and armed forces by county)",
+pipeline/sources/acs.py:151:            "Metro GDP (population share of a BEA combined county area split between metros)",
+pipeline/sources/acs.py:171:    geo_prefixes = (GEO_COUNTY,)
+pipeline/sources/acs.py:172:    prefix_only = GEO_COUNTY
+pipeline/build/counties.py:1:"""Counties: one row per county on the map for the Explorer table (column-oriented).
+pipeline/build/counties.py:3:The metrics are the county values behind the lenses (same ACS 5-year formulas, see lenses.py),
+pipeline/build/counties.py:4:plus land area and density (Gazetteer), land-cover shares averaged over the county's hex samples
+pipeline/build/counties.py:5:(world.py `pct`) and the cities.json id of the CBSA the county belongs to.
+pipeline/build/counties.py:19:from .disasters import county_declarations
+pipeline/build/counties.py:20:from .lenses import (AMENITIES_NOTE, COUNTY_LENSES, DISASTERS_NOTE, FAITH_CATEGORIES, FAITH_NOTE, _optional,
+pipeline/build/counties.py:21:                     amenities_by_county, dominant_tradition, faith_county, ratio, veterans_share)
+pipeline/build/counties.py:23:REQUIRES = ["_world", "census_gazetteer", "acs_5yr", "cbsa_delineation", "cities.json",
+pipeline/build/counties.py:27:# Output key → lens id (lenses.COUNTY_LENSES); the lens supplies the formula and metadata.
+pipeline/build/counties.py:34:    "forest": ("forest", "Forest", "Share of the county's land covered by forest (NLCD 41–43)"),
+pipeline/build/counties.py:35:    "crop": ("crop", "Cropland", "Share of the county's land in cultivated crops (NLCD 82)"),
+pipeline/build/counties.py:36:    "pasture": ("pasture", "Pasture", "Share of the county's land in pasture or hay (NLCD 81)"),
+pipeline/build/counties.py:37:    "developed": ("developed", "Built-up", "Share of the county's land developed at low, medium or high intensity (NLCD 22–24)"),
+pipeline/build/counties.py:39:LAND_NOTE = (", averaged over the hex samples that fall in the county (each hex's share counted once per sample). "
+pipeline/build/counties.py:48:def _county_text(desc: str) -> str:
+pipeline/build/counties.py:49:    """A lens description reworded for a single county (drop the hex-weighting remarks)."""
+pipeline/build/counties.py:56:        _field("geoid", "FIPS", "text", None, "neutral", "census_gazetteer", "5-digit county FIPS code (state + county)."),
+pipeline/build/counties.py:57:        _field("name", "County", "text", None, "neutral", "census_gazetteer", "County or county-equivalent name."),
+pipeline/build/counties.py:65:        meta = COUNTY_LENSES[lid][1]
+pipeline/build/counties.py:67:                          _county_text(meta["description"])))
+pipeline/build/counties.py:70:    out.append(_field("cbsa", "Metro area", "text", None, "neutral", "cbsa_delineation",
+pipeline/build/counties.py:71:                      "cities.json id of the metro or micro area the county belongs to (OMB delineation); "
+pipeline/build/counties.py:74:                      "A representative US land hex: the one nearest the county's Gazetteer centre point (in its own "
+pipeline/build/counties.py:75:                      "state where possible). Lets a county smaller than a hex still be found on the map."))
+pipeline/build/counties.py:85:               "Religious adherents reported by congregations in the county ÷ 2020 population × 100 (2020 U.S. "
+pipeline/build/counties.py:91:        _field("amenities", "Wellbeing", "float", "index (100 = average county)", "good", "cdc_places",
+pipeline/build/counties.py:102:               "Distinct FEMA major-disaster (DR) declarations naming the county since 2000-01-01, each disaster once; "
+pipeline/build/counties.py:115:def community_values(geoids: list[str], acs: dict) -> dict[str, dict]:
+pipeline/build/counties.py:116:    """geoid → the community_fields() column values (null where the source has no data or its interim is missing)."""
+pipeline/build/counties.py:119:    amen = amenities_by_county(pl, geoids)[0] if places else {}
+pipeline/build/counties.py:120:    decl = county_declarations(fema["data"], geoids) if fema else {}
+pipeline/build/counties.py:122:    for g in geoids:
+pipeline/build/counties.py:124:        fc = faith_county(usrc["data"]["counties"].get(g)) if usrc else None
+pipeline/build/counties.py:157:    deline = load_interim("cbsa_delineation")
+pipeline/build/counties.py:159:    cbsa_of = {g: code for code, geoids in deline["counties"].items() if code in city_ids for g in geoids}
+pipeline/build/counties.py:162:    state_idx = {fips: k for k, fips in enumerate(world["states"])}
+pipeline/build/counties.py:164:    def rep_cell(geoid, g):
+pipeline/build/counties.py:168:        c = nearest_land(grid, owner, max(grid.cell_at(x, y), 0), x, y, state_idx.get(geoid[:2], -9))
+pipeline/build/counties.py:171:    # Land shares: sum each sample's hex share, per county.
+pipeline/build/counties.py:175:        for cell, s in enumerate(world["county_samples"]):
+pipeline/build/counties.py:190:    for k, geoid in enumerate(world["counties"]):
+pipeline/build/counties.py:191:        g = gaz.get(geoid, {})
+pipeline/build/counties.py:192:        rec = acs.get("0500000US" + geoid, {})
+pipeline/build/counties.py:195:            no_acs.append(geoid)
+pipeline/build/counties.py:198:            "geoid": geoid, "name": g.get("name"), "state": g.get("usps"),
+pipeline/build/counties.py:202:            **{key: _round(COUNTY_LENSES[lid][0](rec), fmt[key]) if pop is not None else None for key, lid in METRICS.items()},
+pipeline/build/counties.py:204:            "cbsa": cbsa_of.get(geoid),
+pipeline/build/counties.py:205:            "cell": rep_cell(geoid, g),
+pipeline/build/counties.py:206:            **extra[geoid],
+pipeline/build/counties.py:211:    in_cbsa = sum(1 for r in rows if r[columns.index("cbsa")])
+pipeline/build/counties.py:212:    print(f"    {len(rows)} counties, {in_cbsa} in a cities.json CBSA, {sum(1 for k in range(len(rows)) if not land_n[k])} without land shares"
+pipeline/build/world.py:3:Also saves interim "_world" (grid + projection + per-cell state/county/water/cover)
+pipeline/build/world.py:21:CONUS_EXCLUDE = {"02", "15", "60", "66", "69", "72", "78"}  # AK, HI, territories
+pipeline/build/world.py:78:    "threshold is applied to the rounded developed share. NLCD covers only the lower 48, so foreign hexes (Canada, "
+pipeline/build/world.py:255:    states = [s for s in bounds["states"] if s["fips"] not in CONUS_EXCLUDE]
+pipeline/build/world.py:257:    counties = [c for c in bounds["counties"] if c["state_fips"] not in CONUS_EXCLUDE]
+pipeline/build/world.py:258:    counties.sort(key=lambda c: c["geoid"])
+pipeline/build/world.py:279:    county_idx = ShapeIndex([shape(c["rings"]) for c in counties], cell_km=60)
+pipeline/build/world.py:316:    # area-weighted county mix for lenses.
+pipeline/build/world.py:375:    county = [-1] * grid.size
+pipeline/build/world.py:376:    county_samples: list[list[int]] = [[] for _ in range(grid.size)]
+pipeline/build/world.py:380:            county_samples[i] = [county_idx.locate(cx + dx, cy + dy) for dx, dy in offsets]
+pipeline/build/world.py:381:    # Hexes whose seven points all miss the county polygons (e.g. reclaimed slivers) borrow the most
+pipeline/build/world.py:382:    # common county of their same-state neighbours for the centre sample.
+pipeline/build/world.py:385:        smp = county_samples[i]
+pipeline/build/world.py:387:            nb = [k for j in grid.neighbours(i) if owner[j] == owner[i] for k in county_samples[j] if k >= 0]
+pipeline/build/world.py:391:    # The hex's county must lie in its owner state (majority ownership can differ from the centre point):
+pipeline/build/world.py:392:    # the centre if it does, else the most common in-state sample, else any sample. county_samples keep
+pipeline/build/world.py:394:    county_state = [c["state_fips"] for c in counties]
+pipeline/build/world.py:396:    for i, smp in enumerate(county_samples):
+pipeline/build/world.py:400:        same = [k for k in valid if county_state[k] == states[owner[i]]["fips"]]
+pipeline/build/world.py:402:        county[i] = smp[0] if smp[0] in pool else Counter(pool).most_common(1)[0][0]
+pipeline/build/world.py:404:    print(f"    {borrowed} US hexes borrowed a neighbour's county; {off_state} have no county in their own state")
+pipeline/build/world.py:507:    states_out = [{"fips": s["fips"], "abbr": s["abbr"], "name": s["name"]} for s in states]
+pipeline/build/world.py:517:            "county": county,
+pipeline/build/world.py:526:            "counties": [{"geoid": c["geoid"], "name": c["name"]} for c in counties],
+pipeline/build/world.py:536:            "county": county,
+pipeline/build/world.py:537:            "county_samples": county_samples,
+pipeline/build/world.py:538:            "states": [s["fips"] for s in states],
+pipeline/build/world.py:539:            "counties": [c["geoid"] for c in counties],
+pipeline/build/wonders.py:3:* national_park: the most-visited National Parks in the lower 48 (NPS recreation visits, latest complete year).
+pipeline/build/wonders.py:23:            "cbsa_delineation", "cities.json"]
+pipeline/build/wonders.py:65:# Where the publisher's state is not the one a reader expects: (state, county GEOID, why).
+pipeline/build/wonders.py:67:    "nps-STLI": ("NY", "36061", "Liberty Island is an exclave of New York County inside New Jersey waters"),
+pipeline/build/wonders.py:129:def _county_in(loc: Locator, x, y, cell, state):
+pipeline/build/wonders.py:130:    """The county at x/y; when the publisher files the site in another state (a point on a border river, e.g. the
+pipeline/build/wonders.py:131:    Gateway Arch on the Mississippi, or a dam on a state line, against 1:20M county outlines), the nearest county of
+pipeline/build/wonders.py:133:    NY) keeps the county at its point."""
+pipeline/build/wonders.py:134:    county = loc.county_at(x, y, cell)
+pipeline/build/wonders.py:135:    if not state or (county and loc.abbr_by_fips.get(county[:2]) == state):
+pipeline/build/wonders.py:136:        return county
+pipeline/build/wonders.py:139:            c = loc.county_at(x + dx, y + dy)
+pipeline/build/wonders.py:140:            if c and loc.abbr_by_fips.get(c[:2]) == state:
+pipeline/build/wonders.py:142:    return county
+pipeline/build/wonders.py:145:def _place(loc: Locator, lon, lat, rings=2, filed: str | None = None, county: str | None = None):
+pipeline/build/wonders.py:146:    """Map position of a site. `filed`: the state the publisher lists (postal abbr); `county`: a GEOID the
+pipeline/build/wonders.py:152:    if not (county and county in loc.county_set):
+pipeline/build/wonders.py:153:        county = _county_in(loc, x, y, cell, filed)
+pipeline/build/wonders.py:154:    if county and filed and loc.abbr_by_fips.get(county[:2]) != filed:
+pipeline/build/wonders.py:156:    state = loc.state_of(county, cell, filed)
+pipeline/build/wonders.py:160:    return {"x": xs, "y": ys, "cell": cell, "county": county, "cbsa": loc.cbsa_of.get(county) if county else None,
+pipeline/build/wonders.py:235:        pos = _place(loc, i["lon"], i["lat"], filed=i["state"], county=i["county"])
+pipeline/build/wonders.py:238:        metro = pos["cbsa"] or i["cbsa"]
+pipeline/build/wonders.py:280:            st, county, why = PLACE_OVERRIDE[wid]
+pipeline/build/wonders.py:281:            pos = dict(pos, state=st, county=county, cbsa=loc.cbsa_of.get(county), state_note=why)
+pipeline/build/wonders.py:337:    counties = {c["geoid"] for c in world.get("counties") or []}
+pipeline/build/wonders.py:373:        if x.get("county") is not None and counties and x["county"] not in counties:
+pipeline/build/wonders.py:374:            bad.append(f"{tag}: county not in world.json")
+pipeline/build/wonders.py:375:        if x.get("cbsa") is not None and city_ids and x["cbsa"] not in city_ids:
+pipeline/build/wonders.py:376:            bad.append(f"{tag}: cbsa not in cities.json")
+pipeline/build/infrastructure.py:32:            "cbsa_delineation", "cities.json"]
+pipeline/build/infrastructure.py:235:        self.owner, self.county, self.geoids = world["owner"], world["county"], world["counties"]
+pipeline/build/infrastructure.py:237:        abbr_of = {s["fips"]: s["abbr"] for s in bounds}
+pipeline/build/infrastructure.py:240:        self.cbsa_of = {g: code for code, geoids in load_interim("cbsa_delineation")["counties"].items()
+pipeline/build/infrastructure.py:241:                        if code in city_ids for g in geoids}
+pipeline/build/infrastructure.py:268:        ci = self.county[cell]
+pipeline/build/infrastructure.py:269:        geoid = self.geoids[ci] if ci >= 0 else None
+pipeline/build/infrastructure.py:270:        return {"x": round(x, 1), "y": round(y, 1), "cell": cell, "county": geoid,
+pipeline/build/infrastructure.py:271:                "cbsa": self.cbsa_of.get(geoid) if geoid else None, "state": self.abbrs[self.owner[cell]]}
+pipeline/build/infrastructure.py:374:    county_ids = {c["geoid"] for c in world.get("counties", [])}
+pipeline/build/infrastructure.py:427:            if s.get("county") is not None and county_ids and s["county"] not in county_ids:
+pipeline/build/infrastructure.py:428:                probs.append(f"{s.get('id')}: unknown county {s['county']}")
+pipeline/build/infrastructure.py:429:            if s.get("cbsa") is not None and city_ids is not None and s["cbsa"] not in city_ids:
+pipeline/build/infrastructure.py:430:                probs.append(f"{s.get('id')}: unknown cbsa {s['cbsa']}")
+pipeline/build/infrastructure.py:442:            metro = sum(1 for s in doc[key] if s.get("cbsa"))
+pipeline/build/trade.py:41:OFF_MAP = {"02", "15"}  # Alaska, Hawaii (state FIPS)
+pipeline/build/trade.py:62:    parts = {k: z for k, z in faf["zones"].items() if z["state_fips"] not in OFF_MAP}
+pipeline/build/trade.py:67:    geoids = world["counties"]
+pipeline/build/trade.py:69:    for g in geoids:
+pipeline/build/trade.py:74:            metro_counties[z["state_fips"]].update(z["counties"])
+pipeline/build/trade.py:81:            sf = members[0]["state_fips"]
+pipeline/build/trade.py:95:                      "states": sorted({abbr_of.get(z["state_fips"], z["state"]) for z in members}),
+pipeline/build/trade.py:101:    county_zone = {g: zid for zid, z in zones.items() for g in z["_counties"]}
+pipeline/build/trade.py:105:            if g in county_zone:
+pipeline/build/trade.py:106:                votes[county_zone[g]] += 1
+pipeline/build/trade.py:111:    owner, county = world["owner"], world["county"]
+pipeline/build/trade.py:113:    for i, ci in enumerate(county):
+pipeline/build/trade.py:114:        if ci >= 0 and owner[i] >= 0 and geoids[ci] in county_zone:
+pipeline/build/trade.py:115:            cells_of[county_zone[geoids[ci]]].append(i)
+pipeline/build/trade.py:227:    abbr_of = {s["fips"]: s["abbr"] for s in bounds}
+pipeline/build/trade.py:233:    parts_state = {k: z["state_fips"] for k, z in faf["zones"].items()}
+pipeline/sources/natural_earth.py:7:BBOX = (-132.0, 20.0, -60.0, 56.0)  # lon/lat window around the lower 48 and the map margin
+pipeline/build/growth.py:9:Kenosha County, Connecticut's planning regions, renamed areas such as Kiryas Joel-Poughkeepsie-
+pipeline/build/growth.py:12:A CBSA's growth is still null (never a guess) when:
+pipeline/build/growth.py:57:    def state(self, fips: str) -> float | None:
+pipeline/build/growth.py:58:        return self._window(self.pep["states"].get(fips)) if self.pep else None
+pipeline/build/growth.py:60:    def cbsa(self, code: str, members: list[str] | None) -> tuple[float | None, str | None]:
+pipeline/build/growth.py:61:        """(growth or None, reason when None). `members` are the delineation's county FIPS."""
+pipeline/build/growth.py:64:        rec = self.pep["cbsa"].get(code)
+pipeline/build/growth.py:68:            return None, "estimates use a different county list"
+pipeline/sources/cbsa_delineation.py:1:"""OMB metro/micro delineations (July 2023): which counties form each CBSA, and its principal cities.
+pipeline/sources/cbsa_delineation.py:49:    """Rows below the header row (the first row that starts with 'CBSA Code') as dicts."""
+pipeline/sources/cbsa_delineation.py:51:    start = next(i for i, r in enumerate(rows) if r and r[0] == "CBSA Code")
+pipeline/sources/cbsa_delineation.py:56:class CbsaDelineation(Source):
+pipeline/sources/cbsa_delineation.py:58:        id="cbsa_delineation",
+pipeline/sources/cbsa_delineation.py:64:        "principal cities. Used to place each city at its first principal city and to add up county GDP into "
+pipeline/sources/cbsa_delineation.py:65:        "metro GDP, and to confirm that the population estimates behind growth use the same county lists.",
+pipeline/sources/cbsa_delineation.py:66:        used_for=["City locations", "Metro GDP (sum of member counties)", "Population growth (county-list check)"],
+pipeline/sources/cbsa_delineation.py:80:            fips = r["FIPS State Code"].zfill(2) + r["FIPS County Code"].zfill(3)
+pipeline/sources/cbsa_delineation.py:81:            counties.setdefault(r["CBSA Code"], []).append(fips)
+pipeline/sources/cbsa_delineation.py:82:            titles[r["CBSA Code"]] = r["CBSA Title"]
+pipeline/sources/cbsa_delineation.py:85:            principal.setdefault(r["CBSA Code"], []).append(
+pipeline/sources/cbsa_delineation.py:88:                    "place_geoid": r["FIPS State Code"].zfill(2) + r["FIPS Place Code"].zfill(5),
+pipeline/build/military.py:4:* Installations: MIRTA points in the lower 48 (closed and excess sites left out), with component, joint-base flag,
+pipeline/build/military.py:13:Also home to `Locator` (lon/lat → map km, US land cell, county, metro), shared with wonders.py.
+pipeline/build/military.py:29:            "cbsa_delineation", "cities.json"]
+pipeline/build/military.py:129:RANGE_RULE = (f"The {RANGES_N} largest MIRTA boundaries in the lower 48 (by area, at least {RANGE_MIN_KM2:.0f} km²; "
+pipeline/build/military.py:152:           "dollars follow the place of performance (OLDCC), not where bases are. Armed forces by county count where "
+pipeline/build/military.py:162:    """lon/lat → (x, y, US land cell) and map km → county GEOID / metro id / state abbr."""
+pipeline/build/military.py:170:        abbr_of = {s["fips"]: s["abbr"] for s in bounds["states"]}
+pipeline/build/military.py:174:        self.abbr_by_fips = abbr_of
+pipeline/build/military.py:175:        keep = self.county_set = set(world["counties"])
+pipeline/build/military.py:176:        self.county_ids, shapes = [], []
+pipeline/build/military.py:178:            if c["geoid"] in keep:
+pipeline/build/military.py:179:                self.county_ids.append(c["geoid"])
+pipeline/build/military.py:181:        self.county_index = ShapeIndex(shapes, 100.0)
+pipeline/build/military.py:185:        self.cbsa_of = {g: code for code, geoids in load_interim("cbsa_delineation")["counties"].items()
+pipeline/build/military.py:186:                        if code in self.cities for g in geoids}
+pipeline/build/military.py:209:    def county_at(self, x: float, y: float, cell: int | None = None) -> str | None:
+pipeline/build/military.py:210:        k = self.county_index.locate(x, y)
+pipeline/build/military.py:212:            return self.county_ids[k]
+pipeline/build/military.py:213:        if cell is not None and cell >= 0 and self.world["county"][cell] >= 0:  # just offshore: the hex's county
+pipeline/build/military.py:214:            return self.world["counties"][self.world["county"][cell]]
+pipeline/build/military.py:217:    def state_of(self, county: str | None, cell: int, filed: str | None = None) -> str | None:
+pipeline/build/military.py:218:        """The filed state if it is mapped, else the county's state, else the cell owner's. (wonders.py passes the
+pipeline/build/military.py:219:        publisher's state; military.py passes none, so the point's own county decides.)"""
+pipeline/build/military.py:222:        if county and self.abbr_by_fips.get(county[:2]) in self.mapped:
+pipeline/build/military.py:223:            return self.abbr_by_fips[county[:2]]
+pipeline/build/military.py:327:            dropped["outside the lower 48"] += 1
+pipeline/build/military.py:338:        county = loc.county_at(*loc.proj(p["lon"], p["lat"]), cell)
+pipeline/build/military.py:348:            "curated": curated, "area_km2": a, "cells": cells, "x": xs, "y": ys, "cell": cell, "county": county,
+pipeline/build/military.py:349:            "cbsa": loc.cbsa_of.get(county) if county else None,
+pipeline/build/military.py:350:            "state": loc.state_of(county, cell),  # where the point is, not where MIRTA files it
+pipeline/build/military.py:381:                continue  # neither a covered hex nor a mapped point: outside the lower 48
+pipeline/build/military.py:387:            # e.g. a range filed under AK/HI whose outline cannot be in the lower 48: covered_cells would be empty
+pipeline/build/military.py:406:def _county_key(name: str) -> str:
+pipeline/build/military.py:408:    for suf in (" city and borough", " census area", " municipality", " borough", " county", " parish"):
+pipeline/build/military.py:415:    """(state abbr, normalised county name) → GEOID on the map (None when ambiguous)."""
+pipeline/build/military.py:419:        if c["geoid"] not in world:
+pipeline/build/military.py:421:        k = (loc.abbr_by_fips.get(c["state_fips"]), _county_key(c["name"]))
+pipeline/build/military.py:422:        out[k] = None if k in out and out[k] != c["geoid"] else c["geoid"]
+pipeline/build/military.py:443:    county_hits = county_total = 0
+pipeline/build/military.py:451:            geoid = match.get((abbr, _county_key(c["county"])))
+pipeline/build/military.py:452:            county_total += 1
+pipeline/build/military.py:453:            county_hits += geoid is not None
+pipeline/build/military.py:454:            nm = c["county"]
+pipeline/build/military.py:455:            tops.append({"name": nm, "county": geoid, "contracts": _r(c["contracts"])})
+pipeline/build/military.py:470:    return dict(sorted(out.items())), unmatched, (county_hits, county_total)
+pipeline/build/military.py:476:def acs_sum(acs: dict, geoids, key: str):
+pipeline/build/military.py:477:    vals = [acs.get(f"0500000US{g}", {}).get(key) for g in geoids]
+pipeline/build/military.py:483:    by_county = defaultdict(list)
+pipeline/build/military.py:485:        if i["status"] == "act" and i["component"] not in GUARD and i["tier"] != "site" and i["county"]:
+pipeline/build/military.py:486:            by_county[i["county"]].append(i)
+pipeline/build/military.py:492:        sites = [i for g in members for i in by_county.get(g, [])]
+pipeline/build/military.py:548:                  "installations": "MIRTA installation points in the lower 48 that are active, semi-active or in "
+pipeline/build/military.py:609:    counties = {c["geoid"] for c in world.get("counties") or []}
+pipeline/build/military.py:642:        if i.get("county") is not None and counties and i["county"] not in counties:
+pipeline/build/military.py:643:            bad.append(f"{tag}: county {i['county']} not in world.json")
+pipeline/build/military.py:644:        if i.get("cbsa") is not None and city_ids and i["cbsa"] not in city_ids:
+pipeline/build/military.py:645:            bad.append(f"{tag}: cbsa {i['cbsa']} not in cities.json")
+pipeline/build/military.py:665:                if c.get("county") is not None and counties and c["county"] not in counties:
+pipeline/build/military.py:666:                    bad.append(f"state {abbr}: top county {c['county']} not in world.json")
+pipeline/build/lenses.py:1:"""Lenses = per-hex map overlays built from county data (and land cover).
+pipeline/build/lenses.py:3:Each US hex is sampled at 7 points (see world.py). A county's population is
+pipeline/build/lenses.py:5:in each hex, so every county's people are counted exactly once. Small counties
+pipeline/build/lenses.py:9:county lens is the mean of the counties in the hex, weighted by those people.
+pipeline/build/lenses.py:21:from .disasters import county_declarations
+pipeline/build/lenses.py:67:# County lenses: id → (how to compute the county value from ACS 5-year, lens metadata).
+pipeline/build/lenses.py:68:COUNTY_LENSES = {
+pipeline/build/lenses.py:217:    samples = world["county_samples"]
+pipeline/build/lenses.py:219:    state_index = {fips: i for i, fips in enumerate(world["states"])}
+pipeline/build/lenses.py:223:    county = []  # aligned with world["counties"]
+pipeline/build/lenses.py:224:    for geoid in world["counties"]:
+pipeline/build/lenses.py:225:        rec = acs.get("0500000US" + geoid, {})
+pipeline/build/lenses.py:227:        county.append(
+pipeline/build/lenses.py:228:            {"geoid": geoid, "pop": pop, **{lid: f(rec) for lid, (f, _) in COUNTY_LENSES.items()}}
+pipeline/build/lenses.py:236:    for k, c in enumerate(county):
+pipeline/build/lenses.py:239:        g = gaz["counties"].get(c["geoid"])
+pipeline/build/lenses.py:241:            lost.append(c["geoid"])
+pipeline/build/lenses.py:246:            cell = nearest_land(grid, owner, max(cell, 0), x, y, state_index.get(c["geoid"][:2], -1))
+pipeline/build/lenses.py:249:            lost.append(c["geoid"])
+pipeline/build/lenses.py:259:        parts = [(k, county[k]["pop"] * hits / total_hits[k]) for k, hits in Counter(x for x in s if x >= 0).items() if county[k]]
+pipeline/build/lenses.py:260:        parts += [(k, county[k]["pop"]) for k in small_by_cell.get(i, [])]
+pipeline/build/lenses.py:267:    total_counties = sum(c["pop"] for c in county if c)
+pipeline/build/lenses.py:281:            "description": "Residents per km² of land. Each county's population (ACS B01003) is spread over its "
+pipeline/build/lenses.py:282:            "hexes in proportion to how much of the county each hex covers.",
+pipeline/build/lenses.py:286:    for lid, (_, meta) in COUNTY_LENSES.items():
+pipeline/build/lenses.py:289:            vals = [(county[k][lid], p) for k, p in parts if county[k][lid] is not None]
+pipeline/build/lenses.py:313:    lenses += community_lenses(world["counties"], county, weights, acs)
+pipeline/build/lenses.py:328:# They are appended after the land lenses so the existing lenses keep their positions. Each county value
+pipeline/build/lenses.py:329:# is spread to hexes exactly like the lenses above (population-weighted over the hex's county parts).
+pipeline/build/lenses.py:330:# The county formulas live here so counties.json computes the identical numbers.
+pipeline/build/lenses.py:354:def faith_county(rec: dict | None) -> dict | None:
+pipeline/build/lenses.py:355:    """USRC county record → {"faith": adherents per 100 residents, "trad": {category: adherents}}; None if no data."""
+pipeline/build/lenses.py:369:def amenities_by_county(places: dict, geoids: list[str]) -> tuple[dict, dict]:
+pipeline/build/lenses.py:370:    """geoid → amenities index (100 − 10 × mean z of AMENITY_MEASURES), plus the z-score reference stats.
+pipeline/build/lenses.py:374:    rows = {g: places.get(g) for g in geoids}
+pipeline/build/lenses.py:400:    """Population-weighted mean of the county values over each hex's parts (None where no part has a value)."""
+pipeline/build/lenses.py:410:def community_lenses(geoids: list[str], county: list, weights, acs: dict) -> list[dict]:
+pipeline/build/lenses.py:414:        fc = [faith_county(usrc["data"]["counties"].get(g)) if county[k] else None for k, g in enumerate(geoids)]
+pipeline/build/lenses.py:416:        for i, parts in enumerate(weights):  # hex tradition: adherents of each tradition summed over the hex's county parts
+pipeline/build/lenses.py:419:                if fc[k] and county[k]["pop"]:
+pipeline/build/lenses.py:421:                        tot[t] += a * p / county[k]["pop"]
+pipeline/build/lenses.py:429:            "each county (members, their children and regular attenders, counted where the congregation meets) ÷ "
+pipeline/build/lenses.py:431:            "the file's rate columns. A county with a large church drawing from its neighbours can exceed 100; the "
+pipeline/build/lenses.py:443:            "hex in proportion to how much of each county the hex covers. 'Largest' can mean a plurality of a small "
+pipeline/build/lenses.py:450:        idx, stats = amenities_by_county(places["data"]["counties"], geoids)
+pipeline/build/lenses.py:455:            "unit": "index (100 = average county)", "format": "float", "scale": "linear", "higher_is": "good",
+pipeline/build/lenses.py:461:            "self-rated health (ghlth) and no leisure-time physical activity (lpa). Each z-score compares the county "
+pipeline/build/lenses.py:465:            "values": _spread(weights, [idx[g] if county[k] else None for k, g in enumerate(geoids)], 1),
+pipeline/build/lenses.py:470:        per = county_declarations(fema["data"], geoids)
+pipeline/build/lenses.py:477:            "description": f"Distinct FEMA major-disaster (DR) declarations naming the county from {start} to {as_of}, "
+pipeline/build/lenses.py:480:            "Connecticut's planning regions count a disaster declared for any old county they overlap.",
+pipeline/build/lenses.py:482:                       for v in _spread(weights, [per[g]["total"] if county[k] else None for k, g in enumerate(geoids)], 1)],
+pipeline/build/lenses.py:485:    vet = [veterans_share(acs.get("0500000US" + g, {})) if county[k] else None for k, g in enumerate(geoids)]
+pipeline/build/citizens.py:208:        out[c["id"]] = full_row(acs["cbsa"].get(c["id"]), national, bool(c.get("metro")))
+pipeline/build/disasters.py:1:"""disasters.json – FEMA major-disaster declarations by county and state, and NOAA billion-dollar disasters
+pipeline/build/disasters.py:4:Also the shared helper `county_declarations()`, used by the Disasters lens (lenses.py) and the
+pipeline/build/disasters.py:38:FEMA_RULE = ("Distinct major-disaster (DR) declarations naming the county since {start}, one per disaster number "
+pipeline/build/disasters.py:39:             "(FEMA lists New England towns separately under one county code); Biological (COVID-19) and emergency "
+pipeline/build/disasters.py:41:             "state only. Connecticut's planning regions count a disaster declared for any old county they overlap "
+pipeline/build/disasters.py:49:def _map_counties(geoids, ct: dict, on_map: set) -> set:
+pipeline/build/disasters.py:51:    for g in geoids:
+pipeline/build/disasters.py:58:def county_declarations(fema: dict, counties: list[str]) -> dict[str, dict]:
+pipeline/build/disasters.py:59:    """geoid → {"total", <type id>: n, "last_date"} for every county on the map (0 = none declared, a real zero)."""
+pipeline/build/disasters.py:84:    per = county_declarations(fema, counties)
+pipeline/build/disasters.py:85:    cols = ["geoid", "total", *TYPE_IDS, "last_date"]
+pipeline/build/disasters.py:169:        geoids = [c.get("geoid") if isinstance(c, dict) else c for c in world.get("counties") or []] or None
+pipeline/build/disasters.py:171:        geoids = None
+pipeline/build/disasters.py:175:    if cols != ["geoid", "total", *type_ids, "last_date"]:
+pipeline/build/disasters.py:180:        if isinstance(geoids, list) and [r[0] for r in rows] != geoids:
+pipeline/build/disasters.py:185:            fail(f"{len(bad)} county rows malformed or with types not summing to total (e.g. {bad[:3]})")
+pipeline/build/yields.py:98:        "Virginia's combined county + independent city areas BEA reports one figure, split here by population "
+pipeline/build/yields.py:171:# CAGDP2 lines that are the sum of other lines. BEA withholds (D) a county's line to protect one business, but the
+pipeline/build/yields.py:214:    suppresses complementary cells, so a county often has two or more unknown lines under a known parent; with
+pipeline/build/yields.py:264:    """BEA combination areas → component county FIPS, by matching names to the Gazetteer.
+pipeline/build/yields.py:266:    Virginia: 'Fairfax, Fairfax City + Falls Church, VA*' = Fairfax County + Fairfax city + Falls Church city.
+pipeline/build/yields.py:267:    Hawaii: 'Maui + Kalawao, HI*' = Maui County + Kalawao County.
+pipeline/build/yields.py:269:    by_name = {(g["usps"], g["name"].lower()): geoid for geoid, g in gaz_counties.items()}
+pipeline/build/yields.py:271:    for fips, name in bea["county_names"].items():
+pipeline/build/yields.py:277:        names = [f"{parts[0]} County"] + [
+pipeline/build/yields.py:278:            re.sub(r" City$", "", p) + (" city" if st == "VA" else " County") for p in parts[1:]
+pipeline/build/yields.py:282:            raise RuntimeError(f"cannot resolve BEA area {fips} {name!r} → {names}")
+pipeline/build/yields.py:283:        out[fips] = comps
+pipeline/build/yields.py:287:def sum_counties(fips_list: list[str], bea: dict, combos: dict, pop: dict, estimated: set | None = None) -> tuple[dict, bool]:
+pipeline/build/yields.py:289:    county value are added to `estimated`.
+pipeline/build/yields.py:291:    Withheld county lines are first recovered from their parent and sibling lines (fill_suppressed: exactly where
+pipeline/build/yields.py:292:    possible, else the parent's remainder split in the nation's proportions); a line is None if any county's value
+pipeline/build/yields.py:296:    wanted = set(fips_list)
+pipeline/build/states.py:6:Ranks are among the lower 48 + DC (1 = largest). The label anchor is the state's
+pipeline/build/states.py:162:    names = {s["fips"]: s for s in load_interim("census_boundaries")["states"]}
+pipeline/build/states.py:168:    for i, fips in enumerate(world["states"]):
+pipeline/build/states.py:169:        meta = names.get(fips, {"abbr": None, "name": fips})
+pipeline/build/states.py:170:        rec = acs.get("0400000US" + fips, {})
+pipeline/build/states.py:171:        econ = economy(rec, gdp_profile(bea["states"].get(fips), bea["year"]))
+pipeline/build/states.py:174:                "fips": fips,
+pipeline/build/states.py:178:                "growth": growth.state(fips),
+web/js/icons.js:841:  // ---- county lenses
+pipeline/build/cities.py:10:county samples are member counties), its yearly population series, ranks among all cities and
+pipeline/build/cities.py:25:REQUIRES = ["_world", "census_gazetteer", "acs_1yr", "acs_5yr", "cbsa_delineation", "bea_gdp", "pep_population"]
+pipeline/build/cities.py:28:NON_CONUS = {"AK", "HI", "PR"}
+pipeline/build/cities.py:29:CAPITAL_CBSA = "47900"  # Washington-Arlington-Alexandria, DC-VA-MD-WV
+pipeline/build/cities.py:30:DISPLAY_NAME = {"Boise City": "Boise"}  # official CBSA names that read oddly on a map
+pipeline/build/cities.py:33:    r" (city|town|village|borough|municipality|CDP|city and borough|urban county|"
+pipeline/build/cities.py:38:def parse_cbsa_name(full: str) -> tuple[str, list[str]]:
+pipeline/build/cities.py:71:def delineated_place(principals: list[dict], places_by_geoid: dict, name: str, states: list[str]):
+pipeline/build/cities.py:72:    """The OMB principal city that the CBSA title names first, as a Gazetteer place."""
+pipeline/build/cities.py:74:        place = places_by_geoid.get(p["place_geoid"])
+pipeline/build/cities.py:126:FOOTPRINT_MAJORITY = 4  # of a cell's 7 county samples
+pipeline/build/cities.py:132:    """CBSA code → US land cells where at least FOOTPRINT_MAJORITY of the 7 county samples are member counties."""
+pipeline/build/cities.py:133:    cbsa_of = {g: code for code, geoids in members.items() for g in geoids}
+pipeline/build/cities.py:134:    by_index = [cbsa_of.get(g) for g in world["counties"]]
+pipeline/build/cities.py:136:    for cell, s in enumerate(world["county_samples"]):
+pipeline/build/cities.py:151:    """{year: population} from the PEP metro file, or None (missing, or a different county list, as for growth)."""
+pipeline/build/cities.py:152:    rec = pep["cbsa"].get(code) if pep else None
+pipeline/build/cities.py:189:    deline = load_interim("cbsa_delineation")
+pipeline/build/cities.py:196:    state_index = {fips: i for i, fips in enumerate(world["states"])}
+pipeline/build/cities.py:197:    fips_of_usps = {g["usps"]: geoid[:2] for geoid, g in gaz["counties"].items()}
+pipeline/build/cities.py:201:    places_by_geoid = {p["geoid"]: p for p in gaz["places"]}
+pipeline/build/cities.py:202:    county_pop = {k[9:]: r.get("B01003_001") for k, r in acs5.items()}
+pipeline/build/cities.py:210:    for cbsa_id, rec in acs["cbsa"].items():
+pipeline/build/cities.py:211:        meta = gaz["cbsa"].get(cbsa_id)
+pipeline/build/cities.py:214:        short, states = parse_cbsa_name(meta["name"])
+pipeline/build/cities.py:215:        if states[0] in NON_CONUS:
+pipeline/build/cities.py:220:        place = delineated_place(deline["principal_cities"].get(cbsa_id, []), places_by_geoid, short, states)
+pipeline/build/cities.py:231:        members = deline["counties"].get(cbsa_id)
+pipeline/build/cities.py:234:            lines, split = sum_counties(members, bea, combos, county_pop, est)
+pipeline/build/cities.py:243:        g, why = growth.cbsa(cbsa_id, members)
+pipeline/build/cities.py:249:                "id": cbsa_id,
+pipeline/build/cities.py:254:                "capital": cbsa_id == CAPITAL_CBSA,
+pipeline/build/cities.py:262:                "pop_series": pop_series(pep, cbsa_id, members),
+pipeline/build/cities.py:271:        own = {state_index.get(fips_of_usps.get(u), -1) for u in c["states"]}
+pipeline/build/cities.py:272:        state = state_index.get(fips_of_usps.get(c["states"][0]), -1)
+pipeline/build/cities.py:316:        ("with a one-hex footprint (no cell with a county-sample majority)", own_only),
+pipeline/build/districts.py:1:"""Districts: real industry specialisation (BLS QCEW) as strategy-game districts, per metro and per county.
+pipeline/build/districts.py:6:disclosed county at all is null, never 0.
+pipeline/build/districts.py:121:       "are in every county and are left out.",
+pipeline/build/districts.py:138:    """Adds up QCEW county entries for a set of counties."""
+pipeline/build/districts.py:146:    def total(self, fips: list[str]) -> dict:
+pipeline/build/districts.py:149:        for f in fips:
+pipeline/build/districts.py:157:    def industry(self, codes: list[str], own: list[int], fips: list[str]) -> dict:
+pipeline/build/districts.py:158:        """{emp, wages, chg, suppressed} over counties; emp None when no county disclosed anything."""
+pipeline/build/districts.py:162:        for f in fips:
+pipeline/build/districts.py:209:def evaluate(m: Metrics, fips: list[str], total: int | None, wet: bool = True) -> list[dict]:
+pipeline/build/districts.py:217:        v = m.industry(d["naics"], d["own"], fips)
+pipeline/build/districts.py:225:            s = m.industry([code], d["own"], fips)
+pipeline/build/districts.py:272:# State capitals of the lower 48 (city name, state): 'Seat of government' goes only to metros holding one.
+pipeline/build/districts.py:352:        if i.get("research") == 1 and i.get("cbsa") and i.get("enrollment"):
+pipeline/build/districts.py:353:            r1.setdefault(i["cbsa"], []).append((i["name"].replace("-Main Campus", ""), i["enrollment"]))
+pipeline/build/districts.py:366:        fips = c.get("counties") or []
+pipeline/build/districts.py:367:        tot = m.total(fips)
+pipeline/build/districts.py:374:            v = m.industry([code], ALL_OWN, fips)
+pipeline/build/districts.py:388:        dists = evaluate(m, fips, total, c["id"] in wet)
+pipeline/build/districts.py:391:            "counties": [tot["known"], len(fips)],
+pipeline/build/districts.py:397:                    and m.industry(campus["naics"], campus["own"], fips)["suppressed"] > 0)
+pipeline/build/districts.py:424:                 "county_note": "County districts use the same rule without the Harbor water test."},
+web/js/world.js:401:/** Resolve a state reference (index, abbr, fips, or {abbr|fips|index}) to its index in world.states, or -1. */
+web/js/world.js:408:    ref = ref.abbr ?? ref.fips ?? null;
+web/js/world.js:412:  return states.findIndex((st) => st.abbr === s || st.fips === s);
+web/js/ui/tooltip.js:28:    const county = raw.county[i] >= 0 ? raw.counties[raw.county[i]].name + ", " : "";
+web/js/ui/tooltip.js:29:    lines.push(`${esc(county)}${esc(raw.states[o].name)}`);
+pipeline/build/resources.py:11:Each item is tagged with its state and (if any) the cities.json metro holding its hex's centre county,
+pipeline/build/resources.py:30:            "cbsa_delineation", "cities.json"]
+pipeline/build/resources.py:169:           "llc", "ranch", "county", "geothermal", "plant", "unit"}
+pipeline/build/resources.py:344:                           f"{m['type']} mine, {_tidy(m['operator'])}{emp}, {m['county']} County, {m['state']} ({coal['year']})",
+pipeline/build/resources.py:462:    """Set each item's `state` and `cbsa` (cities.json id of the CBSA whose member counties hold the county at
+pipeline/build/resources.py:467:    abbr_of = {s["fips"]: s["abbr"] for s in bounds}
+pipeline/build/resources.py:472:    cbsa_of = {g: code for code, geoids in load_interim("cbsa_delineation")["counties"].items()
+pipeline/build/resources.py:473:               if code in city_ids for g in geoids}
+pipeline/build/resources.py:474:    owner, county, geoids = world["owner"], world["county"], world["counties"]
+pipeline/build/resources.py:479:        it["cbsa"] = cbsa_of.get(geoids[county[c]]) if county[c] >= 0 else None
+web/js/main.js:597:  // #state= accepts a FIPS code ("48", "6"), a postal code ("TX", "tx") or a name ("Texas"). Links keep the form
+web/js/main.js:598:  // they were opened with; the app itself writes FIPS.
+web/js/main.js:615:          state: stateHashRef && stateHashRef.idx === state.selectedState ? stateHashRef.raw : w.raw.states[state.selectedState]?.fips,
+web/js/ui/pedia.js:30:      <p>The lower 48 states are projected (Albers equal-area) and cut into ${data.world.grid.cols}×${data.world.grid.rows}
+web/js/ui/pedia.js:31:      hexes, each ${data.world.grid.radius * 2} km corner to corner. Each hex belongs to the state and county under its centre.
+web/js/ui/pedia.js:85:      <p>Lenses recolour the map by one measure, built from county data (${esc(data.lenses.vintage)}). Each hex is sampled
+web/js/ui/pedia.js:86:      at 7 points. A county covering some of them is assumed to cover that share of the hex. Small dense counties that no
+web/js/ui/statePanel.js:14:  // states.json is in the same order as world.json states; fall back to matching by fips.
+web/js/ui/statePanel.js:16:  if (st && geo.fips && st.fips && st.fips !== geo.fips) st = ctx.states.find((s) => s.fips === geo.fips);
+web/js/ui/statePanel.js:39:    sub: `${esc(abbr)}${geo.fips ? ` · FIPS ${esc(geo.fips)}` : ""}`,
+web/js/ext/advisors/core/frame.js:7://   landBox(app)                  → km bbox of the lower 48 (cached)
+web/js/ext/advisors/views/commerce.js:275:    pBody.insertAdjacentHTML("beforeend", swatchLegend(PK) + `<p class="adv-note">Top 15 of ${int(ports.length)} principal ports in the lower 48 (short tons).</p>`);
+web/js/ext/advisors/core/data.js:11:const COUNTY_LENS = {
+web/js/ext/advisors/core/data.js:15:  // county lenses: Religion Census, CDC PLACES wellbeing (id amenities), FEMA disasters, ACS veterans
+web/js/ext/advisors/core/data.js:18:// County measures we can roll up to states and metros as population-weighted means.
+web/js/ext/advisors/core/data.js:22:// County counts summed to states and metros, with their share recomputed from the implied denominators
+web/js/ext/advisors/core/data.js:23:// (count ÷ share = the county's base population), so the area's share is exact, not a mean of county shares.
+web/js/ext/advisors/core/data.js:39:  const countyOf = w.raw.county || [];
+web/js/ext/advisors/core/data.js:44:  const countyCells = new Map();
+web/js/ext/advisors/core/data.js:50:    const c = countyOf[i];
+web/js/ext/advisors/core/data.js:52:      if (!countyCells.has(c)) countyCells.set(c, []);
+web/js/ext/advisors/core/data.js:53:      countyCells.get(c).push(i);
+web/js/ext/advisors/core/data.js:64:  const countyVintage = counties?.vintage || "ACS 5-year";
+web/js/ext/advisors/core/data.js:87:      unit: f.unit, higher_is: f.higher_is, source: f.source || "acs_5yr", group: groupOf(k), lens: COUNTY_LENS[k],
+web/js/ext/advisors/core/data.js:88:      description: k === "density" ? `Residents ÷ land area, summed over member counties (${countyVintage}).`
+web/js/ext/advisors/core/data.js:89:        : `${f.description} Rolled up from counties as a population-weighted mean${approx ? " (an approximation: not the area's own figure)" : ""}${f.source === "acs_5yr" || !f.source ? ` (${countyVintage})` : ""}.`,
+web/js/ext/advisors/core/data.js:96:      F(n, fn.label, fn.format, { unit: fn.unit, source: fn.source, group: groupOf(n), description: `${fn.description} Summed over member counties (${countyVintage}).`, derived: true }),
+web/js/ext/advisors/core/data.js:97:      F(p, fp.label, fp.format, { unit: fp.unit, source: fp.source, group: groupOf(p), lens: COUNTY_LENS[p], description: `${fp.description} Summed counts over member counties ÷ their summed base populations (${countyVintage}).`, derived: true }),
+web/js/ext/advisors/core/data.js:127:        // A county with a zero count (share 0) has no implied base: it is estimated from its population at the
+web/js/ext/advisors/core/data.js:128:        // base-to-population ratio of the other counties (if every county is zero the share stays null, not 0).
+web/js/ext/advisors/core/data.js:138:      add(roll.metros, r[col.cbsa], r);
+web/js/ext/advisors/core/data.js:176:    if (typeById.get(it.type)?.unit !== "MW" || !fin(it.value) || !it.cbsa) return;
+web/js/ext/advisors/core/data.js:177:    mwByMetro.set(it.cbsa, (mwByMetro.get(it.cbsa) || 0) + it.value);
+web/js/ext/advisors/core/data.js:231:    const countyRows = cRows.map(({ r, i }) => {
+web/js/ext/advisors/core/data.js:234:      v.metro = v.cbsa ? cityName.get(v.cbsa) || null : null;
+web/js/ext/advisors/core/data.js:236:      return { key: v.geoid, name: shortCounty(v.name), full: v.name, sub: v.state, level: "counties", ref: i, v };
+web/js/ext/advisors/core/data.js:238:    // counties.json rows follow world.json counties; map by geoid anyway in case they ever diverge.
+web/js/ext/advisors/core/data.js:239:    const worldIdx = new Map((w.raw.counties || []).map((c, k) => [c.geoid, k]));
+web/js/ext/advisors/core/data.js:240:    for (const row of countyRows) row.ref = worldIdx.get(row.key) ?? row.ref;
+web/js/ext/advisors/core/data.js:241:    const rowByWorld = new Map(countyRows.map((r) => [r.ref, r]));
+web/js/ext/advisors/core/data.js:242:    // Counties smaller than a hex own no cell: counties.json `cell` (the hex nearest the county's centre) stands in.
+web/js/ext/advisors/core/data.js:243:    const cellsOfRow = (r) => countyCells.get(r.ref) || (Number.isInteger(r.v.cell) ? [r.v.cell] : []);
+web/js/ext/advisors/core/data.js:244:    const fields = counties.fields.filter((f) => f.key !== "cbsa" && f.key !== "geoid" && f.key !== "cell").map((f) => ({
+web/js/ext/advisors/core/data.js:245:      ...F(f.key, f.key === "name" ? "County" : f.label, f.format, { unit: f.unit, higher_is: f.higher_is, source: f.source, description: f.description, lens: COUNTY_LENS[f.key], group: groupOf(f.key) }),
+web/js/ext/advisors/core/data.js:247:    fields.splice(2, 0, F("metro", "Metro", "text", { group: "Name", description: "The metro or micro area the county belongs to (OMB), if it is on the map." }));
+web/js/ext/advisors/core/data.js:249:      id: "counties", label: "Counties", noun: "county",
+web/js/ext/advisors/core/data.js:250:      rows: countyRows, fields,
+web/js/ext/advisors/core/data.js:256:      rowAtCell: (cell) => (countyOf[cell] >= 0 ? rowByWorld.get(countyOf[cell]) || null : null),
+web/js/ext/advisors/core/data.js:259:        // A county smaller than a hex owns no cell: frame its metro instead, or open its state.
+web/js/ext/advisors/core/data.js:260:        if (!cells.length && row.v.cbsa) cells = cities.find((c) => c.id === row.v.cbsa)?.footprint || [];
+web/js/ext/advisors/core/data.js:276:    app, nation, nat, vintage, countyVintage, countiesOffMap,
+web/js/ext/advisors/core/data.js:278:    stateCells, countyCells, cellMetro, metroByCity,
+web/js/ext/advisors/core/data.js:284:/** "Los Angeles County" → "Los Angeles Co.", "Orleans Parish" → "Orleans Par." (tables and chart labels). */
+web/js/ext/advisors/core/data.js:285:export function shortCounty(name) {
+web/js/ext/advisors/core/data.js:286:  return String(name || "").replace(/ County$/, " Co.").replace(/ Parish$/, " Par.");
+web/js/ext/advisors/core/data.js:354:  const byState = instBy("state"), byMetro = instBy("cbsa");
+web/js/ext/advisors/core/data.js:413:      F4("districts", "Districts", "text", { source: "bls_qcew", group: "Districts", description: `Industry districts the county qualifies for, strongest first (${vint}). ${d.rule?.county_note || ""}` }),
+web/js/ext/advisors/core/data.js:445:    F4("cz_median_age", "Median age (1-yr)", "years", { unit: "years", source: "acs_1yr", group: grp.age, description: `Median age of residents, ACS B01002 (${vint}): the area's own median, unlike the county roll-up.` }),
+web/js/ext/advisors/core/link.js:32:  // A hovered county can be a handful of pixels across, and a hovered place can sit under the dock. While the
+web/js/ext/advisors/views/knowledge.js:74:    el.insertAdjacentHTML("beforeend", `<p class="adv-empty pad">counties.json is not built, so the county charts are missing.</p>`);
+web/js/ext/advisors/views/knowledge.js:126:    fmt: (v) => fmtShort("pct", v), unitLabel: "counties", label: "Histogram of county broadband shares",
+web/js/ext/advisors/views/knowledge.js:131:    caption: "County broadband", rank: true, maxHeight: 240, search: "Search counties",
+web/js/ext/advisors/views/knowledge.js:134:      { key: "name", label: "County", align: "l", value: (r) => r.name, html: (r) => `${esc(r.name)} <span class="sub">${esc(r.sub)}</span>` },
+web/js/ext/advisors/views/knowledge.js:146:    `Degrees and broadband are ${esc(data.countyVintage)} county figures; metro values here are population-weighted roll-ups of their counties.`,
+web/js/ext/advisors/views/military.js:2:// (OLDCC), garrison metros, and veterans and armed-forces residents by county (ACS, counties.json).
+web/js/ext/advisors/views/military.js:9:import { countyLens, stateLens } from "../core/lenses.js";
+web/js/ext/advisors/views/military.js:70:  const afLens = () => countyLens(data, "armed_forces_pct", {
+web/js/ext/advisors/views/military.js:72:    description: "Active-duty service members among residents aged 16+, by county, counted where they live (ACS 5-year B23025). Each hex takes the county at its centre.",
+web/js/ext/advisors/views/military.js:91:    note: `Every active DoD site in the lower 48: circle area follows the land inside its boundary (capped at ${int(AREA_CAP)} km²; sites without a boundary are dots). ${esc(mil.rules?.tier || "")}`,
+web/js/ext/advisors/views/military.js:227:      ${sp?.top_counties?.length ? `<h4 class="adv-h4">Contract dollars by county</h4><div class="adv-chiplist">${sp.top_counties.map((c, i) => `<button type="button" class="adv-mini" data-county="${i}"${c.county ? "" : " disabled title=\"Not a county on the map (old Connecticut counties, Alaska, Hawaii)\""}>${esc(c.name)} <b>${money(c.contracts)}</b></button>`).join("")}</div>` : ""}
+web/js/ext/advisors/views/military.js:229:    detail.querySelectorAll("[data-county]").forEach((b) => {
+web/js/ext/advisors/views/military.js:230:      const c = sp.top_counties[+b.dataset.county];
+web/js/ext/advisors/views/military.js:231:      const row = c.county ? counties?.byKey.get(c.county) : null;
+web/js/ext/advisors/views/military.js:278:    note: `Civilian veterans 18+ and active-duty residents 16+, counted where they live (${esc(vint.acs || data.countyVintage)}). State and metro shares are summed counts ÷ summed bases of their counties.`,
+web/js/ext/advisors/views/military.js:301:  vBody.insertAdjacentHTML("beforeend", `<p class="adv-note">Counties of 10,000+ people only (small-county estimates are noisy).</p>`);
+web/js/ext/advisors/views/economy.js:204:  el.insertAdjacentHTML("beforeend", sourcesHtml(data, ["bea_gdp", "acs_1yr", "pep_population", "cbsa_delineation"], [
+web/js/ext/advisors/core/lenses.js:78: * A county column as a map lens (each hex takes the value of the county at its centre). For counties.json columns
+web/js/ext/advisors/core/lenses.js:82:export function countyLens(data, key, opts = {}) {
+web/js/ext/advisors/core/lenses.js:83:  return memo(data, `county-${key}`, () => {
+web/js/ext/advisors/core/lenses.js:90:      id: `adv-county-${key}`, group: opts.group || "people", name: opts.name || f?.label || key,
+web/js/ext/advisors/core/lenses.js:100:/** A per-state value as a map lens. valueOf(abbr) → number | null. opts as countyLens plus id. */
+web/js/ext/advisors/views/culture.js:156:    fBody.insertAdjacentHTML("beforeend", `<p class="adv-note">State figures are population-weighted means of county rates (≈). Adherents are counted where congregations meet, so a county can pass 100.</p>`);
+web/js/ext/advisors/views/culture.js:168:      fmt: (v) => v.toFixed(0), unitLabel: "counties", label: "Histogram of county Amenities index",
+web/js/ext/advisors/views/culture.js:169:      colorOf: (v) => aColor(v), markers: [{ v: 100, label: "average county" }],
+web/js/ext/advisors/views/culture.js:176:        { key: "name", label: "County", align: "l", width: "minmax(0,1.6fr)", value: (r) => r.name, html: (r) => `${esc(r.name)} <span class="sub">${esc(r.sub)}</span>` },
+web/js/ext/advisors/views/culture.js:197:      "A FEMA declaration is an administrative act that unlocks federal aid, not a measure of damage; Connecticut's planning regions count a disaster declared for any old county they overlap, which can overstate them.",
+web/js/ext/advisors/views/culture.js:204:  let dState = null, dCounty = null;
+web/js/ext/advisors/views/culture.js:218:    // County rows by geoid.
+web/js/ext/advisors/views/culture.js:221:    const cRows = new Map((fema.counties?.rows || []).map((r) => [r[ci.geoid], r]));
+web/js/ext/advisors/views/culture.js:261:      dCounty = createTable(dSec, {
+web/js/ext/advisors/views/culture.js:264:          { key: "name", label: "County", align: "l", width: "minmax(0,1.6fr)", value: (r) => r.name, html: (r) => `${esc(r.name)} <span class="sub">${esc(r.sub)}</span>` },
+web/js/ext/advisors/views/culture.js:329:      dCounty?.setHot(c ? c.key : null, false);
+web/js/ext/cityView/districts.js:184:    lead = `<p class="cv-lead">BLS publishes no county employment for ${esc(m.city.name)}'s member counties, so it has no industry districts.</p>`;
+web/js/ext/cityView/districts.js:204:    <p class="cv-note">${esc(ddata.vintage || "BLS QCEW")}, all ownerships (federal and state only for the Government plaza and Encampment). ×N = location quotient; ≥ = a lower bound (BLS withheld a county's figure).${
+web/js/ext/advisors/views/prosperity.js:104:      fmt: (v) => fmtShort("pct", v), unitLabel: "counties", label: "Histogram of county poverty rates",
+web/js/ext/advisors/views/prosperity.js:106:      markers: fin(usPov) ? [{ v: usPov, label: `Lower 48 ${pct(usPov)}` }] : [],
+web/js/ext/advisors/views/prosperity.js:110:      caption: "County poverty rates", rank: true, maxHeight: 240, rows: counties.rows.filter((r) => fin(r.v.poverty)), search: "Search counties",
+web/js/ext/advisors/views/prosperity.js:112:        { key: "name", label: "County", align: "l", value: (r) => r.name, html: (r) => `${esc(r.name)} <span class="sub">${esc(r.sub)}</span>` },
+web/js/ext/advisors/views/prosperity.js:159:    `Metro and state figures are ${esc(data.vintage)}; county figures are ${esc(data.countyVintage)} (five years pooled) and run lower in fast-rising markets.`,
+web/js/ext/advisors/views/people.js:65:    el.insertAdjacentHTML("beforeend", `<p class="adv-empty pad">counties.json is not built, so the county charts are missing.</p>`);
+web/js/ext/advisors/views/people.js:71:  const dBody = section(el, { title: "How crowded", note: "Counties by residents per km² (log scale). Switch to <i>people</i> to weight each county by its population: most Americans live in the dense tail. Hover a bar to see those counties; click to keep them outlined." });
+web/js/ext/advisors/views/people.js:99:      label: "Histogram of county population density",
+web/js/ext/advisors/views/people.js:115:  const aBody = section(el, { title: "Age and immigration", note: "Each dot is a county: median age across, share born abroad up, size = population, colour = density. Drag a rectangle to select counties; they light up on the map. Hover the map to find a county here." });
+web/js/ext/advisors/views/people.js:132:    refX: fin(medianOf(counties.rows, "median_age")) ? [{ v: medianOf(counties.rows, "median_age"), label: "median county" }] : [],
+web/js/ext/advisors/views/people.js:155:    `County figures are ${esc(data.countyVintage)} averages (five years pooled), so they lag the 1-year metro and state numbers.`,
+web/js/ext/advisors/views/people.js:156:    "A county's dot shows its median age; the median of a group of counties is not the average of their medians.",
+web/js/ext/advisors/views/explorer.js:26:  // county lenses, military, industry districts, citizens
+web/js/ext/advisors/views/explorer.js:356:      "Columns marked ≈ are population-weighted means of county values: a fair guide, not the true median of the area.",
+web/js/ext/advisors/views/explorer.js:357:      `Metro and state data are ${esc(data.vintage)}; county data are ${esc(data.countyVintage)}. GDP is BEA, counted where the work is done; jobs are counted where people live.`,
+web/js/ext/advisors/views/land.js:49:  const cBody = section(el, { title: "What covers the country", kicker: "Lower 48", note: "Share of the land in each cover type (NLCD 2021, averaged over every hex). Hover a type to light up the hexes where it is the largest cover; click to keep them lit." });
+web/js/ext/cityView/screen.js:116:    ? `On the map each metro hex shows <b>≈ residents</b> (county population density × hex area, an estimate) and its
+web/js/ext/cityView/screen.js:154:  if (!data || !Array.isArray(data.rows)) return `<p class="muted cv-note">County table not available.</p>`;
+web/js/ext/cityView/screen.js:157:  const rows = data.rows.filter((r) => want.has(r[col.geoid])).sort((a, b) => (b[col.population] || 0) - (a[col.population] || 0));
+web/js/ext/cityView/screen.js:158:  if (!rows.length) return `<p class="muted cv-note">No county rows for this metro.</p>`;
+web/js/ext/cityView/screen.js:163:    <div class="cv-cr cv-cr-h" role="row"><span role="columnheader">County</span><span role="columnheader">People</span><span role="columnheader">/km²</span><span role="columnheader">Income</span></div>
+web/js/ext/cityView/screen.js:169:    <p class="cv-note">ACS 5-year county estimates${vint}.</p>
+web/js/ext/cityView/screen.js:200:    ? `<div class="cv-ind und" title="BEA withholds some county figures to protect individual businesses: ${esc(d.missing.map((k) => nat.industries?.[k] || k).join(", ") || "several industries")}. This is the metro's GDP minus every disclosed industry.">
+web/js/ext/cityView/screen.js:227:    <p class="cv-note">${esc(nat.gdp_vintage || "BEA GDP by county")}, current dollars, counted where the work is done; shares are of the metro's total GDP. ×N = the industry's share of GDP compared with its share of U.S. GDP.${
+web/js/ext/cityView/screen.js:228:      gi.some((d) => d.estimated) ? " ≈ includes an estimate where BEA withholds a small county's figure (its sector total, split in U.S. proportions)." : ""}${
+web/js/ext/cityView/screen.js:330:    estimates; ACS 5-year county estimates; EIA, MSHA and USGS sites. Ranks are among all ${m.cityList.length} metro and micro areas on the map.
+web/js/ext/cityView/screen.js:434:  }, () => { if (host.isConnected) host.innerHTML = `<p class="muted cv-note">County table not available.</p>`; });
+web/js/ext/cityView/index.js:403:    if (e.resource && m && e.resource.cbsa === m.city.id) {
+web/js/ext/cityView/model.js:124:  // Resource sites of the metro (resources.json items tagged with this cbsa), biggest first per type.
+web/js/ext/cityView/model.js:129:    if (it.cbsa === city.id) sites.push({ item: it, index, type: typeById.get(it.type) || null });
+docs/DATA_CONTRACTS.md:15:* The **`_world` interim** (made by `world`) holds: `grid`, `projection` (`MapProjection` kwargs), `owner`, `county`,
+docs/DATA_CONTRACTS.md:16:  `county_samples` (7 county indices per US cell, `[]` for other cells; sample 0 = centre), `states` (fips list, same order as
+docs/DATA_CONTRACTS.md:17:  world.json states), `counties` (geoid list), `water`, `cover`, `pct` (same as world.json). Builders that need to know whether a
+docs/DATA_CONTRACTS.md:32:  (`geos["0100000US"]`), the states (`geos["0400000USss"]`) and every CBSA (`cbsa["<5-digit code>"]`): `b01003 c24030 b19025
+docs/DATA_CONTRACTS.md:36:  CBSAs out of a table entirely (C24010 has 520 of 536 CBSAs, C08301 525, B05002 535): the CBSA's record then simply lacks
+docs/DATA_CONTRACTS.md:48:  "county": [int],   // index into counties, -1 if none
+docs/DATA_CONTRACTS.md:65:  "states":   [{"fips": "01", "abbr": "AL", "name": "Alabama"}],
+docs/DATA_CONTRACTS.md:66:  "counties": [{"geoid": "01001", "name": "Autauga County"}],
+docs/DATA_CONTRACTS.md:82:  "id": "35620",                  // 5-digit CBSA code
+docs/DATA_CONTRACTS.md:92:  "gdp_by_industry": {"manufacturing": 1.2e11, "...": null},  // optional. BEA-withheld (D) county values are
+docs/DATA_CONTRACTS.md:95:  "gdp_estimated": ["utilities"],   // optional: industries whose value includes an apportioned county figure, or null
+docs/DATA_CONTRACTS.md:97:  "counties": ["34003", "36005", "..."],                  // member county GEOIDs (OMB delineation, list 1), sorted
+docs/DATA_CONTRACTS.md:107:  a city when at least 4 of its 7 county samples (`_world.county_samples`) fall in the CBSA's member counties. The
+docs/DATA_CONTRACTS.md:111:* **`counties`**: the CBSA's member counties from the OMB delineation (`cbsa_delineation`, list 1), the same list GDP is
+docs/DATA_CONTRACTS.md:112:  summed over. Some may be outside the map's county list (none are, today).
+docs/DATA_CONTRACTS.md:115:  CBSA is not in the estimates or its county list there differs from the delineation (the same guard as `growth`).
+docs/DATA_CONTRACTS.md:126:like for like: no county added or dropped between the two years (e.g. Chicago without Kenosha County in both years,
+docs/DATA_CONTRACTS.md:133:* for cities: the CBSA is not in the PEP metro file, or its member counties there differ from the OMB delineation
+docs/DATA_CONTRACTS.md:134:  the rest of the map uses (`cbsa_delineation`). See `pipeline/build/growth.py`.
+docs/DATA_CONTRACTS.md:142:`yields`, `jobs`, medians, `unemployment`, `rent_burden`, `gdp`, …) plus `fips`, `abbr`, `name`,
+docs/DATA_CONTRACTS.md:210:**County lenses from the Religion Census, CDC PLACES, FEMA and ACS veterans** (ids are a contract with the frontend, which may link to them):
+docs/DATA_CONTRACTS.md:214:| `faith` | `faith` (group "Faith") | `float`, unit `adherents per 100 residents`, domain clamped to `[0, 100]` | 2020 U.S. Religion Census adherents ÷ 2020 population × 100 (compute it; do not trust the RATE columns), per county spread to hexes like the other county lenses. Can exceed 100 (adherents are counted where the congregation is) | required: counts congregations' adherents where they worship, not residents' beliefs; about half of Americans are counted; some traditions (notably historically Black churches) are under-reported; 2020 data |
+docs/DATA_CONTRACTS.md:215:| `faith_tradition` | `faith` | `category`: `evangelical`, `mainline`, `black_protestant`, `catholic`, `orthodox`, `lds`, `other` (Latter-day Saints split out of ARDA's "Other") | the county's largest tradition by adherents; null where no adherents were reported | same caveat |
+docs/DATA_CONTRACTS.md:217:| `disasters` | `hazards` (group "Hazards") | `int`, unit `declarations` | distinct FEMA major-disaster (DR) declarations naming the county since 2000 (Biological/COVID excluded; deduplicated by disaster number) | required: a declaration is an administrative act, not a measure of damage |
+docs/DATA_CONTRACTS.md:224:existing lenses keep their array positions; every county value is spread to hexes with the same population weights as
+docs/DATA_CONTRACTS.md:225:the other county lenses, and the county formulas are shared with counties.json):
+docs/DATA_CONTRACTS.md:227:* `faith` (source `usrc_2020`): county `adherents / POP2020 × 100` (1 decimal); hex = population-weighted mean;
+docs/DATA_CONTRACTS.md:232:  tradition with the most adherents after summing each county's adherents × the share of the county in the hex; null
+docs/DATA_CONTRACTS.md:237:  `index (100 = average county)`, 1 decimal. Null for KY, PA (and Loving County, TX). PLACES already uses CT planning
+docs/DATA_CONTRACTS.md:239:* `disasters` (`fema_declarations`): hex = population-weighted mean of the county counts **rounded to a whole number**
+docs/DATA_CONTRACTS.md:240:  (`format: int`); no nulls (0 = no declaration, a real zero). CT regions count a disaster declared for any old county
+docs/DATA_CONTRACTS.md:261:in a hex another state owns) and `"cbsa": "38060"` (the id of the
+docs/DATA_CONTRACTS.md:262:cities.json city whose member counties contain the county at the cell's centre, `world.county[cell]`, or `null`).
+docs/DATA_CONTRACTS.md:281:One row per county on the map (the lower 48 + DC, world.json `counties` order), **column-oriented**:
+docs/DATA_CONTRACTS.md:288:  "columns": ["geoid", "name", "state", "population", "land_km2", "density", "income", "home_value", "poverty",
+docs/DATA_CONTRACTS.md:290:              "forest", "crop", "pasture", "developed", "cbsa", "cell"],
+docs/DATA_CONTRACTS.md:291:  "rows": [["01001", "Autauga County", "AL", 59285, 1539.6, 38.5, 69841, 197900, 0.11, 39.1, ...,  "33860"]]
+docs/DATA_CONTRACTS.md:295:`rows[i][j]` is column `columns[j]` of county i; `fields` describes each column (`fields[j].key == columns[j]`).
+docs/DATA_CONTRACTS.md:296:`format` is one of the lens formats plus `text` (geoid, name, state, cbsa) and `km2`; as in lenses, `pct` values are
+docs/DATA_CONTRACTS.md:297:**0..1 fractions**. County metrics are computed exactly as the matching lenses (lens id `age` → `median_age`, `home` →
+docs/DATA_CONTRACTS.md:299:`pasture`, `developed`, same groupings as world.json `pct`) are the mean of the hex shares over the county's sample
+docs/DATA_CONTRACTS.md:300:points (`_world.county_samples`: a hex counts once per sample of the county in it), `null` for small counties that no
+docs/DATA_CONTRACTS.md:301:sample hits. `cbsa` is the cities.json id of the metro/micro area the county belongs to (OMB delineation), or `null`
+docs/DATA_CONTRACTS.md:302:(not in a CBSA, or in one too small for ACS 1-year data and so not in cities.json). `cell` (format `int`) is a
+docs/DATA_CONTRACTS.md:303:representative US land cell: the one nearest the county's Gazetteer centre point, in its own state where possible, so a
+docs/DATA_CONTRACTS.md:304:county smaller than a hex can still be ringed and framed. `null` always means no data.
+docs/DATA_CONTRACTS.md:312:Categorical county columns are `text` (the category id), not `category`.
+docs/DATA_CONTRACTS.md:322:  unless stated. `x`, `y` = map km. `county` = 5-digit GEOID from world.json `counties` (or null), `cbsa` = a cities.json
+docs/DATA_CONTRACTS.md:360:                "figures": {"executive": 4, …}} | null,      // null when Census left the CBSA out of C24010
+docs/DATA_CONTRACTS.md:371:  present (a category can be 0). A row is null when Census left the CBSA out of that table (2025: 15 cities have no
+docs/DATA_CONTRACTS.md:396:           "harbor_needs_water": true, "badge_lq": 6.0, "badge_share": 0.03, "college_share": 0.15, "text": "…(quote this in the UI)…", "county_note": "…"},
+docs/DATA_CONTRACTS.md:424:  } | null},                                                    // null: no member county has QCEW data
+docs/DATA_CONTRACTS.md:426:}                                                               // (no Harbor water test), every county with a total
+docs/DATA_CONTRACTS.md:456:  `basis: "ipeds"`: when no Campus district passes because BLS withheld some of a member county's Campus rows, and R1
+docs/DATA_CONTRACTS.md:460:* Suppressed county rows (`disclosure_code` N, published as 0) are left out of the sums: `suppressed` = how many member
+docs/DATA_CONTRACTS.md:462:  disclosed county at all is null, never 0. Big single employers are often withheld (e.g. the University of Michigan in
+docs/DATA_CONTRACTS.md:489:             "x": …, "y": …, "cell": 9123, "county": "48201", "cbsa": "26420", "state": "TX"}],     // sorted by rank
+docs/DATA_CONTRACTS.md:492:                "x": …, "y": …, "cell": …, "county": …, "cbsa": …, "state": "GA"}]   // sorted by enplanements, desc
+docs/DATA_CONTRACTS.md:504:* **Ports**: USACE principal ports in the lower 48 (port-area centroid; long river ports are approximate). **Airports**:
+docs/DATA_CONTRACTS.md:509:  port's may be on water). `county`/`cbsa` come from that cell's centre county (OMB delineation, cities.json ids only).
+docs/DATA_CONTRACTS.md:540:  (same CSA/CBSA code) are **merged** into one zone: `id` = its lowest FAF code, `faf` lists the parts. Member counties
+docs/DATA_CONTRACTS.md:541:  come from the 2023 OMB delineation (CSA or CBSA code within the part's state; Knoxville's 2017 CSA 314 is today's 315);
+docs/DATA_CONTRACTS.md:582:                     "x": …, "y": …, "cell": …, "county": "37051" | null, "cbsa": "22180" | null,
+docs/DATA_CONTRACTS.md:583:                     "state": "NC",                        // where the point lies (county, else hex owner)
+docs/DATA_CONTRACTS.md:601:                 "top_counties": [{"name": "Onslow", "county": "37133" | null, "contracts": …}],   // top 10, OLDCC names
+docs/DATA_CONTRACTS.md:624:* Installation-level headcounts are not published; never invent them. Veterans and armed forces by county live in
+docs/DATA_CONTRACTS.md:626:* `top_counties[].county` is null where OLDCC's county name does not match one on the map (Connecticut: OLDCC uses the
+docs/DATA_CONTRACTS.md:629:* Not on the map: sites outside the lower 48 and a few island sites with no US land hex within two rings (Key West,
+docs/DATA_CONTRACTS.md:654:               "county": "37173" | null, "cbsa": "…" | null, "state": "NC", "curated": false,
+docs/DATA_CONTRACTS.md:656:               "state_note": "…"}]                // optional: why state/county differ from the publisher's (Statue of Liberty → NY)
+docs/DATA_CONTRACTS.md:676:* `state`/`county`: the publisher's filed state wins when the point lands across a border river on the 1:20M county
+docs/DATA_CONTRACTS.md:679:  but Liberty Island is part of New York County, so `state` "NY", `county` "36061" with a `state_note`.
+docs/DATA_CONTRACTS.md:692:    "rule": "Distinct major-disaster (DR) declarations naming the county …",   // full text, quote it in the UI
+docs/DATA_CONTRACTS.md:696:    "counties": {"columns": ["geoid", "total", "hurricane", "flood", "fire", "severe_storm", "winter", "other", "last_date"],
+docs/DATA_CONTRACTS.md:702:                // declared within recent_days of as_of, newest first; counties = map GEOIDs only (CT mapped to regions),
+docs/DATA_CONTRACTS.md:703:                // areas = FEMA's designated-county count (also counts areas off the map, e.g. Alaska or Puerto Rico)
+docs/DATA_CONTRACTS.md:719:helper `disasters.county_declarations(fema_interim, geoids)` gives the per-county counts used by the `disasters` lens,
+docs/DATA_CONTRACTS.md:737:  `selectedCity` (a city object or null), `selectedState` (a state index, abbr, fips or `{index|abbr|fips}`, or null;
+docs/DATA_CONTRACTS.md:806:**URL.** Core keys: `lens`, `city` (CBSA id), `state`, `at`, plus extension keys (`advisor`, `layers`, ...).
+docs/DATA_CONTRACTS.md:807:* `#state=` accepts a FIPS code (`48`, `6`), a postal code (`TX`, `tx`) or a state name; a link keeps the form it
+docs/DATA_CONTRACTS.md:830:`cities`, trade.json zones and infrastructure.json `cbsa`. Update `web/js/ext/advisors` and `web/js/ext/cityView`
+
+## B: broader terms (web)
+web/js/main.js:536:    const parts = ["Hex map of the contiguous United States", state.lens ? `coloured by the ${state.lens.name} lens` : "showing terrain"];
+web/js/main.js:1171:    data: { world, cities, states, nation, lenses: lensFile, resources, sources: sources || [], counties: null },
+web/js/main.js:1173:    loadCounties: () => loadData("counties"),
+web/js/ui/pedia.js:27:      <p>This is the real United States, drawn like a strategy game. Nothing is invented: every tile, city and
+web/js/ui/pedia.js:33:      <p><b>Cities</b> are the metropolitan and micropolitan areas published in the ACS 1-year estimates (the Census Bureau
+web/js/ui/pedia.js:34:      includes areas of roughly 65,000+ people, so a few now fall slightly below that), placed at their principal city. Their numbers cover the whole metro area, not just the city proper.</p>
+web/js/ui/pedia.js:55:      <p>Metro areas that cross state lines (New York–Newark, Kansas City, Philadelphia…) are listed under every state they
+web/js/ui/pedia.js:56:      touch, with their whole-metro numbers.</p>
+web/js/ui/pedia.js:86:      at 7 points. A county covering some of them is assumed to cover that share of the hex. Small dense counties that no
+web/js/ui/pedia.js:88:      value are averaged over the counties in a hex, weighted by population.</p>
+web/js/ui/statePanel.js:32:    : `<p class="muted">No metro or micro areas in this state's data.</p>`;
+web/js/ui/tooltip.js:28:    const county = raw.county[i] >= 0 ? raw.counties[raw.county[i]].name + ", " : "";
+web/js/ui/yieldReport.js:2:// definition, what makes it up, and state / metro leaderboards.
+web/js/ui/yieldReport.js:11:export const METRO_MIN = 250000; // metros in growth / specialisation / per-person rankings
+web/js/ui/yieldReport.js:12:export const BIG_METRO_MIN = 500000; // metros in the unemployment rankings
+web/js/ui/yieldReport.js:72:      description: "Residents (ACS B01003).", source: nation?.vintage || "", value: n.population ?? null,
+web/js/ui/yieldReport.js:77:      unit: "rate", description: "Unemployed ÷ civilian labour force (ACS B23025).", source: nation?.vintage || "", value: n.unemployment ?? null,
+web/js/ui/yieldReport.js:88:// Areas the leaderboards rank: states (index into states.json = world.json states) and metro areas.
+web/js/ui/yieldReport.js:93:  const metros = (Array.isArray(cities) ? cities : [])
+web/js/ui/yieldReport.js:94:    .filter((c) => c && c.metro !== false)
+web/js/ui/yieldReport.js:96:  return { st, metros };
+web/js/ui/yieldReport.js:143: *  boards: {note, modes: [{id, label, hint, states: [row], metros: [row]}]},   row: {rank, kind, ref, name, sub, value, text}
+web/js/ui/yieldReport.js:150:  const { st, metros } = areas(states, cities);
+web/js/ui/yieldReport.js:160:    const vintage = lens.source && /^acs/i.test(lens.source) && typeof lensVintage === "string" ? lensVintage : "";
+web/js/ui/yieldReport.js:164:  if (key === "population") reportPopulation(rep, n, st, metros);
+web/js/ui/yieldReport.js:165:  else if (key === "unemployment") reportUnemployment(rep, n, st, metros);
+web/js/ui/yieldReport.js:166:  else if (def.unit === "usd") reportGold(rep, nation, n, st, metros);
+web/js/ui/yieldReport.js:167:  else reportJobs(rep, def, nation, n, st, metros);
+web/js/ui/yieldReport.js:171:function reportPopulation(rep, n, st, metros) {
+web/js/ui/yieldReport.js:183:  if (fin(n.growth)) groups.push({ rows: [{ label: "United States", value: n.growth, text: signedPct(n.growth), tone: n.growth >= 0 ? "good" : "bad", strong: true }] });
+web/js/ui/yieldReport.js:192:  extremes(sorted(metros, g, METRO_MIN), `metros (${compact(METRO_MIN)}+)`);
+web/js/ui/yieldReport.js:196:    { id: "abs", label: "Largest", states: rank(st, (o) => o.population), metros: rank(metros, (o) => o.population) },
+web/js/ui/yieldReport.js:198:      id: "rel", label: "Fastest growing", hint: `Population change${since}; metros of ${compact(METRO_MIN)}+ people.`,
+web/js/ui/yieldReport.js:199:      states: rank(st, g, { fmt: signedPct, exact: (v) => signedPct(v, 2) }), metros: rank(metros, g, { fmt: signedPct, exact: (v) => signedPct(v, 2), min: METRO_MIN }),
+web/js/ui/yieldReport.js:204:function reportUnemployment(rep, n, st, metros) {
+web/js/ui/yieldReport.js:214:  if (fin(n.unemployment)) groups.push({ rows: [{ label: "United States", value: n.unemployment, text: pct(n.unemployment), strong: true }] });
+web/js/ui/yieldReport.js:215:  const sRows = spread(ss), mRows = spread(sorted(metros, u, BIG_METRO_MIN));
+web/js/ui/yieldReport.js:217:  if (mRows.length) groups.push({ title: `Large metros (${compact(BIG_METRO_MIN)}+)`, rows: mRows });
+web/js/ui/yieldReport.js:220:  const hint = `Metros of ${compact(BIG_METRO_MIN)}+ people.`;
+web/js/ui/yieldReport.js:223:    { id: "abs", label: "Highest", hint, states: rank(st, u, o), metros: rank(metros, u, { ...o, min: BIG_METRO_MIN }) },
+web/js/ui/yieldReport.js:224:    { id: "rel", label: "Lowest", hint, states: rank(st, u, { ...o, asc: true }), metros: rank(metros, u, { ...o, asc: true, min: BIG_METRO_MIN }) },
+web/js/ui/yieldReport.js:228:function reportGold(rep, nation, n, st, metros) {
+web/js/ui/yieldReport.js:231:  // GDP and population can come from different years (BEA GDP lags the ACS by a year): say which.
+web/js/ui/yieldReport.js:249:    { id: "abs", label: "Largest GDP", states: rank(st, gdp, { fmt: money, exact: dollars }), metros: rank(metros, gdp, { fmt: money, exact: dollars }) },
+web/js/ui/yieldReport.js:251:      id: "rel", label: "Per person", hint: `${years}; metros of ${compact(METRO_MIN)}+ people.`,
+web/js/ui/yieldReport.js:252:      states: rank(st, perPerson, { fmt: money, exact: dollars }), metros: rank(metros, perPerson, { fmt: money, exact: dollars, min: METRO_MIN }),
+web/js/ui/yieldReport.js:257:function reportJobs(rep, def, nation, n, st, metros) {
+web/js/ui/yieldReport.js:270:  // Worker counts are ACS (where people live); the GDP figures are BEA (where the work is done): credit both.
+web/js/ui/yieldReport.js:297:    { id: "abs", label: "Most workers", states: rank(st, y), metros: rank(metros, y) },
+web/js/ui/yieldReport.js:300:      hint: `Share of the area's employed in ${def.label.toLowerCase()} jobs ÷ the U.S. share (${pct(nShare)}); metros of ${compact(METRO_MIN)}+ people.`,
+web/js/ui/yieldReport.js:301:      states: rank(st, lq, { fmt: fmtLq, exact: exactLq, subOf: shareSub }), metros: rank(metros, lq, { fmt: fmtLq, exact: exactLq, subOf: shareSub, min: METRO_MIN }),
+web/js/ui/yieldReport.js:372:  let tab = opts.states?.length ? "states" : "metros"; // remembered across reports
+web/js/ui/yieldReport.js:399:    const hasStates = modes.some((x) => x.states.length), hasMetros = modes.some((x) => x.metros.length);
+web/js/ui/yieldReport.js:400:    if (tab === "states" && !hasStates && hasMetros) tab = "metros";
+web/js/ui/yieldReport.js:419:            <button role="tab" id="yr-tab-metros" data-tab="metros" aria-controls="yr-board" aria-selected="${tab === "metros"}" tabindex="${tab === "metros" ? 0 : -1}" ${hasMetros ? "" : "disabled"}>Metros</button>
+web/js/ui/yieldReport.js:470:      mode = "abs"; // each report opens on its main ranking; the States / Metros tab is remembered
+web/js/ext/layers/model.js:11:// Sites whose true hex is a city tile (or a big metro's spill tile, or the hexes its banner covers) are drawn on the
+web/js/ext/layers/model.js:160:// Hexes a site should not stand on: city tiles, big metros' spill tiles, and the two hexes above a sizeable city where
+web/js/ext/layers/model.js:178: * and only when that ring is all taken (a dense metro on a coast) two rings out. Null-safe for sites without x/y.
+web/js/ext/advisors/index.js:18:  { id: "economy", name: "Economy", role: "Treasurer", color: "#c9a43a", dark: "#3a2c08", blurb: "Who makes what: GDP by industry and the metros that lead it.", load: () => import("./views/economy.js") },
+web/js/ext/advisors/index.js:24:  { id: "commerce", name: "Commerce", role: "Master of Trade", color: "#2fa4b8", dark: "#062630", blurb: "The great freight routes between metros, and the busiest ports and airports.", load: () => import("./views/commerce.js") },
+web/js/ext/advisors/index.js:251:      <p class="adv-note pad">All figures are public data: Census ACS and population estimates, BEA GDP, BLS QCEW, EIA and MSHA site lists, USGS land cover, DoD installation and spending files, FHWA freight flows, USACE and FAA traffic, NPS visits, NSF research spending, the U.S. Religion Census, CDC PLACES, FEMA and NOAA. Each dashboard lists its sources and caveats at the bottom.</p>`;
+web/js/ext/layers/layers.js:197:    // In the City View, the open metro's hexes carry district plaques, yield chips and site labels (drawn over the
+web/js/ext/advisors/core/table.js:1:// Sortable, searchable, virtualised data table (handles all 3,100 counties smoothly).
+web/js/ext/advisors/core/fmt.js:2:// Formats follow lenses.json / counties.json: int | usd | pct (0..1 fraction) | float | minutes | years | km2 | text,
+web/js/ext/advisors/core/data.js:1:// The advisors' data model: three "levels" (states, metros, counties) of rows with typed fields, plus the links
+web/js/ext/advisors/core/data.js:2:// between rows and the hex map (row → highlight, cell → row). Built once from app.data (counties.json optional).
+web/js/ext/advisors/core/data.js:15:  // county lenses: Religion Census, CDC PLACES wellbeing (id amenities), FEMA disasters, ACS veterans
+web/js/ext/advisors/core/data.js:18:// County measures we can roll up to states and metros as population-weighted means.
+web/js/ext/advisors/core/data.js:22:// County counts summed to states and metros, with their share recomputed from the implied denominators
+web/js/ext/advisors/core/data.js:35:  const { cities = [], states = [], nation = {}, counties, resources, sources = [] } = app.data;
+web/js/ext/advisors/core/data.js:56:  // cell → metro: footprints, smaller metros first so a bigger metro's majority wins; then every city's own cell.
+web/js/ext/advisors/core/data.js:63:  const vintage = nation.vintage || "ACS 1-year";
+web/js/ext/advisors/core/data.js:64:  const countyVintage = counties?.vintage || "ACS 5-year";
+web/js/ext/advisors/core/data.js:71:    F("gdp", "GDP", "money", { unit: "$ per year", source: "bea_gdp", description: `${nation.gdp_vintage || "BEA"}: GDP in current dollars, counted where the work is done.` }),
+web/js/ext/advisors/core/data.js:72:    F("gdp_pc", "GDP per person", "usd", { unit: "$ per resident", higher_is: "good", source: "bea_gdp", description: "GDP ÷ residents (BEA GDP year ÷ ACS population year)." }),
+web/js/ext/advisors/core/data.js:82:  const rollupFields = () => counties ? [...ROLLUP.map((k) => {
+web/js/ext/advisors/core/data.js:83:    const f = counties.fields.find((x) => x.key === k);
+web/js/ext/advisors/core/data.js:88:      description: k === "density" ? `Residents ÷ land area, summed over member counties (${countyVintage}).`
+web/js/ext/advisors/core/data.js:89:        : `${f.description} Rolled up from counties as a population-weighted mean${approx ? " (an approximation: not the area's own figure)" : ""}${f.source === "acs_5yr" || !f.source ? ` (${countyVintage})` : ""}.`,
+web/js/ext/advisors/core/data.js:93:    const fn = counties.fields.find((x) => x.key === n), fp = counties.fields.find((x) => x.key === p);
+web/js/ext/advisors/core/data.js:96:      F(n, fn.label, fn.format, { unit: fn.unit, source: fn.source, group: groupOf(n), description: `${fn.description} Summed over member counties (${countyVintage}).`, derived: true }),
+web/js/ext/advisors/core/data.js:97:      F(p, fp.label, fp.format, { unit: fp.unit, source: fp.source, group: groupOf(p), lens: COUNTY_LENS[p], description: `${fp.description} Summed counts over member counties ÷ their summed base populations (${countyVintage}).`, derived: true }),
+web/js/ext/advisors/core/data.js:101:  // --- roll-ups from counties -------------------------------------------------------------------------------------
+web/js/ext/advisors/core/data.js:102:  const roll = { states: new Map(), metros: new Map() };
+web/js/ext/advisors/core/data.js:104:  if (counties) {
+web/js/ext/advisors/core/data.js:105:    const col = Object.fromEntries(counties.columns.map((k, j) => [k, j]));
+web/js/ext/advisors/core/data.js:106:    counties.rows.forEach((r, i) => cRows.push({ r, i }));
+web/js/ext/advisors/core/data.js:128:        // base-to-population ratio of the other counties (if every county is zero the share stays null, not 0).
+web/js/ext/advisors/core/data.js:138:      add(roll.metros, r[col.cbsa], r);
+web/js/ext/advisors/core/data.js:201:  // --- metros ---------------------------------------------------------------------------------------------------
+web/js/ext/advisors/core/data.js:203:    key: c.id, name: c.name, sub: (c.states || []).join("–"), level: "metros", ref: c,
+web/js/ext/advisors/core/data.js:205:      name: c.name, states: (c.states || []).join("–"), kind: c.metro === false ? "Micro" : "Metro",
+web/js/ext/advisors/core/data.js:206:      ...econValues(c), ...rolled(roll.metros, c.id), energy_mw: mwByMetro.get(c.id) ?? 0,
+web/js/ext/advisors/core/data.js:210:  const metros = makeLevel({
+web/js/ext/advisors/core/data.js:211:    id: "metros", label: "Metros", noun: "metro",
+web/js/ext/advisors/core/data.js:213:    fields: [F("name", "Metro", "text", { group: "Name" }), F("states", "States", "text", { group: "Name" }), F("kind", "Type", "text", { group: "Name", description: "Metropolitan (50,000+ urban core) or micropolitan area (OMB)." }), ...econFields("acs_1yr"), ...rollupFields(), F("land_km2", "Land area", "km2", { unit: "km²", source: "census_gazetteer", group: "Land", derived: true }), energyField],
+web/js/ext/advisors/core/data.js:224:  // --- counties ---------------------------------------------------------------------------------------------------
+web/js/ext/advisors/core/data.js:226:  if (counties) {
+web/js/ext/advisors/core/data.js:227:    const cols = counties.columns;
+web/js/ext/advisors/core/data.js:229:    // counties.json carries the faith_tradition category id; tables and filters read better with its name.
+web/js/ext/advisors/core/data.js:234:      v.metro = v.cbsa ? cityName.get(v.cbsa) || null : null;
+web/js/ext/advisors/core/data.js:236:      return { key: v.geoid, name: shortCounty(v.name), full: v.name, sub: v.state, level: "counties", ref: i, v };
+web/js/ext/advisors/core/data.js:238:    // counties.json rows follow world.json counties; map by geoid anyway in case they ever diverge.
+web/js/ext/advisors/core/data.js:239:    const worldIdx = new Map((w.raw.counties || []).map((c, k) => [c.geoid, k]));
+web/js/ext/advisors/core/data.js:242:    // Counties smaller than a hex own no cell: counties.json `cell` (the hex nearest the county's centre) stands in.
+web/js/ext/advisors/core/data.js:244:    const fields = counties.fields.filter((f) => f.key !== "cbsa" && f.key !== "geoid" && f.key !== "cell").map((f) => ({
+web/js/ext/advisors/core/data.js:247:    fields.splice(2, 0, F("metro", "Metro", "text", { group: "Name", description: "The metro or micro area the county belongs to (OMB), if it is on the map." }));
+web/js/ext/advisors/core/data.js:249:      id: "counties", label: "Counties", noun: "county",
+web/js/ext/advisors/core/data.js:259:        // A county smaller than a hex owns no cell: frame its metro instead, or open its state.
+web/js/ext/advisors/core/data.js:277:    levels: { states: states_, metros, counties: counties_ },
+web/js/ext/advisors/core/data.js:295:  if (["name", "state", "metro"].includes(k)) return "Name";
+web/js/ext/advisors/core/data.js:347:  const { states, metros } = data.levels;
+web/js/ext/advisors/core/data.js:374:  metros.addFields([
+web/js/ext/advisors/core/data.js:375:    F4("encampment", "Garrison", "text", { source: "mirta", group: "Military", description: `Fortress or garrison when the metro passes the Encampment rule; blank otherwise. ${mil.rules?.encampment || mil.rule || ""}` }),
+web/js/ext/advisors/core/data.js:376:    F4("installations", "Installations", "int", { unit: "MIRTA sites", source: "mirta", group: "Military", description: `DoD installations (MIRTA) whose point lies in the metro's member counties (${v.installations || "MIRTA"}). Sizes are not comparable.` }),
+web/js/ext/advisors/core/data.js:378:  for (const r of metros.rows) {
+web/js/ext/advisors/core/data.js:386:  const { metros, counties } = data.levels;
+web/js/ext/advisors/core/data.js:390:  metros.addFields([
+web/js/ext/advisors/core/data.js:392:    F4("districts", "Districts", "text", { source: "bls_qcew", group: "Districts", description: `Industry districts the metro qualifies for, strongest first. ${d.rule?.text || ""}` }),
+web/js/ext/advisors/core/data.js:394:    F4("qcew_jobs", "Jobs (QCEW)", "int", { unit: "covered jobs, where the employer is", source: "bls_qcew", group: "Districts", description: `Annual average covered jobs, all ownerships, summed over member counties (${vint}). Counted where the employer is, unlike the ACS figures (where people live).` }),
+web/js/ext/advisors/core/data.js:397:    F4("top_lq", "Its location quotient", "lq", { unit: "× the national share of jobs", source: "bls_qcew", group: "Districts", description: "Location quotient of the most specialised industry: its share of the metro's jobs ÷ its share of US jobs. A lower bound where BLS withheld some counties." }),
+web/js/ext/advisors/core/data.js:399:  for (const r of metros.rows) {
+web/js/ext/advisors/core/data.js:411:  if (counties && d.counties) {
+web/js/ext/advisors/core/data.js:412:    counties.addFields([
+web/js/ext/advisors/core/data.js:416:    for (const r of counties.rows) {
+web/js/ext/advisors/core/data.js:417:      const c = d.counties[r.key];
+web/js/ext/advisors/core/data.js:424:// Citizens: a few telling shares of each ACS row (the City View draws the whole mix as person icons).
+web/js/ext/advisors/core/data.js:435:  const { metros } = data.levels;
+web/js/ext/advisors/core/data.js:436:  const vint = cz.vintage || "ACS 1-year";
+web/js/ext/advisors/core/data.js:440:  metros.addFields([
+web/js/ext/advisors/core/data.js:445:    F4("cz_median_age", "Median age (1-yr)", "years", { unit: "years", source: "acs_1yr", group: grp.age, description: `Median age of residents, ACS B01002 (${vint}): the area's own median, unlike the county roll-up.` }),
+web/js/ext/advisors/core/data.js:449:  for (const r of metros.rows) {
+web/js/ext/advisors/core/lenses.js:30:/** Population growth per hex: by metro / micro area (other hexes grey) or by state. */
+web/js/ext/advisors/core/lenses.js:31:export function growthLens(data, by = "metros") {
+web/js/ext/advisors/core/lenses.js:44:      vals = data.levels.metros.rows.map((r) => r.v.growth);
+web/js/ext/advisors/core/lenses.js:47:      id: `adv-growth-${by}`, group: "people", name: by === "states" ? "Growth by state" : "Growth by metro",
+web/js/ext/advisors/core/lenses.js:52:        : `Population change ${yrs} by metro and micro area (Census population estimates). Grey hexes lie outside them.`,
+web/js/ext/advisors/core/lenses.js:58:/** Science-yield workers as a share of employed residents, per metro / micro area (other hexes grey). */
+web/js/ext/advisors/core/lenses.js:70:      domain: robust(data.levels.metros.rows.map((r) => share(r.ref))), ramp: SCIENCE_RAMP, higher_is: "neutral", source: "acs_1yr",
+web/js/ext/advisors/core/lenses.js:71:      description: `${sci?.label || "Science"} workers as a share of employed residents, by metro and micro area (counted where they live). Grey hexes lie outside them.`,
+web/js/ext/advisors/core/lenses.js:78: * A county column as a map lens (each hex takes the value of the county at its centre). For counties.json columns
+web/js/ext/advisors/core/lenses.js:84:    const lv = data.levels.counties;
+web/js/ext/advisors/views/military.js:2:// (OLDCC), garrison metros, and veterans and armed-forces residents by county (ACS, counties.json).
+web/js/ext/advisors/views/military.js:41:  const { states: stLevel, metros, counties } = data.levels;
+web/js/ext/advisors/views/military.js:64:    { label: "Veterans", value: count3(nat.veterans), sub: "civilians 18+ (ACS)" },
+web/js/ext/advisors/views/military.js:72:    description: "Active-duty service members among residents aged 16+, by county, counted where they live (ACS 5-year B23025). Each hex takes the county at its centre.",
+web/js/ext/advisors/views/military.js:83:      ...(counties ? [{ value: "af", label: "Troops at home", lens: afLens }] : []),
+web/js/ext/advisors/views/military.js:227:      ${sp?.top_counties?.length ? `<h4 class="adv-h4">Contract dollars by county</h4><div class="adv-chiplist">${sp.top_counties.map((c, i) => `<button type="button" class="adv-mini" data-county="${i}"${c.county ? "" : " disabled title=\"Not a county on the map (old Connecticut counties, Alaska, Hawaii)\""}>${esc(c.name)} <b>${money(c.contracts)}</b></button>`).join("")}</div>` : ""}
+web/js/ext/advisors/views/military.js:231:      const row = c.county ? counties?.byKey.get(c.county) : null;
+web/js/ext/advisors/views/military.js:233:      b.addEventListener("pointerenter", () => link.hover(rowsHighlight(counties, [row])));
+web/js/ext/advisors/views/military.js:235:      b.addEventListener("click", () => counties.focus(row));
+web/js/ext/advisors/views/military.js:244:  const garrisons = Object.entries(mil.cities || {}).map(([id, c]) => ({ ...c, key: id, row: metros.byKey.get(id) })).filter((g) => g.row);
+web/js/ext/advisors/views/military.js:246:    caption: "Garrison cities", rank: true, maxHeight: 250, search: "Search metros",
+web/js/ext/advisors/views/military.js:249:      { key: "name", label: "Metro", align: "l", width: "minmax(0,1.8fr)", value: (g) => g.row.name, html: (g) => `${esc(g.row.name)} <span class="sub">${esc(g.row.sub)}</span>`, tip: (g) => `${g.row.name}: ${(g.installations || []).map((id) => instByKey.get(id)?.name || id).join(", ")}` },
+web/js/ext/advisors/views/military.js:251:      { key: "af", label: "In uniform", value: (g) => g.armed_forces, text: (g) => count3(g.armed_forces), title: "Armed-forces residents 16+ (ACS 5-year, where they live)" },
+web/js/ext/advisors/views/military.js:255:    onHover: (g) => link.hover(g ? rowsHighlight(metros, [g.row]) : null),
+web/js/ext/advisors/views/military.js:256:    onClick: (g) => metros.focus(g.row),
+web/js/ext/advisors/views/military.js:258:  gBody.insertAdjacentHTML("beforeend", `<p class="adv-note">⚓ naval: the metro's qualifying Navy and Marine Corps installations outweigh its Army and Air Force ones (a major installation counts 4, a base 1). A big metro qualifies on headcount only when at least 2,000 residents and 0.3% of its residents 16+ serve: read the share column.</p>`);
+web/js/ext/advisors/views/military.js:278:    note: `Civilian veterans 18+ and active-duty residents 16+, counted where they live (${esc(vint.acs || data.countyVintage)}). State and metro shares are summed counts ÷ summed bases of their counties.`,
+web/js/ext/advisors/views/military.js:285:    options: [{ value: "states", label: "States" }, { value: "metros", label: "Metros" }, ...(counties ? [{ value: "counties", label: "Counties" }] : [])],
+web/js/ext/advisors/views/military.js:288:  const vRows = () => data.levels[vLevel].rows.filter((r) => fin(r.v.veterans_pct) && (vLevel !== "counties" || (r.v.population || 0) >= 10000));
+web/js/ext/advisors/views/military.js:301:  vBody.insertAdjacentHTML("beforeend", `<p class="adv-note">Counties of 10,000+ people only (small-county estimates are noisy).</p>`);
+web/js/ext/advisors/views/military.js:364:      const m = h.cell >= 0 ? metros.rowAtCell(h.cell) : null;
+web/js/app/share.js:28:const CREDIT = "Data: Census ACS, BEA, NOAA, USGS/MRLC, EIA, Natural Earth";
+web/js/app/share.js:118:  ctx.fillText("UNITED STATES", 112, cy + 2);
+web/js/ext/advisors/views/economy.js:1:// Economy advisor: GDP by industry, metro GDP on the map, leaders, specialisation and growth vs output.
+web/js/ext/advisors/views/economy.js:20:  const metros = data.levels.metros;
+web/js/ext/advisors/views/economy.js:21:  const rows = metros.rows;
+web/js/ext/advisors/views/economy.js:35:  const indBody = section(el, { title: "GDP by industry", kicker: "United States", note: "Value added by each industry, where the work is done. Hover an industry to light up the states where it is the biggest share of the economy; click it to rank the metros that specialise in it." });
+web/js/ext/advisors/views/economy.js:50:  // --- map: metro GDP circles -----------------------------------------------------------------------------------
+web/js/ext/advisors/views/economy.js:51:  const mapBody = section(el, { title: "Metro economies on the map", note: "Each circle is a metro area: its area is the metro's GDP, its colour GDP per person. Hover a circle for numbers; click to open the metro." });
+web/js/ext/advisors/views/economy.js:58:    onHover: (b) => { table.setHot(b ? b.key : null); scatter.setHot(b ? b.key : null); link.hover(b ? rowsHighlight(metros, [b.row]) : null); },
+web/js/ext/advisors/views/economy.js:72:  const lBody = section(el, { title: "Leading metros", note: `GDP per person ranks only metros of ${count3(METRO_MIN)}+ people (small areas with one big plant or mine swing wildly).` });
+web/js/ext/advisors/views/economy.js:80:    { key: "name", label: "Metro", align: "l", value: (r) => r.name, html: (r) => `${esc(r.name)} <span class="sub">${esc(r.sub)}</span>` },
+web/js/ext/advisors/views/economy.js:86:    caption: "Metros by GDP", columns: cols, rows, sort: { key: "gdp", dir: "desc" }, rank: true, maxHeight: 280,
+web/js/ext/advisors/views/economy.js:87:    search: "Search metros",
+web/js/ext/advisors/views/economy.js:88:    onHover: (r) => { link.hover(r ? rowsHighlight(metros, [r]) : null); bubbles.setHot(r ? r.key : null); scatter.setHot(r ? r.key : null); },
+web/js/ext/advisors/views/economy.js:93:  const specBody = section(el, { title: "Who specialises in what", note: `Location quotient: the share of a metro's employed residents in the industry ÷ the U.S. share. ×2 means twice as concentrated as the country. Metros of ${count3(METRO_MIN)}+ people; the 15 most specialised are outlined on the map.` });
+web/js/ext/advisors/views/economy.js:109:    caption: "Most specialised metros", rank: true, maxHeight: 260, rows: [],
+web/js/ext/advisors/views/economy.js:111:      { key: "name", label: "Metro", align: "l", value: (r) => r.name, html: (r) => `${esc(r.name)} <span class="sub">${esc(r.sub)}</span>` },
+web/js/ext/advisors/views/economy.js:117:    onHover: (r) => { link.hover(r ? rowsHighlight(metros, [r]) : null); scatter.setHot(r ? r.key : null); bubbles.setHot(r ? r.key : null); },
+web/js/ext/advisors/views/economy.js:122:  const scBody = section(el, { title: "Growth vs output", note: "Each dot is a metro: GDP per person across, population growth up, size = population. Drag a rectangle to select metros and outline them on the map." });
+web/js/ext/advisors/views/economy.js:132:  segmented(scCtl, { label: "Metros", value: "big", options: [{ value: "big", label: `${count3(METRO_MIN)}+` }, { value: "all", label: "All" }], onChange: (v) => { allMetros = v === "all"; drawScatter(); } });
+web/js/ext/advisors/views/economy.js:140:    onHover: (p) => { link.hover(p ? rowsHighlight(metros, [p.row]) : null); bubbles.setHot(p ? p.key : null); table.setHot(p ? p.key : null, false); },
+web/js/ext/advisors/views/economy.js:144:      link.base(sel.length ? rowsHighlight(metros, sel, { dim: true }) : specHighlight(), { frame: sel.length > 1 });
+web/js/ext/advisors/views/economy.js:156:    return `<b>${sel.length}</b> metros selected · ${count3(pop)} people · ${money(gdp)} GDP (${pct(gdp / n.gdp)} of U.S.) ${frameBtn()}<button type="button" class="adv-mini" data-clear>Clear</button>`;
+web/js/ext/advisors/views/economy.js:182:  const specHighlight = () => (specTop.length ? rowsHighlight(metros, specTop, { ringMax: 15 }) : null);
+web/js/ext/advisors/views/economy.js:190:      { key: "name", label: "Metro", align: "l", value: (r) => r.name, html: (r) => `${esc(r.name)} <span class="sub">${esc(r.sub)}</span>` },
+web/js/ext/advisors/views/economy.js:205:    "GDP is counted where the work is done (BEA); jobs and specialisation are counted where workers live (ACS), so a commuter suburb's workers count in its own metro.",
+web/js/ext/advisors/views/economy.js:206:    `GDP is ${esc(nation.gdp_vintage || "BEA")} while population is ${esc(nation.vintage || "ACS")}: per-person figures divide numbers a year apart.`,
+web/js/ext/advisors/views/economy.js:207:    "Metro GDP sums the member counties of each metro (OMB 2023 delineation); BEA suppresses some industry figures for small areas, so metro industry GDP is incomplete and not used here.",
+web/js/ext/advisors/views/economy.js:212:      const r = h.cell >= 0 ? metros.rowAtCell(h.cell) : null;
+web/js/ext/advisors/views/culture.js:2:// their caveats (counties.json columns), and disasters (disasters.json: FEMA declarations, NOAA billion-dollar events).
+web/js/ext/advisors/views/culture.js:23:  const { states: stLevel, counties } = data.levels;
+web/js/ext/advisors/views/culture.js:31:  if (counties) {
+web/js/ext/advisors/views/culture.js:33:    for (const r of counties.rows) if (fin(r.v.faith) && fin(r.v.population)) { a += (r.v.faith / 100) * r.v.population; p += r.v.population; }
+web/js/ext/advisors/views/culture.js:119:  if (counties && lensTrad) {
+web/js/ext/advisors/views/culture.js:125:    for (const r of counties.rows) {
+web/js/ext/advisors/views/culture.js:129:    fBody.insertAdjacentHTML("beforeend", `<h4 class="adv-h4">Residents of counties where each tradition is the largest</h4>`);
+web/js/ext/advisors/views/culture.js:130:    const tradRows = (id) => counties.rows.filter((r) => catByName.get(r.v.faith_tradition)?.id === id);
+web/js/ext/advisors/views/culture.js:133:      onHover: (p) => link.hover(p ? rowsHighlight(counties, tradRows(p.key), { dim: true, label: p.label }) : null),
+web/js/ext/advisors/views/culture.js:161:  if (counties && lensAmen) {
+web/js/ext/advisors/views/culture.js:164:    const rows = counties.rows.filter((r) => fin(r.v.amenities));
+web/js/ext/advisors/views/culture.js:168:      fmt: (v) => v.toFixed(0), unitLabel: "counties", label: "Histogram of county Amenities index",
+web/js/ext/advisors/views/culture.js:170:      onHover: (bin) => link.hover(bin ? rowsHighlight(counties, bin.keys.map((k) => counties.byKey.get(k)), { dim: true }) : null),
+web/js/ext/advisors/views/culture.js:173:      caption: "Counties by Amenities", rank: true, maxHeight: 240, search: "Search counties",
+web/js/ext/advisors/views/culture.js:182:      onHover: (r) => link.hover(r ? rowsHighlight(counties, [r]) : null),
+web/js/ext/advisors/views/culture.js:183:      onClick: (r) => counties.focus(r),
+web/js/ext/advisors/views/culture.js:185:    aBody.insertAdjacentHTML("beforeend", `<p class="adv-note">Counties of 50,000+ people. Kentucky and Pennsylvania have no PLACES data in this release and are left blank, never filled in.</p>`);
+web/js/ext/advisors/views/culture.js:219:    const cols = fema.counties?.columns || [];
+web/js/ext/advisors/views/culture.js:221:    const cRows = new Map((fema.counties?.rows || []).map((r) => [r[ci.geoid], r]));
+web/js/ext/advisors/views/culture.js:227:    const typeCounties = (id) => counties ? counties.rows.filter((r) => { const x = cRows.get(r.key); return x && x[ci[id]] > 0; }) : [];
+web/js/ext/advisors/views/culture.js:230:      onHover: (p) => link.hover(p ? rowsHighlight(counties, typeCounties(p.key), { dim: true, label: `Counties with a ${p.label.toLowerCase()} declaration` }) : null),
+web/js/ext/advisors/views/culture.js:257:    // Counties with the most declarations.
+web/js/ext/advisors/views/culture.js:258:    if (counties) {
+web/js/ext/advisors/views/culture.js:259:      dSec.insertAdjacentHTML("beforeend", `<h4 class="adv-h4">Most-declared counties</h4>`);
+web/js/ext/advisors/views/culture.js:260:      const rows = counties.rows.filter((r) => cRows.has(r.key)).map((r) => ({ ...r, dx: cRows.get(r.key) }));
+web/js/ext/advisors/views/culture.js:262:        caption: "Counties by disaster declarations", rank: true, maxHeight: 240, search: "Search counties", rows,
+web/js/ext/advisors/views/culture.js:270:        onHover: (r) => link.hover(r ? rowsHighlight(counties, [counties.byKey.get(r.key)]) : null),
+web/js/ext/advisors/views/culture.js:271:        onClick: (r) => counties.focus(counties.byKey.get(r.key)),
+web/js/ext/advisors/views/culture.js:291:          { key: "areas", label: "Areas", value: (r) => r.areas, text: (r) => (r.statewide ? "statewide" : int(r.areas)), title: "FEMA's designated areas (counties and tribal areas, including ones off the map)" },
+web/js/ext/advisors/views/culture.js:296:          const rows = counties ? (r.counties || []).map((g) => counties.byKey.get(g)).filter(Boolean) : [];
+web/js/ext/advisors/views/culture.js:298:          link.hover(rows.length ? rowsHighlight(counties, rows, { dim: true, label: `${titleCase(r.title)}, ${r.state}` }) : i != null ? { states: new Set([i]), dimOthers: true, label: r.state } : null);
+web/js/ext/advisors/views/culture.js:301:          const rows = counties ? (r.counties || []).map((g) => counties.byKey.get(g)).filter(Boolean) : [];
+web/js/ext/advisors/views/culture.js:302:          const b = rows.length ? app.highlightBounds(counties.highlight(rows)) : null;
+web/js/ext/advisors/views/culture.js:326:      const c = h.cell >= 0 && counties ? counties.rowAtCell(h.cell) : null;
+web/js/ext/advisors/views/prosperity.js:16:  const { states, metros, counties } = data.levels;
+web/js/ext/advisors/views/prosperity.js:29:  let level = counties ? "counties" : "metros";
+web/js/ext/advisors/views/prosperity.js:30:  segmented(aCtl, { label: "Places", value: level, options: [...(counties ? [{ value: "counties", label: "Counties" }] : []), { value: "metros", label: "Metros" }], onChange: (v) => { level = v; drawAfford(); } });
+web/js/ext/advisors/views/prosperity.js:38:  const inc = (r) => (level === "counties" ? r.v.income : r.v.median_income);
+web/js/ext/advisors/views/prosperity.js:88:  if (counties) {
+web/js/ext/advisors/views/prosperity.js:89:    const pBody = section(el, { title: "Poverty", note: "Counties by the share of people below the official poverty line. Hover a bar to outline those counties; the table lists them all." });
+web/js/ext/advisors/views/prosperity.js:99:      for (const r of counties.rows) if (fin(r.v.poverty) && fin(r.v.population)) { a += r.v.poverty * r.v.population; w += r.v.population; }
+web/js/ext/advisors/views/prosperity.js:103:      values: counties.rows.map((r) => ({ key: r.key, v: r.v.poverty, w: r.v.population })), bins: 30, domain: [0, 0.45], height: 120,
+web/js/ext/advisors/views/prosperity.js:104:      fmt: (v) => fmtShort("pct", v), unitLabel: "counties", label: "Histogram of county poverty rates",
+web/js/ext/advisors/views/prosperity.js:107:      onHover: (bin) => link.hover(bin ? rowsHighlight(counties, bin.keys.map((k) => counties.byKey.get(k)), { dim: true }) : null),
+web/js/ext/advisors/views/prosperity.js:110:      caption: "County poverty rates", rank: true, maxHeight: 240, rows: counties.rows.filter((r) => fin(r.v.poverty)), search: "Search counties",
+web/js/ext/advisors/views/prosperity.js:118:      onHover: (r) => link.hover(r ? rowsHighlight(counties, [r]) : null),
+web/js/ext/advisors/views/prosperity.js:119:      onClick: (r) => counties.focus(r),
+web/js/ext/advisors/views/prosperity.js:125:  const rBody = section(el, { title: "Rent burden by metro", note: `Median rent × 12 ÷ median household income, for metros of ${count3(METRO_MIN)}+ people. A ratio of two medians: renters usually earn less than the median household, so their real burden is higher.` });
+web/js/ext/advisors/views/prosperity.js:127:  const rOpts = { onHover: (r) => link.hover(r ? rowsHighlight(metros, [r.row]) : null), onClick: (r) => metros.focus(r.row) };
+web/js/ext/advisors/views/prosperity.js:128:  const hi = topBy(metros.rows, (r) => r.v.rent_burden, { n: 10, min: METRO_MIN });
+web/js/ext/advisors/views/prosperity.js:129:  const lo = topBy(metros.rows, (r) => r.v.rent_burden, { n: 5, min: METRO_MIN, asc: true });
+web/js/ext/advisors/views/prosperity.js:137:  const uBody = section(el, { title: "Unemployment", note: `Unemployed ÷ civilian labour force (${esc(data.vintage)}). Metros of ${count3(BIG_METRO)}+ people.` });
+web/js/ext/advisors/views/prosperity.js:140:  segmented(uBody, { label: "Areas", value: uLevel, options: [{ value: "states", label: "States" }, { value: "metros", label: "Large metros" }], onChange: (v) => { uLevel = v; drawU(); } });
+web/js/ext/advisors/views/prosperity.js:144:    const lvU = uLevel === "states" ? states : metros;
+web/js/ext/advisors/views/prosperity.js:149:    const mk = (list) => list.map((x) => ({ key: x.r.key, label: x.r.name, sub: uLevel === "metros" ? x.r.sub : "", value: x.v, text: pct(x.v), tone: x.v > n.unemployment * 1.03 ? "bad" : x.v < n.unemployment * 0.97 ? "good" : null, row: x.r }));
+web/js/ext/advisors/views/prosperity.js:159:    `Metro and state figures are ${esc(data.vintage)}; county figures are ${esc(data.countyVintage)} (five years pooled) and run lower in fast-rising markets.`,
+web/js/ext/advisors/views/prosperity.js:160:    "Home values are owners' own estimates of what their home would sell for (ACS), not sale prices.",
+web/js/ext/advisors/views/prosperity.js:163:    ...(data.countiesOffMap ? [`${int(data.countiesOffMap)} of the smallest counties are smaller than one hex, so selecting them outlines nothing on the map.`] : []),
+web/js/ext/advisors/views/prosperity.js:172:      if (povHist && counties) {
+web/js/ext/advisors/views/prosperity.js:173:        const c = h.cell >= 0 ? counties.rowAtCell(h.cell) : null;
+web/js/ext/advisors/views/people.js:15:  const { states, metros, counties } = data.levels;
+web/js/ext/advisors/views/people.js:21:    { label: "Metros & micros", value: int(metros.rows.length), sub: counties ? `${int(counties.rows.length)} counties` : "" },
+web/js/ext/advisors/views/people.js:25:  let gLevel = "metros";
+web/js/ext/advisors/views/people.js:34:      ...(counties ? [lensOpt("density", "Density", "density"), lensOpt("age", "Age", "age"), lensOpt("foreign_born", "Born abroad", "foreign_born")] : []),
+web/js/ext/advisors/views/people.js:40:  const gBody = section(el, { title: "Who is growing, who is shrinking", note: `Population change ${yrs.join("–")} from one vintage of the Census population estimates, on today's borders. Metros of ${count3(METRO_MIN)}+ people.` });
+web/js/ext/advisors/views/people.js:42:  segmented(gBody, { label: "Areas", value: gLevel, options: [{ value: "metros", label: "Metros" }, { value: "states", label: "States" }], onChange: (v) => { gLevel = v; drawGrowth(); if (picker.value === "growth") picker.refresh(); } });
+web/js/ext/advisors/views/people.js:46:    const lv = gLevel === "metros" ? metros : states;
+web/js/ext/advisors/views/people.js:47:    const min = gLevel === "metros" ? METRO_MIN : 0;
+web/js/ext/advisors/views/people.js:51:    const mk = (list) => list.map((x) => ({ key: x.r.key, label: x.r.name, sub: gLevel === "metros" ? x.r.sub : "", value: x.v, text: signedPct(x.v), tone: x.v >= 0 ? "good" : "bad", row: x.r }));
+web/js/ext/advisors/views/people.js:64:  if (!counties) {
+web/js/ext/advisors/views/people.js:65:    el.insertAdjacentHTML("beforeend", `<p class="adv-empty pad">counties.json is not built, so the county charts are missing.</p>`);
+web/js/ext/advisors/views/people.js:71:  const dBody = section(el, { title: "How crowded", note: "Counties by residents per km² (log scale). Switch to <i>people</i> to weight each county by its population: most Americans live in the dense tail. Hover a bar to see those counties; click to keep them outlined." });
+web/js/ext/advisors/views/people.js:76:  segmented(dCtl, { label: "Count", value: "counties", options: [{ value: "counties", label: "Counties" }, { value: "people", label: "People" }], onChange: (v) => { weighted = v === "people"; drawHist(); } });
+web/js/ext/advisors/views/people.js:89:  const usDensity = counties.rows.reduce((a, r) => a + (r.v.population || 0), 0) / counties.rows.reduce((a, r) => a + (r.v.land_km2 || 0), 0);
+web/js/ext/advisors/views/people.js:90:  const cByKey = counties.byKey;
+web/js/ext/advisors/views/people.js:94:    const vals = counties.rows.map((r) => ({ key: r.key, v: r.v.density, w: r.v.population }));
+web/js/ext/advisors/views/people.js:98:      fmt: (v) => fmtShort("float", v), unitLabel: "counties", weightFmt: (w) => `${count3(w)} people`,
+web/js/ext/advisors/views/people.js:102:      onHover: (bin) => link.hover(bin ? rowsHighlight(counties, bin.keys.map((k) => cByKey.get(k)), { dim: true }) : null),
+web/js/ext/advisors/views/people.js:106:        link.base(rows.length ? rowsHighlight(counties, rows, { dim: true }) : null, { frame: rows.length > 1 });
+web/js/ext/advisors/views/people.js:107:        binInfo.innerHTML = rows.length ? `<b>${int(rows.length)}</b> counties of ${fmtShort("float", bin.x0)}–${fmtShort("float", bin.x1)} people/km² · ${count3(rows.reduce((a, r) => a + (r.v.population || 0), 0))} people ${frameBtn()}<button type="button" class="adv-mini" data-clear>Clear</button>` : "";
+web/js/ext/advisors/views/people.js:115:  const aBody = section(el, { title: "Age and immigration", note: "Each dot is a county: median age across, share born abroad up, size = population, colour = density. Drag a rectangle to select counties; they light up on the map. Hover the map to find a county here." });
+web/js/ext/advisors/views/people.js:121:  const dDom = robustDomain(counties.rows.map((r) => r.v.density), 0.02, true) || [1, 2000];
+web/js/ext/advisors/views/people.js:123:  const big = topBy(counties.rows, (r) => r.v.population, { n: 6 }).map((x) => x.r.key);
+web/js/ext/advisors/views/people.js:126:    points: counties.rows.map((r) => ({ key: r.key, x: r.v.median_age, y: r.v.foreign_born, s: r.v.population, c: r.v.density, label: r.name, sub: r.sub, row: r })),
+web/js/ext/advisors/views/people.js:132:    refX: fin(medianOf(counties.rows, "median_age")) ? [{ v: medianOf(counties.rows, "median_age"), label: "median county" }] : [],
+web/js/ext/advisors/views/people.js:133:    onHover: (p) => link.hover(p ? rowsHighlight(counties, [p.row]) : null),
+web/js/ext/advisors/views/people.js:134:    onClick: (p) => counties.focus(p.row),
+web/js/ext/advisors/views/people.js:136:      const sel = set ? counties.rows.filter((r) => set.has(r.key)) : [];
+web/js/ext/advisors/views/people.js:137:      link.base(sel.length ? rowsHighlight(counties, sel, { dim: true }) : null, { frame: sel.length > 1 });
+web/js/ext/advisors/views/people.js:148:    return `<b>${int(sel.length)}</b> counties · ${count3(pop)} people (${pct(pop / n.population)} of the U.S.)<br><span class="sub">Largest: ${top.map((r) => `${esc(r.name)}, ${esc(r.sub)}`).join(" · ")}</span> ${frameBtn()}<button type="button" class="adv-mini" data-clear>Clear</button>`;
+web/js/ext/advisors/views/people.js:153:    "The growth map colours metro and micro areas by their own change; grey hexes are outside them. Switch the chart to States to colour every hex by its state.",
+web/js/ext/advisors/views/people.js:155:    `County figures are ${esc(data.countyVintage)} averages (five years pooled), so they lag the 1-year metro and state numbers.`,
+web/js/ext/advisors/views/people.js:156:    "A county's dot shows its median age; the median of a group of counties is not the average of their medians.",
+web/js/ext/advisors/views/people.js:157:    ...(data.countiesOffMap ? [`${int(data.countiesOffMap)} of the smallest counties are smaller than one hex, so selecting them outlines nothing on the map.`] : []),
+web/js/ext/advisors/views/people.js:162:      const r = h.cell >= 0 ? counties.rowAtCell(h.cell) : null;
+web/js/ext/advisors/views/commerce.js:24:  const metros = data.levels.metros;
+web/js/ext/advisors/views/commerce.js:83:        for (const id of z?.cities || []) for (const c of metros.byKey.get(id)?.ref.footprint || []) cells.add(c);
+web/js/ext/advisors/views/commerce.js:156:      note: "FAF splits the country into metro areas and the rest of each state. Value of freight that starts or ends in each zone (domestic), plus its trade with other countries. Hover to outline a zone's cities; click to see its routes and partners.",
+web/js/ext/advisors/views/commerce.js:160:      for (const id of z.cities || []) for (const c of metros.byKey.get(id)?.ref.footprint || []) cells.add(c);
+web/js/ext/advisors/views/commerce.js:184:        <p class="adv-note">${z.kind === "rest_of_state" ? "The rest of the state outside its FAF metro zones. " : ""}${int(z.counties)} counties on the map · cities: ${(z.cities || []).slice(0, 6).map((id) => esc(metros.byKey.get(id)?.name || id)).join(", ") || "none on the map"}${(z.cities || []).length > 6 ? "…" : ""}</p>
+web/js/ext/advisors/views/commerce.js:356:    "FAF values are model estimates for 2024 in current dollars and thousand short tons; zones are whole metro areas or the rest of a state, so a route between two cities stands for everything moving between their regions.",
+web/js/ext/advisors/views/commerce.js:393:    const m = metros.rowAtCell(cell);
+web/js/ext/advisors/views/explorer.js:13:  metros: ["states", "population", "growth", "gdp_pc", "median_income"],
+web/js/ext/advisors/views/explorer.js:14:  counties: ["state", "population", "density", "income", "poverty"],
+web/js/ext/advisors/views/explorer.js:18:  metros: { x: "gdp_pc", y: "growth", s: "population", c: "median_income" },
+web/js/ext/advisors/views/explorer.js:19:  counties: { x: "income", y: "bachelors", s: "population", c: "density" },
+web/js/ext/advisors/views/explorer.js:46:  const avail = ["states", "metros", "counties"].filter((k) => data.levels[k]);
+web/js/ext/advisors/views/explorer.js:49:    level: avail.includes(ctx.params.level) ? ctx.params.level : avail.includes(saved.level) ? saved.level : "metros",
+web/js/ext/advisors/views/explorer.js:186:      valIn.placeholder = numeric(f) ? (f.format === "pct" || f.format === "signed" ? "e.g. 25%" : f.format === "usd" || f.format === "money" ? "e.g. 80K" : "e.g. 1M") : st.level === "counties" ? "e.g. TX" : "text";
+web/js/ext/advisors/views/explorer.js:206:    const P = st.level === "counties" ? [["population", "≥", 1e5, "100K+ people"]] : [["population", "≥", 1e6, "1M+ people"], ["population", "≥", 2.5e5, "250K+"]];
+web/js/ext/advisors/views/explorer.js:330:      size: fs && numeric(fs) ? { label: fs.label, fmt: (v) => fmtF(fs, v), max: st.level === "counties" ? 13 : 15, min: 1.6 } : null,
+web/js/ext/advisors/views/explorer.js:331:      radius: st.level === "counties" ? 2.2 : 3.5,
+web/js/ext/advisors/views/explorer.js:355:    srcEl.innerHTML = sourcesHtml(data, [...srcIds, st.level === "counties" ? "acs_5yr" : "acs_1yr"], [
+web/js/ext/advisors/views/explorer.js:357:      `Metro and state data are ${esc(data.vintage)}; county data are ${esc(data.countyVintage)}. GDP is BEA, counted where the work is done; jobs are counted where people live.`,
+web/js/ext/advisors/views/explorer.js:359:      ...(st.level === "counties" && data.countiesOffMap ? [`${int(data.countiesOffMap)} small counties are smaller than one hex: they are in the table and chart but cannot be outlined on the map.`] : []),
+web/js/ext/advisors/views/explorer.js:380:    if (!rows.length || rows.length > (st.level === "counties" ? 1500 : 300)) return null;
+web/js/ext/cityView/bannerFocus.js:5://   * Cities inside the metro's box lose their banner while the view is open (app.state.cities, the list the
+web/js/ext/cityView/bannerFocus.js:6://     banners are drawn from, is narrowed and restored on close), so no plate sits on the metro's hexes. Their hexes
+web/js/ext/advisors/views/land.js:145:  segmented(fBody, { label: "Areas", value: fLevel, options: [{ value: "states", label: "States" }, { value: "metros", label: "Metros" }], onChange: (v) => { fLevel = v; drawFood(); } });
+web/js/ext/advisors/views/land.js:150:    const list = topBy(lv.rows, (r) => ratio(r.v.y_food, r.v.employed), { n: 10, min: fLevel === "metros" ? 100000 : 0 });
+web/js/ext/advisors/views/land.js:157:    if (fLevel === "metros") fHost.insertAdjacentHTML("beforeend", `<p class="adv-note">Metros of 100K+ people.</p>`);
+web/js/ext/advisors/views/land.js:164:    "Farm workers are counted where they live (ACS) and include forestry and fishing.",
+web/js/ext/advisors/views/knowledge.js:17:  const { metros, counties } = data.levels;
+web/js/ext/advisors/views/knowledge.js:22:    if (!counties) return null;
+web/js/ext/advisors/views/knowledge.js:24:    for (const r of counties.rows) if (fin(r.v[k]) && fin(r.v.population)) { a += r.v[k] * r.v.population; w += r.v.population; }
+web/js/ext/advisors/views/knowledge.js:34:  // --- the map: degrees by default (the scatter's x axis), or the Science yield's share by metro ----------------
+web/js/ext/advisors/views/knowledge.js:39:    value: counties ? "bachelors" : "science",
+web/js/ext/advisors/views/knowledge.js:41:      ...(counties ? [{ value: "bachelors", label: "Degrees", lens: () => "bachelors" }] : []),
+web/js/ext/advisors/views/knowledge.js:43:      ...(counties ? [{ value: "broadband", label: "Broadband", lens: () => "broadband" }] : []),
+web/js/ext/advisors/views/knowledge.js:49:  const sBody = section(el, { title: "The Science yield", note: `${esc(sci?.description || "Workers in professional, scientific & technical services and information.")} Metros of ${count3(METRO_MIN)}+ people for the share ranking.` });
+web/js/ext/advisors/views/knowledge.js:63:    const list = mode === "abs" ? topBy(metros.rows, (r) => r.v.y_science, { n: 12 }) : topBy(metros.rows, share, { n: 12, min: METRO_MIN });
+web/js/ext/advisors/views/knowledge.js:67:      onHover: (r) => link.hover(r ? rowsHighlight(metros, [r.row]) : null),
+web/js/ext/advisors/views/knowledge.js:68:      onClick: (r) => metros.focus(r.row),
+web/js/ext/advisors/views/knowledge.js:73:  if (!counties) {
+web/js/ext/advisors/views/knowledge.js:74:    el.insertAdjacentHTML("beforeend", `<p class="adv-empty pad">counties.json is not built, so the county charts are missing.</p>`);
+web/js/ext/advisors/views/knowledge.js:84:  let level = "counties";
+web/js/ext/advisors/views/knowledge.js:85:  segmented(dCtl, { label: "Places", value: level, options: [{ value: "counties", label: "Counties" }, { value: "metros", label: "Metros" }], onChange: (v) => { level = v; drawDeg(); } });
+web/js/ext/advisors/views/knowledge.js:87:  const inc = (r) => (level === "counties" ? r.v.income : r.v.median_income);
+web/js/ext/advisors/views/knowledge.js:88:  const bbDom = robustDomain(counties.rows.map((r) => r.v.broadband), 0.02) || [0.7, 0.95];
+web/js/ext/advisors/views/knowledge.js:121:  const bBody = section(el, { title: "Who is offline", note: "Counties by the share of households with any broadband subscription (cable, fibre, DSL, satellite or a cellular data plan). Hover a bar to outline those counties." });
+web/js/ext/advisors/views/knowledge.js:125:    values: counties.rows.map((r) => ({ key: r.key, v: r.v.broadband })), bins: 30, domain: [0.5, 1], height: 120,
+web/js/ext/advisors/views/knowledge.js:126:    fmt: (v) => fmtShort("pct", v), unitLabel: "counties", label: "Histogram of county broadband shares",
+web/js/ext/advisors/views/knowledge.js:128:    onHover: (bin) => link.hover(bin ? rowsHighlight(counties, bin.keys.map((k) => counties.byKey.get(k)), { dim: true }) : null),
+web/js/ext/advisors/views/knowledge.js:131:    caption: "County broadband", rank: true, maxHeight: 240, search: "Search counties",
+web/js/ext/advisors/views/knowledge.js:132:    rows: counties.rows.filter((r) => fin(r.v.broadband)),
+web/js/ext/advisors/views/knowledge.js:140:    onHover: (r) => link.hover(r ? rowsHighlight(counties, [r]) : null),
+web/js/ext/advisors/views/knowledge.js:141:    onClick: (r) => counties.focus(r),
+web/js/ext/advisors/views/knowledge.js:145:    "Science workers are counted where they live (ACS), not where they work, and cover whole industries (a law firm's receptionist counts; a hospital's researcher does not).",
+web/js/ext/advisors/views/knowledge.js:146:    `Degrees and broadband are ${esc(data.countyVintage)} county figures; metro values here are population-weighted roll-ups of their counties.`,
+web/js/ext/advisors/views/knowledge.js:147:    "The Science jobs map colours metro and micro areas only (grey hexes are outside them), because the yields come from 1-year ACS data that skip small places.",
+web/js/ext/advisors/views/knowledge.js:149:    ...(data.countiesOffMap ? [`${int(data.countiesOffMap)} of the smallest counties are smaller than one hex, so selecting them outlines nothing on the map.`] : []),
+web/js/ext/advisors/views/knowledge.js:156:      const c = h.cell >= 0 ? counties.rowAtCell(h.cell) : null;
+web/js/ext/cityView/citizens.js:1:// City View "Citizens" rows: the metro's people as rows of small figures (citizens.json, ACS 1-year).
+web/js/ext/cityView/citizens.js:130:    return `<p class="muted cv-note">Census published none of the citizen tables for ${esc(c.name)} in the ${esc(data.vintage || "ACS 1-year")} release (it leaves out small areas), so there are no citizen figures here.</p>`;
+web/js/ext/cityView/citizens.js:155:        <p class="muted cv-note">Census did not publish this table for ${esc(c.name)} in the ${esc(data.vintage || "ACS 1-year")} release, so this row is left out.</p></div>`;
+web/js/ext/cityView/citizens.js:196:      ${chip(med, usMed, (v) => v.toFixed(1), "median age", "Median age (ACS B01002)")}
+web/js/ext/cityView/citizens.js:197:      ${chip(ba, usBa, (v) => pct(v, 0), "have a degree", "Adults 25+ with a bachelor's degree or higher (ACS C15003)")}
+web/js/ext/cityView/citizens.js:198:      ${chip(fb, usFb, (v) => pct(v, 0), "born abroad", "Residents born in another country (ACS B05002)")}
+web/js/ext/cityView/citizens.js:203:    <p class="cv-note">${esc(data.vintage || "ACS 1-year")}, tables C24010, B01001, C08301, C15003 and B05002. Figures are rounded (largest remainder) so each row adds up; hover or tap a figure for its share. ▲▼ = at least 1.5× or at most 0.67× the U.S. share. Commute counts workers, not all residents.</p>`;
+web/js/ext/cityView/screen.js:36:  return `<div class="cv-rank ${tier}" title="${esc(tip || `${label}: #${rank} of ${of} metro and micro areas (1 = highest)`)}">
+web/js/ext/cityView/screen.js:70:    <div class="cv-kind">City View · ${c.metro === false ? "Micropolitan area" : "Metropolitan area"}</div>
+web/js/ext/cityView/screen.js:85:    <div class="cv-ranks" aria-label="Ranks among ${cities.length} metro and micro areas">
+web/js/ext/cityView/screen.js:116:    ? `On the map each metro hex shows <b>≈ residents</b> (county population density × hex area, an estimate) and its
+web/js/ext/cityView/screen.js:119:    : `This metro fits inside one map hex (about ${compact(m.hexArea)} km²), shown with its city.`;
+web/js/ext/cityView/screen.js:129:      <p class="cv-note">Census population estimates (July 1, today's metro borders). They differ slightly from the ACS count above.</p>
+web/js/ext/cityView/screen.js:140:    <h4 class="cv-h4">Member counties <span class="muted">(${(c.counties || []).length})</span></h4>
+web/js/ext/cityView/screen.js:141:    <div class="cv-counties" data-counties><p class="muted cv-note">Loading counties…</p></div>
+web/js/ext/cityView/screen.js:156:  const want = new Set(c.counties || []);
+web/js/ext/cityView/screen.js:158:  if (!rows.length) return `<p class="muted cv-note">No county rows for this metro.</p>`;
+web/js/ext/cityView/screen.js:162:  return `<div class="cv-ctable" role="table" aria-label="Member counties">
+web/js/ext/cityView/screen.js:169:    <p class="cv-note">ACS 5-year county estimates${vint}.</p>
+web/js/ext/cityView/screen.js:200:    ? `<div class="cv-ind und" title="BEA withholds some county figures to protect individual businesses: ${esc(d.missing.map((k) => nat.industries?.[k] || k).join(", ") || "several industries")}. This is the metro's GDP minus every disclosed industry.">
+web/js/ext/cityView/screen.js:206:    : `<div class="cv-ind" title="${esc(d.label)}: ${money(d.value)} (${pct(d.share)} of the metro's GDP; U.S. ${pct(d.natShare)})${d.estimated ? ". Includes an estimate for small counties whose figure BEA withholds." : ""}">
+web/js/ext/cityView/screen.js:221:    <h4 class="cv-h4">Yields <span class="muted">rank among metros</span></h4>
+web/js/ext/cityView/screen.js:226:      : `<p class="muted cv-note">No industry breakdown for this metro.</p>`}
+web/js/ext/cityView/screen.js:227:    <p class="cv-note">${esc(nat.gdp_vintage || "BEA GDP by county")}, current dollars, counted where the work is done; shares are of the metro's total GDP. ×N = the industry's share of GDP compared with its share of U.S. GDP.${
+web/js/ext/cityView/screen.js:228:      gi.some((d) => d.estimated) ? " ≈ includes an estimate where BEA withholds a small county's figure (its sector total, split in U.S. proportions)." : ""}${
+web/js/ext/cityView/screen.js:229:      gi.some((d) => d.undisclosed) ? " Undisclosed = GDP that BEA withholds for confidentiality." : ""}</p>
+web/js/ext/cityView/screen.js:247:    <p class="cv-lead">Where the metro's ${int(m.city.employed)} employed residents work, by industry. <span class="cv-lq hi">×N</span> compares an industry's share of jobs with its U.S. share.</p>
+web/js/ext/cityView/screen.js:271:    : `<p class="muted cv-note">No mapped resource sites in this metro. Only large sites are mapped (each type has a size threshold).</p>`;
+web/js/ext/cityView/screen.js:277:    ${m.sites.length ? `<p class="cv-note">Sites whose hex centre lies in one of the metro's counties. Mapped sites only, not the metro's full capacity.</p>` : ""}
+web/js/ext/cityView/screen.js:302:    <div class="cv-cmp-r cv-cmp-h" role="row"><span role="columnheader">Metro</span>${cols.map(([l]) => `<span role="columnheader">${esc(l)}</span>`).join("")}</div>
+web/js/ext/cityView/screen.js:318:    <p class="cv-lead">The ${m.peers.length} metros closest in population. Click one to open it.</p>
+web/js/ext/cityView/screen.js:330:    estimates; ACS 5-year county estimates; EIA, MSHA and USGS sites. Ranks are among all ${m.cityList.length} metro and micro areas on the map.
+web/js/ext/cityView/screen.js:336: * loadCounties() → Promise<counties.json|null>, loadData(name) → Promise<data|null>, onDistricts(list)} (the
+web/js/ext/cityView/screen.js:337: * metro's districts once districts.json is in, for the map plaques).
+web/js/ext/cityView/screen.js:430:  // Member counties arrive with counties.json (loaded once, on demand).
+web/js/ext/cityView/screen.js:431:  const host = el.querySelector("[data-counties]");
+web/js/ext/cityView/charts.js:11:  if (series.length < 2) return `<p class="muted cv-note">No yearly estimates for this metro.</p>`;
+web/js/ext/cityView/index.js:6://   * Map: the metro footprint is outlined in its state colour with a glow, the rest is dimmed; each hex shows
+web/js/ext/cityView/index.js:7://     estimated residents and its main land use; the metro's resource sites are labelled; its real districts
+web/js/ext/cityView/index.js:60:    b.title = `Open ${city.name} in the City View: its metro on the map, citizens, economy, workforce, resources and peers`;
+web/js/ext/cityView/index.js:66:  // The quick panel's industry list (ACS C24030: where residents work) is not the City View's Districts (BLS QCEW:
+web/js/ext/cityView/index.js:67:  // industries concentrated in the metro's own jobs). A line under it says so and opens the Districts tab.
+web/js/ext/cityView/index.js:73:    p.innerHTML = `These are residents' industries (ACS). The metro's specialised districts, from jobs counted at employers (BLS QCEW), are in the City View. <button type="button">Districts ›</button>`;
+web/js/ext/cityView/index.js:157:    // calling the panel), so the metro framing wins.
+web/js/ext/cityView/index.js:213:    cv.legend.setAttribute("aria-label", `${m.city.name} metro on the map`);
+web/js/ext/cityView/index.js:221:        <p class="cv-ml-n">The districts are real (industries with a high share of the metro's jobs), but their positions are schematic: they are not where the jobs are.</p>
+web/js/ext/cityView/index.js:387:  // Map clicks: a city opens (or switches) the City View; inside the metro clicks stay in it; a click outside
+web/js/ext/cityView/index.js:416:    // Outside the metro: the click only closes the City View (the camera stays where the user is looking).
+web/js/ext/cityView/model.js:41:/** Industries by jobs (ACS C24030, where residents work) with location quotients vs the nation. */
+web/js/ext/cityView/model.js:60:/** GDP by industry (BEA CAGDP2) with shares and location quotients vs U.S. GDP shares. */
+web/js/ext/cityView/model.js:65:  // Shares of the metro's whole GDP (not of the disclosed industries only), so a withheld sector cannot inflate
+web/js/ext/cityView/model.js:81:  // What BEA still withholds after recovery, as its own grey row.
+web/js/ext/cityView/model.js:88:      label: "Undisclosed by BEA", short: "Undisclosed", color: "#4a5260", icon: "lock",
+web/js/ext/cityView/model.js:124:  // Resource sites of the metro (resources.json items tagged with this cbsa), biggest first per type.
+web/js/ext/cityView/model.js:154:  // Industries (ACS) and GDP by industry (BEA). The map's districts are the real ones from districts.json (BLS
+web/js/ext/cityView/model.js:159:  // (small metros) sit in a row inside the city's own hex.
+web/js/ext/cityView/model.js:195: * Put the metro's districts on the map (schematic positions): the first ones on the free footprint hexes nearest
+web/js/ext/cityView/districts.js:1:// City View "Districts": the metro's real industry specialisation (districts.json, BLS QCEW) as strategy-game
+web/js/ext/cityView/districts.js:4://   cityDistricts(ddata, mil, id) → [district]   the metro's districts, strongest first, each with what the dock and
+web/js/ext/cityView/districts.js:50: * The metro's districts: districts.json entries (strongest first), with military.json's Encampment merged in (its
+web/js/ext/cityView/districts.js:116:    facts.push(`<div><span>Jobs</span><b>${ge(lb)}${compact(d.emp)}</b><small>${d.share != null ? `${pct(d.share, 1)} of the metro` : ""}</small></div>`);
+web/js/ext/cityView/districts.js:119:    facts.push(`<div><span>Avg pay</span><b>${money(d.avg_pay)}</b><small>${row?.avg_pay != null ? `metro ${money(row.avg_pay)}` : ""}</small></div>`);
+web/js/ext/cityView/districts.js:148:      ${d.lq != null ? lqTag(d.lq, lb, `Location quotient: the metro's share of jobs in these industries is ${d.lq.toFixed(2)}× the national share.${supTip}`) : ""}</div>
+web/js/ext/cityView/districts.js:184:    lead = `<p class="cv-lead">BLS publishes no county employment for ${esc(m.city.name)}'s member counties, so it has no industry districts.</p>`;
+web/js/ext/cityView/districts.js:186:    const cnt = row.counties ? ` from ${row.counties[0]} of ${row.counties[1]} member count${row.counties[1] === 1 ? "y" : "ies"}` : "";
+web/js/ext/cityView/districts.js:192:    : row ? `<p class="muted cv-note">No district passes the rule here: the metro's jobs are spread like the nation's.</p>` : "";
+web/js/ext/cityView/districts.js:198:      <p><b>◆ On the map</b> each district stands as a plaque on a metro hex near the city. The positions are schematic: they show what the metro specialises in, not where the jobs are.</p>
+web/js/ext/cityView/districts.js:205:      mil && list.some((d) => d.military) ? ` Encampment tier: ${esc(typeof mil.vintage === "object" ? [mil.vintage.installations, mil.vintage.acs].filter(Boolean).join("; ") : mil.vintage || "")}.` : ""}</p>`;
+web/js/ext/cityView/mapLayer.js:1:// City View map layer: the metro's glowing border (world space) and, in screen space, the per-hex "tile yields"
+web/js/ext/cityView/mapLayer.js:2:// (estimated residents + dominant land use), labels for the metro's resource sites and the district plaques (the
+web/js/ext/cityView/mapLayer.js:3:// metro's real districts from districts.json, at schematic positions: see model.js placeDistricts). The border sits under the banners; the marks draw over the faded neighbour banners but under the open
+web/js/ext/cityView/mapLayer.js:123:      // A faint wash of the state colour lifts the metro off the dimmed map.
+web/js/ext/cityView/mapLayer.js:167:  // else over the faded neighbour banners (z 120), so no other city's plate can bury the metro. Share images keep
+web/js/ext/cityView/mapLayer.js:235:        // Small metros: the remaining districts in a row across the lower part of the city's hex.
+web/js/ext/cityView/mapLayer.js:275:    // 3. Resource sites of the metro: a label per hex (the biggest site, "+N" more). Each label tries a few spots
+web/js/render/banners.js:559:/** Population floor for a hex radius in screen px: national view shows the big metros, close zoom everything. */
+web/js/render/map.js:242:  // Big metros spill their mid-rise blocks into the most built-up neighbouring hexes, so a skyline reads as a
+web/js/render/art/city.js:10://   metroSpill(w) → Map(cell → pseudo-city)  urban neighbours of 1.5M+ metros drawn as smaller city tiles (map.js);
+web/js/render/art/city.js:53:// --- metro spill ----------------------------------------------------------------------------------------------
+web/js/render/art/city.js:56:/** Neighbour hexes of big metros drawn as smaller city tiles: 1 for 1.5M+, 2 for 5M+, the most developed urban ones. */
+
+## C: money (web)
+web/js/format.js:11:export const money = (n) => (n == null ? "–" : "$" + compact(n));
+web/js/format.js:12:export const dollars = (n) => (n == null ? "–" : "$" + Math.round(n).toLocaleString("en-US"));
+web/js/format.js:17:  return y.unit === "usd" ? money(v) : compact(v);
+web/js/ui/infoPanel.js:81:    ? `<div class="stat-row"><span class="sl">${icon("y-gold", "💰", { size: 14 })}GDP${o.gdp_year ? ` (${o.gdp_year})` : ""}</span><span><b>${money(o.gdp)}</b>${
+web/js/ui/infoPanel.js:82:        o.population ? `<span class="cmp">${money(o.gdp / o.population)} per person</span>` : ""}</span></div>`
+web/js/ui/yieldReport.js:47:// Formats a value of a stat ("usd" → $, "rate" → %, anything else → compact count).
+web/js/ui/yieldReport.js:50:  if (def.unit === "usd") return money(v);
+web/js/ui/yieldReport.js:166:  else if (def.unit === "usd") reportGold(rep, nation, n, st, metros);
+web/js/ui/yieldReport.js:234:  if (pp != null) rep.context.push(`${money(pp)} per person (${years})`);
+web/js/ui/yieldReport.js:243:      return { label, full, iconId: industryIcon(k), emoji: DISTRICT_ICON[k] || "•", value: v, text: money(v), sub: s != null ? pct(s) : "" };
+web/js/ui/yieldReport.js:268:    rep.context.push(`${inds.length > 1 ? "These industries produce" : "The industry produces"} ${money(sum)} of GDP (${pct(sum / n.gdp)}${n.gdp_year ? `, ${n.gdp_year}` : ""})`);
+web/js/ui/yieldReport.js:281:      const sub = [s != null ? `${pct(s)} of all jobs` : "", fin(g) ? `GDP ${money(g)}` : ""].filter(Boolean).join(" · ");
+web/js/ext/layers/tips.js:12:function usd(n) {
+web/js/ext/layers/tips.js:79:      if (mt.rd_usd != null) lines.push(`R&amp;D ${usd(mt.rd_usd)} (FY${esc(mt.year)})${mt.federal_usd != null ? `, ${pct(mt.federal_usd / mt.rd_usd, 0)} federal` : ""}`);
+web/js/ext/layers/tips.js:102:      `<b>${usd(r.value_musd * 1e6)}</b> of freight a year, ${num(r.tons_k * 1e3)} short tons (FAF ${esc(t.year ?? "")} estimate)`,
+web/js/ext/advisors/core/util.js:110:  const n = parseInt(h.replace("#", "").replace(/^(.)(.)(.)$/, "$1$1$2$2$3$3"), 16);
+web/js/ext/advisors/core/fmt.js:2:// Formats follow lenses.json / counties.json: int | usd | pct (0..1 fraction) | float | minutes | years | km2 | text,
+web/js/ext/advisors/core/fmt.js:31:    case "usd": return Math.abs(v) >= 1e6 ? money(v) : dollars(v);
+web/js/ext/advisors/core/fmt.js:32:    case "money": return money(v);
+web/js/ext/advisors/core/fmt.js:48:/** Compact text for a table cell, so numbers fit narrow columns: $121K, 9.4M, +2.1%, 12.3%, 4,210 km². */
+web/js/ext/advisors/core/fmt.js:55:    case "usd": return a >= 1e4 ? `$${count3(v)}` : dollars(v);
+web/js/ext/advisors/core/fmt.js:56:    case "money": return money(v);
+web/js/ext/advisors/core/fmt.js:67:    case "usd": case "money": return money(v);
+web/js/ext/advisors/core/fmt.js:77:/** Parse "1.5M", "250k", "12%", "$80K", "-3%" into a number in the field's units (pct → fraction). */
+web/js/ui/lenses.js:19:    case "usd": return "$" + compact(v);
+web/js/ui/lenses.js:26:  if (lens.unit?.includes("$")) return "$" + compact(v);
+web/js/ext/advisors/core/data.js:72:    F("gdp_pc", "GDP per person", "usd", { unit: "$ per resident", higher_is: "good", source: "bea_gdp", description: "GDP ÷ residents (BEA GDP year ÷ ACS population year)." }),
+web/js/ext/advisors/core/data.js:73:    F("median_income", "Income", "usd", { unit: "median household income", higher_is: "good", source: src, group: "Prosperity", description: `Median household income (${vintage}).`, lens: "income" }),
+web/js/ext/advisors/core/data.js:74:    F("median_rent", "Rent", "usd", { unit: "median gross rent / month", source: src, group: "Prosperity", description: `Median gross rent per month (${vintage}).` }),
+web/js/ext/advisors/core/data.js:75:    F("home_value", "Home value", "usd", { unit: "median home value", source: src, group: "Prosperity", description: `Median value of owner-occupied homes (${vintage}).`, lens: "home" }),
+web/js/ext/advisors/core/data.js:80:    ...(nation.yields || []).filter((y) => y.unit !== "usd").map((y) => F(`y_${y.key}`, `${y.label} workers`, "int", { unit: "workers", source: src, group: "Yields", description: y.description })),
+web/js/ext/advisors/core/data.js:168:    ...Object.fromEntries((nation.yields || []).filter((y) => y.unit !== "usd").map((y) => [`y_${y.key}`, o.yields?.[y.key] ?? null])),
+web/js/ext/advisors/core/data.js:361:    F4("def_per_resident", "Defense $ per resident", "usd", { unit: "$ per resident", source: src.spending, group: "Military", description: `Defense spending ÷ residents, as published by OLDCC (${v.spending || "OLDCC"}).` }),
+web/js/ext/advisors/core/data.js:395:    F4("qcew_pay", "Average pay (QCEW)", "usd", { unit: "$ per job per year", source: "bls_qcew", group: "Districts", description: `Average annual pay per covered job (${vint}).` }),
+web/js/ext/advisors/views/prosperity.js:19:    { label: "Median income", value: dollars(n.median_income), sub: "per household" },
+web/js/ext/advisors/views/prosperity.js:20:    { label: "Median home", value: money(n.home_value), sub: `${(n.home_value / n.median_income).toFixed(1)}× income` },
+web/js/ext/advisors/views/prosperity.js:67:      { key: "inc", label: "Income", value: inc, text: (r) => money(inc(r)) },
+web/js/ext/advisors/views/prosperity.js:68:      { key: "home", label: "Home", value: (r) => r.v.home_value, text: (r) => money(r.v.home_value) },
+web/js/ext/advisors/views/prosperity.js:115:        { key: "income", label: "Income", value: (r) => r.v.income, text: (r) => money(r.v.income) },
+web/js/ext/advisors/views/prosperity.js:126:  const rentRows = (list) => list.map((x) => ({ key: x.r.key, label: x.r.name, sub: `${dollars(x.r.v.median_rent)}/mo`, value: x.v, text: pct(x.v), row: x.r }));
+web/js/ext/advisors/views/commerce.js:32:    { label: "Domestic freight", value: fin(nm.domestic) ? money(nm.domestic * MUSD) : "–", sub: `${esc(trade?.vintage || "FAF")} · by value` },
+web/js/ext/advisors/views/commerce.js:35:  ]) + (trade ? `<p class="adv-callout">Freight values are model estimates from the Freight Analysis Framework, in current dollars: what moves between places, not what each place produces. Imports ${money(nm.import * MUSD)} and exports ${money(nm.export * MUSD)} are counted separately.</p>` : ""));
+web/js/ext/advisors/views/commerce.js:59:    const modeParts = (trade.modes || []).map((m) => ({ key: m.id, label: m.name, value: modeTot[m.id] || 0, color: MODE_COLOR[m.id] || "#999", text: money((modeTot[m.id] || 0) * MUSD) })).filter((p) => p.value > 0);
+web/js/ext/advisors/views/commerce.js:94:          key: r.key, label: r.label, value: r.value_musd, text: money(r.value_musd * MUSD), color: MODE_COLOR[r.top_mode],
+web/js/ext/advisors/views/commerce.js:144:          { label: "Value", value: money(r.value_musd * MUSD), sub: "both directions" },
+web/js/ext/advisors/views/commerce.js:170:        { key: "within", label: "Within", value: (z) => z.totals_musd?.within, text: (z) => money((z.totals_musd?.within ?? NaN) * MUSD), title: "Freight that starts and ends inside the zone" },
+web/js/ext/advisors/views/commerce.js:171:        { key: "other", label: "To & from zones", short: "To & from other zones", value: (z) => z.totals_musd?.other_zones, text: (z) => money((z.totals_musd?.other_zones ?? NaN) * MUSD), bar: { max: Math.max(...zones.map((z) => z.totals_musd?.other_zones || 0), 1), color: "rgba(47,164,184,.3)" } },
+web/js/ext/advisors/views/commerce.js:172:        { key: "foreign", label: "Imports + exports", short: "Foreign trade", value: (z) => (z.totals_musd ? (z.totals_musd.import || 0) + (z.totals_musd.export || 0) : null), text: (z) => (z.totals_musd ? money(((z.totals_musd.import || 0) + (z.totals_musd.export || 0)) * MUSD) : "–"), hideBelow: 380 },
+web/js/ext/advisors/views/commerce.js:188:        rows: (z.partners || []).map(([id, v, m]) => ({ key: id, label: zoneById.get(id)?.name || `Zone ${id} (off the map)`, value: v, text: money(v * MUSD), sub: modeName.get(m) || m, color: MODE_COLOR[m] })),
+web/js/ext/advisors/views/economy.js:28:    { label: `GDP ${n.gdp_year || ""}`, value: money(n.gdp), sub: "current dollars" },
+web/js/ext/advisors/views/economy.js:29:    { label: "Per person", value: money(ratio(n.gdp, n.population)), sub: "GDP ÷ residents" },
+web/js/ext/advisors/views/economy.js:37:    key: k, label: short(nation.gdp_industries?.[k] || k), full: nation.gdp_industries?.[k], value: v, text: money(v), sub: pct(v / n.gdp), icon: indIcon(k),
+web/js/ext/advisors/views/economy.js:57:    tip: (b) => `<b>${esc(b.row.name)}</b> <span class="sub">${esc(b.row.sub)}</span><br>GDP <b>${money(b.row.v.gdp)}</b> · per person <b>${money(b.row.v.gdp_pc)}</b><br>${count3(b.row.v.population)} people`,
+web/js/ext/advisors/views/economy.js:81:    { key: "gdp", label: "GDP", value: (r) => r.v.gdp, text: (r) => money(r.v.gdp), bar: { max: gMax, color: "rgba(224,181,76,.35)" } },
+web/js/ext/advisors/views/economy.js:82:    { key: "gdp_pc", label: "Per person", value: (r) => r.v.gdp_pc, text: (r) => money(r.v.gdp_pc) },
+web/js/ext/advisors/views/economy.js:136:    x: { label: "GDP per person", fmt: (v) => money(v), log: true },
+web/js/ext/advisors/views/economy.js:156:    return `<b>${sel.length}</b> metros selected · ${count3(pop)} people · ${money(gdp)} GDP (${pct(gdp / n.gdp)} of U.S.) ${frameBtn()}<button type="button" class="adv-mini" data-clear>Clear</button>`;
+web/js/ext/cityView/fmt.js:19:export const money = (n) => (n == null ? "–" : "$" + compact(n));
+web/js/ext/cityView/fmt.js:20:export const yieldValue = (y, v) => (y.unit === "usd" ? money(v) : compact(v));
+web/js/ext/advisors/views/military.js:63:    { label: "Defense spending", value: money(S.total), sub: `${pct(S.pct_gdp)} of GDP · ${esc(vint.spending || "")}` },
+web/js/ext/advisors/views/military.js:75:    name: "Defense $ per resident", emoji: "💵", format: "usd", unit: "$ per resident", ramp: SPEND_RAMP, source: "oldcc_spending",
+web/js/ext/advisors/views/military.js:221:        { label: "Defense $", value: sp ? money(sp.total) : "–", sub: sp ? `${pct(sp.pct_gdp)} of GDP · ${dollars(sp.per_resident)}/resident` : "no OLDCC figure" },
+web/js/ext/advisors/views/military.js:225:      ${sp ? `<p class="adv-note"><b>Where the money goes:</b> contracts ${money(sp.contracts)}, payroll ${money(sp.payroll)}, grants ${money(sp.grants)}.</p>` : ""}
+web/js/ext/advisors/views/military.js:226:      ${sp?.top_vendors?.length ? `<p class="adv-note"><b>Top contractors:</b> ${sp.top_vendors.map((v) => `${esc(v.name)} ${money(v.contracts)}`).join(" · ")}</p>` : ""}
+web/js/ext/advisors/views/military.js:227:      ${sp?.top_counties?.length ? `<h4 class="adv-h4">Contract dollars by county</h4><div class="adv-chiplist">${sp.top_counties.map((c, i) => `<button type="button" class="adv-mini" data-county="${i}"${c.county ? "" : " disabled title=\"Not a county on the map (old Connecticut counties, Alaska, Hawaii)\""}>${esc(c.name)} <b>${money(c.contracts)}</b></button>`).join("")}</div>` : ""}
+web/js/ext/cityView/screen.js:82:      <div class="cv-big"><span class="lbl">${icon("y-gold", "💰", { size: 13 })} GDP${c.gdp_year ? ` ${c.gdp_year}` : ""}</span><b>${money(c.gdp)}</b>${
+web/js/ext/cityView/screen.js:83:        perCap != null ? `<span class="cv-sub">${money(perCap)} per person</span>` : ""}</div>
+web/js/ext/cityView/screen.js:167:      <span role="cell">${money(r[col.income])}</span></div>`).join("")}
+web/js/ext/cityView/screen.js:203:      <span class="cv-ind-v">${money(d.value)} <small>${pct(d.share, 0)}</small></span>
+web/js/ext/cityView/screen.js:206:    : `<div class="cv-ind" title="${esc(d.label)}: ${money(d.value)} (${pct(d.share)} of the metro's GDP; U.S. ${pct(d.natShare)})${d.estimated ? ". Includes an estimate for small counties whose figure BEA withholds." : ""}">
+web/js/ext/cityView/screen.js:209:      <span class="cv-ind-v">${d.estimated ? "≈" : ""}${money(d.value)} <small>${pct(d.share, 0)}</small></span>
+web/js/ext/cityView/screen.js:216:      <div><span class="lbl">GDP${c.gdp_year ? ` (${c.gdp_year})` : ""}</span><b>${money(c.gdp)}</b>${r.gdp != null ? `<small>#${r.gdp} of ${countOf(cities, "gdp")}</small>` : ""}</div>
+web/js/ext/cityView/screen.js:217:      <div><span class="lbl">GDP per person</span><b>${money(perCap)}</b>${
+web/js/ext/cityView/screen.js:218:        usPerCap ? `<small class="${perCap >= usPerCap ? "good" : "bad"}">US ${money(usPerCap)}</small>` : ""}</div>
+web/js/ext/cityView/screen.js:291:    ["Rent / mo", (c) => c.median_rent, (v) => (v == null ? "–" : "$" + int(v))],
+web/js/ext/cityView/districts.js:119:    facts.push(`<div><span>Avg pay</span><b>${money(d.avg_pay)}</b><small>${row?.avg_pay != null ? `metro ${money(row.avg_pay)}` : ""}</small></div>`);
+web/js/ext/cityView/districts.js:168:        <span role="cell">${money(t.avg_pay)}</span>
+web/js/ext/cityView/districts.js:188:      int(row.emp)} jobs counted${esc(cnt)}, average pay ${money(row.avg_pay)} (U.S. ${money(ddata.national?.avg_pay)}).</p>`;
+web/js/ext/advisors/views/culture.js:43:        ? { label: "$1B+ disasters", value: int(dis.noaa.national.events), sub: `${dis.noaa.years?.join("–") || ""} · ${money(dis.noaa.national.cost_usd)}` }
+web/js/ext/advisors/views/culture.js:248:        { key: "nEvents", label: "$1B+ events", short: "$1B+ events", value: (r) => r.nEvents, text: (r) => (fin(r.nEvents) ? int(r.nEvents) : "–"), title: `NOAA billion-dollar events that touched the state, ${(noaa.years || []).join("–")}` },
+web/js/ext/advisors/views/culture.js:249:        { key: "nCost", label: "Their cost", short: "Its share of the cost", value: (r) => r.nCost, text: (r) => money(r.nCost), bar: { max: Math.max(...sRows.map((r) => r.nCost || 0), 1), color: "rgba(232,119,74,.3)" }, title: `The state's share of those events' CPI-adjusted cost (${noaa.unit || "USD"})` },
+web/js/ext/advisors/views/culture.js:312:      dSec.appendChild(columnChart(years, (y) => y.events, (y) => `${y.year}: ${y.events} events, ${money(y.cost_usd)}`));
+web/js/ext/advisors/views/culture.js:315:        dSec.insertAdjacentHTML("beforeend", `<h4 class="adv-h4">The costliest</h4><ol class="adv-olist">${worst.map((e) => `<li><b>${esc(e.name)}</b> <span class="sub">${money(e.cost_usd)}${fin(e.deaths) ? ` · ${int(e.deaths)} deaths` : ""}</span></li>`).join("")}</ol>`);
+web/js/ext/advisors/views/culture.js:345:  if (w.kind === "university") return fin(m.rd_usd) ? `${money(m.rd_usd)} R&D` : "–";
+web/js/ext/advisors/views/explorer.js:186:      valIn.placeholder = numeric(f) ? (f.format === "pct" || f.format === "signed" ? "e.g. 25%" : f.format === "usd" || f.format === "money" ? "e.g. 80K" : "e.g. 1M") : st.level === "counties" ? "e.g. TX" : "text";
