@@ -1,0 +1,9 @@
+[project]
+name = "bharatvarsh"
+version = "0.1.0"
+description = "Bharatvarsh: a strategy-game-style visualizer of real India, built from public data"
+requires-python = ">=3.11"
+dependencies = []  # standard library only, on purpose
+
+[tool.uv]
+package = false

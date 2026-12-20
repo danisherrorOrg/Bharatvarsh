@@ -1,0 +1,326 @@
+# TODO: build Bharatvarsh (India only) from usaciv
+
+This plan converts this project, **Bharatvarsh**, a fork of Karpathy's **usaciv** (MIT licence), from the contiguous
+United States to **India only**. Work through the phases in order and tick each box. A phase is done when its **Done when** line is true.
+
+The project has two halves, and this plan touches both:
+
+- **`pipeline/`** (Python, standard library only) downloads public data and writes `web/data/*.json`.
+  Every one of its 31 data sources is American, so most of the work is here.
+- **`web/`** (plain ES modules, Canvas 2D) draws whatever is in `web/data/*.json`. The map engine is generic,
+  but labels, units, panels and the terrain art assume the US.
+
+The data flow is always **source → `data/interim/<id>.json` → builder → `web/data/*.json` → `check`**.
+The shapes of the files in `web/data/` are defined in `docs/DATA_CONTRACTS.md`. Change that file first whenever a
+shape changes.
+
+---
+
+## 0. Decisions already made (from the feasibility research, 2026-12-20)
+
+Each source below was downloaded and checked on 2026-12-20, except where the table says it wasn't.
+
+| Need | India source | Checked | Notes |
+|---|---|---|---|
+| Elevation / relief | NOAA ETOPO1 via ERDDAP `etopo180` | ✅ | Use the **upwell.pfeg.noaa.gov** mirror. `coastwatch.pfeg.noaa.gov` (the one in `etopo.py`) timed out. Highest sample near Everest is 5,855 m. |
+| Country outline | Natural Earth `ne_10m_admin_0_countries_ind.geojson` (India point of view) | ✅ | Includes all of J&K, Ladakh, Aksai Chin and Arunachal Pradesh. **Do not use** the default `ne_10m_admin_0_countries`. |
+| States / UTs (replaces US states) | geoBoundaries `gbOpen/IND/ADM1` (or Natural Earth admin-1, filter `adm0_a3 == "IND"`) | ✅ | 36 states/UTs. geoBoundaries ADM1 also matches India's official outline. Licence CC BY 2.5 India. |
+| Districts (replaces US counties) | geoBoundaries `gbOpen/IND/ADM2` (source: LGD / Pathways Data, 2021) | ✅ | 735 districts. Licence ODbL 1.0, so give credit and keep derived data open. |
+| Neighbours (Pakistan, China, Nepal, Bhutan, Bangladesh, Myanmar, Sri Lanka) | Natural Earth 1:50m countries (India POV file) | ✅ | Drawn as "foreign" hexes, like Canada and Mexico are now. |
+| Rivers, lakes | Natural Earth 1:10m / 1:50m | ✅ | Same files the US version uses, with a new bounding box. |
+| Roads | Natural Earth `ne_10m_roads` | ✅ | About 1,400 segments in India's bounding box. Has no `sov_a3 == "IND"` rows, so filter by bbox and clip to India's land. Optional upgrade: NHAI national highways. |
+| Railways | Natural Earth `ne_10m_railroads` | ✅ | Filter by bbox and clip. |
+| Cities | Natural Earth `ne_10m_populated_places` (`ADM0_A3 == "IND"`) plus Census 2011 town populations | ✅ | |
+| Power plants | WRI Global Power Plant Database v1.3 | ✅ | 1,589 Indian plants: 851 solar, 253 coal, 233 hydro, 108 wind, 68 gas, 50 biomass, 17 oil, 9 nuclear. Optional upgrade: CEA plant list. |
+| Airports | OurAirports `airports.csv` (`iso_country == "IN"`) | ✅ | Thin: only 9 large/medium. Rank by AAI annual traffic statistics instead. |
+| Land cover (replaces NLCD) | ESA WorldCover 2021 v200 (public S3) | ⚠️ | 102 tiles of 3°×3°, ~100 MB each (~10 GB). See Phase 3 for options. |
+| State GDP (Gold yield) | RBI *Handbook of Statistics on Indian States* (GSDP), MoSPI | ✅ site reachable | Usually Excel files. Download once and convert to CSV by hand. |
+| District population, workers, literacy | Census of India 2011 (Primary Census Abstract) | ✅ site reachable | Census 2011 is still the newest; Census 2027 results are not out yet. Census 2011 has 640 districts, but today there are 735 (see Phase 4.3). |
+| Jobs by industry | PLFS (MoSPI) at state level; Census 2011 B-series by district | not downloaded | No district-level yearly equivalent of the US ACS. |
+| Health, wellbeing | NFHS-5 (2019–21) district fact sheets | not downloaded | Replaces CDC PLACES. |
+| Disasters | EM-DAT (free account) or NDMA reports; IMD cyclone tracks | not downloaded | Replaces FEMA / NOAA billion-dollar. |
+| Universities | AISHE; NIRF rankings | not downloaded | Replaces IPEDS / NSF HERD. |
+| Heritage "wonders" | UNESCO World Heritage list (India); ASI monuments of national importance | not downloaded | Replaces NPS parks and landmarks. |
+| National parks | WDPA / Protected Planet (India), or Wildlife Institute of India lists | not downloaded | |
+| Ports | Indian Ports Association traffic (major ports) | not downloaded | Replaces USACE principal ports. |
+| Mines / coal | Ministry of Coal and Indian Bureau of Mines (Indian Minerals Yearbook) | not downloaded | |
+
+**Features to drop or simplify** because no open Indian data exists for them:
+- **Military:** India doesn't publish base locations or troop counts. Remove the layer and the Military advisor (Phase 6).
+- **Trade routes:** there's no FAF5 equivalent. Drop them, or show the Dedicated Freight Corridors and major-port traffic.
+- **Faith lens:** use Census 2011 religion by district instead of the US Religion Census.
+- **Veterans and broadband lenses:** drop them.
+
+**The boundary rule (legal, non-negotiable):** every map, minimap, share image and og-image must show India's
+official boundary. Use only the India-POV Natural Earth file or geoBoundaries IND. Add a `check` line that fails if
+the points below fall outside India's land: Gilgit (74.31E, 35.92N), Aksai Chin (79.3E, 35.2N) and Tawang
+(91.86E, 27.59N).
+
+---
+
+## Phase 1: Set up the fork
+
+- [ ] Copy the project to a new folder or a git branch named `india`. Keep `LICENSE` and the credit to the original usaciv.
+- [x] Rename the project to **Bharatvarsh** (done 2026-12-20): `pyproject.toml`, `uv.lock`, `.gitignore`,
+      `pipeline/package.py` (`bharatvarsh.zip`, `bharatvarsh-source.zip`), `pipeline/__main__.py`, `web/index.html`
+      (title, top-bar brand, social tags), `web/js/app/help.js`, `web/js/app/share.js` (`SITE_URL` empty until hosted),
+      `web/dev/trailer/storyboard.js`, and the `README.md` heading.
+- [ ] Run the tests to make sure the US version passes before you change anything: `uv run python -m unittest discover -s tests`.
+- [ ] Make a list of US terms to replace (`state`, `county`, `FIPS`, `GEOID`, `CBSA`, `metro`, `$`, `ACS`, `BEA`…):
+      `grep -rniE "fips|geoid|cbsa|county|lower 48|conus" pipeline web/js docs > /tmp/us_terms.txt`.
+      About 37 files in `web/js` mention them. The most are in `ext/advisors/core/data.js` (46),
+      `ext/cityView/screen.js`, `ext/advisors/views/culture.js` and `military.js`.
+
+**Done when:** the fork exists, the US tests pass and you have the list of US terms.
+
+---
+
+## Phase 2: Projection and hex grid
+
+- [ ] `pipeline/core/geo.py`: set the `Albers` parameters for India: `lat1=12, lat2=28, lat0=20, lon0=82`.
+      Update the module docstring.
+- [ ] `AlbersEllipsoid` (EPSG:5070) is used only to read NLCD. Delete it, or replace it with whatever the new
+      land-cover raster needs. WorldCover is in plain lon/lat (EPSG:4326), so it may need no projection at all.
+- [ ] Choose the hex size. India's land area is ~3.29 M km², against ~8.1 M km² for the lower 48. At the current
+      `HEX_RADIUS_KM = 25` India would get only ~2,000 land hexes. **Use `HEX_RADIUS_KM = 16`**, which gives ~5,000,
+      about as dense as the US map. Set it in `pipeline/build/world.py`.
+- [ ] `web/js/hex.js` mirrors `pipeline/core/hexgrid.py`. Keep both identical. The grid size is read from
+      `world.json`, so check for constants hard-coded in either file.
+- [ ] Recreate `tests/fixtures/hex_cases.json` with `tests/make_hex_fixture.py`. Update `tests/test_hexgrid.py`.
+- [ ] Set the map's bounding box to lon 66–99, lat 5–38. That covers India, the Andaman and Nicobar Islands,
+      Lakshadweep, and a margin into its neighbours and the sea. Andaman sits far to the east: either keep it in the
+      main map, or plan an inset (as the US README plans for Alaska and Hawaii).
+
+**Done when:** `test_hexgrid` passes, and a point at Delhi (77.2E, 28.6N) projects into the grid and back within 1 km.
+
+---
+
+## Phase 3: The map (`world` builder): terrain, land and water, states, districts
+
+New or rewritten sources in `pipeline/sources/` (one `Source` subclass per file, each with a `SourceInfo`):
+
+- [ ] **`etopo.py`:** set `LAT, LON = (5, 38), (66, 99)` and change the host to `upwell.pfeg.noaa.gov`.
+      Keep `STRIDE = 5` (~9 km). Optionally fall back to coastwatch if upwell fails.
+- [ ] **`india_boundaries.py`** (replaces `census_boundaries.py`): download geoBoundaries IND ADM1 and ADM2
+      (simplified GeoJSON). Get the URLs from the API: `https://www.geoboundaries.org/api/current/gbOpen/IND/ADM1/`
+      and `.../ADM2/`, fields `simplifiedGeometryGeoJSON` and `gjDownloadURL`.
+      Write interim states (`code`, `name`, `type`: state or UT) and districts (`code`, `name`, `state_code`).
+      Use **LGD codes** as IDs in place of FIPS. If geoBoundaries lacks them, keep a small CSV lookup in the repo.
+- [ ] **`natural_earth.py`:** set `BBOX = (66.0, 5.0, 99.0, 38.0)`. Use `ne_10m_admin_0_countries_ind` for country
+      outlines. The comments mention Canada and Mexico: change them to India's neighbours.
+- [ ] **Land cover (replaces `nlcd.py`).** Pick one option:
+  - [ ] **A (recommended):** a one-off script, `pipeline/tools/worldcover_downsample.py`, allowed to use
+        `rasterio` and **excluded** from the standard-library rule. It reads the 102 WorldCover tiles (or their
+        overviews, using HTTP range requests), resamples to a ~2 km grid with nearest neighbour, and writes a text
+        grid. The `worldcover` source then reads that file. Store the file under `data/raw/` and record the method
+        in `SourceInfo`.
+  - [ ] **B:** decode the COG overviews with `zlib` and `struct` in pure Python. This keeps the no-dependency rule but is more code.
+  - [ ] **C:** use a coarser global product (MODIS MCD12Q1 / Copernicus 100 m).
+- [ ] Rewrite the cover table in `pipeline/build/world.py` (`COVER`, `COVER_NOTE`) for WorldCover classes:
+      10 tree cover, 20 shrubland, 30 grassland, 40 cropland, 50 built-up, 60 bare/sparse, 70 snow/ice,
+      80 water, 90 herbaceous wetland, 95 mangroves, 100 moss/lichen.
+      **Keep the cover `id`s fixed by `DATA_CONTRACTS.md`**, or change the contract and `web/js/terrain.js`
+      together. Add a **Mangrove** cover for the Sundarbans; it needs new art (Phase 7).
+      Forests can't be split into deciduous, conifer and mixed from WorldCover. Use elevation as a proxy
+      (conifer above ~2,000 m in the Himalaya), or merge them into one forest cover.
+- [ ] `pipeline/build/world.py`:
+  - [ ] `REQUIRES = ["india_boundaries", "natural_earth", "etopo", "worldcover"]`.
+  - [ ] Remove `CONUS_EXCLUDE`. Keep every state and UT, including islands. Decide whether the island UTs
+        (Andaman and Nicobar, Lakshadweep) get their own hexes: islands smaller than a hex may vanish. Force at
+        least one land hex per island group.
+  - [ ] Check the water rules still work for the Rann of Kutch (a salt marsh, seasonally flooded), the Sundarbans
+        delta, Chilika Lake and the Gulf of Khambhat. Tune `TIDAL_SEA_SHARE` if needed.
+  - [ ] Check the relief thresholds. The Himalaya will give many `PEAKS` hexes; that's correct.
+        Make sure the Western Ghats read as hills or mountains and the Deccan plateau as flat or hills.
+  - [ ] Rewrite every text in `WATER_NOTE`, `RELIEF_NOTE`, `COVER_NOTE` and the rule strings, which mention
+        Census, NLCD and the Chesapeake.
+- [ ] Update `world.json` in `docs/DATA_CONTRACTS.md` (states → states/UTs, counties → districts, ID format).
+- [ ] Add a `check()` to the world builder for the **boundary rule** in Phase 0.
+
+**Done when:** `uv run python -m pipeline all --offline` builds `world.json`, the check passes, and `serve` shows
+India's outline, the Himalaya, the Thar desert, the Ganga plain and the Deccan, with state colours and rivers.
+**This is the first milestone: show it before continuing.**
+
+---
+
+## Phase 4: Cities, states, districts and yields
+
+### 4.1 Cities (`cities.py` → `cities.json`, `nation.json`)
+- [ ] Replace US metros (CBSA) with Census 2011 **Urban Agglomerations** (UAs) of 1 lakh+ people.
+      UA member towns play the part that metro member counties play now.
+- [ ] Positions: Natural Earth populated places or Census town coordinates.
+- [ ] Population: Census 2011, plus projections from the MoHFW/NCP *Population Projections for India and States
+      2011–2036* report. Label projections with ≈.
+- [ ] Remove the dependency on `census_gazetteer`, `acs_1yr`, `cbsa_delineation` and `pep_population`.
+
+### 4.2 Yields: redefine the five game yields for India
+Every yield must trace to a public number. Write the rules into the data files, as the US version does.
+- [ ] **Gold** = GSDP (state, from RBI/MoSPI). Districts: the District Domestic Product where states publish it
+      (Maharashtra, Karnataka, Tamil Nadu, Kerala, Gujarat, UP…). Otherwise share out the state GSDP by population
+      and mark it ≈. Never write 0 for "unknown"; write `null`.
+- [ ] **Food** = cultivators + agricultural labourers (Census 2011 PCA main workers).
+- [ ] **Production** = household industry + other workers in manufacturing (Census 2011 B-04 industrial category).
+- [ ] **Science / Culture** = workers in education/research and arts/entertainment from Census 2011 B-series
+      NIC categories, or literacy and higher-education counts if the B-series tables can't be used.
+- [ ] Note in the Almanac that most job counts are from **2011**.
+
+### 4.3 States (`states.py` → `states.json`) and districts (`counties.py` → `counties.json`)
+- [ ] States: GSDP and per-capita NSDP (RBI), population, literacy, sex ratio, urban share.
+- [ ] Districts: Census 2011 PCA. **District changes since 2011:** 640 districts in 2011, 735 today. Build a
+      crosswalk (2011 district → current district, from LGD "district changes"). When a district was split, give
+      both parts the parent's figures, marked ≈, or show them on the 2011 boundaries. Write the method down.
+- [ ] Decide whether to keep the file name `counties.json`, which avoids changes in `web/`, or rename it to
+      `districts_map.json`. Careful: `districts.json` already means *city districts* (industry plaques).
+      **Recommendation:** keep the file names and change only the labels shown on screen.
+
+### 4.4 Formatting money and numbers (`web/js/format.js`)
+- [ ] Use ₹ and Indian grouping (lakh / crore: `₹12.3 lakh crore`), with an optional US$ toggle.
+- [ ] Population can be in lakh/crore or million. Choose one and use it everywhere.
+
+**Done when:** city banners show real Indian cities with all five yields, and clicking a state or district shows
+its panel with numbers and sources.
+
+---
+
+## Phase 5: Lenses (`lenses.py` → `lenses.json`)
+
+Replace the US lenses with Indian ones at **district** level. Each lens needs its source, year and caveat text.
+
+- [ ] Literacy rate (Census 2011)
+- [ ] Sex ratio (Census 2011; NFHS-5)
+- [ ] Urbanisation share (Census 2011)
+- [ ] Population density and decadal growth 2001–2011 (Census)
+- [ ] Scheduled Castes / Scheduled Tribes share (Census 2011)
+- [ ] Religion (Census 2011 C-01). Replaces the faith lenses. Say clearly that this is self-reported census data.
+- [ ] Health (NFHS-5 district fact sheets): stunting, institutional births, clean cooking fuel, improved sanitation. Replaces CDC PLACES.
+- [ ] Household amenities (Census 2011 houselisting): electricity, tap water, latrine, assets.
+- [ ] Land cover shares (from Phase 3, same as now)
+- [ ] Disasters (EM-DAT or NDMA): floods, cyclones, droughts by state or district. Replaces FEMA.
+- [ ] Remove: veterans, broadband, US income and poverty measures. (The MPI from NITI Aayog's *National
+      Multidimensional Poverty Index* report can replace poverty at district level.)
+- [ ] Update `web/js/ui/lenses.js` and `web/js/ext/advisors/core/lenses.js` wherever lens IDs are hard-coded.
+
+**Done when:** every lens draws, its histogram legend can be brushed, and it shows a caveat and a source.
+
+---
+
+## Phase 6: Resources, infrastructure, wonders, optional layers
+
+- [ ] **Resources (`resources.py`):** WRI power plants (replaces `eia_860m`). Coal fields and mines from the
+      Ministry of Coal / IBM (replaces `eia_coal`, `msha_mines`). Oil and gas basins from DGH India (replaces
+      `eia_shale_plays`). Keep the same `resources.json` shape.
+- [ ] **Infrastructure (`infrastructure.py`):** roads and railways from Natural Earth clipped to India.
+      Ports: the 12 major ports, ranked by Indian Ports Association cargo tonnage. Airports: OurAirports positions
+      ranked by AAI passenger traffic. Rename "Interstates" to "National Highways".
+- [ ] **Wonders (`wonders.py`):** write a published selection rule, for example: "all UNESCO World Heritage Sites
+      in India + the top N national parks by area + the top N NIRF institutions". Replace `nps_*`, `ipeds`, `herd`
+      and `nhl_landmarks` with `unesco_whc`, `wdpa_india` and `nirf`.
+- [ ] **City districts (`districts.py`):** the US version uses BLS QCEW location quotients. Use the Census 2011
+      industrial categories of workers per UA, or the Economic Census 2013 (6th) establishment counts by district.
+      Rename badges for India (for example "IT city" for Bengaluru, "Textile city" for Surat).
+- [ ] **Citizens (`citizens.py`):** rebuild from Census 2011 tables: age (C-13), education (C-08), workers
+      (B-series), migration (D-series). Drop the US commute fields, or use Census 2011 "distance to work" (B-28).
+- [ ] **Military:** delete `military.py`, the `mirta`, `dmdc` and `oldcc` sources, `web/js/ext/advisors/views/military.js`,
+      its Map-menu toggle, and `tests/test_military.py`.
+- [ ] **Trade:** delete `trade.py` and `faf5`, its view code and `tests/test_trade.py`. Or replace them with a
+      static Dedicated Freight Corridor layer.
+- [ ] **Disasters (`disasters.py`):** the new disaster source (Phase 5).
+- [ ] Delete every US source file left in `pipeline/sources/`. Delete or rewrite its test.
+
+**Done when:** the Map menu toggles roads, rail, ports, airports, power plants and wonders, and none of them shows
+outside India.
+
+---
+
+## Phase 7: Front end (`web/`)
+
+- [ ] **Labels:** State → State/UT, County → District, Metro → City (UA). Fix the US terms listed in Phase 1:
+      `ext/advisors/core/data.js`, `ext/cityView/screen.js`, `ext/cityView/model.js`, `ui/statePanel.js`,
+      `ui/tooltip.js`, `ui/pedia.js`, `main.js`, `world.js`.
+- [ ] **Advisors (`web/js/ext/advisors/views/`):** rewrite `economy.js`, `people.js`, `prosperity.js`,
+      `knowledge.js`, `energy.js`, `land.js`, `culture.js` and `commerce.js` for the new fields. Remove `military.js`
+      and register only the advisors that remain in `ext/advisors/index.js`.
+- [ ] **Explorer:** it reads columns from the data, so check that it works with district and UA columns.
+- [ ] **Terrain art (`web/js/render/art/terrain.js`, `web/js/terrain.js`):** the art is tuned for US places
+      (Great Basin, Colorado Plateau mesas). Add or retune styles for: the Himalaya and Karakoram (snow), the Thar
+      desert (dunes), the Rann of Kutch (white salt flats), the Ganga–Brahmaputra plain (dense cropland),
+      the Deccan plateau (red soil, flat tops), the Western Ghats (green, steep), the Sundarbans (mangroves) and the
+      Northeast hills (forest). Check each one in the art gallery `web/dev/art.html`.
+- [ ] **City art (`render/art/city.js`):** optional: Indian skylines and buildings.
+- [ ] **Search (`app/search.js`):** index states, districts and cities. Support common other spellings
+      (Bombay/Mumbai, Madras/Chennai, Calcutta/Kolkata, Bangalore/Bengaluru, Gurgaon/Gurugram).
+- [ ] **Almanac (`ui/pedia.js`):** reads `sources.json`, so it updates automatically. Check the caveat texts.
+- [ ] **Help (`app/help.js`):** update the text and the source-zip link.
+- [ ] **Branding:** the name is already Bharatvarsh (Phase 1). Once the site is hosted, add its address in
+      `web/index.html` (canonical, `og:url`, absolute `og:image` / `twitter:image`), in `SITE_URL` in
+      `web/js/app/share.js` and in `web/dev/trailer/storyboard.js`. Make a new `og-image.png` that shows India's
+      official outline. Also replace the remaining "United States" texts in `web/js` (`main.js` map label,
+      `ui/pedia.js` intro, `ui/yieldReport.js` national rows, `ext/advisors/views/economy.js` kicker).
+- [ ] **Minimap (`ui/minimap.js`)** and **share images (`render/snapshot.js`)**: check the framing for India's tall
+      shape, and the Andaman inset if there is one.
+- [ ] **Mobile:** test in a phone-sized window.
+
+**Done when:** nothing on screen says US, $, county, FIPS, ACS, BEA or Census Bureau. Check with
+`grep -rniE "united states|county|fips|\\\$[0-9]|acs|bea\\b" web/js web/index.html`. Every remaining match must be deliberate.
+
+---
+
+## Phase 8: Data contracts, checks and tests
+
+- [ ] Update `docs/DATA_CONTRACTS.md` for every changed file shape (IDs, field names, removed files).
+- [ ] `pipeline/check.py`: update the expected files and ranges (for example population totals near 1.21 billion
+      for 2011, 36 states/UTs, 735 or 640 districts). Add the **boundary check** from Phase 0.
+- [ ] Rewrite or delete the tests: `test_county_lenses`, `test_districts`, `test_gdp_fill`, `test_wonders`,
+      `test_infrastructure`, `test_citizens`, `test_growth`, `test_city_view`, `test_builders`,
+      `test_builder_checks`. Delete `test_military` and `test_trade`.
+- [ ] Commit small, hand-made India fixtures (for example 2 states and 3 districts) for the builder tests.
+- [ ] Run everything: `uv run python -m unittest discover -s tests` and `uv run python -m pipeline all` (exit 0, no FAIL).
+
+**Done when:** all tests pass and `pipeline check` shows only PASS and NOTE lines.
+
+---
+
+## Phase 9: Docs, licences, release
+
+- [ ] Rewrite `README.md` (the Bharatvarsh heading and work-in-progress note are done): India screenshots in `docs/images/`, the new sources table, the
+      "Reading the map honestly" notes (Census 2011 is the latest; district splits; GDP shared out by population, marked ≈).
+- [ ] **Credits:**
+  - Keep the original MIT licence and credit usaciv.
+  - geoBoundaries ADM2 is **ODbL 1.0**: give credit and share derived boundary data alike.
+  - ADM1 is CC BY 2.5 India.
+  - Natural Earth is public domain.
+  - WRI GPPD is CC BY 4.0.
+  - ESA WorldCover is CC BY 4.0.
+  - OurAirports is public domain.
+  - Census of India, NFHS, RBI and MoSPI: follow the Government Open Data Licence – India (GODL), with credit.
+- [ ] Run the **boundary check** one last time on the live site, the og-image and a share image.
+- [ ] `uv run python -m pipeline package` builds the deploy zip. Upload it to any static host
+      (GitHub Pages, Netlify, Vercel…).
+
+**Done when:** the site is live, every number traces to a source in the Almanac, and the map shows India's official boundary.
+
+---
+
+## Milestones at a glance
+
+1. **Map only** (Phases 1–3): terrain, states, districts and rivers for India. *Estimate: 2–4 days.*
+2. **Living map** (Phases 4 and 6): cities with yields, power plants, roads, rail, ports, airports, wonders. *About 1–2 weeks.*
+3. **Full app** (Phases 5, 7 and 8): lenses, advisors, City View, art, tests. *About 2–3 more weeks.*
+4. **Release** (Phase 9).
+
+## Known risks
+
+- **Data is old:** Census 2011 is the newest. Swap in Census 2027 results when they are published; the source
+  modules make that a one-file change per source.
+- **District boundaries changed** between 2011 and today (Phase 4.3).
+- **Indian government portals** (censusindia.gov.in, mospi.gov.in, rbi.org.in, data.gov.in) often serve Excel or
+  PDF files, change their URLs, or need an API key. Download them once by hand into `data/raw/manual/`, record the
+  sha256 in the manifest, and let `fetch()` use the cached copy. This keeps builds repeatable.
+- **Land cover** is the biggest download (Phase 3). Do it once, offline.
+- **Boundary compliance** (Phase 0). Never ship a build that fails the boundary check.
+
+## Test downloads from the research
+
+The files downloaded during the feasibility check are in
+`/private/tmp/claude-501/s/987830438290/scratchpad/india_probe/`. That folder is temporary and may be cleared.
+The pipeline re-downloads everything anyway.
