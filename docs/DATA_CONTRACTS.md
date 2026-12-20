@@ -274,7 +274,10 @@ Type ids (rank order): `nuclear`, `hydro`, `coal_mine` (a **coalfield**: value =
 or an offshore area), each shown at its main field; offshore areas sit on the nearest Indian coast hex (up to 12 hexes).
 
 Each item also has `"state"` (a world.json state/UT abbr: the state the source files the site under, e.g. a coalfield's
-largest part or an offshore area's coast state, else the state owning its `cell`), `"county"` (the district code at the
+largest part or an offshore area's coast state, else the state whose official outline (geoBoundaries ADM1) holds the
+site's point, else the state owning its `cell`). When the hex at the point belongs to another state, the site moves to
+the nearest adjacent hex of its own state if there is one (`pipeline/build/sites.py` `locate`), so `cell` and `state`
+agree except where no such hex exists (Diu airport, the offshore Mumbai High), `"county"` (the district code at the
 cell's centre, or `null`) and `"cbsa"` (the id of the cities.json city whose footprint holds the cell, the most populous if
 several do, else `null`; the key keeps its usaciv name).
 
@@ -515,8 +518,8 @@ Built by `pipeline/build/infrastructure.py` from `natural_earth_roads` (NE 1:10m
   ports are not in the table. **Airports**: every AAI airport with ≥ 100,000 passengers (domestic + international,
   arriving + departing); `hub` is the passenger band; `id` is the IATA code (ICAO ident if there is none). An airport whose
   island has no land hex (Agatti) is named in `rules.airports` instead.
-* A site's `cell` is the Indian land cell at its point, else the nearest within 2 hexes; `x`/`y` stay the true position.
-  `state`, `county`, `cbsa` as for resources.json (`pipeline/build/sites.py`); a port's `state` is the one it is filed under.
+* A site's `cell` is the Indian land cell at its point, else the nearest within 2 hexes, moved to an adjacent hex of its
+  own state as for resources.json; `x`/`y` stay the true position. `state`, `county`, `cbsa` as for resources.json (`pipeline/build/sites.py`); a port's `state` is the one it is filed under.
 
 ### wonders.json (eager)
 

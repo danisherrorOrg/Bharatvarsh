@@ -20,11 +20,13 @@ import json
 import math
 import re
 from pathlib import Path
+from typing import Callable
 
-from ..core.geo import Shape, ShapeIndex
 from ..core.paths import WEB_DATA
 from ..core.store import load_interim, load_interim_payload, write_web
 from .sites import Sites
+
+StateOf = Callable[[float, float], int]  # Sites.state_of: x/y → owner index of the official state, or -1
 
 REQUIRES = ["_world", "india_boundaries", "unesco_whc", "nirf", "geonames_cities", "cities.json"]
 PRODUCES = ["wonders.json"]
@@ -57,31 +59,13 @@ def _norm(s: str) -> str:
     return re.sub(r"[^a-z]", "", s.lower())
 
 
-class StateOf:
-    """The state/UT (owner index) whose official outline holds a map point, or -1."""
-
-    def __init__(self, sites: Sites, boundaries: dict):
-        order = {code: i for i, code in enumerate(load_interim("_world")["states"])}
-        st = [s for s in boundaries["states"] if s["code"] in order]
-        self.owner = [order[s["code"]] for s in st]
-        self.index = ShapeIndex([Shape([[sites.proj(lon, lat) for lon, lat in r] for r in s["rings"]]) for s in st])
-
-    def __call__(self, x: float, y: float) -> int:
-        k = self.index.locate(x, y)
-        return self.owner[k] if k >= 0 else -1
-
-
 def _at(sites: Sites, state_of: StateOf, lon: float, lat: float) -> dict | None:
     x, y = sites.proj(lon, lat)
-    cell = sites.land_cell(x, y, SITE_RINGS)
+    cell = sites.locate(x, y, SITE_RINGS)
     if cell < 0:
         return None
-    own = state_of(x, y)
-    if own >= 0 and sites.owner[cell] != own:
-        near = [n for n in sites.grid.neighbours(cell) if sites.owner[n] == own]
-        if near:
-            cell = min(near, key=lambda n: math.dist(sites.grid.center(*sites.grid.col_row(n)), (x, y)))
-            x, y = sites.grid.center(*sites.grid.col_row(cell))  # x/y must fall in the cell it names
+    if cell != sites.land_cell(x, y, SITE_RINGS):  # moved to its own state's hex: x/y must fall in the cell it names
+        x, y = sites.grid.center(*sites.grid.col_row(cell))
     return {"x": round(x, 1), "y": round(y, 1), "cell": cell, **sites.where(cell)}
 
 
@@ -138,7 +122,7 @@ def build() -> None:
     wjson = json.loads((WEB_DATA / "world.json").read_text())
     state_names = {s["abbr"]: s["name"] for s in wjson["states"]}
 
-    state_of = StateOf(sites, load_interim("india_boundaries"))
+    state_of = sites.state_of
     heritage_items, off_map = heritage(sites, state_of, whc)
     unis = universities(sites, state_of, nirf, load_interim("geonames_cities")["places"], state_names)
     latest = max(s["inscribed"] or 0 for s in whc["sites"])

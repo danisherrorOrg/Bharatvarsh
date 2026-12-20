@@ -7,8 +7,9 @@ sample point is looked up in today's districts (geoBoundaries ADM2, the map's ow
 Rules:
 
 * A point counts only in a current district of a state/UT that the 2011 state became (Andhra Pradesh → Andhra
-  Pradesh or Telangana, Jammu & Kashmir → Jammu and Kashmir or Ladakh, Dadra & Nagar Haveli and Daman & Diu → their
-  merged UT, every other state → itself), and never in the polygon over Gilgit-Baltistan and PoK, where the Census
+  Pradesh or Telangana, Dadra & Nagar Haveli and Daman & Diu → their merged UT, every other state → itself; Jammu &
+  Kashmir by district, as Ladakh is exactly its 2011 districts Leh and Kargil and the rest stayed Jammu and Kashmir),
+  and never in the polygon over Gilgit-Baltistan and PoK, where the Census
   could not count (NO_DATA).
 * Two shares of each 2011 district in each current one: **rural** = the share of its sample points (area), **urban**
   = the share of its built-up land (each point weighted by the ESA WorldCover built-up share of the 3 × 3 arc-minute
@@ -59,6 +60,16 @@ STATES_2011 = {
     "31": ["IN-LD"], "32": ["IN-KL"], "33": ["IN-TN"], "34": ["IN-PY"], "35": ["IN-AN"],
 }
 
+# Jammu & Kashmir (2011 state 01) split by district: Ladakh UT (2019) is the 2011 districts Leh (003) and Kargil
+# (004), every other 2011 district stayed in Jammu and Kashmir (Jammu and Kashmir Reorganisation Act 2019;
+# https://en.wikipedia.org/wiki/Ladakh: "divided into the Kargil and Leh districts in 1979").
+LADAKH_2011 = {"003", "004"}
+
+
+def districts_2011(old: list[dict]) -> dict[str, list[str]]:
+    """2011 district code → the states it may count in, where narrower than STATES_2011 (J&K's districts)."""
+    return {d["code"]: ["IN-LA"] if d["code"] in LADAKH_2011 else ["IN-JK"] for d in old if d["state"] == "01"}
+
 
 def ring_area(ring) -> float:
     return abs(sum(x0 * y1 - x1 * y0 for (x0, y0), (x1, y1) in zip(ring, ring[1:] + ring[:1]))) / 2
@@ -102,12 +113,13 @@ def _normalise(w: dict[int, float]) -> dict[int, float]:
 
 
 def crosswalk(old: list[dict], new_shapes: list[Shape], new_states: list[str], allowed: dict[str, list[str]],
-              built=None):
+              built=None, allowed_districts: dict[str, list[str]] | None = None):
     """Shares of each old district in the new ones, two ways: {"rural": by area, "urban": by built-up land}.
 
     `built(x, y)` is the built-up weight of a point (0..1; WorldCover developed share of its hex). Where a district
     has no built-up sample, its urban share falls back to area. Also {new index: {old code: covered fraction of the
-    new district's area}} for the exactness test."""
+    new district's area}} for the exactness test. `allowed_districts` (2011 code → states) overrides `allowed`
+    (2011 state code → states) for single districts."""
     index = ShapeIndex(new_shapes, cell_km=60)
     new_area = [shape_area(s) for s in new_shapes]
     shares: dict[str, dict[str, dict[int, float]]] = {}
@@ -118,7 +130,7 @@ def crosswalk(old: list[dict], new_shapes: list[Shape], new_states: list[str], a
         pts = sample_points(shape, area)
         by_area: dict[int, float] = {}
         by_built: dict[int, float] = {}
-        ok = set(allowed.get(d["state"], []))
+        ok = set((allowed_districts or {}).get(d["code"]) or allowed.get(d["state"], []))
         for x, y in pts:
             k = index.locate(x, y)
             if k >= 0 and new_states[k] in ok:
@@ -216,7 +228,8 @@ def build() -> None:
 
     allowed = {st: list(v) for st, v in STATES_2011.items()}
     new_states = [c if codes[k] not in NO_DATA else None for k, c in enumerate(new_states)]
-    shares, from_parent = crosswalk(list(old.values()), new_shapes, new_states, allowed, built)
+    shares, from_parent = crosswalk(list(old.values()), new_shapes, new_states, allowed, built,
+                                    districts_2011(list(old.values())))
 
     parents: dict[int, dict[str, dict[str, float]]] = {}
     for oc, sh in shares.items():

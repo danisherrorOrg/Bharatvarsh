@@ -283,8 +283,9 @@ Every yield must trace to a public number. Write the rules into the data files, 
       urban people follow WorldCover built-up land, only into the 2011 state's successor states; each person is
       counted once (state totals match the census within 0.6%). `method` is `exact` (287), `estimate` ≈ (447) or
       null (the PoK polygon, no census). Written in `counties.json` `method` and DATA_CONTRACTS.md.
-      Known gaps: Ladakh gets ≈ 3.45 lakh people vs 2.74 lakh in the census (2011 outline of Leh/Kargil is
-      larger than today's map); Andhra Pradesh / Telangana are off by about ±0.5%.
+      Known gap: Andhra Pradesh / Telangana are off by about ±0.5%. (Fixed 2026-12-21: Ladakh got ≈ 3.5 lakh
+      people instead of 2.74 lakh because J&K districts leaked into Kargil's outline; J&K's 2011 districts now
+      count only in their own UT, `census_districts.districts_2011`, so Ladakh = Leh + Kargil exactly.)
 - [x] Decide whether to keep the file name `counties.json` → kept; the screen says "district".
 - [x] Kamrup Metropolitan (Guwahati) was assigned to Meghalaya by its centroid: fixed in
       `india_boundaries.STATE_OVERRIDE` (Phase 3 bug found by the crosswalk).
@@ -297,6 +298,10 @@ Every yield must trace to a public number. Write the rules into the data files, 
 Panels: the state panel shows the state (literacy, sex ratio, urban, SC/ST, GSDP, NSDP per person, ≈ 2026
 population, ranks among 36) and, for the clicked district, its yields, people and how its figures were made. The
 city panel shows the same people rows, ≈ GDP and its member towns. The US amenities rows (incomes, rents) are gone.
+(Fixed 2026-12-21: the top bar's Gold report still tested for unit `"usd"`, so with `"inr"` it was built as a jobs
+report ("94153962.6% of the employed") and the top bar showed Gold without ₹. `ui/yieldReport.js` now treats
+`"inr"` as money; the report gives GSDP per person on the 2026 projection, ranks states by RBI's per-capita NSDP,
+and has no per-person city ranking, as a city's GSDP is its state's shared by population.)
 
 **Done when:** city banners show real Indian cities with all five yields, and clicking a state or district shows
 its panel with numbers and sources. ✅ (`check`: 0 fail, 0 warn.)
@@ -368,6 +373,9 @@ drag sets a band; `check`: 0 fail, 0 warn; tests pass.)
       production, which PPAC sources from ONGC, OIL and DGH) instead: 8 oil and 10 gas producing areas at their
       main field (hand positions with URLs in `data/manual/ppac_rr_2026/`). Shared site placement in
       `build/sites.py`; items carry `state`, `county` (district code) and `cbsa` (a cities.json id).
+      (Fixed 2026-12-21: `state` came from the hex owner, so 12 border plants and 4 airports were filed under a
+      neighbouring state, e.g. Farakka under JH. `Sites.locate` now moves a site to an adjacent hex of the state
+      whose official outline holds it, or of its source's state, and `state` follows the outline; `tests/test_sites.py`.)
       **Not done:** metal mines (IBM's Indian Minerals Yearbook is PDF-only with no mine positions); revisit with
       IBM's mine list or the GSI/NGDR portal. Newer plant capacities need CEA's installed-capacity reports.
 - [x] **Infrastructure (`infrastructure.py`):** roads and railways from Natural Earth clipped to India.

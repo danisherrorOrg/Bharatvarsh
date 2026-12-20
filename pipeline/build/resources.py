@@ -22,7 +22,7 @@ from collections import defaultdict
 from ..core.store import load_interim, load_interim_payload, write_web
 from .sites import Sites
 
-REQUIRES = ["_world", "wri_gppd", "coal_directory", "ppac_oil_gas", "cities.json"]
+REQUIRES = ["_world", "india_boundaries", "wri_gppd", "coal_directory", "ppac_oil_gas", "cities.json"]
 PRODUCES = ["resources.json"]
 
 # --- thresholds ------------------------------------------------------------------
@@ -132,7 +132,7 @@ def _wmean(group, weight) -> tuple[float, float]:
 
 
 def _item(type_id, name, x, y, cell, value, detail, state=None):
-    """`state`: the state the source files the site under (an abbr), else the cell owner's (see build)."""
+    """`state`: the state the source files the site under (an abbr), else the official outline's at x/y (see build)."""
     return {"type": type_id, "name": name, "x": x, "y": y, "cell": cell, "value": value, "detail": detail,
             "_state": state}
 
@@ -219,10 +219,10 @@ def coalfields(sites: Sites) -> tuple[list[dict], list[str]]:
         if pos is None:  # neither Wikidata nor Wikipedia gives the field (or a town named for it) a coordinate
             unplaced.append(f"{name} ({_fmt(total)} Mt)")
             continue
-        x, y, cell = sites.place(pos["lon"], pos["lat"])
+        rows.sort(key=lambda r: -r["total_mt"])
+        x, y, cell = sites.place(pos["lon"], pos["lat"], state=STATE_ABBR.get(rows[0]["state"]))
         if cell < 0:
             continue
-        rows.sort(key=lambda r: -r["total_mt"])
         proved = sum(r["proved_mt"] for r in rows)
         split = (" (" + ", ".join(f"{r['state']} {_fmt(r['total_mt'])}" for r in rows) + " Mt)") if len(rows) > 1 else ""
         detail = (f"{rows[0]['state'] if len(rows) == 1 else 'Across ' + ' and '.join(r['state'] for r in rows)}{split}; "
@@ -250,7 +250,7 @@ def oil_gas(sites: Sites) -> list[dict]:
             pos = src["positions"].get(area)
             if pos is None:
                 raise ValueError(f"oil/gas area {area} ({value} {unit}) has no position in field_positions.csv")
-            x, y, cell = sites.place(pos["lon"], pos["lat"], OFFSHORE_RINGS if pos["offshore"] else 1)
+            x, y, cell = sites.place(pos["lon"], pos["lat"], OFFSHORE_RINGS if pos["offshore"] else 1, pos["state"])
             if cell < 0:
                 continue
             first = src["years"][0]
@@ -297,12 +297,12 @@ def build() -> None:
     fields, unplaced = coalfields(sites)
     items = power_plants(sites) + fields + oil_gas(sites)
     items.sort(key=lambda it: (RANK[it["type"]], -(it["value"] or 0)))
-    moved = sites.settle(items)
-    for it in items:
-        where = sites.where(it["cell"])
+    for it in items:  # before settle: the official state is the one at the site's true (or mean) point
+        where = sites.where(it["cell"], it["x"], it["y"])
         filed = it.pop("_state")
         it["state"] = filed if filed in sites.abbrs else where["state"]
         it["county"], it["cbsa"] = where["county"], where["cbsa"]
+    moved = sites.settle(items)
     present = {it["type"] for it in items}
     types = [dict(t) for t in TYPES if t["id"] in present]
     for t in types:

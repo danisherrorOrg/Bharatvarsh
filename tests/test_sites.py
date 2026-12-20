@@ -1,0 +1,51 @@
+"""build/sites.py: a site near a state line goes to a hex of its own state, and is filed under that state."""
+
+import unittest
+
+from pipeline.build.sites import Sites
+from pipeline.core.hexgrid import HexGrid
+
+
+def sites(owner, state_at):
+    """A Sites on a 4 × 3 grid of 10 km hexes with the given owners, skipping the world.json loading.
+    `state_at(x, y)` stands in for the official outlines."""
+    s = Sites.__new__(Sites)
+    s.grid = HexGrid(10, 4, 3)
+    s.owner, s.county, s.codes = owner, [-1] * 12, []
+    s.abbrs, s.city_of = ["AA", "BB"], {}
+    s._state_of = state_at
+    return s
+
+
+class LocateTest(unittest.TestCase):
+    def setUp(self):
+        # Column 0 belongs to AA, the rest to BB; the official line runs through column 1.
+        self.owner = [0 if i % 4 == 0 else 1 for i in range(12)]
+        self.x, self.y = HexGrid(10, 4, 3).center(1, 1)
+
+    def test_moves_to_adjacent_hex_of_own_state(self):
+        s = sites(self.owner, lambda x, y: 0)  # the point is officially in AA, its hex is BB's
+        cell = s.locate(self.x, self.y)
+        self.assertEqual(s.owner[cell], 0)
+        self.assertIn(cell, s.grid.neighbours(s.grid.cell_at(self.x, self.y)))
+        self.assertEqual(s.where(cell, self.x, self.y)["state"], "AA")
+
+    def test_stays_when_hex_is_own_state(self):
+        s = sites(self.owner, lambda x, y: 1)
+        self.assertEqual(s.locate(self.x, self.y), s.grid.cell_at(self.x, self.y))
+
+    def test_filed_state_wins_over_outline(self):
+        s = sites(self.owner, lambda x, y: 1)  # outline says BB, the source files it under AA
+        self.assertEqual(s.owner[s.locate(self.x, self.y, state="AA")], 0)
+
+    def test_no_adjacent_hex_keeps_cell_but_files_official_state(self):
+        owner = [1] * 12
+        s = sites(owner, lambda x, y: 0)
+        cell = s.locate(self.x, self.y)
+        self.assertEqual(cell, s.grid.cell_at(self.x, self.y))
+        self.assertEqual(s.where(cell, self.x, self.y)["state"], "AA")
+        self.assertEqual(s.where(cell)["state"], "BB")
+
+
+if __name__ == "__main__":
+    unittest.main()

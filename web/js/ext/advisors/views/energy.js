@@ -183,7 +183,7 @@ export function mount(ctx) {
     "Only sites above each type's threshold are mapped (e.g. gas plants of 1,500 MW or more, wind clustered per hex at 500 MW or more), so totals are <b>not</b> state or national capacity.",
     "Capacity is installed capacity (MW), not how much electricity a site produces: a 1,000 MW solar farm generates far less in a year than a 1,000 MW nuclear plant.",
     "Coal mines are sized by output (Coal Directory of India) and oil and gas fields by production (PPAC). These units cannot be added to MW.",
-    "A site counts in the state its operator files it under; a few border sites sit in a hex another state owns.",
+    "A site counts in the state its source files it under, else the state whose official outline holds it; a few border and offshore sites sit in a hex another state owns.",
   ]));
 
   // --- map ------------------------------------------------------------------------------------------------------

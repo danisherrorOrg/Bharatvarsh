@@ -110,6 +110,19 @@ class CrosswalkTest(unittest.TestCase):
         self.assertGreater(urban[0], 0.85)
         self.assertAlmostEqual(cover[0]["001"], 1.0, delta=0.05)
 
+    def test_district_override_keeps_ladakh_apart(self):
+        """J&K's 2011 districts count only in their own successor UT: Leh and Kargil in Ladakh, the rest in Jammu
+        and Kashmir, even where a 2011 outline crosses today's line (the Kargil leak of Phase 4)."""
+        old = [{"code": "004", "state": "01", "shape": square(0, 0, 100, 50)},
+               {"code": "001", "state": "01", "shape": square(0, 0, 100, 50)}]
+        new = [square(0, 0, 70, 50), square(70, 0, 100, 50)]
+        states = ["IN-LA", "IN-JK"]
+        loose, _ = cd.crosswalk(old, new, states, cd.STATES_2011)
+        self.assertEqual(set(loose["001"]["rural"]), {0, 1})  # without the override Kupwara leaks into Ladakh
+        shares, _ = cd.crosswalk(old, new, states, cd.STATES_2011, None, cd.districts_2011(old))
+        self.assertEqual(shares["004"]["rural"], {0: 1.0})
+        self.assertEqual(shares["001"]["rural"], {1: 1.0})
+
     def test_mix(self):
         a, b = {"TOT_P": 100, "P_06": 10}, {"TOT_P": 50, "P_06": None}
         self.assertEqual(cd._mix([(a, 0.5), ({"TOT_P": 30, "P_06": 4}, 1.0)]), {"TOT_P": 80, "P_06": 9})

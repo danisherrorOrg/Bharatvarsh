@@ -45,10 +45,11 @@ export function count3(n) {
   return int(n);
 }
 
-// Formats a value of a stat ("usd" → $, "rate" → %, anything else → compact count).
+// Formats a value of a stat ("inr" → ₹, "rate" → %, anything else → compact count).
+const isMoney = (def) => def.unit === "inr" || def.unit === "usd";
 export function fmtStat(def, v) {
   if (!fin(v)) return "–";
-  if (def.unit === "usd") return money(v);
+  if (isMoney(def)) return money(v);
   if (def.unit === "rate") return pct(v);
   return compact(v);
 }
@@ -59,7 +60,7 @@ export function statDefs(nation) {
   const yields = (nation?.yields || []).map((y) => ({
     key: y.key,
     label: y.label,
-    name: y.key === "gold" ? `${y.label} (GDP)` : y.label,
+    name: y.key === "gold" ? `${y.label} (GSDP)` : y.label,
     color: y.color,
     yield: y,
     unit: y.unit,
@@ -164,7 +165,7 @@ export function buildReport(key, { nation, states, cities, lenses, lensVintage }
 
   if (key === "population") reportPopulation(rep, n, st, metros);
   else if (key === "unemployment") reportUnemployment(rep, n, st, metros);
-  else if (def.unit === "usd") reportGold(rep, nation, n, st, metros);
+  else if (isMoney(def)) reportGold(rep, nation, n, st, metros);
   else reportJobs(rep, def, nation, n, st, metros);
   return rep;
 }
@@ -228,12 +229,16 @@ function reportUnemployment(rep, n, st, metros) {
 
 function reportGold(rep, nation, n, st, metros) {
   const gdp = (o) => o.gdp ?? o.yields?.gold ?? null;
-  const pp = ratio(rep.total, n.population);
-  // GDP and population can come from different years (BEA GDP lags the ACS by a year): say which.
-  const popYear = fin(nation.year) ? nation.year : null;
-  const years = n.gdp_year && popYear && n.gdp_year !== popYear ? `${n.gdp_year} GDP ÷ ${popYear} residents` : "GDP ÷ residents";
+  const year = n.gdp_year || "";
+  // GSDP is for a recent year but the census count is 2011: per person uses the projected 2026 population when the
+  // area has one, and says so.
+  const residents = (o) => (fin(o.population_2026) ? o.population_2026 : o.population);
+  const popYear = fin(n.population_2026) ? 2026 : fin(nation.year) ? nation.year : null;
+  const years = year && popYear ? `${year} GSDP ÷ ${popYear} residents` : "GSDP ÷ residents";
+  const pp = ratio(rep.total, residents(n));
   if (pp != null) rep.context.push(`${money(pp)} per person (${years})`);
-  if (n.gdp_year) rep.context.push(`Year ${n.gdp_year}, current dollars`);
+  if (year) rep.context.push(`Year ${year}, current prices`);
+  if (fin(n.gdp_states)) rep.context.push(`Sum of the ${n.gdp_states} states/UTs that report ${year || "GSDP"}`);
 
   const rows = Object.entries(n.gdp_by_industry || {})
     .filter(([, v]) => fin(v))
@@ -243,14 +248,19 @@ function reportGold(rep, nation, n, st, metros) {
       const s = ratio(v, rep.total);
       return { label, full, iconId: industryIcon(k), emoji: DISTRICT_ICON[k] || "•", value: v, text: money(v), sub: s != null ? pct(s) : "" };
     });
-  if (rows.length) rep.breakdown = { title: "GDP by industry", groups: [{ rows }], collapseAfter: GDP_ROWS };
+  if (rows.length) rep.breakdown = { title: "GSDP by industry", groups: [{ rows }], collapseAfter: GDP_ROWS };
 
-  const perPerson = (o) => ratio(gdp(o), o.population);
+  // A city's Gold is its state's GSDP shared out by population (see the yield's description), so a city has no
+  // per-person figure of its own: that ranking covers states only, by RBI's per-capita NSDP.
+  const cityNote = "A city's GSDP is an estimate: its state's GSDP times the city's share of the state's people.";
   rep.boards.modes = [
-    { id: "abs", label: "Largest GDP", states: rank(st, gdp, { fmt: money, exact: dollars }), metros: rank(metros, gdp, { fmt: money, exact: dollars }) },
     {
-      id: "rel", label: "Per person", hint: `${years}; metros of ${compact(METRO_MIN)}+ people.`,
-      states: rank(st, perPerson, { fmt: money, exact: dollars }), metros: rank(metros, perPerson, { fmt: money, exact: dollars, min: METRO_MIN }),
+      id: "abs", label: "Largest GSDP", hint: cityNote,
+      states: rank(st, gdp, { fmt: money, exact: dollars }), metros: rank(metros, gdp, { fmt: money, exact: dollars }),
+    },
+    {
+      id: "rel", label: "Per person", hint: `Per capita Net State Domestic Product, current prices (RBI). Cities have no per-person GSDP of their own.`,
+      states: rank(st, (o) => o.pc_nsdp ?? null, { fmt: money, exact: dollars }), metros: [],
     },
   ];
 }

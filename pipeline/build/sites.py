@@ -5,7 +5,10 @@ answers "which hex, which state, which district, which city" the same way:
 
 * `cell`: the Indian land cell (`owner >= 0`) at the point, else the nearest one within `rings` hexes (a port on
   a bay, an offshore field), else -1 (the site is not on the map). x/y stay the true position until `settle`.
-* `state`: the abbr of the state/UT that owns the cell (world.json `states[owner].abbr`).
+* `state`: the abbr of the state/UT whose official outline (geoBoundaries ADM1, `india_boundaries`) holds the point,
+  else of the state/UT that owns the cell. A 16 km hex near a state border can belong to the neighbouring state
+  (Farakka's power station falls in a hex of Jharkhand), so `locate` also moves such a site to the nearest adjacent
+  hex of its own state, if there is one; `cell`, and so per-state sums by cell, then agree with `state`.
 * `county`: the district code at the cell's centre (world.json `counties[].code`), or None.
 * `cbsa`: the id of the cities.json city (Urban Agglomeration or town) whose footprint holds the cell, the most
   populous one if several do, or None. The key keeps its usaciv name so the front end reads it unchanged.
@@ -16,9 +19,24 @@ from __future__ import annotations
 import json
 import math
 
-from ..core.geo import MapProjection
+from ..core.geo import MapProjection, Shape, ShapeIndex
 from ..core.hexgrid import HexGrid
 from ..core.paths import WEB_DATA
+from ..core.store import load_interim
+
+
+class StateOf:
+    """The state/UT (owner index) whose official outline holds a map point, or -1."""
+
+    def __init__(self, sites: "Sites", boundaries: dict):
+        order = {code: i for i, code in enumerate(sites.state_codes)}
+        st = [s for s in boundaries["states"] if s["code"] in order]
+        self.owner = [order[s["code"]] for s in st]
+        self.index = ShapeIndex([Shape([[sites.proj(lon, lat) for lon, lat in r] for r in s["rings"]]) for s in st])
+
+    def __call__(self, x: float, y: float) -> int:
+        k = self.index.locate(x, y)
+        return self.owner[k] if k >= 0 else -1
 
 
 class Sites:
@@ -26,7 +44,9 @@ class Sites:
         self.proj = MapProjection(**world["projection"])
         self.grid = HexGrid(**world["grid"])
         self.owner, self.county, self.codes = world["owner"], world["county"], world["counties"]
+        self.state_codes = world["states"]
         self.abbrs = [code.split("-", 1)[1] for code in world["states"]]
+        self._state_of: StateOf | None = None
         if cities is None:
             path = WEB_DATA / "cities.json"
             cities = json.loads(path.read_text()) if path.exists() else []
@@ -53,15 +73,36 @@ class Sites:
             frontier = ring
         return -1
 
-    def place(self, lon: float, lat: float, rings: int = 1) -> tuple[float, float, int]:
-        """(x, y, cell) for a lon/lat; cell -1 when no Indian land is within `rings` hexes."""
-        x, y = self.proj(lon, lat)
-        return x, y, self.land_cell(x, y, rings)
+    def state_of(self, x: float, y: float) -> int:
+        """The owner index of the state/UT whose official outline holds x/y, or -1 (sea, abroad)."""
+        if self._state_of is None:
+            self._state_of = StateOf(self, load_interim("india_boundaries"))
+        return self._state_of(x, y)
 
-    def where(self, cell: int) -> dict:
-        """{state, county, cbsa} of a land cell."""
+    def locate(self, x: float, y: float, rings: int = 1, state: str | None = None) -> int:
+        """`land_cell`, then moved to the nearest adjacent hex of the site's own state when the cell belongs to
+        another state (see the module docstring). The own state is `state` (an abbr: the state a source files the
+        site under) when given, else the one whose official outline holds x/y. x/y are not moved: `settle` does."""
+        cell = self.land_cell(x, y, rings)
+        if cell < 0:
+            return cell
+        own = self.abbrs.index(state) if state in self.abbrs else self.state_of(x, y)
+        if own >= 0 and self.owner[cell] != own:
+            near = [n for n in self.grid.neighbours(cell) if self.owner[n] == own]
+            if near:
+                cell = min(near, key=lambda n: math.dist(self.grid.center(*self.grid.col_row(n)), (x, y)))
+        return cell
+
+    def place(self, lon: float, lat: float, rings: int = 1, state: str | None = None) -> tuple[float, float, int]:
+        """(x, y, cell) for a lon/lat (cell from `locate`); cell -1 when no Indian land is within `rings` hexes."""
+        x, y = self.proj(lon, lat)
+        return x, y, self.locate(x, y, rings, state)
+
+    def where(self, cell: int, x: float | None = None, y: float | None = None) -> dict:
+        """{state, county, cbsa} of a land cell; `state` from the official outline at x/y when given and in India."""
         ci = self.county[cell]
-        return {"state": self.abbrs[self.owner[cell]], "county": self.codes[ci] if ci >= 0 else None,
+        own = self.state_of(x, y) if x is not None else -1
+        return {"state": self.abbrs[own if own >= 0 else self.owner[cell]], "county": self.codes[ci] if ci >= 0 else None,
                 "cbsa": self.city_of.get(cell)}
 
     def settle(self, items: list[dict]) -> int:

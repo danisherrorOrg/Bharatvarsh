@@ -13,7 +13,8 @@ neither end may be foreign land, and samples inside a neighbouring country are d
 
 Ports: the twelve Major Ports (MoPSW cargo, Kolkata's two dock systems apart). Airports: every airport AAI reports
 with at least AIRPORT_MIN passengers a year. A site's `cell` is the Indian land cell at its point, or the nearest one
-up to SITE_RINGS hexes away (harbours on bays and estuaries); x/y stay the true position.
+up to SITE_RINGS hexes away (harbours on bays and estuaries), moved to an adjacent hex of the state whose official
+outline holds the point if its own hex is another state's (pipeline/build/sites.py); x/y stay the true position.
 """
 
 from __future__ import annotations
@@ -28,7 +29,8 @@ from ..core.hexgrid import HexGrid
 from ..core.store import load_interim, load_interim_payload, write_web
 from .sites import Sites
 
-REQUIRES = ["_world", "natural_earth_roads", "natural_earth", "mopsw_ports", "aai_airports", "cities.json"]
+REQUIRES = ["_world", "india_boundaries", "natural_earth_roads", "natural_earth", "mopsw_ports", "aai_airports",
+            "cities.json"]
 PRODUCES = ["infrastructure.json"]
 
 SAMPLE_KM = 4.0
@@ -205,18 +207,18 @@ def build_rail(grid, proj, owner, ne, foreign_idx):
 # ------------------------------------------------------------------ sites
 
 
-def _at(sites: Sites, lon, lat) -> dict | None:
+def _at(sites: Sites, lon, lat, state: str | None = None) -> dict | None:
     x, y = sites.proj(lon, lat)
-    cell = sites.land_cell(x, y, SITE_RINGS)
+    cell = sites.locate(x, y, SITE_RINGS, state)
     if cell < 0:
         return None
-    return {"x": round(x, 1), "y": round(y, 1), "cell": cell, **sites.where(cell)}
+    return {"x": round(x, 1), "y": round(y, 1), "cell": cell, **sites.where(cell, x, y)}
 
 
 def build_ports(sites: Sites, src: dict) -> list[dict]:
     out = []
     for p in src["ports"]:
-        at = _at(sites, p["lon"], p["lat"])
+        at = _at(sites, p["lon"], p["lat"], p["state"])
         if at is None:
             raise ValueError(f"port {p['name']} is not near Indian land")
         out.append({"id": p["id"], "name": p["name"], "type": "inland" if p["id"] in RIVER_PORTS else "coastal",
