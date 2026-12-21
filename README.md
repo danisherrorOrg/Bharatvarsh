@@ -1,5 +1,7 @@
 # Bharatvarsh: India as a strategy game, built from real data
 
+**Live: [bharatvarsh-seven.vercel.app](https://bharatvarsh-seven.vercel.app)**
+
 ![India drawn as a 4X strategy map: painted hex terrain, rivers, state names and bronze city banners](docs/images/hero.jpg)
 
 A visualizer (not a game) that draws the **real** India like a turn-based strategy map. Hex terrain comes from elevation
@@ -79,9 +81,16 @@ uv run python -m pipeline package      # → bharatvarsh.zip: one file to upload
 ```
 
 `bharatvarsh.zip` unzips to a `bharatvarsh/` folder: `web/` without the dev pages, plus the code's licence and
-`bharatvarsh-source.zip`: this whole project, minus downloads and caches, which the in-app help links to. Before you publish it,
-put the site's address in `web/index.html` (the social-card tags), in `SITE_URL` in `web/js/app/share.js` (printed on share images) and in
-`web/dev/trailer/storyboard.js`, and package again.
+`bharatvarsh-source.zip`: this whole project, minus downloads and caches, which the in-app help links to. If you host it at another address,
+put that address in `web/index.html` (the social-card tags), in `SITE_URL` in `web/js/app/share.js` (printed on share images) and in
+`web/dev/trailer/storyboard.js`, and package again. The live site is on Vercel, deployed by hand
+from the package (Vercel keeps its own files there, so link again after each `package`):
+
+```bash
+cd dist/bharatvarsh
+vercel link --yes --project bharatvarsh
+vercel deploy --prod
+```
 
 To rebuild the data from the original publishers:
 

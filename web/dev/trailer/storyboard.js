@@ -5,7 +5,7 @@
 export const CONFIG = {
   title: "Bharatvarsh",
   subtitle: "India as a strategy game — built from real public data",
-  url: "", // shown big on the end card ("" shows the cta line instead)
+  url: "bharatvarsh-seven.vercel.app", // shown big on the end card ("" shows the cta line instead)
   cta: "Open source · link below", // shown on the end card instead while url is empty ("" hides the line)
 };
 

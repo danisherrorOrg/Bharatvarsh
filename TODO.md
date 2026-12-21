@@ -555,8 +555,8 @@ in `world.py`, `terrain.js`, `share.js` and `_resource_util.py`. The rest was fi
 - [x] **Branding:** new `og-image.png` with India's official outline, drawn by the new `web/dev/og.html`. The trailer
       (`web/dev/trailer/`) is rebuilt for India: Himalaya, Mumbai, three lenses, Chennai's map layers, Bengaluru's City
       View, the road and rail network. The `m-*` icons are deleted.
-- [ ] **Site address:** waits until the site is hosted. Then add it in `web/index.html` (canonical, `og:url`, absolute
-      `og:image` / `twitter:image`), in `SITE_URL` in `web/js/app/share.js` and in `web/dev/trailer/storyboard.js`.
+- [x] **Site address** (2026-12-21): in `web/index.html` (canonical, `og:url`, absolute `og:image` / `twitter:image`), in `SITE_URL`
+      in `web/js/app/share.js` and in `web/dev/trailer/storyboard.js`.
 - [x] **Minimap** and **share images**: all of India with the Andaman and Nicobar Islands and Lakshadweep is in frame (no
       inset). The home share image left almost no room below Great Nicobar; it has a wider margin now.
 - [x] **Mobile:** tested at 390 × 844 (home, state, city, City View, advisor, lens). The home view cropped Gujarat and
@@ -607,7 +607,7 @@ change no output. Still not caught: two districts of one state whose whole rows 
 
 ---
 
-## Phase 9: Docs, licences, release
+## Phase 9: Docs, licences, release ✅
 
 - [x] Rewrite `README.md`: five India screenshots in `docs/images/` (2400 × 1350; the US ones are deleted), the 30 sources,
       "Reading the map honestly", the boundaries, and the terms of the data.
@@ -631,9 +631,10 @@ change no output. Still not caught: two districts of one state whose whole rows 
       the committed og-image.
 - [x] `uv run python -m pipeline package` builds `bharatvarsh.zip` (7 MB). Fixed: the source zip left out `data/manual/`, so nobody
       could rebuild the data from it. Share images were still named `united-states-….png`; they are `bharatvarsh-….png` now.
-- [ ] **Host the site** (needs the owner's choice of host; the GitHub repository is private): upload the zip, then set the address
-      (Phase 7, "Site address"), package again and upload again.
-- [ ] Look at the boundary once more on the live site.
+- [x] **Host the site:** https://bharatvarsh-seven.vercel.app (Vercel, project `bharatvarsh`, 2026-12-21), deployed from `dist/bharatvarsh/` with
+      the Vercel CLI; the commands are in the README. Not deployed on push: Vercel's Hobby plan does not connect to a private
+      repository of an organisation.
+- [x] The boundary on the live site was checked again (2026-12-21), with a share image downloaded from it.
 
 A second agent checked Phase 9 (2026-12-21) and its findings were fixed the same day: the licence file missed four files with ODbL
 district codes and some Wikipedia positions, and put RBI under GODL; Port Blair, Hardwar and Chikmagalur still had their old
