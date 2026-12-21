@@ -609,22 +609,38 @@ change no output. Still not caught: two districts of one state whose whole rows 
 
 ## Phase 9: Docs, licences, release
 
-- [ ] Rewrite `README.md` (the Bharatvarsh heading and work-in-progress note are done): India screenshots in `docs/images/`, the new sources table, the
-      "Reading the map honestly" notes (Census 2011 is the latest; district splits; GDP shared out by population, marked ≈).
-- [ ] **Credits:**
-  - Keep the original MIT licence and credit usaciv.
-  - geoBoundaries ADM2 is **ODbL 1.0**: give credit and share derived boundary data alike.
+- [x] Rewrite `README.md`: five India screenshots in `docs/images/` (2400 × 1350; the US ones are deleted), the 30 sources,
+      "Reading the map honestly", the boundaries, and the terms of the data.
+- [x] **Credits:** `web/DATA-LICENCES.txt` lists the licence and credit of all 30 sources; it is published with the site and
+      linked from Help and from the Almanac's new "Credits & licences" page. `tests/test_release.py` fails if a source is missing
+      from it, or if the data names a source that the Almanac does not have.
+  - The original MIT licence is kept unchanged (also as `LICENSE.txt` on the site), and usaciv is credited.
+  - geoBoundaries ADM2 is **ODbL 1.0**: credited, and the derived boundary data is offered under the ODbL.
   - ADM1 is CC BY 2.5 India.
   - Natural Earth is public domain.
   - WRI GPPD is CC BY 4.0.
   - ESA WorldCover is CC BY 4.0.
   - National Highway numbers are © OpenStreetMap contributors, **ODbL 1.0**.
-  - The flood index is **CC BY-NC 4.0** (non-commercial).
+  - The flood index is **CC BY-NC 4.0** (non-commercial). A share image of the flood lens now prints this credit.
   - OurAirports is public domain.
-  - Census of India, NFHS, RBI and MoSPI: follow the Government Open Data Licence – India (GODL), with credit.
-- [ ] Run the **boundary check** one last time on the live site, the og-image and a share image.
-- [ ] `uv run python -m pipeline package` builds the deploy zip. Upload it to any static host
-      (GitHub Pages, Netlify, Vercel…).
+  - RBI: its own terms, not GODL (https://www.rbi.org.in/Scripts/Disclaimer.aspx).
+  - Census of India, NFHS and MoSPI: the Government Open Data Licence – India (GODL, https://www.data.gov.in/Godl), with
+    credit. Not every publication names a licence itself; the licence file says so.
+- [x] **Boundary check** on the packaged site (served locally), `og-image.png` and share images (2026-12-21): the 14 points of
+      `world.BOUNDARY_POINTS` were plotted on a downloaded share image and all lie inside the outline; `dev/og.html` still draws
+      the committed og-image.
+- [x] `uv run python -m pipeline package` builds `bharatvarsh.zip` (7 MB). Fixed: the source zip left out `data/manual/`, so nobody
+      could rebuild the data from it. Share images were still named `united-states-….png`; they are `bharatvarsh-….png` now.
+- [ ] **Host the site** (needs the owner's choice of host; the GitHub repository is private): upload the zip, then set the address
+      (Phase 7, "Site address"), package again and upload again.
+- [ ] Look at the boundary once more on the live site.
+
+A second agent checked Phase 9 (2026-12-21) and its findings were fixed the same day: the licence file missed four files with ODbL
+district codes and some Wikipedia positions, and put RBI under GODL; Port Blair, Hardwar and Chikmagalur still had their old
+names; the README overstated the metal mines; the district panel gave no source for its poverty figure; the source zip left out
+this file; and `tests/test_release.py` missed 7 of 15 deliberate breakages.
+The CC BY-NC flood figures sat in the same files as the ODbL district data; they are now in `web/data/floods.json` alone
+(`pipeline/build/floods.py`, `web/js/floods.js`), which can be deleted for commercial use.
 
 **Done when:** the site is live, every number traces to a source in the Almanac, and the map shows India's official boundary.
 
@@ -647,9 +663,3 @@ change no output. Still not caught: two districts of one state whose whole rows 
   sha256 in the manifest, and let `fetch()` use the cached copy. This keeps builds repeatable.
 - **Land cover** is the biggest download (Phase 3). Do it once, offline.
 - **Boundary compliance** (Phase 0). Never ship a build that fails the boundary check.
-
-## Test downloads from the research
-
-The files downloaded during the feasibility check are in
-`/private/tmp/claude-501/s/987830438290/scratchpad/india_probe/`. That folder is temporary and may be cleared.
-The pipeline re-downloads everything anyway.

@@ -49,7 +49,9 @@ class RbiGsdp(Source):
         title="RBI Handbook of Statistics on Indian States 2025-26: GSDP and per capita NSDP (current prices)",
         publisher="Reserve Bank of India (figures from the National Statistics Office, MoSPI)",
         homepage="https://www.rbi.org.in/Scripts/AnnualPublications.aspx?head=Handbook%20of%20Statistics%20on%20Indian%20States",
-        license="RBI publication; figures from MoSPI (Government of India open data). Attribution: Reserve Bank of India",
+        # https://www.rbi.org.in/Scripts/Disclaimer.aspx
+        license="RBI terms: may be reproduced accurately, acknowledging the Reserve Bank of India as the source. "
+        "Figures from the National Statistics Office, MoSPI",
         description="Gross State Domestic Product (table 21, ₹ lakh) and per capita Net State Domestic Product "
         "(table 19, ₹) at current prices, base year 2011-12, for 2019-20 to 2025-26, for 34 states/UTs (none for "
         "Dadra and Nagar Haveli and Daman and Diu, or Lakshadweep). Copied by hand from the PDF tables because RBI's "

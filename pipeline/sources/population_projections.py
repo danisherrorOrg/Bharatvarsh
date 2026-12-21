@@ -22,7 +22,7 @@ class PopulationProjections(Source):
         title="Population Projections for India and States 2011-2036 (Technical Group, National Commission on Population)",
         publisher="National Commission on Population, Ministry of Health & Family Welfare, Government of India",
         homepage=URL,
-        license="Government of India publication; attribution: Report of the Technical Group on Population "
+        license="Government of India publication (GODL-India); attribution: Report of the Technical Group on Population "
         "Projections, NCP/MoHFW (July 2020)",
         description="Projected total population on 1 March of 2011, 2016, 2021, 2026, 2031 and 2036 for India and "
         "every state/UT on today's boundaries (cohort-component projection from Census 2011). Used for today's (2026) "

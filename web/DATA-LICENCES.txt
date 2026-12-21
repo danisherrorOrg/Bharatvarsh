@@ -1,0 +1,112 @@
+BHARATVARSH: LICENCES AND CREDITS OF THE DATA
+
+The code of Bharatvarsh is under the MIT licence (LICENSE; Copyright (c) 2026 Andrej Karpathy, author of usaciv,
+https://karpathy.ai/usaciv, which Bharatvarsh is a fork of). That licence covers the code only. The data in data/*.json
+(web/data/ in the source code) is made from the sources below and stays under their terms. data/sources.json, shown in
+the app's Almanac, lists every file used, with its address, date and sha256. The name in [brackets] is the source's id there.
+None of these publishers endorses Bharatvarsh.
+
+
+1. OPEN DATABASE LICENCE (ODbL) 1.0: SHARE ALIKE
+   https://opendatacommons.org/licenses/odbl/1-0/
+
+   [india_boundaries]  Districts: geoBoundaries gbOpen IND ADM2 (Pathways Data / lgdirectory.gov.in).
+                       https://www.geoboundaries.org/
+                       Runfola et al. (2020), geoBoundaries: A global database of political administrative boundaries,
+                       PLoS ONE 15(4): e0231866.
+   [osm_highways]      National Highway numbers: (c) OpenStreetMap contributors.
+                       https://www.openstreetmap.org/copyright
+
+   What is derived from them is made available under the ODbL 1.0 as well:
+     * world.json           the district of each hex ("county", "counties")
+     * counties.json        the list of districts, their codes, names, hexes and areas
+     * districts.json       the district codes in "counties"
+     * cities.json          the districts of each city ("counties")
+     * states.json          which districts each state's figures are summed from
+     * lenses.json          which districts each hex value is averaged from
+     * resources.json, wonders.json
+                            the district of each site ("county")
+     * infrastructure.json  the district of each port and airport ("county"), and the National Highway numbers of road links
+   This covers the boundary and highway data, not the other figures in those files, which keep the terms below.
+   The method is in the source code (pipeline/build/), offered with the site as bharatvarsh-source.zip.
+   If you publish a changed version of this boundary or highway data, share it under the ODbL and keep these credits.
+
+
+2. NON-COMMERCIAL USE ONLY: CC BY-NC 4.0
+   https://creativecommons.org/licenses/by-nc/4.0/
+
+   [flood_severity]    District Flood Severity Index, India Flood Inventory with Impacts (Saharia et al., IIT Delhi).
+                       https://zenodo.org/records/16994648
+                       Cite doi:10.1007/s11069-025-07493-9 and doi:10.1007/s11069-021-04698-6.
+
+   All of it is in floods.json, and in no other file. Delete that file before any commercial use: the map works without it.
+
+
+3. CREATIVE COMMONS ATTRIBUTION
+   https://creativecommons.org/licenses/by/4.0/  and  https://creativecommons.org/licenses/by/2.5/in/
+
+   [india_boundaries]         States and union territories: geoBoundaries gbOpen IND ADM1, from DataMeet India.
+                              CC BY 2.5 India.
+   [datameet_districts_2011]  Districts of the 2011 census: DataMeet India community. CC BY 2.5 India.
+                              Used to share 2011 figures out over today's districts; never drawn.
+   [worldcover]               Land cover. CC BY 4.0. (c) ESA WorldCover project 2021 / Contains modified Copernicus
+                              Sentinel data (2021) processed by ESA WorldCover consortium.
+                              Zanaga, D. et al. (2022), doi:10.5281/zenodo.7254221. Changed: resampled and grouped by hex.
+   [wri_gppd]                 Global Power Plant Database v1.3, World Resources Institute. CC BY 4.0.
+                              Changed: only large plants in India; one position corrected.
+   [geonames_cities]          City positions: GeoNames, https://www.geonames.org/. CC BY 4.0.
+   [nfhs5_districts]          CSV conversion of the NFHS-5 fact sheets: phase 1 by Pratap Vardhan, CC BY 4.0
+                              (https://github.com/pratapvardhan/NFHS-5); phase 2 and the joined file by Sai Siddhardha
+                              Kalla (https://github.com/SaiSiddhardhaKalla/NFHS), who states no licence.
+
+
+4. CREATIVE COMMONS ATTRIBUTION-SHAREALIKE 4.0
+   https://creativecommons.org/licenses/by-sa/4.0/
+
+   [unesco_whc]        World Heritage Sites in India: UNESCO World Heritage Centre, https://data.unesco.org/
+                       In wonders.json. One position (Darjeeling Himalayan Railway) is from Wikipedia.
+   Positions from English Wikipedia articles (https://en.wikipedia.org/):
+   [metal_mines], [ppac_oil_gas], [coal_directory] (two coalfields)   in resources.json
+   [mopsw_ports]                                                      in infrastructure.json
+   [national_parks], [nirf]                                           in wonders.json
+   Seven cities in cities.json (six from Wikipedia) and one power plant in resources.json.
+   The article of each mine, field, port and park is in data/manual/ in the source code. For the institutions it is the
+   institution's own article (pipeline/build/wonders.py), for the cities the city's (pipeline/build/cities.py).
+
+
+5. GOVERNMENT OF INDIA AND RESERVE BANK OF INDIA PUBLICATIONS
+   Used on the terms of the Government Open Data License - India (GODL-India), https://www.data.gov.in/Godl, with credit.
+   Some of these publications do not name a licence themselves; check with the publisher before relying on that.
+
+   [census2011_pca], [census2011_a02], [census2011_b04], [census2011_c01], [census2011_hl], [census2011_cities]
+                             Census of India 2011, Office of the Registrar General & Census Commissioner, India.
+                             https://censusindia.gov.in/
+   [nfhs5_districts]         National Family Health Survey (NFHS-5), 2019-21, IIPS and Ministry of Health and Family Welfare.
+   [population_projections]  Population Projections for India and States 2011-2036, Report of the Technical Group on
+                             Population Projections, National Commission on Population, MoHFW (July 2020).
+   [niti_mpi]                National Multidimensional Poverty Index: A Progress Review 2023, NITI Aayog.
+   [coal_directory]          Coal Directory of India 2024-25, Coal Controller's Organisation, Ministry of Coal.
+   [ppac_oil_gas]            Ready Reckoner FY 2025-26, Petroleum Planning & Analysis Cell, MoPNG.
+   [mopsw_ports]             Cargo handled at Major Ports 2024-25, Ministry of Ports, Shipping and Waterways.
+   [aai_airports]            Traffic news, Annexure III-C, 2024-25, Airports Authority of India.
+   [nirf]                    India Rankings 2025, National Institutional Ranking Framework, Ministry of Education.
+   [national_parks]          National Parks of India (February 2025), Wildlife Institute of India.
+
+   Not under GODL-India, but under the Reserve Bank's own terms (https://www.rbi.org.in/Scripts/Disclaimer.aspx: material
+   may be reproduced accurately and without modification, acknowledging RBI as the source):
+   [rbi_gsdp]                Source: Reserve Bank of India, Handbook of Statistics on Indian States 2025-26; figures from the
+                             National Statistics Office, Ministry of Statistics and Programme Implementation (MoSPI).
+
+   Figures for today's districts, and district and city GDP, are this project's estimates from these tables, not the publishers' own.
+
+
+6. PUBLIC DOMAIN (credit given as a courtesy)
+
+   [natural_earth], [natural_earth_roads]  Made with Natural Earth, https://www.naturalearthdata.com/. The country outlines
+                                           are from its India point-of-view file.
+   [etopo]             ETOPO1 Global Relief Model, NOAA National Centers for Environmental Information.
+   [ibtracs_ni]        IBTrACS v04r01, NOAA NCEI (Knapp et al. 2010; Gahtan et al. 2024).
+   [usgs_earthquakes]  ANSS Comprehensive Earthquake Catalog, U.S. Geological Survey.
+   [aai_airports]      Airport positions: OurAirports, https://ourairports.com/data/
+   [metal_mines]       Some mine positions: Mineral Resources Data System, U.S. Geological Survey.
+   Most positions of coalfields, and some of parks, ports and institutions, are from Wikidata (CC0).

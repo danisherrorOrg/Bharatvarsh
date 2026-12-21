@@ -3,7 +3,7 @@
 The Coal Controller's Organisation (Ministry of Coal) publishes the directory as a PDF only, so Table 2.3 (field-wise
 inventory of geological resources as on 1 April 2025, from the Geological Survey of India) was transcribed once into
 data/manual/coal_directory_2025/ with its parse script, and checked against the table's state and all-India totals.
-Coalfield positions are hand positions from Wikidata (CC0), one per field (see data/manual/README.md).
+Coalfield positions are hand positions from Wikidata (CC0) or, for two, Wikipedia (CC BY-SA 4.0), one per field (see data/manual/README.md).
 """
 
 from __future__ import annotations
@@ -27,10 +27,10 @@ class CoalDirectory(Source):
         "Geological Survey of India)",
         homepage="https://coalcontroller.gov.in/coal-directory-india",
         license="Government of India publication (GODL-India); attribution: Coal Controller's Organisation, "
-        "Ministry of Coal. Coalfield positions: Wikidata (CC0)",
+        "Ministry of Coal. Coalfield positions: Wikidata (CC0); two from Wikipedia (CC BY-SA 4.0)",
         description="Proved, indicated and inferred coal resources (million tonnes, 0-1,200 m depth) of every Indian "
         "coalfield as on 1 April 2025: 400,715 Mt in all. Transcribed from the PDF table (data/manual/README.md); "
-        "the map shows the largest coalfields at a Wikidata position for each.",
+        "the map shows the largest coalfields at a Wikidata or Wikipedia position for each.",
         used_for=["Coalfields on the map (Resources)"],
     )
 

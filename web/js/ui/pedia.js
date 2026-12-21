@@ -114,7 +114,7 @@ export function initPedia(data) {
       const cats = [...new Set(r.types.map((t) => t.category || "other"))];
       return `
       ${h2("resources", "⛏️", "Resources")}
-      <p>Resources mark the country's biggest power plants, mines and oil &amp; gas fields on the tiles where they are.
+      <p>Resources mark the country's biggest power plants, coalfields and oil &amp; gas fields, and some major metal-mining centres, on the tiles where they are.
       Only meaningful sites are shown: each type's threshold is in its description. When zoomed out, a hex shows its
       highest-ranked resource; zoom in to see more. Press <b>R</b> to show or hide them.</p>
       ${cats.map((c) => `<h4>${esc(CATEGORY[c] || c)}</h4><table class="res-table">
@@ -125,6 +125,27 @@ export function initPedia(data) {
           <td>${esc(t.description || "")}<br><span class="muted">Source: ${esc(srcName(t.source))}</span></td>
           <td class="num">${count.get(t.id) || 0}</td></tr>`).join("")}</table>`).join("")}`;
     },
+    "Credits & licences": () => `
+      ${h2("pedia", "📖", "Credits & licences")}
+      <p>Bharatvarsh is a fork of <a href="https://karpathy.ai/usaciv" target="_blank" rel="noopener">usaciv</a> by Andrej Karpathy.
+      The code is under the <b>MIT licence</b>. That licence covers the code only: the data keeps its publishers' terms, given with
+      each entry under <i>Sources</i> and in full in <a href="DATA-LICENCES.txt" target="_blank" rel="noopener">DATA-LICENCES.txt</a>.</p>
+      <h4>Boundaries</h4>
+      <p>States and union territories: geoBoundaries ADM1, from DataMeet India (CC BY 2.5 India). Districts: geoBoundaries ADM2, from
+      Pathways Data (<b>ODbL 1.0</b>). National Highway numbers: © OpenStreetMap contributors (<b>ODbL 1.0</b>). The boundary and highway data
+      derived from them, in this site's <code>data/</code> folder, is offered under the ODbL too.</p>
+      <h4>Attribution</h4>
+      <p>© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium (CC BY 4.0).
+      Global Power Plant Database, World Resources Institute (CC BY 4.0). GeoNames (CC BY 4.0). UNESCO World Heritage List and some
+      positions of mines, fields, ports, parks, cities and institutions, from Wikipedia (CC BY-SA 4.0).</p>
+      <p>Census of India 2011, NFHS-5, MoSPI, NITI Aayog and the other Government of India publications are used on the terms of the
+      <a href="https://www.data.gov.in/Godl" target="_blank" rel="noopener">Government Open Data License – India</a>; some of them do not
+      name a licence themselves. State GDP is from the Reserve Bank of India's Handbook, reproduced under
+      <a href="https://www.rbi.org.in/Scripts/Disclaimer.aspx" target="_blank" rel="noopener">RBI's own terms</a>.</p>
+      <p>Natural Earth, OurAirports, ETOPO1, IBTrACS and the USGS earthquake catalogue are in the public domain.</p>
+      <h4>Non-commercial data</h4>
+      <p>The <b>flood severity</b> figures (India Flood Inventory, IIT Delhi) are <b>CC BY-NC 4.0</b>: no commercial use. They are all in <code>data/floods.json</code>; the map works without that file.</p>
+      <p class="muted">None of these publishers endorses this map.</p>`,
     Sources: () => `
       ${h2("pedia", "📖", "Sources")}
       ${data.sources.map((s) => `

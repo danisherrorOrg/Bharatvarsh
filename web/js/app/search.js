@@ -38,7 +38,7 @@ const ALIASES = {
   "Purbi Singhbhum": "East Singhbhum Jamshedpur", "Pashchimi Singhbhum": "West Singhbhum Chaibasa", Panaji: "Panjim", Mormugao: "Vasco da Gama", Margao: "Madgaon",
   "Raigarh, Maharashtra": "Raigad", "Aurangabad, Maharashtra": "Chhatrapati Sambhajinagar", "Kadapa(YSR)": "Cuddapah",
   Shupiyan: "Shopian", Bandipore: "Bandipora", Anugul: "Angul", Balangir: "Bolangir", Kheri: "Lakhimpur Kheri",
-  "Port Blair": "Sri Vijaya Puram", "South Andaman": "Port Blair", "Durg-Bhilainagar": "Bhilai", "Bokaro Steel City": "Bokaro", "Warangal (U)": "Hanamkonda",
+  "Port Blair": "Sri Vijaya Puram", "Sri Vijaya Puram": "Port Blair", Haridwar: "Hardwar", Chikkamagaluru: "Chikmagalur", "South Andaman": "Port Blair", "Durg-Bhilainagar": "Bhilai", "Bokaro Steel City": "Bokaro", "Warangal (U)": "Hanamkonda",
 };
 
 /**

@@ -50,7 +50,7 @@ class MopswPorts(Source):
         publisher="Ministry of Ports, Shipping and Waterways, Government of India",
         homepage="https://shipmin.gov.in/",
         license="Government of India publication (GODL-India); attribution: Ministry of Ports, Shipping and "
-        "Waterways. Port positions: Wikipedia / Wikidata",
+        "Waterways. Port positions: Wikipedia (CC BY-SA 4.0) / Wikidata (CC0)",
         description="Overseas, coastal and total cargo (tonnes) at the twelve Major Ports in 2024-25 and 2023-24, "
         "with Syama Prasad Mookerjee Port split into its Kolkata Dock System and Haldia Dock Complex: 853.6 million "
         "tonnes in all. Major Ports carry a little over half of India's sea cargo; the private and state ports "

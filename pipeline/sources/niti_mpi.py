@@ -24,7 +24,7 @@ class NitiMpi(Source):
         title="National Multidimensional Poverty Index: A Progress Review 2023, district tables",
         publisher="NITI Aayog, Government of India (with OPHI and UNDP)",
         homepage=PDF,
-        license="Government of India publication; attribution: NITI Aayog",
+        license="Government of India publication (GODL-India); attribution: NITI Aayog",
         description="Share of people who are multidimensionally poor (headcount ratio) in the 707 districts of the "
         "National Family Health Surveys: NFHS-5 (2019–21) and, where the district existed, NFHS-4 (2015–16). A person is "
         "poor when their household is deprived in at least a third of 12 weighted indicators of health, education and "

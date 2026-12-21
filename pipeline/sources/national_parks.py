@@ -40,7 +40,7 @@ class NationalParks(Source):
         publisher="Wildlife Institute of India, ENVIS Resource Partner on Wildlife & Protected Areas (MoEFCC and State "
         "Forest Departments)",
         homepage=PAGE,
-        license="Government of India publication; attribution: Wildlife Institute of India. Positions: Wikipedia "
+        license="Government of India publication (GODL-India); attribution: Wildlife Institute of India. Positions: Wikipedia "
         "(CC BY-SA 4.0) and Wikidata (CC0)",
         description="Every national park of India with its state, year and notified area. The area is the park's own, "
         "not the larger tiger reserve or sanctuary around it.",

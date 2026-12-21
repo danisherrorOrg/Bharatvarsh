@@ -57,6 +57,9 @@ DISPLAY_NAME_BY_ID = {
     "23-802346": "Narmadapuram",                  # Hoshangabad (2021)
     "09-506100000": "Pt. Deen Dayal Upadhyaya Nagar",  # Mughalsarai (2018)
     "28-502700000": "Rajamahendravaram",          # Rajahmundry (2015)
+    "05-501100000": "Haridwar",                   # census spelling: Hardwar
+    "29-803149": "Chikkamagaluru",                # Chikmagalur (2014)
+    "35-804041": "Sri Vijaya Puram",              # Port Blair (2024), https://pib.gov.in/PressReleasePage.aspx?PRID=2054647
     "06-500300000": "Ambala Cantonment",          # Ambala UA: Ambala Cantt. and Ambala Sadar
     "06-800365": "Ambala City",                   # Ambala (M Cl), a separate town
 }

@@ -131,7 +131,7 @@ class MiniIndiaTest(unittest.TestCase):
             "other_religions": 0.02, "religion_not_stated": 0.03, "religion": "christian", "electricity": 0.9, "tap_water": 0.5,
             "latrine": 0.4, "banking": 0.6, "tv": 0.5, "phone": 0.7, "computer": 0.05, "two_wheeler": 0.2, "car": 0.02,
             "no_assets": 0.15, "stunting": None, "institutional_births": None, "clean_fuel": None, "sanitation": None,
-            "nfhs_match": None, "nfhs_district": None, "mpi_poor": None, "flood_severity": 14.5, "employed": 1_680_000,
+            "nfhs_match": None, "nfhs_district": None, "mpi_poor": None, "employed": 1_680_000,
             "food": 700_000, "gold": 15_000_000_000_000, "method": "exact", "census_2011": "544", "city": "28-802947"})
 
     def test_lenses_show_their_own_column(self):
@@ -139,9 +139,15 @@ class MiniIndiaTest(unittest.TestCase):
 
         inland = self.cell(82.4, 17.6)  # a hex wholly in Visakhapatnam district
         row = self.districts[mini.VIZAG]
-        for lid in [*lenses.DISTRICT_LENSES, *lenses.DISTRICT_HAZARDS]:
-            with self.subTest(lid):  # the column of the same name (docs/DATA_CONTRACTS.md), but for floods
-                self.assertEqual(self.lens(lid)[inland], row["flood_severity" if lid == "floods" else lid])
+        for lid in lenses.DISTRICT_LENSES:
+            with self.subTest(lid):  # the column of the same name (docs/DATA_CONTRACTS.md)
+                self.assertEqual(self.lens(lid)[inland], row[lid])
+
+    def test_floods_have_their_own_file(self):
+        doc = self.doc["floods"]
+        by_code = dict(zip([r[0] for r in self.doc["counties"]["rows"]], doc["values"]))
+        self.assertEqual((by_code[mini.VIZAG], by_code[mini.BHADRADRI]), (14.5, 9.0))  # its own, and its 2011 parent's
+        self.assertEqual(doc["lens"]["values"][self.cell(82.4, 17.6)], 14.5)
 
     def test_people_of_cities(self):
         c = self.cities["Khammam"]
@@ -155,7 +161,7 @@ class MiniIndiaTest(unittest.TestCase):
         self.assertIsNone(d[mini.VIZAG]["nfhs_match"])
         self.assertIsNone(self.lens("stunting")[self.cell(82.4, 17.6)])
         self.assertEqual((d[mini.KHAMMAM]["stunting"], d[mini.BHADRADRI]["stunting"]), (0.25, 0.35))
-        self.assertEqual((d[mini.BHADRADRI]["mpi_poor"], d[mini.BHADRADRI]["flood_severity"]), (0.04, 9.0))  # the parent's
+        self.assertEqual(d[mini.BHADRADRI]["mpi_poor"], 0.04)  # the parent's
         self.assertIsNone(self.cities["Khammam"]["growth"])
         row = self.doc["citizens"]["cities"][self.cities["Khammam"]["id"]]
         self.assertIsNone(row["age"])

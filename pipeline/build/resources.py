@@ -69,7 +69,7 @@ TYPES = [
        f"Coalfields holding at least {COALFIELD_MIN:,} million tonnes of coal (proved, indicated and inferred "
        "resources to 1,200 m, Geological Survey of India, as on 1 April 2025). A field that spans states (Raniganj, "
        "Rajmahal, Singrauli, Sohagpur, Godavari Valley) is one site, filed under the state with most of it. Shown at "
-       "one point per field (Wikidata); resources are not production.",
+       "one point per field (Wikidata or Wikipedia); resources are not production.",
        "coal_directory"),
     _t("coal_plant", "Coal power plant", "energy", "🏭", "#5a5a5a", "MW",
        f"Coal-fired stations of at least {PLANT_MIN['coal']:,} MW. {AS_OF}", GPPD),

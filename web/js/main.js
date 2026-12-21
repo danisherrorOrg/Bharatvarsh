@@ -18,6 +18,7 @@ import { drawHighlight, drawOverlays, invalidateHighlight, highlightBounds } fro
 import { resourceFilterSig, effectiveResourceFilter, layerActive, layerError, Z as LAYER_Z } from "./render/map.js";
 import { installExtensions } from "./ext/index.js";
 import { initShare } from "./app/share.js";
+import { withFloodColumn, withFloodLens } from "./floods.js";
 import { initHelp } from "./app/help.js";
 
 const { drawStatic, drawOverlay, OCEAN_BG } = mapRender;
@@ -63,14 +64,16 @@ function highwaysByCell(roads) {
 }
 
 async function main() {
-  const [world, citiesData, nationData, lenses, sources, resources, statesData] = await Promise.all([
+  const [world, citiesData, nationData, lenses, sources, resources, statesData, floods] = await Promise.all([
     loadJSON("world"), loadJSON("cities", true), loadJSON("nation", true),
     loadJSON("lenses", true), loadJSON("sources", true), loadJSON("resources", true), loadJSON("states", true),
+    loadJSON("floods", true),
   ]);
   // Until Bharatvarsh's cities and yields are built (TODO.md Phase 4) the map runs without them.
   const cities = Array.isArray(citiesData) ? citiesData : [];
   const nation = nationData || { vintage: "", year: null, gdp_vintage: null, nation: {}, yields: [], industries: {} };
   const lensFile = lenses && Array.isArray(lenses.lenses) ? lenses : { vintage: "", groups: [], lenses: [] };
+  lensFile.lenses = withFloodLens(lensFile.lenses, floods);
   const w = prepareWorld(world, cities, { resources });
   const state = {
     cities, lens: null, band: null, hoverCell: -1, selectedCity: null, selectedState: null, showResources: !!w.resources,
@@ -853,7 +856,7 @@ async function main() {
     beforeCopy: () => url.flush(),
     fileName: () => {
       const sel = shareInfo().selection;
-      return `united-states-${state.lens?.id || "terrain"}${sel ? "-" + slug(sel.name) : ""}.png`;
+      return `bharatvarsh-${state.lens?.id || "terrain"}${sel ? "-" + slug(sel.name) : ""}.png`;
     },
     onToast: toast,
   });
@@ -1210,6 +1213,7 @@ async function main() {
     if (!DATA_NAME.test(String(name))) return Promise.reject(new Error(`loadData: bad name "${name}"`));
     if (!dataLoads.has(name)) {
       dataLoads.set(name, loadJSON(name, true).then((d) => {
+        if (name === "counties") d = withFloodColumn(d, floods);
         app.data[name] = d ?? null;
         if (name === "infrastructure") w.highways = highwaysByCell(d?.roads); // for the tile tooltip
         events.emit("data", { name, data: app.data[name] });

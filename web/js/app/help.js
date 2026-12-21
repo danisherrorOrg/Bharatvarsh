@@ -40,7 +40,8 @@ export function initHelp() {
       </section>`).join("")}</div>
     <p class="help-foot">Every number traces back to public data: open the <b>Almanac</b> for sources.
       The link in the address bar always reopens this exact view.
-      Source code: <a href="bharatvarsh-source.zip" download>bharatvarsh-source.zip</a> (MIT; run it with uv, see its README).</p>`;
+      Source code: <a href="bharatvarsh-source.zip" download>bharatvarsh-source.zip</a> (MIT; run it with uv, see its README).
+      Data licences: <a href="DATA-LICENCES.txt" target="_blank" rel="noopener">DATA-LICENCES.txt</a>.</p>`;
 
   const close = () => {
     if (modal.hidden) return;

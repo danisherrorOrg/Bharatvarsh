@@ -230,8 +230,7 @@ domestic work included (B-04 R–U, one group in the Census). Main workers worke
 
 ## lenses.json
 
-Produced by `pipeline/build/lenses.py` from the district columns of counties.json (so it runs after `counties`; the floods lens's
-index is one of them),
+Produced by `pipeline/build/lenses.py` from the district columns of counties.json (so it runs after `counties`),
 the hex land-cover shares of `_world`, and two hazard interims (`ibtracs_ni`, `usgs_earthquakes`).
 
 ```jsonc
@@ -283,11 +282,31 @@ the yield reports and the advisors' `COUNTY_LENS`). Each comes from the counties
 | `forest`, `farmland`, `developed` | land | `pct` | `worldcover` | the hex's land-cover share (`_world.pct`; farmland = `crop`, the counties.json column the advisors link to it) |
 | `cyclones` | hazards | `int` | `ibtracs_ni` | storms of the 1990–2025 seasons whose track, while IMD rated it ≥ 34 kt, passed within 100 km |
 | `earthquakes` | hazards | `int` | `usgs_earthquakes` | M5+ epicentres 1976–2025 within 100 km |
-| `floods` | hazards | `float` | `flood_severity` | District Flood Severity Index, IMD floods 1967–2023 (counties.json column `flood_severity`; CC BY-NC 4.0) |
 
 The two event-count hazard lenses have domain `[0, 98th percentile]`; the others the 2nd–98th percentile (the description says so).
 `lenses.py` defines `check(web_dir)`: every lens has a `note` and a `source` (FAIL otherwise), the religion categories,
 a coverage summary, and a NOTE for any expected lens missing.
+
+## floods.json
+
+Built by `pipeline/build/floods.py` from `flood_severity`. The only data here under **CC BY-NC 4.0** (no commercial use), so it is
+kept apart from the ODbL district data: no other file may hold flood figures (`tests/test_release.py`), and deleting this one
+removes them all. Optional for the browser: `web/js/floods.js` adds the lens to those of lenses.json (before the first lens of its
+group) and the column to counties.json (after `mpi_poor`) as they load.
+
+```jsonc
+{
+  "vintage": "India Flood Inventory v4 (1967–2023)",
+  "license": "CC BY-NC 4.0 (non-commercial use only)",
+  "field": {"key": "flood_severity", ...},   // like an entry of counties.json `fields`
+  "values": [number|null],                   // one per counties.json row, in that order
+  "lens": {"id": "floods", "group": "hazards", "format": "float", "values": [number|null], ...}   // like a lens of lenses.json
+}
+```
+
+Matched to today's districts by name (`pipeline/build/district_names.py`). A value is null for twelve districts whose name another
+state also has: the source gives such a name two conflicting values. The lens is the mean of the districts in the hex, weighted
+by people, like the other district lenses.
 
 ## resources.json
 
@@ -353,7 +372,7 @@ needs no renaming, and `districts.json` already means City-view districts), **co
               "hindu", "muslim", "christian", "sikh", "buddhist", "jain", "other_religions", "religion_not_stated",
               "religion", "electricity", "tap_water", "latrine", "banking", "tv", "phone", "computer", "two_wheeler",
               "car", "no_assets", "stunting", "institutional_births", "clean_fuel", "sanitation", "nfhs_match",
-              "nfhs_district", "mpi_poor", "flood_severity", "employed", "food", "production", "science", "culture",
+              "nfhs_district", "mpi_poor", "employed", "food", "production", "science", "culture",
               "gold", "forest", "crop", "grass", "developed", "method", "census_2011", "city", "cell"],
   "rows": [["76128533B87833640460819", "Hardwar", "UK", 1890422, 2247901, 338104, 2306, 820.0, 0.7343, 880, ...]]
 }
@@ -383,10 +402,8 @@ needs no renaming, and `districts.json` already means City-view districts), **co
   `clean_fuel`, `sanitation` are NFHS-5 (2019–21) percentages ÷ 100, matched by name (`pipeline/build/health.py`);
   `nfhs_match` is `"district"` (own fact sheet), `"merged"` (mean of the fact sheets it covers: Bhiwani with Charkhi Dadri),
   `"parent"` (the district it was carved from, ≈) or null; `nfhs_district` names the fact sheet(s).
-* `mpi_poor` (`niti_mpi`, headcount ÷ 100) and `flood_severity` (`flood_severity`, a relative index) are matched to
-  today's districts by name (`pipeline/build/district_names.py`: own name or spelling, else merged, else the parent
-  district). `flood_severity` is null for twelve districts whose name another state also has: the source gives such a
-  name two conflicting values.
+* `mpi_poor` (`niti_mpi`, headcount ÷ 100) is matched to today's districts by name (`pipeline/build/district_names.py`:
+  own name or spelling, else merged, else the parent district).
 * `city` is the cities.json id of the city holding more than half the people of the district's main 2011 parent
   district (Census UA members), else of the biggest city whose `counties` include the district, or null. `cell` (format
   `int`) is a representative Indian land cell near the district's centre, in its own state where

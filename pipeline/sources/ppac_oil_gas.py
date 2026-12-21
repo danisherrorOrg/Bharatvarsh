@@ -35,7 +35,7 @@ class PpacOilGas(Source):
         "(figures from ONGC, Oil India and DGH)",
         homepage="https://ppac.gov.in/",
         license="Government of India publication (GODL-India); attribution: PPAC, MoPNG. Field positions: "
-        "Wikipedia / Wikidata",
+        "Wikipedia (CC BY-SA 4.0) / Wikidata (CC0)",
         description="Crude oil and condensate (thousand tonnes) and gross natural gas production (million standard "
         "cubic metres) for 2019-20 to 2025-26, by onshore state, coal-bed methane state and offshore area. Copied "
         "from the PDF tables (data/manual/README.md); each producing area is shown at its main field.",

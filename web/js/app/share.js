@@ -26,6 +26,8 @@ export const CAPTION_H = 118;
 const SERIF = '"Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif';
 const SANS = '-apple-system, "Segoe UI", system-ui, sans-serif';
 const CREDIT = "Data: Census of India 2011, RBI, NITI Aayog, NFHS-5, ESA, geoBoundaries";
+// Lenses whose licence asks for credit wherever the figures are shown: this line replaces the general one.
+const LENS_CREDIT = { floods: "Data: India Flood Inventory, IIT Delhi (CC BY-NC 4.0); map: ESA, geoBoundaries" };
 
 async function copyText(text) {
   try {
@@ -169,7 +171,7 @@ export function composeImage(info, { height = IMG_H } = {}) {
   }
   ctx.font = `14px ${SANS}`;
   ctx.fillStyle = "#b9ab88";
-  ctx.fillText(CREDIT, rx, cy + 20);
+  ctx.fillText(LENS_CREDIT[lens?.id] || CREDIT, rx, cy + 20);
   ctx.font = `bold 17px ${SERIF}`;
   ctx.fillStyle = "#c9a45c";
   spaced(ctx, 1);

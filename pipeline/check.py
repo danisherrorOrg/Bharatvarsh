@@ -60,7 +60,7 @@ INDIA = {
     "hexes_astray": 5,  # two on the Andhra Pradesh-Telangana line
     "cities_astray": {"34-500100000"},  # Puducherry, whose hex is drawn as Tamil Nadu
     "districts_astray": {"Diu", "Mahe", "Puducherry", "Yanam"},  # enclaves with no hex of their own state near
-    "column_nulls": 20,  # flood_severity has 14, for names two states share
+    "column_nulls": 20,  # floods.json has 14, for names two states share
     "cities_with_age": 400,
     # (file, key): the least entries (a little under what the sources give, so an update does not trip it)
     "at_least": {("resources.json", "items"): 200, ("infrastructure.json", "roads"): 1200, ("infrastructure.json", "rail"): 1200,
@@ -70,7 +70,7 @@ INDIA = {
     "lenses": ["density", "decadal_growth", "urban", "sex_ratio", "sc", "st", "literacy", "religion", "hindu", "muslim",
                "christian", "sikh", "buddhist", "stunting", "institutional_births", "mpi_poor", "clean_fuel", "sanitation",
                "electricity", "tap_water", "latrine", "banking", "phone", "two_wheeler", "no_assets", "forest", "farmland",
-               "developed", "floods", "cyclones", "earthquakes"],
+               "developed", "cyclones", "earthquakes"],
     "area_km2": 3_287_263,  # https://www.indexmundi.com/india/geography_profile.html (CIA World Factbook)
 }
 PEOPLE_TOLERANCE = 1_000  # people: districts are apportioned and rounded (the sums are 25 off at most)
@@ -78,7 +78,7 @@ PROJECTION_TOLERANCE = 20_000  # the table is in thousands, rounded per state
 AREA_TOLERANCE = 0.005  # Indian land hexes vs the official area (0.07% off); 25 hexes
 
 REQUIRED = ["world.json", "cities.json", "states.json", "nation.json", "lenses.json", "sources.json"]
-OPTIONAL = ["resources.json", "counties.json"]
+OPTIONAL = ["resources.json", "counties.json", "floods.json"]
 
 WATER_IDS = range(0, 4)
 RELIEF_IDS = range(0, 4)
@@ -1145,6 +1145,32 @@ def quality_counties(r: Report, ctx: dict, world_interim: dict | None, county_po
            else "the density ratio cannot confirm they are placed (builders must place them by their centre)"))
 
 
+def check_floods(r: Report, doc, ctx: dict | None, source_ids: set | None, counties, india: dict | None) -> None:
+    """floods.json: one lens (checked like those of lenses.json) and one district column, in counties.json's row order."""
+    if not need_keys(r, "floods.json", doc, ["vintage", "license", "field", "values", "lens"]):
+        return
+    before = r.count("FAIL")
+    lens, field, values = doc["lens"], doc["field"], doc["values"]
+    group = {"id": lens.get("group"), "name": "-"}
+    inner = Report(quiet=True)
+    check_lenses(inner, {"vintage": doc["vintage"], "groups": [group], "lenses": [lens]}, ctx, source_ids)
+    for level, msg in inner.lines:
+        if level in ("WARN", "FAIL"):
+            (r.warn if level == "WARN" else r.fail)(msg.replace("lenses.json", "floods.json"))
+    if "CC BY-NC" not in doc["license"] or not lens.get("note") or lens.get("id") != "floods":
+        r.fail("floods.json: needs its CC BY-NC licence, and a lens 'floods' with a note")
+    if not isinstance(field, dict) or not {"key", "label", "format", "unit", "higher_is", "source", "description"} <= field.keys():
+        r.fail("floods.json: field needs the keys of a counties.json field")
+    if not isinstance(values, list) or any(v is not None and not is_num(v) for v in values):
+        r.fail("floods.json: values must be numbers or null")
+    elif isinstance(counties, dict) and len(values) != len(counties.get("rows") or []):
+        r.fail("floods.json: needs one value for each counties.json row")
+    elif india and (sum(v is None for v in values) > india["column_nulls"] or not any(values)):
+        r.fail(f"India: floods.json has no value for {sum(v is None for v in values)} districts")
+    if r.count("FAIL") == before:
+        r.ok(f"floods.json: {sum(v is not None for v in values)} of {len(values)} districts, and the floods lens ({doc['license']})")
+
+
 def quality_lens_nulls(r: Report, ctx: dict, lenses: dict) -> None:
     if not ctx["owner"]:
         return
@@ -1269,6 +1295,8 @@ def run(web_dir: Path = WEB_DATA, interim_dir: Path = INTERIM, quiet: bool = Fal
         _guard(r, "resources.json", check_resources, docs["resources.json"], ctx, source_ids, city_ids)
     if docs["counties.json"] is not None:
         _guard(r, "counties.json", check_counties, docs["counties.json"], ctx, city_ids)
+    if docs["floods.json"] is not None:
+        _guard(r, "floods.json", check_floods, docs["floods.json"], ctx, source_ids, docs["counties.json"], india)
     _guard(r, "growth", check_growth, docs)
     if india:
         _guard(r, "India", check_india, docs, ctx, india)
@@ -1288,6 +1316,8 @@ def run(web_dir: Path = WEB_DATA, interim_dir: Path = INTERIM, quiet: bool = Fal
         if india and (ratio is None or abs(ratio - 1) > CONSERVATION_TOLERANCE):
             r.fail("India: the density lens does not hold the census population")
         _guard(r, "quality lens nulls", quality_lens_nulls, ctx, docs["lenses.json"])
+    if isinstance(docs["floods.json"], dict):
+        _guard(r, "quality lens nulls", quality_lens_nulls, ctx, {"lenses": [docs["floods.json"].get("lens")]})
     _guard(r, "quality counties", quality_counties, ctx, world_interim, county_pop, ratio,
            _guard(r, "district cells", lambda _, doc: district_cells(doc, ctx), docs.get("counties.json")))
     if isinstance(docs["cities.json"], list):

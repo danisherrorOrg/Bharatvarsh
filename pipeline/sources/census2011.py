@@ -183,7 +183,7 @@ class CensusPCA(Source):
         title="Census of India 2011: Primary Census Abstract (states, districts, urban agglomerations)",
         publisher="Office of the Registrar General & Census Commissioner, India (Ministry of Home Affairs)",
         homepage=f"{NADA}/6191",
-        license="Government of India open data (National Data Sharing and Accessibility Policy); attribution: "
+        license="Government of India open data (GODL-India); attribution: "
         "Census of India 2011",
         description="Population, households, literacy, Scheduled Castes and Tribes, and workers (main and marginal: "
         "cultivators, agricultural labourers, household industry, other) for India, its 35 states/UTs of 2011 and "
@@ -279,7 +279,7 @@ class CensusB04(Source):
         title="Census of India 2011: B-04, main workers by age, industrial category and sex",
         publisher="Office of the Registrar General & Census Commissioner, India (Ministry of Home Affairs)",
         homepage=f"{NADA}/43061",
-        license="Government of India open data (National Data Sharing and Accessibility Policy); attribution: "
+        license="Government of India open data (GODL-India); attribution: "
         "Census of India 2011",
         description="Main workers (those who worked six months or more of the year before the census) of every 2011 "
         "district, total, rural and urban, by industry: the NIC 2008 sections as the Census groups them (agriculture "
@@ -338,7 +338,7 @@ HL_CATALOG = {
     "hl12": range(9039, 9074),   # HL-12 banking services and assets
 }
 RELIGIONS = ["hindu", "muslim", "christian", "sikh", "buddhist", "jain", "other", "not_stated"]
-LICENSE = "Government of India open data (National Data Sharing and Accessibility Policy); attribution: Census of India 2011"
+LICENSE = "Government of India open data (GODL-India); attribution: Census of India 2011"
 ORGI = "Office of the Registrar General & Census Commissioner, India (Ministry of Home Affairs)"
 
 

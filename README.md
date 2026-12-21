@@ -1,60 +1,57 @@
 # Bharatvarsh: India as a strategy game, built from real data
 
-> **Work in progress.** Bharatvarsh is a fork of [usaciv](https://karpathy.ai/usaciv) by Andrej Karpathy (MIT
-> licence), being converted from the United States to **India only**. The plan is in [`TODO.md`](TODO.md). Until it
-> is done, the data, screenshots and text below still describe the original US version.
+![India drawn as a 4X strategy map: painted hex terrain, rivers, state names and bronze city banners](docs/images/hero.jpg)
 
-![The lower 48 drawn as a 4X strategy map: painted hex terrain, rivers, state names and bronze city banners](docs/images/hero.jpg)
-
-A visualizer (not a game) that draws the **real** United States like a turn-based strategy map. Hex terrain comes
-from elevation and land-cover data. Cities have yield banners built from GDP and job counts. Resources are real
-power plants, mines and shale plays. Roads, railroads, ports, forts and wonders sit on the tiles. There are lenses,
-a City View with citizens and districts, and a council of Advisors for slicing the data. Every number traces back
-to a public source in the in-app **Almanac**.
+A visualizer (not a game) that draws the **real** India like a turn-based strategy map. Hex terrain comes from elevation
+and land-cover data. Cities have yield banners built from the census and state GDP. Resources are real power plants, coalfields,
+mines and oil and gas fields. Highways, railways, ports, airports and wonders sit on the tiles. There are lenses, a City View
+with citizens and districts, and a council of Advisors for slicing the data. Every number traces back to a public source in
+the in-app **Almanac**.
 
 It is a static site: plain ES modules and Canvas 2D, with no framework, no npm and no build step. The data is built
 by a small Python pipeline that uses only the standard library, from public downloads that need no API keys.
 
+Bharatvarsh is a fork of [usaciv](https://karpathy.ai/usaciv) by Andrej Karpathy (MIT licence), which draws the United States
+the same way.
+
 <table>
   <tr>
-    <td><img src="docs/images/east-coast.jpg" alt="The Northeast at mid zoom: Interstates and railroads between city tiles, ports, universities and the city banners of New York, Philadelphia, Baltimore and Washington"></td>
-    <td><img src="docs/images/california.jpg" alt="Central California up close: the snowy Sierra, Central Valley farmland and the coast from San Luis Obispo to Los Angeles"></td>
+    <td><img src="docs/images/himalaya.jpg" alt="The north: the snow peaks of Ladakh, forests in Jammu and Kashmir, Himachal Pradesh and Uttarakhand, and the fields of Punjab"></td>
+    <td><img src="docs/images/deccan.jpg" alt="The Deccan at mid zoom: red-soil fields, the green Western Ghats, highways, railways and the city banners of Mumbai, Pune, Hyderabad and Nagpur"></td>
   </tr>
   <tr>
-    <td><img src="docs/images/rockies.jpg" alt="The Rockies and the Colorado Plateau: snow-capped ranges, mesas, the Great Basin, Denver and Salt Lake City"></td>
-    <td><img src="docs/images/lens-income.jpg" alt="The income lens: every county coloured by median household income"></td>
+    <td><img src="docs/images/city-view.jpg" alt="The City View of Bengaluru: its hexes and districts on the map, and rows of citizens by industry, age and education"></td>
+    <td><img src="docs/images/lens-literacy.jpg" alt="The literacy lens: districts coloured by the share of people aged 7 and over who can read and write"></td>
   </tr>
 </table>
 
 ## What's in it
 
-- **The map.** Painted hex terrain: forests, crop patchwork, wooded hills, snowy ranges, Great Basin ranges and
-  playas, Colorado Plateau mesas, marsh and suburbs. Coasts and lakes are smoothed. There are rivers and state
-  colours. Cities grow from villages into skylines across several hexes. All art is drawn in code.
-- **Yields.** The top bar and the city banners show Food, Production, Gold, Science and Culture. Gold is GDP from BEA.
-  The others are job counts by industry from the ACS. Click a yield for a report with leaderboards.
-- **Tile improvements.** Interstates and major highways, railroads, the principal ports (ranked by tonnage) and the
-  busiest airports. Turn them on and off from the **Map** menu.
-- **Military.** DoD installations are drawn as forts, one glyph per service, and the largest ranges as restricted
-  ground. The Military advisor has troops and defense dollars by state.
-- **Wonders.** 52 wonders, each chosen by a published rule: the most-visited national parks, the R1 universities
-  with the most R&D, and a set of landmarks.
-- **Trade routes.** The largest interstate freight flows between metro areas (FAF5) are drawn as caravan arcs.
-- **Lenses.** Colour every county by income, degrees, poverty, growth, broadband, homeownership, land cover, faith,
-  wellbeing, disasters, veterans and more. The legend is a histogram you can brush, and it states the caveats.
+- **The map.** India within its official boundary, on about 4,900 land hexes: snow peaks in Ladakh, dunes in the Thar, salt in the Rann of
+  Kutch, crop patchwork on the northern plain, red soil on the Deccan, wet green mountains in the Western Ghats, mangroves
+  in the Sundarbans. Coasts and lakes are smoothed. Cities grow from towns into skylines. All art is drawn in code.
+- **Yields.** The top bar and the city banners show Food, Production, Gold, Science and Culture. Gold is state GDP (GSDP) from
+  the RBI Handbook. The others are main workers by industry from the Census of India 2011. Click a yield for a report with
+  leaderboards. Money is in ₹ lakh and crore, with a switch that shows US$ beside it.
+- **Cities.** The 468 urban agglomerations and towns of 1 lakh people or more, under the names in use today.
+- **Tile improvements.** Highways (with National Highway numbers), railways, the major ports (by cargo) and the 85
+  airports with 1 lakh passengers a year or more (Agatti, the 86th, is on an island too small for a hex). Turn them on and off from the **Map** menu.
+- **Resources.** The biggest power plants, coalfields, and oil and gas fields, and 19 major metal-mining centres.
+- **Wonders.** 81 wonders, each chosen by a published rule: all 45 World Heritage Sites, the largest national parks and the top 20
+  institutions of the NIRF ranking.
+- **Lenses.** Colour every district by literacy, poverty, density, growth, religion, health, household amenities, land cover,
+  floods, cyclones, earthquakes and more: 31 in all. The legend is a histogram you can brush, and it states the caveats.
 - **City View.** Click a city:
-  - Its **citizens** appear as rows of little figures by occupation, age, commute, education and origin, so
-    San Jose's row looks different from Elkhart's.
-  - Its **districts** come from real industry specialisation (BLS QCEW location quotients): Campus, Commercial hub,
-    Industrial zone, Harbor, Theater square, Aerodrome and others. It gets a city-type badge such as
-    "Tech city" or "Motor city".
-  - It also shows GDP by industry, the workforce, resource sites, peer cities and the metro's hexes on the map.
-- **Advisors.** Docked dashboards for Energy & Resources, Economy, People, Prosperity & Housing, Knowledge, Land,
-  Military, Commerce and Culture, each linked both ways with the map. The **Explorer** turns any column of
-  states, metros or 3,100+ counties into a table and a scatter plot, and highlights your selection on the map.
+  - Its **citizens** appear as rows of little figures by industry, age and education.
+  - Its **districts** come from what its workers specialise in: Campus, Commercial hub, Industrial zone, Government plaza and
+    others. It gets a city-type badge such as "Tech city" (Bengaluru), "Craft town" (Varanasi) or "Mining town" (Dhanbad).
+  - It also shows the workforce, resource sites, peer cities and the city's hexes on the map.
+- **Advisors.** Docked dashboards for Economy, Prosperity & Homes, Commerce, Energy & Resources, People, Knowledge, Culture and Land,
+  each linked both ways with the map. The **Explorer** turns any column of states, cities or 736 districts into
+  a table and a scatter plot, and highlights your selection on the map.
 - **Sharing and navigation.**
   - Every view has a link (the URL hash holds it), and share images are rendered off-screen.
-  - Search with `/`; press `?` for keyboard help.
+  - Search with `/`, by old names too (Bombay, Madras, Calcutta…); press `?` for keyboard help.
   - Works on phones.
 - **Art gallery** at `/dev/art.html`: every terrain, city, water, icon, banner and map-layer specimen at four zoom
   levels, for working on the art.
@@ -72,7 +69,7 @@ installing.
 uv run python -m pipeline serve        # http://127.0.0.1:8765
 ```
 
-The built data (`web/data/`, about 6 MB) is included, so that is all it takes to run it. `web/` is a self-contained
+The built data (`web/data/`, about 7 MB) is included, so that is all it takes to run it. `web/` is a self-contained
 static site that you can upload to any static host (Netlify, S3, GitHub Pages…).
 
 To make a deploy package:
@@ -81,10 +78,10 @@ To make a deploy package:
 uv run python -m pipeline package      # → bharatvarsh.zip: one file to upload
 ```
 
-`bharatvarsh.zip` unzips to a `bharatvarsh/` folder: `web/` without the dev pages, plus `bharatvarsh-source.zip`: this whole project, minus downloads and
-caches, which the in-app help links to. When you publish it, put the site's address in `web/index.html` (the
-social-card tags), in `SITE_URL` in `web/js/app/share.js` (printed on share images) and in
-`web/dev/trailer/storyboard.js`.
+`bharatvarsh.zip` unzips to a `bharatvarsh/` folder: `web/` without the dev pages, plus the code's licence and
+`bharatvarsh-source.zip`: this whole project, minus downloads and caches, which the in-app help links to. Before you publish it,
+put the site's address in `web/index.html` (the social-card tags), in `SITE_URL` in `web/js/app/share.js` (printed on share images) and in
+`web/dev/trailer/storyboard.js`, and package again.
 
 To rebuild the data from the original publishers:
 
@@ -92,7 +89,8 @@ To rebuild the data from the original publishers:
 uv run python -m pipeline all          # download (cached) → process → build web/data/*.json → check
 ```
 
-The first full run downloads about 500 MB into `data/raw/` (not included in the source zip). Later runs reuse the cache.
+The first full run downloads about 330 MB into `data/raw/` (not included in the source zip). Later runs reuse the cache. A few tables that their
+publishers serve only as PDF, or that block scripts, are transcribed in `data/manual/`; its README says how each was made.
 
 ## How it works
 
@@ -110,7 +108,8 @@ web/
               ui/ (panels, lenses, Almanac, minimap), app/ (app API, search, sharing, URL state),
               ext/ (extensions: City View, Advisors, map layers)
   data/       the generated JSON the browser loads
-  dev/        the art gallery
+  dev/        the art gallery, the social card and the trailer maker
+data/manual/  tables copied by hand from PDFs, with their sources
 docs/         DATA_CONTRACTS.md: the shape of every web/data file, shared by pipeline and browser
 ```
 
@@ -118,7 +117,7 @@ The flow is always **source → interim → builder → web/data**:
 
 - **Sources** know nothing about hexes or the UI. Each one turns a publisher's files into tidy JSON. Any `Source`
   subclass with a `SourceInfo` is discovered automatically.
-- **Builders** put that data onto the shared 25 km hex grid (an Albers equal-area projection). They declare
+- **Builders** put that data onto the shared hex grid (16 km from centre to corner, in an Albers equal-area projection). They declare
   `REQUIRES` and `PRODUCES`, run in dependency order and are skipped when they are up to date. A builder may define
   `check(web_dir)` to add its own lines to the data-quality report.
 - **`catalog`** writes `sources.json` from the source registry and the download manifests (URL, sha256, size and
@@ -159,7 +158,7 @@ uv run python -m unittest discover -s tests           # tests
    `process()` that returns a dict.
 2. Use it from a builder: extend an existing one or add a module to `pipeline/build/` with `REQUIRES`, `PRODUCES`
    and `build()`. A new lens is just another entry in `lenses.json`. Document any new file shape in
-   `docs/DATA_CONTRACTS.md`.
+   `docs/DATA_CONTRACTS.md`, and add the source and its licence to `web/DATA-LICENCES.txt` (a test checks that it is there).
 3. Run `uv run python -m pipeline fetch <name> && uv run python -m pipeline process <name> && uv run python -m pipeline build --deps <builder> && uv run python -m pipeline check`.
 
 ## Data sources
@@ -169,68 +168,98 @@ files, URLs, checksums and caveats.
 
 | Source | Publisher | Used for |
 |---|---|---|
-| Cartographic boundaries 2023, 1:20M | U.S. Census Bureau | Land vs. water, state borders, county lookup |
-| Gazetteer 2024 | U.S. Census Bureau | City locations, county land area |
-| CBSA delineation files, July 2023 | Census / OMB | Metro member counties, principal cities |
-| American Community Survey 1-year (2025) | U.S. Census Bureau | City and state yields and panels, citizens, the national top bar |
-| American Community Survey 5-year (2024) | U.S. Census Bureau | County lenses, veterans |
-| Population estimates (vintage 2025) | U.S. Census Bureau | Population growth, yearly metro population |
-| CAGDP2, GDP by county and industry | Bureau of Economic Analysis | Gold yield (GDP), GDP by industry |
+| States/UTs and districts (ADM1, ADM2) | geoBoundaries, from DataMeet India and Pathways Data | Land vs. water, state borders, district lookup |
+| Countries (India point-of-view file), lakes, rivers | Natural Earth | Neighbouring countries, lakes, rivers |
+| Roads and railroads, 1:10m | Natural Earth | Highways, railways |
+| National Highway numbers | OpenStreetMap contributors | Highway numbers in the tooltips |
 | ETOPO1 via ERDDAP | NOAA NCEI | Relief, hill-shading, ocean depth |
-| NLCD 2021 | USGS / MRLC | Land cover |
-| Natural Earth 1:50m and 1:10m | Natural Earth | Neighbouring countries, lakes, rivers, roads, railroads |
-| EIA-860M generator inventory | Energy Information Administration | Power plants |
-| Mine-level coal production | Energy Information Administration | Coal mines |
-| Mines data set | Mine Safety and Health Administration | Mine locations, metal mines |
-| Tight oil & shale gas plays | Energy Information Administration | Oil and gas resources |
-| QCEW annual averages by county | Bureau of Labor Statistics | Districts and city-type badges |
-| Principal Ports of the United States | U.S. Army Corps of Engineers | Ports |
-| Enplanements, all-cargo data, NASR | Federal Aviation Administration | Airports |
-| Freight Analysis Framework FAF5 | FHWA / BTS | Trade routes |
-| MIRTA installations and ranges, FY2025 | Department of Defense | Forts, restricted ground |
-| Personnel by duty state | Defense Manpower Data Center | Troops by state |
-| Defense Spending by State | DoD Office of Local Defense Community Cooperation | Defense dollars by state |
-| Park boundaries; Visitor Use Statistics | National Park Service | Park wonders, protected land |
-| National Historic Landmarks | National Park Service | Landmark wonders |
-| IPEDS directory and enrollment | NCES, Department of Education | Universities |
-| HERD Survey | National Science Foundation (NCSES) | Universities ranked by R&D |
-| 2020 U.S. Religion Census | ASARB, distributed by ARDA | Faith lenses |
-| PLACES county data | CDC | Wellbeing lens |
-| Disaster Declarations Summaries | FEMA (OpenFEMA) | Disasters lens |
-| Billion-Dollar Weather and Climate Disasters | NOAA NCEI | Billion-dollar disasters by state |
+| WorldCover 2021 v200 | European Space Agency | Land cover; sharing out urban people between districts |
+| Census 2011: Primary Census Abstract | Registrar General & Census Commissioner, India | Cities, population, literacy, Food yield |
+| Census 2011: B-04, workers by industry | Registrar General & Census Commissioner, India | Production, Science and Culture yields, city districts |
+| Census 2011: A-02, population since 1901 | Registrar General & Census Commissioner, India | Growth 2001–2011 lens |
+| Census 2011: C-01, religious communities | Registrar General & Census Commissioner, India | Religion lenses |
+| Census 2011: HL-06, 07, 08, 12, houselisting | Registrar General & Census Commissioner, India | Household amenities lenses |
+| Census 2011: C-14 City, C-08 City | Registrar General & Census Commissioner, India | Citizens by age and education |
+| Census 2011 district map | DataMeet India community | Matching 2011 districts to today's (not drawn) |
+| Population Projections 2011–2036 | National Commission on Population, MoHFW | Population 2026 (≈), growth since 2011 |
+| Handbook of Statistics on Indian States 2025-26 | Reserve Bank of India, from MoSPI | Gold yield (GSDP 2024-25; 2023-24 for Ladakh and Nagaland), income per person |
+| NFHS-5 (2019–21) district fact sheets | IIPS for the Ministry of Health and Family Welfare | Health lenses |
+| Multidimensional Poverty Index 2023 | NITI Aayog | Poverty lens |
+| District Flood Severity Index (1967–2023) | IIT Delhi, from IMD records | Flood lens |
+| IBTrACS v04r01, North Indian Ocean | NOAA NCEI, from IMD best tracks | Cyclone lens |
+| Earthquake catalogue (ComCat), M5+ | U.S. Geological Survey | Earthquake lens |
+| Global Power Plant Database v1.3 | World Resources Institute | Power plants |
+| Coal Directory of India 2024-25 | Coal Controller's Organisation | Coalfields |
+| Ready Reckoner FY 2025-26 | Petroleum Planning & Analysis Cell | Oil and gas fields |
+| Metal-mining centres | Compiled from Wikipedia and USGS MRDS | Metal mines |
+| Cargo at Major Ports 2024-25 | Ministry of Ports, Shipping and Waterways | Ports |
+| Airport traffic 2024-25 | Airports Authority of India; positions from OurAirports | Airports |
+| World Heritage List | UNESCO | Heritage wonders |
+| National Parks of India, February 2025 | Wildlife Institute of India | Park wonders |
+| India Rankings 2025, Overall | NIRF, Ministry of Education | University wonders |
+| cities15000 | GeoNames | City positions |
 
 ### Reading the map honestly
 
 The map is drawn to be fun, but the numbers are real, so it is worth knowing where the game metaphor stops:
 
-- **Yields are names given to real figures.** Gold is GDP. Food, Production, Science and Culture are job counts by
-  industry, counted where people live.
-- **Positions are schematic.** Each hex is about 1,600 km² and shows the place it covers. District plaques show
-  what a metro specialises in, not where in the metro those jobs are. Roads and rail are generalised line work.
-- **Missing data stays missing:** it is null, never 0. Where a publisher suppresses a figure, the map says so or
-  marks the estimate (≈).
-- **Selections are rules, not opinions.** Wonders, forts and trade routes are picked by rules that are published
-  inside the data files and shown in the app.
-- **Every lens states its caveat.** For example, the Religion Census counts congregations' adherents, not what
-  residents believe, and covers about half the population.
+- **Most of it is from 2011.** The Census of India 2011 is the newest census with published results, so people, workers, literacy,
+  religion and household amenities are 2011 (or 2010) figures. Figures for 2026 are official projections.
+- **≈ marks an estimate or a projection.** India has many more districts today than in 2011. Where a district's borders changed, its
+  census figures are shared out from the 2011 districts it came from: rural people by area, urban people by built-up land.
+- **A district's or city's Gold says nothing about how rich it is.** GSDP is published by state. Below that, it is the state's figure
+  shared out by population, so every place in a state has the same GSDP per person.
+- **A city's industries are its districts' industries.** The census tabulates them by district, so a city gets the urban mix
+  of its district(s), marked ≈.
+- **Yields are names given to real figures.** Food, Production, Science and Culture count main workers (six months or more of
+  work in the year) by industry, where they live.
+- **Positions are schematic.** Each hex is about 665 km² and shows the place it covers. District plaques show what a city
+  specialises in, not where in the city. Roads and railways are generalised line work.
+- **Missing data stays missing:** it is null, never 0. The census could not count people in Gilgit-Baltistan and
+  Pakistan-occupied Kashmir, so those districts have terrain but no figures.
+- **Some lists are incomplete or old.** Power-plant capacities are as of 2019. The metal mines have no output figures, and the largest
+  zinc mine (Rampura Agucha) is missing.
+- **Selections are rules, not opinions**, with one exception. The rules for wonders, ports, airports, power plants, coalfields and oil and gas
+  are published inside the data files and shown in the app. The 19 metal-mining centres are a hand-made list.
+
+### Boundaries
+
+Every map here shows India's official boundary, including all of Jammu and Kashmir, Ladakh and Arunachal Pradesh. The outlines come from
+geoBoundaries IND and Natural Earth's India point-of-view file, and `pipeline check` fails if any of 14 test points along the
+northern border is not on Indian land. Hexes are 32 km from corner to corner, so the drawn line is approximate everywhere.
 
 ### Credits and terms
 
-The code is MIT-licensed (see [LICENSE](LICENSE)). That licence covers the code only, not the data. Most of the
-data comes from U.S. federal agencies and is in the public domain. Natural Earth is public domain. The faith lenses
-are figures derived from the 2020 U.S. Religion Census (© 2022 ASARB). They are used under the ARDA usage terms,
-which ask for credit to the Association of Statisticians of American Religious Bodies and the Association of
-Religion Data Archives. Please keep that credit if you reuse them.
+**The code** is MIT-licensed (see [LICENSE](LICENSE), Copyright © 2026 Andrej Karpathy). That licence covers the code only.
+
+**The data** keeps its publishers' terms. The full list, source by source, is in [`web/DATA-LICENCES.txt`](web/DATA-LICENCES.txt),
+which is published with the site. In short:
+
+| Data | Licence |
+|---|---|
+| Districts (geoBoundaries ADM2, Pathways Data) | **ODbL 1.0**: credit, and share derived boundary data alike |
+| National Highway numbers, © OpenStreetMap contributors | **ODbL 1.0** |
+| States/UTs (geoBoundaries ADM1), 2011 districts: DataMeet India | CC BY 2.5 India |
+| ESA WorldCover, WRI Global Power Plant Database, GeoNames | CC BY 4.0 |
+| UNESCO World Heritage List, positions from Wikipedia | CC BY-SA 4.0 |
+| District Flood Severity Index, IIT Delhi | **CC BY-NC 4.0: non-commercial use only** |
+| Census of India, NFHS-5, MoSPI and other Government of India publications | [GODL-India](https://www.data.gov.in/Godl), with credit (some name no licence themselves) |
+| RBI Handbook of Statistics on Indian States | [RBI's terms](https://www.rbi.org.in/Scripts/Disclaimer.aspx): accurate reproduction, with credit |
+| NFHS-5 tables converted to CSV by volunteers | CC BY 4.0 for phase 1; none stated for phase 2 |
+| Natural Earth, OurAirports, NOAA, USGS | Public domain |
+
+The boundary and highway data in `web/data/` that is derived from ODbL sources is offered under the ODbL 1.0. The flood data is all in
+`web/data/floods.json`: delete that file before any commercial use, and the map works without it.
 
 The look is inspired by turn-based 4X strategy games, but every glyph, icon and texture here is original and drawn
-in code. This project is not affiliated with or endorsed by any game publisher.
+in code. This project is not affiliated with or endorsed by any game publisher or data publisher.
 
 ## Ideas
 
-- A county-level elections lens.
-- Alaska and Hawaii insets, so the whole country is on the map.
-- USDA crops as agricultural resources.
-- A county "Specialisation" lens from `districts.json`.
-- A time slider: yearly population (2020 onwards) is already in `cities.json`, and BEA has GDP history.
+- Census 2027 results, when they are published.
+- Citizens by origin, from the census migration tables (D-series).
+- Newer power-plant capacities, from the Central Electricity Authority's reports.
+- A full list of mines with their output, from the Indian Minerals Yearbook.
+- Indian skylines and landmarks for the city and wonder art.
 
 Forks and experiments are welcome.

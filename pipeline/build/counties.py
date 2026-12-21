@@ -4,7 +4,7 @@ The 735 districts of world.json (geoBoundaries 2021), each with its Census 2011 
 by census_districts.py (`method` says whether they are the census's own or apportioned, ≈), the five yields (Gold
 ≈: the state's GSDP shared out by population), decadal growth 2001–2011 (A-02), religion (C-01), household amenities
 (houselisting 2010, HL-06/07/08/12), four NFHS-5 (2019–21) health figures matched by name (health.py), poverty (NITI Aayog's MPI),
-and flood severity matched by name (district_names.py), land-cover
+matched by name (district_names.py), land-cover
 shares averaged over the district's hex samples (world.py `pct`), a representative hex, and the biggest city whose
 footprint reaches it. lenses.py maps these columns.
 """
@@ -25,7 +25,7 @@ from .economy import census_state_pop, jobs_from_b04, latest_gsdp, profile, shar
 from .states import projected
 
 REQUIRES = ["_world", "_census_districts", "india_boundaries", "rbi_gsdp", "population_projections", "cities.json",
-            "census2011_pca", "nfhs5_districts", "niti_mpi", "flood_severity"]
+            "census2011_pca", "nfhs5_districts", "niti_mpi"]
 PRODUCES = ["counties.json"]
 
 CENSUS = "census2011_pca"
@@ -142,10 +142,6 @@ def fields() -> list[dict]:
                "People who are multidimensionally poor: their household is deprived in at least a third of 12 weighted "
                "indicators of health, education and living standards. NITI Aayog's MPI Progress Review 2023, from NFHS-5 "
                "(2019–21; sample estimate). Not an income measure." + BY_NAME),
-        _field("flood_severity", "Flood severity index", "float", "index", "bad", "flood_severity",
-               "District Flood Severity Index of the India Flood Inventory: floods recorded by IMD 1967–2023, by deaths, "
-               "injuries, area flooded, duration and people. A relative score. Null for 12 districts whose name another "
-               "state also has (the source gives them two conflicting values)." + BY_NAME),
         _field("employed", "Main workers", "int", "people", "neutral", CENSUS,
                "Main workers: worked six months or more in the year before the 2011 census." + APPROX),
         _field("food", "Food", "int", "workers", "neutral", CENSUS,
@@ -220,7 +216,7 @@ def build() -> None:
     health = match_nfhs(nfhs["districts"], [bounds[c] for c in world["counties"]], parent_name, list(HEALTH))
 
     by_name = {}  # column → {district code: value}
-    for col, src, field in (("mpi_poor", "niti_mpi", "headcount"), ("flood_severity", "flood_severity", "dfsi")):
+    for col, src, field in (("mpi_poor", "niti_mpi", "headcount"),):
         m = district_names.match(load_interim(src)["districts"], [bounds[c] for c in world["counties"]], parent_name)
         by_name[col] = district_names.values(m, field)
         print(f"    {src} match: {dict(Counter(kind for _, kind in m.values()))}")
@@ -300,7 +296,6 @@ def build() -> None:
             **{key: (v / 100 if v is not None else None) for key, v in hm["values"].items()},
             "nfhs_match": hm["match"], "nfhs_district": hm["nfhs"],
             "mpi_poor": None if by_name["mpi_poor"][code] is None else by_name["mpi_poor"][code] / 100,
-            "flood_severity": by_name["flood_severity"][code],
             "employed": econ["employed"],
             **{y: econ["yields"][y] for y in ("food", "production", "science", "culture", "gold")},
             **{key: (land_sum[k][key] / land_n[k] / 100 if land_n[k] else None) for key in LAND},

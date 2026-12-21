@@ -6,8 +6,8 @@ A small district that no sample point hits (Mahe, Yanam, parts of Delhi …) is 
 hex (counties.json `cell`). Density = people ÷ the hex's land area; every other district lens is the mean of the
 districts in the hex, weighted by those people. The religion lens (largest religion) sums each religion's people
 over the hex's district parts. Land lenses come straight from the hex's land-cover shares (ESA WorldCover). Hazard
-lenses count events near the hex centre (cyclone tracks from IBTrACS, earthquakes from USGS) or, for floods,
-carry a district index.
+lenses count events near the hex centre (cyclone tracks from IBTrACS, earthquakes from USGS). The floods lens is in a
+file of its own (floods.py), for its licence.
 """
 
 from __future__ import annotations
@@ -200,21 +200,6 @@ DISTRICT_LENSES: dict[str, tuple[str, dict]] = {
         "and broader measure." + SPREAD + APPROX}),
 }
 
-# Hazards measured per district (the other hazard lenses count events around each hex). Drawn after the land lenses.
-HAZARD_SPREAD = SPREAD.replace("the Census and NFHS could not count there", "the sources do not cover them")
-DISTRICT_HAZARDS: dict[str, tuple[str, dict]] = {
-    "floods": ("flood_severity", {
-        "group": "hazards", "name": "Flood severity", "icon": "l-floods", "emoji": "🌊", "unit": "index",
-        "format": "float", "scale": "linear", "higher_is": "bad", "source": "flood_severity",
-        "note": "A relative index of recorded floods, not a forecast; records depend on reporting. Data licensed for "
-        "non-commercial use only (CC BY-NC 4.0).",
-        "ramp": ["#e8f1f2", "#b7d5de", "#7fb0c8", "#4a83ad", "#27568a", "#122c5a"],
-        "description": "District Flood Severity Index: floods recorded by the India Meteorological Department, "
-        "1967–2023, combining deaths, injuries, area flooded, duration and people (Saharia et al. 2025, India Flood "
-        "Inventory). Twelve districts whose name another state also has (Aurangabad, Balrampur, Bilaspur, Hamirpur, "
-        "Pratapgarh, Raigarh) have no value: the source gives two conflicting ones." + HAZARD_SPREAD}),
-}
-
 RELIGION_COLORS = {"hindu": "#e3a23c", "muslim": "#3f9e6e", "christian": "#4f7cc0", "sikh": "#c8643b",
                    "buddhist": "#8a5bb5", "jain": "#d6c35b", "other_religions": "#9a9aa8"}
 
@@ -392,9 +377,6 @@ def build() -> None:
                        "scale": "linear", "higher_is": "neutral", "source": "worldcover", "note": LAND_NOTE,
                        "values": values})
 
-    for lid, (col, meta) in DISTRICT_HAZARDS.items():
-        lenses.append({"id": lid, **meta, "values": spread_mean(weights, [r[col] for r in rows], 1)})
-
     ib = load_interim("ibtracs_ni")
     span = f"{ib['first_season']}–{ib['last_season']}"
     lenses.append({
@@ -439,7 +421,7 @@ def build() -> None:
                                          f"2021; IBTrACS {span}; USGS ComCat", "groups": groups, "lenses": lenses})
 
 
-EXPECTED = ["density", *DISTRICT_LENSES, "religion", *LAND_LENSES, *DISTRICT_HAZARDS, "cyclones", "earthquakes"]
+EXPECTED = ["density", *DISTRICT_LENSES, "religion", *LAND_LENSES, "cyclones", "earthquakes"]
 
 
 def check(web_dir) -> list[tuple[str, str]]:
@@ -469,7 +451,7 @@ def check(web_dir) -> list[tuple[str, str]]:
         counts = Counter(v for v in rel.get("values") or [] if v is not None)
         out.append(("PASS", "lens religion: " + ", ".join(f"{cats[i]['id']} {c}" for i, c in counts.most_common()
                                                           if i < len(cats))))
-    for lid in ("literacy", "decadal_growth", "stunting", "mpi_poor", "floods", "cyclones", "earthquakes"):
+    for lid in ("literacy", "decadal_growth", "stunting", "mpi_poor", "cyclones", "earthquakes"):
         nums = sorted(v for v in (by_id.get(lid) or {}).get("values") or [] if v is not None)
         if nums:
             out.append(("PASS", f"lens {lid}: {len(nums)} hexes, median {nums[len(nums) // 2]}, "

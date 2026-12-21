@@ -38,7 +38,8 @@ class Nirf(Source):
         title=f"NIRF India Rankings {YEAR}: Overall",
         publisher="National Institutional Ranking Framework, Ministry of Education, Government of India",
         homepage=PAGE,
-        license="Government of India publication (GODL-India); attribution: NIRF, Ministry of Education",
+        license="Government of India publication (GODL-India); attribution: NIRF, Ministry of Education. "
+        "Campus positions: Wikipedia (CC BY-SA 4.0) and Wikidata (CC0)",
         description=f"The top 100 higher-education institutions of NIRF {YEAR}'s Overall ranking, with city, state and "
         "score (teaching, research, graduation outcomes, outreach and perception, out of 100). Institutions apply to "
         "be ranked, so some are not in it.",

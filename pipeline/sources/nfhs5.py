@@ -62,8 +62,8 @@ class NFHS5Districts(Source):
         publisher="International Institute for Population Sciences (IIPS), Mumbai, for the Ministry of Health and "
         "Family Welfare; CSV conversion by Sai Siddhardha Kalla and Pratap Vardhan",
         homepage="http://rchiips.org/nfhs/districtfactsheet_NFHS-5.shtml",
-        license="Government of India open data (fact sheets, attribution: NFHS-5, IIPS and MoHFW); conversion: "
-        "github.com/SaiSiddhardhaKalla/NFHS (phase 1 from github.com/pratapvardhan/NFHS-5, CC BY 4.0)",
+        license="Government of India open data (GODL-India); attribution: NFHS-5, IIPS and MoHFW. Conversion: "
+        "github.com/SaiSiddhardhaKalla/NFHS, which states no licence (phase 1 from github.com/pratapvardhan/NFHS-5, CC BY 4.0)",
         description="Four indicators from the NFHS-5 district fact sheets for the 707 districts of 2017, surveyed "
         "June 2019 to April 2021: children under 5 who are stunted (height for age), births in a health facility, "
         "households cooking with clean fuel (electricity, LPG/natural gas, biogas), and people in households using "
