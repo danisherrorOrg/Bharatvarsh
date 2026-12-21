@@ -39,9 +39,9 @@ DISTRICT_NAME_FIX = {
     "76128533B84676164211579": "Hyderabad",  # "Hydrabad" in the source
 }
 # ADM2 polygons that cross a state/UT line and are emitted once per state. The source has one unnamed polygon
-# ("DATA NOT AVAILABLE") over Gilgit-Baltistan and Pakistan-occupied Kashmir; India's official map puts
-# Gilgit-Baltistan in Ladakh and PoK (Muzaffarabad, Mirpur) in Jammu and Kashmir (Survey of India political map,
-# https://surveyofindia.gov.in/pages/political-map-of-india). Each part keeps the whole outline; the builders give
+# ("DATA NOT AVAILABLE") over Gilgit-Baltistan and Pakistan-occupied Kashmir; India puts
+# Gilgit-Baltistan in Ladakh and PoK (Muzaffarabad, Mirpur) in Jammu and Kashmir; geoBoundaries' ADM1 outlines
+# do the same (official map: https://surveyofindia.gov.in/pages/political-map-of-india). Each part keeps the whole outline; the builders give
 # a point of the outline to the part whose state's ADM1 polygon holds it (`split_of`, the shared shapeID).
 SPLIT_BY_STATE = {
     "76128533B2782141712775": {

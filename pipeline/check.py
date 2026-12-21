@@ -129,14 +129,14 @@ def need_keys(r: Report, what: str, obj, keys) -> bool:
     return True
 
 
-def check_cells(r: Report, name: str, arr, n: int, lo=None, hi=None, *, kind="int") -> bool:
-    """A per-cell array: length n, every value an int (or number) within [lo, hi]."""
+def check_cells(r: Report, name: str, arr, n: int, lo=None, hi=None, *, kind="int", nullable=False) -> bool:
+    """A per-cell array: length n, every value an int (or number) within [lo, hi], or null (unknown) if `nullable`."""
     if not isinstance(arr, list) or len(arr) != n:
         got = len(arr) if isinstance(arr, list) else type(arr).__name__
         r.fail(f"{name}: expected {n} values, got {got}")
         return False
     test = is_int if kind == "int" else is_num
-    bad = [i for i, v in enumerate(arr) if not test(v) or (lo is not None and v < lo) or (hi is not None and v > hi)]
+    bad = [i for i, v in enumerate(arr) if not (nullable and v is None) and (not test(v) or (lo is not None and v < lo) or (hi is not None and v > hi))]
     if bad:
         r.fail(f"{name}: {len(bad)} values not {kind} in [{lo}, {hi}] (cells {_sample(bad)}; e.g. {arr[bad[0]]!r})")
         return False
@@ -183,16 +183,16 @@ def check_world(r: Report, w) -> dict | None:
     owner = w.get("owner")
     ok &= check_cells(r, "world.json owner", owner, n, -2, len(states) - 1)
     ok &= check_cells(r, "world.json county", w.get("county"), n, -1, len(counties) - 1)
-    ok &= check_cells(r, "world.json elev", w.get("elev"), n)
+    ok &= check_cells(r, "world.json elev", w.get("elev"), n, nullable=True)
     if "elev_max" in w:
-        ok &= check_cells(r, "world.json elev_max", w["elev_max"], n, 0, 9000)
+        ok &= check_cells(r, "world.json elev_max", w["elev_max"], n, 0, 9000, nullable=True)
     water = w.get("water")
     if "water" in w:
         ok &= check_cells(r, "world.json water", water, n, 0, 3)
     if "relief" in w:
         ok &= check_cells(r, "world.json relief", w["relief"], n, 0, 3)
     if "cover" in w:
-        ok &= check_cells(r, "world.json cover", w["cover"], n, 0, len(COVER_KEYS) - 1)
+        ok &= check_cells(r, "world.json cover", w["cover"], n, 0, len(COVER_KEYS) - 1, nullable=True)
     owner_ok = isinstance(owner, list) and len(owner) == n and all(is_int(v) for v in owner)
 
     if owner_ok and isinstance(water, list) and len(water) == n:
@@ -213,11 +213,18 @@ def check_world(r: Report, w) -> dict | None:
     pct = w.get("pct")
     if "pct" in w:
         if need_keys(r, "world.json pct", pct, PCT_KEYS):
-            for k in PCT_KEYS:
-                ok &= check_cells(r, f"world.json pct.{k}", pct[k], n, 0, 100)
-            if owner_ok and all(isinstance(pct[k], list) and len(pct[k]) == n for k in PCT_KEYS):
-                over = [i for i in range(n) if sum(pct[k][i] or 0 for k in PCT_KEYS if is_num(pct[k][i])) > 100 + len(PCT_KEYS)]
-                outside = [i for i in range(n) if owner[i] < 0 and any(pct[k][i] for k in PCT_KEYS)]
+            keys = [k for k in PCT_KEYS if pct[k] is not None]  # null: a class the source does not measure
+            for k in keys:
+                ok &= check_cells(r, f"world.json pct.{k}", pct[k], n, 0, 100, nullable=True)
+            if owner_ok and all(isinstance(pct[k], list) and len(pct[k]) == n for k in keys):
+                over = [i for i in range(n) if sum(pct[k][i] for k in keys if is_num(pct[k][i])) > 100 + len(PCT_KEYS)]
+                outside = [i for i in range(n) if owner[i] < 0 and any(pct[k][i] != 0 for k in keys)]
+                cover = w.get("cover")
+                if isinstance(cover, list) and len(cover) == n:
+                    odd = [i for i in range(n) if owner[i] >= 0 and (cover[i] in (0, None)) != all(pct[k][i] is None for k in keys)]
+                    zero = [i for i in range(n) if owner[i] >= 0 and cover[i] == 0]
+                    if odd or zero:
+                        r.fail(f"world.json cover/pct: unknown land cover must be null in both (cells {_sample(odd or zero)})")
                 if over:
                     r.fail(f"world.json pct: {len(over)} cells sum above 100% (cells {_sample(over)})")
                 if outside:
@@ -246,8 +253,8 @@ def check_world(r: Report, w) -> dict | None:
     if isinstance(cmap, list) and counties:
         held = {k for k in cmap if is_int(k) and k >= 0}
         none = [c.get("name") for k, c in enumerate(counties) if k not in held and isinstance(c, dict)]
-        r.note(f"districts that own no hex (smaller than their neighbours' share of a 16 km hex; reachable through "
-               f"lenses): {len(none)}" + (f": {', '.join(map(str, none))}" if none else ""))
+        r.note(f"districts that own no hex (smaller than their neighbours' share of a 16 km hex; listed in "
+               f"the district panel of their `cell`): {len(none)}" + (f": {', '.join(map(str, none))}" if none else ""))
     return {
         "n": n, "grid": g, "owner": owner if owner_ok else None, "states": states, "counties": counties,
         "width": w.get("width"), "height": w.get("height"), "rivers": rivers,
@@ -425,9 +432,9 @@ def check_states(r: Report, states, ctx: dict | None, yield_keys=YIELD_KEYS) -> 
             r.fail(f"{what}: label must be {{x, y, angle, size}} numbers")
         land = s.get("land", "missing")
         if land is not None and not (isinstance(land, dict) and set(land) == set(PCT_KEYS)
-                                     and all(is_num(v) and 0 <= v <= 1 for v in land.values())
-                                     and sum(land.values()) <= 1 + 0.01 * len(PCT_KEYS)):
-            r.fail(f"{what}: land must be null or {{{', '.join(PCT_KEYS)}}} 0..1 fractions, got {land!r}"[:240])
+                                     and all(v is None or (is_num(v) and 0 <= v <= 1) for v in land.values())
+                                     and sum(v or 0 for v in land.values()) <= 1 + 0.01 * len(PCT_KEYS)):
+            r.fail(f"{what}: land must be null or {{{', '.join(PCT_KEYS)}}} 0..1 fractions or null, got {land!r}"[:240])
         _check_energy(r, what, s.get("energy", "missing"))
         if r.count("FAIL") - fails_before > 20:
             r.fail("states.json: too many errors, stopping")
@@ -628,8 +635,8 @@ def _check_resource_summary(r: Report, summary, types: dict, items: list) -> Non
             return f"{what}: needs count, value, unit"
         if got["count"] != want[0] or (types.get(t) and got["unit"] != types[t]["unit"]):
             return f"{what}: count/unit {got['count']}/{got['unit']!r} do not match the items ({want[0]})"
-        if t in NOT_ADDITIVE:
-            return None if got["value"] is None else f"{what}: value must be null (values are not additive)"
+        if t in NOT_ADDITIVE or (types.get(t) and types[t]["unit"] is None):
+            return None if got["value"] is None else f"{what}: value must be null (nothing to add up)"
         if not is_num(got["value"]) or abs(got["value"] - want[1]) > 1:
             return f"{what}: value {got['value']!r} != sum of item values {round(want[1])}"
         return None

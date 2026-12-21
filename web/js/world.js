@@ -19,7 +19,7 @@ export function prepareWorld(world, cities, extras = {}) {
   // Normalise to the v2 arrays whatever the file version.
   const water = v2 ? world.water : world.terrain.map((t) => V1_TERRAIN[t]?.water || 0);
   const relief = Array.isArray(world.relief) ? world.relief : (world.terrain || []).map((t) => V1_TERRAIN[t]?.relief || 0);
-  const cover = Array.isArray(world.cover) ? world.cover : new Array(n).fill(0);
+  const cover = Array.isArray(world.cover) ? world.cover.map((c) => c ?? 0) : new Array(n).fill(0);
   const pct = world.pct && typeof world.pct === "object" ? world.pct : null;
   const tables = resolveTables(world.tables);
 
@@ -145,7 +145,7 @@ function terrainRGB(w, i) {
   const wt = w.water[i];
   if (wt) {
     const base = w.waterRGB[wt] || w.waterRGB[1];
-    if (wt === 1) return mix(base, OCEAN_DEEP, Math.min(1, Math.max(0, -elev[i] / 4000)));
+    if (wt === 1) return mix(base, OCEAN_DEEP, Math.min(1, Math.max(0, -(elev[i] ?? -4000) / 4000)));
     if (wt === 2) return shade(base, Math.max(-0.08, Math.min(0.06, (elev[i] + 100) / 1500)));
     return base;
   }

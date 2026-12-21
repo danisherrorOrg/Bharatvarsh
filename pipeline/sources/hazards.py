@@ -2,8 +2,8 @@
 
 These replace the US disaster sources (FEMA declarations, NOAA billion-dollar disasters). EM-DAT needs a login and
 NDMA publishes reports, not data, so the hazards lenses count events that a script can fetch and check: cyclonic
-storms and strong earthquakes near each hex. Floods and droughts have no comparable open event list (the Dartmouth
-Flood Observatory archive did not answer on 2026-12-20), so they are not mapped (TODO.md Phase 5).
+storms and strong earthquakes near each hex. Floods come from a district index instead (flood_severity.py). Droughts are not
+mapped: see TODO.md Phase 5.
 """
 
 from __future__ import annotations

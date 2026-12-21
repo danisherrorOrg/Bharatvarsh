@@ -29,7 +29,7 @@ from ..core.hexgrid import HexGrid
 from ..core.store import load_interim, load_interim_payload, write_web
 from .sites import Sites
 
-REQUIRES = ["_world", "india_boundaries", "natural_earth_roads", "natural_earth", "mopsw_ports", "aai_airports",
+REQUIRES = ["_world", "india_boundaries", "natural_earth_roads", "osm_highways", "natural_earth", "mopsw_ports", "aai_airports",
             "cities.json"]
 PRODUCES = ["infrastructure.json"]
 
@@ -52,7 +52,8 @@ RULES = {
     "roads": "Natural Earth 1:10m roads on Indian land, sampled every 4 km and snapped to hex-centre links. Class 0: "
              "every road Natural Earth types as a major highway or expressway. Class 1: its other roads at scale rank "
              f"{ROAD_MAX_SCALERANK} or less, where no class-0 road already joins the same two hexes. Natural Earth gives "
-             "South Asian roads no route numbers, so National Highways are not marked as such.",
+             "South Asian roads no route numbers: a link's National Highways are those OpenStreetMap (© OpenStreetMap "
+             "contributors, ODbL) has in both of its hexes.",
     "rail": f"Natural Earth 1:10m railways at scale rank {RAIL_MAX_SCALERANK} or less on Indian land, sampled every 4 km "
             f"and snapped to hex-centre links; tier 0 (main line) is scale rank {RAIL_MAIN_SCALERANK} or less. Natural "
             "Earth holds only the main lines of Indian Railways and carries no traffic data.",
@@ -164,7 +165,23 @@ def links_of(grid: HexGrid, run: list[int]) -> list[tuple[int, int]]:
 # ------------------------------------------------------------------ roads and rail
 
 
-def build_roads(grid, proj, owner, ne, foreign_idx):
+def highways_by_cell(grid, proj, points) -> dict[int, Counter]:
+    """cell → {NH number: how many of OpenStreetMap's points lie in the hex}."""
+    out = defaultdict(Counter)
+    for ref, lat, lon in points:
+        cell = grid.cell_at(*proj(lon, lat))
+        if cell >= 0:
+            out[cell][ref] += 1
+    return out
+
+
+def link_highways(nh, a, b) -> str | None:
+    """The National Highways found in both hexes of a link, most points first ("NH44, NH48"); None if there are none."""
+    both = nh.get(a, Counter()) & nh.get(b, Counter())
+    return ", ".join(sorted(both, key=lambda r: (-both[r], r))) or None
+
+
+def build_roads(grid, proj, owner, ne, foreign_idx, nh=None):
     cls_of = {}
 
     def keep(x, y):
@@ -183,7 +200,7 @@ def build_roads(grid, proj, owner, ne, foreign_idx):
                     if owner[a] == -2 or owner[b] == -2 or (owner[a] < 0 and owner[b] < 0):
                         continue
                     cls_of[(a, b)] = min(cls, cls_of.get((a, b), 9))
-    return [[a, b, c, None] for (a, b), c in sorted(cls_of.items())]
+    return [[a, b, c, link_highways(nh or {}, a, b)] for (a, b), c in sorted(cls_of.items())]
 
 
 def build_rail(grid, proj, owner, ne, foreign_idx):
@@ -261,7 +278,8 @@ def build() -> None:
     foreign = load_interim("natural_earth")["countries"]
     foreign_idx = ShapeIndex([Shape([[proj(lon, lat) for lon, lat in r] for r in c["rings"]]) for c in foreign],
                              cell_km=100)
-    roads = build_roads(grid, proj, owner, ne, foreign_idx)
+    nh_p = load_interim_payload("osm_highways")
+    roads = build_roads(grid, proj, owner, ne, foreign_idx, highways_by_cell(grid, proj, nh_p["data"]["points"]))
     rail = build_rail(grid, proj, owner, ne, foreign_idx)
 
     sites = Sites(world)
@@ -275,8 +293,8 @@ def build() -> None:
     ne_vintage = load_interim_payload("natural_earth_roads")["vintage"]
     doc = {
         "version": 1,
-        "vintage": {"roads": ne_vintage, "rail": ne_vintage, "ports": ports_p["vintage"], "airports": air_p["vintage"]},
-        "sources": ["natural_earth_roads", "mopsw_ports", "aai_airports"],
+        "vintage": {"roads": ne_vintage, "highways": nh_p["vintage"], "rail": ne_vintage, "ports": ports_p["vintage"], "airports": air_p["vintage"]},
+        "sources": ["natural_earth_roads", "osm_highways", "mopsw_ports", "aai_airports"],
         "rules": rules,
         "road_classes": ROAD_CLASSES,
         "rail_tiers": RAIL_TIERS,
@@ -292,6 +310,7 @@ def build() -> None:
     land = sum(1 for o in owner if o >= 0)
     n0 = sum(1 for r in roads if r[2] == 0)
     print(f"    roads: {n0} major + {len(roads) - n0} other links on {len(road_cells)} of {land} land hexes; "
+          f"{sum(1 for r in roads if r[3])} links carry a National Highway; "
           f"rail: {len(rail)} links on {len(rail_cells)} hexes; {len(ports)} ports, {len(airports)} airports")
 
 

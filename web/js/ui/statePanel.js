@@ -32,13 +32,15 @@ function districtSection(d, fields, nation) {
     ${row("sex_ratio", "Females per 1,000 males", int(d.sex_ratio))}
     ${row("urban", "Urban share", pct(d.urban))}
     ${row("employed", "Main workers", ap + int(d.employed))}
+    ${row("mpi_poor", "Multidimensionally poor (2019–21)", pct(d.mpi_poor))}
     <p class="muted" title="${tip("method")}">${how}</p>`;
 }
 
 /**
  * Opens the panel for state `idx` (index into world.json states / states.json).
  * ctx: {w, nation, states (states.json or null), cities, onClose, onPedia, onCity(city),
- *       district (a counties.json row object or null), districtFields, districtLoading}
+ *       district (a counties.json row object or null), districtFields, districtLoading,
+ *       smallDistricts [{k, name}] (districts too small to own a hex), onDistrict(k)}
  */
 export function openStatePanel(idx, ctx) {
   const { w, nation } = ctx;
@@ -65,6 +67,11 @@ export function openStatePanel(idx, ctx) {
   const district = ctx.district
     ? districtSection(ctx.district, ctx.districtFields, nation)
     : ctx.districtLoading ? `<p class="muted">Loading district figures…</p>` : "";
+  const small = ctx.smallDistricts?.length
+    ? `<p class="muted">Too small for a hex of their own on this map:</p><div class="city-list">${ctx.smallDistricts
+        .map((s) => `<button class="city-row" data-district="${s.k}"><span class="cr-name">${esc(s.name)}</span>
+            <span class="cr-go" aria-hidden="true">›</span></button>`).join("")}</div>`
+    : "";
   const hasEcon = st.population != null || st.yields;
   showPanel({
     kind: "state",
@@ -74,6 +81,7 @@ export function openStatePanel(idx, ctx) {
     headExtra: hasEcon ? popLine(st, growthSpan(st, n)) : "",
     sections: [
       district && { title: "District", html: district },
+      small && { title: "Small districts", html: small },
       st.yields && { title: `Yields · rank among ${count} states &amp; UTs`, html: `<div class="yield-grid">${yieldGrid(nation, st.yields, st.ranks, count)}</div>` },
       hasEcon && { title: "People &amp; income", html: people(st, n) + gdpRow(st) },
       st.jobs && { title: "Top industries · main workers, 2011", html: industries(st, nation, 8) },
@@ -85,6 +93,7 @@ export function openStatePanel(idx, ctx) {
     onClose: ctx.onClose,
     onPedia: ctx.onPedia,
     wire(panel) {
+      panel.querySelectorAll("[data-district]").forEach((b) => { b.onclick = () => ctx.onDistrict(+b.dataset.district); });
       panel.querySelectorAll("[data-city]").forEach((b) => {
         b.onclick = () => {
           const c = ctx.cities.find((x) => x.id === b.dataset.city);

@@ -48,14 +48,16 @@ Per-cell arrays have length `grid.cols * grid.rows`, with index `row * cols + co
   "owner":  [int],   // -1 water, -2 foreign land (Pakistan, China, Nepal, Bangladesh, Sri Lanka…), >=0 index into states
   "county": [int],   // index into counties (districts), -1 if none
   "elev":   [int],   // metres. Land: mean of land samples only. Water: mean of the hex's ETOPO samples below sea
-                     // level (its depth, <= 0); lakes: min(mean, 0); -4000 where ETOPO has no samples
+                     // level (its depth, <= 0); lakes: min(mean, 0). null where ETOPO has no samples (a few sea hexes at the
+                     // map's edge)
   "elev_max": [int], // optional: metres, the highest land sample in the hex (0 for water); the art uses it for snow
   "water":  [int],   // 0 land, 1 ocean, 2 coast (next to land or shallower than 200 m), 3 lake (incl. coastal lagoons)
   "relief": [int],   // 0 flat, 1 hills, 2 mountains, 3 peaks (alpine). 0 for water. A hex whose lower 60% of land
                      // samples is flat lowland (spread < 60 m, under 400 m) is eased one class (valley floors)
-  "cover":  [int],   // land-cover id (see tables.cover). 0 = unknown/none (water, foreign land)
-  "pct": {           // share of the cell's land samples, 0..100 ints (Indian cells; 0 elsewhere)
-    "forest": [int], "crop": [int], "pasture": [int], "grass": [int], "shrub": [int],
+  "cover":  [int],   // land-cover id (see tables.cover). 0 = none (water, foreign land). null = Indian land without
+                     // land-cover samples (Lakshadweep: its islands are smaller than the sample spacing)
+  "pct": {           // share of the cell's land samples, 0..100 ints (Indian cells; 0 elsewhere; null where cover is null)
+    "forest": [int], "crop": [int], "pasture": null, "grass": [int], "shrub": [int],
     "wetland": [int], "developed": [int]
   },
   "tables": {
@@ -91,7 +93,7 @@ Cover ids (fixed): 0 none · 1 forest_deciduous (broadleaf forest) · 2 forest_e
 Dominant cover per cell = the largest group among its ESA WorldCover land samples (permanent water 80 is ignored). A cell
 is **urban** if WorldCover built-up (50) ≥ 30% of land samples. Tree cover (10) is conifer (2) at a mean elevation of
 2,000 m or more, else broadleaf (1). WorldCover has no mixed-forest or pasture class, so ids 3 and 6 are never written,
-and `pct.pasture` is always 0. Moss and lichen (100) counts as grassland; mangroves (95) count as `pct.wetland` only.
+and `pct.pasture` is `null` (not measured, not zero). Moss and lichen (100) counts as grassland; mangroves (95) count as `pct.wetland` only.
 
 ## cities.json
 
@@ -166,7 +168,7 @@ frontend should still clamp or hide those labels.
 Also, per state:
 
 ```jsonc
-"land": {"forest": 0.312, "crop": 0.204, "pasture": 0, "grass": 0.12, "shrub": 0.08, "wetland": 0.06,
+"land": {"forest": 0.312, "crop": 0.204, "pasture": null, "grass": 0.12, "shrub": 0.08, "wetland": 0.06,
          "developed": 0.044},   // or null (no hexes with land-cover samples)
 "energy": null                  // {unit, total, by_type, sites, note} once resources.json is built (Phase 6)
 ```
@@ -249,20 +251,22 @@ the yield reports and the advisors' `COUNTY_LENS`). Each comes from the counties
 | `hindu`, `muslim`, `christian`, `sikh`, `buddhist` | faith | `pct` | `census2011_c01` | share of people |
 | `stunting`, `institutional_births` | health | `pct` | `nfhs5_districts` | NFHS-5 (2019–21) |
 | `clean_fuel`, `sanitation` | homes | `pct` | `nfhs5_districts` | NFHS-5 (2019–21) |
+| `mpi_poor` | homes | `pct` | `niti_mpi` | people who are multidimensionally poor (NITI Aayog, NFHS-5 2019–21) |
 | `electricity`, `tap_water`, `latrine`, `banking`, `phone`, `two_wheeler`, `no_assets` | homes | `pct` | `census2011_hl` | share of households, houselisting 2010 |
 | `forest`, `farmland`, `developed` | land | `pct` | `worldcover` | the hex's land-cover share (`_world.pct`; farmland = `crop`, the counties.json column the advisors link to it) |
 | `cyclones` | hazards | `int` | `ibtracs_ni` | storms of the 1990–2025 seasons whose track, while IMD rated it ≥ 34 kt, passed within 100 km |
 | `earthquakes` | hazards | `int` | `usgs_earthquakes` | M5+ epicentres 1976–2025 within 100 km |
+| `floods` | hazards | `float` | `flood_severity` | District Flood Severity Index, IMD floods 1967–2023 (counties.json column `flood_severity`; CC BY-NC 4.0) |
 
-Hazard lenses have domain `[0, 98th percentile]`; the others the 2nd–98th percentile (the description says so).
+The two event-count hazard lenses have domain `[0, 98th percentile]`; the others the 2nd–98th percentile (the description says so).
 `lenses.py` defines `check(web_dir)`: every lens has a `note` and a `source` (FAIL otherwise), the religion categories,
 a coverage summary, and a NOTE for any expected lens missing. The US lenses (income, home value, poverty, age, born
 abroad, degrees, broadband, commute, homeowners, uninsured, faith, wellbeing, FEMA disasters, veterans) are gone.
 
 ## resources.json
 
-Built by `pipeline/build/resources.py` from `wri_gppd` (power plants), `coal_directory` (coalfields) and
-`ppac_oil_gas` (oil and gas production), placed with `pipeline/build/sites.py`.
+Built by `pipeline/build/resources.py` from `wri_gppd` (power plants), `coal_directory` (coalfields),
+`ppac_oil_gas` (oil and gas production) and `metal_mines` (metal mines), placed with `pipeline/build/sites.py`.
 
 ```jsonc
 {
@@ -275,9 +279,10 @@ Built by `pipeline/build/resources.py` from `wri_gppd` (power plants), `coal_dir
 }
 ```
 
-Type ids (rank order): `nuclear`, `hydro`, `coal_mine` (a **coalfield**: value = geological resources in Mt), `coal_plant`,
+Type ids (rank order): `nuclear`, `uranium`, `gold`, `copper`, `lead_zinc`, `chromite`, `bauxite`, `manganese`, `iron` (metal
+mines: a hand-placed list of major centres, `value` and `unit` null), `hydro`, `coal_mine` (a **coalfield**: value = geological resources in Mt), `coal_plant`,
 `gas_plant`, `oil` (value = crude oil and condensate, thousand t/yr), `gas` (gross gas, MMSCM/yr), `wind`, `solar`
-(both summed per hex). Power-plant capacities are WRI GPPD v1.3, i.e. the Central Electricity Authority's figures for
+(both summed per hex; a named solar park spread over hexes within 60 km is one item, in its biggest hex). Power-plant capacities are WRI GPPD v1.3, i.e. the Central Electricity Authority's figures for
 2019: every description says so. Oil and gas items are PPAC's producing areas (an onshore state, a coal-bed methane state
 or an offshore area), each shown at its main field; offshore areas sit on the nearest Indian coast hex (up to 12 hexes).
 
@@ -302,8 +307,8 @@ one icon per cell at low zoom (the highest-ranked type wins) and may show more w
 ```
 
 `summary.national` has every type in `types`; `summary.states` has, per state abbr with at least one item, the types
-present there. `value` is the sum of the items' `value` (nulls skipped). Every Indian type adds up (`NOT_ADDITIVE` in
-`resources.py` and `check.py` is empty; the US oil and gas play areas were the exception).
+present there. `value` is the sum of the items' `value` (nulls skipped). It is null for the metal mines,
+which have no figures (types whose `unit` is null).
 
 ## counties.json
 
@@ -321,7 +326,7 @@ needs no renaming, and `districts.json` already means City-view districts), **co
               "hindu", "muslim", "christian", "sikh", "buddhist", "jain", "other_religions", "religion_not_stated",
               "religion", "electricity", "tap_water", "latrine", "banking", "tv", "phone", "computer", "two_wheeler",
               "car", "no_assets", "stunting", "institutional_births", "clean_fuel", "sanitation", "nfhs_match",
-              "nfhs_district", "employed", "food", "production", "science", "culture",
+              "nfhs_district", "mpi_poor", "flood_severity", "employed", "food", "production", "science", "culture",
               "gold", "forest", "crop", "grass", "developed", "method", "census_2011", "city", "cell"],
   "rows": [["76128533B87833640460819", "Hardwar", "UK", 1890422, 2247901, 338104, 2306, 820.0, 0.7343, 880, ...]]
 }
@@ -351,6 +356,10 @@ needs no renaming, and `districts.json` already means City-view districts), **co
   `clean_fuel`, `sanitation` are NFHS-5 (2019–21) percentages ÷ 100, matched by name (`pipeline/build/health.py`);
   `nfhs_match` is `"district"` (own fact sheet), `"merged"` (mean of the fact sheets it covers: Bhiwani with Charkhi Dadri),
   `"parent"` (the district it was carved from, ≈) or null; `nfhs_district` names the fact sheet(s).
+* `mpi_poor` (`niti_mpi`, headcount ÷ 100) and `flood_severity` (`flood_severity`, a relative index) are matched to
+  today's districts by name (`pipeline/build/district_names.py`: own name or spelling, else merged, else the parent
+  district). `flood_severity` is null for twelve districts whose name another state also has: the source gives such a
+  name two conflicting values.
 * `city` is the cities.json id of the city holding more than half the people of the district's main 2011 parent
   district (Census UA members), else of the biggest city whose `counties` include the district, or null. `cell` (format
   `int`) is a representative Indian land cell near the district's centre, in its own state where possible.
@@ -495,19 +504,20 @@ Districts (fixed ids, in this order; B-04 groups are NIC 2008 sections as the Ce
 
 Tile improvements: highways and railways rasterised onto hex links (no polylines), plus ports and airports as sites.
 Built by `pipeline/build/infrastructure.py` from `natural_earth_roads` (NE 1:10m roads + railroads, pinned v5.1.2),
+`osm_highways` (National Highway numbers, © OpenStreetMap contributors, ODbL),
 `mopsw_ports` and `aai_airports` (both in `pipeline/sources/transport_hubs.py`). About 80 kB.
 
 ```jsonc
 {
   "version": 1,
-  "vintage": {"roads": "Natural Earth v5.1.2 (1:10m)", "rail": "…", "ports": "MoPSW, cargo handled at Major Ports, April-March 2024-25 (provisional)",
+  "vintage": {"roads": "Natural Earth v5.1.2 (1:10m)", "highways": "OpenStreetMap, December 2026", "rail": "…", "ports": "MoPSW, cargo handled at Major Ports, April-March 2024-25 (provisional)",
               "airports": "AAI traffic news, Annexure III-C, April 2024-March 2025; OurAirports"},
-  "sources": ["natural_earth_roads", "mopsw_ports", "aai_airports"],
+  "sources": ["natural_earth_roads", "osm_highways", "mopsw_ports", "aai_airports"],
   "rules": {"roads": "…", "rail": "…", "ports": "…", "airports": "…"},   // selection rules, quotable in the UI
   "road_classes": [{"id": "major", "name": "Major highway"}, {"id": "highway", "name": "Highway"}],
   "rail_tiers": [{"id": "main", "name": "Main line"}, {"id": "secondary", "name": "Secondary line"}],
   "hubs": {"L": "10 million+ passengers", "M": "1–10 million passengers", "S": "100,000–1 million passengers"},
-  "roads": [[3721, 3722, 0, null]],     // [cell a, cell b, class index, route name: always null for India]; a < b, neighbours, unique pair
+  "roads": [[3721, 3722, 0, "NH44"]],   // [cell a, cell b, class index, National Highways ("NH44, NH48") or null]; a < b, neighbours, unique pair
   "rail": [[3721, 3845, 0]],            // [a, b, tier index]; a < b, neighbours, unique pair
   "ports": [{"id": "Paradip", "name": "Paradip Port", "type": "coastal|inland", "rank": 1,
              "tons": 150408438, "overseas": …, "coastal": …, "tons_prev": …, "year": "2024-25",   // tonnes
@@ -522,8 +532,8 @@ Built by `pipeline/build/infrastructure.py` from `natural_earth_roads` (NE 1:10m
   (`owner == -2`); samples inside a neighbouring country are dropped. Each line is sampled every 4 km, gaps are filled by
   a hex line walk, and a cell the line only clips at a corner is dropped. A pair appears once, with its best class.
 * **Road classes**: 0 = NE roads typed "Major Highway" or marked expressway; 1 = other NE roads at scale rank ≤ 7.
-  Natural Earth gives South Asian roads no name, route number or country, so National Highways are not marked and route
-  names are null. **Rail tiers**: 0 = NE scale rank ≤ 7, 1 = 8–9. Natural Earth line work is map art, not statistics.
+  Natural Earth gives South Asian roads no route number, so a link names the National Highways that OpenStreetMap has
+  in both of its hexes (most points first), or null. The tile tooltip lists them. **Rail tiers**: 0 = NE scale rank ≤ 7, 1 = 8–9. Natural Earth line work is map art, not statistics.
 * **Ports**: the twelve Major Ports (MoPSW Table 1), Syama Prasad Mookerjee Port split into Kolkata Dock System
   (`KDS`, type `inland`) and Haldia Dock Complex (`HDC`); `rank` is by 2024-25 tonnes among those 13. Private and state
   ports are not in the table. **Airports**: every AAI airport with ≥ 100,000 passengers (domestic + international,
@@ -538,26 +548,27 @@ Built by `pipeline/build/infrastructure.py` from `natural_earth_roads` (NE 1:10m
 ### wonders.json (eager)
 
 Named sites chosen by published rules, never by hand. Built by `pipeline/build/wonders.py` from `unesco_whc`
-(UNESCO open data, dataset whc001), `nirf` (NIRF Overall ranking) and `geonames_cities` (university positions).
-About 26 kB.
+(UNESCO open data, dataset whc001), `national_parks` (Wildlife Institute of India), `nirf` (NIRF Overall ranking) and `geonames_cities` (university positions).
+About 31 kB.
 
 ```jsonc
 {
   "version": 1,
-  "vintage": {"heritage": "UNESCO World Heritage List (45 sites in India)", "universities": "NIRF 2025, Overall"},
-  "sources": ["unesco_whc", "nirf", "geonames_cities"],
+  "vintage": {"heritage": "UNESCO World Heritage List (45 sites in India)", "national_parks": "WII ENVIS, February 2025", "universities": "NIRF 2025, Overall"},
+  "sources": ["unesco_whc", "national_parks", "nirf", "geonames_cities"],
   "rules": [   // one per rule; `text` is quotable in the UI; `kinds` lists the kinds the rule may give
     {"id": "world_heritage", "kind": "landmark", "kinds": ["natural", "landmark"], "year": 2026, "text": "…"},
+    {"id": "national_parks", "kind": "natural", "kinds": ["natural"], "year": 2025, "text": "…"},
     {"id": "nirf", "kind": "university", "kinds": ["university"], "year": 2025, "text": "…"}
   ],
   "national": {"world_heritage_sites": 45, "world_heritage_year": 2026, "nirf_year": 2025, "nirf_ranked": 100},
   "wonders": [{
-    "id": "whc-252",              // "whc-<UNESCO id_no>" or "nirf-<NIRF institute id>"
+    "id": "whc-252",              // "whc-<UNESCO id_no>", "np-<park>" or "nirf-<NIRF institute id>"
     "name": "Taj Mahal", "short": "Taj Mahal",   // short: the name before its first ", " / ": " / " – "
     "kind": "natural|landmark|university",       // Cultural → landmark; Natural and Mixed → natural
     "rule": "world_heritage", "rank": 4,          // world_heritage: order of inscription (oldest first); nirf: NIRF rank
     "metrics": {"inscribed": 1983, "category": "Cultural", "area_ha": null, "components": 1, "in_danger": false,
-                "transboundary": null},           // nirf: {"nirf_rank", "score", "year", "city"}
+                "transboundary": null},           // nirf: {"nirf_rank", "score", "year", "city"}; national_parks: {"area_km2", "notified"}
     "x": …, "y": …, "cell": 6168, "cells": null,  // cells: always null for India (no park outlines yet)
     "state": "DL", "county": "<district code>|null", "cbsa": "<city id>|null", "curated": false
   }]
@@ -568,6 +579,9 @@ About 26 kB.
   where `wonders.WHC_POSITION` corrects it (Mountain Railways: the Darjeeling Himalayan Railway, not Kalka) (a
   transboundary site, Le Corbusier's works, keeps only Chandigarh). A site whose point has no Indian land within 2
   hexes is named in the rule text instead. `area_ha` is null where UNESCO gives 0.
+* **national_parks**: the 20 largest parks by notified area. One that is a World Heritage Site keeps its rank but is not
+  repeated (`wonders.PARK_IS_WHS`), so ranks have gaps. Positions are by hand, a URL each; a position outside the
+  park's state is a build error.
 * **nirf**: the 20 highest-ranked institutions of NIRF's Overall ranking, placed at their campus
   (`wonders.CAMPUS`, from Wikipedia/Wikidata coordinates) or else at the most populous GeoNames place of their city's
   name; either must lie in NIRF's state (a build error otherwise).
@@ -577,7 +591,7 @@ About 26 kB.
   resources.json. Ranks are distinct within a rule. `check` fails on an unknown rule, a kind the rule does not allow,
   a non-land cell, an unknown state, district or city, or x/y more than 3 hexes from the cell.
 * Front end: `ext/layers/model.js` `WONDER_MOTIF_BY_ID` picks each site's sprite by id; `ext/layers/tips.js` writes
-  the tooltip. National parks are not wonders yet (TODO.md Phase 6).
+  the tooltip.
 
 ## sources.json
 

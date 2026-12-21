@@ -6,7 +6,8 @@ A small district that no sample point hits (Mahe, Yanam, parts of Delhi …) is 
 hex (counties.json `cell`). Density = people ÷ the hex's land area; every other district lens is the mean of the
 districts in the hex, weighted by those people. The religion lens (largest religion) sums each religion's people
 over the hex's district parts. Land lenses come straight from the hex's land-cover shares (ESA WorldCover). Hazard
-lenses count events near the hex centre (cyclone tracks from IBTrACS, earthquakes from USGS).
+lenses count events near the hex centre (cyclone tracks from IBTrACS, earthquakes from USGS) or, for floods,
+carry a district index.
 """
 
 from __future__ import annotations
@@ -129,6 +130,15 @@ DISTRICT_LENSES: dict[str, tuple[str, dict]] = {
         "ramp": ["#3b0a1e", "#7a1f3d", "#b9534f", "#e3a35c", "#c9d97a", "#7ecf8e"],
         "description": "Births in the 5 years before the survey that took place in a health facility, public or "
         "private (NFHS-5 district fact sheets, 2019–21)." + SPREAD}),
+    "mpi_poor": ("mpi_poor", {
+        "group": "homes", "name": "Poverty (MPI)", "icon": "l-poverty", "emoji": "🥣", "unit": "of people",
+        **_PCT, "higher_is": "bad", "source": "niti_mpi",
+        "note": "NITI Aayog's index from the NFHS-5 survey of 2019–21: a sample estimate, and not an income measure. "
+        "Districts made after the survey show their parent district's figure.",
+        "ramp": ["#0d0a1f", "#3b1a4f", "#7a2a5e", "#bd4a55", "#ea8b52", "#fbe3a0"],
+        "description": "People who are multidimensionally poor: their household is deprived in at least a third of 12 "
+        "weighted indicators of health, education and living standards (NITI Aayog, National Multidimensional Poverty "
+        "Index: A Progress Review 2023)." + SPREAD}),
     "clean_fuel": ("clean_fuel", {
         "group": "homes", "name": "Clean cooking fuel", "icon": "l-clean-fuel", "emoji": "🔥", "unit": "of households",
         **_PCT, "higher_is": "good", "source": "nfhs5_districts", "note": NFHS_NOTE,
@@ -183,8 +193,23 @@ DISTRICT_LENSES: dict[str, tuple[str, dict]] = {
         **_PCT, "higher_is": "bad", "source": "census2011_hl", "note": HL_NOTE,
         "ramp": ["#03051a", "#4c1d4b", "#a11a5b", "#e83f3f", "#f69c73", "#faebdd"],
         "description": "Households with none of the listed assets (radio, television, computer, telephone, bicycle, "
-        "two-wheeler, car), 2010 (Census houselisting table HL-12). A rough stand-in for poverty: NITI Aayog's "
-        "district Multidimensional Poverty Index is published only as PDF tables." + SPREAD + APPROX}),
+        "two-wheeler, car), 2010 (Census houselisting table HL-12). See 'Poverty (MPI)' for a newer "
+        "and broader measure." + SPREAD + APPROX}),
+}
+
+# Hazards measured per district (the other hazard lenses count events around each hex). Drawn after the land lenses.
+HAZARD_SPREAD = SPREAD.replace("the Census and NFHS could not count there", "the sources do not cover them")
+DISTRICT_HAZARDS: dict[str, tuple[str, dict]] = {
+    "floods": ("flood_severity", {
+        "group": "hazards", "name": "Flood severity", "icon": "l-floods", "emoji": "🌊", "unit": "index",
+        "format": "float", "scale": "linear", "higher_is": "bad", "source": "flood_severity",
+        "note": "A relative index of recorded floods, not a forecast; records depend on reporting. Data licensed for "
+        "non-commercial use only (CC BY-NC 4.0).",
+        "ramp": ["#e8f1f2", "#b7d5de", "#7fb0c8", "#4a83ad", "#27568a", "#122c5a"],
+        "description": "District Flood Severity Index: floods recorded by the India Meteorological Department, "
+        "1967–2023, combining deaths, injuries, area flooded, duration and people (Saharia et al. 2025, India Flood "
+        "Inventory). Twelve districts whose name another state also has (Aurangabad, Balrampur, Bilaspur, Hamirpur, "
+        "Pratapgarh, Raigarh) have no value: the source gives two conflicting ones." + HAZARD_SPREAD}),
 }
 
 RELIGION_COLORS = {"hindu": "#e3a23c", "muslim": "#3f9e6e", "christian": "#4f7cc0", "sikh": "#c8643b",
@@ -196,7 +221,7 @@ LAND_LENSES = {
         "name": "Forest", "icon": "l-forest", "emoji": "🌲",
         "ramp": ["#0b1f0f", "#14401c", "#1f6b2b", "#3a9443", "#7fc07a", "#d5efcd"],
         "description": "Share of the hex's land under tree cover or mangroves (ESA WorldCover 2021 classes 10, 95)."}),
-    "farmland": (["crop"], {  # WorldCover has no pasture class: India's `pasture` share is 0 everywhere
+    "farmland": (["crop"], {  # WorldCover has no pasture class: `pasture` is null
         "name": "Farmland", "icon": "l-farmland", "emoji": "🚜",
         "ramp": ["#141d05", "#2f4510", "#557019", "#84a02a", "#b8cf55", "#eef7b8"],
         "description": "Share of the hex's land in cropland (ESA WorldCover 2021 class 40)."}),
@@ -363,6 +388,9 @@ def build() -> None:
                        "scale": "linear", "higher_is": "neutral", "source": "worldcover", "note": LAND_NOTE,
                        "values": values})
 
+    for lid, (col, meta) in DISTRICT_HAZARDS.items():
+        lenses.append({"id": lid, **meta, "values": spread_mean(weights, [r[col] for r in rows], 1)})
+
     ib = load_interim("ibtracs_ni")
     span = f"{ib['first_season']}–{ib['last_season']}"
     lenses.append({
@@ -403,11 +431,11 @@ def build() -> None:
             lens["description"] += DOMAIN_NOTE
 
     groups = [g for g in GROUPS if any(l["group"] == g["id"] for l in lenses)]
-    write_web("lenses.json", {"vintage": "Census of India 2011 (houselisting 2010); NFHS-5 2019–21; ESA WorldCover "
+    write_web("lenses.json", {"vintage": "Census of India 2011 (houselisting 2010); NFHS-5 and MPI 2019–21; ESA WorldCover "
                                          f"2021; IBTrACS {span}; USGS ComCat", "groups": groups, "lenses": lenses})
 
 
-EXPECTED = ["density", *DISTRICT_LENSES, "religion", *LAND_LENSES, "cyclones", "earthquakes"]
+EXPECTED = ["density", *DISTRICT_LENSES, "religion", *LAND_LENSES, *DISTRICT_HAZARDS, "cyclones", "earthquakes"]
 
 
 def check(web_dir) -> list[tuple[str, str]]:
@@ -437,7 +465,7 @@ def check(web_dir) -> list[tuple[str, str]]:
         counts = Counter(v for v in rel.get("values") or [] if v is not None)
         out.append(("PASS", "lens religion: " + ", ".join(f"{cats[i]['id']} {c}" for i, c in counts.most_common()
                                                           if i < len(cats))))
-    for lid in ("literacy", "decadal_growth", "stunting", "cyclones", "earthquakes"):
+    for lid in ("literacy", "decadal_growth", "stunting", "mpi_poor", "floods", "cyclones", "earthquakes"):
         nums = sorted(v for v in (by_id.get(lid) or {}).get("values") or [] if v is not None)
         if nums:
             out.append(("PASS", f"lens {lid}: {len(nums)} hexes, median {nums[len(nums) // 2]}, "

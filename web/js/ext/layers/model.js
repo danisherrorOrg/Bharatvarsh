@@ -27,6 +27,11 @@ export const WONDER_MOTIF_BY_ID = {
   "whc-335": "peak", "whc-1406": "peak", "whc-1513": "peak",
   "whc-1342": "forest", "whc-337": "forest", "whc-338": "forest", "whc-340": "forest",
   "whc-452": "coast",
+  // largest national parks: high Himalaya, desert, else forest
+  "np-hemis": "peak", "np-gangotri": "peak", "np-kishtwar-high-altitude": "peak", "np-khirganga": "peak", "np-pin-valley": "peak",
+  "np-desert": "desert", "np-namdapha": "forest", "np-guru-ghasidas": "forest", "np-indravati": "forest", "np-papikonda": "forest",
+  "np-kanha": "forest", "np-bandipur": "forest", "np-simlipal": "forest", "np-rajaji": "forest", "np-kuno": "forest",
+  "np-nagarhole": "forest",
   // cultural World Heritage Sites (until Phase 7 draws Indian motifs, the nearest existing sprite)
   "whc-242": "carved", "whc-243": "carved", "whc-244": "carved", "whc-925": "carved",
   "whc-524": "mound", "whc-1711": "mound",

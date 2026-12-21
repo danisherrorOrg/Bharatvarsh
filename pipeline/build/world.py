@@ -118,7 +118,7 @@ GROUPS = {
 GROUP_ID = {"scrub": 4, "grassland": 5, "cropland": 7, "wetland": 8, "barren": 10, "ice": 11, "mangrove": 12}
 BROADLEAF_ID, CONIFER_ID, URBAN_ID = 1, 2, 9
 NO_COVER = (0, 80)  # WorldCover no data and permanent water
-# pct keys are fixed by the contract; "pasture" stays 0 (no WorldCover class). Mangroves count as wetland only (as
+# pct keys are fixed by the contract; "pasture" is null (no WorldCover class). Mangroves count as wetland only (as
 # NLCD's woody wetlands did), so no point is counted twice (the rounded shares can still add up to 101 or 102).
 PCT = {
     "forest": (10,), "crop": (40,), "pasture": (), "grass": (30, 100), "shrub": (20,),
@@ -576,7 +576,8 @@ def build() -> None:
                 m = None if m is None else max(m, 0.0)
             if m is None:
                 no_elev += 1
-                continue  # elev 0, flat
+                elev[i] = elev_max[i] = None
+                continue  # height unknown, drawn flat
             elev[i] = max(round(m), 0) if i in forced_cells else round(m)  # a forced island is mostly sea floor
             relief[i] = classify_relief(max(m, 0.0), sd)
             if relief[i] in (HILLS, MOUNTAINS) and is_valley_floor(samples_land[i]):
@@ -588,30 +589,36 @@ def build() -> None:
             m, _ = mean_std(stats_all[i])
             if m is None:
                 no_elev += 1
-                elev[i] = -4000  # outside the elevation window: assume deep ocean
+                elev[i] = None  # outside the elevation window: depth unknown
             elif water[i] != LAKE and below_sea[i]:
                 elev[i] = round(below_sum[i] / below_sea[i])  # sea: mean depth of the samples under water
             else:
                 elev[i] = min(round(m), 0)
             if water[i] == OCEAN:
                 near_land = any(water[j] == LAND for j in grid.neighbours(i))
-                water[i] = COAST if near_land or elev[i] > COAST_DEPTH_M else OCEAN
+                water[i] = COAST if near_land or (elev[i] is not None and elev[i] > COAST_DEPTH_M) else OCEAN
     print(f"    {no_elev} hexes without elevation samples; {valley_floor} valley-floor hexes eased one relief class")
 
     # --- land cover from WorldCover (plain lon/lat grid, so proj.inverse gives the cell directly) ------
     cover = [0] * grid.size
-    pct = {k: [0] * grid.size for k in PCT}
+    pct = {k: [0] * grid.size if codes else None for k, codes in PCT.items()}  # no codes: not measured
     no_cover = 0
     for i in range(grid.size):
         if owner[i] < 0:
             continue
         counts = wc_counts(i)
         land = sum(n for code, n in counts.items() if code not in NO_COVER)
-        cover[i] = dominant_cover(counts, land, elev[i])
         if not land:
             no_cover += 1
+            cover[i] = None
+            for k, codes in PCT.items():
+                if codes:
+                    pct[k][i] = None
             continue
+        cover[i] = dominant_cover(counts, land, elev[i] or 0)
         for k, codes in PCT.items():
+            if not codes:
+                continue
             pct[k][i] = round(100 * sum(counts[c] for c in codes) / land)
     print(f"    {len(lattice)} WorldCover points per hex; {no_cover} Indian hexes without land-cover samples")
 

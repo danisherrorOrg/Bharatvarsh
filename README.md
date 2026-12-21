@@ -164,7 +164,7 @@ uv run python -m unittest discover -s tests           # tests
 
 ## Data sources
 
-All are public and none needs an API key: 31 sources in all. The Almanac (open it from the top bar) lists the exact
+All are public and none needs an API key: 30 sources in all. The Almanac (open it from the top bar) lists the exact
 files, URLs, checksums and caveats.
 
 | Source | Publisher | Used for |

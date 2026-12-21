@@ -59,8 +59,10 @@ B04_GROUPS = [
 # Towns that span several 2011 districts carry District Code "000" in the UA table. Each is split over the districts
 # it spans in proportion to the urban population of those districts not already held by other UA/town members. A
 # district marked "!" lies wholly inside the town, so it is filled first and the rest is shared by the others.
-# Which districts each town spans: the Census 2011 District Census Handbooks (Part A town directories), e.g.
-# https://censusindia.gov.in/nada/index.php/catalog/1349 (Greater Mumbai: Mumbai and Mumbai Suburban).
+# Which districts each town spans (checked 2026-12-21), on https://en.wikipedia.org/wiki/: Municipal_Corporation_of_Delhi
+# (all Delhi but the NDMC and Cantonment areas), Imphal, Siliguri_Municipal_Corporation (14 of 47 wards in Jalpaiguri),
+# Greater_Hyderabad_Municipal_Corporation (old city + Ranga Reddy and Medak municipalities). Greater Mumbai needs no
+# page: the two districts' census totals (3,085,411 + 9,356,962) add up to the town's 12,442,373.
 SPLIT_000 = {
     "07-500100000": ["090", "091", "092", "093", "094", "095", "096", "097", "098"],  # Delhi Municipal Corporation
     "14-500100000": ["277", "278"],  # Imphal Municipal Council: Imphal West and Imphal East

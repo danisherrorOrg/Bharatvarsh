@@ -68,10 +68,33 @@ LADAKH_2011 = {"003", "004"}
 
 # 2011 districts whose borders have not changed since 2011, by (state, today's geoBoundaries name). The DataMeet and
 # geoBoundaries outlines disagree enough here (8% of DataMeet's Kargil falls in geoBoundaries' Leh) that the
-# sampled crosswalk would move people between them, so each is pinned 1:1 to its 2011 district. Leh and Kargil:
-# Ladakh's only two districts from 1979 until the five new ones announced in August 2024 (not yet notified or in
-# geoBoundaries); https://en.wikipedia.org/wiki/Ladakh#Administration.
+# sampled crosswalk would move people between them, so each is pinned 1:1 to its 2011 district. Leh and Kargil were
+# Ladakh's only two districts from 1979 until new ones were carved out (eight by 2026, none of them in geoBoundaries
+# 2021); https://en.wikipedia.org/wiki/Ladakh.
 UNCHANGED_2011 = {"003": ("IN-LA", "Leh(Ladakh)"), "004": ("IN-LA", "Kargil")}
+
+
+# 2011 districts whose DataMeet outline is wrong, so sampling it would misplace their people: 2011 code → {(state, today's
+# name): (share of its rural people, share of its urban people)}. DataMeet labels the Jiribam exclave "Imphal West" (277)
+# and draws both Imphals as "Imphal East" (278); all other 638 outlines were checked by name on 2026-12-21. Jiribam was a
+# subdivision of Imphal East until December 2016, with 42,838 people in 2011, 16.75% of them urban
+# (https://en.wikipedia.org/wiki/Jiribam_district): 35,663 of Imphal East's 272,906 rural people and 7,175 of its
+# 183,207 urban ones.
+OUTLINE_WRONG = {
+    "277": {("IN-MN", "Imphal West"): (1.0, 1.0)},
+    "278": {("IN-MN", "Imphal East"): (1 - 35663 / 272906, 1 - 7175 / 183207),
+            ("IN-MN", "Jiribam"): (35663 / 272906, 7175 / 183207)},
+}
+
+
+def replace_wrong_outlines(shares: dict, from_parent: dict, codes: list[str], by_code: dict) -> None:
+    """Give each OUTLINE_WRONG district its written-down shares instead of the sampled ones (in place)."""
+    where = {(by_code[c]["state_code"], by_code[c]["name"]): k for k, c in enumerate(codes)}
+    for oc, parts in OUTLINE_WRONG.items():
+        shares[oc] = {"rural": {where[p]: r for p, (r, _) in parts.items()},
+                      "urban": {where[p]: u for p, (_, u) in parts.items()}}
+        for parents in from_parent.values():
+            parents.pop(oc, None)
 
 
 def pin_unchanged(shares: dict, from_parent: dict, codes: list[str], by_code: dict) -> None:
@@ -252,6 +275,7 @@ def build() -> None:
     shares, from_parent = crosswalk(list(old.values()), new_shapes, new_states, allowed, built,
                                     districts_2011(list(old.values())))
     pin_unchanged(shares, from_parent, codes, by_code)
+    replace_wrong_outlines(shares, from_parent, codes, by_code)
 
     # A district split by state keeps the whole outline in each part: its area is the share of the outline's
     # sample points inside that state's ADM1 polygon.

@@ -28,7 +28,7 @@ Each source below was downloaded and checked on 2026-12-20, except where the tab
 | Districts (replaces US counties) | geoBoundaries `gbOpen/IND/ADM2` (source: LGD / Pathways Data, 2021) | ✅ | 735 districts. Licence ODbL 1.0, so give credit and keep derived data open. |
 | Neighbours (Pakistan, China, Nepal, Bhutan, Bangladesh, Myanmar, Sri Lanka) | Natural Earth 1:50m countries (India POV file) | ✅ | Drawn as "foreign" hexes, like Canada and Mexico are now. |
 | Rivers, lakes | Natural Earth 1:10m / 1:50m | ✅ | Same files the US version uses, with a new bounding box. |
-| Roads | Natural Earth `ne_10m_roads` | ✅ | About 1,400 segments in India's bounding box. Has no `sov_a3 == "IND"` rows, so filter by bbox and clip to India's land. Optional upgrade: NHAI national highways. |
+| Roads | Natural Earth `ne_10m_roads` | ✅ | About 1,400 segments in India's bounding box. Has no `sov_a3 == "IND"` rows, so filter by bbox and clip to India's land. National Highway numbers: OpenStreetMap (ODbL). |
 | Railways | Natural Earth `ne_10m_railroads` | ✅ | Filter by bbox and clip. |
 | Cities | Natural Earth `ne_10m_populated_places` (`ADM0_A3 == "IND"`) plus Census 2011 town populations | ✅ | |
 | Power plants | WRI Global Power Plant Database v1.3 | ✅ | 1,589 Indian plants: 851 solar, 253 coal, 233 hydro, 108 wind, 68 gas, 50 biomass, 17 oil, 9 nuclear. Optional upgrade: CEA plant list. |
@@ -41,7 +41,7 @@ Each source below was downloaded and checked on 2026-12-20, except where the tab
 | Disasters | EM-DAT (free account) or NDMA reports; IMD cyclone tracks | not downloaded | Replaces FEMA / NOAA billion-dollar. |
 | Universities | AISHE; NIRF rankings | not downloaded | Replaces IPEDS / NSF HERD. |
 | Heritage "wonders" | UNESCO World Heritage list (India); ASI monuments of national importance | not downloaded | Replaces NPS parks and landmarks. |
-| National parks | WDPA / Protected Planet (India), or Wildlife Institute of India lists | not downloaded | |
+| National parks | Wildlife Institute of India (ENVIS table, February 2025) | ✅ | 106 parks with year and area; read from the Internet Archive. |
 | Ports | Indian Ports Association traffic (major ports) | not downloaded | Replaces USACE principal ports. |
 | Mines / coal | Ministry of Coal and Indian Bureau of Mines (Indian Minerals Yearbook) | not downloaded | |
 
@@ -237,7 +237,7 @@ the WorldCover reader, the cover rules, district states, `PENDING`, and the lago
 (`mark_lagoons`, `force_small_land` in `world.py`). Accepted as is: Puducherry's one forced hex is at Karaikal, its
 largest part in geoBoundaries, not Puducherry town; the two Kori Creek hexes are tidal creeks drawn as lake. Also
 accepted (2026-12-21): the enclaves Yanam, Mahe, Daman and Diu are far smaller than a hex and lie inside hexes of
-Andhra Pradesh, Kerala and Gujarat, so they own no hex; their figures reach the map through the lenses.)
+Andhra Pradesh, Kerala and Gujarat, so they own no hex. Their figures are in the state panel's "Small districts" list since 2026-12-21.)
 
 ---
 
@@ -307,7 +307,12 @@ Every yield must trace to a public number. Write the rules into the data files, 
       (Fixed 2026-12-21: a district's hex was the one at the hex's centre point only, so 24 districts owned no hex
       and could not be clicked. `world.give_districts_a_hex` gives each the hex of its own state it covers most,
       from a district that keeps another hex: Mumbai Suburban, Kolkata, Chennai, Gurgaon and 4 more. 16 remain
-      (Delhi's 9 districts share ~2 hexes, Mumbai, Thoubal, and the enclaves above); `check` NOTEs them.)
+      (9 of Delhi's 11 districts, Mumbai, Thoubal, and the enclaves above); `check` NOTEs them and the state panel
+      lists them as buttons ("Small districts").)
+      (Fixed 2026-12-21: DataMeet's 2011 outlines for Manipur are mislabelled: the Jiribam exclave is called Imphal West
+      and both Imphals are drawn as Imphal East, so Imphal West's 5.18 lakh people were given to Jiribam and Pherzawl.
+      `census_districts.replace_wrong_outlines` corrects it (Jiribam 42,838 people, Imphal West 5.42 lakh). The names
+      of the other 638 outlines were checked and match.)
 - [x] Decide whether to keep the file name `counties.json` → kept; the screen says "district".
 - [x] Kamrup Metropolitan (Guwahati) was assigned to Meghalaya by its centroid: fixed in
       `india_boundaries.STATE_OVERRIDE` (Phase 3 bug found by the crosswalk).
@@ -334,7 +339,7 @@ its panel with numbers and sources. ✅ (`check`: 0 fail, 0 warn.)
 
 ---
 
-## Phase 5: Lenses (`lenses.py` → `lenses.json`) ✅ (open: floods, droughts and the district MPI, see below)
+## Phase 5: Lenses (`lenses.py` → `lenses.json`) ✅ (open: droughts, see below)
 
 Replace the US lenses with Indian ones at **district** level. Each lens needs its source, year and caveat text.
 → 29 lenses in 7 groups. Each district value is a counties.json column (so the district panel and Explorer get it
@@ -367,13 +372,19 @@ one file per 2011 state, like B-04; https://censusindia.gov.in/nada/index.php/ca
 - [~] Disasters (EM-DAT or NDMA): floods, cyclones, droughts by state or district. Replaces FEMA.
       → EM-DAT needs a login and NDMA has no data files, so two hazard lenses from open event lists instead:
       `cyclones` (IBTrACS North Indian basin, IMD winds ≥ 34 kt, 1990–2025, tracks within 100 km) and `earthquakes`
-      (USGS ComCat M5+, 1976–2025, within 100 km). **Not done: floods and droughts** (the Dartmouth Flood
-      Observatory archive did not answer on 2026-12-20; revisit it, or IMD rainfall-based drought data).
+      (USGS ComCat M5+, 1976–2025, within 100 km).
+      Floods (2026-12-21): the `floods` lens shows the District Flood Severity Index (IMD floods 1967–2023,
+      https://zenodo.org/records/16994648). Its licence is CC BY-NC 4.0; kept because the site is
+      for non-commercial use only (decided 2026-12-21). **Remove the lens before any commercial use.**
+      Twelve districts that share a name with one in another state are blank, as the source mixes them up.
+      **Not done: droughts.** A district SPEI-12 dataset (https://zenodo.org/records/24445534) was tried and dropped: its
+      recent years look wrong (1981–90 has 24.5% of months in drought, 2016–25 only 9%; Karnataka in September 2018
+      comes out wetter than normal). IMD's gridded rainfall would allow an own index.
       `disasters.py` (FEMA/NOAA) was deleted in Phase 6.
 - [x] Remove: veterans, broadband, US income and poverty measures. (The MPI from NITI Aayog's *National
       Multidimensional Poverty Index* report can replace poverty at district level.) → all US lenses gone;
-      `usrc_2020` and `cdc_places` deleted. **MPI not done:** NITI Aayog publishes the district MPI only as PDF
-      tables; `no_assets` (HL-12) stands in until it is transcribed into `data/manual/`.
+      `usrc_2020` and `cdc_places` deleted. MPI: the `mpi_poor` lens, column and
+      district-panel row (NFHS-5, 2019–21), transcribed from NITI Aayog's PDF into `data/manual/niti_mpi_2023/`.
 - [x] Update `web/js/ui/lenses.js` and `web/js/ext/advisors/core/lenses.js` wherever lens IDs are hard-coded.
       → default lenses `density, literacy, religion`; `signed` and `inr` formats; advisors' `COUNTY_LENS` map,
       `yieldReport.js` `LENS_FOR`, source ids in `core/lenses.js`, icon aliases. The advisor views that read the
@@ -409,10 +420,12 @@ drag sets a band; `check`: 0 fail, 0 warn; tests pass.)
       whose official outline holds it, or of its source's state, and `state` follows the outline; `tests/test_sites.py`.)
       (Fixed 2026-12-21, audit: GPPD puts Solapur STPP (1,320 MW) in Himachal Pradesh; `wri_gppd.COORD_FIX` moves it
       to Solapur, Maharashtra (Wikipedia coordinates). Mumbai High snapped to the nearest land hex of any state, at
-      Diu in Gujarat; an offshore site now snaps to the nearest hex of the state it is filed under. Not fixed:
-      NP Kunta Solar Park is three GPPD records (its phases) on adjacent hexes, as in the source.)
-      **Not done:** metal mines (IBM's Indian Minerals Yearbook is PDF-only with no mine positions); revisit with
-      IBM's mine list or the GSI/NGDR portal. Newer plant capacities need CEA's installed-capacity reports.
+      Diu in Gujarat; an offshore site now snaps to the nearest hex of the state it is filed under. A solar
+      park spread over nearby hexes is now one item: NP Kunta (was three), Bhadla and Pavagada; `merge_parks`.)
+      Metal mines (2026-12-21): 19 major centres on a hand-placed list (`metal_mines`: iron, copper, lead-zinc, bauxite,
+      chromite, manganese, gold, uranium), without output figures. USGS MRDS has 781 Indian records but many positions
+      are wrong, so it is not used in bulk. Left out: Rampura Agucha, for want of a reliable position.
+      **Open:** a full mine list with output (IBM's Indian Minerals Yearbook is PDF-only with no mine positions). Newer plant capacities need CEA's installed-capacity reports.
 - [x] **Infrastructure (`infrastructure.py`):** roads and railways from Natural Earth clipped to India.
       Ports: the 12 major ports, ranked by Indian Ports Association cargo tonnage. Airports: OurAirports positions
       ranked by AAI passenger traffic. Rename "Interstates" to "National Highways".
@@ -421,9 +434,10 @@ drag sets a band; `check`: 0 fail, 0 warn; tests pass.)
       docks apart: 13 sites). Airports: AAI Annexure III-C 2024-25 passengers (`aai_airports`, 140 airports matched to
       OurAirports; the 85 with ≥ 100,000 passengers are mapped; Agatti's island has no land hex and is named in the
       rule). Both PDFs were read from Internet Archive captures (shipmin.gov.in times out; aai.aero is a JS app) and
-      transcribed into `data/manual/`. **Not done: "National Highways".** Natural Earth's South Asian roads have no
+      transcribed into `data/manual/`. National Highways: Natural Earth's South Asian roads have no
       name, route number or country, so the classes are "Major highway" (NE type Major Highway / expressway) and
-      "Highway"; marking NHs needs an NH dataset (NHAI has none open; OpenStreetMap `ref=NH*` is a possible ODbL source).
+      "Highway"; the numbers come from OpenStreetMap (2026-12-21, `osm_highways`, ODbL: credit
+      "© OpenStreetMap contributors"): 1,273 of the 1,414 links carry one or more, shown in the tile tooltip.
       (Fixed 2026-12-21: a port or airport was linked to a city (`cbsa`) only if its own hex was in the city's
       footprint, so Bengaluru, Hyderabad, Jaipur, Lucknow and 9 more airports and 2 ports had none. `Sites.city_near`
       now picks, among cities within 2 hexes, the least distance ÷ √population: 81 of 85 airports and all 13 ports.)
@@ -435,11 +449,12 @@ drag sets a band; `check`: 0 fail, 0 warn; tests pass.)
       37 landmarks, 8 natural) and the NIRF 2025 Overall top 20 (`nirf`; nirfindia.org answers scripts with 403, so the
       page is read from the Internet Archive's 15 October 2026 capture, which matches the live page). A site whose
       16 km hex belongs to the next state moves to an adjacent hex of its own state (Humayun's Tomb, Fatehpur Sikri).
-      US sources `nps`, `nps_visits`, `ipeds`, `nsf_herd`, `nrhp_nhl` deleted. **Not done: national parks.** WDPA's
+      US sources `nps`, `nps_visits`, `ipeds`, `nsf_herd`, `nrhp_nhl` deleted. National parks
+      (2026-12-21): the 20 largest by notified area (`national_parks`), 16 shown and 4 already there as World Heritage
+      Sites. The WII ENVIS table is read from the Internet Archive. Tried before that: WDPA's
       India download (https://www.protectedplanet.net/country/IND, 534 MB) splits parks into hundreds of unnamed
-      fragments ("Phalut2", "Sabarkum9") with no usable area; Wikidata gives an area for only 75 of 132 parks; WII's
-      ENVIS park table (wiienvis.nic.in) no longer resolves. A clean park list with areas (WII's national park
-      database, or a transcribed MoEFCC table) would allow "top N national parks by area". Sprites: Indian sites reuse
+      fragments ("Phalut2", "Sabarkum9") with no usable area; Wikidata gives an area for only 75 of 132 parks.
+      Sprites: Indian sites reuse
       the nearest US motif (`ext/layers/model.js`) until Phase 7 draws Indian ones.
       (Fixed 2026-12-21: NIRF institutions sat on their city's point, the five Delhi ones on one spot and IIT
       Hyderabad 40 km from its Kandi campus; `wonders.CAMPUS` places 16 of the 20 at their campus coordinates
@@ -500,16 +515,18 @@ a Census 2011 religion section. Left for Phase 7: the US trailer (`web/dev/trail
 
 Five read-only checks (one per phase group) re-ran the tests and `check` and probed the built data. Everything ticked
 was done; the bugs they found are fixed above (marked "Fixed 2026-12-21"), plus: the User-Agent sent to data hosts
-and the browser key for recent lenses still said `civ-usa` / `civusa` (now `bharatvarsh`), and stale US comments
-in `world.py`, `terrain.js`, `share.js` and `_resource_util.py`. Still open:
+and the browser key for recent lenses still said `civ-usa` / `civusa` (the key is now
+`bharatvarsh`, the User-Agent a generic `open-data-pipeline/0.1`), and stale US comments
+in `world.py`, `terrain.js`, `share.js` and `_resource_util.py`. The rest was fixed the same day:
 
-- [ ] **Unknown is sometimes 0, not null.** Lakshadweep's one hex has cover 0 and every `pct` share 0 (no WorldCover
-      land point on so small an island), `pct.pasture` is always 0 (WorldCover has no pasture class), and a hex with
-      no ETOPO sample gets `elev` -4000 (none in today's map). `DATA_CONTRACTS.md` allows these; CLAUDE.md says
-      missing data is null. Decide whether to make them null (the front end and `check.py` would need to accept it).
-- [ ] NP Kunta Solar Park shows as three items (GPPD has one record per phase); Mundra TPP and Mundra UMPP share a hex.
-- [ ] Mumbai, Delhi's districts, Thoubal and the enclaves own no hex (see 4.3). Fixing that needs smaller hexes or
-      clickable district outlines.
+- [x] **Unknown is null, not 0:** Lakshadweep's land cover, `pct.pasture` (WorldCover has no pasture class) and the
+      elevation of a hex without ETOPO samples. `check` fails if an unknown cover is not null.
+- [x] NP Kunta Solar Park is one item. (Mundra TPP and Mundra UMPP are two real plants that share a hex: kept.)
+- [x] The 16 districts without a hex open from the state panel ("Small districts").
+- [x] First look at the site in a browser (headless Chrome, desktop size): the map, the new lenses, Delhi's and
+      Puducherry's panels, and the Energy, Culture and Land advisors load with no console errors. Fixed: the fifth yield
+      tile of a district was cut off. Seen and left for Phase 7: the Land advisor still says "Lower 48" and "NLCD 2021",
+      advisors write workers as "15.0M", and a district panel lists its 2011 parents by census code, not name.
 
 ---
 
@@ -577,6 +594,8 @@ in `world.py`, `terrain.js`, `share.js` and `_resource_util.py`. Still open:
   - Natural Earth is public domain.
   - WRI GPPD is CC BY 4.0.
   - ESA WorldCover is CC BY 4.0.
+  - National Highway numbers are © OpenStreetMap contributors, **ODbL 1.0**.
+  - The flood index is **CC BY-NC 4.0** (non-commercial).
   - OurAirports is public domain.
   - Census of India, NFHS, RBI and MoSPI: follow the Government Open Data Licence – India (GODL), with credit.
 - [ ] Run the **boundary check** one last time on the live site, the og-image and a share image.

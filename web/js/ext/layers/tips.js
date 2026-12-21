@@ -44,6 +44,9 @@ export const tips = {
     if (x.kind === "university") {
       lines.push(`${esc(k)} · #${esc(mt.nirf_rank ?? x.rank)} in NIRF ${esc(mt.year)} (Overall)`);
       if (mt.score != null) lines.push(`Score ${esc(mt.score.toFixed(2))} / 100${mt.city ? ` ${muted(`· ${esc(mt.city)}`)}` : ""}`);
+    } else if (x.rule === "national_parks") {
+      lines.push(`National park${mt.notified ? ` since ${esc(mt.notified)}` : ""} · ${int(mt.area_km2)} km²`);
+      lines.push(`#${esc(x.rank)} by notified area`);
     } else {
       lines.push(`${esc(k)} · UNESCO World Heritage Site${mt.inscribed ? ` since ${esc(mt.inscribed)}` : ""}`);
       const bits = [mt.category, mt.components > 1 ? `${int(mt.components)} components` : null,

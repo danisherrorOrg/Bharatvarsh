@@ -116,7 +116,7 @@ export async function mount(ctx) {
   el.insertAdjacentHTML("beforeend", sourcesHtml(data, infra.sources || [], [
     "Port cargo is MoPSW's provisional April–March 2024-25 figure for the major ports (Table 1 of its March 2025 monthly report); Syama Prasad Mookerjee Port is shown as its Kolkata and Haldia docks.",
     "Airport passengers are AAI's Annexure III-C for April–March 2024-25, placed at OurAirports positions.",
-    "Natural Earth roads and railways are map art, not statistics: they carry no route numbers in South Asia.",
+    "Natural Earth roads and railways are map art, not statistics. National Highway numbers are from OpenStreetMap (© OpenStreetMap contributors).",
   ]));
 
   return {

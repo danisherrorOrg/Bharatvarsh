@@ -12,7 +12,7 @@ const KIND = {
   university: { label: "Universities", color: "#4a86d6" },
   landmark: { label: "Landmarks", color: "#e0b54c" },
 };
-const RULE_TITLE = { world_heritage: "UNESCO World Heritage Sites", nirf: "NIRF top institutions" };
+const RULE_TITLE = { world_heritage: "UNESCO World Heritage Sites", national_parks: "Largest national parks", nirf: "NIRF top institutions" };
 
 export async function mount(ctx) {
   const { app, data, el, link } = ctx;
@@ -72,9 +72,10 @@ export async function mount(ctx) {
         wHost.insertAdjacentHTML("beforeend", `<h4 class="adv-h4">${esc(RULE_TITLE[rule.id] || rule.id)}</h4><p class="adv-note adv-rule">${esc(rule.text)}</p>`);
         const host = mk("div");
         wHost.appendChild(host);
-        const val = (w) => (w.kind === "university" ? w.metrics?.score : null);
+        const val = (w) => (w.kind === "university" ? w.metrics?.score : w.metrics?.area_km2 ?? null);
         wonderBars.push(barList(host, {
-          rank: !rule.curated, compact: true, ariaLabel: RULE_TITLE[rule.id] || rule.id,
+          rank: rule.id !== "national_parks", // parks carry their own rank: the World Heritage ones are listed above
+           compact: true, ariaLabel: RULE_TITLE[rule.id] || rule.id,
           rows: list.map((w) => ({ key: w.key, label: w.short || w.name, full: w.name, sub: w.state, value: val(w), text: metricText(w), color: KIND[w.kind]?.color })),
           onHover: (r) => {
             const w = r ? wonders.find((x) => x.key === r.key) : null;
@@ -180,5 +181,6 @@ export async function mount(ctx) {
 function metricText(w) {
   const m = w.metrics || {};
   if (w.kind === "university") return fin(m.score) ? `NIRF #${m.nirf_rank} · score ${m.score.toFixed(1)}` : "–";
+  if (fin(m.area_km2)) return `#${w.rank} · ${int(m.area_km2)} km²`;
   return m.inscribed ? `inscribed ${m.inscribed}` : "World Heritage Site";
 }

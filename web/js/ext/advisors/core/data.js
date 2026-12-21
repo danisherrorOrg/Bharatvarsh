@@ -14,7 +14,7 @@ const COUNTY_LENS = {
   literacy: "literacy", religion: "religion", hindu: "hindu", muslim: "muslim", christian: "christian", sikh: "sikh",
   buddhist: "buddhist", stunting: "stunting", institutional_births: "institutional_births", clean_fuel: "clean_fuel",
   sanitation: "sanitation", electricity: "electricity", tap_water: "tap_water", latrine: "latrine", banking: "banking",
-  phone: "phone", two_wheeler: "two_wheeler", no_assets: "no_assets", forest: "forest", crop: "farmland", developed: "developed",
+  phone: "phone", two_wheeler: "two_wheeler", no_assets: "no_assets", mpi_poor: "mpi_poor", flood_severity: "floods", forest: "forest", crop: "farmland", developed: "developed",
 };
 // County measures we can roll up to states and metros as population-weighted means.
 const ROLLUP = ["density", "poverty", "median_age", "foreign_born", "bachelors", "broadband", "commute", "homeownership", "uninsured", "faith", "amenities"];
@@ -23,12 +23,12 @@ const APPROX = new Set(["median_age", "commute", "faith", "amenities"]);
 // County counts summed to states and metros, with their share recomputed from the implied denominators
 // (count ÷ share = the county's base population), so the area's share is exact, not a mean of county shares.
 const SUMS = [["veterans", "veterans_pct"], ["armed_forces", "armed_forces_pct"]];
-const LAND_KEYS = ["forest", "crop", "pasture", "grass", "shrub", "wetland", "developed"];
+const LAND_KEYS = ["forest", "crop", "grass", "shrub", "wetland", "developed"];
 export const LAND_LABEL = {
-  forest: "Forest", crop: "Cropland", pasture: "Pasture & hay", grass: "Grassland", shrub: "Scrub & desert", wetland: "Wetland", developed: "Built-up",
+  forest: "Forest", crop: "Cropland", grass: "Grassland", shrub: "Scrub & desert", wetland: "Wetland", developed: "Built-up",
 };
 export const LAND_COLOR = {
-  forest: "#3f7a3a", crop: "#d2c457", pasture: "#93b852", grass: "#b9b06a", shrub: "#c9a874", wetland: "#4f9a86", developed: "#9a8f9e",
+  forest: "#3f7a3a", crop: "#d2c457", grass: "#b9b06a", shrub: "#c9a874", wetland: "#4f9a86", developed: "#9a8f9e",
 };
 export { LAND_KEYS };
 
@@ -292,7 +292,7 @@ function groupOf(k) {
   if (["income", "home_value", "poverty", "homeownership", "uninsured"].includes(k)) return "Prosperity";
   if (["bachelors", "broadband"].includes(k)) return "Knowledge";
   if (["commute"].includes(k)) return "Daily life";
-  if (["forest", "crop", "pasture", "developed", "land_km2"].includes(k)) return "Land";
+  if (["forest", "crop", "developed", "land_km2"].includes(k)) return "Land";
   if (["name", "state", "metro"].includes(k)) return "Name";
   if (["faith", "faith_tradition"].includes(k)) return "Faith";
   if (["amenities", "mhlth", "loneliness"].includes(k)) return "Wellbeing";

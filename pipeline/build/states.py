@@ -123,14 +123,15 @@ ENERGY_NOTE = ("Only the power plants and wind/solar/battery clusters mapped as 
 
 
 def land_shares(world: dict, s: int) -> dict | None:
-    """Mean world `pct` (0..100) over the state's cells with land-cover samples, as 0..1 fractions; None if none."""
+    """Mean world `pct` (0..100) over the state's cells with land-cover samples, as 0..1 fractions; None if none.
+    A class the source does not measure (pasture) is None."""
     pct, cover, owner = world.get("pct"), world.get("cover"), world["owner"]
     if not pct or not cover:
         return None
     cells = [i for i, o in enumerate(owner) if o == s and cover[i]]
     if not cells:
         return None
-    return {k: round(sum(pct[k][i] for i in cells) / len(cells) / 100, 3) for k in PCT_KEYS}
+    return {k: round(sum(pct[k][i] for i in cells) / len(cells) / 100, 3) if pct[k] else None for k in PCT_KEYS}
 
 
 def energy_by_state() -> dict[str, dict] | None:

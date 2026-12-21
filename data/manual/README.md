@@ -82,3 +82,30 @@ https://www.aai.aero/sites/default/files/traffic-news/Mar2k25Annex3.pdf (28 Apri
 * `annex3c_total_passengers.csv`: Annexure III-C, total passengers (domestic + international) per airport, April-March
   2024-25 and 2023-24, made by `parse_annex3c.py` from the PDF's text layer. 140 airports; they add up to the table's
   grand total (411,784,852 in 2024-25; 376,426,164 in 2023-24).
+
+## `niti_mpi_2023/`: *National Multidimensional Poverty Index: A Progress Review 2023* (NITI Aayog)
+
+PDF: https://www.niti.gov.in/sites/default/files/2023-08/India-National-Multidimensional-Poverty-Index-2023.pdf
+
+* `districts.csv`: headcount ratio, intensity and MPI of 707 districts for 2015-16 (NFHS-4) and 2019-21 (NFHS-5), from the
+  "Overview of Districts" tables. Made on 2026-12-21 by `parse_overview.py` from the PDF's text layer (pypdf, a one-off
+  tool outside the pipeline); `pdf_page` is on each row. The districts per state match NFHS-5's 707, and headcount ×
+  intensity equals the MPI on every row, within rounding. Assam's table sits hidden under Bihar's page in the text layer;
+  Ernakulam's headcount is printed as 0.00%.
+
+## `metal_mines/`: major metal-mining centres
+
+* `positions.csv`: 19 centres, compiled on 2026-12-21. `position_source` is the page the coordinate comes from (Wikipedia
+  or USGS MRDS); `evidence` is a page that says what is mined there. Barbil-Joda and Panchpatmali are placed at the towns
+  of Barbil and Damanjodi. Rampura Agucha (zinc) has no reliable published position, so it is left out.
+
+## `national_parks/`: positions of the largest national parks
+
+* `positions.csv`: one point per park, Wikipedia or Wikidata (URL on each row), for the 20 largest parks that are not
+  World Heritage Sites. `park` is the name in the Wildlife Institute of India table (`pipeline/sources/national_parks.py`).
+  Wikipedia puts Gangotri at 31.63 N, inside Tibet, so Wikidata's point is used.
+
+## `osm_national_highways/`: National Highway numbers (© OpenStreetMap contributors, ODbL 1.0)
+
+* `highways.csv`: the centre, to 0.01°, of each OpenStreetMap road whose `ref` is a current National Highway number.
+  Made in December 2026 by `make_highways.py` from the Overpass API (https://wiki.openstreetmap.org/wiki/Overpass_API).

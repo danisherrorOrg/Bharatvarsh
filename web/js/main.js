@@ -49,6 +49,19 @@ const DOUBLE_MS = 260;
 const SELECT_ANIM_MS = 33; // ~30 fps while a state's border highlight animates
 const isMobile = () => matchMedia("(max-width: 700px)").matches;
 
+/** cell → Set of the National Highways ("NH44") on the road links that meet in the hex. */
+function highwaysByCell(roads) {
+  const out = new Map();
+  for (const [a, b, , names] of roads || []) {
+    if (!names) continue;
+    for (const c of [a, b]) {
+      if (!out.has(c)) out.set(c, new Set());
+      for (const n of names.split(", ")) out.get(c).add(n);
+    }
+  }
+  return out;
+}
+
 async function main() {
   const [world, citiesData, nationData, lenses, sources, resources, statesData] = await Promise.all([
     loadJSON("world"), loadJSON("cities", true), loadJSON("nation", true),
@@ -568,19 +581,33 @@ async function main() {
     return Object.fromEntries(d.columns.map((c, j) => [c, d.rows[k][j]]));
   }
 
-  function selectState(idx, { fly = false, cell = null } = {}) {
+  // Districts smaller than a hex own none, so no click can hit them. The panel lists those of the state, and those
+  // whose own place is the clicked hex even when a neighbouring state holds it (Puducherry inside Viluppuram).
+  const districtHexes = new Set(w.raw.county);
+  function smallDistricts(idx, cell) {
+    const d = app.data?.counties;
+    if (!d?.rows) return [];
+    const at = d.columns.indexOf("cell"), code = w.raw.states[idx].code;
+    return w.raw.counties.flatMap((c, k) =>
+      !districtHexes.has(k) && (c.state === code || (cell != null && d.rows[k][at] === cell)) ? [{ k, name: c.name }] : []);
+  }
+
+  function selectState(idx, { fly = false, cell = null, district = null } = {}) {
     if (idx == null || !w.raw.states[idx]) return clearSelection();
     state.selectedCity = null;
     state.selectedState = idx;
     // A cell owned by one state but sampled into another state's district (border slivers) shows the state only.
     let k = cell != null && cell >= 0 ? w.raw.county[cell] : -1;
     if (k >= 0 && w.raw.counties[k]?.state !== w.raw.states[idx].code) k = -1;
+    if (district != null) k = district;
     state.selectedDistrict = k >= 0 ? k : null;
     const open = () => app.panels.state(idx, { ...panelCtx(), district: districtRow(state.selectedDistrict),
-      districtFields: app.data?.counties?.fields || null, districtLoading: state.selectedDistrict != null && !app.data?.counties });
+      districtFields: app.data?.counties?.fields || null, districtLoading: state.selectedDistrict != null && !app.data?.counties,
+      smallDistricts: smallDistricts(idx, cell).filter((s) => s.k !== state.selectedDistrict),
+      onDistrict: (j) => selectState(w.raw.states.findIndex((s) => s.code === w.raw.counties[j].state), { district: j }) });
     open();
-    if (state.selectedDistrict != null && !app.data?.counties) {
-      loadData("counties").then(() => { if (state.selectedState === idx && state.selectedDistrict === k) open(); });
+    if (!app.data?.counties) {
+      loadData("counties").then(() => { if (state.selectedState === idx && state.selectedDistrict === (k >= 0 ? k : null)) open(); });
     }
     if (fly) focusState(idx);
     announce(`${stateName(idx)} selected.`);
@@ -1163,6 +1190,7 @@ async function main() {
     if (!dataLoads.has(name)) {
       dataLoads.set(name, loadJSON(name, true).then((d) => {
         app.data[name] = d ?? null;
+        if (name === "infrastructure") w.highways = highwaysByCell(d?.roads); // for the tile tooltip
         events.emit("data", { name, data: app.data[name] });
         return app.data[name];
       }));

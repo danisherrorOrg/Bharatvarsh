@@ -5,7 +5,8 @@ description). Power plants come from the WRI Global Power Plant Database (capaci
 and nuclear plants are single sites; solar and wind are filed as many small projects, so they are summed per hex
 first. Coalfields are the Geological Survey of India's fields (Coal Directory of India, Table 2.3) with the largest
 resources. Oil and gas are PPAC's producing areas (each onshore state, coal-bed methane state and offshore area),
-shown at their main field; offshore areas sit on the nearest coast hex.
+shown at their main field; offshore areas sit on the nearest coast hex. Metal mines are a hand-placed list of major
+mining centres, without figures.
 
 Each item is tagged with its state, district and (if any) the cities.json city whose footprint holds its hex, and
 `summary` totals the mapped sites per type, nationally and per state.
@@ -16,17 +17,19 @@ fits a cell.
 
 from __future__ import annotations
 
+import math
 import re
 from collections import defaultdict
 
 from ..core.store import load_interim, load_interim_payload, write_web
 from .sites import Sites
 
-REQUIRES = ["_world", "india_boundaries", "wri_gppd", "coal_directory", "ppac_oil_gas", "cities.json"]
+REQUIRES = ["_world", "india_boundaries", "wri_gppd", "coal_directory", "ppac_oil_gas", "metal_mines", "cities.json"]
 PRODUCES = ["resources.json"]
 
 # --- thresholds ------------------------------------------------------------------
 PLANT_MIN = {"nuclear": 0, "hydro": 500, "coal": 1000, "gas": 500}  # MW, single plants by primary fuel
+PARK_KM = 60  # a named solar park's hexes this close to its biggest one are the same site
 CLUSTER_MIN = {"solar": 200, "wind": 100}  # MW summed per hex
 COALFIELD_MIN = 2000  # Mt of geological resources (proved + indicated + inferred)
 OIL_MIN = 100  # thousand tonnes of crude oil and condensate in the latest year
@@ -36,7 +39,11 @@ OFFSHORE_RINGS = 12  # offshore fields snap to Indian land up to this many hexes
 GPPD = "wri_gppd"
 AS_OF = ("Capacity as WRI's Global Power Plant Database v1.3 lists it (the Central Electricity Authority's figures "
          "for 2019); plants built or enlarged since are not counted, so this understates today's capacity.")
-CLUSTER = "Projects are summed per hex (a solar park or wind zone is filed as many separate projects)."
+CLUSTER = ("Projects are summed per hex (a solar park or wind zone is filed as many separate projects); a named solar "
+           "park that spreads over neighbouring hexes is one site.")
+
+MINES = ("One of the major {} centres on a hand-placed list (positions from Wikipedia or the USGS Mineral Resources Data "
+         "System); not a complete list. No figure is shown: output is published by state, not by mine.")
 
 
 def _t(id, name, category, emoji, color, unit, description, source):
@@ -47,6 +54,15 @@ def _t(id, name, category, emoji, color, unit, description, source):
 TYPES = [
     _t("nuclear", "Nuclear plant", "energy", "☢️", "#e8d44d", "MW",
        f"Every nuclear power station in the database. Value is the station's capacity. {AS_OF}", GPPD),
+    _t("uranium", "Uranium mine", "mineral", "☢️", "#7fae4a", None, MINES.format("uranium-mining"), "metal_mines"),
+    _t("gold", "Gold mine", "mineral", "🥇", "#d9a92e", None, MINES.format("gold-mining"), "metal_mines"),
+    _t("copper", "Copper mine", "mineral", "🟠", "#b8683a", None, MINES.format("copper-mining"), "metal_mines"),
+    _t("lead_zinc", "Lead and zinc mine", "mineral", "⛏️", "#7d8a99", None, MINES.format("lead- and zinc-mining")
+       + " Missing: Rampura Agucha in Rajasthan, the largest, for want of a reliable position.", "metal_mines"),
+    _t("chromite", "Chromite mine", "mineral", "⛏️", "#4d6b5a", None, MINES.format("chromite-mining"), "metal_mines"),
+    _t("bauxite", "Bauxite mine", "mineral", "⛏️", "#a8553a", None, MINES.format("bauxite-mining"), "metal_mines"),
+    _t("manganese", "Manganese mine", "mineral", "⛏️", "#6a4f6e", None, MINES.format("manganese-mining"), "metal_mines"),
+    _t("iron", "Iron ore mine", "mineral", "⛏️", "#7a3b28", None, MINES.format("iron-ore-mining"), "metal_mines"),
     _t("hydro", "Hydroelectric dam", "energy", "💧", "#3fa7d6", "MW",
        f"Hydro stations of at least {PLANT_MIN['hydro']:,} MW, pumped storage included. {AS_OF}", GPPD),
     _t("coal_mine", "Coalfield", "mineral", "⛏️", "#4a4038", "Mt coal resources",
@@ -151,6 +167,38 @@ def _plants() -> list[dict]:
     return out
 
 
+def merge_parks(sites: Sites, clusters: dict) -> None:
+    """Move a named solar park's projects into its biggest hex, from hexes within PARK_KM of it (in place), so a park
+    such as NP Kunta is one site and not one per hex it touches. Other projects stay in their own hex."""
+    held: dict[str, dict[int, float]] = {}
+    for (fuel, cell), group in clusters.items():
+        for p in group:
+            if fuel == "solar" and (park := _park(p["name"])):
+                held.setdefault(park, defaultdict(float))[cell] += p["mw"]
+    centre = lambda c: sites.grid.center(*sites.grid.col_row(c))  # noqa: E731
+    for park, by_cell in held.items():
+        main = max(by_cell, key=by_cell.get)
+        for cell in by_cell:
+            if cell != main and math.dist(centre(cell), centre(main)) <= PARK_KM:
+                group = clusters[("solar", cell)]
+                clusters[("solar", main)] += [p for p in group if _park(p["name"]) == park]
+                clusters[("solar", cell)] = [p for p in group if _park(p["name"]) != park]
+
+
+def metal_mines(sites: Sites) -> list[dict]:
+    names = {t["id"]: t["name"] for t in TYPES}
+    items = []
+    for m in load_interim("metal_mines")["mines"]:
+        abbr = STATE_ABBR[m["state"]]
+        x, y, cell = sites.place(m["lon"], m["lat"], state=abbr)
+        at = sites.where(cell, x, y)["state"] if cell >= 0 else None
+        if at != abbr:
+            raise ValueError(f"mine {m['name']}: position is in {at}, not {abbr}")
+        items.append(_item(m["type"], f"{m['name']} {names[m['type']].lower().removesuffix(' mine')} mines", x, y, cell, None,
+                           f"{m['state']}. A major mining centre; no figure is published per mine", abbr))
+    return items
+
+
 def power_plants(sites: Sites) -> list[dict]:
     singles = defaultdict(list)  # (type, cell, station name) → plants (one, or a MERGE pair)
     clusters = defaultdict(list)  # (fuel, cell) → plants
@@ -164,6 +212,7 @@ def power_plants(sites: Sites) -> list[dict]:
             singles[(PLANT_TYPE[p["fuel"]], cell, MERGE.get(p["name"], p["name"]))].append(p)
         elif p["fuel"] in CLUSTER_MIN:
             clusters[(p["fuel"], cell)].append(p)
+    merge_parks(sites, clusters)
 
     items = []
     for (t, cell, _), group in singles.items():
@@ -234,7 +283,8 @@ def coalfields(sites: Sites) -> tuple[list[dict], list[str]]:
 
 STATE_ABBR = {"West Bengal": "WB", "Jharkhand": "JH", "Bihar": "BR", "Madhya Pradesh": "MP", "Chhattisgarh": "CG",
               "Uttar Pradesh": "UP", "Maharashtra": "MH", "Odisha": "OD", "Andhra Pradesh": "AP", "Telangana": "TS",
-              "Sikkim": "SK", "Assam": "AS", "Arunachal Pradesh": "AR", "Meghalaya": "ML", "Nagaland": "NL"}
+              "Sikkim": "SK", "Assam": "AS", "Arunachal Pradesh": "AR", "Meghalaya": "ML", "Nagaland": "NL",
+              "Karnataka": "KA", "Rajasthan": "RJ"}
 
 
 def oil_gas(sites: Sites) -> list[dict]:
@@ -263,7 +313,7 @@ def oil_gas(sites: Sites) -> list[dict]:
     return items
 
 
-NOT_ADDITIVE: set[str] = set()
+NOT_ADDITIVE = {t["id"] for t in TYPES if t["source"] == "metal_mines"}  # no figures
 SUMMARY_NOTE = ("Totals of the mapped sites only: each type has a size threshold (see its description), and power "
                 "plants are as of 2019, so these are not a state's or India's full capacity or output.")
 
@@ -295,7 +345,7 @@ def build() -> None:
     world = load_interim("_world")
     sites = Sites(world)
     fields, unplaced = coalfields(sites)
-    items = power_plants(sites) + fields + oil_gas(sites)
+    items = power_plants(sites) + fields + oil_gas(sites) + metal_mines(sites)
     items.sort(key=lambda it: (RANK[it["type"]], -(it["value"] or 0)))
     for it in items:  # before settle: the official state is the one at the site's true (or mean) point
         where = sites.where(it["cell"], it["x"], it["y"])

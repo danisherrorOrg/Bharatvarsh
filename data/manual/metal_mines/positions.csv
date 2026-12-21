@@ -1,0 +1,20 @@
+type,name,state,lat,lon,position_source,evidence
+iron,Bailadila,Chhattisgarh,18.7,81.21944444,https://en.wikipedia.org/wiki/Bailadila_Range,https://en.wikipedia.org/wiki/Bailadila_Range
+iron,Dalli-Rajhara,Chhattisgarh,20.58,81.08,https://en.wikipedia.org/wiki/Dalli_Rajhara,https://en.wikipedia.org/wiki/Dalli_Rajhara
+iron,Noamundi,Jharkhand,22.15,85.53,https://en.wikipedia.org/wiki/Noamundi,https://mrdata.usgs.gov/mrds/show-mrds.php?dep_id=10255748
+iron,Kiriburu-Meghahatuburu,Jharkhand,22.1083,85.2951,https://en.wikipedia.org/wiki/Kiriburu,https://en.wikipedia.org/wiki/Kiriburu
+iron,Barbil-Joda,Odisha,22.12,85.4,https://en.wikipedia.org/wiki/Barbil,https://en.wikipedia.org/wiki/Barbil
+iron,Daitari,Odisha,21.112,85.823,https://en.wikipedia.org/wiki/Daitari,https://mrdata.usgs.gov/mrds/show-mrds.php?dep_id=10084925
+iron,Donimalai,Karnataka,15.0589,76.5937,https://en.wikipedia.org/wiki/Donimalai_Township,https://en.wikipedia.org/wiki/Donimalai_Township
+copper,Malanjkhand,Madhya Pradesh,22.00138889,80.70916667,https://en.wikipedia.org/wiki/Malanjkhand,https://en.wikipedia.org/wiki/Malanjkhand
+copper,Khetri,Rajasthan,27.98,75.8,https://en.wikipedia.org/wiki/Khetri_Nagar,https://en.wikipedia.org/wiki/Khetri_Nagar
+lead_zinc,Rajpura-Dariba,Rajasthan,24.95,74.13,"https://en.wikipedia.org/wiki/Dariba,_Rajasthan","https://en.wikipedia.org/wiki/Dariba,_Rajasthan"
+lead_zinc,Zawar,Rajasthan,24.36594,73.71719,https://mrdata.usgs.gov/mrds/show-mrds.php?dep_id=10073077,https://en.wikipedia.org/wiki/Zawar
+bauxite,Panchpatmali,Odisha,18.82,82.72,https://en.wikipedia.org/wiki/Damanjodi,https://en.wikipedia.org/wiki/Damanjodi
+chromite,Sukinda Valley,Odisha,21.0662,85.80019,https://mrdata.usgs.gov/mrds/show-mrds.php?dep_id=10024336,https://en.wikipedia.org/wiki/Sukinda
+manganese,Ukwa,Madhya Pradesh,21.97,80.47,https://en.wikipedia.org/wiki/Ukwa,https://en.wikipedia.org/wiki/Ukwa
+manganese,Tirodi,Madhya Pradesh,21.683,79.731,https://en.wikipedia.org/wiki/Tirodi,https://mrdata.usgs.gov/mrds/show-mrds.php?dep_id=10159238
+manganese,Mansar,Maharashtra,21.4,79.25,"https://en.wikipedia.org/wiki/Mansar,_India",https://mrdata.usgs.gov/mrds/show-mrds.php?dep_id=10303989
+gold,Hutti,Karnataka,16.197,76.66,https://en.wikipedia.org/wiki/Hatti_Gold_Mines,https://en.wikipedia.org/wiki/Hatti_Gold_Mines
+uranium,Jaduguda,Jharkhand,22.653273,86.346639,https://en.wikipedia.org/wiki/Jaduguda_uranium_mine,https://en.wikipedia.org/wiki/Jaduguda_uranium_mine
+uranium,Tummalapalle,Andhra Pradesh,14.32,78.26,https://en.wikipedia.org/wiki/Tummalapalle_uranium_mine,https://en.wikipedia.org/wiki/Tummalapalle_uranium_mine

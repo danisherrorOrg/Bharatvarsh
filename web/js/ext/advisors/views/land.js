@@ -6,7 +6,7 @@ import { createTable } from "../core/table.js";
 import { section, tiles, segmented, lensButton, sourcesHtml, topBy, frameBtn } from "../core/view.js";
 import { LAND_KEYS, LAND_LABEL, LAND_COLOR, rowsHighlight } from "../core/data.js";
 
-const LENS_OF = { forest: "forest", crop: "farmland", pasture: "farmland", developed: "developed" };
+const LENS_OF = { forest: "forest", crop: "farmland", developed: "developed" };
 
 export function mount(ctx) {
   const { app, data, el, link } = ctx;
@@ -41,7 +41,7 @@ export function mount(ctx) {
 
   el.insertAdjacentHTML("beforeend", tiles([
     { label: "Forest", value: pct(share.forest, 0), sub: "of the land", color: LAND_COLOR.forest },
-    { label: "Farmland", value: pct(share.crop + share.pasture, 0), sub: "crops + pasture", color: LAND_COLOR.crop },
+    { label: "Farmland", value: pct(share.crop, 0), sub: "cropland", color: LAND_COLOR.crop },
     { label: "Built-up", value: pct(share.developed, 1), sub: "developed land", color: LAND_COLOR.developed },
   ]));
 

@@ -46,15 +46,15 @@ DISPLAY_NAME = {
     "Raurkela": "Rourkela", "Medninagar": "Medininagar", "S.A.S. Nagar": "Mohali", "Bulandshahar": "Bulandshahr",
 }
 # Official renames after 2011 that a name shared with another city rules out of DISPLAY_NAME, keyed by city id;
-# also told-apart names. Display only: the GeoNames lookup still uses the Census name. Sources: the state gazette
-# notifications as summarised on each city's English Wikipedia article.
+# also told-apart names. Display only: the GeoNames lookup still uses the Census name. Source: each city's
+# English Wikipedia article (read 2026-12-21).
 DISPLAY_NAME_BY_ID = {
     "27-500200000": "Chhatrapati Sambhajinagar",  # Aurangabad, Maharashtra (2023); Aurangabad, Bihar keeps its name
     "27-802848": "Dharashiv",                     # Osmanabad (2023)
     "29-803051": "Vijayapura",                    # Bijapur (2014)
     "29-803109": "Hosapete",                      # Hospet (2014)
     "09-504900000": "Ayodhya",                    # Faizabad (2018; Faizabad and Ayodhya are one municipal corporation)
-    "23-802346": "Narmadapuram",                  # Hoshangabad (2022)
+    "23-802346": "Narmadapuram",                  # Hoshangabad (2021)
     "09-506100000": "Pt. Deen Dayal Upadhyaya Nagar",  # Mughalsarai (2018)
     "28-502700000": "Rajamahendravaram",          # Rajahmundry (2015)
     "06-500300000": "Ambala Cantonment",          # Ambala UA: Ambala Cantt. and Ambala Sadar

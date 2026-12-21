@@ -1,11 +1,13 @@
 """Wonders: India's World Heritage Sites and its top-ranked universities, as named sites on the map.
 
-Two published rules, both quotable in the UI (`rules[].text`):
+Three published rules, both quotable in the UI (`rules[].text`):
 
 * `world_heritage`: every UNESCO World Heritage Site in India (cultural sites → kind "landmark", natural and mixed
   → "natural"), at its first listed component inside India (WHC_POSITION corrects one); a transboundary site keeps
   only its Indian component.
   Ranked by year of inscription (oldest first), as the list itself carries no measure of importance.
+* `national_parks`: the PARKS_TOP national parks with the largest notified area (Wildlife Institute of India), without
+  those already on the map as World Heritage Sites; at a hand position with a URL.
 * `nirf`: the NIRF_TOP highest-ranked institutions of NIRF's Overall ranking, placed at their campus (CAMPUS) or
   else their city (GeoNames cities15000, the most populous place of that name), checked against NIRF's state.
 
@@ -29,10 +31,14 @@ from .sites import Sites
 
 StateOf = Callable[[float, float], int]  # Sites.state_of: x/y → owner index of the official state, or -1
 
-REQUIRES = ["_world", "india_boundaries", "unesco_whc", "nirf", "geonames_cities", "cities.json"]
+REQUIRES = ["_world", "india_boundaries", "unesco_whc", "national_parks", "nirf", "geonames_cities", "cities.json"]
 PRODUCES = ["wonders.json"]
 
 NIRF_TOP = 20
+PARKS_TOP = 20
+# National parks that are World Heritage Sites: the WII table's name → the WHC id already on the map.
+PARK_IS_WHS = {"Khangchendzonga": "1513", "Sunderban": "452", "Kaziranga": "337", "Great Himalayan": "1406",
+               "Manas": "338", "Nanda Devi": "335", "Valley of Flowers": "335", "Keoladeo Ghana": "340"}
 SITE_RINGS = 2
 KIND = {"Cultural": "landmark", "Natural": "natural", "Mixed": "natural"}
 KINDS = ["natural", "university", "landmark"]
@@ -117,6 +123,27 @@ def heritage(sites: Sites, state_of: StateOf, whc: dict) -> tuple[list[dict], li
     return out, off_map
 
 
+def national_parks(sites: Sites, state_of: StateOf, src: dict, state_names: dict[str, str]) -> list[dict]:
+    """The PARKS_TOP largest parks by notified area; one that is a World Heritage Site keeps its rank but isn't repeated."""
+    out = []
+    for rank, p in enumerate(sorted(src["parks"], key=lambda p: -p["area_km2"])[:PARKS_TOP], 1):
+        if p["name"] in PARK_IS_WHS:
+            continue
+        pos = src["positions"].get(p["name"])
+        if pos is None:
+            raise ValueError(f"national park {p['name']} has no position in data/manual/national_parks/positions.csv")
+        at = _at(sites, state_of, pos["lon"], pos["lat"])
+        if at is None or state_names.get(at["state"], "").replace(" and ", " & ") != p["state"].replace(" and ", " & "):
+            raise ValueError(f"{pos['name']}: position is not in {p['state']} (got {at and at['state']})")
+        out.append({
+            "id": f"np-{re.sub(r'[^a-z]+', '-', pos['name'].lower().removesuffix(' national park'))}", "name": pos["name"],
+            "short": pos["name"].removesuffix(" National Park"), "kind": "natural", "rule": "national_parks", "rank": rank,
+            "metrics": {"area_km2": round(p["area_km2"], 1), "notified": p["year"]},
+            **at, "cells": None, "curated": False,
+        })
+    return out
+
+
 def universities(sites: Sites, state_of: StateOf, nirf: dict, places: list[dict], state_names: dict[str, str]) -> list[dict]:
     by_name: dict[str, list[dict]] = {}
     for p in places:
@@ -153,12 +180,14 @@ def build() -> None:
     sites = Sites(world)
     whc_p, nirf_p = load_interim_payload("unesco_whc"), load_interim_payload("nirf")
     whc, nirf = whc_p["data"], nirf_p["data"]
+    parks_p = load_interim_payload("national_parks")
     wjson = json.loads((WEB_DATA / "world.json").read_text())
     state_names = {s["abbr"]: s["name"] for s in wjson["states"]}
 
     state_of = sites.state_of
     heritage_items, off_map = heritage(sites, state_of, whc)
     unis = universities(sites, state_of, nirf, load_interim("geonames_cities")["places"], state_names)
+    parks = national_parks(sites, state_of, parks_p["data"], state_names)
     latest = max(s["inscribed"] or 0 for s in whc["sites"])
     whs_text = (f"Every UNESCO World Heritage Site in India ({len(whc['sites'])} as of {latest}), shown at its first "
                 "listed component in India (the Mountain Railways at the Darjeeling Himalayan Railway, the site "
@@ -168,11 +197,15 @@ def build() -> None:
         whs_text += f" Not shown, as no hex of it is land at this map's scale: {', '.join(off_map)}."
     doc = {
         "version": 1,
-        "vintage": {"heritage": whc_p["vintage"], "universities": nirf_p["vintage"]},
-        "sources": ["unesco_whc", "nirf", "geonames_cities"],
+        "vintage": {"heritage": whc_p["vintage"], "national_parks": parks_p["vintage"], "universities": nirf_p["vintage"]},
+        "sources": ["unesco_whc", "national_parks", "nirf", "geonames_cities"],
         "rules": [
             {"id": "world_heritage", "kind": "landmark", "kinds": ["natural", "landmark"], "year": latest,
              "text": whs_text},
+            {"id": "national_parks", "kind": "natural", "kinds": ["natural"], "year": 2025,
+             "text": f"The {PARKS_TOP} largest national parks by notified area (Wildlife Institute of India, February "
+                     f"2025). The {PARKS_TOP - len(parks)} of them that are World Heritage Sites are shown once, under that "
+                     "rule. The area is the park's own, not the tiger reserve around it."},
             {"id": "nirf", "kind": "university", "kinds": ["university"], "year": nirf["year"],
              "text": f"The {NIRF_TOP} highest-ranked institutions in NIRF {nirf['year']}'s Overall ranking (Ministry of "
                      "Education), placed at their campus. Institutions apply to be ranked, so a few well-known ones are "
@@ -180,7 +213,7 @@ def build() -> None:
         ],
         "national": {"world_heritage_sites": len(whc["sites"]), "world_heritage_year": latest,
                      "nirf_year": nirf["year"], "nirf_ranked": len(nirf["institutions"])},
-        "wonders": heritage_items + unis,
+        "wonders": heritage_items + parks + unis,
     }
     write_web("wonders.json", doc)
     n = {k: sum(1 for w in doc["wonders"] if w["kind"] == k) for k in KINDS}
