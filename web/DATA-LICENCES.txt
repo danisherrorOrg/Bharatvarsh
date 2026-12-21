@@ -16,6 +16,8 @@ None of these publishers endorses Bharatvarsh.
                        PLoS ONE 15(4): e0231866.
    [osm_highways]      National Highway numbers: (c) OpenStreetMap contributors.
                        https://www.openstreetmap.org/copyright
+   [osm_rivers]        Rivers, some lakes, and the names of many lakes: (c) OpenStreetMap contributors (Geofabrik's India extract).
+                       https://www.openstreetmap.org/copyright
 
    What is derived from them is made available under the ODbL 1.0 as well:
      * world.json           the district of each hex ("county", "counties")
@@ -27,9 +29,10 @@ None of these publishers endorses Bharatvarsh.
      * resources.json, wonders.json
                             the district of each site ("county")
      * infrastructure.json  the district of each port and airport ("county"), and the National Highway numbers of road links
-   This covers the boundary and highway data, not the other figures in those files, which keep the terms below.
+     * waters.json          the rivers, the lakes with a negative id, the names of lakes, and the dams whose id starts with "osm"
+   This covers the boundary, highway and river data, not the other figures in those files, which keep the terms below.
    The method is in the source code (pipeline/build/), offered with the site as bharatvarsh-source.zip.
-   If you publish a changed version of this boundary or highway data, share it under the ODbL and keep these credits.
+   If you publish a changed version of this boundary, highway or river data, share it under the ODbL and keep these credits.
 
 
 2. NON-COMMERCIAL USE ONLY: CC BY-NC 4.0
@@ -52,6 +55,10 @@ None of these publishers endorses Bharatvarsh.
    [worldcover]               Land cover. CC BY 4.0. (c) ESA WorldCover project 2021 / Contains modified Copernicus
                               Sentinel data (2021) processed by ESA WorldCover consortium.
                               Zanaga, D. et al. (2022), doi:10.5281/zenodo.7254221. Changed: resampled and grouped by hex.
+   [hydrolakes]               Lakes, tanks and reservoirs: HydroLAKES v1.0, https://www.hydrosheds.org/products/hydrolakes.
+                              CC BY 4.0. Messager, M.L., Lehner, B., Grill, G., Nedeva, I., Schmitt, O. (2016),
+                              Nature Communications 7: 13603, doi:10.1038/ncomms13603.
+                              Changed: only India's; outlines simplified; names from OpenStreetMap and Wikidata (CC0).
    [wri_gppd]                 Global Power Plant Database v1.3, World Resources Institute. CC BY 4.0.
                               Changed: only large plants in India; one position corrected.
    [geonames_cities]          City positions: GeoNames, https://www.geonames.org/. CC BY 4.0.
@@ -109,4 +116,5 @@ None of these publishers endorses Bharatvarsh.
    [usgs_earthquakes]  ANSS Comprehensive Earthquake Catalog, U.S. Geological Survey.
    [aai_airports]      Airport positions: OurAirports, https://ourairports.com/data/
    [metal_mines]       Some mine positions: Mineral Resources Data System, U.S. Geological Survey.
+   [dams]              Most dams, with their heights: Wikidata (CC0). The rest are OpenStreetMap's (ODbL, section 1).
    Most positions of coalfields, and some of parks, ports and institutions, are from Wikidata (CC0).

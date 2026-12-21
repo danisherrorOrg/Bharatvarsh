@@ -70,7 +70,7 @@ class Licences(unittest.TestCase):
 
     def test_share_alike_and_non_commercial_sources_say_so(self):
         by_id = {s.id: s.info.license for s in SOURCES}
-        for sid, word in (("india_boundaries", "ODbL"), ("osm_highways", "ODbL"), ("flood_severity", "CC BY-NC 4.0"),
+        for sid, word in (("india_boundaries", "ODbL"), ("osm_highways", "ODbL"), ("osm_rivers", "ODbL"), ("flood_severity", "CC BY-NC 4.0"),
                           ("osm_highways", "© OpenStreetMap contributors")):
             self.assertIn(word, by_id[sid], sid)
 
@@ -83,7 +83,7 @@ class Provenance(unittest.TestCase):
         ids = {s["id"] for s in load("sources.json")}
         named = {lens["source"] for lens in load("lenses.json")["lenses"]}
         named |= {t["source"] for t in load("resources.json")["types"]}
-        for f in ("infrastructure.json", "wonders.json", "citizens.json", "districts.json"):
+        for f in ("infrastructure.json", "wonders.json", "citizens.json", "districts.json", "waters.json"):
             named |= set(load(f)["sources"])
         # counties.json also names two steps of the pipeline itself: which 2011 districts, and which city
         named |= {f["source"] for f in load("counties.json")["fields"]} - {"census_districts", "cities.json"}

@@ -1,6 +1,6 @@
 // The Almanac: what every number means and exactly where it comes from.
 import { resolveTables } from "../terrain.js";
-import { esc, USD_NOTE, USD_RATE } from "../format.js";
+import { esc, int, USD_NOTE, USD_RATE } from "../format.js";
 import { parseHex, luminance } from "../color.js";
 import { icon, glyph } from "./icon.js";
 
@@ -10,6 +10,22 @@ const inkOn = (hex) => {
   try { return /^#[0-9a-f]{6}$/i.test(hex || "") && luminance(parseHex(hex)) > 0.4 ? "#1c1710" : "#f8f0d8"; } catch { return "#f8f0d8"; }
 };
 const CATEGORY = { energy: "Energy", mineral: "Minerals", agri: "Agriculture" };
+
+// The Almanac's list of water bodies, from waters.json (ext/waters model).
+function watersPage(m) {
+  const big = m.lakes.filter((l) => l.name).slice(0, 12), long = m.rivers.filter((r) => r.name && r.length).slice(0, 12);
+  const tall = m.dams.filter((d) => d.name && d.height_m).sort((a, b) => b.height_m - a.height_m).slice(0, 12);
+  const area = m.lakes.reduce((a, l) => a + l.area, 0);
+  const list = (title, rows) => `<table><tr><th colspan="2">${title}</th></tr>${rows.map(([a, b]) => `<tr><td><b>${esc(a)}</b></td><td>${esc(b)}</td></tr>`).join("")}</table>`;
+  return `<p>Over the hexes the map draws ${int(m.lakes.length)} lakes, tanks and reservoirs of 10 hectares or more in their real outlines
+      (${int(area)} km² together), and ${int(m.rivers.filter((r) => r.name).length)} named rivers. Smaller ones appear as you zoom in. They change no
+      hex. Most lake outlines date from about 2000, and river lengths are those mapped by OpenStreetMap's volunteers.</p>
+      ${list("Largest named lakes and reservoirs", big.map((l) => [l.name, `${int(l.area)} km²`]))}
+      ${list("Longest rivers, as mapped in India", long.map((r) => [r.name, `about ${int(r.length)} km`]))}
+      <p>${int(m.dams.length)} dams and barrages are marked, the most prominent first. This is what volunteers have recorded in Wikidata and
+      OpenStreetMap, not a full register: India has several thousand large dams.</p>
+      ${list("Tallest dams, of those with a known height", tall.map((d) => [d.name, `${int(d.height_m)} m${d.building ? " (under construction)" : ""}`]))}`;
+}
 
 export function initPedia(data) {
   const modal = document.getElementById("pedia");
@@ -86,6 +102,7 @@ export function initPedia(data) {
       <table>${t.relief.map(row).join("")}</table>
       <h4>${icon("r-hydro", "💧", { size: 16 })} Water</h4>
       <table>${t.water.filter((x) => x.id > 0).map(row).join("")}</table>
+      ${data.waters?.() ? watersPage(data.waters()) : ""}
       <h4>Beyond the borders</h4>
       <p class="muted">Foreign land (Pakistan, China, Nepal, Bhutan, Bangladesh, Myanmar, Sri Lanka and beyond) is drawn under a light fog:
       it is shown for context and not mapped in detail.</p>`;

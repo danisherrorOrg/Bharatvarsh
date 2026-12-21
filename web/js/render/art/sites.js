@@ -126,6 +126,14 @@ export function drawWonder(ctx, kind, x, y, size, { variant = 0, rank = null, mo
   stamp(ctx, `site:wonder:${kind}:${mo}:${top}`, x, y, size, { x0: -1.2, y0: -1.45, x1: 1.2, y1: 1.1 }, (g, upx) => paintWonder(g, upx, kind, mo, top));
 }
 
+/** A dam on the map: the wall between its two banks, without a plinth (it is a place on a river, not a wonder). */
+export function drawDam(ctx, x, y, size) {
+  stamp(ctx, "site:dam", x, y, size, { x0: -1.1, y0: -1, x1: 1.1, y1: 0.7 }, (g, upx) => {
+    groundShadow(g, 0.4, 1, 0.2, 0.3);
+    paintDam(g, upx);
+  });
+}
+
 function plinth(g, upx, pal, top) {
   groundShadow(g, 0.66, 1.05, 0.3, 0.35);
   // drum

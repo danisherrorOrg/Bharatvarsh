@@ -39,7 +39,7 @@ Per-cell arrays have length `grid.cols * grid.rows`, with index `row * cols + co
 `pipeline check` FAILs when the files are well formed but are not all of India (`check_india`; the figures are in `check.INDIA`):
 
 * every web file a builder PRODUCES exists and holds data (a pending builder's file excepted), and none is hollow: at least
-  200 resources, 1,200 road and rail links, 13 ports, 75 airports, 75 wonders, every lens of the table below;
+  200 resources, 1,200 road and rail links, 13 ports, 75 airports, 75 wonders, 10,000 lakes, 1,000 rivers, 800 dams, every lens of the table below;
 * 28 states and 8 union territories, by name; 736 district records (735 districts, one of them split in two, see world.json
   `counties`); between them the districts' `census_2011` names all 640 districts of 2011;
 * the Census 2011 population, 1,210,854,977, exactly in nation.json and within 1,000 people as the sum of states.json and
@@ -426,7 +426,8 @@ a `check(web_dir)` (see Pipeline conventions). Shared rules:
 * Rules that pick things (districts, wonders, routes) are published inside the file as text (`rule` / `rules`) so the UI
   and the Almanac can quote them.
 * **Loading** (browser): `infrastructure`, `wonders` load eagerly right after the first frame (keep
-  each **under ~300 kB**); `citizens`, `districts` load on demand with `app.loadData(name)`.
+  each **under ~300 kB**); `ext/waters` asks for `waters` when it installs, also after the first frame; `citizens`,
+  `districts` load on demand with `app.loadData(name)`.
 
 ### citizens.json (lazy)
 
@@ -640,6 +641,40 @@ About 31 kB.
 * Front end: `ext/layers/model.js` `WONDER_MOTIF_BY_ID` picks each site's sprite by id; `ext/layers/tips.js` writes
   the tooltip.
 
+### waters.json (after the first frame)
+
+The water bodies, built by `pipeline/build/waters.py` and drawn by `web/js/ext/waters/`. They lie over the hexes and never
+change them: `world.json` `water` alone says which hexes are water.
+
+```jsonc
+{
+  "version": 1, "vintage": {"lakes": "HydroLAKES v1.0 (2016)", "rivers": "OpenStreetMap, 1 January 2021 (Geofabrik)"},
+  "sources": ["hydrolakes", "osm_rivers", "dams", "natural_earth"],
+  "unit": 0.05,                    // km per whole step of every coordinate list below
+  "rules": {"lakes": "…", "rivers": "…", "seas": "…"},
+  "lake_columns": ["id", "name", "kind", "area_km2", "volume_mcm", "depth_m", "elev_m", "state", "x", "y", "rings"],
+  "lakes": [[<one value per column>], …],                      // largest first (the browser stops at the first too small to see)
+  "rivers": [{"name": "Godavari", "length_km": 1400, "rank": 3, "source": "osm_rivers", "parts": [[…], …]}],
+  "dams": [{"id": "Q1815211", "name": "Indirasagar Dam", "x": 1246.5, "y": 1817.9, "state": "MP", "height_m": 91.4, "length_m": null,
+            "opened": null, "river": "Narmada", "building": false, "lake": -2810519}],     // most prominent first
+  "seas": [{"name": "Bay of Bengal", "x": 2380.1, "y": 2540.7, "size": 150}]   // size: letter height in map km
+}
+```
+
+* **Coordinate lists** (`rings`, `parts`): `[x0, y0, dx, dy, dx, dy, …]`, a position and then steps, all whole numbers;
+  × `unit` = map km. `rings` follow the even-odd rule: inner rings are islands. They are not closed (first ≠ last point needed).
+* **`lakes`**: `id` = the HydroLAKES id, or minus the OpenStreetMap id for a lake HydroLAKES lacks (then no volume or depth). `kind` is `"reservoir"`, `"lake"`, `"lagoon"` or `"unknown"` (HydroLAKES tells only
+  large dams' reservoirs from lakes, so the rest count as one or the other only when a named source says which).
+  `name` null = no source names it. `volume_mcm` million m³, `depth_m` mean depth: mostly modelled, null when not given.
+  `state` = the state/UT abbr at `x`, `y`, a point on the water.
+* **`rivers`**: `rank` as in world.json (3 the greatest … 10), from the mapped length for `osm_rivers`. `length_km` is the
+  mapped course from end to end, null for unnamed rivers and for `natural_earth` (the pieces of world.json `rivers` that no
+  OpenStreetMap river follows). OpenStreetMap parts run downstream.
+* **`dams`**: `x`, `y` the true position; `lake` = the `id` of the lake it holds back, or null; a dam without a name (null) always
+  has one. `building` true = under construction. Heights, lengths and opening years are null where no source gives them.
+  Their switch is `dams`.
+* The browser draws `rivers` **instead of** world.json `rivers` while the "Water bodies" switch (`waters`) is on.
+
 ## sources.json
 
 A list of `{id, title, publisher, homepage, license, description, used_for, vintage, files: [{file, url, retrieved, sha256, bytes}]}`.
@@ -663,8 +698,8 @@ saved by `download_prefix()` has a `partial` note in the manifest, and its `sha2
 
 ## Browser extension API (window.__app; main.js "extension API", app/api.js)
 
-Extensions live in `web/js/ext/<name>/index.js` and export `install(app)`; `ext/index.js` loads `cityView`, `advisors` and
-`layers` (roads, rail, ports, airports and wonders). The API:
+Extensions live in `web/js/ext/<name>/index.js` and export `install(app)`; `ext/index.js` loads `cityView`, `advisors`,
+`layers` (roads, rail, ports, airports and wonders) and `waters` (lakes, rivers, sea names). The API:
 
 **Data.**
 * `app.data.<name>`: the core files (`world`, `cities`, `states`, `nation`, `lenses`, `resources`, `sources`) are loaded

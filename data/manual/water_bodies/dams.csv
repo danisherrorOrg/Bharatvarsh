@@ -1,0 +1,918 @@
+id,name,lon,lat,height_m,length_m,opened,river,building,lake,source
+Q104845520,Sitamma Sagar Barrage,80.88583,17.87167,,,,,0,,wikidata
+Q104889869,Murguma Dam,86.04987,23.31404,,,,Kangsabati,0,1388158,wikidata
+Q105162511,Kutni Dam,79.94639,24.94223,,,,Kutni,0,-386950105,wikidata
+Q105226862,Kolar Dam,77.34618,22.95952,45,,,Kolar,0,15555,wikidata
+Q105409545,Sadarmat Barrage,78.57111,18.99111,,,,Godavari,0,,wikidata
+Q106608883,Janampet Barrage,80.74,18.10306,,,,,0,,wikidata
+Q107132426,Kala Dam,86.4567,21.5243,,,,,0,177996,wikidata
+Q107132503,Sunei Dam,86.4516,21.4408,,,,,0,178010,wikidata
+Q107463336,Vishnuprayag Dam,79.5468,30.5669,,,,Alaknanda,0,,wikidata
+Q107610148,Kallar Dam,77.15556,9.825,,,,,0,,wikidata
+Q107618676,Moozhiyar Dam,77.06556,9.30778,30,,,,0,-286441505,wikidata
+Q107740655,Kosani Saddle Dam,75.92085,11.61939,,,,Panamaram,0,-7870846,wikidata
+Q107802607,Kabini Dam,76.3528,11.9734,59.4,,,Kabini,0,15804,wikidata
+Q107809957,Poozhithodu Weir,75.86333,11.65111,,,,Anungum Puzha,0,,wikidata
+Q107811244,Chembukkadavu Weir,76.04636,11.47042,,,,Chalippuzha,0,,wikidata
+Q107821321,Perunthenaruvi Weir,76.88,9.41222,,228,,Pamba,0,,wikidata
+Q108044143,Viripara Weir,76.96153,10.07767,,,,,0,,wikidata
+Q108083752,Meenar-1 Dam,77.14444,9.40833,17.2,,,Pamba,0,,wikidata
+Q108083824,Kochu Pamba Weir,77.1475,9.40639,,,,Pamba,0,,wikidata
+Q108083919,Urumi 2 Weir,76.05844,11.37278,,,,Poylingapuzha,0,,wikidata
+Q108084146,Ranni-Perinad Weir,76.86667,9.35,,,,Kakkattu Aar,0,,wikidata
+Q108084154,Adyanpara Weir,76.19233,11.35981,,,,,0,,wikidata
+Q108084488,Manjoora Saddle Dam,75.9783,11.6458,,,,,0,-7870846,wikidata
+Q108101390,Kulamavu Saddle Dam,76.88699,9.80387,,,,,0,15833,wikidata
+Q108439897,Nevta Dam,75.68225,26.80408,,,,,0,1383027,wikidata
+Q108550297,Railway Water Supply Dam Khandwa,76.35359,21.81126,,,,Abna,0,,wikidata
+Q108760088,Anaikuttam Dam,77.4915,9.3031,9.5,2940,,,0,,wikidata
+Q109974875,Chandil Dam,86.0203,22.9747,56.8,,,Subarnarheka,0,15554,wikidata
+Q11024729,Dharoi Dam,72.85361,24.00444,45.9,,,Sabarmati,0,15523,wikidata
+Q110907724,Isarda Dam,76.0076,26.1105,,,,Banas,0,,wikidata
+Q1112896,Nagarjuna Sagar Dam,79.31222,16.57667,,4865,,Krishna,0,1519,wikidata
+Q112583177,Gajoldoba Barrage,88.58967,26.75396,,,,Teesta,0,176830,wikidata
+Q115803059,Sapua Dam,85.29,20.59,,,,,0,1391750,wikidata
+Q116785567,Jaswant Sagar Dam,73.69289,26.22681,,,,Luni,0,,wikidata
+Q119193258,Phulwaria Dam,85.4937,24.596,,,,Panchane,0,177242,wikidata
+Q11936372,Meja Dam,74.5405,25.3934,,,,Kothari,0,1384698,wikidata
+Q11990941,Nathpa Jhakri Dam,77.98028,31.56389,67.5,,,Sutlej,0,-166148052,wikidata
+Q120348878,Kasarsai Dam,73.65556,18.62047,,,,Kasarsai,0,1393573,wikidata
+Q120365960,Karikkayam Dam,76.89917,9.33528,26.6,,,Kakkattu Aar,0,-11563083,wikidata
+Q120401819,Allunkal Dam,76.94722,9.3375,16,121,,Kakkattu Aar,0,-11563083,wikidata
+Q12060960,Karapuzha Dam,76.17204,11.61754,28,,,,0,-552795594,wikidata
+Q121113025,Gorur Dam,76.05453,12.82216,,,,Hemavati,0,15786,wikidata
+Q122977996,Vasna Barrage,72.55566,22.99042,20.8,611,,Sabarmati,0,,wikidata
+Q124329310,Mukurthi Dam,76.56368,11.41006,34,162,,Pykara,0,179628,wikidata
+Q124363876,Dheel Dam,76.11716,26.22291,,,,Dhil,0,,wikidata
+Q124393106,Mandira Dam,84.65437,22.26867,,,,Sankh,0,15583,wikidata
+Q124528141,Chhindari Dam,80.98,21.53,,,,,0,,wikidata
+Q124618375,Bardha Dam,75.693,25.251,,,,,0,-40983849,wikidata
+Q124724740,Adwa Dam,82.3125,24.78583,20.5,,,,0,177176,wikidata
+Q124726052,Ahraura Dam,83.03194,25.0,22.9,,,,0,177119,wikidata
+Q124745265,Arjun Dam,79.67611,25.38639,25.9,4206,,,0,177031,wikidata
+Q124745335,Aunjhar Dam,81.32444,25.18722,17.6,1056,,,0,1384995,wikidata
+Q124745390,Bachara Dam,82.05583,25.13111,18.5,660,,,0,1385079,wikidata
+Q124747111,Aliyar Dam,76.97723,10.47194,44,3200,,,0,179752,wikidata
+Q124747881,Andiappanur Odai Dam,78.71333,12.50883,22.5,1185,,,0,,wikidata
+Q124748139,Avalanche Dam,76.61578,11.32013,57,366,,,0,179651,wikidata
+Q124748362,Chembarambakkam Dam,80.08011,12.99893,,,,Chembrampakkam Surplus to Adayar,0,15781,wikidata
+Q124757732,East Varahapallam Weir Dam,76.5686,11.2314,18,173,,,0,,wikidata
+Q124757979,Pykara Dam,76.60321,11.46246,56,194,,Pykara,0,179628,wikidata
+Q124767418,Chinnar Dam,78.04318,12.67303,29,365,,,0,1399904,wikidata
+Q124767577,Chittar I Dam,77.2857,8.43526,21.9,806,,,0,180014,wikidata
+Q124767684,Veedur Dam,79.57702,12.07826,22.6,4380,,,0,-260868551,wikidata
+Q124767803,Vennirar Dam,77.301,9.60792,29,96,,,0,-842918869,wikidata
+Q124767865,Golwarpatti Dam,77.97068,9.40193,15.9,5700,,Arujuna,0,-842051670,wikidata
+Q124767994,Gomukhinadi Dam,78.8228,11.7857,24.8,2103,,,0,179581,wikidata
+Q124768248,Highways Dam,77.36086,9.64819,35,175,,,0,-842918871,wikidata
+Q124784420,Ervangalar Dam,77.3544,9.64942,30,242,,,0,-842918871,wikidata
+Q124784560,Periyar Forebay Dam,77.21473,9.64665,38,88,,Vairavanar,0,,wikidata
+Q124784598,Kodumudiyar Dam,77.52373,8.42449,28,411,,,0,-612735680,wikidata
+Q125017216,Kuthiraiyar Dam,77.37517,10.3889,27.4,900,,,0,1402139,wikidata
+Q125017324,Lower Neerar Dam,76.98415,10.27343,50.3,189,,Kallar,0,1402224,wikidata
+Q125017744,Manalar Dam,77.34586,9.63801,40,185,,Suruliar,0,1402691,wikidata
+Q127948231,Yedamuri Anicut,76.5942,12.4156,,,,Kaveri,0,1400332,wikidata
+Q12987839,Mukkadal Dam,77.41363,8.28055,,,,,0,1404043,wikidata
+Q130600381,Upper Tunga Dam,75.51867,13.84632,17.5,,,,0,-626004654,wikidata
+Q130600384,Chakra Dam,74.95263,13.82677,59,,,,0,179117,wikidata
+Q130600387,Karanja Dam,77.31395,17.88771,19,,,Karanja,0,15686,wikidata
+Q130705718,Amarja Dam,76.55547,17.49236,31.9,,,,0,178603,wikidata
+Q130724706,Dhurwa Dam,85.25655,23.29144,,,,,0,177491,wikidata
+Q130751192,Glenmorgan Dam,76.6031,11.5064,16,,,,0,1401350,wikidata
+Q130751194,Papanasam Lower Dam,77.3578,8.6972,18,,,Thamirabharani,0,1403530,wikidata
+Q130751195,Maravakandy Dam,76.6539,11.5742,22,,,,0,1401252,wikidata
+Q130751196,Kundahpallam Dam,76.6525,11.2831,32,,,,0,,wikidata
+Q130751197,Pegumbahallah Forebay Dam,76.6814,11.2481,55,,,,0,,wikidata
+Q130751198,Upper Bhavani Dam,76.5239,11.2297,80,,,Bhavani,0,179664,wikidata
+Q130751199,Upper Bhavani pumping Weir Dam,76.5206,11.2222,,,,Bhavani,0,179664,wikidata
+Q130751200,Parson Valley Dam,76.5931,11.3944,43,,,,0,1401461,wikidata
+Q130751201,Porthimund Dam,76.5719,11.3767,56,,,,0,179643,wikidata
+Q130751202,Western Catchment Weir-I Dam,76.5308,11.2814,,,,,0,,wikidata
+Q130751204,Pillur Dam,76.8056,11.2594,88,,,Bhavani,0,179659,wikidata
+Q130751205,Manimukthanadhi Dam,78.9881,11.8053,21,,,Manimukta,0,179579,wikidata
+Q130751206,Upper Aliyar Dam,77.0136,10.4372,81,,,,0,1402093,wikidata
+Q130751207,Kodayar-I Dam,77.36,8.5219,88,,,,0,180000,wikidata
+Q130751209,Parappalar Dam,77.6836,10.4331,39.6,,,,0,1402100,wikidata
+Q130751210,Upper Nirar Weir Dam,77.0233,10.2986,,,,Kallar,0,,wikidata
+Q130751211,Chinnakuttiyar Dam,77.3542,8.5244,39,,,,0,180000,wikidata
+Q130751212,Kuttiyar Dam,77.3392,8.5256,25,,,,0,,wikidata
+Q130751213,Vandal Weir Dam,77.08,10.3861,,,,,0,,wikidata
+Q130751214,Mordhana Dam,78.7836,13.0461,23.9,,,Kaundinya Mahanadhi,0,,wikidata
+Q130751215,Adavinainar Kovil Dam,77.2328,9.0728,40.2,,,,0,-204957225,wikidata
+Q1310412,Lakhwar Dam,77.79528,30.50361,86,,,Yamuna,1,-9099490,wikidata
+Q13110246,Anayirangal Dam,77.2075,10.00944,34.1,,,,0,179801,wikidata
+Q13110873,Kakkayam Dam,75.92441,11.55126,,,,Kuttiyadi,0,-7870783,wikidata
+Q13111065,Kallarkutty Dam,75.60889,11.97944,43,,,Valapattanam,0,179552,wikidata
+Q13111293,Kundala Dam,77.19861,10.14361,46.9,,,Mudirapuzha,0,-101573355,wikidata
+Q13113466,Peruvannamuzhi Dam,75.82361,11.62972,35.4,,,,0,,wikidata
+Q13114475,Pambla Dam,76.9575,9.96222,41,,,Periyar,0,,wikidata
+Q13117001,Gose Khurd Dam,79.60818,20.87382,22.5,,,Wainganga,0,-245946339,wikidata
+Q13118343,Niradevghar Dam,73.72137,18.10017,,,,,0,-3436455,wikidata
+Q13118835,Kamthikhairy Dam,79.19026,21.46084,32,,,Pench,0,15603,wikidata
+Q131196566,Yerrakaluva Dam,81.25053,17.09428,,,,Yerrakaluva,0,15704,wikidata
+Q13119860,Majalgaon Dam,76.18162,19.15046,31.2,,,,0,15650,wikidata
+Q131275906,Hirebhaskar Dam,74.73818,14.05496,,,,,0,,wikidata
+Q133821277,Khudia Dam,81.6861,22.0198,,,,,0,,wikidata
+Q13447506,Karcham Wangtoo Hydroelectric Plant,78.01522,31.5432,88,182,,Sutlej,0,,wikidata
+Q135190737,Ferozepur Headworks,74.55161,30.99145,,,,Sutlej,0,175749,wikidata
+Q136435146,"Cumbum Dam, Andhra Pradesh",79.08083,15.57722,,,,,0,,wikidata
+Q142180820,Historical Dam Kiratnagar,77.55944,23.11194,,,,Ajmar,0,,wikidata
+Q14772349,Mettur Dam,77.80983,11.801,70.4,1615,,Kaveri,0,1542,wikidata
+Q1493374,Gandhi Sagar Dam,75.55333,24.70667,62.2,,,,0,1484,wikidata
+Q15196790,Barna Dam,78.06254,23.05136,,,,Barna,0,15552,wikidata
+Q15209001,Chandani Dam,75.53274,18.25432,,,,,0,178477,wikidata
+Q15221584,Getalsud Dam,85.55534,23.45669,,,,Subarnarheka,0,15541,wikidata
+Q15223285,Hathnikund Barrage,77.58444,30.31389,,,,Yamuna,0,,wikidata
+Q15224165,Hingani Dam,75.83665,18.13472,,,,,0,178497,wikidata
+Q15226757,Human Dam,79.53333,20.31667,28.1,,,Uma,0,,wikidata
+Q15232178,Kadra Dam,74.35528,14.89917,40.5,,,Kali,0,15741,wikidata
+Q15233599,Kar Dam,78.46298,21.2177,,,,,0,,wikidata
+Q15240788,Kunderipallam Dam,77.36944,11.5625,17.7,627,,,0,1401272,wikidata
+Q15241656,Lanka Sagar Dam,80.72136,17.17278,,,,,0,178651,wikidata
+Q15242826,Lonimavla Dam,74.32333,19.01111,,,,,0,,wikidata
+Q15243417,Madan Dam,78.53481,20.93763,,,,,0,-557080644,wikidata
+Q15244552,Mandohol Dam,74.30778,19.19889,26.1,,,,0,1392982,wikidata
+Q15244863,Manikdoh Dam,73.79145,19.2353,,,,,0,15647,wikidata
+Q15250424,Masoli Dam,76.74543,18.89789,,,,Macchili,0,178374,wikidata
+Q15253744,Mitti Dam,68.83056,23.33778,31.5,,,Miti,0,-561015940,wikidata
+Q15256271,"Morna Dam, Shirala",74.10296,16.98971,,,,Morana,0,178677,wikidata
+Q15260512,Mylavaram Dam,78.34,14.84944,24,,,Penna,0,15744,wikidata
+Q15260861,Nalganga Dam,76.18028,20.72611,29.8,,,,0,178144,wikidata
+Q15260998,Narangi Dam,74.71389,19.93389,17.6,,,Narangi,0,178250,wikidata
+Q15261170,Natuwadi Dam,73.39941,17.8323,,,,,0,178537,wikidata
+Q15265972,Peringalkuthu Dam,76.6344,10.3152,,,,,0,179772,wikidata
+Q15267453,Poomala Dam,76.2448,10.5998,,,,,0,-367660105,wikidata
+Q15269339,Purnaneopur Dam,75.31915,20.38731,16.6,,,Purna,0,1391969,wikidata
+Q15271355,Raigavan Dam,76.257,18.48677,,,,,0,-111867812,wikidata
+Q15276955,Sharda Barrage,80.96627,28.06458,,,,Sharda,0,1381846,wikidata
+Q15277846,Sina Kolegaon Dam,75.39575,18.31878,,,,,0,-306305208,wikidata
+Q1552235,Srisailam Dam,78.89722,16.08694,145,512,,Krishna,0,1524,wikidata
+Q15706666,Adavinainar Dam,77.23778,9.06667,40.2,670,,,0,-204957225,wikidata
+Q15991516,Ghatghar Dam,73.6648,19.5429,,,,Pravara,0,-197614628,wikidata
+Q15991653,Mahi Bajaj Sagar Dam,74.5442,23.627,,,,Mahi,0,15536,wikidata
+Q16133860,Sengulam Dam,77.03278,10.01083,26.8,,,,0,1402480,wikidata
+Q16135102,Malankara Dam,76.74472,9.85278,35,,,Thodupuzha,0,179813,wikidata
+Q16136767,Kulamavu Dam,76.89611,9.80294,100,,,,0,15833,wikidata
+Q16249756,Ratle Hydroelectric Plant,75.80836,33.17725,133,190,,,1,,wikidata
+Q16257920,Chenna Dam,80.13333,19.61667,21.7,,,,0,,wikidata
+Q16309020,Mambazhathuraiyar Dam,77.37912,8.23366,24,360,,,0,-547318169,wikidata
+Q16310015,Sothuparai Dam,77.46389,10.13083,57.6,320,,Varaha,0,-339279340,wikidata
+Q16347133,Harangi Dam,75.90556,12.49167,53,,,Harangi,0,-5838873,wikidata
+Q1656950,Idukki Dam,76.96667,9.85,168.9,366,,Cheruthony,0,15833,wikidata
+Q16893006,Kadana Dam,73.8273,23.3073,,,,Mahi,0,-8974910,wikidata
+Q16895536,Mun Dam,76.6616,20.4622,30.2,,,Mun,0,178183,wikidata
+Q16896476,Patora Dam,82.4622,20.7183,,,,,0,178142,wikidata
+Q16900881,Sunkesula Barrage,77.8289,15.8822,,,,,0,,wikidata
+Q17052876,Pakal Dul Dam,75.8136,33.4572,,305,,Marwa,1,,wikidata
+Q17058587,Jakham Dam,74.59098,24.16994,,,,Jakam,0,-1584452,wikidata
+Q17064897,Khandip Dam,76.95,26.63333,,,,,0,,wikidata
+Q17089992,Sholayar Dam,76.73519,10.32129,66,431,1965,Sholayar,0,179773,wikidata
+Q1735166,Rihand Dam,83.00831,24.20267,,,,Rihand,0,1487,wikidata
+Q1785742,Koyna Dam,73.75222,17.40167,,808,,Koyna,0,15692,wikidata
+Q18126675,Kaushalya Dam,76.9146,30.7753,34,,,Ghaggar,0,-340264357,wikidata
+Q18127543,Lower Manair Dam,79.1311,18.3997,,,,Maneru,0,15672,wikidata
+Q18128020,Mid Manair Dam,78.9611,18.3928,,,,Maneru,0,-97471782,wikidata
+Q1815211,Indirasagar Dam,76.47139,22.28389,91.4,,,Narmada,0,-2810519,wikidata
+Q18386615,Kaddam Dam,78.7908,19.1081,,,,Kaddam,0,15652,wikidata
+Q18387770,Taliperu Project,80.8653,18.1028,,,,Taliperu,0,178502,wikidata
+Q18392507,Peruvaripallam Dam,76.76667,10.4475,,,,,0,179754,wikidata
+Q18394303,Thunakkadavu Dam,76.7817,10.4342,26.9,,,Thunakadavu Aar,0,179758,wikidata
+Q18601901,Bhushi Dam,73.3965,18.7227,,,,,0,178394,wikidata
+Q1872594,Subansiri Lower Dam,94.259,27.55236,130,284,,Subansiri,1,,wikidata
+Q18809257,Hivra Dam,75.3556,20.5983,,,,Hivara,0,178160,wikidata
+Q19320716,Omkareshwar Dam,76.163,22.2437,64,949,,Narmada,0,-9036940,wikidata
+Q1940209,Hirakud Dam,83.87167,21.53083,61,4800,,Mahanadi,0,1502,wikidata
+Q19805973,Kelavarapalli Dam,77.87398,12.76735,13.5,547,,Then Pennai,0,-326587683,wikidata
+Q19811703,Varattupallam Dam,77.55814,11.67547,,,,,0,1401153,wikidata
+Q19892036,Jagar Dam,77.0,26.7,,,,,0,,wikidata
+Q19899079,Upper Manair Dam,78.5444,18.2703,,,,Maneru,0,178474,wikidata
+Q2049815,Khadakwasla Dam,73.76806,18.44167,,,,Mutha,0,178444,wikidata
+Q20573097,Aruvikkara Dam,77.02056,8.57278,14,,,Karamana,0,-2310408,wikidata
+Q20992492,Thotapalli Barrage,83.49639,18.78472,23,,,Nagavali,0,-587388869,wikidata
+Q21161334,Nallathangal Odai Dam,77.6075,10.71083,22,3450,,,0,,wikidata
+Q2120392,Sardar Sarovar Dam,73.74722,21.83028,163,1210,,Narmada,0,1500,wikidata
+Q2131032,Ranjit Sagar Dam,75.73056,32.44278,160,617,2001,Ravi,0,15105,wikidata
+Q21643354,Dantiwada Dam,72.34056,24.33722,61,,,West Banas,0,-8028836,wikidata
+Q21855118,Somasila Dam,79.30528,14.48944,39,,,Penna,0,15748,wikidata
+Q2221841,Bheemgarh Dam,79.60444,22.34472,42.7,,,,0,15577,wikidata
+Q22676865,Sukhi Dam,73.88236,22.43908,38,,,Sukhi,0,177811,wikidata
+Q2271770,Bargi Dam,79.925,22.94167,,,,Narmada,0,1496,wikidata
+Q22952123,Damsal Dam,75.95,31.67,26,160,2001,,0,1375927,wikidata
+Q22952129,Indravati Dam,82.82844,19.27633,,,,Indravati,0,1508,wikidata
+Q22952131,Kalpong,92.96722,13.15444,,,,,0,-793425707,wikidata
+Q23808141,Manjalar Dam,77.63361,10.19556,28.3,1043,,Manjalar,0,179782,wikidata
+Q24041353,Dhanraul Dam,83.17,24.60833,,,,,0,15508,wikidata
+Q24284760,Kanhira Puzhan Dam,76.53833,10.98583,30.8,2127,,Kanchirapuzha,0,179686,wikidata
+Q2432953,Tigra Dam,78.00167,26.22139,,,,,0,15464,wikidata
+Q24938868,Veligallu Dam,78.47694,14.03139,45,,,Papagni,0,-9225466,wikidata
+Q24939141,Kalyani Dam,79.26928,13.65764,36,,,,0,179144,wikidata
+Q24948031,Tapovan Vishnugad Hydropower Plant,79.62753,30.49414,,200,,Dhauliganga,1,,wikidata
+Q24950029,Pathrala Barrage,77.39417,30.21556,,,,,0,,wikidata
+Q25203281,Chandrabhaga Dam,78.76781,21.27014,21.1,,,,0,1390934,wikidata
+Q25552566,MPR Dam,77.40944,14.87056,,,,Penner,0,178965,wikidata
+Q2638941,Farakka Barrage,87.93306,24.80444,,2304,,Ganga,0,,wikidata
+Q26782395,Nangal Dam,76.36583,31.38028,,,,Sutlej,0,175567,wikidata
+Q26793950,Nathpa Jhakri,78.5849,31.335,,,,,0,,wikidata
+Q26794130,Teia Dam,79.36667,25.31167,,,,,0,1384820,wikidata
+Q26797712,Sriram Sagar Dam,78.34113,18.96863,,,,Godavari,0,1509,wikidata
+Q26801994,Jamni Dam,78.69917,24.3625,,,,,0,177283,wikidata
+Q26801995,Rohini Dam,78.79167,24.35528,,,,,0,177284,wikidata
+Q26802861,Bodhegaon Dam,76.35944,18.85944,,,,,0,1393288,wikidata
+Q26805333,Jasia Dam,77.84556,24.33861,,,,,0,177291,wikidata
+Q26805439,Kaketa Dam,77.69528,25.89694,,,,Parbati,0,176955,wikidata
+Q26805578,Jagnair Bandhi,77.62833,26.89361,,,,,0,,wikidata
+Q26805582,Bamnai Buzurg Bandhi,77.60583,26.91417,,,,,0,,wikidata
+Q26807866,Nagwa Dam,83.38056,24.66944,,,,,0,15503,wikidata
+Q26807877,Naugarh Bandha,83.31778,24.85722,,,,,0,15498,wikidata
+Q26807889,Jagdahwa Dam,83.49111,24.98083,,,,,0,1385364,wikidata
+Q26808021,Amdaha Bandhi,83.20861,24.85722,,,,,0,,wikidata
+Q26808905,Baral Bandhi,78.88333,25.59889,,,,,0,,wikidata
+Q26809085,Sukwa Dukwa Dam,78.54278,25.18972,,,,Betwa,0,15486,wikidata
+Q26809795,Lower Khajuri Dam,82.605,25.08111,,,,,0,1385154,wikidata
+Q26810206,Kanjia Bandhi,82.23889,24.92917,,,,,0,,wikidata
+Q26810571,Ghebia Dam,78.98694,29.21083,,,,,0,,wikidata
+Q26810654,Tumaria Dam,78.94278,29.3075,,,,,0,15371,wikidata
+Q26813869,Sree Hamir Sagar Dam,72.69944,24.21472,,,,,0,,wikidata
+Q26819335,Sri Venkataraya Dam,81.51167,16.96889,,,,,0,1395240,wikidata
+Q2723522,Mullaperiyar Dam,77.14417,9.52861,53.7,,,Periyar,0,15840,wikidata
+Q2761994,Dholidhaja Dam,71.57222,22.71389,,,,,0,-561555944,wikidata
+Q27962556,Kerwa Dam,77.36517,23.17423,,,,,0,177535,wikidata
+Q28172937,Raja Lakhamagowda Dam,74.64278,16.14306,62.5,,,Ghataprabha,0,15718,wikidata
+Q28174108,Kalingarayan Anicut,77.67653,11.44217,,,,Bhavani,0,,wikidata
+Q28180176,Mukutmanipur Dam,86.77043,22.97075,,,,Kangsabati,0,15556,wikidata
+Q28232256,Gosi Khurd Irrigation Project,79.63,20.78,,,,,0,,wikidata
+Q2884997,Tipaimukh Dam,93.01528,24.23639,,,,Barak,0,,wikidata
+Q30622242,Poigai Dam,77.5086,8.2682,24,2290,,,0,-547875227,wikidata
+Q30623350,Massanjore Dam,87.3084,24.1068,47.2,,,Mayurakshi,0,15520,wikidata
+Q30625611,Karuppanadhi Dam,77.30353,9.13764,34.4,890,,Palai,0,1403146,wikidata
+Q31325277,Charowa Dam,85.3154,24.0286,,,,,0,1387018,wikidata
+Q31367984,Manimuthar Dam,77.41342,8.6538,45.7,2825,,,0,179975,wikidata
+Q31857601,Choreli Dam,79.59944,28.70778,,,,,0,,wikidata
+Q31857789,Para Raipur Bund,80.20694,25.81389,,,,,0,,wikidata
+Q31858973,Sri Ramadeva Dam,76.19639,12.8125,,,,Hemavati,0,179407,wikidata
+Q31858980,Kattepura Dam,76.04583,12.60667,,,,Kaveri,0,,wikidata
+Q31858981,Alala Anicut,76.24,12.52111,,,,Kaveri,0,1400181,wikidata
+Q31859022,Kannambadi Dam,76.57222,12.42556,,,,Kaveri,0,15797,wikidata
+Q31859260,Viyyam Dam,75.96639,10.78528,,,,,0,-6689285,wikidata
+Q33130877,Jangipur Barrage,88.05,24.5,,,,Hooghly,0,,wikidata
+Q33132362,Ropar Headworks,76.51667,30.98333,,,,Sutlej,0,,wikidata
+Q33133402,Wilson Dam,73.7575,19.54722,,,,Pravara,0,178310,wikidata
+Q33267449,Pechiparai Dam,77.30817,8.45142,46.3,555,,Kodayar,0,180010,wikidata
+Q3444765,Almatti Dam,75.888,16.331,49.3,1565,,Krishna,0,1521,wikidata
+Q3445863,Maithon Dam,86.81243,23.78532,56.1,4426,,Barakar,0,15530,wikidata
+Q3445871,Bansagar Dam,81.2875,24.19167,67.5,,,,0,1488,wikidata
+Q3446082,Parambikulam Dam,76.76417,10.37778,73.2,,,,0,15825,wikidata
+Q3446227,Perunchani Dam,77.35778,8.36444,36.3,308,,Pahrali,0,180028,wikidata
+Q3446230,Solaiyar Dam,76.88049,10.29927,,,,Nadupuni,0,179774,wikidata
+Q3512097,Pothundi Dam,76.62549,10.54488,,,,,0,179745,wikidata
+Q3524345,Temghar Dam,73.5558,18.4526,,,,,0,,wikidata
+Q3530977,Malampuzha Dam,76.68375,10.8305,38,1849,,,0,179714,wikidata
+Q3531035,Mattupetty Dam,77.12389,10.10639,85.3,,,Mudirapuzha,0,179788,wikidata
+Q3532394,Panshet Dam,73.61304,18.37836,,,,Mutha,0,15673,wikidata
+Q3532983,Banasura Sagar Dam,75.95556,11.67028,,,,Panamaram,0,-7870846,wikidata
+Q3534498,Kallanai Dam,78.8189,10.831,,,,Kaveri,0,,wikidata
+Q3536409,Linganamakki Dam,74.84627,14.17559,61.3,,,Sharavati,0,1534,wikidata
+Q3569076,Vaigai Dam,77.5897,10.0533,33.8,3474,,Vaigai,0,179796,wikidata
+Q39050522,Annaram Barrage,79.82353,18.76442,,,,Godavari,0,-802155149,wikidata
+Q390763,Koldam Dam,76.87111,31.38306,,,,Sutlej,0,,wikidata
+Q460350,Baglihar Dam,75.32778,33.16194,143,363,,Chenab,0,-102024461,wikidata
+Q4662773,Aathupalayam Dam,77.81972,11.02833,14,2850,,,0,1401658,wikidata
+Q4680593,Adan Dam,77.56307,20.42154,,,,,0,178195,wikidata
+Q4682459,Adhala Dam,74.02694,19.63972,40,,,Adula,0,178303,wikidata
+Q4684026,Adol Dam,76.98333,20.1,,,,,0,178236,wikidata
+Q4708193,Alandi Dam,73.7144,20.14317,,,,,0,-555938966,wikidata
+Q4738365,Alwandi Dam,73.5746,19.81613,,,,,0,15636,wikidata
+Q4739428,Amalocalalla Dam,79.1628,19.68911,37.8,,,,0,178294,wikidata
+Q4740201,Amaravathi Dam,77.26,10.41067,50,1095,,Amaravathi,0,179760,wikidata
+Q4740936,Ambadi Dam,75.08552,20.28478,19.3,,,Shivna,0,178214,wikidata
+Q4750846,Anagpur Dam,77.27618,28.4731,,,,,0,,wikidata
+Q4754653,Andra Valley Dam,73.64109,18.79801,,,,,0,-5855859,wikidata
+Q4761692,Aner Dam,75.1443,21.32502,47,,,Aner,0,178024,wikidata
+Q4765766,Anjanapalshi Dam,75.31538,20.29283,18.9,,,Anjan,0,178212,wikidata
+Q4765847,Anjneri Dam,73.59107,19.93498,,,,,0,-864132249,wikidata
+Q4783874,Aralakalmodi Dam,73.67112,18.99895,36.8,,,,0,-279161242,wikidata
+Q4802215,Arunawati Dam,77.74931,20.13132,,,,,0,15633,wikidata
+Q4803494,Asan Barrage,77.66556,30.43583,,,,,0,1378174,wikidata
+Q4805968,"Ashti Dam, Mahal",75.42753,17.80027,,,,,0,178545,wikidata
+Q4807576,Asolamendha Dam,79.82198,20.24204,18.1,,,,0,178224,wikidata
+Q4829926,Awashi Dam,73.27129,17.87761,,,,,0,1394313,wikidata
+Q4837827,Babhulgaon Dam,75.78103,18.32145,,,,,0,1393880,wikidata
+Q4842926,Bahula Dam,75.50436,20.47446,16.6,,,,0,1391871,wikidata
+Q4865934,Barvi Dam,73.33966,19.19272,,,,,0,15648,wikidata
+Q48725503,Peppara Dam,77.138,8.623,36.5,,,Karamana,0,179982,wikidata
+Q48725617,Maniyar Dam,76.8797,9.3296,16.8,,,Kakkattu Aar,0,-11563083,wikidata
+Q48727173,Mavur Dam,77.96139,10.13861,,,,,0,,wikidata
+Q48727244,Thirumoorthy Dam,77.154,10.485,,,,,0,179751,wikidata
+Q48728488,Servalar Dam,77.30482,8.69004,51.3,465,,,0,1403534,wikidata
+Q48728867,Veer Dam,74.11667,18.21667,,,,,0,,wikidata
+Q48728906,Chaskaman Dam,73.78556,18.96083,,,,Bhima,0,178365,wikidata
+Q48731730,Okhla Barrage,77.303,28.565,,,,Yamuna,0,,wikidata
+Q48731736,Wazirabad Barrage,77.23318,28.71245,,,,Yamuna,0,1381045,wikidata
+Q48731741,ITO Barrage,77.25519,28.62834,,,,Yamuna,0,,wikidata
+Q48732451,Masani Barrage,76.72925,28.20481,,,,,0,,wikidata
+Q4888128,Benitura Dam,76.4565,17.79286,,,,Bennetora,0,178543,wikidata
+Q4891127,Berdewadi Dam,73.61515,16.8668,,,,,0,,wikidata
+Q4900513,Bhadbhada Dam,77.37889,23.20833,,,,Ajmar,0,15548,wikidata
+Q4900535,Bhadra Dam,75.64,13.7,76.8,,,Bhadra,0,15761,wikidata
+Q4900933,Bhama Asakhed Dam,73.72146,18.83376,,,,,0,-5859718,wikidata
+Q4900934,Bham Dam,73.64528,19.65917,,,,,0,,wikidata
+Q4901399,Bhatghar Dam,73.83986,18.17716,,,,,0,15679,wikidata
+Q4901429,Bhatsa Dam,73.41737,19.51308,,,,Bhatsa,0,15642,wikidata
+Q4901497,Bhavali Dam,73.59063,19.63507,,,,Darna,0,-198187446,wikidata
+Q4901532,Bhavanisagar Dam,77.11389,11.47083,62,8797,,Bhavani,0,15811,wikidata
+Q4901780,Bhimgoda Barrage,78.18028,29.95639,,,,Ganga,0,176159,wikidata
+Q4901848,Bhivargi Dam,75.58109,17.08673,,,,,0,,wikidata
+Q4901903,Bhojapur Dam,74.05417,19.68083,,,,Malungi,0,1392636,wikidata
+Q4901990,Bhoothathankettu,76.66222,10.13639,,,,Periyar,0,179784,wikidata
+Q4902102,Bhudihal Dam,74.9871,17.30145,,,,,0,178633,wikidata
+Q4917185,Bisalpur Dam,75.45556,25.92444,,,,Banas,0,15469,wikidata
+Q4936386,Bodalkasa Dam,80.02922,21.35296,19.2,,,,0,178020,wikidata
+Q4938711,Bokani Dam,77.01167,18.45222,17,,,,0,,wikidata
+Q4944236,Bor Dahegaon Dam,74.88568,19.93656,12.1,,,,0,178251,wikidata
+Q4944237,Bor Dam,78.69919,20.97298,,,,Bor,0,178088,wikidata
+Q4945013,Borgaon Dam,78.1897,20.44632,,,,,0,178185,wikidata
+Q4945103,Bori Dam,75.03778,20.77694,14.7,,,Bori,0,178133,wikidata
+Q4946027,Borna Dam,76.5933,18.85218,,,,,0,178379,wikidata
+Q4998082,Burai Dam,74.57283,21.15338,30.6,,,Burai,0,-9067441,wikidata
+Q5069772,Chamera Dam,75.98583,32.59722,,,,Ravi,0,-226985823,wikidata
+Q5070915,Chandai Dam,79.22108,20.42206,11.9,,,,0,1391923,wikidata
+Q5071256,Chandpur Dam,79.81045,21.51843,19,,,,0,177994,wikidata
+Q5071317,Chandrabhaga Dam,77.39056,21.34167,44.7,,,,0,-7964971,wikidata
+Q5072197,Chankapur Dam,73.88344,20.49886,,,,Girna,0,178179,wikidata
+Q5074230,Chargad Dam,77.81754,21.37124,24.5,,,Chargarh,0,-7964979,wikidata
+Q5074233,Chargaon Dam,79.17572,20.39445,14.4,,,,0,178198,wikidata
+Q5092629,Cheruthoni Dam,76.96694,9.84528,138.4,,,Cheruthony,0,15833,wikidata
+Q5098879,Chilewadi Dam,73.94882,19.34385,,,,,0,-253150552,wikidata
+Q5099381,Chimmini Dam,76.4604,10.4391,,,,Karumali,0,179757,wikidata
+Q5102364,Chitri Dam,74.15949,16.07189,55.1,,,,0,-7894553,wikidata
+Q5105141,Chorkhamara Dam,79.94748,21.29092,18.5,,,,0,178029,wikidata
+Q5116109,Chulbandh Dam,80.22354,21.22884,22.8,,,,0,178037,wikidata
+Q5224085,Darna Dam,73.73719,19.76198,,,,Darna,0,15637,wikidata
+Q5252210,Dehali Dam,75.62333,21.59556,28.3,,,Kunda,0,177981,wikidata
+Q5264888,Ukai Dam,73.58944,21.24833,80.8,4927,,Tapi,0,1504,wikidata
+Q5266549,Devargan Dam,76.99485,18.33325,15.6,,,,0,178462,wikidata
+Q5268806,Dham Dam,78.44925,20.96016,,,,,0,178089,wikidata
+Q5268820,Dhamapur Dam,73.59418,16.03319,,,,,0,1396137,wikidata
+Q5268863,Dhamna Dam,75.88365,20.44708,13.1,,,,0,1391897,wikidata
+Q5268866,Dhamni Dam,73.0608,19.92512,,,,Surya,0,178254,wikidata
+Q5268942,Dhaner Dam,74.5255,20.32932,,,,,0,1392022,wikidata
+Q5269446,Dhauliganga Dam,80.572,29.9785,,270,,Dhauliganga,0,-685904922,wikidata
+Q5269506,Dheku Dam,74.93278,20.10617,20,,,,0,178237,wikidata
+Q5269689,Dhoki Dam,74.41806,19.1725,,,,,0,1393005,wikidata
+Q5269723,Dhom Dam,73.79544,17.9815,,,,,0,15684,wikidata
+Q5269929,Dhuty Dam,80.055,22.11778,17.5,,,Wainganga,0,,wikidata
+Q5272212,Dibang Dam,95.77083,28.3375,,,,Dibang,0,,wikidata
+Q5277180,Dimbhe Dam,73.7221,19.11467,,,,Ghod,0,178351,wikidata
+Q5277836,Dina Dam,80.12823,19.75423,21.5,,,,0,178286,wikidata
+Q5289698,Dolwahal Dam,73.22041,18.42604,,,,Kundalika,0,1393752,wikidata
+Q5295820,Dongargaon Dam,79.40094,19.59473,,,,Adichhaogar,0,,wikidata
+Q5302740,Dowleswaram Barrage,81.75615,16.93631,,,,,0,,wikidata
+Q5311743,Dudhawa Dam,81.77167,20.30778,30.5,,,Mahanadi,0,178210,wikidata
+Q5313902,Dumkhar Dam,76.66833,34.46917,,,,Indus,0,,wikidata
+Q5316418,Durgapur Barrage,87.3023,23.4754,,,,Damodar,0,,wikidata
+Q5350372,Ekburji Dam,77.10111,20.04477,,,,,0,178243,wikidata
+Q5350576,Ekrukh Dam,75.91498,17.74026,,,,,0,178557,wikidata
+Q5384823,Irai Dam,79.30481,20.16774,,,,,0,15632,wikidata
+Q5518537,Galhati Dam,75.73854,19.51394,13.1,,,Galati,0,178313,wikidata
+Q5521057,Gangapur Dam,73.66715,20.02606,,,,Godavari,0,15634,wikidata
+Q5521182,Gangrel Dam,81.56972,20.61667,,,,Mahanadi,0,15621,wikidata
+Q5555549,Ghanewadi Dam,75.8538,19.90877,15,,,,0,178257,wikidata
+Q5555783,Gharni Dam,76.82649,18.38033,15,,,Gharni,0,178453,wikidata
+Q5556805,Ghod Dam,74.49237,18.67796,29.1,,,Ghod,0,15663,wikidata
+Q5556942,Ghorazari Dam,79.6344,20.53984,23.6,,,,0,178173,wikidata
+Q55623851,Morwan Dam,75.00377,24.62901,,,,Gambhiri,0,177233,wikidata
+Q55628616,Parban Dam Project,76.51,24.62,,,,,0,,wikidata
+Q55631126,Rajeev Sagar Dam,79.5473,21.5442,,,,Bawanthadi,0,-538529979,wikidata
+Q55634184,Sukhanand Sagar Dam,74.8486,24.67613,,,,,0,,wikidata
+Q5564268,Girija Dam,75.20886,20.06173,19.1,,,,0,,wikidata
+Q5578070,Goki Dam,77.91779,20.30084,,,,,0,178213,wikidata
+Q5618842,Gunjwani Dam,73.61946,18.30143,,,,,0,-243997054,wikidata
+Q56234945,Kakki Dam,77.14222,9.325,116.1,,,Kakki,0,-11561347,wikidata
+Q5623992,Dnyanganga Dam,76.41602,20.53965,35.7,,,Arda,0,178172,wikidata
+Q56277811,Kodaganar Dam,77.97222,10.59444,12.8,2662,,Kudakanar,0,179739,wikidata
+Q5647880,Hanga Dam,74.48167,18.9925,15.8,,,,0,1393177,wikidata
+Q5654119,Haranbari Dam,74.02914,20.79718,,,,Mosam,0,178129,wikidata
+Q5659784,Harni Dam,76.09866,17.82983,,,,,0,-55683356,wikidata
+Q5678703,Hasdeo Bango Dam,82.598,22.605,,,,Hasdeo,0,1497,wikidata
+Q5681701,Hatnur Dam,75.9457,21.0728,25.5,,,Tapi,0,15611,wikidata
+Q5748140,Hetwane Dam,73.18109,18.72219,,,,Bhogeshwari,0,178398,wikidata
+Q5986057,Ichari Dam,77.79111,30.61361,59,155,,Tons,0,1377828,wikidata
+Q5987627,Idamalayar Dam,76.70583,10.22167,102,373,,Idamalayar,0,15828,wikidata
+Q6026995,Indrapuri Barrage,84.1344,24.8369,,,,Son,0,,wikidata
+Q60742990,Sarju Sagar Dam,75.41944,27.65056,,,,,0,,wikidata
+Q60748780,Kalisindh Dam,76.37819,24.80692,,,,,0,,wikidata
+Q60765702,Dholi Dam,73.32167,21.71194,36,,,Madhumati,0,177966,wikidata
+Q60766702,New Okhla Barrage,77.31093,28.54591,,,,Yamuna,0,,wikidata
+Q60767073,Ithai Barrage,93.83646,24.42506,,,,Manipur,0,,wikidata
+Q60774833,Kolab Dam,82.60028,18.78833,,,,,0,15662,wikidata
+Q6078930,Isapur Dam,77.37645,19.76425,48,,,,0,15638,wikidata
+Q6094688,Itiadoh Dam,80.167,20.801,29.9,505,,Gadhavi,0,15616,wikidata
+Q6124440,Jakapur Dam,76.5671,17.83821,,,,,0,178538,wikidata
+Q6126664,Jalaput Dam,82.54694,18.45389,60.6,,,,0,15670,wikidata
+Q6127058,Jam Dam,78.64531,21.21775,24,,,,0,178038,wikidata
+Q61372492,Gavi Dam,77.16,9.4412,,,,,0,-286404097,wikidata
+Q61372493,Anathode Dam,77.15056,9.34167,51.8,,,Kakki Ar,0,-11561347,wikidata
+Q61372494,Erattayar Dam,77.10556,9.80972,19.8,,,,0,-308306281,wikidata
+Q61372507,Pamba Dam,77.16,9.39028,57.2,,,Pamba,0,1402924,wikidata
+Q61372548,Kullar Dam,77.16472,9.45028,,,,,0,-286404097,wikidata
+Q61372553,Veluthodu Dam,77.03968,9.30162,,,,,0,,wikidata
+Q61372568,R. A. Headworks,77.06711,10.06808,,,,Mudirapuzha,0,,wikidata
+Q61372604,Meenkara Dam,76.7975,10.62417,18.9,,,Gayathri,0,1401926,wikidata
+Q61372741,Cheerakuzhi Dam,76.43418,10.70206,,,,,0,,wikidata
+Q6147897,Jamkhed Dam,77.46953,18.62939,16.9,,,,0,-7918676,wikidata
+Q6147901,Jamkhedi Dam,74.10294,21.00288,,,,Jamkher,0,-301962924,wikidata
+Q6155920,Januna Dam,77.03728,20.47849,11.9,,,,0,,wikidata
+Q6165952,Jawahar Sagar Dam,75.67836,25.03714,,,,Chambal,0,177071,wikidata
+Q6166012,Jawai Dam,73.15659,25.07051,,,,,0,-9542781,wikidata
+Q6167482,Jayakwadi Dam,75.37,19.48575,41.3,,,Godavari,0,1507,wikidata
+Q62030646,Dhanikhari Dam,92.67639,11.57194,,,,,0,,wikidata
+Q62032014,Meghadri Gedda Dam,83.1928,17.75896,,,,,0,178549,wikidata
+Q62032868,Wyra Project,80.36917,17.20167,,,,,0,15700,wikidata
+Q62033016,Palair Dam,79.91472,17.14722,,,,,0,-552221840,wikidata
+Q62033088,Singotam Dam,78.27667,16.16917,,,,,0,1396018,wikidata
+Q62033167,Tippayapalem reservoir,79.16667,15.69056,,,,,0,,wikidata
+Q62033240,Dindi reservoir,78.67944,16.54056,,,,Dindi,0,15708,wikidata
+Q62033430,Paleru Reservoir,78.10028,15.21167,,,,,0,-638323605,wikidata
+Q62033480,Rallapadu reservoir,79.7175,15.05472,,,,,0,-8493779,wikidata
+Q62033506,Nakkalagandi Dam,79.36694,15.05667,,,,,0,-613122288,wikidata
+Q62033690,Koilsagar,77.77722,16.71056,,,,Okacheti Vagu,0,178708,wikidata
+Q62033966,Mallimadugu Dam,79.5225,13.67639,,,,,0,1398283,wikidata
+Q62051192,Kalangi Reservoir,79.795,13.60778,,,,Kalangi,0,179155,wikidata
+Q62051240,Pincha Dam,79.0,13.90917,,,,Pincha,0,179107,wikidata
+Q62051295,Bhairavanitippa,76.84056,14.54333,,,,,0,15747,wikidata
+Q63144096,Vykuntapuram Barrage,80.40361,16.59028,,,,Krishna,0,,wikidata
+Q6345812,Kadwa Dam,73.79384,19.75552,,,,Kadva,0,178285,wikidata
+Q6353128,Kalisarar Dam,80.45302,21.17663,25.3,,,,0,178043,wikidata
+Q6354846,Kalyan Dam,76.0282,19.85191,16.5,,,,0,178267,wikidata
+Q6354950,Kalyangirija Dam,76.15695,19.83309,22.1,,,,0,178271,wikidata
+Q6355953,Kamaraj Sagar Dam,76.65194,11.44417,36,107,,,0,179632,wikidata
+Q6358744,Kamleshwar Dam,70.66143,21.19214,26.2,,,,0,1391055,wikidata
+Q6361260,Kandaleru Dam,79.62472,14.33528,,,,,0,15751,wikidata
+Q6362997,Kanher Dam,73.87421,17.75885,,,,Venna,0,15688,wikidata
+Q6363006,Kanholibara Dam,78.83814,20.93937,21.1,,,,0,178091,wikidata
+Q6364249,Kanoli Dam,74.78383,20.65586,,,,Kanoli,0,178154,wikidata
+Q6367854,Karadkhed Dam,77.48677,18.47648,20.8,,,,0,178440,wikidata
+Q6368499,Karanjwan Dam,73.76397,20.29098,,,,,0,15628,wikidata
+Q6373288,Karpara Dam,76.62887,19.51071,,,,Kapra,0,178311,wikidata
+Q6373789,Karwand Dam,74.96449,21.45269,39.3,,,Arunavati,0,178009,wikidata
+Q6373791,Karwappa Dam,80.18577,20.13578,35,,,,0,,wikidata
+Q6374491,Kashypi Dam,73.60123,20.06927,,,,,0,-1762045,wikidata
+Q6375100,Katangi Dam,80.16861,21.3197,13.7,,,,0,,wikidata
+Q6375939,Katepurna Dam,77.15681,20.48018,29.5,,,Katepurna,0,15624,wikidata
+Q6379480,Kawadas Dam,72.99556,19.92556,28.1,,,Surya,0,178253,wikidata
+Q6386799,Kelzar Dam,73.97337,20.65175,,,,Aram,0,178157,wikidata
+Q6399045,Khairbandha Dam,80.07003,21.48322,18.2,,,,0,178002,wikidata
+Q6399056,Khairi Dam,75.43319,18.60706,18.9,,,,0,178418,wikidata
+Q6400240,Khandeshar Dam,75.42494,18.5038,,,,,0,178434,wikidata
+Q6400250,Khandoli Dam,86.34861,24.23944,,,,,0,177315,wikidata
+Q6400821,Khasapur Dam,75.4809,18.30582,,,,,0,178468,wikidata
+Q6401228,Khekaranalla Dam,78.95008,21.54151,24.5,,,,0,177991,wikidata
+Q6401983,Khodiyar Dam,71.04583,21.35694,,,,,0,178019,wikidata
+Q6402859,Khuga Dam,93.15,24.3,,,,,0,,wikidata
+Q6425230,Kodasalli Dam,74.53528,14.91944,52.1,,,Kali,0,-4811447,wikidata
+Q6425352,Kodiveri Dam,77.29639,11.47306,,,,Bhavani,0,,wikidata
+Q6427062,Kolar Dam,78.80653,21.40375,30.1,,,,0,178014,wikidata
+Q6427328,Kolkewadi Dam,73.6438,17.473,,497,,,0,178605,wikidata
+Q6428789,Konar Dam,85.775,23.94111,57.6,,,,0,15526,wikidata
+Q6431325,Koradi Dam,76.50438,20.21102,19.3,,,,0,178225,wikidata
+Q6431532,Kordi Dam,74.03306,21.23036,27.8,,,,0,1390994,wikidata
+Q6433784,Kota Barrage,75.82734,25.17575,,,,Chambal,0,177071,wikidata
+Q6433939,Koteshwar Dam,78.49806,30.26028,,,,Bhagirathi,0,,wikidata
+Q6437518,Krishnagiri Dam,78.18528,12.47556,29.3,991,,Ponnaiyar,0,179471,wikidata
+Q6441733,Kudnur Dam,74.42488,15.97634,21,,,,0,,wikidata
+Q6444346,Kundlika Dam,76.12737,18.94016,28.4,,,,0,178368,wikidata
+Q6444358,Kundrala Dam,77.31485,18.599,18.5,,,,0,178419,wikidata
+Q6445419,Kuppanatham Dam,78.77,12.42,25.2,750,,,0,,wikidata
+Q6446105,Kurje Dam,72.94926,20.07572,,,,,0,178239,wikidata
+Q6446238,Kurnur Dam,76.21556,17.61683,,,,Bori,0,-305519540,wikidata
+Q64547462,Bagheri Ka Naka,73.59516,24.91115,,,,Banas,0,,wikidata
+Q65066976,Mansi Wakal Dam,73.48793,24.47652,,,,Urasiya,0,-8310671,wikidata
+Q65066995,Sei Dam,73.19808,24.71922,,,,Sai,0,177196,wikidata
+Q65117606,Gosunda Dam,74.52306,24.82651,,,,Berach,0,,wikidata
+Q6693693,Lower Panzara Dam,74.45308,20.94216,31.8,,,Panzara,0,-207845204,wikidata
+Q6693738,Lower Pus Dam,77.66622,19.83144,,,,Pus,0,178276,wikidata
+Q6693863,Lower Tapi Dam,75.0004,21.18696,,,,Tapi,0,,wikidata
+Q6693887,Lower Wardha Dam,78.25944,20.87833,27.8,,,Wardha,0,-7945082,wikidata
+Q6693928,Lower Wunna Dam,79.05294,20.84001,,,,,0,15614,wikidata
+Q6727748,Madikheda Dam,77.85278,25.55556,,1072,,,0,,wikidata
+Q6732996,Mahamadwadi Dam,73.88477,16.20358,,,,,0,,wikidata
+Q6738770,Makardhokada Dam,79.19907,20.86394,18.8,,,,0,178112,wikidata
+Q6741265,Malangaon Dam,74.09531,21.08659,23.8,,,Kan,0,178055,wikidata
+Q6743891,Malkhed Dam,77.9068,20.83699,17.1,,,,0,178116,wikidata
+Q6746942,Manar Dam,77.31662,18.83814,27,,,,0,15660,wikidata
+Q6748424,Maneri Dam,78.52861,30.73917,,,,Bhagirathi,0,-90683517,wikidata
+Q6748677,Mangalam Dam,76.535,10.50917,16.9,,,,0,179749,wikidata
+Q6749015,Mangi Dam,75.17846,18.46469,,,,Kanola,0,178441,wikidata
+Q6750356,Manjara Dam,75.61445,18.65741,,,,Manjira,0,178408,wikidata
+Q6753384,Manyad Dam,74.79225,20.47964,32.5,,,Manyad,0,178182,wikidata
+Q6782221,Mas Dam,76.66244,20.60271,17.7,,,,0,178158,wikidata
+Q6782505,Masalga Dam,76.71689,18.24301,12.4,,,,0,178478,wikidata
+Q6786153,Matatila Dam,78.37306,25.09806,,,,Betwa,0,15490,wikidata
+Q6787723,Matoba Dam,74.29611,18.51361,17.5,,,,0,178432,wikidata
+Q6808071,Peechi Dam,76.37,10.53,40.9,,,Manali,0,179746,wikidata
+Q6809204,Mehakari Dam,75.00285,18.86715,27.6,,,,0,178378,wikidata
+Q6826865,Mhaswad Dam,74.87346,17.59113,,,,Manganga,0,15690,wikidata
+Q6841641,Middle Vaitarna Dam,73.43409,19.7049,,,,Vaitarna,0,,wikidata
+Q69091,Tehri Dam,78.48056,30.37778,260.5,,,Bhagirathi,0,15304,wikidata
+Q6909221,Morana Dam,73.83488,17.29166,,,,Moma,0,-551078958,wikidata
+Q6909472,Morbe Dam,73.24619,18.92577,,,,,0,-1844556,wikidata
+Q6933400,Mukane Dam,73.64312,19.81431,,,,,0,15635,wikidata
+Q6933701,Mula Dam,74.52955,19.32931,,,,Mula,0,15644,wikidata
+Q6934337,Mulshi Dam,73.46495,18.54407,,,,,0,15668,wikidata
+Q6939631,Murrum Silli Dam,81.66167,20.53806,,,,,0,15622,wikidata
+Q6958418,Nagan Dam,73.97501,21.20569,,,,Nagan,0,-632760281,wikidata
+Q6959104,Nagyasakya Dam,74.60408,20.34686,,,,Panjhan,0,178200,wikidata
+Q6963398,Nanduri Dam,73.89452,20.42147,,,,,0,-555920202,wikidata
+Q6965574,Narayanpur Dam,76.22444,16.17833,,,,,0,15715,wikidata
+Q6982906,Nawegaonbandh Dam,80.12741,20.91104,11.6,,,,0,178094,wikidata
+Q6983148,Nayka Dam,71.475,22.67278,15,,,,0,-561342376,wikidata
+Q6983265,Nazare Dam,74.18717,18.29956,,,,Karha,0,178472,wikidata
+Q7021500,Neyyar Dam,77.14583,8.53472,56,,,Neyyar,0,179998,wikidata
+Q7037490,Nilwande Dam,73.90139,19.54611,74.5,,,Pravara,0,,wikidata
+Q7039970,Nirguna Dam,76.85419,20.34205,25.7,,,Nirguna,0,178201,wikidata
+Q7042101,Nizam Sagar,77.92389,18.2025,,,,Manjira,0,1511,wikidata
+Q7099918,Orathuppalayam Dam,77.53972,11.10861,21.7,2290,,Noyyal,0,179679,wikidata
+Q7110010,Ottu Barrage,74.91056,29.48917,,,,,0,-132558351,wikidata
+Q7116524,Ozarkhed Dam,73.87589,20.28003,,,,Unanda,0,178215,wikidata
+Q7118026,PABR Dam,77.29972,14.79056,,,,Penna,0,178979,wikidata
+Q7125408,Pakadiguddam Dam,79.048,19.69173,19,,,,0,1392614,wikidata
+Q7126748,Palasdari Dam,73.32059,18.88072,,,,,0,,wikidata
+Q7126756,Palashi Dam,74.41,19.26194,14,,,Palashi,0,1392929,wikidata
+Q7127667,Palkhed Dam,73.88344,20.19112,,,,Kadva,0,178226,wikidata
+Q7130315,Panchet Dam,86.74694,23.67806,45,6777,,Damodar,0,15534,wikidata
+Q7130622,Pandherbodi Dam,79.27322,20.81261,15.2,,,,0,178121,wikidata
+Q7130687,Pandoh Dam,77.06694,31.67139,76,,,Beas,0,1375924,wikidata
+Q7132000,Panzara Dam,74.099,20.93123,33.5,,,,0,178093,wikidata
+Q7132471,Papanasam Dam,77.31099,8.65107,18,409,,,0,179974,wikidata
+Q7136955,Pargaon Ghatshil Dam,75.3578,19.11821,22.5,,,Kinha,0,178350,wikidata
+Q7142065,Pashulok Barrage,78.28833,30.07417,,,,Ganga,0,1378722,wikidata
+Q7144718,Pathari Dam,75.82137,18.3208,,,,,0,1393881,wikidata
+Q7164999,Pentakali Dam,76.47492,20.27068,23.6,,,Penganga,0,-118136994,wikidata
+Q7171069,Perumpallam Dam,77.30444,11.56194,17.9,2060,,,0,1401274,wikidata
+Q7178324,Pethwadaj Dam,77.31763,18.77536,18.9,,,,0,178390,wikidata
+Q7194686,Pimpalgaon Joge Dam,73.83677,19.32475,,,,,0,15646,wikidata
+Q7227766,Pong Dam,75.94667,31.97139,132.6,,,,0,1423,wikidata
+Q7227882,Ponmudi Dam,77.05667,9.96028,59,,,Pannaiyar,0,179806,wikidata
+Q7229110,Popatkhed Dam,77.08441,21.20421,42.6,,,,0,-7964976,wikidata
+Q7234893,Pothara Dam,79.04114,20.55822,,,,Pothra,0,178167,wikidata
+Q7238160,Prakasam Barrage,80.605,16.50611,22.2,,,Krishna,0,,wikidata
+Q7238204,Prakasha Barrage Dam,74.34556,21.51194,27.4,,,Tapi,0,,wikidata
+Q7259059,Pujaritola Dam,80.42404,21.2122,19.2,,,,0,178036,wikidata
+Q7259321,Pulichinthala Project,80.05667,16.77083,,,,Krishna,0,-101360280,wikidata
+Q7259877,Punad Dam,73.94702,20.61531,,,,,0,1391726,wikidata
+Q7260128,Punegaon Dam,73.83469,20.35988,,,,,0,178199,wikidata
+Q7261325,Purmepeda Dam,74.68502,20.73163,24.7,,,Bori,0,178143,wikidata
+Q7261329,Purna Dam,77.76444,21.36833,45.4,,,Purna,0,-7964978,wikidata
+Q7280216,Radhanagari Dam,73.96,16.40611,38.4,,,Bhogawati,0,15712,wikidata
+Q7286120,Rajghat Dam,78.23389,24.76278,,,,Betwa,0,15502,wikidata
+Q7289490,Ramganga Dam,78.75861,29.51944,,715,,Ramganga,0,15361,wikidata
+Q7290325,Ramtek Dam,79.37823,21.3811,22.2,229,,Sur,0,15604,wikidata
+Q7290656,Rana Pratap Sagar Dam,75.58139,24.91778,,,,Chambal,0,1481,wikidata
+Q7292620,Ranganadi Dam,93.8167,27.3428,68,,,Panyor,0,,wikidata
+Q7292651,Rangawali Dam,73.86443,21.06153,,,,,0,178059,wikidata
+Q7292850,Rangit Dam,88.29218,27.29454,,,,Rangit,0,,wikidata
+Q7313195,Rengali Dam,85.0325,21.27667,,1040,,Brahmani,0,1503,wikidata
+Q7378699,Rui Chatrapati Dam,74.56167,18.92694,10.8,,,,0,1393228,wikidata
+Q7400116,Saikheda Dam,78.47534,20.11268,,,,Kuni,0,178235,wikidata
+Q7402851,Sakat Dam,75.50218,18.38753,,,,,0,178452,wikidata
+Q7403043,Sakol Dam,76.89417,18.30708,17.6,,,,0,178469,wikidata
+Q7403509,Salal Hydroelectric Power Station,74.80964,33.13997,,,,Chenab,0,175039,wikidata
+Q7403717,Salaulim Dam,74.17889,15.21306,42.5,,,,0,15738,wikidata
+Q7423090,Sarang Kheda Dam,74.53159,21.42447,,,,Tapi,0,,wikidata
+Q7426132,Sathanur Dam,78.8479,12.1843,44.8,786,,,0,15800,wikidata
+Q7426450,Satpula,77.2235,28.53173,,,,,0,,wikidata
+Q7427964,Savatri Dam,73.48098,17.97916,,,,Savitri,0,1394209,wikidata
+Q7454973,Serlui B Dam,92.76847,24.33838,,,,Serlui,0,-9218434,wikidata
+Q7461442,Shahanoor Dam,77.32297,21.25807,56.5,,,,0,178031,wikidata
+Q7488780,Shanmuganathi Dam,77.35427,9.73208,20,638,,Shanmuga,0,-425763362,wikidata
+Q7495648,Shetfal Dam,74.96251,18.02236,,,,,0,178510,wikidata
+Q7498981,Shirsufal Dam,74.61489,18.34145,,,,,0,178460,wikidata
+Q7499034,Shirvata Dam,73.4574,18.81076,,,,,0,15661,wikidata
+Q7499327,Shivana Takli Dam,75.08366,20.11667,14.8,,,Shivna,0,-7936242,wikidata
+Q7508153,Siddheshwar Dam,76.95607,19.59054,38.3,,,Purna,0,15640,wikidata
+Q7521622,Sina Dam,74.9408,18.82466,28.5,,,Sina,0,178382,wikidata
+Q7522326,Sindphana Dam,75.3896,18.99339,18.5,,,Sindphana,0,1393175,wikidata
+Q7524285,Singur Dam,77.9278,17.7496,,,,Manjira,0,1515,wikidata
+Q7530600,Sirpur Dam,80.45013,21.03157,24.7,,,,0,15612,wikidata
+Q7530696,Siruvani Dam,76.642,10.9767,57,,,Siruvani,0,179689,wikidata
+Q7560754,Sonal Dam,77.2065,20.32302,,,,Adan,0,178209,wikidata
+Q7560914,Sondur Dam,82.10333,20.2275,26.7,,,Sondur,0,15629,wikidata
+Q7562419,Sonwad Dam,74.83533,21.06715,18.6,,,,0,178058,wikidata
+Q7635775,Sukhana Dam,75.5158,19.8055,18.9,,,,0,178277,wikidata
+Q7635851,Suki Dam,75.898,21.3072,,,,Suki,0,178025,wikidata
+Q7636855,Sulwade Barrage Dam,74.8006,21.302,29,,,Tapi,0,-288456378,wikidata
+Q7641875,Supa Dam,74.5267,15.2761,101,,,Kali,0,15736,wikidata
+Q7649376,Susri Dam,74.4967,21.5967,,,,Susari,0,,wikidata
+Q7676800,Tajewala Barrage,77.56278,30.29639,,,,Yamuna,0,,wikidata
+Q7678863,Talamba Dam,73.8902,16.0412,,,,,0,,wikidata
+Q7682513,Tandula Dam,81.218,20.703,25,,,,0,15620,wikidata
+Q7683755,Tansa Dam,73.2624,19.5589,,,,,0,15641,wikidata
+Q7685409,Tarandale Dam,73.67194,16.30111,48,,,,0,,wikidata
+Q7689226,Tawarja Dam,76.4697,18.3094,14.6,,,Tawarja,0,,wikidata
+Q7698020,Tembhapuri Dam,75.1913,19.7424,17.8,,,,0,-555080340,wikidata
+Q7700920,Tenughat Dam,85.8319,23.73,50.6,,,,0,15532,wikidata
+Q7702920,Terna Dam,76.1204,18.3293,,,,Terna,0,178461,wikidata
+Q7710608,Thanneermukkom Bund,76.39985,9.67428,,,,Vembanad,0,-38562,wikidata
+Q7781386,Thenmala Dam,77.07,8.95472,,,,Kallada,0,15849,wikidata
+Q7786656,Thokarwadi Dam,73.5353,18.9004,,,,,0,15659,wikidata
+Q7801903,Tikhol Dam,74.4244,19.1419,18.5,,,,0,1393033,wikidata
+Q7802028,Tilaiya Dam,85.5211,24.3239,,,,Barakar,0,15515,wikidata
+Q7802055,Tilari Dam,74.1213,15.7599,22.7,,,Tilari,0,-7894549,wikidata
+Q7802789,"Tillari Dam, Dodamarg",74.3433,15.7987,38,,,,0,178854,wikidata
+Q7809291,Tiru Dam,77.0736,18.5555,20.8,,,Tiru,0,,wikidata
+Q7809511,Tisangi Dam,75.2182,17.616,,,,,0,178578,wikidata
+Q7809555,Tisgaon Dam,73.9528,20.2581,,,,,0,1392087,wikidata
+Q7810724,Tlawng Dam,92.6512,23.6363,,,,Tlawng,0,,wikidata
+Q7828341,Totladoh Dam,79.23199,21.65883,74.5,,,Pench,0,15600,wikidata
+Q7851765,Tuirial Dam,92.886,24.3565,,,,Tuirial,0,,wikidata
+Q7852384,Tulshi Dam,72.9186,19.1886,26,,,,0,1392990,wikidata
+Q7852413,Tultuli Dam,80.238,20.3633,21.6,,,,0,,wikidata
+Q7853026,Tungabhadra Dam,76.33787,15.2612,49.4,2443,,,0,1526,wikidata
+Q7878222,Ujjani Dam,75.12,18.0739,,,,Bhima,0,1513,wikidata
+Q7881010,Uma Dam,77.4011,20.6042,20.4,,,Uma,0,178159,wikidata
+Q7898460,Upper Anaicut,78.57707,10.88567,,,,Kaveri,0,,wikidata
+Q7898619,Upper Dudhana Dam,75.69472,19.91667,18,,,Dudhana,0,-7937669,wikidata
+Q7898874,Upper Pus Dam,77.4506,20.0057,,,,,0,178245,wikidata
+Q7898979,Upper Vaitarana Dam,73.5429,19.8143,,,,,0,15636,wikidata
+Q7898997,Upper Wardha Dam,78.0572,21.2764,39.9,,,Wardha,0,15606,wikidata
+Q7900520,Uri Dam,74.1854,34.1444,,,,Jhelum,0,,wikidata
+Q7902588,Utawali Dam,76.7232,20.4146,26.1,,,,0,1391925,wikidata
+Q7903411,Uttarmand Dam,74.0193,17.4045,,,,,0,,wikidata
+Q7908328,Vadiwale Dam,73.51,18.8247,,,,,0,178383,wikidata
+Q7908887,Vaitarna Dam,73.2906,19.6708,,,,Vaitarna,0,178296,wikidata
+Q7915472,Varasgaon Dam,73.61244,18.38689,,,,Mutha,0,15673,wikidata
+Q7917603,Vazhani Dam,76.307,10.637,26.9,,,,0,1401923,wikidata
+Q7929035,Vihar Dam,72.9106,19.1514,25.6,,,,0,178346,wikidata
+Q7935610,Visapur Dam,74.5827,18.8036,,,,,0,178385,wikidata
+Q7936052,Vishwamitri Dam,76.77,20.4138,21.1,,,,0,1391934,wikidata
+Q7958931,Wadaj Dam,73.8491,19.1523,,,,,0,178343,wikidata
+Q7959284,Wadishewadi Dam,74.5897,21.1519,,,,Burai,0,,wikidata
+Q7959552,Waghad Dam,73.7166,20.2221,,,,,0,178221,wikidata
+Q7959554,Waghadi Dam,78.3078,20.2635,,,,Waghari Nala,0,178216,wikidata
+Q7959567,Waghur Dam,75.7098,20.9266,13.6,690,,Vaghur,0,,wikidata
+Q7961143,Waki Dam,75.7306,20.7947,,,,,0,1391583,wikidata
+Q7961198,Wakod Dam,75.497,20.1667,14.3,,,,0,,wikidata
+Q7961298,Walayar Dam,76.85194,10.84444,20.4,1478,,,0,179713,wikidata
+Q7961506,Waldevi Dam,73.6733,19.8989,,,,,0,-130894815,wikidata
+Q7966865,Walwan Dam,73.4272,18.7718,,,,,0,178391,wikidata
+Q7966993,"Wan Dam, Ambejogai",76.43333,18.86972,20.3,,,Wan,0,178377,wikidata
+Q7966994,"Wan Dam, Akola",76.7768,21.186,67.7,,,Wan,0,178041,wikidata
+Q7967294,Wandri Dam,72.9539,19.6149,,,,,0,178304,wikidata
+Q8039263,Wunna Dam,78.87222,21.14444,18.2,,,Vena,0,178050,wikidata
+Q8051074,Yedgaon Dam,74.0036,19.1718,,,,Kukadi,0,178342,wikidata
+Q8051446,Yelavi Dam,75.2993,17.191,,,,,0,1394977,wikidata
+Q8051454,Yeldari Dam,76.7319,19.7197,,,,Purna,0,15639,wikidata
+Q8052533,Yeralwadi Dam,74.486,17.5305,,,,Yerala,0,178598,wikidata
+Q81912596,Remal Dam,85.92694,21.19861,34,1454,,,0,178039,wikidata
+Q83436,Bhakra Dam,76.43333,31.41083,225.6,520,,Sutlej,0,15194,wikidata
+Q85743466,Asurankundu Dam,76.29553,10.68523,,,,,0,-5499769,wikidata
+Q85773365,Kalammawadi Dam,74.01667,16.35,,,,,0,15713,wikidata
+Q96391391,Madhopur Headworks,75.60618,32.37552,,820,,Ravi,0,,wikidata
+Q96404946,Sanjeevaiah Sagar,77.6191,15.6935,19,,,Handri,0,15729,wikidata
+Q97175381,Willingdon Dam,70.48094,21.50458,,,,,0,,wikidata
+Q97235541,Machagora Dam,79.17444,22.12306,,,,Pench,0,-576418714,wikidata
+Q97276962,Panam Dam,73.71714,23.05389,56.4,,,Panam,0,-8026438,wikidata
+Q98801478,Kumbharves Dam,73.85752,18.52478,,,,Mutha,0,,wikidata
+osm11084610,Konda Pochamma Sagar Dam,78.68343,17.74904,,,,,0,-801963405,osm
+osm111321618,,73.6851,24.59198,,,,,0,177237,osm
+osm11348228,,83.1716,17.67756,,,,,0,178569,osm
+osm11551768,Sri Komaravelli Mallanna Sagar,78.7576,17.92357,,,,,0,,osm
+osm11551779,Ananthagiri Online storage Dam,78.9051,18.26634,,,,,0,,osm
+osm11552117,,79.21502,18.721,,,,,0,178399,osm
+osm11552118,Medigadda Barrage,80.05672,18.71476,,,,Godavari,0,,osm
+osm11555532,Singa Samudram Cheruvu,78.60021,18.36512,,,,,0,1393836,osm
+osm117765326,bellagaya Dam,84.65095,19.34478,,,,,0,1392861,osm
+osm132558294,Harike Barrage,74.94701,31.14507,,,,Sutlej,0,-132558295,osm
+osm135882495,Podagada Dam,82.80893,19.23064,,,,,0,1508,osm
+osm135955950,Pochampad Dam,78.33089,18.97138,,,,,0,1509,osm
+osm161136360,,85.38957,22.62031,,,,,0,177667,osm
+osm164753503,Hesaraghatta Dam,77.48777,13.1423,,,,Arkavati,0,179341,osm
+osm1709582,Jargo Dam,82.9403,25.02491,,,,,0,15492,osm
+osm172135658,Nimoo Bazgo Hydroelectric Plant,77.18478,34.2152,,,,Indus,0,,osm
+osm172398168,,80.51697,18.17226,,,,,0,178490,osm
+osm172423024,,82.40579,17.28627,,,,,0,178634,osm
+osm172438216,Thandava Dam,82.46158,17.62106,,,,,0,178577,osm
+osm189011773,,74.82658,14.19205,,,,Sharavati,0,1397706,osm
+osm189980801,,73.15677,17.63774,,,,,0,-189980803,osm
+osm190116719,,73.12369,17.87358,,,,,0,-7915520,osm
+osm202486629,,77.33668,12.87508,,,,Arkavati,0,179396,osm
+osm204007353,Saddle Dam,78.77822,29.53225,,,,,0,15361,osm
+osm215350682,,80.65691,17.67827,,,,Kinnerasani,0,15689,osm
+osm216824132,Markonahally Dam,76.88124,12.93249,,,,Shimsha,0,179386,osm
+osm226593709,,79.13096,21.41724,,,,,0,1390802,osm
+osm226771900,,78.87944,20.96569,,,,,0,-226771915,osm
+osm226771908,Dongargaon Dam,78.68334,20.91856,,,,,0,1391449,osm
+osm228865464,Fulbari Mahananda Barrage,88.4004,26.64509,,,,Mahananda,0,,osm
+osm230571173,,77.75391,12.45909,,,,,0,-230571172,osm
+osm231257002,,83.36467,26.17961,,,,,0,176905,osm
+osm231807833,Uri Ii,74.03148,34.09187,,,,Jhelum,0,,osm
+osm238798568,Kaliasot Dam,77.40883,23.19739,,,,Ajmar,0,177519,osm
+osm241131808,,85.11749,19.72334,,,,,0,1392590,osm
+osm241131809,,85.07677,19.79906,,,,,0,178278,osm
+osm250018428,,75.96677,16.87706,,,,,0,1395349,osm
+osm252716100,Saddle Dam,77.06385,8.94691,,,,,0,15849,osm
+osm253373208,,76.5535,16.01383,,,,Maski,0,-253373207,osm
+osm263336103,Bhurkud Nivas,72.92307,20.12068,,,,,0,,osm
+osm263825081,,79.16147,17.74821,,,,,0,-799073647,osm
+osm265868497,Chapoli Dam,74.04451,15.02588,,,,,0,1396988,osm
+osm269001331,Mari Kanive Dam,76.48914,13.8885,,,,Vedavati,0,15760,osm
+osm271859995,,76.4444,11.97563,,,,Nugu,0,179553,osm
+osm273312611,Gerusoppa Dam,74.67553,14.25119,,,,Sharavati,0,-3642545,osm
+osm280420529,,75.98325,20.70755,,,,Sur,0,-556513799,osm
+osm293948943,Mottorka check Dam,75.10784,12.30859,,,,,0,,osm
+osm294169575,,75.22837,12.05024,,,,,0,179544,osm
+osm295476704,,73.38898,20.71248,,,,,0,178149,osm
+osm302714566,Hattikuni Dam,77.16826,16.87687,,,,Hattikuni,0,1395344,osm
+osm307409548,Harobele Dam,77.43996,12.42335,,,,Arkavati,0,-445223956,osm
+osm316835848,Chamera II Dam,76.2533,32.47284,,,,Ravi,0,-435426732,osm
+osm317415667,Taraka Dam,76.25961,12.03779,,,,Taraka,0,-391768109,osm
+osm323307322,,78.33634,13.01311,,,,Palar,0,179368,osm
+osm326970517,Nalluru Dam,76.70006,11.84158,,,,Gundlu,0,-326970516,osm
+osm328938386,Neugal Hydro Electric Power Project,76.5575,32.18341,,,,Neugal,0,,osm
+osm329560201,Gandorinala Dam,76.91739,17.55879,,,,Gandori,0,-328222341,osm
+osm330388003,Baspa,78.18875,31.49586,,,,Sutlej,0,-667402198,osm
+osm332083629,,78.12463,16.86614,,,,,0,-332082764,osm
+osm340024927,,91.76526,25.4438,,,,Umiew,0,-340237538,osm
+osm344182518,,85.07009,23.22655,,,,,0,177510,osm
+osm353787285,Rangayyana Durga Dam,76.66097,14.75818,,,,,0,178985,osm
+osm359421628,Chulkinala Dam,77.01379,17.94268,,,,Chulkinala,0,178523,osm
+osm365543168,,83.85588,21.51538,,,,Mahanadi,0,1502,osm
+osm368965912,,72.92777,18.46968,,,,,0,1393724,osm
+osm370158485,,78.84042,12.17717,,,,Ponnaiyar,0,15800,osm
+osm381171501,Hadua Barrage,85.23223,20.45508,,,,,0,,osm
+osm387808970,Jiragadh Dam,70.4846,22.71457,,,,,0,-698864421,osm
+osm392169041,,77.2,12.09325,,,,,0,179539,osm
+osm397049207,,86.26425,23.11073,,,,,0,1388492,osm
+osm397049208,,86.08906,23.1876,,,,,0,-397049201,osm
+osm397049214,,86.09808,23.19662,,,,,0,-5964848,osm
+osm409427083,,76.17809,21.48383,,,,,0,-409427084,osm
+osm412075784,Satiguda Dam,81.94047,18.36171,,,,,0,15674,osm
+osm412075785,,81.92139,18.35656,,,,,0,15674,osm
+osm412738894,,82.07747,18.28357,,,,,0,1393920,osm
+osm415350563,MogHa Dam,78.6691,23.1456,,,,,0,177539,osm
+osm415350576,,78.46784,23.30936,,,,,0,-415350597,osm
+osm416450860,Gayatri Dam,76.71876,13.79698,,,,Suvarnamukhi,0,179125,osm
+osm41970547,,73.02236,26.33403,,,,,0,-373401673,osm
+osm429548144,,78.17833,31.49949,,,,Sutlej,0,-667402198,osm
+osm429902568,,82.03506,18.05471,,,,,0,178507,osm
+osm429902570,,82.1106,18.15611,,,,,0,1512,osm
+osm429902571,,82.11001,18.17621,,,,,0,1512,osm
+osm429902572,,81.70165,17.8658,,,,,0,178531,osm
+osm429902574,,82.02251,18.04967,,,,,0,1394166,osm
+osm429967358,Chekkanur Barrage,77.78014,11.72742,,,,Kaveri,0,,osm
+osm429967360,Koneripatti Barrage,77.74273,11.57563,,,,Kaveri,0,,osm
+osm429967368,Nerunjipettai Barrage,77.75821,11.64303,,,,Kaveri,0,,osm
+osm429967369,Urachikottar Barrage,77.7035,11.48453,,,,Kaveri,0,,osm
+osm430387109,Soudagar Dam,77.14397,16.88364,,,,,0,1395342,osm
+osm432827657,Velur Panchayath Dam,76.17398,10.64582,,,,,0,,osm
+osm439650445,,82.83011,19.32673,,,,,0,1508,osm
+osm439650447,,82.83962,19.2686,,,,,0,1508,osm
+osm442088717,,77.33858,12.96539,,,,Arkavati,0,179378,osm
+osm443853535,,85.50165,22.73653,,,,,0,-443853537,osm
+osm446329955,Doyang HEP Dam,94.26084,26.23206,,,,Doyang,0,,osm
+osm452320296,,73.14899,25.09026,,,,Jawai,0,-9542781,osm
+osm465984893,,75.21159,22.98865,,,,,0,-567720110,osm
+osm488438921,,86.14444,22.39908,,,,,0,177828,osm
+osm489244100,Allain Duhangan Hydro Project,77.24028,32.26014,,,,Hamta Nallah,0,,osm
+osm489298009,,86.30945,22.18395,,,,,0,177889,osm
+osm489298715,,86.23632,22.14216,,,,,0,177896,osm
+osm489657606,,85.2016,23.0102,,,,,0,-489657608,osm
+osm490156197,,85.203,22.96964,,,,,0,-490156213,osm
+osm490156218,,85.22249,23.07129,,,,,0,-490156196,osm
+osm491836404,,73.59342,20.32637,,,,,0,1392025,osm
+osm497207760,Mokeshwar Dam,72.6276,24.03987,,,,Saraswati,0,177346,osm
+osm50575086,Hiraneshwar Check Dam,70.57496,21.1687,,,,Hiran,0,,osm
+osm511817218,Teesta Low Dam III,88.44288,27.00163,,,,Teesta,0,,osm
+osm512026917,,77.18802,20.35308,,,,,0,-512026918,osm
+osm525624574,,73.5529,22.37336,,,,,0,177840,osm
+osm529802042,,79.06816,12.6452,,,,,0,-534642241,osm
+osm53187751,Narayanapura Dam,76.35011,16.21531,,,,,0,15715,osm
+osm5411364,,78.3643,17.33128,,,,Musi,0,178628,osm
+osm542622907,,78.98201,10.2451,,,,,0,-542622908,osm
+osm546050470,,73.53761,21.81572,,,,Karjan,0,15597,osm
+osm557852466,Perch Dam,76.80694,30.81426,,,,,0,1377481,osm
+osm557857825,Jainti Dam,76.78021,30.81448,,,,,0,-557857824,osm
+osm558327397,Myntdu-Leshka Hydro Project Dam,92.20099,25.26293,,,,Myntdu,0,-558327401,osm
+osm562258542,,71.14565,20.76166,,,,,0,-717538268,osm
+osm565095131,,73.56069,22.36575,,,,,0,1389734,osm
+osm583566761,,80.99659,22.99332,,,,Tethi,0,-568640039,osm
+osm58682487,Athvaal Katte,76.53758,12.10953,,,,Kabini,0,,osm
+osm588383094,,84.43604,20.83196,,,,,0,-8431937,osm
+osm588383095,,84.42604,20.83895,,,,,0,-8431937,osm
+osm60269561,Dimna Dam,86.25047,22.85844,,,,,0,177613,osm
+osm610242616,Kothavalasa Dam,83.31875,18.69297,,,,Suvarnamukhi,0,,osm
+osm618794625,Chichdoh Barrage,79.89771,19.96898,,,,Wainganga,0,,osm
+osm627731795,,75.66911,22.59098,,,,Chambal,0,177695,osm
+osm628861209,Vihar Lake Dam,72.89947,19.14355,,,,Mithi,0,178346,osm
+osm640365472,,74.76047,16.22246,,,,,0,178778,osm
+osm644271712,Maisal Dam,74.10116,15.28982,,,,,0,1396760,osm
+osm648636934,Irrigation Dam,75.23508,33.55937,,,,Jhelum,0,,osm
+osm653066453,,73.58854,19.75586,,,,,0,-653066454,osm
+osm663606019,,84.73604,22.19048,,,,,0,177887,osm
+osm668555205,,73.89823,17.53312,,,,Kali Ganga,0,-7874077,osm
+osm694818793,,77.35877,21.2598,,,,,0,1390949,osm
+osm694818799,,77.39648,21.2712,,,,,0,-539501392,osm
+osm696775615,Balimela Dam,82.12278,18.13962,,,,,0,1512,osm
+osm712079601,,76.9375,22.93693,,,,Ainal,0,1388787,osm
+osm712691657,Rani Ganda Dam,84.76584,19.97207,,,,,0,,osm
+osm717099096,,75.84627,11.55986,,,,Kuttiyadi,0,179605,osm
+osm727828447,,79.68297,19.93999,,,,,0,1392385,osm
+osm730022002,,75.24369,16.82863,,,,,0,1395387,osm
+osm732229154,,78.40229,23.48137,,,,,0,-732229152,osm
+osm732333864,,79.41613,22.45184,,,,,0,1389617,osm
+osm745481667,,82.59236,22.61539,,,,,0,1497,osm
+osm749212207,,79.35478,13.36976,,,,Nagari,0,1398816,osm
+osm755699007,,73.87931,20.62976,,,,Punad,0,-556424020,osm
+osm761379553,,76.89593,31.54041,,,,,0,1376107,osm
+osm767586551,,82.13444,18.18718,,,,,0,1512,osm
+osm789051583,,74.05238,18.19404,,,,,0,1394022,osm
+osm798532486,,73.60097,21.2687,,,,,0,1504,osm
+osm798532488,,73.59131,21.23387,,,,,0,1504,osm
+osm798541969,,79.07142,18.25655,,,,,0,-798541971,osm
+osm798547513,,78.84897,18.64934,,,,,0,-798547514,osm
+osm798547922,,79.36656,18.84939,,,,Godavari,0,-217676867,osm
+osm798548394,Parvati Barrage,79.58792,18.75176,,,,Godavari,0,-97465883,osm
+osm799062342,Sri Ranganayaka Sagar Dam,78.86626,18.15016,,,,,0,-841406549,osm
+osm799069616,,79.42547,18.00757,,,,,0,1394190,osm
+osm799069617,,79.41636,18.01655,,,,,0,1394190,osm
+osm799069623,,79.10065,17.86789,,,,,0,-799069622,osm
+osm799069625,,79.08693,17.87903,,,,,0,-799069624,osm
+osm799069630,,78.86948,17.89746,,,,,0,-142504133,osm
+osm799073646,,79.15306,17.76177,,,,,0,-799073647,osm
+osm799073648,,79.1528,17.74266,,,,,0,-799073647,osm
+osm799073650,,79.25439,17.82044,,,,,0,1394375,osm
+osm799073651,,79.26773,17.82129,,,,,0,1394375,osm
+osm799087960,,78.12413,18.52993,,,,,0,1393660,osm
+osm799091472,,79.22731,19.43158,,,,Pedda Vagu,0,-11060442,osm
+osm799095937,,82.77972,19.19724,,,,,0,1508,osm
+osm799096383,,82.76397,19.11987,,,,,0,1508,osm
+osm799096385,,82.76195,19.1054,,,,,0,1508,osm
+osm801963324,,78.88846,17.57044,,,,,0,-371915192,osm
+osm801963343,,79.04795,18.15759,,,,,0,1394065,osm
+osm801963351,,78.80252,18.63903,,,,,0,-801963350,osm
+osm802004121,,78.81023,22.02618,,,,Sankardoh,0,177911,osm
+osm802004125,,78.20769,22.00887,,,,,0,1390172,osm
+osm802155147,,79.81735,18.68507,,,,,0,-802155149,osm
+osm802164653,,77.99881,19.15595,,,,,0,-802164654,osm
+osm802588197,Manjam Kuzhi Dam,76.24671,10.41267,,,,Karumalli,0,,osm
+osm804458964,,80.01235,14.32668,,,,,0,15753,osm
+osm816891503,,81.02643,21.81735,,,,,0,-816313846,osm
+osm817671043,,80.57268,22.51578,,,,Matiar,0,177772,osm
+osm819582676,,79.41475,18.74735,,,,,0,178392,osm
+osm819582677,,79.41381,18.75917,,,,,0,178392,osm
+osm819582679,,79.42284,18.76437,,,,,0,178392,osm
+osm819582680,,79.42542,18.75357,,,,,0,178393,osm
+osm821235099,,78.35001,18.08298,,,,,0,1394131,osm
+osm823015162,Shrinagar Dam,78.83143,30.24035,,,,Alaknanda,0,,osm
+osm828937162,,81.76713,17.37987,,,,Voletigadda Kalava,0,-629799672,osm
+osm831175169,Sikaser Dam,82.31987,20.51931,,,,,0,15623,osm
+osm835020795,,81.65514,17.33878,,,,,0,-835020797,osm
+osm841480878,,78.11714,18.44308,,,,,0,1393735,osm
+osm841480879,,78.19033,18.41932,,,,,0,-7866959,osm
+osm841963745,Maisamma Cheruvu,78.60602,18.41025,,,,,0,,osm
+osm847190499,,75.93491,20.68438,,,,,0,-7944900,osm
+osm848852472,,75.32719,18.78273,,,,Inchana,0,1393381,osm
+osm848859317,,76.78305,18.57307,,,,,0,-7917799,osm
+osm848859324,,76.86836,18.56501,,,,,0,-321820904,osm
+osm848859326,,76.91342,18.65526,,,,,0,1393526,osm
+osm848859327,,76.87147,18.70685,,,,,0,-301367846,osm
+osm848859330,,76.81281,18.72337,,,,,0,1393450,osm
+osm848859331,,76.79227,18.71215,,,,,0,178401,osm
+osm849196665,,82.59116,20.59634,,,,Sundar,0,178162,osm
+osm849304605,,82.51773,25.05159,,,,,0,177102,osm
+osm851674311,,82.55991,20.69874,,,,,0,1391659,osm
+osm854310985,,82.67439,20.38557,,,,,0,-854312942,osm
+osm854310986,,82.66423,20.38485,,,,,0,-854312942,osm
+osm854310987,,82.65031,20.3899,,,,Sundar,0,-854312942,osm
+osm854936210,,82.63429,20.66212,,,,,0,-854936209,osm
+osm858868310,,81.03685,21.76357,,,,,0,-816313844,osm
+osm858868323,,81.03673,21.77572,,,,,0,-816313845,osm
+osm859291162,,83.19142,21.29982,,,,,0,1390904,osm
+osm863979957,,82.82066,20.20705,,,,,0,-8453160,osm
+osm864283202,,82.77716,20.17531,,,,,0,1392181,osm
+osm864834067,,82.74086,20.22938,,,,,0,1392122,osm
+osm865745743,,82.68338,20.27082,,,,,0,1392074,osm
+osm865960794,,82.66475,20.80386,,,,,0,178128,osm
+osm868119549,,82.40273,20.77464,,,,,0,1391599,osm
+osm870437815,,75.10143,23.21555,,,,,0,-567720151,osm
+osm870437823,,75.15894,23.11166,,,,,0,1388499,osm
+osm870457980,,75.02009,24.39839,,,,,0,-8042930,osm
+osm870457987,,74.91031,24.35081,,,,,0,177286,osm
+osm870457998,,75.11397,23.04089,,,,,0,1388613,osm
+osm870458000,,75.11807,23.0711,,,,,0,-8091808,osm
+osm870458005,,75.10568,23.07501,,,,,0,-8091808,osm
+osm871656275,,75.02467,22.80719,,,,,0,-8120897,osm
+osm871656300,,74.34322,22.37751,,,,,0,-572533066,osm
+osm871656308,,75.20925,22.2585,,,,,0,-8142431,osm
+osm871656309,,75.21712,22.30134,,,,,0,1389822,osm
+osm871656310,,75.28084,22.31974,,,,,0,-572676959,osm
+osm871656311,,75.24821,22.28091,,,,Mandawadi,0,-572676947,osm
+osm871883802,Janjavathi rubber Dam,83.43488,18.86309,,,,,0,,osm
+osm874893558,,82.68514,20.85059,,,,,0,178113,osm
+osm874893567,,82.68459,20.86551,,,,,0,178113,osm
+osm881141403,,82.99169,21.0372,,,,Kuleri,0,1391274,osm
+osm882142198,,83.20615,20.92493,,,,Malken,0,-8235295,osm
+osm882153461,,83.23649,20.89467,,,,,0,1391484,osm
+osm887909891,Neelum Dam,74.75142,34.64899,,,,Neelum,0,,osm
+osm888475281,,83.42332,21.46884,,,,Kuliari Jhor,0,1390755,osm
+osm92055605,,75.73826,16.86913,,,,Hanchinala,0,1395356,osm

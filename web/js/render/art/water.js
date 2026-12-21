@@ -724,7 +724,7 @@ export const drawCoastFoam = (ctx, w, opts = {}) => drawShore(ctx, w, opts.cells
 const riverCache = new WeakMap(); // rivers array -> prepared [{pts (source → mouth), cum, len, bbox, rank}]
 
 function prepRivers(w) {
-  const rivers = w.raw?.rivers || [];
+  const rivers = w.rivers || w.raw?.rivers || []; // w.rivers: the fuller set of ext/waters while it is on
   let prep = riverCache.get(rivers);
   if (prep) return prep;
   const grid = w.grid, elev = w.raw?.elev, water = w.water;
@@ -741,7 +741,7 @@ function prepRivers(w) {
     const n = p.length;
     // pts run in either direction in world.json; make them run source → mouth.
     const h0 = height(p[0], p[1]), h1 = height(p[n - 2], p[n - 1]);
-    if (h0 != null && h1 != null && h0 < h1) {
+    if (!rv.downstream && h0 != null && h1 != null && h0 < h1) {
       const q = [];
       for (let k = n - 2; k >= 0; k -= 2) q.push(p[k], p[k + 1]);
       p = q;
@@ -753,7 +753,7 @@ function prepRivers(w) {
       x0 = Math.min(x0, p[k]); x1 = Math.max(x1, p[k]);
       y0 = Math.min(y0, p[k + 1]); y1 = Math.max(y1, p[k + 1]);
     }
-    prep.push({ pts: p, cum, len: cum[cum.length - 1], bbox: [x0, y0, x1, y1], rank: rv.rank });
+    prep.push({ pts: p, cum, len: cum[cum.length - 1], bbox: [x0, y0, x1, y1], rank: rv.rank, minRpx: rv.minRpx || 0 });
   }
   riverCache.set(rivers, prep);
   return prep;
@@ -819,7 +819,7 @@ export function drawRivers(ctx, w, { s, Rpx, lod, lens = false }) {
   // Mouth width in css px by rank (1 = biggest), never wider than a good part of a hex.
   const mouthPx = (rank) => Math.min(Math.max(0.8, (10 - rank) * 0.24 * Math.sqrt(s / 0.25)), Rpx * 0.3);
   const visible = (rv, padKm) =>
-    !view || !(rv.bbox[2] < view[0] - padKm || rv.bbox[0] > view[2] + padKm || rv.bbox[3] < view[1] - padKm || rv.bbox[1] > view[3] + padKm);
+    Rpx >= rv.minRpx && (!view || !(rv.bbox[2] < view[0] - padKm || rv.bbox[0] > view[2] + padKm || rv.bbox[3] < view[1] - padKm || rv.bbox[1] > view[3] + padKm));
 
   if (lens) {
     // Lens views: one quiet constant-width line, so the rivers orient without competing with the data.
@@ -836,10 +836,20 @@ export function drawRivers(ctx, w, { s, Rpx, lod, lens = false }) {
   // winding overlap (confluences). Banks first, then the water, then the centre lines.
   const banks = [], bodies = [], centre = new Path2D();
   let nCentre = 0;
+  const thin = new Map(); // width in css px -> one path of plain lines: thousands of small rivers need no ribbon each
   const showCentre = atLeast(lod, "mid");
   for (const rv of rivers) {
     const Wm = mouthPx(rv.rank);
     if (!visible(rv, (Wm * 2) / s)) continue;
+    if (Wm < 1.5) {
+      const key = Math.round(Wm * 5) / 5;
+      let P = thin.get(key);
+      if (!P) thin.set(key, (P = new Path2D()));
+      const p = rv.pts;
+      P.moveTo(p[0], p[1]);
+      for (let k = 2; k < p.length; k += 2) P.lineTo(p[k], p[k + 1]);
+      continue;
+    }
     const taper = Math.min(1, rv.len / 450); // short pieces keep their width
     const frac = (k) => 1 - taper * (1 - (0.32 + 0.68 * Math.sqrt(rv.len ? rv.cum[k] / rv.len : 1)));
     const hwPx = (k) => Math.max(0.35, (Wm * frac(k)) / 2);
@@ -859,6 +869,11 @@ export function drawRivers(ctx, w, { s, Rpx, lod, lens = false }) {
       }
       nCentre++;
     }
+  }
+  ctx.strokeStyle = "#3f8cc4";
+  for (const [width, P] of thin) {
+    ctx.lineWidth = width / s;
+    ctx.stroke(P);
   }
   ctx.fillStyle = "rgba(38,52,30,.42)";
   for (const P of banks) ctx.fill(P);

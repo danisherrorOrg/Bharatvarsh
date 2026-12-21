@@ -675,6 +675,23 @@ finding things and understanding them, most important first.
 
 ---
 
+## Phase 11: All the water bodies
+
+The map had a few dozen coarse rivers and only the lakes big enough to fill a hex.
+
+- [x] **Lakes:** every lake, tank and reservoir of 10 hectares or more in its real outline: HydroLAKES (CC BY 4.0,
+      https://www.hydrosheds.org/products/hydrolakes), plus those only OpenStreetMap has (Indira Sagar, Pulicat, Vembanad, Sambhar).
+- [x] **Rivers:** OpenStreetMap's, joined by name, with Natural Earth's where the India extract has none. HydroRIVERS was
+      tried and dropped: its licence forbids handing the data on as a file (HydroSHEDS Technical Documentation v1.4).
+- [x] **Names** of seas, rivers and lakes on the map, in tooltips, in the search box and in the Almanac; a "Water bodies" switch.
+- [x] **Dams:** 900 or so from Wikidata and OpenStreetMap, each linked to its reservoir and river, with their own switch.
+- [ ] **Gaps:** the National Register of Large Dams lists several thousand more dams. Kolleru Lake has no outline in either source; about 13,600 small tanks have no name; ponds under 10
+      hectares, streams and canals are left out.
+
+**Done when:** the layer is seen working in the browser, and all tests and `pipeline check` pass.
+
+---
+
 ## Milestones at a glance
 
 1. **Map only** (Phases 1–3): terrain, states, districts and rivers for India. *Estimate: 2–4 days.*

@@ -118,7 +118,7 @@ async function main() {
     requestDraw();
     url.schedule();
   });
-  const pedia = initPedia({ world, nation, lenses: lensFile, sources: sources || [], w, resources, states });
+  const pedia = initPedia({ world, nation, lenses: lensFile, sources: sources || [], w, resources, states, waters: () => app.waters });
   const help = initHelp();
 
   // --- static layer cache ----------------------------------------------------------------------------------------
@@ -742,7 +742,8 @@ async function main() {
     states: w.raw.states.map((s, i) => ({ name: states?.[i]?.name || s.name, abbr: s.abbr, type: s.type, population: states?.[i]?.population })),
     districts: w.raw.counties.map((d) => ({ name: d.name, state: states?.[stateIndex(w, d.state)]?.name || "" })),
     onPick(r) {
-      if (r.kind === "city") selectCity(r.city, { fly: true });
+      if (r.kind === "water") r.pick(app);
+      else if (r.kind === "city") selectCity(r.city, { fly: true });
       else if (r.kind === "district") selectState(stateIndex(w, w.raw.counties[r.index].state), { fly: true, district: r.index });
       else selectState(r.index, { fly: true });
     },

@@ -109,3 +109,21 @@ PDF: https://www.niti.gov.in/sites/default/files/2023-08/India-National-Multidim
 
 * `highways.csv`: the centre, to 0.01°, of each OpenStreetMap road whose `ref` is a current National Highway number.
   Made in December 2026 by `make_highways.py` from the Overpass API (https://wiki.openstreetmap.org/wiki/Overpass_API).
+
+## `water_bodies/`: lakes and rivers of India
+
+Two extracts made on 2026-12-21 by `make_water_bodies.py` (in the folder; its docstring gives the rules) from about 1 GB of
+downloads. Coordinates are whole 1/10,000 degrees: each line starts with a position, then steps.
+
+* `lakes.csv`: water bodies of 10 hectares or more inside India's official boundary. Positive ids are HydroLAKES v1.0
+  (CC BY 4.0, https://www.hydrosheds.org/products/hydrolakes); negative ids are lakes and reservoirs only OpenStreetMap has.
+  `name_source` says where the name is from: `osm`, `wikidata` (CC0), `hydrolakes`, or `hand` (`NAMES` in the script).
+  A `volume_mcm` or `depth_m` that is not given is empty.
+* `rivers.csv`: OpenStreetMap ways of class "river" (ODbL, © OpenStreetMap contributors), from Geofabrik's snapshot of
+  1 January 2021, https://download.geofabrik.de/asia/india/india-210101-free.shp.zip, joined by name.
+
+HydroRIVERS was not used: its licence does not allow the data to be handed on as a file of its own.
+* `dams.csv`: dams and barrages in India: Wikidata's (CC0; ids `Q…`), and OpenStreetMap's that Wikidata lacks (ODbL; ids `osm…`).
+  `lake` is the `id` in `lakes.csv` of the water at the dam, `river` the river crossed (Wikidata's, else the longest one in
+  `rivers.csv` within 500 m). Heights over 261 m were altitudes and are left empty; Tehri's is from
+  https://en.wikipedia.org/wiki/Tehri_Dam. `building` 1 = under construction according to Wikidata.

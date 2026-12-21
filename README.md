@@ -180,6 +180,9 @@ files, URLs, checksums and caveats.
 |---|---|---|
 | States/UTs and districts (ADM1, ADM2) | geoBoundaries, from DataMeet India and Pathways Data | Land vs. water, state borders, district lookup |
 | Countries (India point-of-view file), lakes, rivers | Natural Earth | Neighbouring countries, lakes, rivers |
+| HydroLAKES v1.0 | HydroSHEDS (CC BY 4.0) | Every lake, tank and reservoir of 10 hectares or more |
+| Dams and barrages | Wikidata (CC0), © OpenStreetMap contributors (ODbL) | Dams |
+| Rivers, snapshot of 1 January 2021 | © OpenStreetMap contributors (ODbL) | Rivers and lake names |
 | Roads and railroads, 1:10m | Natural Earth | Highways, railways |
 | National Highway numbers | OpenStreetMap contributors | Highway numbers in the tooltips |
 | ETOPO1 via ERDDAP | NOAA NCEI | Relief, hill-shading, ocean depth |

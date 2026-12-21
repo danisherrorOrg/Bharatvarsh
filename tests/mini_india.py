@@ -117,6 +117,18 @@ def interims() -> dict[str, dict]:
         "natural_earth": {"countries": [{"name": "Sri Lanka", "rings": rect(80.0, 81.5, 6.0, 9.5)}], "lakes": [],
                           "rivers": [{"name": "Godavari", "rank": 3, "featurecla": "River",
                                       "line": [[80.0, 18.0], [81.0, 17.6], [82.0, 17.0]]}]},
+        # A lake with an island in Khammam and a named river; world.json's Godavari has no OpenStreetMap river near it.
+        "hydrolakes": {"lakes": [
+            {"id": 7, "name": None, "name_source": None, "kind": "unknown", "area_km2": 0.4, "volume_mcm": None, "depth_m": None,
+             "elev_m": 90.0, "rings": rect(82.0, 82.006, 17.5, 17.506)},
+            {"id": 5, "name": "Palair Lake", "name_source": "osm", "kind": "reservoir", "area_km2": 110.0, "volume_mcm": 60.0, "depth_m": 4.0,
+             "elev_m": 100.0, "rings": rect(80.1, 80.2, 17.1, 17.2) + rect(80.14, 80.15, 17.14, 17.15)}]},
+        "osm_rivers": {"rivers": [{"name": "Munneru", "length_km": 95.0, "lines": [[[80.0, 17.9], [80.1, 17.5], [80.2, 17.0]]]},
+                                  {"name": None, "length_km": 20.0, "lines": [[[82.6, 17.6], [82.8, 17.6]]]}]},
+        "dams": {"dams": [
+            {"id": "osm1", "name": None, "lon": 82.0, "lat": 17.5, "height_m": None, "length_m": None, "opened": None, "river": None, "building": False, "lake": 7},
+            {"id": "Q1", "name": "Palair Dam", "lon": 80.2, "lat": 17.15, "height_m": 30.0, "length_m": 900.0, "opened": 1928, "river": "Munneru",
+             "building": False, "lake": 5}]},
         "etopo": {"lon": [p[0] for p in lattice], "lat": [p[1] for p in lattice], "alt": alt},
         "worldcover": {"west": 79.0, "north": 19.0, "res": 10, "cols": 50, "rows": rows,
                        "legend": {".": 0, "t": 10, "c": 40, "b": 50, "w": 80}},

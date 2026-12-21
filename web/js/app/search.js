@@ -1,4 +1,4 @@
-// Top-bar search over cities, districts and states: prefix matches first, then word-prefix, then substring, then other
+// Top-bar search over cities, districts, states and named water: prefix matches first, then word-prefix, then substring, then other
 // names; if nothing matches, close spellings (fuzzy.js); ties go to states, then cities by population, then districts.
 import { esc, popShort } from "../format.js";
 import { icon } from "../ui/icon.js";
@@ -52,7 +52,7 @@ export function initSearch(opts) {
   if (!input || !box) return { focus() {}, close() {}, get isOpen() { return false; } };
   // The full placeholder only fits the widest search box.
   const medium = matchMedia("(max-width: 1620px)"), narrow = matchMedia("(max-width: 1120px)");
-  const setPlaceholder = () => (input.placeholder = narrow.matches ? "Search" : medium.matches ? "Search places" : "Search cities, districts, states");
+  const setPlaceholder = () => (input.placeholder = narrow.matches ? "Search" : medium.matches ? "Search places" : "Search cities, districts, rivers");
   setPlaceholder();
   for (const q of [medium, narrow]) q.addEventListener?.("change", setPlaceholder);
 
@@ -72,7 +72,7 @@ export function initSearch(opts) {
     entries.push({ kind: "district", index, name: d.name, state: d.state, n: norm(d.name), full: "", pop: 0, sub: `District · ${d.state || ""}`, label: d.name });
   });
   for (const e of entries) e.alias = norm(ALIASES[e.kind === "district" && ALIASES[`${e.name}, ${e.state}`] ? `${e.name}, ${e.state}` : e.name]);
-  const KIND = { state: 0, city: 1, district: 2 };
+  const KIND = { state: 0, city: 1, district: 2, water: 3 };
 
   let results = [];
   let guessed = false; // nothing matched as typed: the results are close spellings
@@ -119,7 +119,7 @@ export function initSearch(opts) {
 
   function render() {
     if (!results.length) {
-      box.innerHTML = input.value.trim() ? `<div class="sr-empty">No city, district or state matches “${esc(input.value.trim())}”</div>` : "";
+      box.innerHTML = input.value.trim() ? `<div class="sr-empty">No city, district, state, river, lake or dam matches “${esc(input.value.trim())}”</div>` : "";
       box.hidden = !input.value.trim();
       input.setAttribute("aria-expanded", String(!box.hidden));
       input.removeAttribute("aria-activedescendant");
@@ -128,9 +128,9 @@ export function initSearch(opts) {
     }
     box.innerHTML = (guessed ? `<div class="sr-guess" role="presentation">Nothing is spelled “${esc(input.value.trim())}”. Did you mean:</div>` : "") + results
       .map((e, i) => `<div class="sr-item ${i === sel ? "sel" : ""}" role="option" id="sr-${i}" aria-selected="${i === sel}" data-i="${i}">
-        <span class="sr-ic">${e.kind !== "city" ? icon("terrain", "🗺️", { size: 16 }) : icon("pop", "🏙️", { size: 16 })}</span>
+        <span class="sr-ic">${e.kind !== "city" ? icon(e.icon || (e.kind === "water" ? "r-hydro" : "terrain"), "🗺️", { size: 16 }) : icon("pop", "🏙️", { size: 16 })}</span>
         <span class="sr-main"><b>${esc(e.label)}</b><span class="sr-sub">${esc(e.sub)}</span></span>
-        <span class="sr-pop">${e.pop ? popShort(e.pop) : ""}</span></div>`)
+        <span class="sr-pop">${e.pop && e.kind !== "water" ? popShort(e.pop) : ""}</span></div>`)
       .join("");
     box.hidden = false;
     input.setAttribute("aria-expanded", "true");
@@ -145,7 +145,8 @@ export function initSearch(opts) {
     close();
     input.value = "";
     input.blur();
-    opts.onPick(e.kind === "city" ? { kind: "city", city: e.city } : { kind: e.kind, index: e.index });
+    if (e.kind === "water") opts.onPick(e);
+    else opts.onPick(e.kind === "city" ? { kind: "city", city: e.city } : { kind: e.kind, index: e.index });
   }
 
   function close() {
@@ -206,6 +207,10 @@ export function initSearch(opts) {
   window.addEventListener("resize", () => !box.hidden && position());
 
   return {
+    /** Add rivers and lakes once their file has loaded: [{name, sub, size, pick(app)}]. `size` breaks ties. */
+    add(waters) {
+      for (const e of waters) entries.push({ ...e, kind: "water", n: norm(e.name), full: "", alias: "", pop: e.size, label: e.name });
+    },
     focus() {
       input.focus();
       input.select();

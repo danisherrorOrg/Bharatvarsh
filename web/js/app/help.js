@@ -15,7 +15,7 @@ const ROWS = [
   ["Explore", [
     [["Click city"], "Open the city screen"],
     [["Click land"], "Open that district and its state"],
-    [["/", `${MOD} K`], "Search cities, districts and states, by old names too"],
+    [["/", `${MOD} K`], "Search cities, districts, states, rivers, lakes and dams, by old names too"],
     [["L", "Shift L"], "Next / previous lens"],
     [["Legend"], "Hover or drag the scale to show only that range"],
     [["R"], "Show or hide resources"],
