@@ -38,6 +38,7 @@ export function initHelp() {
       <section><h3>${title}</h3>${rows.map(([keys, what]) => `
         <div class="help-row"><span class="keys">${keys.map((k) => `<kbd>${k}</kbd>`).join("")}</span><span>${what}</span></div>`).join("")}
       </section>`).join("")}</div>
+    <p class="help-foot"><button type="button" class="btn" data-welcome>Show the welcome card</button></p>
     <p class="help-foot">Every number traces back to public data: open the <b>Almanac</b> for sources.
       The link in the address bar always reopens this exact view.
       Source code: <a href="bharatvarsh-source.zip" download>bharatvarsh-source.zip</a> (MIT; run it with uv, see its README).

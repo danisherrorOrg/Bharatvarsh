@@ -1,7 +1,8 @@
 // Top-bar search over cities, districts and states: prefix matches first, then word-prefix, then substring, then other
-// spellings; ties go to states, then cities by population, then districts.
+// names; if nothing matches, close spellings (fuzzy.js); ties go to states, then cities by population, then districts.
 import { esc, popShort } from "../format.js";
 import { icon } from "../ui/icon.js";
+import { fuzzyDistance } from "./fuzzy.js";
 
 const norm = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 const MAX = 8;
@@ -49,11 +50,11 @@ export function initSearch(opts) {
   const input = document.getElementById("search-input");
   const box = document.getElementById("search-results");
   if (!input || !box) return { focus() {}, close() {}, get isOpen() { return false; } };
-  // The full placeholder only fits the wide search box; narrower ones say just "Search".
-  const narrow = matchMedia("(max-width: 1120px)");
-  const setPlaceholder = () => (input.placeholder = narrow.matches ? "Search" : "Search cities, districts, states");
+  // The full placeholder only fits the widest search box.
+  const medium = matchMedia("(max-width: 1620px)"), narrow = matchMedia("(max-width: 1120px)");
+  const setPlaceholder = () => (input.placeholder = narrow.matches ? "Search" : medium.matches ? "Search places" : "Search cities, districts, states");
   setPlaceholder();
-  narrow.addEventListener?.("change", setPlaceholder);
+  for (const q of [medium, narrow]) q.addEventListener?.("change", setPlaceholder);
 
   const entries = [];
   for (const c of opts.cities || []) {
@@ -74,6 +75,7 @@ export function initSearch(opts) {
   const KIND = { state: 0, city: 1, district: 2 };
 
   let results = [];
+  let guessed = false; // nothing matched as typed: the results are close spellings
   let sel = -1;
 
   function score(e, q) {
@@ -89,11 +91,19 @@ export function initSearch(opts) {
 
   function query(q) {
     q = norm(q);
+    guessed = false;
     if (!q) return [];
     const out = [];
     for (const e of entries) {
       const s = score(e, q);
       if (s >= 0) out.push([s, e]);
+    }
+    if (!out.length) {
+      for (const e of entries) {
+        const d = fuzzyDistance(q, [e.n, e.alias]);
+        if (d >= 0) out.push([d, e]);
+      }
+      guessed = out.length > 0;
     }
     out.sort((a, b) => a[0] - b[0] || KIND[a[1].kind] - KIND[b[1].kind] || b[1].pop - a[1].pop);
     return out.slice(0, MAX).map((x) => x[1]);
@@ -116,7 +126,7 @@ export function initSearch(opts) {
       if (!box.hidden) position();
       return;
     }
-    box.innerHTML = results
+    box.innerHTML = (guessed ? `<div class="sr-guess" role="presentation">Nothing is spelled “${esc(input.value.trim())}”. Did you mean:</div>` : "") + results
       .map((e, i) => `<div class="sr-item ${i === sel ? "sel" : ""}" role="option" id="sr-${i}" aria-selected="${i === sel}" data-i="${i}">
         <span class="sr-ic">${e.kind !== "city" ? icon("terrain", "🗺️", { size: 16 }) : icon("pop", "🏙️", { size: 16 })}</span>
         <span class="sr-main"><b>${esc(e.label)}</b><span class="sr-sub">${esc(e.sub)}</span></span>

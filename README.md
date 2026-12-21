@@ -53,7 +53,8 @@ the same way.
   a table and a scatter plot, and highlights your selection on the map.
 - **Sharing and navigation.**
   - Every view has a link (the URL hash holds it), and share images are rendered off-screen.
-  - Search with `/`, by old names too (Bombay, Madras, Calcutta…); press `?` for keyboard help.
+  - A welcome card on the first visit says what the map is and where to start.
+  - Search with `/`, by old names too (Bombay, Madras, Calcutta…) and with small misspellings; press `?` for keyboard help.
   - Works on phones.
 - **Art gallery** at `/dev/art.html`: every terrain, city, water, icon, banner and map-layer specimen at four zoom
   levels, for working on the art.

@@ -3,7 +3,7 @@
 //
 // The first half is pure data (statDefs, buildReport): plain objects from nation.json, states.json, cities.json and
 // lenses.json, no DOM, so it is easy to check from the console (`window.__app.reports`). The second half renders.
-import { compact, count3, esc, int, money, moneyCell, pct, rupees, setUsdShown, usdShown, USD_RATE } from "../format.js";
+import { compact, count3, esc, int, money, moneyCell, pct, rupees, setUsdShown, usd, usdShown, USD_RATE } from "../format.js";
 import { hasIcon } from "../icons.js";
 import { icon, glyph } from "./icon.js";
 import { DISTRICT_ICON } from "./infoPanel.js";
@@ -218,11 +218,11 @@ function reportGold(rep, nation, n, st, ct) {
   rep.boards.modes = [
     {
       id: "abs", label: "Largest GSDP", hint: cityNote,
-      states: rank(st, gdp, { fmt: moneyCell, exact: rupees }), cities: rank(ct, gdp, { fmt: moneyCell, exact: rupees }),
+      states: rank(st, gdp, { fmt: money, exact: rupees }), cities: rank(ct, gdp, { fmt: money, exact: rupees }),
     },
     {
       id: "rel", label: "Per person", hint: `Per capita Net State Domestic Product, current prices (RBI). Cities have no per-person GSDP of their own.`,
-      states: rank(st, (o) => o.pc_nsdp ?? null, { fmt: moneyCell, exact: rupees }), cities: [],
+      states: rank(st, (o) => o.pc_nsdp ?? null, { fmt: money, exact: rupees }), cities: [],
     },
   ];
 }
@@ -317,7 +317,7 @@ function boardHtml(rows, why = "") {
 
 /**
  * Wire the top-bar buttons (rendered by topbar.js with data-report="<key>") to the dropdown #yield-report.
- * opts: {nation, states, cities, lenses (array), lensVintage, onState(index), onCity(city), onLens(lensId), onUsd()}
+ * opts: {nation, states, cities, lenses (array), lensVintage, onState(index), onCity(city), onLens(lensId), onUsd(reportKey)}
  */
 export function initYieldReports(opts) {
   const bar = document.getElementById("yields");
@@ -368,7 +368,7 @@ export function initYieldReports(opts) {
         <div class="yr-titles"><div class="yr-kind">National report</div><h2 id="yr-title">${esc(def.name)}</h2></div>
         <button class="icon-btn yr-close" aria-label="Close report (Esc)" title="Close (Esc)">${icon("close", "✕", { size: 12 })}</button>
       </div>
-      <div class="yr-total"><b style="color:${esc(def.color)}">${esc(rep.totalText)}</b>
+      <div class="yr-total"><b style="color:${esc(def.color)}">${esc(rep.totalText)}${isMoney(def) && usdShown() && fin(rep.total) ? `<small>${esc(usd(rep.total))}</small>` : ""}</b>
         ${rep.context.length ? `<ul class="yr-ctx">${rep.context.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>` : ""}</div>
       ${rep.definition ? `<p class="yr-def">${esc(rep.definition)}</p>` : ""}
       ${rep.source ? `<div class="yr-src">Source: ${esc(rep.source)}</div>` : ""}
@@ -393,13 +393,13 @@ export function initYieldReports(opts) {
   }
 
   // The US$ switch, with its dated rate beside it. Every panel formats its own money, so a change reloads the page
-  // (the address bar keeps the view).
+  // (the address bar keeps the view) and main.js opens this report again.
   const usdSwitchHtml = () => `<label class="yr-usd"><input type="checkbox" data-usd${usdShown() ? " checked" : ""}> <span>Show US$ beside ₹ in panels and reports
-    <small>US$1 = ₹${USD_RATE.inr.toFixed(2)}, <a href="${esc(USD_RATE.url)}" target="_blank" rel="noopener">${esc(USD_RATE.source)}</a>, ${esc(USD_RATE.date)}. The same rate is used for every year. Tiles, tables and charts stay in ₹.</small></span></label>`;
+    <small>US$1 = ₹${USD_RATE.inr.toFixed(2)}, <a href="${esc(USD_RATE.url)}" target="_blank" rel="noopener">${esc(USD_RATE.source)}</a>, ${esc(USD_RATE.date)}. The same rate is used for every year. The top bar, map, tables and charts stay in ₹.</small></span></label>`;
   pop.addEventListener("change", (e) => {
     if (!e.target.matches("[data-usd]")) return;
     setUsdShown(e.target.checked);
-    opts.onUsd?.();
+    opts.onUsd?.(current.key);
   });
 
   // "Open advisor" buttons (ext/advisors): a full dashboard on the report's subject.

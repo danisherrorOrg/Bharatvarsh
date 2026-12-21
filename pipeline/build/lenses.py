@@ -113,7 +113,7 @@ DISTRICT_LENSES: dict[str, tuple[str, dict]] = {
         **_PCT, "higher_is": "good", "source": "census2011_pca", "note": CENSUS_NOTE,
         "ramp": ["#08203e", "#0f4c81", "#2a7fc1", "#5fa8e0", "#a6d1f2", "#eaf5ff"],
         "description": "Literates among people aged 7 and over, 2011: people who can both read and write with "
-        "understanding in any language (Census PCA: P_LIT ÷ (TOT_P − P_06))." + SPREAD + APPROX}),
+        "understanding in any language (Census PCA)." + SPREAD + APPROX}),
     **{key: (key, {
         "group": "faith", "name": RELIGIONS[key][1], "icon": "l-faith", "emoji": emoji, "unit": "of people", **_PCT,
         "higher_is": "neutral", "source": "census2011_c01", "note": FAITH_NOTE,

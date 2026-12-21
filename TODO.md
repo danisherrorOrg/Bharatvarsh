@@ -647,6 +647,34 @@ The CC BY-NC flood figures sat in the same files as the ODbL district data; they
 
 ---
 
+## Phase 10: Easier to use and understand ✅
+
+Found by using the whole site in Chrome (2026-12-21). Everything worked and the figures matched `web/data`; these are about
+finding things and understanding them, most important first.
+
+- [x] **Phones:** Advisors, Share, Help and Almanac are more than 400 px off the right edge of the top bar.
+      Fixed: phones have a two-line bar, with search and all four buttons above the yields.
+- [x] **Top-bar numbers:** "18.2 cr" beside a wheat ear means farm workers, but only a tooltip says so. Panels just say "Food".
+      Fixed: a caption under every number, and under every yield in the city, state, district and City View panels (`yieldCounts` in `format.js`).
+- [x] **US$ switch:** it reloads the page and closes the report, and the report's headline and rankings stay in ₹ only.
+      Fixed: the page still reloads (every panel formats its own money), but the report opens again, with US$ in its headline and rankings.
+- [x] **Advisors button:** an icon without a label on most screens.
+      Fixed: labelled above 1,200 px; the brand text gives way first.
+- [x] **Lens menu:** eight names are cut off ("Scheduled C…", "Scheduled Tr…") beside empty space.
+      Fixed: names wrap, and the groups fill two even columns.
+- [x] **First visit:** nothing says what the map is or where to start.
+      Fixed: a welcome card with three places to start (`app/welcome.js`). It opens once, not on shared links; Help opens it again.
+- [x] **Search:** a misspelling ("hydrabad") finds nothing.
+      Fixed: close spellings are offered when nothing matches as typed (`app/fuzzy.js`, `tests/test_fuzzy_js.py`).
+- [x] **Literacy lens:** its text shows raw census column codes ("P_LIT ÷ (TOT_P − P_06)").
+      Fixed in `lenses.py` and `counties.py`; the rebuild changed only these two texts.
+- [x] **`pipeline serve`:** it sends no `Cache-Control`, so Chrome mixed old cached files with new ones after an edit.
+      Fixed: `Cache-Control: no-cache`.
+
+**Done when:** each fix is seen working in the browser, and all tests and `pipeline check` pass. (done and deployed 2026-12-21)
+
+---
+
 ## Milestones at a glance
 
 1. **Map only** (Phases 1–3): terrain, states, districts and rivers for India. *Estimate: 2–4 days.*

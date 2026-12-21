@@ -1,5 +1,5 @@
 import { css } from "../color.js";
-import { compact, esc, int, money, pct, popShort } from "../format.js";
+import { compact, esc, int, money, pct, popShort, yieldCounts } from "../format.js";
 import { isCapital } from "../world.js";
 import { yieldGrid, people, industries, gdpRow, popLine, growthSpan, showPanel } from "./infoPanel.js";
 
@@ -18,7 +18,7 @@ function districtSection(d, fields, nation, names2011) {
     const v = d[y.key];
     const s = y.unit === "inr" ? money(v) : compact(v);
     return `<div class="yield-tile" title="${esc(y.label)}: ${tip(y.key)}"><div class="val" style="color:${esc(y.color)}">${
-      v != null && (y.key === "gold" || approx) ? "≈" : ""}${s}</div><div class="lbl">${esc(y.key === "gold" ? "GSDP" : y.label)}</div></div>`;
+      v != null && (y.key === "gold" || approx) ? "≈" : ""}${s}</div><div class="lbl">${esc(y.key === "gold" ? "GSDP" : y.label)}</div><div class="what">${esc(yieldCounts(y.key))}</div></div>`;
   }).join("");
   const old = (d.census_2011 || "").split(";").map((c) => names2011?.[c] || c).filter(Boolean);
   const oldText = old.slice(0, 4).join(", ") + (old.length > 4 ? ` and ${old.length - 4} more` : "");

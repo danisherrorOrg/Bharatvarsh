@@ -91,6 +91,13 @@ const sig3 = (base) => (a) => (a / base >= 100 ? 0 : a / base >= 10 ? 1 : 2);
 const COUNT3 = [[1e12, "lakh cr", sig3(1e12)], [1e7, "cr", sig3(1e7)], [1e5, "lakh", sig3(1e5)]];
 export const count3 = (n) => (Number.isFinite(n) ? scaled(n, COUNT3) : "–");
 
+// What each yield counts, in plain words, shown beside its game name. The industries behind each are in nation.json.
+const YIELD_COUNTS = {
+  food: "farm workers", production: "industry workers", gold: "yearly output",
+  science: "IT & finance workers", culture: "arts & service workers",
+};
+export const yieldCounts = (key) => YIELD_COUNTS[key] || "";
+
 export function yieldValue(y, v) {
   return y.unit === "inr" ? moneyCell(v) : compact(v);
 }

@@ -20,6 +20,7 @@ import { installExtensions } from "./ext/index.js";
 import { initShare } from "./app/share.js";
 import { withFloodColumn, withFloodLens } from "./floods.js";
 import { initHelp } from "./app/help.js";
+import { initWelcome } from "./app/welcome.js";
 
 const { drawStatic, drawOverlay, OCEAN_BG } = mapRender;
 
@@ -43,7 +44,8 @@ const DATA_NAME = /^[a-z0-9_-]+$/;
 const snapshotModule = import("./render/snapshot.js").catch(() => null);
 
 const PANEL_W = 394; // city panel width + margins (css #city-panel)
-const TOPBAR_H = 40;
+// The top bar is one line high, two on phones (css --topbar-h).
+const topbarH = () => document.getElementById("topbar")?.offsetHeight || 40;
 const CACHE_MARGIN = 160; // css px of map rendered beyond each edge of the viewport, so short pans are a blit
 const PAN_LEAD = 0.6; // a pan that runs off the cache re-renders it shifted this share of the margin ahead
 const DOUBLE_MS = 260;
@@ -439,11 +441,11 @@ async function main() {
     const d = docks === true ? dockState() : docks || NO_DOCKS;
     if (isMobile()) {
       const sheet = panelOpen || d.open;
-      return { x0: 0, y0: TOPBAR_H, x1: cam.w, y1: sheet ? cam.h * 0.45 : cam.h - 56 };
+      return { x0: 0, y0: topbarH(), x1: cam.w, y1: sheet ? cam.h * 0.45 : cam.h - 56 };
     }
     const dl = d.l, dr = d.r;
     const x1 = cam.w - dr - (panelOpen && cam.w > 760 ? PANEL_W : 0);
-    return { x0: Math.min(dl, x1 - 100), y0: TOPBAR_H, x1, y1: cam.h };
+    return { x0: Math.min(dl, x1 - 100), y0: topbarH(), x1, y1: cam.h };
   }
 
   // Fly so that world point (x, y) lands in the middle of the visible area at scale s.
@@ -869,19 +871,37 @@ async function main() {
   }
 
   // National reports under the top-bar stats.
+  const REOPEN_KEY = "bharatvarsh.reopenReport"; // set just before the US$ switch reloads the page
   const reports = initYieldReports({
     nation, states, cities, lenses: lensFile.lenses, lensVintage: lensFile.vintage,
     // A row picked from a report opens the place's panel; keyboard focus follows it there.
     onState: (idx) => { selectState(idx, { fly: true }); focusPanel(); },
     onCity: (city) => { selectCity(city, { fly: true }); focusPanel(); },
-    // Every panel formats its own money: reload with the same address (it holds the view) so all of them follow.
-    onUsd: () => { url.flush(); location.reload(); },
+    // Every panel formats its own money: reload with the same address (it holds the view) so all of them follow,
+    // and come back to the report the switch is in.
+    onUsd: (key) => {
+      try { sessionStorage.setItem(REOPEN_KEY, key); } catch { /* storage blocked: the report just closes */ }
+      url.flush();
+      location.reload();
+    },
     onLens: (id) => {
       const lens = lensById.get(id);
       if (!lens) return;
       if (lens !== state.lens) setLens(lens);
       dock.remember(lens.id);
     },
+  });
+
+  // First-visit card: what the map is and three places to start. Help opens it again.
+  const welcome = initWelcome({
+    city: () => { const c = cities.find((x) => x.name === "Mumbai") || cities[0]; if (c) selectCity(c, { fly: true }); },
+    lens: () => { const l = lensById.get("literacy"); if (l) { setLens(l); dock.remember(l.id); } },
+    advisors: () => app.setMode("advisor", {}),
+  });
+  document.getElementById("help").addEventListener("click", (e) => {
+    if (!e.target.closest("[data-welcome]")) return;
+    help.close();
+    welcome.open();
   });
 
   document.getElementById("btn-help").onclick = () => help.toggle();
@@ -1168,6 +1188,7 @@ async function main() {
     if (modes.escape()) return; // the active mode (e.g. the City view) goes before the panels
     if (events.emit("escape", {})) return;
     if (state.selectedCity || state.selectedState != null) return clearSelection();
+    if (welcome.isOpen) welcome.close();
   }
 
   window.addEventListener("keydown", (e) => {
@@ -1338,6 +1359,7 @@ async function main() {
   resize();
   setLens(null);
   dock.render(null, null);
+  const plainVisit = location.hash.length < 2; // a shared link opens on its own view, without the welcome
   url.applyCurrent(true); // after the home fit, so "at" zoom is relative to it
   document.getElementById("loading").remove();
   // Small optional map-layer files load once the first frame is on screen (extensions can await app.loadData).
@@ -1347,7 +1369,13 @@ async function main() {
   requestAnimationFrame(() => setTimeout(kickEager, 0));
   setTimeout(kickEager, 400);
   // Extensions load after the first frame is on its way; a missing extension folder is fine.
-  installExtensions(app);
+  const extensions = installExtensions(app);
+  let reopen = null;
+  try { reopen = sessionStorage.getItem(REOPEN_KEY); sessionStorage.removeItem(REOPEN_KEY); } catch { /* storage blocked */ }
+  if (reopen) {
+    // After the extensions: the report links to the advisors.
+    extensions.then(() => { reports.open(reopen); document.querySelector("#yield-report [data-usd]")?.focus(); });
+  } else if (plainVisit) welcome.openOnce();
 }
 
 main().catch((err) => {

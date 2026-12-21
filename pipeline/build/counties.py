@@ -111,7 +111,7 @@ def fields() -> list[dict]:
         _field("density", "Density", "float", "people / km²", "neutral", CENSUS,
                "People per km²: 2011 population ÷ area."),
         _field("literacy", "Literacy", "pct", "of people 7+", "good", CENSUS,
-               "Literates among people aged 7 and over (Census 2011: P_LIT ÷ (TOT_P − P_06))."),
+               "People aged 7 and over who can read and write with understanding in any language, 2011."),
         _field("sex_ratio", "Sex ratio", "int", "females per 1,000 males", "neutral", CENSUS,
                "Females per 1,000 males, 2011."),
         _field("urban", "Urban share", "pct", "of people", "neutral", CENSUS,

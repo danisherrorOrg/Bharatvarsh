@@ -167,8 +167,17 @@ def cmd_list():
         print(f"  {name:20} needs {', '.join(mod.REQUIRES) or '-'}{tag}")
 
 
+class PreviewHandler(http.server.SimpleHTTPRequestHandler):
+    """Serves web/ and makes browsers ask again for every file (304 if unchanged). Without this header they may
+    reuse old copies for hours, and an edited page then runs with a mix of old and new modules."""
+
+    def end_headers(self):
+        self.send_header("Cache-Control", "no-cache")
+        super().end_headers()
+
+
 def cmd_serve(port=8765):
-    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(WEB))
+    handler = functools.partial(PreviewHandler, directory=str(WEB))
     with http.server.ThreadingHTTPServer(("127.0.0.1", port), handler) as srv:
         print(f"serving web/ at http://127.0.0.1:{port}")
         srv.serve_forever()

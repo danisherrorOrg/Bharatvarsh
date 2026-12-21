@@ -2,7 +2,7 @@
 // Citizens (figure rows from citizens.json), Districts (districts.json), Economy, Workforce,
 // Resources and Compare. Plain HTML strings + inline SVG charts; render(el, model, handlers) fills `el`. The
 // citizens and districts files load on demand (h.loadData) and fill their sections when they arrive.
-import { esc, int, pct } from "../../format.js";
+import { esc, int, pct, yieldCounts } from "../../format.js";
 import { compact, money, popShort, yieldValue } from "./fmt.js";
 import { icon, glyph } from "../../ui/icon.js";
 import { css } from "../../color.js";
@@ -175,7 +175,7 @@ function economy(m) {
     const rk = y.key === "gold" ? null : r[y.key]; // Gold follows the state's GSDP, so a rank would rank states
     return `<div class="cv-yield" style="--yc:${esc(y.color)}" title="${esc(y.label)}: ${esc(y.description || "")}">
       <div class="ico">${glyph(y, 20)}</div><div class="val">${y.key === "food" || v == null ? "" : "≈"}${yieldValue(y, v)}</div>
-      <div class="lbl">${esc(y.key === "gold" ? "GSDP" : y.label)}</div>
+      <div class="lbl">${esc(y.key === "gold" ? "GSDP" : y.label)}</div><div class="what">${esc(yieldCounts(y.key))}</div>
       ${rk != null ? `<div class="rk">#${rk} <small>of ${countOf(cities, y.key)}</small></div>` : ""}</div>`;
   }).join("");
   const st = m.states[0];

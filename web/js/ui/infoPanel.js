@@ -1,5 +1,5 @@
 // Shared building blocks for the city and state panels (both render into #city-panel).
-import { compact, esc, int, money, pct, yieldValue } from "../format.js";
+import { compact, esc, int, money, pct, yieldCounts, yieldValue } from "../format.js";
 import { icon, glyph } from "./icon.js";
 
 // Industry → a "district" glyph: SVG icons i-<key> from icons.js; these emoji are only the fallback.
@@ -24,6 +24,7 @@ export function yieldGrid(nation, yields, ranks = null, rankOfAll = 0, rankOfGol
         <div class="ico" style="color:${esc(y.color)}">${glyph(y, 20)}</div>
         <div class="val" style="color:${esc(y.color)}">${yieldValue(y, v)}</div>
         <div class="lbl">${esc(label)}</div>
+        <div class="what">${esc(yieldCounts(y.key))}</div>
         ${r ? `<div class="rank" title="Rank among the ${rankOf} mapped states (1 = largest)">#${r} of ${rankOf}</div>` : ""}</div>`;
     })
     .join("");
