@@ -75,6 +75,8 @@ POSITION: dict[str, tuple[float, float]] = {
     # https://www.wikidata.org/wiki/Special:EntityData/Q7180187.json
     "09-505900000": (84.151944444444, 25.7625),
 }
+# Cities whose point falls on a hex of the wrong half of the old Andhra Pradesh (2011 state code 28).
+STATE_OF = {"28-505100000": "IN-AP"}  # Kurnool, on the Telangana border: its 2011 district (552) is all in Andhra Pradesh
 STATE_REACH = 2  # a GeoNames point counts as in a state if a hex of it lies within this many rings (borders, coasts)
 FOOTPRINT_RINGS = [(5_000_000, 2), (1_000_000, 1)]  # cities of at least this many people take this many rings
 FOOTPRINT_DEVELOPED = 30  # % built-up (world pct.developed) for a neighbouring hex to join a footprint
@@ -257,6 +259,7 @@ def build() -> None:
         x, y = proj(lon, lat)
         cell = grid.cell_at(x, y)
         st = state_codes[owner[cell]] if cell >= 0 and owner[cell] >= 0 else None
+        st = STATE_OF.get(ua["id"], st)
         if st not in allowed:  # on the coast or just across a state line: the nearest hex of its own state(s)
             near = [(r, state_codes[owner[n]]) for r, n in ring_search(grid, max(cell, 0), 4)
                     if owner[n] >= 0 and state_codes[owner[n]] in allowed]

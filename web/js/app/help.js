@@ -14,8 +14,8 @@ const ROWS = [
   ]],
   ["Explore", [
     [["Click city"], "Open the city screen"],
-    [["Click land"], "Open that state"],
-    [["/", `${MOD} K`], "Search cities and states"],
+    [["Click land"], "Open that district and its state"],
+    [["/", `${MOD} K`], "Search cities, districts and states, by old names too"],
     [["L", "Shift L"], "Next / previous lens"],
     [["Legend"], "Hover or drag the scale to show only that range"],
     [["R"], "Show or hide resources"],
@@ -53,8 +53,9 @@ export function initHelp() {
   });
   modal.addEventListener("keydown", (e) => {
     if (e.key !== "Tab") return;
-    e.preventDefault(); // the only focusable control is the close button
-    card.querySelector("[data-close]").focus();
+    e.preventDefault(); // keep Tab inside the dialog: the close button and the links
+    const f = [...card.querySelectorAll("button, a[href]")];
+    f[(f.indexOf(document.activeElement) + (e.shiftKey ? f.length - 1 : 1)) % f.length].focus();
   });
 
   return {

@@ -4,7 +4,7 @@ import { isCapital } from "../world.js";
 import { yieldGrid, people, industries, gdpRow, popLine, growthSpan, showPanel } from "./infoPanel.js";
 
 // The clicked district's figures (a counties.json row object): yields, people, and how its census figures were made.
-function districtSection(d, fields, nation) {
+function districtSection(d, fields, nation, names2011) {
   const f = Object.fromEntries((fields || []).map((x) => [x.key, x]));
   const tip = (k) => esc(f[k]?.description || "");
   const approx = d.method === "estimate";
@@ -16,13 +16,15 @@ function districtSection(d, fields, nation) {
   }
   const yields = nation.yields.map((y) => {
     const v = d[y.key];
-    const s = y.unit === "inr" || y.unit === "usd" ? money(v) : compact(v);
+    const s = y.unit === "inr" ? money(v) : compact(v);
     return `<div class="yield-tile" title="${esc(y.label)}: ${tip(y.key)}"><div class="val" style="color:${esc(y.color)}">${
-      y.key === "gold" || approx ? "≈" : ""}${s}</div><div class="lbl">${esc(y.key === "gold" ? "GDP" : y.label)}</div></div>`;
+      v != null && (y.key === "gold" || approx) ? "≈" : ""}${s}</div><div class="lbl">${esc(y.key === "gold" ? "GSDP" : y.label)}</div></div>`;
   }).join("");
+  const old = (d.census_2011 || "").split(";").map((c) => names2011?.[c] || c).filter(Boolean);
+  const oldText = old.slice(0, 4).join(", ") + (old.length > 4 ? ` and ${old.length - 4} more` : "");
   const how = approx
-    ? `Borders changed since 2011: figures apportioned from Census 2011 district(s) ${esc(d.census_2011 || "")} (≈).`
-    : `Census 2011 district ${esc(d.census_2011 || "")}: the census's own figures.`;
+    ? `Borders changed or drawn differently since 2011: figures apportioned from the 2011 district${old.length > 1 ? "s" : ""} ${esc(oldText)} (≈).`
+    : `The census's own figures${oldText && oldText !== d.name ? ` (2011 district: ${esc(oldText)})` : ""}.`;
   return `<div class="cp-full"><b>${esc(d.name)}</b> district</div>
     <div class="yield-grid">${yields}</div>
     ${row("population", "People (2011)", ap + int(d.population))}
@@ -39,7 +41,7 @@ function districtSection(d, fields, nation) {
 /**
  * Opens the panel for state `idx` (index into world.json states / states.json).
  * ctx: {w, nation, states (states.json or null), cities, onClose, onPedia, onCity(city),
- *       district (a counties.json row object or null), districtFields, districtLoading,
+ *       district (a counties.json row object or null), districtFields, districtLoading, districtNames2011 (2011 district code → name),
  *       smallDistricts [{k, name}] (districts too small to own a hex), onDistrict(k)}
  */
 export function openStatePanel(idx, ctx) {
@@ -53,6 +55,7 @@ export function openStatePanel(idx, ctx) {
   const name = st.name || geo.name || "State";
   const abbr = st.abbr || geo.abbr || "";
   const count = ctx.states?.length || w.raw.states.length;
+  const gdpCount = (ctx.states || []).filter((s) => s.gdp != null).length;
   const kind = (st.type || geo.type) === "ut" ? "Union territory" : "State";
 
   const cities = (ctx.cities || []).filter((c) => (c.states || []).includes(abbr)).slice(0, 8);
@@ -65,7 +68,7 @@ export function openStatePanel(idx, ctx) {
     : `<p class="muted">No city of 1 lakh people or more here (Census 2011).</p>`;
 
   const district = ctx.district
-    ? districtSection(ctx.district, ctx.districtFields, nation)
+    ? districtSection(ctx.district, ctx.districtFields, nation, ctx.districtNames2011)
     : ctx.districtLoading ? `<p class="muted">Loading district figures…</p>` : "";
   const small = ctx.smallDistricts?.length
     ? `<p class="muted">Too small for a hex of their own on this map:</p><div class="city-list">${ctx.smallDistricts
@@ -75,21 +78,22 @@ export function openStatePanel(idx, ctx) {
   const hasEcon = st.population != null || st.yields;
   showPanel({
     kind: "state",
+    kindLabel: kind,
     stripe: css(w.stateColor[idx] || [190, 190, 190]),
     title: name,
-    sub: `${esc(kind)} · ${esc(geo.code || st.code || abbr)}`,
+    sub: esc(geo.code || st.code || abbr),
     headExtra: hasEcon ? popLine(st, growthSpan(st, n)) : "",
     sections: [
       district && { title: "District", html: district },
       small && { title: "Small districts", html: small },
-      st.yields && { title: `Yields · rank among ${count} states &amp; UTs`, html: `<div class="yield-grid">${yieldGrid(nation, st.yields, st.ranks, count)}</div>` },
+      st.yields && { title: `Yields · rank among ${count} states &amp; UTs`, html: `<div class="yield-grid">${yieldGrid(nation, st.yields, st.ranks, count, gdpCount)}</div>` },
       hasEcon && { title: "People &amp; income", html: people(st, n) + gdpRow(st) },
       st.jobs && { title: "Top industries · main workers, 2011", html: industries(st, nation, 8) },
       { title: "Biggest cities", html: cityRows },
       !hasEcon && { title: "Data", html: `<p class="muted">State statistics are not in this data build (states.json is missing).</p>` },
     ],
     foot: `Source: ${esc(nation.vintage)} (on today's borders)${nation.gdp_vintage ? `; GSDP: ${esc(nation.gdp_vintage)}` : ""}${
-      nation.projection_vintage ? `; projections: ${esc(nation.projection_vintage)}` : ""}. Production, Science and Culture: Census 2011 table B-04. Ranks are among the ${count} states and union territories (1 = largest); — = not published.`,
+      nation.projection_vintage ? `; projections: ${esc(nation.projection_vintage)}` : ""}. Production, Science and Culture: Census 2011 table B-04. Ranks are among the ${count} states and union territories (GSDP: the ${gdpCount} that report it; 1 = largest); – = not published.`,
     onClose: ctx.onClose,
     onPedia: ctx.onPedia,
     wire(panel) {

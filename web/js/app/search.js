@@ -1,12 +1,49 @@
-// Top-bar search over cities and states: prefix matches first, then word-prefix, then substring; ties by population.
+// Top-bar search over cities, districts and states: prefix matches first, then word-prefix, then substring, then other
+// spellings; ties go to states, then cities by population, then districts.
 import { esc, popShort } from "../format.js";
 import { icon } from "../ui/icon.js";
 
 const norm = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 const MAX = 8;
 
+// Other names people type: former official names, and common spellings. Key: the name on the map (city, district or
+// state; "name, state" for a district whose name two states share); value: what else finds it. Renamed cities whose Census name differs are found by that name too (`full`).
+const ALIASES = {
+  Mumbai: "Bombay", Kolkata: "Calcutta", Chennai: "Madras", Bengaluru: "Bangalore", Bangalore: "Bengaluru Urban",
+  "Bangalore Rural": "Bengaluru Rural", Gurugram: "Gurgaon", Gurgaon: "Gurugram", Mewat: "Nuh", Prayagraj: "Allahabad", Allahabad: "Prayagraj",
+  Varanasi: "Banaras Benares Kashi", Vadodara: "Baroda", Pune: "Poona", Kochi: "Cochin Ernakulam", Thiruvananthapuram: "Trivandrum",
+  Kozhikode: "Calicut", Kollam: "Quilon", Alappuzha: "Alleppey", Thrissur: "Trichur", Palakkad: "Palghat", Kannur: "Cannanore",
+  Changanassery: "Changanacherry", Mysuru: "Mysore", Mysore: "Mysuru", Mangaluru: "Mangalore", "Dakshina Kannada": "Mangalore Mangaluru South Canara",
+  Belagavi: "Belgaum", Belgaum: "Belagavi", Ballari: "Bellary", Bellary: "Ballari", Kalaburagi: "Gulbarga", Gulbarga: "Kalaburagi",
+  Shivamogga: "Shimoga", Shimoga: "Shivamogga", Tumakuru: "Tumkur", Tumkur: "Tumakuru", Hosapete: "Hospet", Chikmagalur: "Chikkamagaluru",
+  "Hubballi-Dharwad": "Hubli", "Robertson Pet": "KGF Kolar Gold Fields", Kodagu: "Coorg", Udhagamandalam: "Ooty Ootacamund Nilgiris", "The Nilgiris": "Ooty",
+  Tiruchirappalli: "Trichy Tiruchi Trichinopoly", Thoothukkudi: "Tuticorin Thoothukudi", Thanjavur: "Tanjore", Kanniyakumari: "Kanyakumari Cape Comorin",
+  Puducherry: "Pondicherry Pondy", Visakhapatnam: "Vizag Vishakhapatnam", Vijayawada: "Bezawada", Rajamahendravaram: "Rajahmundry",
+  Machilipatnam: "Masulipatnam", Kadapa: "Cuddapah YSR", Anantapur: "Anantapuramu", Hyderabad: "Secunderabad", Odisha: "Orissa",
+  Uttarakhand: "Uttaranchal", Brahmapur: "Berhampur", Baharampur: "Berhampore", Baleshwar: "Balasore", Kendujhar: "Keonjhar", Khordha: "Khurda Bhubaneswar",
+  "Chhatrapati Sambhajinagar": "Aurangabad", Dharashiv: "Osmanabad", Osmanabad: "Dharashiv", Ahilyanagar: "Ahmednagar", Ahmadnagar: "Ahilyanagar Ahmednagar",
+  Ahmedabad: "Amdavad", Ahmadabad: "Ahmedabad Amdavad", Nashik: "Nasik", Bid: "Beed", Bharuch: "Broach", Kachchh: "Kutch",
+  Morvi: "Morbi", Dohad: "Dahod", Mahesana: "Mehsana", Vijayapura: "Bijapur", Narmadapuram: "Hoshangabad", Hoshangabad: "Narmadapuram",
+  Murwara: "Katni", Ayodhya: "Faizabad", Faizabad: "Ayodhya", Kanpur: "Cawnpore", Hathras: "Mahamaya Nagar", "Mahamaya Nagar": "Hathras",
+  Amroha: "Jyotiba Phule Nagar", "Jyotiba Phule Nagar": "Amroha", Kasganj: "Kanshiram Nagar", "Kanshiram Nagar": "Kasganj", Samli: "Shamli",
+  "Sant Ravidas Nagar (Bhadohi)": "Bhadohi", "Pt. Deen Dayal Upadhyaya Nagar": "Mughalsarai DDU Nagar", "Gautam Buddha Nagar": "Noida Greater Noida",
+  Hardwar: "Haridwar", Garhwal: "Pauri Garhwal", Shimla: "Simla", Mohali: "SAS Nagar", "Sahibzada Ajit Singh Nagar": "Mohali SAS Nagar",
+  Rupnagar: "Ropar", "Shahid Bhagat Singh Nagar": "Nawanshahr", Muktsar: "Sri Muktsar Sahib", Jalandhar: "Jullundur", Firozpur: "Ferozepur",
+  Badgam: "Budgam", Baramula: "Baramulla", Punch: "Poonch", "Leh(Ladakh)": "Leh Ladakh", Delhi: "New Delhi Dilli",
+  Guwahati: "Gauhati", Sivasagar: "Sibsagar", Nagaon: "Nowgong", "Dima Hasao": "North Cachar Hills", Haora: "Howrah", Hugli: "Hooghly Chinsurah",
+  Barddhaman: "Burdwan Bardhaman", "Paschim Barddhaman": "Asansol Burdwan Bardhaman", "Koch Bihar": "Cooch Behar", Darjiling: "Darjeeling",
+  "English Bazar": "Malda", Maldah: "Malda", Puruliya: "Purulia", Medinipur: "Midnapore", "Paschim Medinipur": "West Midnapore", "Purba Medinipur": "East Midnapore",
+  Gaya: "Bodh Gaya", Motihari: "East Champaran", "Purba Champaran": "East Champaran Motihari", "Pashchim Champaran": "West Champaran Bettiah",
+  Arrah: "Ara Bhojpur", Chapra: "Chhapra Saran", Munger: "Monghyr", Jamshedpur: "Tatanagar", Medininagar: "Daltonganj",
+  "Purbi Singhbhum": "East Singhbhum Jamshedpur", "Pashchimi Singhbhum": "West Singhbhum Chaibasa", Panaji: "Panjim", Mormugao: "Vasco da Gama", Margao: "Madgaon",
+  "Raigarh, Maharashtra": "Raigad", "Aurangabad, Maharashtra": "Chhatrapati Sambhajinagar", "Kadapa(YSR)": "Cuddapah",
+  Shupiyan: "Shopian", Bandipore: "Bandipora", Anugul: "Angul", Balangir: "Bolangir", Kheri: "Lakhimpur Kheri",
+  "Port Blair": "Sri Vijaya Puram", "South Andaman": "Port Blair", "Durg-Bhilainagar": "Bhilai", "Bokaro Steel City": "Bokaro", "Warangal (U)": "Hanamkonda",
+};
+
 /**
- * opts: {cities, states (list of {name, abbr, population?}), onPick({kind:'city'|'state', city?, index?})}
+ * opts: {cities, states (list of {name, abbr, population?}), districts (list of {name, state}, in world.json order),
+ *        onPick({kind:'city'|'district'|'state', city?, index?})}
  */
 export function initSearch(opts) {
   const input = document.getElementById("search-input");
@@ -14,7 +51,7 @@ export function initSearch(opts) {
   if (!input || !box) return { focus() {}, close() {}, get isOpen() { return false; } };
   // The full placeholder only fits the wide search box; narrower ones say just "Search".
   const narrow = matchMedia("(max-width: 1120px)");
-  const setPlaceholder = () => (input.placeholder = narrow.matches ? "Search" : "Search cities & states");
+  const setPlaceholder = () => (input.placeholder = narrow.matches ? "Search" : "Search cities, districts, states");
   setPlaceholder();
   narrow.addEventListener?.("change", setPlaceholder);
 
@@ -26,8 +63,15 @@ export function initSearch(opts) {
   (opts.states || []).forEach((s, index) => {
     if (!s) return;
     entries.push({ kind: "state", index, name: s.name, n: norm(s.name), full: norm(s.abbr), abbr: (s.abbr || "").toLowerCase(),
-      pop: s.population || 0, sub: "State", label: s.name });
+      pop: s.population || 0, sub: s.type === "ut" ? "Union territory" : "State", label: s.name });
   });
+
+  (opts.districts || []).forEach((d, index) => {
+    if (!d?.name) return;
+    entries.push({ kind: "district", index, name: d.name, state: d.state, n: norm(d.name), full: "", pop: 0, sub: `District · ${d.state || ""}`, label: d.name });
+  });
+  for (const e of entries) e.alias = norm(ALIASES[e.kind === "district" && ALIASES[`${e.name}, ${e.state}`] ? `${e.name}, ${e.state}` : e.name]);
+  const KIND = { state: 0, city: 1, district: 2 };
 
   let results = [];
   let sel = -1;
@@ -36,6 +80,7 @@ export function initSearch(opts) {
     if (e.abbr && e.abbr === q) return 0;
     if (e.n.startsWith(q)) return e.n === q ? 0 : 1;
     if ((" " + e.n).includes(" " + q)) return 2;
+    if (e.alias && (" " + e.alias).includes(" " + q)) return e.alias === q ? 0 : 2;
     if ((" " + e.full).includes(" " + q)) return 3;
     if (e.n.includes(q)) return 4;
     if (e.full.includes(q)) return 5;
@@ -50,7 +95,7 @@ export function initSearch(opts) {
       const s = score(e, q);
       if (s >= 0) out.push([s, e]);
     }
-    out.sort((a, b) => a[0] - b[0] || b[1].pop - a[1].pop);
+    out.sort((a, b) => a[0] - b[0] || KIND[a[1].kind] - KIND[b[1].kind] || b[1].pop - a[1].pop);
     return out.slice(0, MAX).map((x) => x[1]);
   }
 
@@ -64,7 +109,7 @@ export function initSearch(opts) {
 
   function render() {
     if (!results.length) {
-      box.innerHTML = input.value.trim() ? `<div class="sr-empty">No city or state matches “${esc(input.value.trim())}”</div>` : "";
+      box.innerHTML = input.value.trim() ? `<div class="sr-empty">No city, district or state matches “${esc(input.value.trim())}”</div>` : "";
       box.hidden = !input.value.trim();
       input.setAttribute("aria-expanded", String(!box.hidden));
       input.removeAttribute("aria-activedescendant");
@@ -73,7 +118,7 @@ export function initSearch(opts) {
     }
     box.innerHTML = results
       .map((e, i) => `<div class="sr-item ${i === sel ? "sel" : ""}" role="option" id="sr-${i}" aria-selected="${i === sel}" data-i="${i}">
-        <span class="sr-ic">${e.kind === "state" ? icon("terrain", "🗺️", { size: 16 }) : icon("pop", "🏙️", { size: 16 })}</span>
+        <span class="sr-ic">${e.kind !== "city" ? icon("terrain", "🗺️", { size: 16 }) : icon("pop", "🏙️", { size: 16 })}</span>
         <span class="sr-main"><b>${esc(e.label)}</b><span class="sr-sub">${esc(e.sub)}</span></span>
         <span class="sr-pop">${e.pop ? popShort(e.pop) : ""}</span></div>`)
       .join("");
@@ -90,7 +135,7 @@ export function initSearch(opts) {
     close();
     input.value = "";
     input.blur();
-    opts.onPick(e.kind === "city" ? { kind: "city", city: e.city } : { kind: "state", index: e.index });
+    opts.onPick(e.kind === "city" ? { kind: "city", city: e.city } : { kind: e.kind, index: e.index });
   }
 
   function close() {

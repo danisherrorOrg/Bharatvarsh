@@ -239,7 +239,9 @@
 .adv-shint { text-align: right; margin-top: 1px; font-size: 10px; color: rgba(232,220,192,.5); pointer-events: none; } /* under the plot, clear of guide labels */
 
 /* ---------- table ---------- */
-.adv-table { --cols: 1fr; margin: 4px 0; font-size: 12px; }
+/* --minw (table.js): below it the table scrolls sideways instead of cutting numbers off */
+.adv-table { --cols: 1fr; --minw: 0px; margin: 4px 0; font-size: 12px; overflow-x: auto; scrollbar-width: thin; }
+.adv-thead, .adv-tbody { min-width: var(--minw); box-sizing: border-box; }
 .adv-tsearch { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
 .adv-tsearch input { flex: 1; }
 .adv-tsearch .cnt { font-size: 11px; color: var(--ink-dim); white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -321,6 +323,9 @@
 body.adv-tip-on #tooltip { display: none !important; }
 
 /* ---------- phones: the dock is a bottom sheet ---------- */
+@media (max-width: 900px) {
+  .adv-tile b { font-size: 15.5px; letter-spacing: -.01em; white-space: normal; }
+}
 @media (max-width: 700px) {
   .adv-grip { display: block; height: 14px; position: relative; }
   .adv-grip::before { content: ""; position: absolute; left: 50%; top: 5px; width: 44px; height: 4px; margin-left: -22px; border-radius: 2px; background: rgba(201,164,92,.6); }

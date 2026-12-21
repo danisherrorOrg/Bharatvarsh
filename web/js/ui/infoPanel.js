@@ -4,25 +4,23 @@ import { icon, glyph } from "./icon.js";
 
 // Industry → a "district" glyph: SVG icons i-<key> from icons.js; these emoji are only the fallback.
 export const DISTRICT_ICON = {
-  agriculture: "🌾", mining: "⛏️", construction: "🏗️", manufacturing: "🏭", wholesale: "📦", retail: "🛍️",
-  transportation: "🚢", utilities: "⚡", information: "📡", finance: "🏦", real_estate: "🏘️", professional: "🔬",
-  management: "🏢", admin: "🗂️", education: "🎓", health: "🏥", arts: "🎭", accommodation: "🍽️", other: "🔧",
-  public_admin: "🏛️",
-  // Census of India 2011 B-04 industry groups
+  // Census of India 2011 B-04 industry groups (nation.json industries)
+  mining: "⛏️", construction: "🏗️", manufacturing: "🏭", utilities: "⚡", information: "📡", accommodation: "🍽️",
   cultivators: "🌾", agri_labourers: "🧑‍🌾", plantation: "🌳", trade: "🛍️", transport: "🚚",
   finance_professional: "🏦", admin_public: "🏛️", education_health: "🎓", other_services: "🎭",
 };
 
 const panelEl = () => document.getElementById("city-panel");
 
-// Yield tiles; `ranks` (optional) adds "#3 of 49" under each.
-export function yieldGrid(nation, yields, ranks = null, rankOf = 0) {
+// Yield tiles; `ranks` (optional) adds "#3 of 36" under each.
+export function yieldGrid(nation, yields, ranks = null, rankOfAll = 0, rankOfGold = rankOfAll) {
   return nation.yields
     .map((y) => {
+      const rankOf = y.key === "gold" ? rankOfGold : rankOfAll;
       const v = yields?.[y.key];
       const r = ranks?.[y.key];
-      const label = y.key === "gold" ? "GDP" : y.label;
-      return `<div class="yield-tile" title="${esc(y.label)}${y.key === "gold" ? " (GDP)" : ""}: ${esc(y.description || "")}">
+      const label = y.key === "gold" ? "GSDP" : y.label;
+      return `<div class="yield-tile" title="${esc(y.label)}${y.key === "gold" ? " (GSDP)" : ""}: ${esc(y.description || "")}">
         <div class="ico" style="color:${esc(y.color)}">${glyph(y, 20)}</div>
         <div class="val" style="color:${esc(y.color)}">${yieldValue(y, v)}</div>
         <div class="lbl">${esc(label)}</div>
@@ -93,7 +91,7 @@ export function industries(o, nation, limit = 0) {
 // GDP (Gold). `gdp_estimated` (a district's or city's share of its state's GSDP) is marked ≈.
 export const gdpRow = (o) =>
   o.gdp != null
-    ? `<div class="stat-row"><span class="sl">${icon("y-gold", "💰", { size: 14 })}${o.gdp_estimated ? "GDP ≈ (state share)" : "GSDP"}${
+    ? `<div class="stat-row"><span class="sl">${icon("y-gold", "💰", { size: 14 })}${o.gdp_estimated ? "GSDP ≈ (state share)" : "GSDP"}${
         o.gdp_year ? ` (${o.gdp_year})` : ""}</span><span><b>${o.gdp_estimated ? "≈ " : ""}${money(o.gdp)}</b></span></div>`
     : "";
 
@@ -127,7 +125,7 @@ export function showPanel(spec) {
     <div class="cp-head">
       <div class="stripe" style="background:${spec.stripe}"></div>
       <button class="icon-btn cp-close" aria-label="Close panel (Esc)" title="Close (Esc)">${icon("close", "✕", { size: 13 })}</button>
-      <div class="cp-kind">${spec.kind === "state" ? "State" : "City"}</div>
+      <div class="cp-kind">${esc(spec.kindLabel || (spec.kind === "state" ? "State" : "City"))}</div>
       <h2 class="cp-name">${spec.titleHtml ?? esc(spec.title)}</h2>
       ${spec.sub ? `<div class="cp-full">${spec.sub}</div>` : ""}
       ${spec.headExtra || ""}

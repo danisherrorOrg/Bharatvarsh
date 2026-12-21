@@ -1,4 +1,4 @@
-// Energy & Resources advisor: the mapped power sites, mines and oil & gas plays.
+// Energy & Resources advisor: the mapped power sites, coalfields, mines and oil & gas fields.
 import { esc, fin } from "../core/util.js";
 import { fmtValue, mw, int, count3 } from "../core/fmt.js";
 import { barList, shareBar, stackedBars, sizeLegend } from "../core/charts.js";
@@ -8,11 +8,11 @@ import { frameBox, focusPoint } from "../core/frame.js";
 import { glyph } from "../../../ui/icon.js";
 
 const GROUPS = [
-  { id: "thermal", label: "Power plants", types: ["nuclear", "coal_plant", "gas_plant", "geothermal"] },
-  { id: "water", label: "Hydro", types: ["hydro", "pumped_storage"] },
-  { id: "renew", label: "Wind, solar & batteries", types: ["wind", "solar", "battery"] },
-  { id: "mines", label: "Mines", types: ["coal_mine", "gold", "copper", "iron", "silver", "platinum", "molybdenum", "lead_zinc", "chromite", "bauxite", "manganese", "rare_earths", "uranium"] },
-  { id: "plays", label: "Oil & gas plays", types: ["oil", "gas"] },
+  { id: "thermal", label: "Power plants", types: ["nuclear", "coal_plant", "gas_plant"] },
+  { id: "water", label: "Hydro", types: ["hydro"] },
+  { id: "renew", label: "Wind & solar", types: ["wind", "solar"] },
+  { id: "mines", label: "Coal & metal mines", types: ["coal_mine", "iron", "bauxite", "manganese", "lead_zinc", "copper", "chromite", "gold", "uranium"] },
+  { id: "fields", label: "Oil & gas fields", types: ["oil", "gas"] },
 ];
 
 export function mount(ctx) {
@@ -76,7 +76,7 @@ export function mount(ctx) {
     label: "Resource types",
     items: groups.flatMap((g) => g.types.map((t) => {
       const ty = typeById.get(t);
-      return { key: t, label: ty.name.replace(/ \(shale play\)/, ""), color: ty.color, icon: glyph(ty, 13), count: nat[t]?.count ?? null };
+      return { key: t, label: ty.name, color: ty.color, icon: glyph(ty, 13), count: nat[t]?.count ?? null };
     })),
     onChange: (on) => { st.on = on; apply(); },
   });
@@ -95,7 +95,7 @@ export function mount(ctx) {
   const slider = document.createElement("div");
   slider.className = "adv-slider";
   slider.innerHTML = `<label><span>Minimum size</span><input type="range" min="0" max="3000" step="100" value="0" aria-label="Minimum power-site capacity in MW"><b>Any size</b></label>
-    <p class="adv-note adv-min-note" hidden>Mines and oil &amp; gas plays are hidden while a minimum is set: they are not measured in MW.</p>`;
+    <p class="adv-note adv-min-note" hidden>Mines and oil &amp; gas fields are hidden while a minimum is set: they are not measured in MW.</p>`;
   fBody.appendChild(slider);
   const range = slider.querySelector("input");
   range.addEventListener("input", () => {
@@ -116,12 +116,12 @@ export function mount(ctx) {
   const sizeSort = (r) => (isMW(r.type) && fin(r.value) ? r.value : null);
   const table = createTable(tBody, {
     caption: "Mapped resource sites",
-    search: "Search sites, states, operators",
+    search: "Search sites and states",
     searchText: (r) => `${r.name} ${r.state || ""} ${r.detail || ""} ${typeById.get(r.type)?.name || ""}`,
     rank: true,
     columns: [
       { key: "name", label: "Site", align: "l", width: "minmax(0,1.7fr)", value: (r) => r.name, html: (r) => `<span class="ic">${glyph(typeById.get(r.type), 13)}</span>${esc(r.name)}` },
-      { key: "type", label: "Type", align: "l", width: "minmax(0,1fr)", value: (r) => typeById.get(r.type)?.name, text: (r) => typeById.get(r.type)?.name.replace(/ \(shale play\)/, "") || r.type },
+      { key: "type", label: "Type", align: "l", width: "minmax(0,1fr)", value: (r) => typeById.get(r.type)?.name, text: (r) => typeById.get(r.type)?.name || r.type },
       { key: "state", label: "State", align: "l", width: "46px", value: (r) => r.state, text: (r) => r.state || "–" },
       { key: "value", label: "Size", width: "minmax(0,.95fr)", value: sizeSort, text: (r) => sizeText(r), title: "Sort by capacity (MW; other units sort last)" },
     ],
@@ -138,17 +138,15 @@ export function mount(ctx) {
     const t = typeById.get(r.type);
     if (!fin(r.value)) return "–";
     if (t?.unit === "MW") return mw(r.value);
-    if (t?.unit === "employees") return `${int(r.value)} staff`;
-    if (/tons/.test(t?.unit || "")) return `${count3(r.value)} t/yr`;
-    if (/km/.test(t?.unit || "")) return `${count3(r.value)} km²`;
-    return fmtValue("float", r.value);
+    if (r.type === "coal_mine") return `${count3(r.value)} Mt`; // resources in the ground, million tonnes
+    return t?.unit ? `${count3(r.value)} ${t.unit}` : fmtValue("float", r.value);
   }
   function flyTo(r) {
     focusPoint(app, r.x, r.y, Math.min(app.cam.maxScale, Math.max(app.cam.scale, (app.cam.fitScale || 1) * 3.2)));
   }
 
   // --- per state ------------------------------------------------------------------------------------------------
-  const sBody = section(el, { title: "Power by state", note: "Mapped capacity per state, by type. Click a state to filter everything to it; click it again to clear." });
+  const sBody = section(el, { title: "Power by state", note: "Mapped capacity per state or UT, by type. Click a state to filter everything to it; click it again to clear." });
   const stateRows = states
     .map((s, i) => ({ key: s.abbr, label: s.name, idx: i, parts: s.energy?.by_type || {}, total: s.energy?.total || 0, text: mw(s.energy?.total) }))
     .filter((r) => r.total > 0)
@@ -173,16 +171,17 @@ export function mount(ctx) {
     const ty = typeById.get(t);
     const s = nat[t] || {};
     const src = data.source(ty.source);
-    const total = fin(s.value) ? (ty.unit === "MW" ? mw(s.value) : `${count3(s.value)} ${ty.unit}`) : ty.unit === "km² play area" ? "areas not additive" : "";
+    const total = fin(s.value) ? (ty.unit === "MW" ? mw(s.value) : `${count3(s.value)} ${ty.unit}`) : "";
     return `<div class="adv-explain" style="--cc:${esc(ty.color)}"><span class="ic">${glyph(ty, 22)}</span><div>
-      <b>${esc(ty.name)}</b> <span class="sub">${int(s.count || 0)} mapped${total ? ` · ${esc(total)}` : ""} · measured in ${esc(ty.unit)}</span>
+      <b>${esc(ty.name)}</b> <span class="sub">${int(s.count || 0)} mapped${total ? ` · ${esc(total)}` : ""}${ty.unit ? ` · measured in ${esc(ty.unit)}` : " · no figure"}</span>
       <p>${esc(ty.description)}</p><span class="src">Source: ${esc(src ? `${src.title} (${src.vintage || src.publisher})` : ty.source)}</span></div></div>`;
   }).join("")}`).join("");
 
-  el.insertAdjacentHTML("beforeend", sourcesHtml(data, ["wri_gppd", "coal_directory", "ppac_oil_gas"], [
-    "Only sites above each type's threshold are mapped (e.g. gas plants of 1,500 MW or more, wind clustered per hex at 500 MW or more), so totals are <b>not</b> state or national capacity.",
+  el.insertAdjacentHTML("beforeend", sourcesHtml(data, ["wri_gppd", "coal_directory", "metal_mines", "ppac_oil_gas"], [
+    "Only sites above each type's threshold are mapped (e.g. coal plants of 1,000 MW or more, solar parks of 200 MW or more), so totals are <b>not</b> state or national capacity.",
     "Capacity is installed capacity (MW), not how much electricity a site produces: a 1,000 MW solar farm generates far less in a year than a 1,000 MW nuclear plant.",
-    "Coal mines are sized by output (Coal Directory of India) and oil and gas fields by production (PPAC). These units cannot be added to MW.",
+    "Power plants are as WRI's database lists them, with capacities of about 2019: solar and wind have grown several times over since.",
+    "Coalfields are sized by the coal in the ground (Coal Directory of India), not by output; oil and gas areas by yearly production (PPAC). These units cannot be added to MW. Metal mines are a hand-placed list with no figures.",
     "A site counts in the state its source files it under, else the state whose official outline holds it; a few border and offshore sites sit in a hex another state owns.",
   ]));
 

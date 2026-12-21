@@ -56,7 +56,7 @@ export function resolveTables(tables) {
   return out;
 }
 
-// Elevation colour ramp for land without land-cover data (Canada, Mexico, v1 files).
+// Elevation colour ramp for land without land-cover data (neighbouring countries, v1 files).
 const ELEV_STOPS = [
   [-100, "#5d8a39"], [250, "#7c9744"], [700, "#a39c58"], [1400, "#b09366"], [2200, "#9a8068"], [3000, "#8c8078"],
   [3800, "#d8dde0"],

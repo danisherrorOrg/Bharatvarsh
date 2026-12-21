@@ -51,11 +51,11 @@ export function createEmitter() {
 
 // --- URL hash ----------------------------------------------------------------------------------------------------
 
-const CORE_KEYS = new Set(["lens", "city", "state", "at"]);
+const CORE_KEYS = new Set(["lens", "city", "state", "district", "at"]);
 const DEBOUNCE_MS = 350;
 
 /**
- * Shareable URL state:  #lens=income&city=35620&at=x,y,zoom&<extension keys>
+ * Shareable URL state:  #lens=literacy&city=27-501300000&at=x,y,zoom&<extension keys>
  * Lens, selection and extension-key changes push a history entry (so Back undoes them); camera moves replace it.
  *
  * opts: {read() → {lens, city, state, at}, apply(core, {initial}), busy() → true while the camera animates}
@@ -91,7 +91,7 @@ export function createHashState(opts) {
     if (!tail) return base;
     return base ? `${base}&${tail}` : `#${tail}`;
   };
-  const sig = (core, ex) => `${core.lens || ""}|${core.city || ""}|${core.state || ""}|${ex.map((e) => e.join("=")).join("&")}`;
+  const sig = (core, ex) => `${core.lens || ""}|${core.city || ""}|${core.state || ""}|${core.district || ""}|${ex.map((e) => e.join("=")).join("&")}`;
   const hashSig = (hash) => {
     const p = params(hash);
     const ex = [...extras.keys()].filter((k) => p.get(k)).map((k) => [k, p.get(k)]);

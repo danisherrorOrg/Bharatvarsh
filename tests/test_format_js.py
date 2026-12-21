@@ -18,6 +18,8 @@ CASES = [
     ("money", 9.85e10, "₹9,850 cr"), ("money", 3.4e14, "₹340 lakh cr"), ("money", 9_999_999, "₹1 cr"),
     ("popShort", 95000, "95,000"), ("popShort", 6.0e6, "60 lakh"), ("popShort", 9_999_999, "1 cr"),
     ("popShort", 1.21e9, "121 cr"),
+    # with the US$ switch on, at a rate of its own so that a new RBI rate does not change the expected text
+    ("moneyUsd", 9235, "₹9,235 (US$100)"), ("moneyUsd", None, "–"),
     ("cityCompact", 9_999_999, "1 cr"), ("cityMoney", 7.6e12, "₹7.6 lakh cr"),
 ]
 

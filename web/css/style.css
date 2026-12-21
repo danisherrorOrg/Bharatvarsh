@@ -143,6 +143,10 @@ kbd {
 .yr-ctx li::before { content: "◆"; color: var(--gold); font-size: 8px; margin-right: 6px; vertical-align: 2px; }
 .yr-def { margin: 8px 16px 2px; font-size: 12px; line-height: 1.45; color: var(--ink-dim); }
 .yr-src { margin: 2px 16px 0; font-size: 11px; color: var(--gold); font-style: italic; }
+.yr-usd { display: flex; gap: 8px; align-items: flex-start; margin: 8px 16px 0; font-size: 12.5px; cursor: pointer; }
+.yr-usd input { margin: 2px 0 0; accent-color: var(--gold); }
+.yr-usd small { display: block; font-size: 11px; opacity: .8; }
+.yr-usd a { color: var(--gold); }
 .yr-sec { padding: 10px 16px 0; }
 .yr-sec h3 {
   margin: 4px 0 8px; font-family: var(--serif); font-weight: normal; font-size: 12px; letter-spacing: .18em;
@@ -461,6 +465,11 @@ body.panel-open #lens-area { right: calc(394px + var(--dock-right, 0px)); }
   /* With a panel open there is no room for the dock beside the minimap: hide the minimap, give the dock the width. */
   body.panel-open #minimap-wrap { display: none; }
   body.panel-open #lens-area { left: calc(12px + var(--dock-left, 0px)); }
+}
+/* Upright tablets: the minimap would cover the south of India. */
+@media (max-width: 1000px) and (min-width: 701px) and (orientation: portrait) {
+  #minimap-wrap { display: none; }
+  #lens-area { left: calc(12px + var(--dock-left, 0px)); }
 }
 /* The yields row gives way first when the bar is short of room (topbar.js marks it .clipped). Phones scroll the
    whole bar instead. */

@@ -319,6 +319,7 @@ needs no renaming, and `districts.json` already means City-view districts), **co
 {
   "vintage": "Census of India 2011 on 2021 district borders (geoBoundaries); GSDP: RBI Handbook 2025-26",
   "method": "...",   // the crosswalk rules (pipeline/build/census_districts.py), for the Almanac
+  "census_2011_names": {"547": "Krishna"},   // name of every 2011 district code used in the census_2011 column
   "fields": [{"key": "population", "label": "Population", "format": "int", "unit": "people", "higher_is": "neutral",
               "source": "census2011_pca", "description": "..."}],    // one entry per column, in column order
   "columns": ["code", "name", "state", "population", "population_2026", "households", "land_km2", "density",
@@ -343,7 +344,7 @@ needs no renaming, and `districts.json` already means City-view districts), **co
   `"exact"` = the district is one 2011 district (the census's own figures); `"estimate"` = its borders changed (≈);
   `null` = no census data (Gilgit-Baltistan and Pakistan-occupied Kashmir, where the Census could not count; every
   count is then null; their `land_km2` is each part's share of the shared outline). Leh and Kargil, unchanged since
-  2011, are pinned 1:1 to their 2011 districts (`census_districts.UNCHANGED_2011`). `census_2011` lists the 2011 district codes, biggest share first.
+  2011, are pinned 1:1 to their 2011 districts (`census_districts.UNCHANGED_2011`). `census_2011` lists the 2011 district codes, biggest share first (names in `census_2011_names`).
 * `population_2026` ≈ 2011 population × the state's projected growth to 2026. `gold` ≈ the state's GSDP × the
   district's share of the state's 2011 population (null for the two UTs without GSDP). `density` = population ÷
   `land_km2` (area of the simplified geoBoundaries outline). Land shares (`forest`, `crop`, `grass`, `developed`) are
@@ -450,7 +451,7 @@ cultivators and agricultural labourers; farm workers are the city's own PCA coun
   "version": 1, "vintage": "Census of India 2011, table B-04 (main workers, based on estimates)", "year": 2011,
   "sources": ["census2011_b04", "census2011_pca"],
   "rule": {"min_lq": 1.25, "min_jobs": 1000, "min_share": 0.01, "specialty_lq": 3.0, "specialty_jobs": 5000,
-           "specialty_share": 0.005, "max_per_city": 5, "badge_lq": 6.0, "badge_share": 0.03,
+           "specialty_share": 0.005, "max_per_city": 5, "badge_min_lq": 1.5, "badge_lq": 6.0, "badge_share": 0.03,
            "text": "…(quote this in the UI)…", "county_note": "…"},
   "catalog": [{
     "id": "industrial_zone", "name": "Industrial zone", "icon": "d-industrial-zone", "color": "#c2643a",
@@ -491,9 +492,10 @@ Districts (fixed ids, in this order; B-04 groups are NIC 2008 sections as the Ce
   speciality has LQ ≥ 3 with ≥ 5,000 workers or ≥ 0.5% of the city's, never under 1,000 (`via: "specialty"`). Ranked by
   `strength` (workers above the national norm, emp − emp/LQ, the larger of the district's and its qualifying
   speciality's); up to 5. Two cities in one 2011 district share its mix, so their districts match.
-* **Badge** = the strongest district's, unless one has LQ ≥ 6 and ≥ 3% of the city's workers. Labelled by the
+* **Badge** = the strongest district's, unless one has LQ ≥ 6 and ≥ 3% of the city's workers. It needs LQ ≥ 1.5 (or a
+  speciality ≥ 3) and ≥ 1,000 workers. Labelled by the
   speciality when its LQ ≥ 3, else the generic label. A Government plaza in the national capital (cities.json
-  `capital`) is "Capital city". null when no district passes ("diversified").
+  `capital`) is "Capital city". null when that district falls short or none passes ("Diversified").
 * **Map districts** (`counties`, keyed by world.json `counties[].code`): rural + urban B-04 workers carried onto today's
   districts (`_census_districts`), against India's total; same rule.
 * B-04 has no pay, no yearly change and no withheld cells: `avg_pay`, `oty_pct` are null, `suppressed` 0,
@@ -608,7 +610,7 @@ saved by `download_prefix()` has a `partial` note in the manifest, and its `sha2
 * `render/*`: map drawing and banners. `main.js` owns input, state and wiring. `ui/*` owns DOM panels.
 * The `state` object (owned by `main.js`, read by `render/*`): `cities`, `lens` (a lenses.json lens or null = terrain),
   `band` (`[t0, t1]` in normalised lens units 0..1, or null: cells outside are dimmed, see `applyLens`), `hoverCell`,
-  `selectedCity` (a city object or null), `selectedState` (a state index, abbr, fips or `{index|abbr|fips}`, or null;
+  `selectedCity` (a city object or null), `selectedState` (a state index, abbr, code or `{index|abbr|code}`, or null;
   resolved with `world.js` `stateIndex(w, ref)`), `showResources`.
 * `render/snapshot.js`: `renderToCanvas(target, cam, w, state, nation, opts) → {cam, hits}` draws a full frame off-screen
   (share images, OG cards) without touching the on-screen cache. `target` is a canvas, OffscreenCanvas or 2D context;
@@ -617,7 +619,7 @@ saved by `download_prefix()` has a `partial` note in the manifest, and its `sha2
 ## Browser extension API (window.__app; main.js "extension API", app/api.js)
 
 Extensions live in `web/js/ext/<name>/index.js` and export `install(app)`; `ext/index.js` loads `cityView`, `advisors` and
-`layers` (roads, rail, ports, airports and wonders; the fort layers stay inert until Phase 7 removes them). The API:
+`layers` (roads, rail, ports, airports and wonders). The API:
 
 **Data.**
 * `app.data.<name>`: the core files (`world`, `cities`, `states`, `nation`, `lenses`, `resources`, `sources`) are loaded
@@ -675,10 +677,10 @@ yours (flip the state your layer's `visible()` reads); main redraws. The hash ke
 (`#layers=roads,rail,wonders`, `layers=none`) and is written only while some switch differs from its default; switches
 added after load are set from it, and ids whose extension has not loaded yet stay in the URL. `app.ui.mapToggles()` →
 `[{id, label, on}]`. `app.ui.setMapToggle(id, on) → bool` switches one from code exactly as the menu would (redraw,
-hash), e.g. an advisor's "show roads, rail and forts" button; false if no toggle has that id (yet).
+hash), e.g. an advisor's "show roads and rail" button; false if no toggle has that id (yet).
 
-**URL.** Core keys: `lens`, `city` (CBSA id), `state`, `at`, plus extension keys (`advisor`, `layers`, ...).
-* `#state=` accepts a FIPS code (`48`, `6`), a postal code (`TX`, `tx`) or a state name; a link keeps the form it
+**URL.** Core keys: `lens`, `city` (cities.json id), `state`, `district` (a world.json district code, with `state`), `at`, plus extension keys (`advisor`, `layers`, ...).
+* `#state=` accepts an ISO 3166-2 code (`IN-KL`), its two letters (`KL`, `kl`) or a state name; a link keeps the form it
   was opened with.
 * `at=x,y,z`: `x`, `y` = the map-km point at the centre of the screen (rounded), and `z` = **log2(camera scale ÷
   home-fit scale)**, the zoom relative to the "whole country fits" view: `0` = home framing, `1` = twice as close,
@@ -694,9 +696,9 @@ hash), e.g. an advisor's "show roads, rail and forts" button; false if no toggle
 * `state.cityBadges`: an optional `Map<city id, {label, color: "#rrggbb"}>` that `render/banners.js` reads to draw a
   city-type tab on banners that show their yield row. Filled by `ext/cityView` from districts.json; absent = no tabs.
 * `app.cityView.model`: read-only getter on the City View's current model (debugging).
-* `app.mapArt = {model, on, layers}`: added by `ext/layers` for debugging. `model` holds `installations`, `ports`,
+* `app.mapArt = {model, on, layers}`: added by `ext/layers` for debugging. `model` holds `ports`,
   `airports`, `wonders`, each item `{data (the json row), cell, x, y}`. The layers' hit items have the shape
-  `{kind: "fort"|"range"|"port"|"airport"|"wonder"|"route", data}` (route items: `data.route` with `a`/`b`); the
+  `{kind: "port"|"airport"|"wonder", data}`; the
   advisors rely on that shape for map-to-dashboard links, so keep it.
 
 **Who reads which fields.** The advisors read every counties.json column after `cell`, districts.json

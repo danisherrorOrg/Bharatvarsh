@@ -314,6 +314,8 @@ def build() -> None:
     write_web("counties.json", {
         "vintage": "Census of India 2011 on 2021 district borders (geoBoundaries); GSDP: RBI Handbook 2025-26",
         "method": census_payload["data"]["method"],
+        "census_2011_names": {oc: pca11[oc]["name"] for oc in sorted(
+            {p[0] for cen in census.values() for p in cen["parents"]}, key=int) if oc in pca11},
         "fields": fs, "columns": columns, "rows": rows,
     })
     print(f"    NFHS-5 match: {dict(Counter(h['match'] for h in health.values()))}")

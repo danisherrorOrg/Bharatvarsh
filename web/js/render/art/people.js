@@ -61,7 +61,7 @@ const badge = (symbol, fill = "gold") => [
 
 /** kind → {label, row, cloth, accent, shapes(variant)} */
 export const CITIZEN_KINDS = {
-  // workforce (C24010)
+  // workforce
   executive: {
     label: "Executive", row: "workforce", cloth: "#2c3e66", accent: "#c0392b",
     shapes: () => person({
@@ -162,7 +162,7 @@ export const CITIZEN_KINDS = {
     }),
   },
 
-  // age (B01001)
+  // age
   child: {
     label: "Child (under 18)", row: "age", cloth: "#e0a33a", accent: "#f4efe2",
     shapes: () => [
@@ -286,7 +286,7 @@ export const CITIZEN_KINDS = {
     }),
   },
 
-  // nativity (B05002)
+  // nativity
   born_in_state: {
     label: "Born in this state", row: "nativity", cloth: "#5a7a3a", accent: "#f2d27a",
     shapes: () => [...person(), ...badge([{ d: "M18.6 15.8l2.6 2.4h-.8v2.8h-3.6v-2.8h-.8Z", fill: "#3a2a14" }])],
@@ -301,7 +301,7 @@ export const CITIZEN_KINDS = {
     }),
   },
   native_abroad: {
-    label: "US citizen born abroad", row: "nativity", cloth: "#6a5a8a", accent: "#e8eef6",
+    label: "Citizen born abroad", row: "nativity", cloth: "#6a5a8a", accent: "#e8eef6",
     shapes: () => [...person(), ...badge([{ d: "M15.6 18.8l6-1.6-.2.8-2.6 1 .2 2-.8.2-.6-1.8-2 .4Z", fill: "#2a4a6a" }], "accent")],
   },
   foreign_born: {

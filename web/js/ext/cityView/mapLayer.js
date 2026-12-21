@@ -1,6 +1,6 @@
-// City View map layer: the metro's glowing border (world space) and, in screen space, the per-hex "tile yields"
-// (estimated residents + dominant land use), labels for the metro's resource sites and the district plaques (the
-// metro's real districts from districts.json, at schematic positions: see model.js placeDistricts). The border sits under the banners; the marks draw over the faded neighbour banners but under the open
+// City View map layer: the city's glowing border (world space) and, in screen space, the per-hex "tile yields"
+// (estimated residents + dominant land use), labels for the city's resource sites and the district plaques (the
+// city's real districts from districts.json, at schematic positions: see model.js placeDistricts). The border sits under the banners; the marks draw over the faded neighbour banners but under the open
 // city's own (see drawMarks). Share images get both (snapshot: true).
 import { drawIcon, hasIcon } from "../../icons.js";
 import { compact } from "./fmt.js";
@@ -120,7 +120,7 @@ export function createMapLayer(app, { focusRect = () => null } = {}) {
       const pulse = t >= 0 ? 0.5 + 0.5 * Math.sin(t / 520) : 0.6;
       ctx.lineJoin = "round";
       ctx.lineCap = "round";
-      // A faint wash of the state colour lifts the metro off the dimmed map.
+      // A faint wash of the state colour lifts the city off the dimmed map.
       ctx.fillStyle = css(col, 0.07);
       ctx.fill(view.fill);
       // Glow: wide soft strokes in the state colour, then a crisp bronze-and-colour line.
@@ -164,7 +164,7 @@ export function createMapLayer(app, { focusRect = () => null } = {}) {
   // The marks: tile-yield pills, district plaques and site labels, laid out together so they keep clear of each
   // other and of the open city's banner. Live, they draw in two passes around the banners (render/banners.js runs
   // between overlay z < 100 and z >= 100): whatever overlaps the open city's banner goes under it (z 8), everything
-  // else over the faded neighbour banners (z 120), so no other city's plate can bury the metro. Share images keep
+  // else over the faded neighbour banners (z 120), so no other city's plate can bury the city. Share images keep
   // a single pass under all banners (they only take overlays below z 100).
   function drawMarks(ctx, cam, pass) {
     if (!view) return;
@@ -232,7 +232,7 @@ export function createMapLayer(app, { focusRect = () => null } = {}) {
         if (onScreen(sx, sy, r * 3)) plaque(d, sx, sy - lift, r, label);
       }
       if (m.inCity.length && m.city.cell != null && Rpx >= 22) {
-        // Small metros: the remaining districts in a row across the lower part of the city's hex.
+        // Small cities: the remaining districts in a row across the lower part of the city's hex.
         const [cx, cy] = cam.toScreen(g.cx(m.city.cell), g.cy(m.city.cell));
         const n = m.inCity.length;
         const rMax = Math.max(8, Math.min(15, Rpx * 0.17));
@@ -272,7 +272,7 @@ export function createMapLayer(app, { focusRect = () => null } = {}) {
     for (const q of plaques) drawPlaque(...q);
     obstacles.push(...plaqueRects);
 
-    // 3. Resource sites of the metro: a label per hex (the biggest site, "+N" more). Each label tries a few spots
+    // 3. Resource sites of the city: a label per hex (the biggest site, "+N" more). Each label tries a few spots
     //    around its hex (above, higher, below the yield pill) and takes the first one clear of the plaques, the
     //    city's banner and the labels already placed; with no clear spot the name is left out (the site keeps its
     //    ring, and the Resources list names it). The focused site is placed first and always shown.

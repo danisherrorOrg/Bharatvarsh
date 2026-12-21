@@ -18,8 +18,9 @@ The rule (published in the file as `rule.text`):
 * Districts are ranked by strength = workers above the national norm (emp - emp / LQ), taking the larger of the
   district's and its qualifying speciality's; up to MAX_PER_CITY are kept.
 * The city type `badge` comes from the strongest district, unless another is extreme (LQ >= BADGE_LQ and >=
-  BADGE_SHARE of the city's workers). Its label is the speciality's nickname when one has LQ >= SPECIALTY_LQ, else
-  the district's. A Government plaza in the national capital is "Capital city". No district → no badge.
+  BADGE_SHARE of the city's workers). That district must stand out clearly: an LQ of at least BADGE_MIN_LQ, or a
+  speciality at SPECIALTY_LQ, with at least MIN_JOBS workers. Its label is the speciality's nickname when one has LQ >= SPECIALTY_LQ, else
+  the district's. A Government plaza in the national capital is "Capital city". No such district → no badge (the UI says "Diversified").
 """
 
 from __future__ import annotations
@@ -41,6 +42,7 @@ SPECIALTY_JOBS = 5000
 SPECIALTY_SHARE = 0.005
 MAX_PER_CITY = 5
 TOP_INDUSTRIES = 8
+BADGE_MIN_LQ = 1.5  # the City View marks a share as high from 1.5× too
 BADGE_LQ = 6.0
 BADGE_SHARE = 0.03
 FARM = ("cultivators", "agri_labourers")  # a city's own PCA counts; B-04's urban farm workers are not used
@@ -106,7 +108,8 @@ RULE_TEXT = (
     f"for cities, so a city's mix is the urban mix of its 2011 district(s), applied to its own main workers: an "
     f"estimate. The city type is named after the strongest district, or after one with a quotient of at least "
     f"{BADGE_LQ:g} and {BADGE_SHARE:.0%} of the city's workers when there is one, and by its speciality when that "
-    f"passes; a Government plaza in Delhi is 'Capital city'."
+    f"passes; a Government plaza in Delhi is 'Capital city'. That district needs a quotient of at least "
+    f"{BADGE_MIN_LQ:g} (or a passing speciality) and {MIN_JOBS:,} workers; otherwise the city is 'Diversified'."
 )
 COUNTY_NOTE = ("A map district's quotients compare its rural and urban main workers (Census 2011 B-04, carried onto "
                "today's districts) with India's total; the same rule, without the city's urban basis.")
@@ -162,11 +165,14 @@ def evaluate(emp: dict[str, float], total: float, nat: dict[str, float], nat_tot
 
 
 def badge_district(dists: list[dict]) -> dict | None:
-    """The district the city type is named after: the strongest, unless a listed district is extreme."""
+    """The district the city type is named after: the strongest, unless a listed district is extreme. None when that
+    one does not stand out clearly or has few workers: no weaker district takes its place."""
     if not dists:
         return None
     extreme = [d for d in dists if d["lq"] is not None and d["lq"] >= BADGE_LQ and (d["share"] or 0) >= BADGE_SHARE]
-    return max(extreme, key=lambda d: d["strength"]) if extreme else dists[0]
+    best = max(extreme, key=lambda d: d["strength"]) if extreme else dists[0]
+    clear = (best["lq"] or 0) >= BADGE_MIN_LQ or (best.get("sub_lq") or 0) >= SPECIALTY_LQ
+    return best if clear and best["emp"] >= MIN_JOBS else None
 
 
 def badge_for(best: dict | None, capital: bool = False) -> dict | None:
@@ -261,7 +267,7 @@ def build() -> None:
         "sources": ["census2011_b04", "census2011_pca"],
         "rule": {"min_lq": MIN_LQ, "min_jobs": MIN_JOBS, "min_share": MIN_SHARE, "specialty_lq": SPECIALTY_LQ,
                  "specialty_jobs": SPECIALTY_JOBS, "specialty_share": SPECIALTY_SHARE, "max_per_city": MAX_PER_CITY,
-                 "badge_lq": BADGE_LQ, "badge_share": BADGE_SHARE, "text": RULE_TEXT, "county_note": COUNTY_NOTE},
+                 "badge_min_lq": BADGE_MIN_LQ, "badge_lq": BADGE_LQ, "badge_share": BADGE_SHARE, "text": RULE_TEXT, "county_note": COUNTY_NOTE},
         "catalog": CATALOG,
         "industries": {g: {"title": t, "nat_emp": nat_urban[g]} for g, t in GROUPS.items()},
         "national": {"emp": nat_urban_main, "emp_total": nat_total_main, "avg_pay": None},

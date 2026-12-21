@@ -1,6 +1,6 @@
 // The Almanac: what every number means and exactly where it comes from.
 import { resolveTables } from "../terrain.js";
-import { esc } from "../format.js";
+import { esc, USD_NOTE, USD_RATE } from "../format.js";
 import { parseHex, luminance } from "../color.js";
 import { icon, glyph } from "./icon.js";
 
@@ -24,14 +24,18 @@ export function initPedia(data) {
   const pages = {
     "About this map": () => `
       ${h2("pedia", "📖", "About this map")}
-      <p>This is the real United States, drawn like a strategy game. Nothing is invented: every tile, city and
+      <p>This is the real India, drawn like a strategy game. Nothing is invented: every tile, city and
       number comes from public data, listed under <i>Sources</i>.</p>
       <h4>How it's built</h4>
-      <p>The lower 48 states are projected (Albers equal-area) and cut into ${data.world.grid.cols}×${data.world.grid.rows}
-      hexes, each ${data.world.grid.radius * 2} km corner to corner. Each hex belongs to the state and county under its centre.
-      Terrain comes from elevation samples inside each hex.</p>
-      <p><b>Cities</b> are the metropolitan and micropolitan areas published in the ACS 1-year estimates (the Census Bureau
-      includes areas of roughly 65,000+ people, so a few now fall slightly below that), placed at their principal city. Their numbers cover the whole metro area, not just the city proper.</p>
+      <p>India, within its official boundary, is projected (Albers equal-area) and cut into ${data.world.grid.cols}×${data.world.grid.rows}
+      hexes, each ${data.world.grid.radius * 2} km corner to corner. Each hex belongs to the state or union territory, and the
+      district, under its centre. Terrain comes from elevation samples inside each hex.</p>
+      <p><b>Cities</b> are the urban agglomerations (a city with the towns and outgrowths joined to it) and towns of 1 lakh
+      people or more in the Census of India 2011, placed at their main town. Their numbers cover the whole agglomeration, not just the municipal corporation.</p>
+      <p><b>Years.</b> The 2011 census is the newest: people, workers and literacy are of 2011 unless a figure says otherwise.
+      GSDP is of the newest year RBI publishes. Figures for 2026 are official projections. <b>≈</b> marks an estimate or a projection.</p>
+      <p><b>Not counted.</b> The Census of India could not count people in Gilgit-Baltistan and Pakistan-occupied Kashmir, so those
+      districts have terrain but no figures.</p>
       <h4>Controls</h4>
       <p>Drag or arrow keys / WASD to pan · scroll, +/– or double-click to zoom · click a city or a state to open it ·
       / or ⌘K to search · L to cycle lenses · R to show or hide resources · ? for all shortcuts · Esc to close.</p>
@@ -39,21 +43,25 @@ export function initPedia(data) {
       or to download a picture.</p>`,
     Yields: () => `
       ${h2("y-production", "⚙️", "Yields")}
-      <p>Civilization's yields mapped onto real measures. Job-based yields count <i>residents</i> employed in an industry
-      (where workers live, not where they work). <b>Gold is GDP</b>: output per year, counted where the work is done.</p>
-      <table>${data.nation.yields.map((y) => `<tr><td class="ic" style="color:${esc(y.color)}">${glyph(y, 26)}</td><td><b style="color:${esc(y.color)}">${esc(y.label)}${y.key === "gold" ? " (GDP)" : ""}</b><br>${esc(y.description)}</td></tr>`).join("")}</table>
-      <h4>Amenities &amp; housing</h4>
-      <p>Unemployment = unemployed ÷ civilian labour force (B23025). Rent ÷ income = median gross rent × 12 ÷ median household
-      income: a rough affordability signal, not a household-level burden rate.</p>`,
-    States: () => `
-      ${h2("terrain", "🗺️", "States")}
-      <p>Click any land hex without a city to open its state. A state's numbers are the state totals and medians from the
-      same tables as the cities (${esc(data.nation.vintage)}${data.nation.gdp_vintage ? `; GDP from ${esc(data.nation.gdp_vintage)}` : ""}),
-      not the sum of its cities, so rural areas count too.</p>
-      <p><b>Ranks</b> ("#3 of 49") compare the 48 contiguous states and the District of Columbia; 1 is the largest. Alaska,
-      Hawaii and the territories are not mapped yet, so they are not ranked.</p>
-      <p>Metro areas that cross state lines (New York–Newark, Kansas City, Philadelphia…) are listed under every state they
-      touch, with their whole-metro numbers.</p>
+      <p>Strategy-game yields mapped onto real measures. Job-based yields count <i>main workers</i> (six months or more of work
+      in the year) by industry, where they live, not where they work. <b>Gold is GSDP</b>: a state's output per year.</p>
+      <table>${data.nation.yields.map((y) => `<tr><td class="ic" style="color:${esc(y.color)}">${glyph(y, 26)}</td><td><b style="color:${esc(y.color)}">${esc(y.label)}${y.key === "gold" ? " (GSDP)" : ""}</b><br>${esc(y.description)}</td></tr>`).join("")}</table>
+      <p>District and city figures for Production, Science and Culture are estimates (≈): the Census published workers by industry
+      only for whole districts of 2011. Gold for a district or city is its state's GSDP shared out by people, so it says
+      nothing about how rich the place is.</p>
+      <h4>Rupees and US dollars</h4>
+      <p>Money is in rupees: 1 lakh = 1,00,000 and 1 crore = 1,00,00,000 (100 lakh). Click the Gold figure in the top bar to show US$
+      beside the rupees. Every amount is then converted at one rate, whatever its year: ${esc(USD_NOTE)}
+      (<a href="${esc(USD_RATE.url)}" target="_blank" rel="noopener">rbi.org.in</a>).</p>`,
+    "States & districts": () => `
+      ${h2("terrain", "🗺️", "States & districts")}
+      <p>Click any land hex without a city to open its state or union territory, with the district you clicked on top. A state's
+      numbers are its own totals (${esc(data.nation.vintage)}, regrouped on today's borders${data.nation.gdp_vintage ? `; GSDP from ${esc(data.nation.gdp_vintage)}` : ""}),
+      not the sum of its cities, so villages count too.</p>
+      <p><b>Ranks</b> ("#3 of 36") compare the states and union territories; 1 is the largest. A state without a figure is not ranked.</p>
+      <p><b>Districts</b> are those of 2021. Many were carved out after the 2011 census: their figures are apportioned from
+      the 2011 districts they came from, by area for villages and by built-up land for towns, and marked ≈. The panel names those 2011 districts.</p>
+      <p>Cities that cross state lines (Delhi, Chandigarh…) are listed under every state they touch, with their whole numbers.</p>
       ${data.states ? "" : `<p class="muted">This data build has no states.json, so state panels show names and cities only.</p>`}`,
     Terrain: () => {
       const t = data.w?.tables || resolveTables(data.world.tables);
@@ -69,7 +77,9 @@ export function initPedia(data) {
       ${hasCover
         ? `<p>The base colour of each hex is its dominant land-cover group: the largest group among the land samples inside it.
            Small symbols show the mix: trees scale with the forest share, and fields, reeds, shrubs and grass tufts mark farmland,
-           wetland, scrub and grassland.</p>
+           wetland, scrub and grassland. A light regional tint and matching art mark the Thar's sand, the Rann of Kutch's
+           salt, the Deccan's red soil and flat-topped hills, and the green of the northern plain, the Western Ghats and the
+           Northeast: they are decoration, drawn by eye, and change no figure.</p>
            <table>${t.cover.filter((x) => x.id > 0).map(row).join("")}</table>`
         : `<p class="muted">This data build has no land-cover layer yet; land is coloured by elevation.</p>`}
       <h4>Relief</h4>
@@ -77,15 +87,14 @@ export function initPedia(data) {
       <h4>${icon("r-hydro", "💧", { size: 16 })} Water</h4>
       <table>${t.water.filter((x) => x.id > 0).map(row).join("")}</table>
       <h4>Beyond the borders</h4>
-      <p class="muted">Foreign land (Canada, Mexico, and in the Caribbean Cuba and the Bahamas) is drawn under a light fog:
+      <p class="muted">Foreign land (Pakistan, China, Nepal, Bhutan, Bangladesh, Myanmar, Sri Lanka and beyond) is drawn under a light fog:
       it is shown for context and not mapped in detail.</p>`;
     },
     Lenses: () => `
       ${h2("layers", "▤", "Lenses")}
-      <p>Lenses recolour the map by one measure, built from county data (${esc(data.lenses.vintage)}). Each hex is sampled
-      at 7 points. A county covering some of them is assumed to cover that share of the hex. Small dense counties that no
-      sample hits (Manhattan, Virginia's independent cities) are added to the hex containing their centre. Income and home
-      value are averaged over the counties in a hex, weighted by population.</p>
+      <p>Lenses recolour the map by one measure, built from district data (${esc(data.lenses.vintage)}). Each hex is sampled
+      at 7 points, and a district covering some of them is taken to cover that share of the hex. Small districts that no
+      sample hits (Yanam, Mahe) are added to the hex containing their centre.</p>
       <p>The legend shows how many hexes fall at each value. Hover or drag on it to show only that range on the map.</p>
       ${(data.lenses.groups || [{ id: null, name: "" }]).map((g) => {
         const ls = data.lenses.lenses.filter((l) => !g.id || l.group === g.id);

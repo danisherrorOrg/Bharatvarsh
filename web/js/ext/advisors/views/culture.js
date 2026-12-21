@@ -17,7 +17,7 @@ const RULE_TITLE = { world_heritage: "UNESCO World Heritage Sites", national_par
 export async function mount(ctx) {
   const { app, data, el, link } = ctx;
   const won = await app.loadData("wonders");
-  const { states: stLevel, counties } = data.levels;
+  const { states: stLevel, districts } = data.levels;
   const lensRel = app.lensById?.get("religion");
   const RELIGIONS = (lensRel?.categories || []).filter((c) => c.id !== "other_religions");
 
@@ -75,7 +75,7 @@ export async function mount(ctx) {
         const val = (w) => (w.kind === "university" ? w.metrics?.score : w.metrics?.area_km2 ?? null);
         wonderBars.push(barList(host, {
           rank: rule.id !== "national_parks", // parks carry their own rank: the World Heritage ones are listed above
-           compact: true, ariaLabel: RULE_TITLE[rule.id] || rule.id,
+          compact: true, ariaLabel: RULE_TITLE[rule.id] || rule.id,
           rows: list.map((w) => ({ key: w.key, label: w.short || w.name, full: w.name, sub: w.state, value: val(w), text: metricText(w), color: KIND[w.kind]?.color })),
           onHover: (r) => {
             const w = r ? wonders.find((x) => x.key === r.key) : null;
@@ -101,14 +101,14 @@ export async function mount(ctx) {
 
   // --- religion -------------------------------------------------------------------------------------------------
   let relStates = null;
-  if (counties && lensRel) {
+  if (districts && lensRel) {
     const fBody = section(el, { title: "Religion", kicker: "Census of India 2011, table C-01" });
     fBody.insertAdjacentHTML("beforeend", `<p class="adv-callout adv-caveat">${esc(lensRel.note || "")}</p>`);
     // People of each religion: each district's shares × its 2011-based population, summed.
     const cats = [...(lensRel.categories || []), { id: "religion_not_stated", name: "Not stated", color: "#55555f" }];
     const people = new Map(cats.map((c) => [c.id, 0]));
     const byState = new Map(); // abbr → {pop, [religion]: people}
-    for (const r of counties.rows) {
+    for (const r of districts.rows) {
       const pop = r.v.population;
       if (!fin(pop)) continue;
       const st = byState.get(r.v.state) || byState.set(r.v.state, { pop: 0 }).get(r.v.state);
@@ -119,11 +119,11 @@ export async function mount(ctx) {
       }
     }
     const total = [...people.values()].reduce((a, b) => a + b, 0);
-    const largestIn = (id) => counties.rows.filter((r) => r.v.religion === id);
+    const largestIn = (id) => districts.rows.filter((r) => r.v.religion_id === id);
     fBody.insertAdjacentHTML("beforeend", `<h4 class="adv-h4">India's people by religion</h4>`);
     shareBar(fBody, {
       parts: cats.map((c) => ({ key: c.id, label: c.name, value: people.get(c.id), color: c.color, text: `${count3(people.get(c.id))} people (${pct(people.get(c.id) / total, 1)})` })),
-      onHover: (p) => link.hover(p ? rowsHighlight(counties, largestIn(p.key), { dim: true, label: `Districts where ${p.label} is the largest` }) : null),
+      onHover: (p) => link.hover(p ? rowsHighlight(districts, largestIn(p.key), { dim: true, label: `Districts where ${p.label} is the largest` }) : null),
       onClick: () => picker.set("religion"),
     });
     fBody.insertAdjacentHTML("beforeend", `<p class="adv-note">Hover a religion to light the districts where it is the largest. Click to colour the map by largest religion.</p>`);

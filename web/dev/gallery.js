@@ -1,13 +1,14 @@
 // Art gallery: every piece of tile art side by side, drawn by the REAL art modules (render/art/*, icons.js,
 // banners.js), so an artist's change shows up on reload. Open http://127.0.0.1:8765/dev/art.html.
 //
-// Sections: terrain specimens (cover × relief at four zoom tiers), a synthetic landscape rendered by map.js
+// Sections: terrain specimens (cover × relief at four zoom tiers), the regions of India on the real map, a synthetic landscape rendered by map.js
 // drawStatic (coast, lake, river, borders, cities), city tiles by population, water pieces, the static map layers
 // (roads, rail, ports, airports, wonders) on the landscape, every site glyph, citizen figures,
 // every icon, banners.
-// Everything here is synthetic except the banners, which use real cities from data/cities.json.
+// Everything here is synthetic except the regions of India (data/world.json) and the banners (data/cities.json).
 import { prepareWorld, applyLens, terrainColors } from "../js/world.js";
 import { resolveTables, COVER } from "../js/terrain.js";
+import { geo } from "../js/regions.js";
 import { STATE_PALETTE } from "../js/color.js";
 import { drawStatic } from "../js/render/map.js";
 import { drawTerrainGlyphs, GLYPHS_MIN_RPX, terrainArtStats } from "../js/render/art/terrain.js";
@@ -98,7 +99,7 @@ function synthWorld(cols, rows, cell, { rivers = [], states = 2 } = {}) {
     owner: new Array(n), county: new Array(n).fill(-1), elev: new Array(n), water: new Array(n), relief: new Array(n),
     cover: new Array(n), pct: Object.fromEntries(keys.map((k) => [k, new Array(n).fill(0)])),
     tables: resolveTables(null),
-    states: [{ fips: "90", abbr: "AL", name: "Alpha" }, { fips: "91", abbr: "BE", name: "Beta" }].slice(0, states),
+    states: [{ code: "90", abbr: "AL", name: "Alpha" }, { code: "91", abbr: "BE", name: "Beta" }].slice(0, states),
     counties: [], rivers,
   };
   for (let r = 0; r < rows; r++) {
@@ -116,7 +117,7 @@ function synthWorld(cols, rows, cell, { rivers = [], states = 2 } = {}) {
   return world;
 }
 
-const PCT_KEY = { 1: "forest", 2: "forest", 3: "forest", 4: "shrub", 5: "grass", 6: "pasture", 7: "crop", 8: "wetland", 9: "developed" };
+const PCT_KEY = { 1: "forest", 2: "forest", 3: "forest", 4: "shrub", 5: "grass", 6: "pasture", 7: "crop", 8: "wetland", 9: "developed", 12: "forest" };
 const RELIEF_ELEV = [250, 650, 1900, 3200];
 
 // --- 1. terrain specimens --------------------------------------------------------------------------------------
@@ -126,7 +127,7 @@ function renderTerrain() {
     "Each hex: the tile colour from world.js, then <code>drawTerrainGlyphs()</code> from <code>render/art/terrain.js</code>. " +
     "Columns are the land-cover ids of world.json (the last one is foreign land, painted as fog of war); rows are relief, " +
     "plus flat and hilly cells that are 35% forest. Hex shading is switched off so every specimen is lit the same.");
-  const covers = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, "foreign"];
+  const covers = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, "foreign"];
   const rowsSpec = [
     { name: "Flat", relief: 0 }, { name: "Hills", relief: 1 }, { name: "Mountains", relief: 2 }, { name: "Peaks", relief: 3 },
     { name: "Flat, 35% forest", relief: 0, forest: 35 }, { name: "Hills, 35% forest", relief: 1, forest: 35 },
@@ -177,6 +178,49 @@ function renderTerrain() {
         }
         if (Rpx > GLYPHS_MIN_RPX) drawTerrainGlyphs(ctx, [i], w, { Rpx, s, lod: lodFor(Rpx) });
       });
+    });
+  }
+}
+
+// --- 1b. the regions of India, on the real map -------------------------------------------------------------------
+
+const REGIONS = [
+  ["Himalaya", 78.6, 31.4], ["Karakoram and Ladakh", 77.0, 34.9], ["Thar desert", 71.4, 27.0], ["Rann of Kutch", 70.2, 23.9],
+  ["Ganga plain", 81.5, 26.4], ["Brahmaputra valley", 92.6, 26.5], ["Deccan (lava country)", 74.6, 20.3], ["Deccan (red soil)", 77.4, 14.6],
+  ["Western Ghats", 75.6, 12.6], ["Sundarbans", 88.9, 21.9], ["Northeast hills", 93.4, 24.4], ["Chota Nagpur and Odisha", 84.4, 21.6],
+];
+
+async function renderRegions() {
+  const sec = section("regions", "Regions of India",
+    "The real map around one place in each landscape region of <code>js/regions.js</code>, drawn by <code>drawStatic()</code> without cities or labels.");
+  const world = await fetch("../data/world.json").then((r) => r.json());
+  const w = prepareWorld(world, []);
+  applyLens(w, null);
+  const { grid } = w, g = geo(w, 0);
+  for (let i = 0; i < grid.size; i++) geo(w, i);
+  const cellAt = (lon, lat) => {
+    let best = 0, bd = Infinity;
+    for (let i = 0; i < grid.size; i++) {
+      const d = ((g.lon[i] - lon) * Math.cos((lat * Math.PI) / 180)) ** 2 + (g.lat[i] - lat) ** 2;
+      if (d < bd) (bd = d), (best = i);
+    }
+    return best;
+  };
+  const S = 330, GAP = 10, perRow = 4;
+  for (const Rpx of [14, 28, 60]) {
+    const s = Rpx / grid.R, rows = Math.ceil(REGIONS.length / perRow);
+    const ctx = makeCanvas(tierBlock(sec, tierName(Rpx)), perRow * (S + GAP), rows * (S * 0.7 + GAP + 18));
+    REGIONS.forEach(([name, lon, lat], k) => {
+      const i = cellAt(lon, lat), cssW = S, cssH = Math.round(S * 0.7);
+      const px = (k % perRow) * (S + GAP), py = Math.floor(k / perRow) * (cssH + GAP + 18) + 18;
+      const tile = document.createElement("canvas");
+      tile.width = cssW * DPR;
+      tile.height = cssH * DPR;
+      const x0 = grid.cx(i) - cssW / 2 / s, y0 = grid.cy(i) - cssH / 2 / s;
+      drawStatic(tile.getContext("2d"), { x0, y0, x1: x0 + cssW / s, y1: y0 + cssH / s, s, dpr: DPR, cssW, cssH }, w,
+        { lens: null, showResources: false, edgeFog: false, labels: false });
+      text(ctx, name, px, py - 9, { align: "left" });
+      ctx.drawImage(tile, px, py, cssW, cssH);
     });
   }
 }
@@ -429,7 +473,7 @@ async function renderBanners() {
     { c: big.find((c) => Number.isFinite(c.growth) && c.growth > 0.05) || big[3], note: "fast growth" },
     { c: big.find((c) => Number.isFinite(c.growth) && c.growth < 0) || big[5], note: "shrinking" },
     { c: { ...big[1], id: `${big[1].id}-nogrowth`, growth: null }, note: "no growth data" },
-    { c: cities.find((c) => c.capital) || cities.find((c) => c.id === "47900"), note: "capital" },
+    { c: cities.find((c) => c.capital), note: "capital" },
     { c: big[0], note: "selected", selected: true },
   ].filter((p) => p.c);
   for (const Rpx of [6, 16, 30]) {
@@ -476,9 +520,9 @@ function sceneLayerData(w) {
     return a < b ? [a, b, cls, name] : [b, a, cls, name];
   });
   const roads = [
-    ...links(walk(at(11, 5), Array(18).fill(0)), 0, "I-1"),
-    ...links(walk(at(11, 8), [5, 5, 4, 5, 5, 4, 5]), 0, "I-2"),
-    ...links(walk(at(14, 6), [0, 0, 5, 0, 0, 0, 1, 0, 0, 0, 0, 5, 0, 0]), 1, "US 9"),
+    ...links(walk(at(11, 5), Array(18).fill(0)), 0, "NE1"),
+    ...links(walk(at(11, 8), [5, 5, 4, 5, 5, 4, 5]), 0, "NE2"),
+    ...links(walk(at(14, 6), [0, 0, 5, 0, 0, 0, 1, 0, 0, 0, 0, 5, 0, 0]), 1, "NH9"),
   ];
   const rail = [
     ...links(walk(at(9, 5), [0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 5, 5, 0, 0]), 0),
@@ -514,7 +558,7 @@ function sceneLayerData(w) {
 function renderLayers() {
   const sec = section("layers", "Map layers",
     "The static map layers (<code>ext/layers/layers.js</code> over <code>render/art/improvements.js</code> and " +
-    "<code>render/art/sites.js</code>) on the synthetic landscape with made-up data: an Interstate (I-1, I-2), a major " +
+    "<code>render/art/sites.js</code>) on the synthetic landscape with made-up data: an expressway (NE1, NE2), a major " +
     "highway (dirt track, from R 18px), rail (main and secondary; beside the road where they share links), ports, " +
     "airports, a park with protected land, the three wonder " +
     "kinds with plaques (from R 30px). Roads, rail and hubs start at R 10px.");
@@ -539,7 +583,7 @@ function renderLayers() {
 function renderSites() {
   const sec = section("sites", "Sites",
     "Every site glyph at the four zoom tiers, at the size the map uses (<code>ext/layers/model.js SITE_RULES</code>): " +
-    "wonders by kind and motif (each wonder's motif is set by its id; gold star = top three of its rule), ports by tonnage tier, airports by FAA hub " +
+    "wonders by kind and motif (each wonder's motif is set by its id; gold star = top three of its rule), ports by tonnage tier, airports by hub " +
     "class, and a plaque.");
   const grass = "rgb(150,170,92)";
   const groups = [
@@ -645,7 +689,7 @@ async function renderAll() {
   const main = document.getElementById("gallery");
   main.innerHTML = '<p class="muted" id="status">Rendering…</p>';
   const t0 = performance.now();
-  const steps = [renderTerrain, renderScene, renderCities, renderWater, renderLayers, renderSites, renderCitizens, renderIcons, renderBanners];
+  const steps = [renderTerrain, renderRegions, renderScene, renderCities, renderWater, renderLayers, renderSites, renderCitizens, renderIcons, renderBanners];
   for (const step of steps) {
     try {
       await step();

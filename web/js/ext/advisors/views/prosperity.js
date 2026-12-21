@@ -1,181 +1,157 @@
-// Prosperity & Housing advisor: income vs home values, poverty, rents and unemployment.
+// Prosperity & Homes advisor: multidimensional poverty (NITI Aayog), what homes have (Census 2011, NFHS-5) and state
+// income (RBI). India publishes no district or city figures for household income, rents or house prices.
 import { esc, fin, colorScale, RAMPS } from "../core/util.js";
-import { money, dollars, pct, int, count3, fmtShort } from "../core/fmt.js";
+import { money, moneyCell, pct, count3, fmtShort } from "../core/fmt.js";
 import { barList, histogram, rampLegend } from "../core/charts.js";
 import { createTable } from "../core/table.js";
 import { createScatter } from "../core/scatter.js";
-import { section, tiles, segmented, lensButton, sourcesHtml, topBy, frameBtn } from "../core/view.js";
-import { rowsHighlight } from "../core/data.js";
+import { section, tiles, selectBox, lensButton, sourcesHtml, topBy, selectionInfo } from "../core/view.js";
+import { rowsHighlight, weightedMean } from "../core/data.js";
 
-const METRO_MIN = 250000;
-const BIG_METRO = 500000;
+// District columns about homes: [key, what its share is weighted by to give India's figure].
+const HOME = [
+  ["electricity", "households"], ["banking", "households"], ["phone", "households"], ["tv", "households"], ["latrine", "households"],
+  ["tap_water", "households"], ["two_wheeler", "households"], ["computer", "households"], ["car", "households"], ["no_assets", "households"],
+  ["clean_fuel", "households"], ["sanitation", "population"],
+];
+const NFHS = new Set(["clean_fuel", "sanitation"]);
 
 export function mount(ctx) {
   const { app, data, el, link } = ctx;
   const n = data.nat;
-  const { states, metros, counties } = data.levels;
+  const { states, districts } = data.levels;
+  const year = n.gdp_year || "";
+  const rich = topBy(states.rows, (r) => r.v.pc_nsdp, { n: 1 })[0], poor = topBy(states.rows, (r) => r.v.pc_nsdp, { n: 1, asc: true })[0];
+  const natPoor = districts ? weightedMean(districts.rows, "mpi_poor") : null;
 
   el.insertAdjacentHTML("beforeend", tiles([
-    { label: "Median income", value: dollars(n.median_income), sub: "per household" },
-    { label: "Median home", value: money(n.home_value), sub: `${(n.home_value / n.median_income).toFixed(1)}× income` },
-    { label: "Unemployment", value: pct(n.unemployment), sub: data.vintage },
+    { label: "Poor (MPI) ≈", value: pct(natPoor), sub: "of people, 2019–21" },
+    { label: "Richest state", value: moneyCell(rich?.v), sub: rich ? `${rich.r.name}, per person` : "" },
+    { label: "Poorest state", value: moneyCell(poor?.v), sub: poor ? `${poor.r.name}, per person` : "" },
   ]));
 
-  // --- income vs home value -------------------------------------------------------------------------------------
-  const aBody = section(el, { title: "What a home costs", note: "Median home value against median household income. The dashed lines mark 3, 5 and 8 years of income: above them, homes are harder to afford. Drag a rectangle to select places; hover the map to find one here." });
-  const aCtl = document.createElement("div");
-  aCtl.className = "adv-row";
-  aBody.appendChild(aCtl);
-  let level = counties ? "counties" : "metros";
-  segmented(aCtl, { label: "Places", value: level, options: [...(counties ? [{ value: "counties", label: "Counties" }] : []), { value: "metros", label: "Metros" }], onChange: (v) => { level = v; drawAfford(); } });
-  for (const [id, label] of [["income", "Income lens"], ["home", "Home value lens"]]) {
-    const b = lensButton(app, id, label);
-    if (b) aCtl.appendChild(b);
-  }
-  const ratioDomain = [2, 10];
-  const ratioColor = colorScale({ type: "seq", domain: ratioDomain, ramp: RAMPS.heat });
-  const lv = () => data.levels[level];
-  const inc = (r) => (level === "counties" ? r.v.income : r.v.median_income);
-  const ratioOf = (r) => (fin(r.v.home_value) && fin(inc(r)) && inc(r) > 0 ? r.v.home_value / inc(r) : null);
-  const scatter = createScatter(aBody, {
-    height: 310, points: [],
-    x: { label: "Median household income", fmt: money, log: true },
-    y: { label: "Median home value", fmt: money, log: true },
-    size: { label: "Population", fmt: count3, max: 14, min: 1.4 },
-    refLines: [{ k: 3, label: "3×" }, { k: 5, label: "5×" }, { k: 8, label: "8×" }],
-    color: (c) => ratioColor(c), colorLabel: "Home ÷ income", colorFmt: (v) => `×${(+v).toFixed(1)}`,
-    onHover: (p) => { link.hover(p ? rowsHighlight(lv(), [p.row]) : null); affTable.setHot(p ? p.key : null, false); },
-    onClick: (p) => lv().focus(p.row),
-    onBrush: (set) => {
-      const sel = set ? lv().rows.filter((r) => set.has(r.key)) : [];
-      link.base(sel.length ? rowsHighlight(lv(), sel, { dim: true }) : null, { frame: sel.length > 1 });
-      affTable.setSelected(set);
-      selInfo.innerHTML = sel.length ? `<b>${int(sel.length)}</b> ${level} selected · ${count3(sel.reduce((a, r) => a + (r.v.population || 0), 0))} people ${frameBtn()}<button type="button" class="adv-mini" data-clear>Clear</button>` : "";
-    },
-  });
-  aBody.insertAdjacentHTML("beforeend", rampLegend({ ramp: RAMPS.heat, domain: ratioDomain, fmt: (v) => `×${v}`, label: "Home value ÷ income" }));
-  const selInfo = document.createElement("div");
-  selInfo.className = "adv-brushinfo";
-  aBody.appendChild(selInfo);
-  const clearSel = () => { scatter.setSelected(null); affTable.setSelected(null); link.base(null); selInfo.innerHTML = ""; };
-  selInfo.addEventListener("click", (e) => { if (e.target.closest("[data-clear]")) clearSel(); });
-  aBody.insertAdjacentHTML("beforeend", `<h4 class="adv-h4">Affordability table</h4>`);
-  const affTable = createTable(aBody, {
-    caption: "Home value to income", rank: true, maxHeight: 260, rows: [], search: "Search places",
-    columns: [
-      { key: "name", label: "Place", align: "l", value: (r) => r.name, html: (r) => `${esc(r.name)} <span class="sub">${esc(r.sub)}</span>` },
-      { key: "inc", label: "Income", value: inc, text: (r) => money(inc(r)) },
-      { key: "home", label: "Home", value: (r) => r.v.home_value, text: (r) => money(r.v.home_value) },
-      { key: "ratio", label: "Ratio", value: (r) => ratioOf(r), html: (r) => fin(ratioOf(r)) ? `<span class="dot" style="background:${ratioColor(ratioOf(r))}"></span>×${ratioOf(r).toFixed(1)}` : "–" },
-    ],
-    sort: { key: "ratio", dir: "desc" },
-    onHover: (r) => { link.hover(r ? rowsHighlight(lv(), [r]) : null); scatter.setHot(r ? r.key : null); },
-    onClick: (r) => lv().focus(r),
-  });
-  function drawAfford() {
-    clearSel();
-    const rows = lv().rows.filter((r) => fin(ratioOf(r)));
-    scatter.update({
-      points: rows.map((r) => ({ key: r.key, x: inc(r), y: r.v.home_value, s: r.v.population, c: ratioOf(r), label: r.name, sub: r.sub, row: r })),
-      labels: topBy(rows, (r) => r.v.population, { n: 6 }).map((x) => x.r.key),
-    });
-    affTable.setRows(rows);
-  }
-  drawAfford();
+  let povHist = null, scatter = null, clearSel = () => {};
+  if (districts) {
+    const field = (k) => districts.field(k);
+    const homes = HOME.filter(([k]) => field(k));
+    const label = (k) => `${field(k).label}${NFHS.has(k) ? " (2019–21)" : ""}`;
 
-  // --- poverty --------------------------------------------------------------------------------------------------
-  let povHist = null;
-  if (counties) {
-    const pBody = section(el, { title: "Poverty", note: "Counties by the share of people below the official poverty line. Hover a bar to outline those counties; the table lists them all." });
+    // --- poverty --------------------------------------------------------------------------------------------------
+    const pBody = section(el, { title: "Poverty", note: "Districts by the share of people who are multidimensionally poor: their home is deprived in at least a third of 12 weighted measures of health, schooling and living standards. Hover a bar to outline those districts." });
     const pCtl = document.createElement("div");
     pCtl.className = "adv-row";
     pBody.appendChild(pCtl);
-    const lb = lensButton(app, "poverty", "Poverty lens");
+    const lb = lensButton(app, "mpi_poor", "Poverty lens");
     if (lb) pCtl.appendChild(lb);
-    const pHost = document.createElement("div");
-    pBody.appendChild(pHost);
-    const usPov = (() => {
-      let a = 0, w = 0;
-      for (const r of counties.rows) if (fin(r.v.poverty) && fin(r.v.population)) { a += r.v.poverty * r.v.population; w += r.v.population; }
-      return w ? a / w : null;
-    })();
-    povHist = histogram(pHost, {
-      values: counties.rows.map((r) => ({ key: r.key, v: r.v.poverty, w: r.v.population })), bins: 30, domain: [0, 0.45], height: 120,
-      fmt: (v) => fmtShort("pct", v), unitLabel: "counties", label: "Histogram of county poverty rates",
+    const withPov = districts.rows.filter((r) => fin(r.v.mpi_poor));
+    povHist = histogram(pBody, {
+      values: withPov.map((r) => ({ key: r.key, v: r.v.mpi_poor })), bins: 30, domain: [0, 0.6], height: 120,
+      fmt: (v) => fmtShort("pct", v), unitLabel: "districts", label: "Histogram of district poverty",
       colorOf: (_, t) => colorScale({ type: "seq", domain: [0, 1], ramp: RAMPS.heat })(t),
-      markers: fin(usPov) ? [{ v: usPov, label: `Lower 48 ${pct(usPov)}` }] : [],
-      onHover: (bin) => link.hover(bin ? rowsHighlight(counties, bin.keys.map((k) => counties.byKey.get(k)), { dim: true }) : null),
+      markers: fin(natPoor) ? [{ v: natPoor, label: `India ≈ ${pct(natPoor)}` }] : [],
+      onHover: (bin) => link.hover(bin ? rowsHighlight(districts, bin.keys.map((k) => districts.byKey.get(k)), { dim: true }) : null),
     });
-    const povTable = createTable(pBody, {
-      caption: "County poverty rates", rank: true, maxHeight: 240, rows: counties.rows.filter((r) => fin(r.v.poverty)), search: "Search counties",
+    createTable(pBody, {
+      caption: "District poverty", rank: true, maxHeight: 240, rows: withPov, search: "Search districts",
       columns: [
-        { key: "name", label: "County", align: "l", value: (r) => r.name, html: (r) => `${esc(r.name)} <span class="sub">${esc(r.sub)}</span>` },
+        { key: "name", label: "District", align: "l", value: (r) => r.name, html: (r) => `${esc(r.name)} <span class="sub">${esc(r.sub)}</span>` },
         { key: "population", label: "People", value: (r) => r.v.population, text: (r) => count3(r.v.population) },
-        { key: "poverty", label: "Poverty", value: (r) => r.v.poverty, text: (r) => pct(r.v.poverty), bar: { max: 0.5, color: "rgba(232,119,74,.4)" } },
-        { key: "income", label: "Income", value: (r) => r.v.income, text: (r) => money(r.v.income) },
+        { key: "mpi_poor", label: "Poor", value: (r) => r.v.mpi_poor, text: (r) => pct(r.v.mpi_poor), bar: { max: 0.6, color: "rgba(232,119,74,.4)" } },
+        { key: "literacy", label: "Literacy", value: (r) => r.v.literacy, text: (r) => pct(r.v.literacy) },
       ],
-      sort: { key: "poverty", dir: "desc" },
-      onHover: (r) => link.hover(r ? rowsHighlight(counties, [r]) : null),
-      onClick: (r) => counties.focus(r),
+      sort: { key: "mpi_poor", dir: "desc" },
+      onHover: (r) => link.hover(r ? rowsHighlight(districts, [r]) : null),
+      onClick: (r) => districts.focus(r),
     });
-    ctx.cleanup(() => povTable.destroy());
+
+    // --- what a home has ------------------------------------------------------------------------------------------
+    const hBody = section(el, { title: "What a home has", kicker: "India, share of households", note: "Census 2011 unless marked 2019–21. Hover to light up the 40 districts with the lowest share; click to plot it below." });
+    const natHome = new Map(homes.map(([k, w]) => [k, weightedMean(districts.rows, k, w)]));
+    const homeBars = barList(hBody, {
+      max: 1, ariaLabel: "Share of households with each amenity",
+      rows: homes.map(([k]) => ({ key: k, label: label(k), value: natHome.get(k), text: `${NFHS.has(k) ? "≈ " : ""}${pct(natHome.get(k))}`, tone: k === "no_assets" ? "bad" : undefined })).sort((a, b) => b.value - a.value),
+      onHover: (r) => {
+        if (!r) return link.hover(null);
+        const low = topBy(districts.rows, (x) => x.v[r.key], { n: 40, asc: r.key !== "no_assets" }).map((x) => x.r);
+        link.hover({ ...rowsHighlight(districts, low, { dim: true }), label: "" });
+      },
+      onClick: (r) => { setAmenity(r.key); aBody.scrollIntoView({ behavior: "smooth", block: "start" }); },
+    });
+
+    // --- amenity against poverty ----------------------------------------------------------------------------------
+    const aBody = section(el, { title: "Homes and poverty", note: "Each dot is a district: the chosen share across, poverty up, size = population. Drag a rectangle to select districts; hover the map to find one here." });
+    const aCtl = document.createElement("div");
+    aCtl.className = "adv-row";
+    aBody.appendChild(aCtl);
+    let amenity = "clean_fuel";
+    const sel = selectBox(aCtl, { label: "Across", value: amenity, options: homes.map(([k]) => ({ value: k, label: label(k) })), onChange: (v) => setAmenity(v) });
+    const lensSlot = document.createElement("span");
+    aCtl.appendChild(lensSlot);
+    const litDom = [0.4, 0.95];
+    const litColor = colorScale({ type: "seq", domain: litDom, ramp: RAMPS.seq });
+    clearSel = () => { scatter.setSelected(null); link.base(null); selInfo.hide(); };
+    scatter = createScatter(aBody, {
+      height: 310, points: [],
+      x: { label: "", fmt: (v) => fmtShort("pct", v) },
+      y: { label: "Multidimensionally poor", fmt: (v) => fmtShort("pct", v) },
+      size: { label: "Population", fmt: count3, max: 13, min: 1.6 },
+      color: (c) => litColor(c), colorLabel: "Literacy", colorFmt: (v) => pct(v),
+      labels: topBy(withPov, (r) => r.v.population, { n: 6 }).map((x) => x.r.key),
+      onHover: (p) => link.hover(p ? rowsHighlight(districts, [p.row]) : null),
+      onClick: (p) => districts.focus(p.row),
+      onBrush: (set) => {
+        const rows = set ? districts.rows.filter((r) => set.has(r.key)) : [];
+        link.base(rows.length ? rowsHighlight(districts, rows, { dim: true }) : null, { frame: rows.length > 1 });
+        selInfo.show(rows, "districts");
+      },
+    });
+    aBody.insertAdjacentHTML("beforeend", rampLegend({ ramp: RAMPS.seq, domain: litDom, fmt: (v) => fmtShort("pct", v), label: "Colour: literacy, 2011" }));
+    const selInfo = selectionInfo(aBody, () => clearSel());
+    function setAmenity(k) {
+      amenity = k;
+      sel.set(k);
+      homeBars.setSelected(k);
+      clearSel();
+      lensSlot.innerHTML = "";
+      const b = field(k).lens ? lensButton(app, field(k).lens) : null;
+      if (b) lensSlot.appendChild(b);
+      scatter.update({
+        x: { label: `${label(k)}, ${field(k).unit || ""}`, fmt: (v) => fmtShort("pct", v) },
+        points: withPov.map((r) => ({ key: r.key, x: r.v[k], y: r.v.mpi_poor, s: r.v.population, c: r.v.literacy, label: r.name, sub: r.sub, row: r })),
+      });
+    }
+    setAmenity(amenity);
   }
 
-  // --- rent -----------------------------------------------------------------------------------------------------
-  const rBody = section(el, { title: "Rent burden by metro", note: `Median rent × 12 ÷ median household income, for metros of ${count3(METRO_MIN)}+ people. A ratio of two medians: renters usually earn less than the median household, so their real burden is higher.` });
-  const rentRows = (list) => list.map((x) => ({ key: x.r.key, label: x.r.name, sub: `${dollars(x.r.v.median_rent)}/mo`, value: x.v, text: pct(x.v), row: x.r }));
-  const rOpts = { onHover: (r) => link.hover(r ? rowsHighlight(metros, [r.row]) : null), onClick: (r) => metros.focus(r.row) };
-  const hi = topBy(metros.rows, (r) => r.v.rent_burden, { n: 10, min: METRO_MIN });
-  const lo = topBy(metros.rows, (r) => r.v.rent_burden, { n: 5, min: METRO_MIN, asc: true });
-  const rmax = Math.max(...hi.map((x) => x.v));
-  rBody.insertAdjacentHTML("beforeend", `<h4 class="adv-h4">Heaviest</h4>`);
-  barList(rBody, { ...rOpts, rows: rentRows(hi), max: rmax, ariaLabel: "Heaviest rent burden" });
-  rBody.insertAdjacentHTML("beforeend", `<h4 class="adv-h4">Lightest</h4>`);
-  barList(rBody, { ...rOpts, rows: rentRows(lo), max: rmax, ariaLabel: "Lightest rent burden" });
+  // --- state income ---------------------------------------------------------------------------------------------
+  const iBody = section(el, { title: "Income by state", note: `Per capita Net State Domestic Product, ${esc(year)}, current prices: the output of a state per resident, before any sharing-out between its people.` });
+  const withInc = [...states.rows].filter((r) => fin(r.v.pc_nsdp)).sort((a, b) => b.v.pc_nsdp - a.v.pc_nsdp);
+  const incBars = barList(iBody, {
+    rank: true, compact: true, ariaLabel: "Income per person by state",
+    rows: withInc.map((r) => ({ key: r.key, label: r.name, value: r.v.pc_nsdp, text: money(r.v.pc_nsdp), color: "#c9a45c", row: r })),
+    onHover: (r) => link.hover(r ? rowsHighlight(states, [r.row]) : null),
+    onClick: (r) => states.focus(r.row),
+  });
 
-  // --- unemployment ---------------------------------------------------------------------------------------------
-  const uBody = section(el, { title: "Unemployment", note: `Unemployed ÷ civilian labour force (${esc(data.vintage)}). Metros of ${count3(BIG_METRO)}+ people.` });
-  const uHost = document.createElement("div");
-  let uLevel = "states";
-  segmented(uBody, { label: "Areas", value: uLevel, options: [{ value: "states", label: "States" }, { value: "metros", label: "Large metros" }], onChange: (v) => { uLevel = v; drawU(); } });
-  uBody.appendChild(uHost);
-  function drawU() {
-    uHost.innerHTML = "";
-    const lvU = uLevel === "states" ? states : metros;
-    const min = uLevel === "states" ? 0 : BIG_METRO;
-    const high = topBy(lvU.rows, (r) => r.v.unemployment, { n: 8, min });
-    const low = topBy(lvU.rows, (r) => r.v.unemployment, { n: 8, min, asc: true });
-    const max = Math.max(...high.map((x) => x.v));
-    const mk = (list) => list.map((x) => ({ key: x.r.key, label: x.r.name, sub: uLevel === "metros" ? x.r.sub : "", value: x.v, text: pct(x.v), tone: x.v > n.unemployment * 1.03 ? "bad" : x.v < n.unemployment * 0.97 ? "good" : null, row: x.r }));
-    const o = { max, onHover: (r) => link.hover(r ? rowsHighlight(lvU, [r.row]) : null), onClick: (r) => lvU.focus(r.row) };
-    uHost.insertAdjacentHTML("beforeend", `<h4 class="adv-h4">Highest</h4>`);
-    barList(uHost, { ...o, rows: mk(high) });
-    uHost.insertAdjacentHTML("beforeend", `<h4 class="adv-h4">Lowest</h4>`);
-    barList(uHost, { ...o, rows: mk(low) });
-  }
-  drawU();
-
-  el.insertAdjacentHTML("beforeend", sourcesHtml(data, ["acs_1yr", "acs_5yr"], [
-    `Metro and state figures are ${esc(data.vintage)}; county figures are ${esc(data.countyVintage)} (five years pooled) and run lower in fast-rising markets.`,
-    "Home values are owners' own estimates of what their home would sell for (ACS), not sale prices.",
-    "Rent ÷ income compares two medians from different households; it is a rough guide, not the share of renters who are cost-burdened.",
-    "Poverty uses the official federal thresholds, which are the same everywhere and do not adjust for local living costs.",
-    ...(data.countiesOffMap ? [`${int(data.countiesOffMap)} of the smallest counties are smaller than one hex, so selecting them outlines nothing on the map.`] : []),
+  el.insertAdjacentHTML("beforeend", sourcesHtml(data, ["niti_mpi", "nfhs5_districts", "census2011_hl", "census2011_pca", "rbi_gsdp"], [
+    "Poverty here is not about money: it counts what homes lack. NITI Aayog's index comes from the NFHS-5 sample survey (2019–21).",
+    "India's poverty figure (≈) is the mean of the districts weighted by their 2011 people; NITI Aayog's own national figure is 14.96% (<a href=\"https://www.pib.gov.in/PressReleasePage.aspx?PRID=1940125\" target=\"_blank\" rel=\"noopener\">PIB, 17 July 2023</a>).",
+    "Most of the home figures are from the 2010 houselisting census. Electricity, phones, toilets and bank accounts have spread a long way since.",
+    "India publishes no household income, rent or house price by district or city, so there is none here.",
+    ...data.districtNotes,
   ]));
 
   return {
     onMapHover(h) {
-      const l = lv();
-      const r = h.cell >= 0 ? l.rowAtCell(h.cell) : null;
-      scatter.setHot(r ? r.key : null);
-      affTable.setHot(r ? r.key : null);
-      if (povHist && counties) {
-        const c = h.cell >= 0 ? counties.rowAtCell(h.cell) : null;
-        povHist.setHot(c ? povHist.binOf(c.v.poverty)?.i ?? null : null);
-      }
+      const s = h.cell >= 0 ? states.rowAtCell(h.cell) : null;
+      incBars.setHot(s ? s.key : null);
+      if (!districts) return;
+      const d = h.cell >= 0 ? districts.rowAtCell(h.cell) : null;
+      scatter.setHot(d ? d.key : null);
+      povHist.setHot(d ? povHist.binOf(d.v.mpi_poor)?.i ?? null : null);
     },
     onEscape() {
-      if (scatter.selected) { clearSel(); return true; }
+      if (scatter?.selected) { clearSel(); return true; }
       return false;
     },
   };

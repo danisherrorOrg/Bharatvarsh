@@ -1,7 +1,8 @@
 // Derived, render-ready data computed once from world.json (+ lens colours on demand).
 // Works with world.json v2 (water / relief / cover / pct / tables) and falls back to v1 (`terrain` codes).
 import { makeGrid, hash01 } from "./hex.js";
-import { V1_TERRAIN, resolveTables, elevColor, OCEAN_DEEP } from "./terrain.js";
+import { COVER, V1_TERRAIN, resolveTables, elevColor, OCEAN_DEEP } from "./terrain.js";
+import { regionOf } from "./regions.js";
 import { css, mix, shade, desaturate, rampColor, parseHex, STATE_PALETTE } from "./color.js";
 
 export const WATER = -1;
@@ -80,7 +81,7 @@ export function prepareWorld(world, cities, extras = {}) {
       else coastLines.push(...seg);
     }
   }
-  // Foreign coasts too (for foam around Canada / Mexico).
+  // Foreign coasts too (for foam around Sri Lanka / Myanmar).
   const foreignCoast = [];
   for (let i = 0; i < n; i++) {
     if (owner[i] !== FOREIGN) continue;
@@ -110,9 +111,16 @@ export function prepareWorld(world, cities, extras = {}) {
   return prepared;
 }
 
-export const isCapital = (city) => (city.capital != null ? !!city.capital : city.id === "47900");
+export const isCapital = (city) => (city.capital != null ? !!city.capital : false);
 
 // --- tile colours ---------------------------------------------------------------------------------------------
+
+const { URBAN, DECIDUOUS } = COVER;
+// region (regions.js) → [colour, share of it on open land, share on forest (default 0)]
+const REGION_TINT = {
+  kutch: [[240, 236, 228], 0.82], thar: [[219, 188, 128], 0.6], deccan: [[178, 106, 68], 0.24],
+  plain: [[136, 170, 62], 0.24], ghats: [[52, 112, 50], 0.22, 0.22], northeast: [[44, 104, 54], 0.2, 0.2],
+};
 
 function landRGB(w, i) {
   const { elev } = w.raw;
@@ -134,6 +142,9 @@ function landRGB(w, i) {
     const t = Math.max(0, Math.min(1, (elev[i] - 300) / 2800));
     c = mix(c, [176, 160, 128], t * 0.28);
   }
+  // A regional tint, so the Thar reads as sand, the Rann as salt and the Deccan as red soil under the same cover.
+  const tint = cv > 0 && cv !== URBAN ? REGION_TINT[regionOf(w, i)] : null;
+  if (tint) c = mix(c, tint[0], cv === DECIDUOUS ? Math.min(tint[1], tint[2] ?? 0) : tint[1]);
   const rel = w.relief[i];
   if (rel >= 2) c = mix(c, rel === 3 ? [200, 204, 208] : [128, 116, 102], rel === 3 ? 0.45 : 0.32);
   else if (rel === 1) c = shade(c, -0.05);
@@ -258,7 +269,7 @@ function computeStateLabels(w) {
   for (let s = 0; s < states.length; s++) {
     const a = best[s];
     if (a < 0) continue;
-    // PCA over the connected part that holds the anchor (Michigan's Lower Peninsula, not both).
+    // PCA over the connected part that holds the anchor (Gujarat's mainland, not an island off it).
     let sx = 0, sy = 0, sxx = 0, syy = 0, sxy = 0, m = 0;
     const part = [a];
     seen[a] = 1;
@@ -398,18 +409,18 @@ function prepareResources(res) {
 
 // --- state outlines (selection highlight) ----------------------------------------------------------------------
 
-/** Resolve a state reference (index, abbr, code, fips, or {abbr|code|fips|index}) to its index in world.states, or -1. */
+/** Resolve a state reference (index, abbr, code, or {abbr|code|index}) to its index in world.states, or -1. */
 export function stateIndex(w, ref) {
   if (ref == null) return -1;
   const states = w.raw.states;
   if (typeof ref === "number") return ref >= 0 && ref < states.length ? ref : -1;
   if (typeof ref === "object") {
     if (Number.isInteger(ref.index)) return stateIndex(w, ref.index);
-    ref = ref.abbr ?? ref.code ?? ref.fips ?? null;
+    ref = ref.abbr ?? ref.code ?? null;
     if (ref == null) return -1;
   }
   const s = String(ref);
-  return states.findIndex((st) => st.abbr === s || st.code === s || st.fips === s);
+  return states.findIndex((st) => st.abbr === s || st.code === s);
 }
 
 /** Closed outline loops of a state as flat [x0, y0, x1, y1, ...] arrays (km), plus a Path2D of them. Cached. */

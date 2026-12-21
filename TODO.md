@@ -485,7 +485,7 @@ drag sets a band; `check`: 0 fail, 0 warn; tests pass.)
       → Done, with the Military advisor, its columns in the advisors' data model, the eager load in `main.js` and the
       City View's military.json request. The fort and restricted-ground art (`render/art/sites.js`, the inert `forts`
       and `restricted` layers in `ext/layers/layers.js`, the art gallery's samples) and the US trailer
-      (`web/dev/trailer/`) still mention it: Phase 7 (art, branding) removes or reuses them.
+      (`web/dev/trailer/`) still mentioned it: removed later in Phases 6 and 7.
 - [x] **Trade:** delete `trade.py` and `faf5`, its view code and `tests/test_trade.py`. Or replace them with a
       static Dedicated Freight Corridor layer.
       → Deleted, with the Trade routes map toggle, its layer, tooltip and arc art (`render/art/improvements.js`), and
@@ -532,39 +532,49 @@ in `world.py`, `terrain.js`, `share.js` and `_resource_util.py`. The rest was fi
 
 ## Phase 7: Front end (`web/`)
 
-- [ ] **Labels:** State → State/UT, County → District, Metro → City (UA). Fix the US terms listed in Phase 1:
-      `ext/advisors/core/data.js`, `ext/cityView/screen.js`, `ext/cityView/model.js`, `ui/statePanel.js`,
-      `ui/tooltip.js`, `ui/pedia.js`, `main.js`, `world.js`.
-- [ ] **Advisors (`web/js/ext/advisors/views/`):** rewrite `economy.js`, `people.js`, `prosperity.js`,
-      `knowledge.js`, `energy.js`, `land.js`, `culture.js` and `commerce.js` for the new fields (they still cite the
-      deleted `bea_gdp` / `pep_population` sources and show "$" and "BEA"). Remove `military.js`
-      and register only the advisors that remain in `ext/advisors/index.js`.
-- [ ] **Explorer:** it reads columns from the data, so check that it works with district and UA columns.
-- [ ] **US$ toggle** (moved from Phase 4.4): a setting that shows money in US$ as well as ₹, with a dated RBI
-      reference rate written next to it. `web/js/format.js` `money()` is the one place to change.
-- [ ] **Terrain art (`web/js/render/art/terrain.js`, `web/js/terrain.js`):** the art is tuned for US places
-      (Great Basin, Colorado Plateau mesas). Add or retune styles for: the Himalaya and Karakoram (snow), the Thar
-      desert (dunes), the Rann of Kutch (white salt flats), the Ganga–Brahmaputra plain (dense cropland),
-      the Deccan plateau (red soil, flat tops), the Western Ghats (green, steep), the Sundarbans (mangroves) and the
-      Northeast hills (forest). Check each one in the art gallery `web/dev/art.html`.
-- [ ] **City art (`render/art/city.js`):** optional: Indian skylines and buildings.
-- [ ] **Search (`app/search.js`):** index states, districts and cities. Support common other spellings
-      (Bombay/Mumbai, Madras/Chennai, Calcutta/Kolkata, Bangalore/Bengaluru, Gurgaon/Gurugram).
-- [ ] **Almanac (`ui/pedia.js`):** reads `sources.json`, so it updates automatically. Check the caveat texts.
-- [ ] **Help (`app/help.js`):** update the text and the source-zip link.
-- [ ] **Branding:** the name is already Bharatvarsh (Phase 1). Once the site is hosted, add its address in
-      `web/index.html` (canonical, `og:url`, absolute `og:image` / `twitter:image`), in `SITE_URL` in
-      `web/js/app/share.js` and in `web/dev/trailer/storyboard.js`. Make a new `og-image.png` that shows India's
-      official outline. Also replace the remaining "United States" texts in `web/js` (`main.js` map label,
-      `ui/pedia.js` intro, `ui/yieldReport.js` national rows, `ext/advisors/views/economy.js` kicker).
-- [ ] **Minimap (`ui/minimap.js`)** and **share images (`render/snapshot.js`)**: check the framing for India's tall
-      shape, and the Andaman inset if there is one.
-- [ ] **Mobile:** test in a phone-sized window.
-- [ ] Delete `docs/us_terms.txt` (the Phase 1 list) once every term in it is handled. `pipeline/package.py`
-      puts all of `docs/` into the source zip, so the file must not ship.
+- [x] **Labels:** State → State/UT, County → District, Metro → City (UA) in the panels, tooltips, Almanac, City View,
+      advisors and map labels. `counties.json` gained `census_2011_names`, so a district panel names its 2011 parents.
+- [x] **Advisors (`web/js/ext/advisors/views/`):** nine remain (Economy, People, Prosperity, Knowledge, Energy, Land,
+      Commerce, Culture, Explorer), rewritten for the Indian fields. Military is gone.
+- [x] **Explorer:** works with the State/UT, City and District columns.
+- [x] **US$ toggle:** a switch in the Gold report ("Show US$ beside ₹ in panels and reports"), remembered in the browser. One rate
+      for every figure, `USD_RATE` in `web/js/format.js`: US$1 = ₹92.3532, the RBI reference rate (FBIL) of 21 December
+      2026, from https://www.rbi.org.in/. Table cells, axis ticks, yield tiles and the top bar stay in ₹ only, for lack of room.
+- [x] **Terrain art:** `web/js/regions.js` sorts each hex into a landscape region (by eye, style only), which sets a
+      light colour tint (`world.js`) and the art (`render/art/terrain.js`): snow peaks where the highest sample is above
+      5,000 m, dunes and khejri trees in the Thar, cracked salt in the Rann of Kutch, small dense fields on the northern
+      plain, red soil and flat-topped hills on the Deccan, steep green mountains in the Western Ghats, mangroves on
+      creeks in the Sundarbans, wooded hills in the Northeast. The Great Basin, Colorado Plateau, centre-pivot and
+      cactus art is deleted. The gallery has a new "Regions of India" section with real crops of the map.
+- [ ] **City art (`render/art/city.js`):** optional, not done: cities keep the generic skylines, and Indian wonders still
+      reuse the nearest existing motif (`ext/layers/model.js`). "Rail town" has no icon of its own either.
+- [x] **Search (`app/search.js`):** states, districts and cities, with other spellings for about 145 places (Bombay, Madras,
+      Calcutta, Bangalore, Gurgaon, Vizag, Trichy…).
+- [x] **Almanac (`ui/pedia.js`)** and **Help (`app/help.js`)**: texts rewritten; the source-zip link is `bharatvarsh-source.zip`,
+      which exists only in the package made by `pipeline package`, not under `serve`.
+- [x] **Branding:** new `og-image.png` with India's official outline, drawn by the new `web/dev/og.html`. The trailer
+      (`web/dev/trailer/`) is rebuilt for India: Himalaya, Mumbai, three lenses, Chennai's map layers, Bengaluru's City
+      View, the road and rail network. The `m-*` icons are deleted.
+- [ ] **Site address:** waits until the site is hosted. Then add it in `web/index.html` (canonical, `og:url`, absolute
+      `og:image` / `twitter:image`), in `SITE_URL` in `web/js/app/share.js` and in `web/dev/trailer/storyboard.js`.
+- [x] **Minimap** and **share images**: all of India with the Andaman and Nicobar Islands and Lakshadweep is in frame (no
+      inset). The home share image left almost no room below Great Nicobar; it has a wider margin now.
+- [x] **Mobile:** tested at 390 × 844 (home, state, city, City View, advisor, lens). The home view cropped Gujarat and
+      Arunachal Pradesh; it now shows the whole country.
+- [x] Deleted `docs/us_terms.txt`. What still matches its greps is deliberate (the contract names `county`, `counties`,
+      `cbsa`) or belongs to Phase 8 (`check.py`'s ACS comments) and Phase 9 (`README.md`).
 
 **Done when:** nothing on screen says US, $, county, FIPS, ACS, BEA or Census Bureau. Check with
 `grep -rniE "united states|county|fips|\\\$[0-9]|acs|bea\\b" web/js web/index.html`. Every remaining match must be deliberate.
+(2026-12-21: 482 matches of the broader grep at the start; the 13 left of this one are the US$ switch, the contract name `raw.county`,
+"facs"/"cul-de-sacs" and a regular expression. Checked in headless Chrome, not on a real phone.)
+
+A second agent checked Phase 7 (2026-12-21) and its findings were fixed the same day: Kurnool was given to Telangana
+(now `cities.STATE_OF`, with a test); the trailer cropped Ladakh's northern edge; at 768 px the minimap covered Kerala and
+advisor numbers were cut off; "Raigad" found Raigarh in Chhattisgarh; a chosen district was lost on reload (the link
+now has `district=`) and was not outlined on the map; GSDP ranks said "of 36" when 34 report it. City types now
+need a clear lead (`BADGE_MIN_LQ` 1.5 in `pipeline/build/districts.py`, and 1,000 workers): Mumbai was a "Government town"
+at ×1.4 and Nagda a "Tourist town" on 699 workers; both are "Diversified" now, like 278 of the 468 cities.
 
 ---
 

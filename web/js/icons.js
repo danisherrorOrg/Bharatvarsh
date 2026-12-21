@@ -758,47 +758,6 @@ const RAW = {
     ],
   },
 
-  // ---- military (forts by component, restricted ground)
-  'm-army': {
-    bg: '#4e5a2e',
-    paths: [F(star(12, 12.6, 10.6, 0.62) + circle(12, 12.6, 3.4)), T(circle(12, 12.6, 2.2))],
-  },
-  'm-navy': {
-    bg: '#22406a',
-    paths: [
-      S('M12 6.6V21', 2.2), S(circle(12, 4.4, 2), 1.8), S('M7.8 9.4h8.4', 2),
-      S('M4 14.8c.8 4.2 4.2 6.4 8 6.4s7.2-2.2 8-6.4', 2.2),
-      F(poly([[2.4, 16.2], [3.4, 12.6], [6.2, 15]])), F(poly([[21.6, 16.2], [20.6, 12.6], [17.8, 15]])),
-    ],
-  },
-  'm-air-force': {
-    bg: '#2e5a8a',
-    paths: [
-      T('M12 9.4L23 6.2l-2.2 4.4-6 3.2ZM12 9.4L1 6.2l2.2 4.4 6 3.2Z'),
-      F(circle(12, 12.4, 5.2) + star(12, 12.6, 3.4, 0.42)),
-    ],
-  },
-  'm-marines': {
-    bg: '#7a2424',
-    paths: [
-      F(poly([[2.6, 9.2], [12, 2.8], [21.4, 9.2], [21.4, 12.8], [12, 6.4], [2.6, 12.8]])),
-      F(poly([[2.6, 14.6], [12, 8.2], [21.4, 14.6], [21.4, 18.2], [12, 11.8], [2.6, 18.2]])),
-      T(poly([[2.6, 20], [12, 13.6], [21.4, 20], [21.4, 22.6], [12, 17.2], [2.6, 22.6]])),
-    ],
-  },
-  'm-guard': {
-    bg: '#5a5a40',
-    paths: [F('M12 1.6l8.8 3.2v6.4c0 5.6-3.6 9.4-8.8 11.2-5.2-1.8-8.8-5.6-8.8-11.2V4.8Z' + star(12, 11.2, 4.8, 0.42))],
-  },
-  'm-range': {
-    bg: '#7a2a1a',
-    paths: [
-      T('M6.2 9.2l3-3M6.4 14.4l8-8M9.2 17l8-8M14.4 17.2l3-3'),
-      F(circle(12, 12, 10.2) + circle(12, 12, 7.6)),
-      F(poly(rot([[-7.8, -1.3], [7.8, -1.3], [7.8, 1.3], [-7.8, 1.3]], 0, 0, 45).map(([x, y]) => [x + 12, y + 12]))),
-    ],
-  },
-
   // ---- wonders
   'w-park': {
     bg: '#2f5a2a',
@@ -850,7 +809,7 @@ const RAW = {
     ],
   },
 
-  // ---- county lenses
+  // ---- district lenses
   'l-faith': {
     bg: '#5a3a7a',
     paths: [
@@ -951,11 +910,19 @@ export const ALIASES = {
   'i-arts': 'y-culture',
   'i-real-estate': 'l-home',
   'i-public-admin': 'i-public_admin',
+  // Census of India 2011 industry groups (nation.json industries)
+  'i-cultivators': 'y-food',
+  'i-agri_labourers': 'y-food',
+  'i-plantation': 'l-forest',
+  'i-trade': 'i-retail',
+  'i-transport': 'i-transportation',
+  'i-finance_professional': 'i-finance',
+  'i-admin_public': 'i-public_admin',
+  'i-education_health': 'l-degrees',
+  'i-other_services': 'i-other',
   // map-art ids that reuse a glyph
   't-port': 'd-harbor',
   't-airport': 'd-aerodrome',
-  'm-air_force': 'm-air-force',
-  'm-fort': 'm-army',
   'w-natural': 'w-park',
   'l-faith_tradition': 'l-faith-tradition',
   // India lenses reusing a glyph (the others fall back to their emoji)

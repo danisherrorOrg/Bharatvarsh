@@ -1,11 +1,11 @@
 // The trailer's "stage": the app's real data and renderer, loaded headlessly (no app shell, no DOM UI), the same way
 // web/dev/gallery.js reuses the art modules. Every frame is drawn by render/snapshot.js renderToCanvas() with the
-// app's own static layers (ext/layers: roads, rail, ports & airports, military, wonders, trade) and, for the city
+// app's own static layers (ext/layers: roads, rail, ports & airports, wonders) and, for the city
 // shot, the City View's own map layer (ext/cityView/mapLayer.js) and highlight.
 //
 //   loadStage(dataUrl) → stage
 //   stage.render(canvas, view)   view = {x, y (world km), rpx (hex radius in css px), lens (id | null),
-//                                 layers: {roads, rail, hubs, military, wonders, trade} (booleans; default all off),
+//                                 layers: {roads, rail, hubs, wonders} (booleans; default all off),
 //                                 banners = true, resources = true, labels = true (state names),
 //                                 city (id: City View on that metro) = null, cityAnimMs (ms into the City View
 //                                 border animation; default: settled)}
@@ -21,7 +21,7 @@ import { cityDistricts, badgeOf } from "../../js/ext/cityView/districts.js";
 import { createMapLayer } from "../../js/ext/cityView/mapLayer.js";
 import { formatLensTick } from "../../js/ui/lenses.js";
 
-const LAYER_KEYS = ["roads", "rail", "hubs", "military", "wonders", "trade"];
+const LAYER_KEYS = ["roads", "rail", "hubs", "wonders"];
 
 async function json(base, name) {
   const r = await fetch(`${base}${name}.json`);
@@ -30,8 +30,8 @@ async function json(base, name) {
 }
 
 export async function loadStage(base = "../data/") {
-  const names = ["world", "cities", "nation", "lenses", "sources", "resources", "states", "infrastructure", "military",
-    "wonders", "trade", "districts", "citizens"];
+  const names = ["world", "cities", "nation", "lenses", "sources", "resources", "states", "infrastructure",
+    "wonders", "districts", "citizens"];
   const vals = await Promise.all(names.map((n) => json(base, n)));
   const data = Object.fromEntries(names.map((n, i) => [n, vals[i]]));
   const w = prepareWorld(data.world, data.cities, { resources: data.resources });
@@ -40,7 +40,7 @@ export async function loadStage(base = "../data/") {
 
   // Map-art layers, exactly as ext/layers/index.js builds them; `on` is read live at draw time.
   const model = createModel(w);
-  for (const n of ["infrastructure", "military", "wonders", "trade"]) model.setData(n, data[n]);
+  for (const n of ["infrastructure", "wonders"]) model.setData(n, data[n]);
   const on = Object.fromEntries(LAYER_KEYS.map((k) => [k, false]));
   const layers = makeLayers(model, on, { app: null });
 

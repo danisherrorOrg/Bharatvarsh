@@ -3,29 +3,23 @@
 
 // Industry → short label, district colour (the medallion behind its icon) and icon id (icons.js i-<key>).
 export const INDUSTRY = {
-  agriculture: { short: "Agriculture", color: "#4f7a2a" },
+  cultivators: { short: "Farmers", color: "#4f7a2a" },
+  agri_labourers: { short: "Farm labour", color: "#5f7a2a" },
+  plantation: { short: "Forestry & fishing", color: "#2f6a3a" },
   mining: { short: "Mining", color: "#6a5038" },
-  construction: { short: "Construction", color: "#8a5426" },
   manufacturing: { short: "Manufacturing", color: "#9a5a22" },
-  wholesale: { short: "Wholesale", color: "#7a6420" },
-  retail: { short: "Retail", color: "#8a6a1e" },
-  transportation: { short: "Logistics", color: "#3d5f73" },
   utilities: { short: "Utilities", color: "#2a5f86" },
-  information: { short: "Information", color: "#25557e" },
-  finance: { short: "Finance", color: "#7a6420" },
-  real_estate: { short: "Real estate", color: "#6b4a2f" },
-  professional: { short: "Professional", color: "#2b4f8a" },
-  management: { short: "Management", color: "#4a4a7a" },
-  admin: { short: "Admin services", color: "#4b5a68" },
-  education: { short: "Education", color: "#2a3f7a" },
-  health: { short: "Health care", color: "#7a2f2f" },
-  arts: { short: "Arts", color: "#5b3a7e" },
-  accommodation: { short: "Hospitality", color: "#6e3a5e" },
-  other: { short: "Other services", color: "#4b4b4b" },
-  public_admin: { short: "Government", color: "#3a5a4a" },
-  government: { short: "Government", color: "#3a5a4a" },
+  construction: { short: "Construction", color: "#8a5426" },
+  trade: { short: "Trade", color: "#8a6a1e" },
+  transport: { short: "Transport", color: "#3d5f73" },
+  accommodation: { short: "Hotels & food", color: "#6e3a5e" },
+  information: { short: "Information & IT", color: "#25557e" },
+  finance_professional: { short: "Finance & professions", color: "#2b4f8a" },
+  admin_public: { short: "Government & admin", color: "#3a5a4a" },
+  education_health: { short: "Education & health", color: "#2a3f7a" },
+  other_services: { short: "Other services", color: "#5b3a7e" },
 };
-export const industryIcon = (k) => `i-${k === "government" ? "public_admin" : k}`;
+export const industryIcon = (k) => `i-${k}`;
 
 // Land-use groups shown as a hex's "tile yield" (world.json pct keys → group). Cover ids give the map colour.
 export const LAND = [
@@ -38,7 +32,7 @@ export const LAND = [
 const sum = (o) => Object.values(o || {}).reduce((a, v) => a + (Number.isFinite(v) ? v : 0), 0);
 const HEX_AREA = (R) => (3 * Math.sqrt(3) / 2) * R * R; // km² of one hex
 
-/** Industries by jobs (ACS C24030, where residents work) with location quotients vs the nation. */
+/** Industries by main workers (Census 2011 B-04, ≈ for cities) with location quotients vs the nation. */
 export function jobIndustries(city, nation) {
   const n = nation.nation;
   const total = city.employed || sum(city.jobs) || 1;
@@ -55,40 +49,6 @@ export function jobIndustries(city, nation) {
       };
     })
     .sort((a, b) => b.jobs - a.jobs);
-}
-
-/** GDP by industry (BEA CAGDP2) with shares and location quotients vs U.S. GDP shares. */
-export function gdpIndustries(city, nation) {
-  const g = city.gdp_by_industry;
-  const ng = nation.nation.gdp_by_industry || {};
-  if (!g) return [];
-  // Shares of the metro's whole GDP (not of the disclosed industries only), so a withheld sector cannot inflate
-  // the others.
-  const total = Number.isFinite(city.gdp) && city.gdp > 0 ? city.gdp : sum(g) || 1;
-  const nTotal = Number.isFinite(nation.nation.gdp) && nation.nation.gdp > 0 ? nation.nation.gdp : sum(ng) || 1;
-  const est = new Set(city.gdp_estimated || []);
-  const rows = Object.entries(g)
-    .filter(([, v]) => Number.isFinite(v) && v > 0)
-    .map(([key, value]) => {
-      const share = value / total, natShare = (ng[key] || 0) / nTotal;
-      return {
-        key, value, share, natShare, lq: natShare > 0 ? share / natShare : null, estimated: est.has(key),
-        label: key === "government" ? "Government" : nation.industries?.[key] || key,
-        short: INDUSTRY[key]?.short || key, color: INDUSTRY[key]?.color || "#3a4a5e", icon: industryIcon(key),
-      };
-    })
-    .sort((a, b) => b.value - a.value);
-  // What BEA still withholds after recovery, as its own grey row.
-  const und = Number.isFinite(city.gdp_undisclosed) ? city.gdp_undisclosed
-    : Object.values(g).some((v) => v == null) && Number.isFinite(city.gdp) ? Math.max(0, city.gdp - sum(g)) : 0;
-  if (und > 0) {
-    const missing = Object.entries(g).filter(([, v]) => v == null).map(([k]) => k);
-    rows.push({
-      key: "undisclosed", value: und, share: und / total, natShare: 0, lq: null, undisclosed: true, missing,
-      label: "Undisclosed by BEA", short: "Undisclosed", color: "#4a5260", icon: "lock",
-    });
-  }
-  return rows;
 }
 
 function landOf(w, cell) {
@@ -121,7 +81,7 @@ export function buildModel(app, city) {
     .filter((c) => c != null && c >= 0);
   const mask = new Set(footprint);
 
-  // Resource sites of the metro (resources.json items tagged with this cbsa), biggest first per type.
+  // Resource sites of the city (resources.json items whose `cbsa` is its id), biggest first per type.
   const items = resources?.items || [];
   const typeById = new Map((resources?.types || []).map((t) => [t.id, t]));
   const sites = [];
@@ -151,12 +111,10 @@ export function buildModel(app, city) {
     };
   });
 
-  // Industries (ACS) and GDP by industry (BEA). The map's districts are the real ones from districts.json (BLS
-  // QCEW), placed by placeDistricts() once that file arrives; until then there are none.
+  // Industries by main workers. The map's industry districts are the real ones from districts.json, placed by placeDistricts() once that file arrives; until then there are none.
   const inds = jobIndustries(city, nation);
-  const gdpInds = gdpIndustries(city, nation);
   // District plaques go on footprint hexes near the centre that have no resource site and no other city; the rest
-  // (small metros) sit in a row inside the city's own hex.
+  // (small cities) sit in a row inside the city's own hex.
   const cx = grid.cx(city.cell), cy = grid.cy(city.cell);
   // The city's banner stands over the hexes just north of it, so those come after the other near hexes.
   const R = grid.R;
@@ -185,14 +143,14 @@ export function buildModel(app, city) {
 
   return {
     city, N, nation, stateIdx, hexArea: area, stateRGB, states, footprint, mask, tiles, residentsSum,
-    sites, siteCells, inds, gdpInds, free, districts: [], placed: [], inCity: [],
+    sites, siteCells, inds, free, districts: [], placed: [], inCity: [],
     bbox: Number.isFinite(x0) ? { x0, y0, x1, y1 } : null,
     peers,
   };
 }
 
 /**
- * Put the metro's districts on the map (schematic positions): the first ones on the free footprint hexes nearest
+ * Put the city's districts on the map (schematic positions): the first ones on the free footprint hexes nearest
  * the city, the rest in a row inside the city's own hex. list = [{id, short, mapLq, color, icon, …}] (districts.js
  * cityDistricts). Sets m.districts, m.placed and m.inCity; the map layer reads them on its next frame.
  */
@@ -207,16 +165,6 @@ export function placeDistricts(m, list) {
   });
 }
 
-/** Population series [{year, value}] from pop_series (null years dropped). */
-export function popSeries(city) {
-  const s = city.pop_series;
-  if (!s || typeof s !== "object") return [];
-  return Object.entries(s)
-    .filter(([, v]) => Number.isFinite(v))
-    .map(([y, v]) => ({ year: +y, value: v }))
-    .sort((a, b) => a.year - b.year);
-}
-
 /** How many cities have a non-null rank for this key (the "of N"). */
 export function rankCount(cities, key) {
   let n = 0;
@@ -224,14 +172,11 @@ export function rankCount(cities, key) {
   return n;
 }
 
-/** A resource value with its unit, short ("3.9 GW", "878 jobs"). */
+/** A resource value with its unit, short ("3.9 GW", "430 thousand t/yr"). */
 export function resourceValue(item, type, compact) {
   const v = item.value;
   if (!Number.isFinite(v)) return "";
   const u = type?.unit || "";
   if (u === "MW") return v >= 1000 ? `${(v / 1000).toFixed(v >= 10000 ? 0 : 1)} GW` : `${Math.round(v)} MW`;
-  if (u === "employees") return `${compact(v)} workers`;
-  if (/tons/.test(u)) return `${compact(v)} t/yr`;
-  if (/km²/.test(u)) return `${compact(v)} km² play`;
   return `${compact(v)} ${u}`.trim();
 }

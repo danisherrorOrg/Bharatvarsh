@@ -72,10 +72,18 @@ class BadgeTest(unittest.TestCase):
         self.assertIsNone(D.badge_for(None))
 
     def test_extreme_district_names_the_badge(self):
-        a = {"id": "commercial_hub", "lq": 1.4, "share": 0.3, "strength": 9000}
-        b = {"id": "aqueduct", "lq": 7.0, "share": 0.05, "strength": 3000}
+        a = {"id": "commercial_hub", "lq": 1.6, "emp": 30_000, "share": 0.3, "strength": 9000}
+        b = {"id": "aqueduct", "lq": 7.0, "emp": 5_000, "share": 0.05, "strength": 3000}
         self.assertIs(D.badge_district([a, b]), b)
         self.assertIs(D.badge_district([a, dict(b, share=0.01)]), a)
+
+    def test_type_needs_a_clear_lead_and_enough_workers(self):
+        a = {"id": "government_plaza", "lq": 1.4, "emp": 900_000, "share": 0.14, "strength": 9000}
+        b = {"id": "aqueduct", "lq": 1.8, "emp": 5_000, "share": 0.01, "strength": 3000}
+        self.assertIsNone(D.badge_district([a, b]))  # the strongest does not stand out; a weaker one does not step in
+        self.assertEqual(D.badge_district([dict(a, lq=1.5)])["id"], "government_plaza")
+        self.assertIsNone(D.badge_district([dict(a, lq=2.0, emp=699)]))
+        self.assertIsNotNone(D.badge_district([dict(a, sub_lq=3.2)]))
 
     def test_every_catalog_label_and_speciality(self):
         for d in D.CATALOG:

@@ -8,8 +8,8 @@
   <meta name="theme-color" content="#131e2a">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='31' fill='%23120d06'/%3E%3Ccircle cx='32' cy='32' r='29' fill='%23c9a45c'/%3E%3Ccircle cx='32' cy='32' r='24' fill='%232a4d8f'/%3E%3Cpath fill='%23f8f0d8' d='M32 14l4.9 11.3 12.2 1.1-9.3 8.1 2.8 12-10.6-6.4-10.6 6.4 2.8-12-9.3-8.1 12.2-1.1z'/%3E%3C/svg%3E">
   <!-- Social cards. Crawlers need absolute URLs: once Bharatvarsh is hosted, add <link rel="canonical"> and og:url with
-       its address, and make og:image / twitter:image absolute. og-image.png must be re-rendered from the India map
-       (1200x630) and show India's official boundary (see TODO.md Phase 0). -->
+       its address, and make og:image / twitter:image absolute. og-image.png (1200x630) is drawn by dev/og.html from the
+       site's own map, which has India's official boundary: render it again when the map's look changes. -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Bharatvarsh">
   <meta property="og:title" content="Bharatvarsh: India as a strategy-game map">
@@ -32,8 +32,8 @@
     <div class="spacer"></div>
     <div class="search" role="search">
       <span class="search-ic" aria-hidden="true"></span>
-      <input id="search-input" type="search" placeholder="Search cities &amp; states" autocomplete="off" spellcheck="false"
-        role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="search-results" aria-label="Search cities and states (/ or Ctrl K)">
+      <input id="search-input" type="search" placeholder="Search cities, districts, states" autocomplete="off" spellcheck="false"
+        role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="search-results" aria-label="Search cities, districts and states (/ or Ctrl K)">
       <kbd class="search-kbd" aria-hidden="true">/</kbd>
     </div>
     <div id="turn" class="turn"></div>

@@ -3,8 +3,8 @@
 //   * Clicking a city on the map opens it directly; the quick city panel (search, reports, state lists) gets an
 //     "Open City View" button. Esc or the ✕ leaves it and flies back to the camera from before.
 //   * URL: #city=<id>&view=city round-trips (the "view" hash key); Back leaves the view.
-//   * Map: the metro footprint is outlined in its state colour with a glow, the rest is dimmed; each hex shows
-//     estimated residents and its main land use; the metro's resource sites are labelled; its real districts
+//   * Map: the city footprint is outlined in its state colour with a glow, the rest is dimmed; each hex shows
+//     estimated residents and its main land use; the city's resource sites are labelled; its real districts
 //     (districts.json, Census 2011 B-04) stand on nearby hexes at schematic positions.
 //   * Screen: a right-hand dock (a bottom sheet on phones), see screen.js.
 //   * Banners: zoomed in, the banners that show their yield row also carry the city-type badge (districts.json),
@@ -57,7 +57,7 @@ export async function install(app) {
     b.type = "button";
     b.className = "cv-open";
     b.innerHTML = `<span class="cv-open-ic" aria-hidden="true">${icon("layers", "▦", { size: 15 })}</span><span>Open City View</span><span class="cv-open-go" aria-hidden="true">›</span>`;
-    b.title = `Open ${city.name} in the City View: its metro on the map, citizens, economy, workforce, resources and peers`;
+    b.title = `Open ${city.name} in the City View: its hexes on the map, citizens, economy, workforce, resources and peers`;
     b.onclick = () => openCityView(city);
     head.appendChild(b);
     addDistrictsLink(panel, city);
@@ -66,11 +66,11 @@ export async function install(app) {
   // The quick panel's industry list is not the City View's Districts (Census 2011 B-04: the industries over-represented
   // among the city's own workers). A line under it says so and opens the Districts tab.
   function addDistrictsLink(panel, city) {
-    const sec = [...panel.querySelectorAll(".cp-section")].find((s) => /where (people|residents) work/i.test(s.querySelector("h3")?.textContent || ""));
+    const sec = [...panel.querySelectorAll(".cp-section")].find((s) => /industries/i.test(s.querySelector("h3")?.textContent || ""));
     if (!sec || sec.querySelector(".cv-plink")) return;
     const p = document.createElement("p");
     p.className = "cv-plink";
-    p.innerHTML = `These are residents' industries (ACS). The city's specialised districts, from Census 2011 workers by industry (B-04), are in the City View. <button type="button">Districts ›</button>`;
+    p.innerHTML = `What the city specialises in, against the rest of urban India, is in the City View. <button type="button">Districts ›</button>`;
     p.querySelector("button").onclick = () => openCityView(city, { section: "districts" });
     sec.appendChild(p);
   }
@@ -114,6 +114,7 @@ export async function install(app) {
     cv.city = city;
     const m = buildModel(app, city);
     m.cityList = app.data.cities;
+    m.statePcNsdp = app.data.states?.[m.states[0]?.index]?.pc_nsdp ?? null;
     m.landColor = layer.landColor;
     cv.model = m;
     layer.set(m); // a new model restarts the border animation
@@ -154,8 +155,8 @@ export async function install(app) {
     app.setHighlight(cv.highlight);
     updateLegend(m);
     // After the caller's own camera move (main.js selectCity(…, {fly: true}) flies to the city right after
-    // calling the panel), so the metro framing wins.
-    if (fit) queueMicrotask(() => { if (cv.model === m) fitMetro(m); });
+    // calling the panel), so the city framing wins.
+    if (fit) queueMicrotask(() => { if (cv.model === m) fitCity(m); });
     app.hash.update();
     app.requestDraw();
     if (!cv.timer) startAnim();
@@ -164,7 +165,7 @@ export async function install(app) {
     }
   }
 
-  function fitMetro(m) {
+  function fitCity(m) {
     const b = m.bbox;
     if (!b) return;
     const R = app.w.grid.R;
@@ -210,7 +211,7 @@ export async function install(app) {
     }
     const col = `rgb(${m.stateRGB.map((v) => v | 0).join(",")})`;
     const n = m.footprint.length;
-    cv.legend.setAttribute("aria-label", `${m.city.name} metro on the map`);
+    cv.legend.setAttribute("aria-label", `${m.city.name} on the map`);
     cv.legend.innerHTML = `
       <div class="cv-ml-t"><i class="cv-ml-sw" style="--sc:${col}"></i><b title="${esc(m.city.full || m.city.name)}">${esc(m.city.name)}</b><span class="cv-ml-k">· ${n} hex${n === 1 ? "" : "es"}</span><button type="button" class="cv-ml-i" aria-controls="cv-ml-body" title="Map key">i</button></div>
       <div class="cv-ml-sch">${icon("layers", "▦", { size: 11 })}District positions are schematic</div>
@@ -218,7 +219,7 @@ export async function install(app) {
         <div class="cv-ml-r"><span class="cv-ml-pill">${icon("pop", "👥", { size: 11 })}≈</span>residents per hex <small>(density × area)</small></div>
         <div class="cv-ml-r"><span class="cv-ml-pill">${icon("l-developed", "▦", { size: 11 })}%</span>main land use</div>
         <div class="cv-ml-r"><span class="cv-ml-hex" aria-hidden="true"></span>districts: real specialisations <small>(Census 2011 B-04)</small></div>
-        <p class="cv-ml-n">The districts are real (industries with a high share of the metro's jobs), but their positions are schematic: they are not where the jobs are.</p>
+        <p class="cv-ml-n">The districts are real (industries with a high share of the city's workers), but their positions are schematic: they are not where the work is.</p>
       </div>`;
     setLegendOpen(legendOpen ?? false);
   }
@@ -384,7 +385,7 @@ export async function install(app) {
     app.setMode(null);
   });
 
-  // Map clicks: a city opens (or switches) the City View; inside the metro clicks stay in it; a click outside
+  // Map clicks: a city opens (or switches) the City View; inside the city clicks stay in it; a click outside
   // closes it.
   app.on("mapclick", (e) => {
     if (app.mode && app.mode !== MODE) return false; // another extension's mode owns the clicks
@@ -413,7 +414,7 @@ export async function install(app) {
       return true;
     }
     if (m && m.mask.has(e.cell)) return true;
-    // Outside the metro: the click only closes the City View (the camera stays where the user is looking).
+    // Outside the city: the click only closes the City View (the camera stays where the user is looking).
     cv.restoreCam = false;
     app.setMode(null);
     return true;

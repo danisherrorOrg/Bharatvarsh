@@ -27,7 +27,7 @@ export { cityIsDot } from "./art/city.js";
  * a step's draws right after that step. Suggested slots:
  *   45  tile improvements under the rivers (farms, terrain decals)
  *   55  roads and railroads (above rivers and borders, below the city tiles)
- *   58  restricted ground / protected land hatching on hexes
+ *   58  protected land hatching on hexes
  *   65  sites on hexes: ports, airports, wonders, district plaques (above city tiles, under the fog)
  *   85  trade routes and other long lines over everything on the map (above resources, below state names)
  *   95  labels above the state names (rarely needed)
@@ -533,7 +533,7 @@ function pill(ctx, x, y, w, h) {
 
 // --- lens band edge ------------------------------------------------------------------------------------------------
 
-// A thin bright line where in-band cells meet dimmed US cells, so the selected range reads as a region.
+// A thin bright line where in-band cells meet dimmed Indian cells, so the selected range reads as a region.
 function drawBandEdge(ctx, w, r0, r1, c0, c1, s) {
   const { grid, dim } = w;
   const owner = w.raw.owner;
@@ -671,6 +671,7 @@ export function drawOverlay(ctx, cam, w, state, now = performance.now()) {
   if (now && selAnim.key !== state.selectedState) selAnim = { key: state.selectedState, t0: now };
   const t = now && !reducedMotion.matches && si >= 0 ? Math.min(SELECT_ANIM_MS, Math.max(0, now - selAnim.t0)) : -1;
   if (si >= 0) drawSelectedState(ctx, cam, w, si, t);
+  if (si >= 0 && state.selectedDistrict != null) drawSelectedDistrict(ctx, w, state.selectedDistrict, s);
   if (state.selectedCity && state.selectedCity.cell != null) {
     const i = state.selectedCity.cell;
     hexPath(ctx, grid, i, 1.0);
@@ -688,6 +689,32 @@ export function drawOverlay(ctx, cam, w, state, now = performance.now()) {
     ctx.lineWidth = 2 / s;
     ctx.stroke();
   }
+}
+
+let districtEdge = { w: null, k: -1, path: null };
+/** Outline of the open district inside its state (nothing for a district smaller than a hex). */
+function drawSelectedDistrict(ctx, w, k, s) {
+  if (districtEdge.w !== w || districtEdge.k !== k) {
+    const { grid } = w, county = w.raw.county, C = grid.corners, path = new Path2D();
+    for (let i = 0; i < grid.size; i++) {
+      if (county[i] !== k) continue;
+      for (let d = 0; d < 6; d++) {
+        const j = grid.neighbour(i, d);
+        if (j >= 0 && county[j] === k) continue;
+        path.moveTo(grid.cx(i) + C[d][0], grid.cy(i) + C[d][1]);
+        path.lineTo(grid.cx(i) + C[(d + 1) % 6][0], grid.cy(i) + C[(d + 1) % 6][1]);
+      }
+    }
+    districtEdge = { w, k, path };
+  }
+  ctx.save();
+  ctx.lineCap = "round";
+  for (const [col, wd] of [["rgba(20,14,4,.8)", 4], ["#fff3c8", 2]]) {
+    ctx.strokeStyle = col;
+    ctx.lineWidth = wd / s;
+    ctx.stroke(districtEdge.path);
+  }
+  ctx.restore();
 }
 
 let dimPath = null, dimFor = -1, dimWorld = null;

@@ -1,4 +1,4 @@
-// Sortable, searchable, virtualised data table (handles all 3,100 counties smoothly).
+// Sortable, searchable, virtualised data table (handles all 736 districts smoothly).
 //
 // createTable(host, opts) → {setRows(rows), setColumns(cols), setHot(key, scroll), setSelected(Set|null), destroy, el}
 // opts:
@@ -45,6 +45,8 @@ export function createTable(host, opts) {
 
   function renderHead() {
     root.style.setProperty("--cols", template());
+    const px = cols.map((c) => parseFloat(/^[\d.]+px$/.test(c.width || "") ? c.width : c.align === "l" ? 96 : 60));
+    root.style.setProperty("--minw", `${px.reduce((a, b) => a + b + 8, opts.rank ? 38 : 12)}px`);
     head.innerHTML = `${opts.rank ? `<span class="th r" role="columnheader">#</span>` : ""}${cols.map((c) => {
       const s = sort?.key === c.key ? sort.dir : null;
       return `<span class="th ${c.align === "l" ? "l" : "r"}" role="columnheader" aria-sort="${s === "asc" ? "ascending" : s === "desc" ? "descending" : "none"}">
@@ -68,7 +70,7 @@ export function createTable(host, opts) {
         return dir * (va - vb);
       });
     }
-    if (cnt) cnt.textContent = `${view.length.toLocaleString("en-US")} of ${all.length.toLocaleString("en-US")}`;
+    if (cnt) cnt.textContent = `${view.length.toLocaleString("en-IN")} of ${all.length.toLocaleString("en-IN")}`;
     const maxH = opts.maxHeight || 340;
     const h = Math.min(maxH, Math.max(rowH * 2, view.length * rowH + 2));
     body.style.height = `${h}px`;

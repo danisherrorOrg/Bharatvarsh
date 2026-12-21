@@ -1,6 +1,7 @@
 // Layout helpers shared by the advisor views: sections, controls, stat tiles, sources and caveats.
 import { esc, el, fin } from "./util.js";
 import { icon } from "../../../ui/icon.js";
+import { count3, int } from "./fmt.js";
 
 /** Append a titled section; returns its body element. opts: {title, note, kicker, collapsed, cls} */
 export function section(parent, { title, note = "", kicker = "", cls = "", open = true } = {}) {
@@ -166,4 +167,24 @@ export function topBy(rows, f, { n = 10, asc = false, min = 0, pop = (r) => r.v.
     .filter((x) => fin(x.v))
     .sort((a, b) => (asc ? a.v - b.v : b.v - a.v))
     .slice(0, n);
+}
+
+/**
+ * The line under a chart that says what is selected, with Frame and Clear buttons.
+ * Returns {show(rows, noun), hide()}; onClear runs when Clear is pressed.
+ */
+export function selectionInfo(parent, onClear) {
+  const box = el("div", "adv-brushinfo");
+  parent.appendChild(box);
+  box.addEventListener("click", (e) => { if (e.target.closest("[data-clear]")) onClear(); });
+  return {
+    show(rows, noun) {
+      if (!rows.length) { box.innerHTML = ""; return; }
+      const pop = rows.reduce((a, r) => a + (r.v.population || 0), 0);
+      const top = [...rows].sort((a, b) => (b.v.population || 0) - (a.v.population || 0)).slice(0, 5);
+      box.innerHTML = `<b>${int(rows.length)}</b> ${esc(noun)} · ${count3(pop)} people (2011)<br><span class="sub">Largest: ${
+        top.map((r) => esc(r.level === "states" ? r.name : `${r.name}, ${r.sub}`)).join(" · ")}</span> ${frameBtn()}<button type="button" class="adv-mini" data-clear>Clear</button>`;
+    },
+    hide() { box.innerHTML = ""; },
+  };
 }

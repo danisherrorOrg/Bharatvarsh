@@ -51,18 +51,48 @@ const POP = [
 // 1.84e7 → "1.84 cr", 1.688e10 → "1,688 cr", 7.6e12 → "7.6 lakh cr".
 export const compact = (n) => scaled(n, COMPACT);
 
-// Rupees, short: ₹340 lakh cr (India's GDP), ₹12.1 lakh cr, ₹9,850 cr, ₹2.3 lakh, ₹85,095.
-export const money = (n) => scaled(n, MONEY, "₹");
+// Rupees, short: ₹340 lakh cr (India's GDP), ₹12.1 lakh cr, ₹9,850 cr, ₹2.3 lakh, ₹85,095. Never followed by US$, so
+// it fits narrow places (table cells, axis ticks, the top bar).
+export const moneyCell = (n) => scaled(n, MONEY, "₹");
 
-// Rupees in full, Indian grouping: ₹1,85,095.
-export const rupees = (n) => (n == null ? "–" : "₹" + Math.round(n).toLocaleString(IN));
-// Kept for the US-era panels (incomes, rents) until Phase 7 rewrites them; they show rupees now.
-export const dollars = rupees;
+// The US$ switch: money() and rupees() add "(US$…)" when it is on. One dated rate for every figure, whatever its
+// year, so a US$ figure shows today's worth of a rupee amount, not its worth in the year it was measured.
+// Reference rate as published on https://www.rbi.org.in/ ("INR / 1 USD : 92.3532, as at 1.00pm of December 21, 2026",
+// source FBIL). To update it, copy the new rate and date from that page.
+export const USD_RATE = { inr: 92.3532, date: "21 December 2026", source: "RBI reference rate (FBIL)", url: "https://www.rbi.org.in/" };
+export const USD_NOTE = `US$1 = ₹${USD_RATE.inr.toFixed(2)}, ${USD_RATE.source}, ${USD_RATE.date}`;
+const USD_KEY = "bharatvarsh.usd";
+let usdOn = false;
+try { usdOn = globalThis.localStorage?.getItem(USD_KEY) === "1"; } catch { /* private mode: rupees only */ }
+export const usdShown = () => usdOn;
+export function setUsdShown(on) {
+  usdOn = !!on;
+  try { globalThis.localStorage?.setItem(USD_KEY, usdOn ? "1" : "0"); } catch { /* lasts for this page only */ }
+}
+const DOLLAR = [
+  [1e12, "trillion", () => 2],
+  [1e9, "billion", (a) => (a >= 1e11 ? 0 : 1)],
+  [1e6, "million", (a) => (a >= 1e8 ? 0 : 1)],
+];
+/** A rupee amount in US dollars, short: US$3.7 trillion, US$2,004. */
+export const usd = (inr) => scaled(inr == null ? null : inr / USD_RATE.inr, DOLLAR, "US$");
+const withUsd = (text, n) => (usdOn && Number.isFinite(n) ? `${text} (${usd(n)})` : text);
+
+// Rupees, short, with US$ when the switch is on.
+export const money = (n) => withUsd(moneyCell(n), n);
+
+// Rupees in full, Indian grouping: ₹1,85,095 (with US$ when the switch is on).
+export const rupees = (n) => (n == null ? "–" : withUsd("₹" + Math.round(n).toLocaleString(IN), n));
 export const int = (n) => (n == null ? "–" : Math.round(n).toLocaleString(IN));
 export const pct = (x, d = 1) => (x == null ? "–" : (x * 100).toFixed(d) + "%");
 
+// Counts to three significant figures, for rankings: "8.34 lakh" next to "8.29 lakh" rather than "8.3 lakh" twice.
+const sig3 = (base) => (a) => (a / base >= 100 ? 0 : a / base >= 10 ? 1 : 2);
+const COUNT3 = [[1e12, "lakh cr", sig3(1e12)], [1e7, "cr", sig3(1e7)], [1e5, "lakh", sig3(1e5)]];
+export const count3 = (n) => (Number.isFinite(n) ? scaled(n, COUNT3) : "–");
+
 export function yieldValue(y, v) {
-  return y.unit === "inr" || y.unit === "usd" ? money(v) : compact(v);
+  return y.unit === "inr" ? moneyCell(v) : compact(v);
 }
 
 // Short population for lists and banners: "1.84 cr", "60 lakh", "4.5 lakh", "95,000".

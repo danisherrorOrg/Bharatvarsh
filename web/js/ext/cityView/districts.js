@@ -59,7 +59,7 @@ export function badgeOf(ddata, id) {
   if (!ddata) return ddata; // undefined (loading) or null (missing)
   const row = ddata.cities?.[id];
   if (!row) return null;
-  if (!row.badge) return { label: "Diversified", text: "No district passes the rule: no industry group stands out.", color: "#6a7484", icon: null, district: null };
+  if (!row.badge) return { label: "Diversified", text: "No industry stands out clearly against urban India.", color: "#6a7484", icon: null, district: null };
   const c = catalog(ddata).get(row.badge.district) || {};
   return { ...row.badge, color: c.color || "#6a7484", icon: iconFor(row.badge.district, c), emoji: FALLBACK[row.badge.district]?.[1] };
 }
@@ -151,7 +151,7 @@ export function districtsHtml(m, ddata) {
     ${cards}
     ${topTable(row, ddata)}
     <div class="cv-schematic">
-      <p><b>◆ On the map</b> each district stands as a plaque on a metro hex near the city. The positions are schematic: they show what the city specialises in, not where the work is.</p>
+      <p><b>◆ On the map</b> each district stands as a plaque on a hex near the city. The positions are schematic: they show what the city specialises in, not where the work is.</p>
     </div>
     <details class="cv-more cv-rule"><summary>How districts are chosen</summary>
       <p>${esc(ddata.rule?.text || "")}</p>

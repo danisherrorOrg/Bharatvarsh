@@ -324,9 +324,9 @@ async function main() {
     if (!Number.isFinite(x0)) return { x0: HOME_M, y0: HOME_M, x1: world.width - HOME_M, y1: world.height - HOME_M };
     return { x0: x0 - g.R, y0: y0 - g.R, x1: x1 + g.R, y1: y1 + g.R };
   })();
-  // Portrait phones: the whole country would be a thin strip between big bands of fog, so start closer in.
+  // Portrait phones: start a little closer in, with less room beside the land than on wide screens.
   const isPortraitPhone = () => cam.w <= 700 && cam.h > cam.w * 1.15;
-  const PORTRAIT_ZOOM = 1.3; // the country fills the width (Maine and Washington crop a little; banners stay on screen)
+  const PORTRAIT_ZOOM = 1.14; // all of India stays on screen, edge to edge
   // The scale that frames the whole land in the visible area (URL zoom levels are relative to it).
   const fitIn = (a, padFrac = 0.1) => {
     const padX = Math.min(HOME_PAD_X, (a.x1 - a.x0) * padFrac);
@@ -497,8 +497,23 @@ async function main() {
     return s;
   }
 
-  function focusState(idx) {
-    const b = stateBox(idx);
+  // The box of a district's hexes, or null (districts smaller than a hex own none).
+  function districtBox(k) {
+    let b = null;
+    w.raw.county.forEach((c, i) => {
+      if (c !== k) return;
+      const x = w.grid.cx(i), y = w.grid.cy(i), R = w.grid.R;
+      b = b ? { x0: Math.min(b.x0, x - R), y0: Math.min(b.y0, y - R), x1: Math.max(b.x1, x + R), y1: Math.max(b.y1, y + R) }
+        : { x0: x - R, y0: y - R, x1: x + R, y1: y + R };
+    });
+    return b;
+  }
+
+  // Frame a state, or one of its districts with some of what lies around it.
+  function focusState(idx, district = null) {
+    const d = district != null ? districtBox(district) : null;
+    const m = 3 * w.grid.R;
+    const b = d ? { x0: d.x0 - m, y0: d.y0 - m, x1: d.x1 + m, y1: d.y1 + m } : stateBox(idx);
     if (!b) return;
     const a = visibleArea(true);
     const pad = 36;
@@ -550,7 +565,7 @@ async function main() {
   const stateName = (idx) => states?.[idx]?.name || w.raw.states[idx]?.name || "State";
 
   function describeCanvas() {
-    const parts = ["Hex map of the contiguous United States", state.lens ? `coloured by the ${state.lens.name} lens` : "showing terrain"];
+    const parts = ["Hex map of India", state.lens ? `coloured by the ${state.lens.name} lens` : "showing terrain"];
     if (state.selectedCity) parts.push(`${state.selectedCity.name} selected`);
     else if (state.selectedState != null) parts.push(`${stateName(state.selectedState)} selected`);
     canvas.setAttribute("aria-label", parts.join(", "));
@@ -602,14 +617,14 @@ async function main() {
     if (district != null) k = district;
     state.selectedDistrict = k >= 0 ? k : null;
     const open = () => app.panels.state(idx, { ...panelCtx(), district: districtRow(state.selectedDistrict),
-      districtFields: app.data?.counties?.fields || null, districtLoading: state.selectedDistrict != null && !app.data?.counties,
+      districtFields: app.data?.counties?.fields || null, districtNames2011: app.data?.counties?.census_2011_names, districtLoading: state.selectedDistrict != null && !app.data?.counties,
       smallDistricts: smallDistricts(idx, cell).filter((s) => s.k !== state.selectedDistrict),
       onDistrict: (j) => selectState(w.raw.states.findIndex((s) => s.code === w.raw.counties[j].state), { district: j }) });
     open();
     if (!app.data?.counties) {
       loadData("counties").then(() => { if (state.selectedState === idx && state.selectedDistrict === (k >= 0 ? k : null)) open(); });
     }
-    if (fly) focusState(idx);
+    if (fly) focusState(idx, state.selectedDistrict);
     announce(`${stateName(idx)} selected.`);
     afterSelect();
   }
@@ -642,12 +657,11 @@ async function main() {
   installSheetSwipe(() => clearSelection());
 
   // --- URL state -------------------------------------------------------------------------------------------------
-  // #state= accepts a FIPS code ("48", "6"), a postal code ("TX", "tx") or a name ("Texas"). Links keep the form
-  // they were opened with; the app itself writes FIPS.
+  // #state= accepts a state code ("IN-KL"), its short form ("KL", "kl") or a name ("Kerala"). Links keep the form
+  // they were opened with; the app itself writes the code.
   function stateFromHash(ref) {
     const t = String(ref ?? "").trim();
     if (!t) return -1;
-    if (/^\d{1,2}$/.test(t)) return stateIndex(w, t.padStart(2, "0"));
     const k = stateIndex(w, t.toUpperCase());
     if (k >= 0) return k;
     const name = t.toLowerCase().replace(/[_+]/g, " ");
@@ -660,7 +674,8 @@ async function main() {
     read() {
       const sel = state.selectedCity ? { city: state.selectedCity.id }
         : state.selectedState != null ? {
-          state: stateHashRef && stateHashRef.idx === state.selectedState ? stateHashRef.raw : (w.raw.states[state.selectedState]?.code ?? w.raw.states[state.selectedState]?.fips),
+          state: stateHashRef && stateHashRef.idx === state.selectedState ? stateHashRef.raw : w.raw.states[state.selectedState]?.code,
+          district: state.selectedDistrict != null ? w.raw.counties[state.selectedDistrict].code : null,
         } : {};
       return {
         lens: state.lens?.id || null,
@@ -680,7 +695,9 @@ async function main() {
       if (city) {
         if (city !== state.selectedCity) selectCity(city, { fly: !p.at });
       } else if (sIdx >= 0) {
-        if (sIdx !== state.selectedState) selectState(sIdx, { fly: !p.at });
+        const k = p.district ? w.raw.counties.findIndex((c) => c.code === p.district) : -1;
+        const district = k >= 0 ? k : null;
+        if (sIdx !== state.selectedState || district !== state.selectedDistrict) selectState(sIdx, { fly: !p.at, district });
       } else if (state.selectedCity || state.selectedState != null) clearSelection();
       if (p.at) {
         const [x, y, z] = p.at;
@@ -717,9 +734,11 @@ async function main() {
 
   const search = initSearch({
     cities,
-    states: w.raw.states.map((s, i) => ({ name: states?.[i]?.name || s.name, abbr: s.abbr, population: states?.[i]?.population })),
+    states: w.raw.states.map((s, i) => ({ name: states?.[i]?.name || s.name, abbr: s.abbr, type: s.type, population: states?.[i]?.population })),
+    districts: w.raw.counties.map((d) => ({ name: d.name, state: states?.[stateIndex(w, d.state)]?.name || "" })),
     onPick(r) {
       if (r.kind === "city") selectCity(r.city, { fly: true });
+      else if (r.kind === "district") selectState(stateIndex(w, w.raw.counties[r.index].state), { fly: true, district: r.index });
       else selectState(r.index, { fly: true });
     },
   });
@@ -757,7 +776,7 @@ async function main() {
     // water), but never past cover.
     const sContain = Math.min(cssW / vw, cssH / vh), sCover = Math.max(cssW / vw, cssH / vh);
     // ...and, zoomed out, keep the whole height of the land (with the northern banners) in the frame.
-    const sNoFog = Math.min(cssW / (world.width * 1.2), (cssH - 16) / (landBox.y1 - landBox.y0));
+    const sNoFog = Math.min(cssW / (world.width * 1.2), (cssH - 40) / (landBox.y1 - landBox.y0));
     snap.scale = Math.min(sCover, Math.max(sContain, sNoFog));
     // Keep the frame (nearly) inside the world rectangle: it may overhang by a tenth of its size, which the
     // vignette turns into open water, so a coastal selection is not shoved against the image edge.
@@ -825,7 +844,7 @@ async function main() {
     lens: state.lens,
     formatValue: (lens, t) => formatLensValue(lens, lensValueAt(lens, t)),
     selection: state.selectedCity ? { kind: "city", name: state.selectedCity.name }
-      : state.selectedState != null ? { kind: "state", name: stateName(state.selectedState) } : null,
+      : state.selectedState != null ? { kind: "state", sub: w.raw.states[state.selectedState].type === "ut" ? "Union territory" : "State", name: stateName(state.selectedState) } : null,
   });
   const slug = (s) => String(s).toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   const share = initShare({
@@ -852,6 +871,8 @@ async function main() {
     // A row picked from a report opens the place's panel; keyboard focus follows it there.
     onState: (idx) => { selectState(idx, { fly: true }); focusPanel(); },
     onCity: (city) => { selectCity(city, { fly: true }); focusPanel(); },
+    // Every panel formats its own money: reload with the same address (it holds the view) so all of them follow.
+    onUsd: () => { url.flush(); location.reload(); },
     onLens: (id) => {
       const lens = lensById.get(id);
       if (!lens) return;

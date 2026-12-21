@@ -10,25 +10,18 @@ export const CONFIG = {
 };
 
 import {
-  titleCard, endCard, caption, chip, lensLegend, cityPanel, caravans, routeGlow, pulseRing, vignette, darken,
-  win, smooth, easeInOut, lerp, clamp01,
+  titleCard, endCard, caption, chip, lensLegend, cityPanel, pulseRing, vignette, darken,
+  win, smooth, lerp, clamp01,
 } from "./overlays.js";
+import { compact } from "../../js/format.js";
 import { badgeOf, cityDistricts } from "../../js/ext/cityView/districts.js";
 
 export const FPS = 30;
 export const W = 1920, H = 1080;
 const FADE = 0.45; // crossfade between shots, s
 
-// --- number formatting ------------------------------------------------------------------------------------------
-const money = (v) => {
-  if (v >= 1e12) return `$${(v / 1e12).toFixed(2)} trillion`;
-  if (v >= 1e9) return `$${(v / 1e9).toFixed(1)} billion`;
-  return `$${(v / 1e6).toFixed(0)} million`;
-};
-const moneyShort = (v) => (v >= 1e12 ? `$${(v / 1e12).toFixed(2)}T` : v >= 1e9 ? `$${(v / 1e9).toFixed(0)}B` : `$${(v / 1e6).toFixed(0)}M`);
-const people = (v) => (v >= 1e6 ? `${(v / 1e6).toFixed(1)} million` : `${Math.round(v / 1e3)}K`);
-const peopleShort = (v) => (v >= 1e6 ? `${(v / 1e6).toFixed(2)}M` : `${Math.round(v / 1e3)}K`);
-const int = (v) => Math.round(v).toLocaleString("en-US");
+// --- number formatting (the site's own lakh and crore: js/format.js) -----------------------------------------------
+const int = (v) => Math.round(v).toLocaleString("en-IN");
 function oneIn(share) {
   if (!(share > 0)) return "none";
   if (share >= 0.3) return `${Math.round(share * 10)} in 10`;
@@ -37,10 +30,11 @@ function oneIn(share) {
 const stripParen = (s) => String(s || "").replace(/\s*\(.*?\)\s*/g, " ").replace(/\s+/g, " ").trim();
 // Short on-screen names for a few sources (the full titles are in sources.json and the app's Almanac); the year,
 // when the title has one, is read from the title.
-const SHORT = { etopo: "NOAA ETOPO1", nlcd: "USGS NLCD", acs_5yr: "Census ACS 5-year", acs_1yr: "Census ACS 1-year" };
+const SHORT = { etopo: "NOAA ETOPO1", worldcover: "ESA WorldCover", census2011_pca: "Census of India", nfhs5_districts: "NFHS-5" };
 function srcLabel(s) {
   if (!s) return "";
   if (!SHORT[s.id]) return stripParen(s.title);
+  if (/\d/.test(SHORT[s.id])) return SHORT[s.id];
   const y = /\b(19|20)\d\d\b/.exec(s.title) || /\b(19|20)\d\d\b/.exec(s.vintage || "");
   return SHORT[s.id] + (y ? ` ${y[0]}` : "");
 }
@@ -103,72 +97,72 @@ export function buildStoryboard(stage, cfg = CONFIG) {
   // Transitions (`trans` on the incoming shot): "dip" = through dark (only out of the title), "punch" = a quick
   // zoom-through cut between places far apart, "cut" = the camera carries on from the previous shot's last frame
   // (one continuous move across the shot boundary). Times are absolute seconds.
-  const T_ROCK = 3.1, T_NY = 5.8, T_LENS = 9.8, T_IMP = 15.3, T_CITY = 19.9, T_TRADE = 24.6, T_END = 27.4, T_OUT = 30;
+  const T_HILLS = 3.1, T_CITIES = 5.8, T_LENS = 9.8, T_IMP = 15.3, T_CITY = 19.9, T_NET = 24.6, T_END = 27.4, T_OUT = 30;
 
   // 1. Title over the whole map, slow push-in. The map is already half lit on frame 0. --------------------------
   shot({
-    id: "title", t0: 0, t1: T_ROCK + 0.2,
+    id: "title", t0: 0, t1: T_HILLS + 0.2,
     render: (t) => [{ view: { ...camAt({ x: land.cx, y: land.cy, rpx: homeRpx * 0.98 }, { x: land.cx + 40, y: land.cy - 10, rpx: homeRpx * 1.1 }, t / 3.3), ...WIDE } }],
     overlay(ctx, t) {
       darken(ctx, W, H, 0.42);
       vignette(ctx, W, H, 0.85);
-      titleCard(ctx, W, H, cfg, win(t, -0.5, T_ROCK + 0.15, 0.9, 0.4), clamp01((t + 0.4) / 1.6));
+      titleCard(ctx, W, H, cfg, win(t, -0.5, T_HILLS + 0.15, 0.9, 0.4), clamp01((t + 0.4) / 1.6));
     },
   });
 
-  // 2. Terrain: down the Rockies to the Colorado Plateau (a slow drift and push, ~150-200 px/s). ------------------
-  const etopo = src.get("etopo"), nlcd = src.get("nlcd");
-  const ROCK_T = T_NY - T_ROCK;
+  // 2. Terrain: along the Himalaya, from Ladakh to Uttarakhand (a slow drift and push). ------------------------------
+  const etopo = src.get("etopo"), cover = src.get("worldcover");
+  const HILLS_T = T_CITIES - T_HILLS;
   shot({
-    id: "rockies", t0: T_ROCK, trans: "dip", t1: T_NY,
-    render: (t) => [{ view: camAt({ x: 1700, y: 1420, rpx: 30 }, { x: 1520, y: 1560, rpx: 37 }, glide(t / (ROCK_T + 0.2))) }],
+    id: "mountains", t0: T_HILLS, trans: "dip", t1: T_CITIES,
+    render: (t) => [{ view: camAt({ x: 1240, y: 500, rpx: 30 }, { x: 1420, y: 700, rpx: 37 }, glide(t / (HILLS_T + 0.2))) }],
     overlay(ctx, t) {
       caption(ctx, W, H, {
         kicker: "Terrain",
         title: "Every hex from real data",
         sub: "Elevation and land cover paint the map",
-        source: [etopo, nlcd].filter(Boolean).map(srcLabel).join(" · "),
-      }, win(t, 0.45, ROCK_T + 0.05, 0.45, 0.3), clamp01((t - 0.45) / 0.6));
+        source: [etopo, cover].filter(Boolean).map(srcLabel).join(" · "),
+      }, win(t, 0.45, HILLS_T + 0.05, 0.45, 0.3), clamp01((t - 0.45) / 0.6));
     },
   });
 
-  // 3. Cities: up the Northeast corridor into New York, which ends on the right third, vertically centred. ----------
-  const ny = F.city("New York");
-  const NY_T = T_LENS - T_NY;
-  const nyEnd = { x: ny.x - 60, y: ny.y + 10, rpx: 62 };
-  // a slow westward drift (km/s) under the whole New York move, so the camera never parks before the pull-out
-  const NY_DRIFT = -24;
-  const nyCam = (t) => { const c = camAt({ x: 4080, y: 1300, rpx: 28 }, nyEnd, smooth(t / NY_T)); return { ...c, x: c.x + NY_DRIFT * (t - NY_T) }; };
+  // 3. Cities: down the west coast into Mumbai, which ends on the right third, vertically centred. -----------------
+  const mum = F.city("Mumbai");
+  const CITIES_T = T_LENS - T_CITIES;
+  const mumEnd = { x: mum.x - 60, y: mum.y + 10, rpx: 62 };
+  // a slow westward drift (km/s) under the whole Mumbai move, so the camera never parks before the pull-out
+  const DRIFT = -24;
+  const mumCam = (t) => { const c = camAt({ x: 960, y: 1640, rpx: 28 }, mumEnd, smooth(t / CITIES_T)); return { ...c, x: c.x + DRIFT * (t - CITIES_T) }; };
   shot({
-    id: "cities", t0: T_NY, trans: "punch", t1: T_LENS,
-    render: (t) => [{ view: nyCam(t) }],
+    id: "cities", t0: T_CITIES, trans: "punch", t1: T_LENS,
+    render: (t) => [{ view: mumCam(t) }],
     overlay(ctx, t, frame) {
-      const a = win(t, 1.3, NY_T - 0.05, 0.5, 0.4);
-      const [sx, sy] = frame.toScreen(ny.x, ny.y);
+      const a = win(t, 1.3, CITIES_T - 0.05, 0.5, 0.4);
+      const [sx, sy] = frame.toScreen(mum.x, mum.y);
       pulseRing(ctx, sx, sy, frame.cam.scale * stage.R * 1.5 * 2.2, a, t);
       caption(ctx, W, H, {
         kicker: "Cities",
-        title: ny.name,
-        sub: `${money(ny.gdp)} GDP · ${people(ny.population)} people`,
-        source: `Metro GDP: BEA ${ny.gdp_year} · population: Census ${data.nation.vintage}`,
+        title: mum.name,
+        sub: `${compact(mum.population)} people · ${compact(mum.employed)} main workers`,
+        source: `Census of India ${mum.census_year}`,
       }, a, clamp01((t - 1.3) / 0.6));
     },
   });
 
-  // 4. Lenses: pull out of New York to the whole map as the income lens washes in, then two more lenses while the
+  // 4. Lenses: pull out of Mumbai to the whole map as the first lens washes in, then two more lenses while the
   // camera drifts west to east. ------------------------------------------------------------------------------------
-  const LENSES = ["income", "bachelors", "density"].map((id) => stage.lensById.get(id)).filter(Boolean);
+  const LENSES = ["literacy", "clean_fuel", "density"].map((id) => stage.lensById.get(id)).filter(Boolean);
   const nLens = data.lenses.lenses.length;
   const lensFmt = stage.formatLensTick;
   const legendOf = (l) => ({ name: l.name, unit: l.unit, icon: l.icon, ramp: l.ramp, lo: lensFmt(l, 0, 0), hi: lensFmt(l, 1, 4) });
   const LENS_T = T_IMP - T_LENS, ZO = 1.0, LD = (LENS_T - ZO) / LENSES.length, LK = 0.4;
   const lensA = { x: land.cx - 150, y: land.cy + 20, rpx: homeRpx * 1.04 };
-  const lensB = { x: land.cx + 150, y: land.cy, rpx: homeRpx * 1.14 };
-  // the pull-out starts with New York's drift and hands it over to the zoom
+  const lensB = { x: land.cx + 150, y: land.cy, rpx: homeRpx * 1.05 };
+  // the pull-out starts with Mumbai's drift and hands it over to the zoom
   const lensCam = (t) => {
     if (t >= ZO) return camAt(lensA, lensB, clamp01((t - ZO) / (LENS_T - ZO)));
-    const c = camZoom(nyEnd, lensA, smooth(t / ZO));
-    return { ...c, x: c.x + NY_DRIFT * t * (1 - smooth(t / ZO)) };
+    const c = camZoom(mumEnd, lensA, smooth(t / ZO));
+    return { ...c, x: c.x + DRIFT * t * (1 - smooth(t / ZO)) };
   };
   // which lens is up at shot time t, and how far the change to the next one has got (0..1)
   const lensAt = (t) => {
@@ -204,29 +198,29 @@ export function buildStoryboard(stage, cfg = CONFIG) {
       caption(ctx, W, H, {
         kicker: "Lenses",
         title: `${nLens} lenses`,
-        sub: "Colour the map by income, degrees, broadband, faith…",
+        sub: "Colour the map by literacy, clean fuel, faith, floods…",
         source: `${cur.name}: ${s ? srcLabel(s) : cur.source}`,
       }, whole, clamp01((t - 0.55) / 0.6));
     },
   });
 
-  // 5. Tile improvements: dive from the whole map into Puget Sound, then the layers come in one by one. -----------
-  const sea = F.city("Seattle");
-  const infra = data.infrastructure, mil = data.military, won = data.wonders;
+  // 5. Tile improvements: dive from the whole map into Chennai, then the layers come in one by one. ----------------
+  const sea = F.city("Chennai");
+  const infra = data.infrastructure, won = data.wonders;
   const IMP_T = T_CITY - T_IMP, ZI = 1.0;
   const STAGES = [
-    { at: 1.05, on: { roads: true, rail: true }, chip: { icon: "t-road", label: "Interstates & railroads", sub: stripParen(infra.vintage.roads) } },
-    { at: 1.75, on: { hubs: true }, chip: { icon: "d-harbor", label: `U.S.: ${infra.ports.length} ports · ${infra.airports.length} airports`, sub: "Ranked by USACE tonnage and FAA boardings" } },
-    { at: 2.45, on: { military: true }, chip: { icon: "m-army", label: `${int(mil.installations.length)} military sites nationwide`, sub: stripParen(mil.vintage.installations) } },
-    { at: 3.15, on: { wonders: true }, chip: { icon: "w-landmark", label: `${won.wonders.length} wonders nationwide`, sub: "Top parks by visits, R&D universities, landmarks" } },
+    { at: 1.05, on: { roads: true }, chip: { icon: "t-road", label: "Highways", sub: stripParen(infra.vintage.roads) } },
+    { at: 1.75, on: { rail: true }, chip: { icon: "t-rail", label: "Railways", sub: stripParen(infra.vintage.rail) } },
+    { at: 2.45, on: { hubs: true }, chip: { icon: "d-harbor", label: `India: ${infra.ports.length} major ports · ${infra.airports.length} airports`, sub: "Ranked by cargo and passengers" } },
+    { at: 3.15, on: { wonders: true }, chip: { icon: "w-landmark", label: `${won.wonders.length} wonders nationwide`, sub: "World Heritage Sites, national parks, universities" } },
   ];
   const layersAt = (n) => Object.assign({}, ...STAGES.slice(0, n).map((s) => s.on));
-  const pugA = { x: sea.x - 55, y: sea.y + 5, rpx: 62 };
-  const pugB = { x: sea.x - 45, y: sea.y - 5, rpx: 72 };
+  const portA = { x: sea.x - 55, y: sea.y + 5, rpx: 62 };
+  const portB = { x: sea.x - 45, y: sea.y - 5, rpx: 72 };
   const lensV = { x: (lensB.x - lensA.x) / (LENS_T - ZO), y: (lensB.y - lensA.y) / (LENS_T - ZO) }; // the lens drift, km/s
   const impCam = (t) => {
-    if (t >= ZI) return camAt(pugA, pugB, glide((t - ZI) / (IMP_T - ZI + 0.35)));
-    const c = camZoom(lensB, pugA, smooth(t / ZI)), d = t * (1 - smooth(t / ZI));
+    if (t >= ZI) return camAt(portA, portB, glide((t - ZI) / (IMP_T - ZI + 0.35)));
+    const c = camZoom(lensB, portA, smooth(t / ZI)), d = t * (1 - smooth(t / ZI));
     return { ...c, x: c.x + lensV.x * d, y: c.y + lensV.y * d };
   };
   shot({
@@ -257,39 +251,39 @@ export function buildStoryboard(stage, cfg = CONFIG) {
     },
   });
 
-  // 6. A city screen: fly down the coast to San Jose and open its City View. ------------------------------------
-  const sj = F.city("San Jose");
-  const cv = stage.cityView(sj.id);
+  // 6. A city screen: fly inland to Bengaluru and open its City View. ----------------------------------------------
+  const blr = F.city("Bengaluru");
+  const cv = stage.cityView(blr.id);
   const bb = cv.model.bbox;
-  const cit = data.citizens.cities[sj.id];
+  const cit = data.citizens.cities[blr.id];
   const natW = data.citizens.national.workforce;
   const groups = data.citizens.groups.workforce;
   const figs = (fig) => groups.flatMap((g) => Array(fig[g.key] || 0).fill(g.key));
   const spec = (cit.specialists || []).find((s) => s.row === "workforce" && s.ratio > 1) || null;
   const specLabel = spec ? groups.find((g) => g.key === spec.key)?.label : null;
-  const badge = badgeOf(data.districts, sj.id);
-  const dists = cityDistricts(data.districts, sj.id).slice(0, 2);
-  // The district's own location quotient: the same number its map plaque shows (≥ when suppressed counties make
+  const badge = badgeOf(data.districts, blr.id);
+  const dists = cityDistricts(data.districts, blr.id).slice(0, 2);
+  // The district's own location quotient: the same number its map plaque shows (≥ when hidden figures make
   // it a lower bound), and the leading industry inside it by name.
   const lqLine = (d) => {
     if (d.lq == null) return d.subName || "";
     const lead = d.subName ? ` · led by ${d.subName.charAt(0).toLowerCase()}${d.subName.slice(1)}` : "";
-    return `${d.lower_bound ? "≥" : ""}${d.lq.toFixed(1)}× the U.S. share of jobs${lead}`;
+    return `${d.lower_bound ? "≥" : ""}${d.lq.toFixed(1)}× urban India's share of workers${lead}`;
   };
   const panel = {
-    name: sj.name,
-    full: sj.full,
+    name: blr.name,
+    full: blr.full,
     badge: badge && badge.district ? { label: badge.label, color: badge.color, icon: badge.icon } : null,
-    stats: [[peopleShort(sj.population), "people"], [moneyShort(sj.gdp), `GDP ${sj.gdp_year}`], [`$${int(sj.median_income)}`, "median income"]],
-    highlight: spec ? `Glowing: ${specLabel.toLowerCase()}` : "",
+    stats: [[compact(blr.population), "people"], [compact(blr.employed), "main workers"], [`${(blr.literacy * 100).toFixed(0)}%`, "literacy"]],
+    highlight: spec ? `Glowing: ${/^[A-Z]{2}/.test(specLabel) ? specLabel : specLabel.toLowerCase()}` : "",
     rows: [
-      { label: sj.name, figs: figs(cit.workforce.figures), hi: spec?.key, ratio: spec ? `${oneIn(spec.share)} workers` : "" },
-      { label: "United States", figs: figs(natW.figures), hi: spec?.key, ratio: spec ? `${oneIn(spec.national)} workers` : "" },
+      { label: blr.name, figs: figs(cit.workforce.figures), hi: spec?.key, ratio: spec ? `${oneIn(spec.share)} workers` : "" },
+      { label: "Urban India", figs: figs(natW.figures), hi: spec?.key, ratio: spec ? `${oneIn(spec.national)} workers` : "" },
     ],
     districts: dists.map((d) => ({ icon: d.icon, name: d.name, line: lqLine(d) })),
-    source: `Census ${data.citizens.vintage} · BEA GDP · ${data.districts.vintage}`,
+    source: data.citizens.vintage,
   };
-  const CITY_T = T_TRADE - T_CITY, FLY = 1.7, CITY_IN = 0.6;
+  const CITY_T = T_NET - T_CITY, FLY = 1.7, CITY_IN = 0.6;
   // frame: the metro in the left part of the frame (the panel covers the right 45%)
   const mapW = (W - 820 - 56) / stage.dpr; // css px of open map on the left
   const fitRpx = Math.min((mapW * 0.8) / (bb.x1 - bb.x0), (F.css.h * 0.7) / (bb.y1 - bb.y0)) * stage.R;
@@ -298,19 +292,19 @@ export function buildStoryboard(stage, cfg = CONFIG) {
     const cx = (bb.x0 + bb.x1) / 2, cy = (bb.y0 + bb.y1) / 2;
     return { x: cx + (F.css.w / 2 - mapW / 2) / s, y: cy + 10 / s, rpx };
   };
-  const sjA = cityCam(fitRpx * 0.95), sjB = cityCam(fitRpx * 1.07);
-  // the flight bows inland (km east at mid-way), so the Cascades and the Sierra fill the frame rather than the ocean
-  const inland = (c, k) => ({ ...c, x: c.x + 330 * Math.sin(Math.PI * k) });
+  const blrA = cityCam(fitRpx * 0.95), blrB = cityCam(fitRpx * 1.07);
+  // the flight bows a little north, over the plateau, rather than in a straight line
+  const inland = (c, k) => ({ ...c, y: c.y - 120 * Math.sin(Math.PI * k) });
   shot({
-    id: "city", t0: T_CITY, trans: "cut", t1: T_TRADE,
+    id: "city", t0: T_CITY, trans: "cut", t1: T_NET,
     cues: [FLY - CITY_IN, 1.3], // the city screen opening, the panel coming up
     render(t) {
       // after the flight the camera keeps pushing in, gathering speed into the cut
-      const cam = t < FLY ? inland(camFly(impCam(IMP_T), sjA, smoother(t / FLY), 4), smoother(t / FLY)) : camAt(sjA, sjB, ((u) => 0.5 * u + 0.5 * u * u)(clamp01((t - FLY) / (CITY_T - FLY))));
+      const cam = t < FLY ? inland(camFly(impCam(IMP_T), blrA, smoother(t / FLY), 4), smoother(t / FLY)) : camAt(blrA, blrB, ((u) => 0.5 * u + 0.5 * u * u)(clamp01((t - FLY) / (CITY_T - FLY))));
       const on = smooth((t - (FLY - CITY_IN)) / CITY_IN);
       const cityAnimMs = Math.max(0, t - (FLY - CITY_IN)) * 1000;
-      if (on >= 1) return [{ view: { ...cam, city: sj.id, cityAnimMs } }];
-      // the Puget Sound layers (roads, ports, …) carry over the cut and fade during the climb
+      if (on >= 1) return [{ view: { ...cam, city: blr.id, cityAnimMs } }];
+      // the Chennai layers (roads, ports, …) carry over the cut and fade during the climb
       // (state names stay off during the climb: at mid-height they would fill the frame)
       const out = [{ view: { ...cam, layers: layersAt(STAGES.length) } }];
       const noNames = smooth(t / 0.35); // the state names fade out over the first frames (no pop at the cut)
@@ -318,7 +312,7 @@ export function buildStoryboard(stage, cfg = CONFIG) {
       else out[0].view.labels = false;
       const plain = smooth((t - 0.1) / 0.6);
       if (plain > 0) out.push({ view: { ...cam, labels: false }, alpha: plain });
-      if (on > 0) out.push({ view: { ...cam, city: sj.id, cityAnimMs }, alpha: on });
+      if (on > 0) out.push({ view: { ...cam, city: blr.id, cityAnimMs }, alpha: on });
       return out;
     },
     overlay(ctx, t) {
@@ -326,57 +320,48 @@ export function buildStoryboard(stage, cfg = CONFIG) {
     },
   });
 
-  // 7. Trade routes: start on the #1 flow (New York ↔ Boston), pull out to all of them. -------------------------------
-  const trade = data.trade;
-  const zone = new Map(trade.zones.map((z) => [z.id, z]));
-  const top = trade.routes[0];
-  const topRt = stage.model.routes.find((r) => r.route === top);
-  const minKm = /at least (\d+)\s*km/.exec(trade.rule)?.[1];
-  const TRADE_T = T_END - T_TRADE;
-  const za = zone.get(top.a), zb = zone.get(top.b);
-  const topMid = topRt ? { x: (topRt.pts[0] + topRt.pts[topRt.pts.length - 2]) / 2, y: (topRt.pts[1] + topRt.pts[topRt.pts.length - 1]) / 2 } : { x: ny.x, y: ny.y };
-  const trA = { x: topMid.x - 40, y: topMid.y + 25, rpx: 30 };
+  // 7. The network: start on the northern plain at Delhi, pull out to every road and railway. --------------------------
+  const NET_T = T_END - T_NET;
+  const del = F.city("Delhi");
+  const netA = { x: del.x + 40, y: del.y + 25, rpx: 30 };
   const endB = { x: land.cx + 10, y: land.cy + 5, rpx: homeRpx * 0.98 };
-  // one pull-out from the #1 route to the whole map, decelerating all the way through the end card (no stop at the cut)
-  const tradeCam = (t) => {
-    const k = easeOutQ(t / (T_OUT - T_TRADE)), z = camZoom(trA, endB, k), l = camAt(trA, endB, k);
-    return { x: (z.x + l.x) / 2, y: (z.y + l.y) / 2, rpx: z.rpx }; // half anchored on the route, half straight to the centre
+  // one pull-out to the whole map, decelerating all the way through the end card (no stop at the cut)
+  const netCam = (t) => {
+    const k = easeOutQ(t / (T_OUT - T_NET)), z = camZoom(netA, endB, k), l = camAt(netA, endB, k);
+    return { x: (z.x + l.x) / 2, y: (z.y + l.y) / 2, rpx: z.rpx }; // half anchored on Delhi, half straight to the centre
   };
+  const NET = { roads: true, rail: true };
   shot({
-    id: "trade", t0: T_TRADE, trans: "punch", t1: T_END,
+    id: "network", t0: T_NET, trans: "punch", t1: T_END,
     render(t) {
-      const cam = tradeCam(t);
+      const cam = netCam(t);
       return [
-        { view: { ...cam, resources: false } },
-        { view: { ...cam, resources: false, layers: { trade: true } }, alpha: smooth((t - 0.1) / 0.4) },
-        { view: { ...cam, ...WIDE, layers: { trade: true } }, alpha: smooth((t - 0.6) / 0.45) },
+        { view: { ...cam, resources: false, layers: NET } },
+        { view: { ...cam, ...WIDE, layers: NET }, alpha: smooth((t - 0.6) / 0.45) },
       ];
     },
-    overlay(ctx, t, frame) {
-      caravans(ctx, stage.model.routes, frame.toScreen, t, smooth((t - 0.4) / 0.5), 1.3);
-      routeGlow(ctx, topRt, frame.toScreen, t, win(t, 0.25, TRADE_T, 0.4, 0.4), 7);
+    overlay(ctx, t) {
       caption(ctx, W, H, {
-        kicker: "Trade routes",
-        title: `${trade.routes.length} largest interstate freight flows`,
-        sub: `#1: ${za?.short} ↔ ${zb?.short} (${int(top.dist_km)} km), ${money(top.value_musd * 1e6)} a year`,
-        source: `Between states${minKm ? `, ${minKm} km+ apart` : ""} · Freight Analysis Framework ${trade.vintage}`,
-      }, win(t, 0.45, TRADE_T - 0.05, 0.45, 0.3), clamp01((t - 0.45) / 0.6));
+        kicker: "Roads and railways",
+        title: "One connected map",
+        sub: `${data.states.length} states and union territories · ${int(data.cities.length)} cities`,
+        source: `Roads and railways: ${stripParen(infra.vintage.roads)} · cities: Census of India 2011`,
+      }, win(t, 0.45, NET_T - 0.05, 0.45, 0.3), clamp01((t - 0.45) / 0.6));
     },
   });
 
-  // 8. End card: the camera keeps settling on the whole map as the trade arcs fade and the card comes up. ---------
-    shot({
+  // 8. End card: the camera keeps settling on the whole map as the network fades and the card comes up. ---------
+  shot({
     id: "end", t0: T_END, trans: "cut", t1: T_OUT,
     render(t) {
-      const cam = tradeCam(TRADE_T + t);
+      const cam = netCam(NET_T + t);
       return [
         { view: { ...cam, ...WIDE } },
-        // the routes stay faintly lit under the card
-        { view: { ...cam, ...WIDE, layers: { trade: true } }, alpha: 1 - 0.6 * smooth(t / 0.9) },
+        // the network stays faintly lit under the card
+        { view: { ...cam, ...WIDE, layers: NET }, alpha: 1 - 0.6 * smooth(t / 0.9) },
       ];
     },
-    overlay(ctx, t, frame) {
-      caravans(ctx, stage.model.routes, frame.toScreen, t + TRADE_T, 1 - 0.7 * smooth(t / 0.7), 1.3);
+    overlay(ctx, t) {
       darken(ctx, W, H, 0.55 * smooth(t / 0.5));
       vignette(ctx, W, H, 0.9 * smooth(t / 0.5));
       endCard(ctx, W, H, cfg, { facts: `${data.sources.length} public data sources · every number traceable`, fallback: cfg.cta },

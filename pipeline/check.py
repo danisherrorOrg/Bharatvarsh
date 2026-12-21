@@ -682,6 +682,11 @@ def check_counties(r: Report, doc, ctx: dict | None, city_ids: set | None) -> No
     if not isinstance(rows, list) or any(not isinstance(row, list) or len(row) != len(cols) for row in rows):
         r.fail(f"counties.json: rows must be lists of {len(cols)} values")
         return
+    if "census_2011" in cols:
+        at, names = cols.index("census_2011"), doc.get("census_2011_names") or {}
+        unnamed = sorted({c for row in rows for c in (row[at] or "").split(";") if c and not names.get(c)})
+        if unnamed:
+            r.fail(f"counties.json census_2011_names: no name for 2011 district(s) {_sample(unnamed)}")
     fmt = {f["key"]: f["format"] for f in fields}
     errs = Counter()
     for row in rows:
