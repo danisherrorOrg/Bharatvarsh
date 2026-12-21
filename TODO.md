@@ -693,16 +693,40 @@ What the layer still lacks is listed in Phase 13.
 
 ## Phase 12: What the map still lacks
 
-Listed 2026-12-21 by comparing `web/data` with what a map of India could show. **No source below has been checked yet.** For
-each item, first find a source and confirm its licence allows handing the data on, then write it in the item with its URL.
+Listed 2026-12-21 by comparing `web/data` with what a map of India could show. **No source below has been checked yet, except
+where an item says so.** For each item, first find a source and confirm its licence allows handing the data on, then write it in the item with its URL.
 
 **First batch:** these make the regions look and feel different from each other. Do them in this order.
 
 - [ ] **Crops:** rice, wheat, cotton, sugarcane, tea, spices and others by district. The map counts farm workers but not what they grow.
 - [ ] **Languages:** the main mother tongue of each district, next to the religion lens.
-- [ ] **Rainfall and temperature:** yearly rainfall, the monsoon, hot and cold regions.
-- [ ] **National parks and tiger reserves:** the full network with boundaries. Only a few are shown now, as natural wonders.
+- [ ] **Climate:** yearly rainfall, the monsoon, hot and cold regions. These are long-term averages; today's weather is under "Live".
 - [ ] **Mountains and passes:** named peaks, ranges (Himalaya, Western Ghats, Aravalli) and passes (Khardung La).
+
+**Live: temperature and air of each place**
+
+Rule: only live data, at most 1–2 hours old. The browser fetches it when the map is open; it is never built into `web/data`. Every
+value shows its time, and a value older than 2 hours, or a failed request, shows "no live data", never an old number.
+
+- [ ] **Temperature now** (with feels-like, humidity, rain and wind) for cities, in the tooltip, the city panel and a lens.
+- [ ] **Air quality now** (AQI, PM2.5, PM10) for cities, in the same places.
+- [ ] **Choose the source.** Tried 2026-12-21: Open-Meteo needs no key and lets a browser call it. Weather comes in 15-minute steps
+      (https://open-meteo.com/en/docs), air quality hourly (https://open-meteo.com/en/docs/air-quality-api). Before using it:
+      - Its values are from models, not measured at a station. The air quality is the CAMS global forecast, about 45 km coarse
+        and made only every 12 hours, so the value is for this hour but was computed earlier. Decide if that meets the rule;
+        if not, find a feed of station readings (CPCB, OpenAQ) and check its key, licence and browser access.
+      - The free service is for non-commercial use, under 600 calls a minute, 5,000 an hour and 10,000 a day, with credit under CC BY 4.0
+        (https://open-meteo.com/en/terms). Check whether each city in one request counts as a call: there are 468.
+      - Visitors' browsers would contact an outside service, which sees their IP address. Say so in the Help and the README.
+
+**Forests, wildlife, parks and zoos**
+
+- [ ] **Forests:** named forests and reserved forests with their outlines. Now there is only the Forest lens and the tree art.
+- [ ] **National parks, wildlife sanctuaries, tiger reserves and biosphere reserves:** the full network with boundaries. Only 24
+      natural wonders are shown now, most of them national parks.
+- [ ] **Wildlife:** which animals live where (tiger, elephant, lion, rhino, snow leopard and others), shown with the parks.
+- [ ] **Zoos** and safari parks. City parks and botanical gardens too, if the source has them.
+- [ ] Sources to look at: OpenStreetMap (the same Geofabrik extract as the rivers) and Wikidata for places, GBIF for animals.
 
 **Also useful**
 
@@ -710,7 +734,6 @@ each item, first find a source and confirm its licence allows handing the data o
 - [ ] **Railway stations and metro systems:** tracks are drawn, but not the major stations or the city metros.
 - [ ] **Smaller towns:** only 468 cities are shown.
 - [ ] **Canals and waterfalls:** the Indira Gandhi Canal, Jog Falls and others, as part of the water layer.
-- [ ] **Air quality** by city.
 - [ ] **Droughts and landslides**, next to cyclones, floods and earthquakes (droughts are also open in Phase 5).
 - [ ] **Smaller ports and fishing harbours:** only 13 ports are shown.
 
