@@ -56,8 +56,11 @@ def percentile_domain(values: list, log: bool) -> list[float] | None:
 
 
 DOMAIN_NOTE = " Colours span the 2nd–98th percentile of hexes; values beyond are drawn at the end colours."
+HAZARD_DOMAIN_NOTE = (" Colours run from 0 to the 98th percentile of hexes; higher counts are drawn at the end "
+                      "colour.")
 SPREAD = (" A hex covering several districts shows the mean of their values, weighted by their 2011 population in "
-          "the hex.")
+          "the hex."
+          " Gilgit-Baltistan and Pakistan-occupied Kashmir have no data: the Census and NFHS could not count there.")
 APPROX = (" Districts whose borders changed since 2011 carry figures apportioned from their 2011 district(s) (≈, "
           "see the district panel).")
 CENSUS_NOTE = "Census 2011, the newest census: these are 2011 figures."
@@ -393,8 +396,11 @@ def build() -> None:
             continue
         lens["domain"] = percentile_domain(lens["values"], lens["scale"] == "log")
         if lens["format"] == "int" and lens["group"] == "hazards":
-            lens["domain"] = [0, max(lens["domain"][1], 1)]  # counts start at a real zero
-        lens["description"] += DOMAIN_NOTE
+            # Counts start at a real zero and are whole numbers.
+            lens["domain"] = [0, max(math.ceil(lens["domain"][1]), 1)]
+            lens["description"] += HAZARD_DOMAIN_NOTE
+        else:
+            lens["description"] += DOMAIN_NOTE
 
     groups = [g for g in GROUPS if any(l["group"] == g["id"] for l in lenses)]
     write_web("lenses.json", {"vintage": "Census of India 2011 (houselisting 2010); NFHS-5 2019–21; ESA WorldCover "

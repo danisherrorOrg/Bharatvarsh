@@ -1,4 +1,5 @@
-"""Helpers shared by the resource sources (EIA, MSHA): a tiny xlsx reader and checked downloads.
+"""Helpers for the sources that read spreadsheets (used by Census 2011): a tiny xlsx reader and checked
+downloads.
 
 Not a source itself (no Source subclass), so the registry ignores it.
 """

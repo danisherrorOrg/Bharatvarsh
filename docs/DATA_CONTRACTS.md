@@ -65,15 +65,21 @@ Per-cell arrays have length `grid.cols * grid.rows`, with index `row * cols + co
     "notes":  {"water": "...", "relief": "...", "cover": "..."}
   },
   "states":   [{"code": "IN-UP", "abbr": "UP", "name": "Uttar Pradesh", "type": "state"}],   // all 36 states/UTs
-  "counties": [{"code": "76128533B75548370501185", "name": "Ashoknagar", "state": "IN-MP"}], // all 735 districts
-  "rivers":   [{"name": "Ganga", "rank": 1, "pts": [x0, y0, x1, y1, ...]}]   // clipped to the map; no lake centerlines
+  "counties": [{"code": "76128533B75548370501185", "name": "Ashoknagar", "state": "IN-MP"}], // all 736 district records
+  "rivers":   [{"name": "Ganga", "rank": 3, "pts": [x0, y0, x1, y1, ...]}]   // clipped to the map; no lake centerlines
 }
 ```
 
 * **`states`**: the 36 states and union territories, sorted by name. `code` is the ISO 3166-2:IN code, `abbr` its part
   after `IN-`, `type` is `"state"` or `"ut"`. Every state/UT owns at least one hex (small UTs and island groups are forced
   onto the map, see `tables.notes.water`).
-* **`counties`**: the 735 districts (geoBoundaries ADM2, 2021), sorted by state code then name. The US-era key names
+* **`counties`**: the 735 districts (geoBoundaries ADM2, 2021) as 736 records, sorted by state code then name. The
+  source's one polygon over Gilgit-Baltistan and Pakistan-occupied Kashmir is two records with the same outline,
+  "Gilgit-Baltistan (no district data)" in Ladakh (code = its shapeID) and "Pakistan-occupied Kashmir (no district
+  data)" in Jammu and Kashmir (shapeID + `-JK`); a point of the outline belongs to the record of the state whose
+  polygon holds it (`india_boundaries.SPLIT_BY_STATE`). A hex's district is the one at its centre point, then any
+  district that owns no hex takes the hex of its own state where it covers most of the seven sample points, from a
+  district that keeps another (`world.give_districts_a_hex`); `check` NOTEs the districts still without a hex. The US-era key names
   `county` / `counties` are kept so `web/` needs no renaming; the UI calls them districts. `code` is the geoBoundaries
   shapeID (geoBoundaries carries no LGD codes; Census 2011 figures are matched by outline, see counties.json); `state`
   is the state/UT `code` whose polygon holds the district (four corrected by hand, `india_boundaries.STATE_OVERRIDE`).
@@ -114,7 +120,9 @@ UA** of 1 lakh (100,000) people or more, 298 + 170 = 468 cities (`pipeline/build
   "gdp_by_industry": null, "gdp_undisclosed": null,   // not published for India: null
   "growth": null, "growth_years": [2011, 2026],      // no city projections: growth is null for cities
   "towns": ["Greater Mumbai", "..."],                // the UA's member towns (Census names), first = main town
-  "districts_2011": ["518", "519"],                  // Census 2011 district codes the UA lies in
+  "districts_2011": ["517", "518", "519"],           // Census 2011 district codes the UA lies in (a member town
+                                                     // spanning districts, code "000" in the Census, is split
+                                                     // over them: census2011.SPLIT_000)
   "counties": ["76128533B..."],                      // world.json district codes under the footprint, sorted
   "footprint": [3721, 3722],                         // land cells of the city, sorted (see below)
   "pop_series": null,                                // no yearly series for Indian cities: null
@@ -279,7 +287,8 @@ site's point, else the state owning its `cell`). When the hex at the point belon
 the nearest adjacent hex of its own state if there is one (`pipeline/build/sites.py` `locate`), so `cell` and `state`
 agree except where no such hex exists (Diu airport, the offshore Mumbai High), `"county"` (the district code at the
 cell's centre, or `null`) and `"cbsa"` (the id of the cities.json city whose footprint holds the cell, the most populous if
-several do, else `null`; the key keeps its usaciv name).
+several do, else `null`; the key keeps its usaciv name). An offshore site (snapped up to 12 hexes) goes to the
+nearest hex of the state it is filed under (Mumbai High → Maharashtra's coast).
 
 Items are the meaningful sites only (thresholds are documented in each type's `description`). The frontend draws at most
 one icon per cell at low zoom (the highest-ranked type wins) and may show more when zoomed in.
@@ -298,7 +307,7 @@ present there. `value` is the sum of the items' `value` (nulls skipped). Every I
 
 ## counties.json
 
-One row per **district** on the map (world.json `counties` order, all 735; the file keeps its US-era name so `web/`
+One row per **district** on the map (world.json `counties` order, all 736 records; the file keeps its US-era name so `web/`
 needs no renaming, and `districts.json` already means City-view districts), **column-oriented**:
 
 ```jsonc
@@ -327,8 +336,9 @@ needs no renaming, and `districts.json` already means City-view districts), **co
   count) follow area, urban people follow built-up land (ESA WorldCover), only into districts of the state(s) the 2011
   state became; slivers under 2% are dropped and the rest rescaled, so each person is counted once. `method`:
   `"exact"` = the district is one 2011 district (the census's own figures); `"estimate"` = its borders changed (≈);
-  `null` = no census data (the polygon over Gilgit-Baltistan and PoK, where the Census could not count; every count is
-  then null). `census_2011` lists the 2011 district codes, biggest share first.
+  `null` = no census data (Gilgit-Baltistan and Pakistan-occupied Kashmir, where the Census could not count; every
+  count is then null; their `land_km2` is each part's share of the shared outline). Leh and Kargil, unchanged since
+  2011, are pinned 1:1 to their 2011 districts (`census_districts.UNCHANGED_2011`). `census_2011` lists the 2011 district codes, biggest share first.
 * `population_2026` ≈ 2011 population × the state's projected growth to 2026. `gold` ≈ the state's GSDP × the
   district's share of the state's 2011 population (null for the two UTs without GSDP). `density` = population ÷
   `land_km2` (area of the simplified geoBoundaries outline). Land shares (`forest`, `crop`, `grass`, `developed`) are
@@ -341,7 +351,8 @@ needs no renaming, and `districts.json` already means City-view districts), **co
   `clean_fuel`, `sanitation` are NFHS-5 (2019–21) percentages ÷ 100, matched by name (`pipeline/build/health.py`);
   `nfhs_match` is `"district"` (own fact sheet), `"merged"` (mean of the fact sheets it covers: Bhiwani with Charkhi Dadri),
   `"parent"` (the district it was carved from, ≈) or null; `nfhs_district` names the fact sheet(s).
-* `city` is the cities.json id of the biggest city whose `counties` include the district, or null. `cell` (format
+* `city` is the cities.json id of the city holding more than half the people of the district's main 2011 parent
+  district (Census UA members), else of the biggest city whose `counties` include the district, or null. `cell` (format
   `int`) is a representative Indian land cell near the district's centre, in its own state where possible.
 
 ## Optional map-layer files
@@ -519,7 +530,10 @@ Built by `pipeline/build/infrastructure.py` from `natural_earth_roads` (NE 1:10m
   arriving + departing); `hub` is the passenger band; `id` is the IATA code (ICAO ident if there is none). An airport whose
   island has no land hex (Agatti) is named in `rules.airports` instead.
 * A site's `cell` is the Indian land cell at its point, else the nearest within 2 hexes, moved to an adjacent hex of its
-  own state as for resources.json; `x`/`y` stay the true position. `state`, `county`, `cbsa` as for resources.json (`pipeline/build/sites.py`); a port's `state` is the one it is filed under.
+  own state as for resources.json; `x`/`y` stay the true position. `state` and `county` as for resources.json (`pipeline/build/sites.py`); a port's `state` is the one it is filed under.
+  `cbsa`: among the cities with a footprint cell within 2 hexes (the site's own included), the one with the least
+  distance from its point to the site ÷ √population (`Sites.city_near`), so an airport 30 km out of a big city is
+  that city's, not a nearer small town's; null if none.
 
 ### wonders.json (eager)
 
@@ -550,11 +564,13 @@ About 26 kB.
 }
 ```
 
-* **world_heritage**: every World Heritage Site in India, at its first listed component in India's window (a
+* **world_heritage**: every World Heritage Site in India, at its first listed component in India's window, except
+  where `wonders.WHC_POSITION` corrects it (Mountain Railways: the Darjeeling Himalayan Railway, not Kalka) (a
   transboundary site, Le Corbusier's works, keeps only Chandigarh). A site whose point has no Indian land within 2
   hexes is named in the rule text instead. `area_ha` is null where UNESCO gives 0.
-* **nirf**: the 20 highest-ranked institutions of NIRF's Overall ranking, placed at the most populous GeoNames place
-  of their city's name that lies in NIRF's state (a build error if there is none).
+* **nirf**: the 20 highest-ranked institutions of NIRF's Overall ranking, placed at their campus
+  (`wonders.CAMPUS`, from Wikipedia/Wikidata coordinates) or else at the most populous GeoNames place of their city's
+  name; either must lie in NIRF's state (a build error otherwise).
 * `cell` is Indian land (`owner >= 0`). If the hex at the point belongs to a state other than the one whose official
   outline holds the point (a 16 km hex at Delhi's edge can be Uttar Pradesh's), the site moves to the nearest adjacent
   hex of its own state, and x/y to that hex's centre. `state`, `county` and `cbsa` come from the cell, as in

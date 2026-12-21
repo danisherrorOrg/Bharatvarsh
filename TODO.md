@@ -113,7 +113,8 @@ the points below fall outside India's land: Gilgit (74.31E, 35.92N), Aksai Chin 
       (done 2026-12-20: `MAP_BBOX` in `geo.py`; `MapProjection.fit` makes the map the projected rectangle that
       encloses it, so `world.py` no longer fits the map to the state outlines and `MARGIN_KM` is 0. **Andaman and
       Nicobar stay in the main map, no inset**: Indira Point (93.84E, 6.75N) is well inside the grid.)
-      Because Albers parallels curve, that rectangle reaches lon 62.3–103.0, lat 4.1–38.7 at its corners, and the
+      Because Albers parallels curve, that rectangle reaches lon 62.3–103.0, lat 4.1–38.7 (the 38.7°N top is the
+      middle of its top edge; the top corners are at about 37.6°N), and the
       hex grid (`HexGrid.covering` adds a column and a row) reaches **lon 62.1–103.3, lat 3.8–38.9** counting hex
       corners. Phase 3 data windows must cover the grid, not just the box (see `etopo.py` and `natural_earth.py`).
 
@@ -145,9 +146,12 @@ New or rewritten sources in `pipeline/sources/` (one `Source` subclass per file,
       has no parent state. States use **ISO 3166-2:IN** codes (`IN-UP`), with three geoBoundaries codes corrected to
       the current list (`IN-MA`→`IN-MZ`, `IN-DD`→`IN-DH`, `IN-TG`→`IN-TS`; https://en.wikipedia.org/wiki/ISO_3166-2:IN).
       Districts use the geoBoundaries `shapeID` for now, and their state is the ADM1 polygon that holds them, except
-      three whose simplified outlines miss it (`STATE_OVERRIDE`: Dadra and Nagar Haveli, Yanam, Phek). Names are
-      whitespace-cleaned; "Hydrabad" → Hyderabad; the source's unnamed ("DATA NOT AVAILABLE") polygon over
-      Gilgit-Baltistan and PoK is called "Gilgit-Baltistan and PoK (no district data)".
+      four whose simplified outlines miss it (`STATE_OVERRIDE`: Dadra and Nagar Haveli, Yanam, Phek, and Kamrup
+      Metropolitan added in Phase 4). Names are whitespace-cleaned; "Hydrabad" → Hyderabad; the source's unnamed
+      ("DATA NOT AVAILABLE") polygon over Gilgit-Baltistan and PoK is two district records since 2026-12-21:
+      "Gilgit-Baltistan (no district data)" in Ladakh and "Pakistan-occupied Kashmir (no district data)" in Jammu and
+      Kashmir (`SPLIT_BY_STATE`), as India's official map puts PoK in J&K. Before that, PoK's 10 J&K hexes reported a
+      Ladakh district.
       **LGD codes move to Phase 4.3**, where the 2011 → current district crosswalk needs them anyway. → Phase 4.3
       matched by outline instead; no LGD codes needed.)
 - [x] **`natural_earth.py`:** set `BBOX = (61.0, 3.0, 104.0, 40.0)` (covers the hex grid, see Phase 2). Use `ne_10m_admin_0_countries_ind` for country
@@ -223,7 +227,7 @@ The pending builders' `check()`s for districts read `code` (or the US `geoid`).
 India's outline, the Himalaya, the Thar desert, the Ganga plain and the Deccan, with state colours and rivers.
 **This is the first milestone: show it before continuing.**
 (done 2026-12-20: `all --offline` builds `world.json` and `sources.json`; `check`: 6 pass, 0 warn, 0 fail (NOTEs
-only for pending files), boundary rule PASS; 194 tests pass. `serve` shows the official outline, including
+only for pending files), boundary rule PASS; 194 tests pass (178 after Phase 6 deleted the US tests; 190 after the 2026-12-21 audit). `serve` shows the official outline, including
 Gilgit-Baltistan and Aksai Chin, with all of the above. Left for later phases: the state panel still says "metro" and
 "36 mapped states + DC" (Phase 7), and `check.py`'s county-coverage line still talks of ACS (Phase 8).
 An independent review (a second agent) re-ran everything and checked the boundary points with its own projection
@@ -231,7 +235,9 @@ code; its findings were fixed: a Python 3.11 syntax error, three districts in th
 Gilgit-Baltistan district, the Lakshadweep hex without a district, and wrong numbers in notes. Tests now cover
 the WorldCover reader, the cover rules, district states, `PENDING`, and the lagoon and forced-island rules
 (`mark_lagoons`, `force_small_land` in `world.py`). Accepted as is: Puducherry's one forced hex is at Karaikal, its
-largest part in geoBoundaries, not Puducherry town; the two Kori Creek hexes are tidal creeks drawn as lake.)
+largest part in geoBoundaries, not Puducherry town; the two Kori Creek hexes are tidal creeks drawn as lake. Also
+accepted (2026-12-21): the enclaves Yanam, Mahe, Daman and Diu are far smaller than a hex and lie inside hexes of
+Andhra Pradesh, Kerala and Gujarat, so they own no hex; their figures reach the map through the lenses.)
 
 ---
 
@@ -248,7 +254,10 @@ reader `_xls.py`), `rbi_gsdp` and `population_projections` (transcribed by hand 
 - [x] Replace US metros (CBSA) with Census 2011 **Urban Agglomerations** (UAs) of 1 lakh+ people.
       UA member towns play the part that metro member counties play now. → 298 UAs + 170 towns outside any UA
       (468 cities). Ids are `<2011 state code>-<UA or town code>` (UA codes repeat across states). Delhi UA is the
-      capital. Names in use today replace old census names (`DISPLAY_NAME`: Mumbai, Bengaluru, Prayagraj, …).
+      capital. Names in use today replace old census names (`DISPLAY_NAME`: Mumbai, Bengaluru, Prayagraj, …;
+      `DISPLAY_NAME_BY_ID` since 2026-12-21 for renames a shared name rules out of the by-name table: Chhatrapati
+      Sambhajinagar (not Aurangabad, Bihar), Dharashiv, Vijayapura, Hosapete, Ayodhya, Narmadapuram,
+      Pt. Deen Dayal Upadhyaya Nagar, Rajamahendravaram, and Ambala Cantonment / Ambala City for the two "Ambala"s).
 - [x] Positions: Natural Earth populated places or Census town coordinates. → GeoNames cities15000 (Census
       gives no coordinates), matched by name inside the UA's own state; 7 hand positions (`POSITION`: 6 from English Wikipedia
       coordinates, Ballia from Wikidata; URLs in `cities.py`).
@@ -256,8 +265,8 @@ reader `_xls.py`), `rbi_gsdp` and `population_projections` (transcribed by hand 
       2011–2036* report. Label projections with ≈. → `population_2026` ≈ (state growth applied to the city);
       cities have `growth: null` (no city projections); states and the nation have growth 2011 → 2026.
 - [x] Remove the dependency on `census_gazetteer`, `acs_1yr`, `cbsa_delineation` and `pep_population`.
-      → `bea_gdp.py`, `pep.py`, `build/yields.py`, `build/growth.py` deleted. The other three sources stay listed
-      as pending in `sources/__init__.py` until Phases 5–6 replace their last users (lenses, citizens …).
+      → `bea_gdp.py`, `pep.py`, `build/yields.py`, `build/growth.py` deleted. The other three were deleted in Phase 6;
+      nothing is pending any more.
 
 ### 4.2 Yields: redefine the five game yields for India (`pipeline/build/economy.py`)
 Every yield must trace to a public number. Write the rules into the data files, as the US version does.
@@ -281,11 +290,24 @@ Every yield must trace to a public number. Write the rules into the data files, 
 - [x] Districts: Census 2011 PCA on today's 735 districts. → No LGD crosswalk is downloadable (and geoBoundaries
       has no LGD codes), so `build/census_districts.py` matches by outline instead: rural people follow area,
       urban people follow WorldCover built-up land, only into the 2011 state's successor states; each person is
-      counted once (state totals match the census within 0.6%). `method` is `exact` (287), `estimate` ≈ (447) or
-      null (the PoK polygon, no census). Written in `counties.json` `method` and DATA_CONTRACTS.md.
+      counted once (state totals match the census within 0.6%). `method` is `exact` (289), `estimate` ≈ (445) or
+      null (Gilgit-Baltistan and PoK, no census). Written in `counties.json` `method` and DATA_CONTRACTS.md.
       Known gap: Andhra Pradesh / Telangana are off by about ±0.5%. (Fixed 2026-12-21: Ladakh got ≈ 3.5 lakh
       people instead of 2.74 lakh because J&K districts leaked into Kargil's outline; J&K's 2011 districts now
-      count only in their own UT, `census_districts.districts_2011`, so Ladakh = Leh + Kargil exactly.)
+      count only in their own UT, `census_districts.districts_2011`, so Ladakh = Leh + Kargil exactly. Fixed
+      2026-12-21: the districts themselves were still split wrongly, Kargil 1.29 lakh and Leh 1.45 lakh instead of
+      1.41 and 1.33, because 8% of DataMeet's Kargil outline falls in geoBoundaries' Leh. Both are unchanged since
+      2011, so `census_districts.UNCHANGED_2011` pins them 1:1 and they are now `exact`.)
+      (Fixed 2026-12-21: Census UA member towns that span districts (Greater Mumbai, Delhi DMC, GHMC, Imphal,
+      Siliguri) carry district code "000", so their people were left out of the city job mix (Mumbai's came from
+      Thane alone). `census2011.SPLIT_000` lists the districts each spans and the share is split by the urban people
+      not held by other towns (Hyderabad district filled first). Mumbai's finance and professional jobs went from
+      3.22 to 3.81 lakh and manufacturing from 20.9 to 18.0 lakh. A district's `city` is now first the city holding
+      most of its 2011 parent's people, so Mumbai and Puducherry districts are linked to their cities.)
+      (Fixed 2026-12-21: a district's hex was the one at the hex's centre point only, so 24 districts owned no hex
+      and could not be clicked. `world.give_districts_a_hex` gives each the hex of its own state it covers most,
+      from a district that keeps another hex: Mumbai Suburban, Kolkata, Chennai, Gurgaon and 4 more. 16 remain
+      (Delhi's 9 districts share ~2 hexes, Mumbai, Thoubal, and the enclaves above); `check` NOTEs them.)
 - [x] Decide whether to keep the file name `counties.json` → kept; the screen says "district".
 - [x] Kamrup Metropolitan (Guwahati) was assigned to Meghalaya by its centroid: fixed in
       `india_boundaries.STATE_OVERRIDE` (Phase 3 bug found by the crosswalk).
@@ -293,6 +315,10 @@ Every yield must trace to a public number. Write the rules into the data files, 
 ### 4.4 Formatting money and numbers (`web/js/format.js`)
 - [x] Use ₹ and Indian grouping (lakh / crore: `₹12.3 lakh cr`). The optional US$ toggle is moved to Phase 7
       (it needs a dated exchange rate and a settings control).
+      (Fixed 2026-12-21: 99,99,999 read "100 lakh" instead of "1 cr", `compact` had no grouping in crore ("₹1688 cr"
+      on banners), a negative read "₹-2.5 lakh", and the City View printed Gold with "$". `format.js` now moves a
+      rounded value up a unit and groups whole numbers; `ext/cityView/fmt.js` re-exports it. `tests/test_format_js.py`
+      runs the cases with Node, skipped if Node is missing.)
 - [x] Population can be in lakh/crore or million → lakh/crore everywhere (`1.84 cr`, `60 lakh`, `12,34,567`).
 
 Panels: the state panel shows the state (literacy, sex ratio, urban, SC/ST, GSDP, NSDP per person, ≈ 2026
@@ -308,7 +334,7 @@ its panel with numbers and sources. ✅ (`check`: 0 fail, 0 warn.)
 
 ---
 
-## Phase 5: Lenses (`lenses.py` → `lenses.json`) ✅
+## Phase 5: Lenses (`lenses.py` → `lenses.json`) ✅ (open: floods, droughts and the district MPI, see below)
 
 Replace the US lenses with Indian ones at **district** level. Each lens needs its source, year and caveat text.
 → 29 lenses in 7 groups. Each district value is a counties.json column (so the district panel and Explorer get it
@@ -352,6 +378,11 @@ one file per 2011 state, like B-04; https://censusindia.gov.in/nada/index.php/ca
       → default lenses `density, literacy, religion`; `signed` and `inr` formats; advisors' `COUNTY_LENS` map,
       `yieldReport.js` `LENS_FOR`, source ids in `core/lenses.js`, icon aliases. The advisor views that read the
       old lenses (`culture.js`, `military.js`) are rewritten or removed in Phase 7 / Phase 6.
+      (Fixed 2026-12-21: more US lens ids were left: the People advisor offered `age` and `foreign_born` (now
+      Literacy and Religion), `core/data.js` pointed Income and Home value at `income`/`home`, and the Explorer's
+      default columns were US ones (now population, density, literacy, urban; GDP for states and cities). The Gold
+      yield was listed as "Gold workers" because only unit "usd" was treated as money. District lenses now say that
+      Gilgit-Baltistan and PoK have no data, and the hazard lenses' domain is a whole number from 0.)
 
 **Done when:** every lens draws, its histogram legend can be brushed, and it shows a caveat and a source. ✅
 (Checked in Chrome on 2026-12-20: all 29 lenses colour the map, show their caveat and source line, and the ramp
@@ -376,6 +407,10 @@ drag sets a band; `check`: 0 fail, 0 warn; tests pass.)
       (Fixed 2026-12-21: `state` came from the hex owner, so 12 border plants and 4 airports were filed under a
       neighbouring state, e.g. Farakka under JH. `Sites.locate` now moves a site to an adjacent hex of the state
       whose official outline holds it, or of its source's state, and `state` follows the outline; `tests/test_sites.py`.)
+      (Fixed 2026-12-21, audit: GPPD puts Solapur STPP (1,320 MW) in Himachal Pradesh; `wri_gppd.COORD_FIX` moves it
+      to Solapur, Maharashtra (Wikipedia coordinates). Mumbai High snapped to the nearest land hex of any state, at
+      Diu in Gujarat; an offshore site now snaps to the nearest hex of the state it is filed under. Not fixed:
+      NP Kunta Solar Park is three GPPD records (its phases) on adjacent hexes, as in the source.)
       **Not done:** metal mines (IBM's Indian Minerals Yearbook is PDF-only with no mine positions); revisit with
       IBM's mine list or the GSI/NGDR portal. Newer plant capacities need CEA's installed-capacity reports.
 - [x] **Infrastructure (`infrastructure.py`):** roads and railways from Natural Earth clipped to India.
@@ -389,6 +424,9 @@ drag sets a band; `check`: 0 fail, 0 warn; tests pass.)
       transcribed into `data/manual/`. **Not done: "National Highways".** Natural Earth's South Asian roads have no
       name, route number or country, so the classes are "Major highway" (NE type Major Highway / expressway) and
       "Highway"; marking NHs needs an NH dataset (NHAI has none open; OpenStreetMap `ref=NH*` is a possible ODbL source).
+      (Fixed 2026-12-21: a port or airport was linked to a city (`cbsa`) only if its own hex was in the city's
+      footprint, so Bengaluru, Hyderabad, Jaipur, Lucknow and 9 more airports and 2 ports had none. `Sites.city_near`
+      now picks, among cities within 2 hexes, the least distance ÷ √population: 81 of 85 airports and all 13 ports.)
 - [x] **Wonders (`wonders.py`):** write a published selection rule, for example: "all UNESCO World Heritage Sites
       in India + the top N national parks by area + the top N NIRF institutions". Replace `nps_*`, `ipeds`, `herd`
       and `nhl_landmarks` with `unesco_whc`, `wdpa_india` and `nirf`.
@@ -403,6 +441,11 @@ drag sets a band; `check`: 0 fail, 0 warn; tests pass.)
       ENVIS park table (wiienvis.nic.in) no longer resolves. A clean park list with areas (WII's national park
       database, or a transcribed MoEFCC table) would allow "top N national parks by area". Sprites: Indian sites reuse
       the nearest US motif (`ext/layers/model.js`) until Phase 7 draws Indian ones.
+      (Fixed 2026-12-21: NIRF institutions sat on their city's point, the five Delhi ones on one spot and IIT
+      Hyderabad 40 km from its Kandi campus; `wonders.CAMPUS` places 16 of the 20 at their campus coordinates
+      (Wikipedia/Wikidata). Mountain Railways of India was in Haryana (UNESCO lists Kalka first); `WHC_POSITION`
+      puts it at the Darjeeling Himalayan Railway, the 1999 inscription. Heritage sites moved to an adjacent hex of
+      their own state still sit at that hex's centre, up to ~16 km off.)
 - [x] **City districts (`districts.py`):** the US version uses BLS QCEW location quotients. Use the Census 2011
       industrial categories of workers per UA, or the Economic Census 2013 (6th) establishment counts by district.
       Rename badges for India (for example "IT city" for Bengaluru, "Textile city" for Surat).
@@ -439,7 +482,7 @@ drag sets a band; `check`: 0 fail, 0 warn; tests pass.)
       (`hazards.py`) cover the map.
 - [x] Delete every US source file left in `pipeline/sources/`. Delete or rewrite its test.
       → Deleted `acs.py`, `cbsa_delineation.py`, `census_gazetteer.py` and `tests/test_offline_fetch.py` (it tested the
-      ACS fetch). `check.py` now takes district populations only from `counties.json`. Both `PENDING` lists are empty
+      ACS fetch; rewritten 2026-12-21 for `india_boundaries`, so a source's `--offline` fetch is tested again). `check.py` now takes district populations only from `counties.json`. Both `PENDING` lists are empty
       but kept for later replacements.
 
 **Done when:** the Map menu toggles roads, rail, ports, airports, power plants and wonders, and none of them shows
@@ -452,6 +495,21 @@ resource overlay, which the Resources button (R) still shows or hides as a whole
 art and the City View Encampment code are deleted; the Culture advisor's US Faith/Amenities sections are replaced by
 a Census 2011 religion section. Left for Phase 7: the US trailer (`web/dev/trailer/`, which still reads
 `military.json` and the `m-*` icons in `icons.js`) and the faith/amenities rollups in `advisors/core/data.js`.)
+
+### Audit of Phases 1–6 (2026-12-21)
+
+Five read-only checks (one per phase group) re-ran the tests and `check` and probed the built data. Everything ticked
+was done; the bugs they found are fixed above (marked "Fixed 2026-12-21"), plus: the User-Agent sent to data hosts
+and the browser key for recent lenses still said `civ-usa` / `civusa` (now `bharatvarsh`), and stale US comments
+in `world.py`, `terrain.js`, `share.js` and `_resource_util.py`. Still open:
+
+- [ ] **Unknown is sometimes 0, not null.** Lakshadweep's one hex has cover 0 and every `pct` share 0 (no WorldCover
+      land point on so small an island), `pct.pasture` is always 0 (WorldCover has no pasture class), and a hex with
+      no ETOPO sample gets `elev` -4000 (none in today's map). `DATA_CONTRACTS.md` allows these; CLAUDE.md says
+      missing data is null. Decide whether to make them null (the front end and `check.py` would need to accept it).
+- [ ] NP Kunta Solar Park shows as three items (GPPD has one record per phase); Mundra TPP and Mundra UMPP share a hex.
+- [ ] Mumbai, Delhi's districts, Thoubal and the enclaves own no hex (see 4.3). Fixing that needs smaller hexes or
+      clickable district outlines.
 
 ---
 

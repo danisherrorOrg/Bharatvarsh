@@ -9,14 +9,14 @@ import { section, segmented, selectBox, sourcesHtml, frameBtn } from "../core/vi
 import { rowsHighlight, extendData } from "../core/data.js";
 
 const DEFAULT_COLS = {
-  states: ["population", "growth", "gdp_pc", "median_income", "unemployment"],
-  metros: ["states", "population", "growth", "gdp_pc", "median_income"],
-  counties: ["state", "population", "density", "income", "poverty"],
+  states: ["population", "growth", "gdp", "gdp_pc", "employed"],
+  metros: ["states", "population", "growth", "gdp", "gdp_pc"],
+  counties: ["state", "population", "density", "literacy", "urban"],
 };
 const DEFAULT_XY = {
-  states: { x: "median_income", y: "growth", s: "population", c: "unemployment" },
-  metros: { x: "gdp_pc", y: "growth", s: "population", c: "median_income" },
-  counties: { x: "income", y: "bachelors", s: "population", c: "density" },
+  states: { x: "gdp_pc", y: "growth", s: "population", c: "gdp" },
+  metros: { x: "gdp_pc", y: "growth", s: "population", c: "gdp" },
+  counties: { x: "literacy", y: "decadal_growth", s: "population", c: "density" },
 };
 // Table headers: short enough for a ~60 px column (they wrap to two lines; &shy; marks where a long word may break).
 const SHORT = {
@@ -183,7 +183,7 @@ export async function mount(ctx) {
     const syncOps = () => {
       const f = L().field(fsel.value);
       ops.innerHTML = (numeric(f) ? OPS.num : OPS.text).map((o) => `<option>${esc(o)}</option>`).join("");
-      valIn.placeholder = numeric(f) ? (f.format === "pct" || f.format === "signed" ? "e.g. 25%" : f.format === "usd" || f.format === "money" ? "e.g. 80K" : "e.g. 1M") : st.level === "counties" ? "e.g. TX" : "text";
+      valIn.placeholder = numeric(f) ? (f.format === "pct" || f.format === "signed" ? "e.g. 25%" : f.format === "usd" || f.format === "money" ? "e.g. 2 lakh" : "e.g. 1M") : st.level === "counties" ? "e.g. KL" : "text";
     };
     fsel.select.addEventListener("change", syncOps);
     syncOps();

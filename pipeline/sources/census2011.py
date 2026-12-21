@@ -56,6 +56,49 @@ B04_GROUPS = [
     "other_services",         # R to U, other
 ]
 
+# Towns that span several 2011 districts carry District Code "000" in the UA table. Each is split over the districts
+# it spans in proportion to the urban population of those districts not already held by other UA/town members. A
+# district marked "!" lies wholly inside the town, so it is filled first and the rest is shared by the others.
+# Which districts each town spans: the Census 2011 District Census Handbooks (Part A town directories), e.g.
+# https://censusindia.gov.in/nada/index.php/catalog/1349 (Greater Mumbai: Mumbai and Mumbai Suburban).
+SPLIT_000 = {
+    "07-500100000": ["090", "091", "092", "093", "094", "095", "096", "097", "098"],  # Delhi Municipal Corporation
+    "14-500100000": ["277", "278"],  # Imphal Municipal Council: Imphal West and Imphal East
+    "19-500500000": ["327", "328"],  # Siliguri Municipal Corporation: Darjiling and Jalpaiguri
+    "27-501300000": ["518", "519"],  # Greater Mumbai Municipal Corporation: Mumbai Suburban and Mumbai
+    "28-501400000": ["536!", "535", "537"],  # Greater Hyderabad Municipal Corporation: Hyderabad, Medak, Rangareddy
+}
+
+
+def split_multi_district(uas: list[dict], districts: dict) -> None:
+    """Replace the "000" share of each UA in SPLIT_000 by shares of the districts it spans (in place)."""
+    held: dict[str, int] = {}
+    for u in uas:
+        for dt, pop in u["district_pop"].items():
+            if dt != "000":
+                held[dt] = held.get(dt, 0) + pop
+    for u in uas:
+        pop = u["district_pop"].pop("000", None)
+        if pop is None:
+            continue
+        span = SPLIT_000.get(u["id"])
+        if not span:
+            raise ValueError(f"{u['name']}: member town with district code 000 and no entry in SPLIT_000")
+        room = {dt.rstrip("!"): max(0, ((districts.get(dt.rstrip("!")) or {}).get("urban") or {}).get("TOT_P", 0)
+                                    - held.get(dt.rstrip("!"), 0)) for dt in span}
+        shares = {}
+        for dt in (d.rstrip("!") for d in span if d.endswith("!")):
+            shares[dt] = min(room.pop(dt), pop - sum(shares.values()))
+        rest, total = pop - sum(shares.values()), sum(room.values())
+        if rest and not total:
+            raise ValueError(f"{u['name']}: no urban population left in {span} to hold its 000 share")
+        shared = {dt: rest * r // total for dt, r in room.items() if r and rest}
+        shares.update(shared)
+        biggest = max(shared or shares, key=(shared or shares).get)
+        shares[biggest] += pop - sum(shares.values())  # keep the exact total
+        for dt, n in shares.items():
+            u["district_pop"][dt] = u["district_pop"].get(dt, 0) + n
+
 
 def _int(v) -> int | None:
     try:
@@ -212,6 +255,7 @@ class CensusPCA(Source):
     def process(self):
         nation, states, districts = self._districts()
         uas = self._uas()
+        split_multi_district(uas, districts)
         print(f"    {len(states)} states/UTs, {len(districts)} districts (2011); {sum(u['kind'] == 'ua' for u in uas)} "
               f"urban agglomerations + {sum(u['kind'] == 'town' for u in uas)} towns of 1 lakh+")
         if len(districts) != 640:

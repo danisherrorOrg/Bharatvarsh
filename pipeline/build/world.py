@@ -327,6 +327,33 @@ def hex_lattice(radius: float, step: float) -> list[tuple[float, float]]:
     return out
 
 
+def give_districts_a_hex(county: list[int], samples: list[list[int]], owner: list[int], county_state: list[str],
+                         state_codes: list[str]) -> tuple[list[tuple[int, int]], list[int]]:
+    """Give every district that owns no hex the hex of its own state where it has the most of the seven sample
+    points, taken from a district that keeps at least one other hex (the centre-point rule alone leaves small
+    districts, like Mumbai's or Delhi's, unclickable). Smallest districts first. Changes `county` in place; returns
+    ([(district, hex)], [districts left without a hex])."""
+    n_hex = Counter(k for k in county if k >= 0)
+    cover: dict[int, Counter] = {}
+    for i, smp in enumerate(samples):
+        for k in smp:
+            if k >= 0 and owner[i] >= 0 and county_state[k] == state_codes[owner[i]]:
+                cover.setdefault(k, Counter())[i] += 1
+    wanting = sorted((k for k in range(len(county_state)) if not n_hex[k]), key=lambda k: sum(cover.get(k, {}).values()))
+    given, homeless = [], []
+    for k in wanting:
+        options = [(n, i) for i, n in cover.get(k, Counter()).items() if county[i] >= 0 and n_hex[county[i]] > 1]
+        if not options:
+            homeless.append(k)
+            continue
+        _, i = max(options, key=lambda t: (t[0], -t[1]))
+        n_hex[county[i]] -= 1
+        county[i] = k
+        n_hex[k] += 1
+        given.append((k, i))
+    return given, homeless
+
+
 def majority(values: list, centre) -> object:
     """Most common value; ties go to `centre` if it is among the tied, else to the first seen."""
     counts = Counter(values)
@@ -413,8 +440,8 @@ def build() -> None:
                 kinds.append("sea")
         land = [k for k in kinds if not isinstance(k, str)]
         m_all, _ = mean_std(stats_all[i])
-        # Tidal bays (Chesapeake, Mobile, Biscayne, Puget Sound) are narrower than half a hex; keep them
-        # water when the centre is sea and the hex is mostly at or below sea level in ETOPO1.
+        # Tidal creeks and estuaries (the Sundarbans channels, Mumbai harbour) are narrower than half a hex; keep
+        # them water when the centre is sea and the hex is mostly at or below sea level in ETOPO.
         tidal = kinds[0] == "sea" and m_all is not None and (m_all <= 0 or sea_share(i) >= TIDAL_SEA_SHARE)
         if len(land) * 2 > len(kinds) and not tidal:
             us = [k for k in land if k >= 0]
@@ -434,7 +461,7 @@ def build() -> None:
 
     # Sliver fix: geoBoundaries and Natural Earth outlines don't meet exactly, leaving water hexes on land
     # along India's land borders. A non-lake water hex whose ETOPO mean is above sea
-    # level becomes land if at least 4 of its neighbours are land, or if it touches both US and foreign land.
+    # level becomes land if at least 4 of its neighbours are land, or if it touches both Indian and foreign land.
     # It takes its land neighbours' majority owner.
     slivers = []
     for i in range(grid.size):
@@ -477,10 +504,21 @@ def build() -> None:
     # --- districts for Indian cells (kept as "county" in the data) ---------------------------------
     county = [-1] * grid.size
     county_samples: list[list[int]] = [[] for _ in range(grid.size)]
+    # A district split by state (india_boundaries.SPLIT_BY_STATE) has one record per state with the same outline:
+    # a point goes to the record of the state whose polygon holds it.
+    split_part = {(c["split_of"], c["state_code"]): k for k, c in enumerate(counties) if c.get("split_of")}
+
+    def locate_county(x: float, y: float) -> int:
+        k = county_idx.locate(x, y)
+        if k >= 0 and counties[k].get("split_of"):
+            s = state_idx.locate(x, y)
+            k = split_part.get((counties[k]["split_of"], states[s]["code"]), k) if s >= 0 else k
+        return k
+
     for i in range(grid.size):
         if owner[i] >= 0:
             cx, cy = grid.center(*grid.col_row(i))
-            county_samples[i] = [county_idx.locate(cx + dx, cy + dy) for dx, dy in offsets]
+            county_samples[i] = [locate_county(cx + dx, cy + dy) for dx, dy in offsets]
     # Hexes whose seven points all miss the county polygons (e.g. reclaimed slivers) borrow the most
     # common county of their same-state neighbours for the centre sample.
     borrowed = 0
@@ -518,6 +556,11 @@ def build() -> None:
                 nearest.append((i, counties[county[i]]["name"]))
     print(f"    {borrowed} Indian hexes borrowed a neighbour's county; {off_state} have no county in their own state; "
           f"{len(nearest)} took their state's nearest district: {nearest}")
+    given, homeless = give_districts_a_hex(county, county_samples, owner, [c["state_code"] for c in counties],
+                                           [s["code"] for s in states])
+    print(f"    {len(given)} districts with no hex of their own took the hex they cover most: "
+          f"{[(counties[k]['name'], i) for k, i in given]}; {len(homeless)} still have none (enclaves inside "
+          f"another state's hexes, or no sample point): {[counties[k]['name'] for k in homeless]}")
 
     # --- elevation, water depth classes and relief -------------------------------------------------
     elev = [0] * grid.size
@@ -574,7 +617,7 @@ def build() -> None:
 
     # --- rivers ----------------------------------------------------------------------------------
     # Lake centerlines are kept only where they cross land hexes (reservoirs narrower than half a hex,
-    # e.g. Lake Sakakawea or Lake Mead), so rivers don't stop in the middle of land; over water hexes they go.
+    # e.g. the Indira Sagar or Nagarjuna Sagar reservoirs), so rivers don't stop in the middle of land; over water hexes they go.
     def on_land(pt):
         c = grid.cell_at(*pt)
         return c >= 0 and water[c] == LAND

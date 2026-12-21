@@ -2,7 +2,7 @@
 import { drawIcon, hasIcon } from "../icons.js";
 import { icon } from "../ui/icon.js";
 
-// The address printed on shared images. Set it to the published site (e.g. "example.com/us-atlas"); when left
+// The address printed on shared images. Set it to the published site (e.g. "example.com/bharatvarsh"); when left
 // empty, the page's own host and path are used, except on a local dev server, where SITE_FALLBACK is printed.
 export const SITE_URL = ""; // set to the published address once Bharatvarsh is hosted
 const SITE_FALLBACK = "bharatvarsh";

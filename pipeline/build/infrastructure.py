@@ -39,6 +39,9 @@ ROAD_MAX_SCALERANK = 7
 RAIL_MAX_SCALERANK = 9
 RAIL_MAIN_SCALERANK = 7
 SITE_RINGS = 2
+# A port or airport serves the city whose footprint is within this many hexes (~55 km), as most city footprints are
+# one 16 km hex and airports like Bengaluru's and Hyderabad's lie 25-35 km out of town.
+CITY_RINGS = 2
 AIRPORT_MIN = 100_000
 RIVER_PORTS = {"KDS"}  # Kolkata's docks are 200 km up the Hooghly
 ROAD_CLASSES = [{"id": "major", "name": "Major highway"}, {"id": "highway", "name": "Highway"}]
@@ -212,7 +215,7 @@ def _at(sites: Sites, lon, lat, state: str | None = None) -> dict | None:
     cell = sites.locate(x, y, SITE_RINGS, state)
     if cell < 0:
         return None
-    return {"x": round(x, 1), "y": round(y, 1), "cell": cell, **sites.where(cell, x, y)}
+    return {"x": round(x, 1), "y": round(y, 1), "cell": cell, **sites.where(cell, x, y, CITY_RINGS)}
 
 
 def build_ports(sites: Sites, src: dict) -> list[dict]:

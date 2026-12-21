@@ -19,6 +19,12 @@ ZIP = "global_power_plant_database_v_1_3.zip"
 CSV = "global_power_plant_database.csv"
 FUELS = {"Coal": "coal", "Gas": "gas", "Oil": "oil", "Nuclear": "nuclear", "Hydro": "hydro", "Solar": "solar",
          "Wind": "wind", "Biomass": "biomass", "Waste": "waste", "Storage": "storage", "Other": "other"}
+# Positions wrong in the source, by gppd_idnr: (lat, lon, where the right one comes from).
+COORD_FIX = {
+    # Solapur STPP (NTPC, 1,320 MW) is at Fatatewadi, Solapur district, Maharashtra; v1.3 puts it in Himachal
+    # Pradesh (31.7537N, 77.246E).
+    "IND0000536": (17.55444, 75.98306, "https://en.wikipedia.org/wiki/Solapur_Super_Thermal_Power_Station"),
+}
 
 
 def _num(v: str) -> float | None:
@@ -55,9 +61,12 @@ class WriGppd(Source):
             others = [FUELS.get(r[k], r[k].lower()) for k in ("other_fuel1", "other_fuel2", "other_fuel3") if r[k]]
             gen = next(((y, _num(r[f"generation_gwh_{y}"])) for y in range(2019, 2012, -1)
                         if _num(r.get(f"generation_gwh_{y}"))), (None, None))
+            lat, lon = _num(r["latitude"]), _num(r["longitude"])
+            if r["gppd_idnr"] in COORD_FIX:
+                lat, lon, _ = COORD_FIX[r["gppd_idnr"]]
             plants.append({
                 "id": r["gppd_idnr"], "name": " ".join(r["name"].split()), "mw": _num(r["capacity_mw"]),
-                "lat": _num(r["latitude"]), "lon": _num(r["longitude"]),
+                "lat": lat, "lon": lon,
                 "fuel": FUELS.get(r["primary_fuel"], r["primary_fuel"].lower()), "other_fuels": others,
                 "year": int(float(r["commissioning_year"])) if _num(r["commissioning_year"]) else None,
                 "owner": r["owner"] or None, "source": r["source"] or None,

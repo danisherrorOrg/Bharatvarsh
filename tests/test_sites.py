@@ -12,7 +12,7 @@ def sites(owner, state_at):
     s = Sites.__new__(Sites)
     s.grid = HexGrid(10, 4, 3)
     s.owner, s.county, s.codes = owner, [-1] * 12, []
-    s.abbrs, s.city_of = ["AA", "BB"], {}
+    s.abbrs, s.city_of, s.city_xy, s.city_pop = ["AA", "BB"], {}, {}, {}
     s._state_of = state_at
     return s
 
@@ -45,6 +45,38 @@ class LocateTest(unittest.TestCase):
         self.assertEqual(cell, s.grid.cell_at(self.x, self.y))
         self.assertEqual(s.where(cell, self.x, self.y)["state"], "AA")
         self.assertEqual(s.where(cell)["state"], "BB")
+
+
+class OffshoreTest(unittest.TestCase):
+    def test_offshore_site_snaps_to_its_own_state(self):
+        # Water everywhere but cell 3 (BB, nearer) and cell 8 (AA, farther); the field is filed under AA.
+        owner = [-1] * 12
+        owner[3], owner[8] = 1, 0
+        s = sites(owner, lambda x, y: -1)
+        x, y = s.grid.center(2, 0)
+        self.assertEqual(s.locate(x, y, rings=3), 3)
+        self.assertEqual(s.locate(x, y, rings=3, state="AA"), 8)
+
+
+class CityNearTest(unittest.TestCase):
+    def setUp(self):
+        self.s = sites([1] * 12, lambda x, y: 1)
+        g = self.s.grid
+        self.s.city_of = {1: "town", 3: "metro"}
+        self.s.city_xy = {"town": g.center(1, 0), "metro": g.center(3, 0)}
+        self.s.city_pop = {"town": 100_000, "metro": 10_000_000}
+
+    def test_rings_zero_is_the_footprint_only(self):
+        self.assertEqual(self.s.city_near(1), "town")
+        self.assertIsNone(self.s.city_near(2))
+
+    def test_big_city_beats_a_nearer_small_town(self):
+        x, y = self.s.grid.center(2, 0)
+        self.assertEqual(self.s.city_near(2, 2, x - 3, y), "metro")  # 7 km from town, 13 km from metro
+
+    def test_nothing_in_reach(self):
+        self.s.city_of = {}
+        self.assertIsNone(self.s.city_near(2, 2))
 
 
 if __name__ == "__main__":

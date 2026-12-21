@@ -43,8 +43,8 @@
 //   windows, cattails) also scales with the sprite's pixel size.
 //   Everything is deterministic per cell (hash01(cell, salt)), so tiles never shimmer between renders.
 //
-// Geography: lon/lat come from the world projection (world.json `projection` {min_x, max_y, margin} when present,
-// else the constants of the shipped grid). Worlds without one (the dev gallery) fall back to hash-based choices.
+// Geography: lon/lat come from the world projection (world.json `projection` {min_x, max_y, margin}).
+// Worlds without one (the dev gallery) get no lon/lat and fall back to hash-based choices.
 import { hash01 } from "../../hex.js";
 import { COVER } from "../../terrain.js";
 import { FOREIGN } from "../../world.js";

@@ -1,4 +1,5 @@
-"""Census 2011 figures on today's districts: the crosswalk from the 640 districts of 2011 to the map's 735.
+"""Census 2011 figures on today's districts: the crosswalk from the 640 districts of 2011 to the map's 735
+(736 records: the polygon over Gilgit-Baltistan and PoK is split between Ladakh and Jammu and Kashmir).
 
 India has split, merged and redrawn districts since 2011, and Census 2011 is still the newest count. So each 2011
 district (DataMeet outline, keyed by its Census code) is sampled on an equal-area grid (map km, ~600 points) and every
@@ -47,8 +48,8 @@ EXACT = 0.95        # mutual coverage for a 1:1 district
 TARGET_POINTS = 600  # sample points per 2011 district (step 0.7..4 km)
 
 # Today's districts that get no census figures: the geoBoundaries polygon over Gilgit-Baltistan and Pakistan-occupied
-# Kashmir, where the Census of India could not count (india_boundaries.DISTRICT_NAME_FIX).
-NO_DATA = {"76128533B2782141712775"}
+# Kashmir, where the Census of India could not count, in its two parts (india_boundaries.SPLIT_BY_STATE).
+NO_DATA = {"76128533B2782141712775", "76128533B2782141712775-JK"}
 
 # Census 2011 state code → today's state/UT codes (ISO 3166-2:IN).
 STATES_2011 = {
@@ -64,6 +65,26 @@ STATES_2011 = {
 # (004), every other 2011 district stayed in Jammu and Kashmir (Jammu and Kashmir Reorganisation Act 2019;
 # https://en.wikipedia.org/wiki/Ladakh: "divided into the Kargil and Leh districts in 1979").
 LADAKH_2011 = {"003", "004"}
+
+# 2011 districts whose borders have not changed since 2011, by (state, today's geoBoundaries name). The DataMeet and
+# geoBoundaries outlines disagree enough here (8% of DataMeet's Kargil falls in geoBoundaries' Leh) that the
+# sampled crosswalk would move people between them, so each is pinned 1:1 to its 2011 district. Leh and Kargil:
+# Ladakh's only two districts from 1979 until the five new ones announced in August 2024 (not yet notified or in
+# geoBoundaries); https://en.wikipedia.org/wiki/Ladakh#Administration.
+UNCHANGED_2011 = {"003": ("IN-LA", "Leh(Ladakh)"), "004": ("IN-LA", "Kargil")}
+
+
+def pin_unchanged(shares: dict, from_parent: dict, codes: list[str], by_code: dict) -> None:
+    """Make each UNCHANGED_2011 district map 1:1 onto its current district (in place)."""
+    where = {(by_code[c]["state_code"], by_code[c]["name"]): k for k, c in enumerate(codes)}
+    for oc, key in UNCHANGED_2011.items():
+        if key not in where:
+            raise ValueError(f"UNCHANGED_2011: no current district {key} for 2011 district {oc}")
+        k = where[key]
+        shares[oc] = {"rural": {k: 1.0}, "urban": {k: 1.0}}
+        for parents in from_parent.values():
+            parents.pop(oc, None)
+        from_parent[k] = {oc: 1.0}
 
 
 def districts_2011(old: list[dict]) -> dict[str, list[str]]:
@@ -230,6 +251,19 @@ def build() -> None:
     new_states = [c if codes[k] not in NO_DATA else None for k, c in enumerate(new_states)]
     shares, from_parent = crosswalk(list(old.values()), new_shapes, new_states, allowed, built,
                                     districts_2011(list(old.values())))
+    pin_unchanged(shares, from_parent, codes, by_code)
+
+    # A district split by state keeps the whole outline in each part: its area is the share of the outline's
+    # sample points inside that state's ADM1 polygon.
+    part_share: dict[int, float] = {}
+    st_shape = {st["code"]: shape(st["rings"]) for st in bounds["states"]}
+    for k, c in enumerate(codes):
+        b = by_code[c]
+        if b.get("split_of"):
+            pts = sample_points(new_shapes[k], shape_area(new_shapes[k]))
+            sibs = [by_code[o]["state_code"] for o in codes if by_code[o].get("split_of") == b["split_of"]]
+            hits = {st: sum(1 for x, y in pts if st_shape[st].contains(x, y)) for st in sibs}
+            part_share[k] = hits[b["state_code"]] / (sum(hits.values()) or 1)
 
     parents: dict[int, dict[str, dict[str, float]]] = {}
     for oc, sh in shares.items():
@@ -240,7 +274,7 @@ def build() -> None:
     rows, counts = [], {"exact": 0, "estimate": 0, "none": 0}
     for k, code in enumerate(codes):
         ps = parents.get(k, {})
-        area = round(shape_area(new_shapes[k]), 1)
+        area = round(shape_area(new_shapes[k]) * part_share.get(k, 1.0), 1)
         if not ps:
             rows.append({"code": code, "area_km2": area, "method": None, "parents": [], **{t: None for t in TABLES}})
             counts["none"] += 1

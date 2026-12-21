@@ -157,12 +157,13 @@ def fields() -> list[dict]:
         _field("method", "Census figures", "text", None, "neutral", "census_districts",
                "\"exact\": the district is one 2011 district, the numbers are the census's own. \"estimate\": its "
                "borders changed since 2011; counts are apportioned from the 2011 districts (rural people by area, "
-               "urban people by built-up land, ESA WorldCover). Null: no census data (the polygon over "
-               "Gilgit-Baltistan and PoK)."),
+               "urban people by built-up land, ESA WorldCover). Null: no census data (Gilgit-Baltistan and "
+               "Pakistan-occupied Kashmir, where the Census could not count)."),
         _field("census_2011", "2011 districts", "text", None, "neutral", "census_districts",
                "Census 2011 codes of the 2011 district(s) the figures come from, ';'-separated, biggest share first."),
         _field("city", "City", "text", None, "neutral", "cities.json",
-               "cities.json id of the biggest city whose footprint reaches the district, or null."),
+               "cities.json id of the city holding most of the people of the district's main 2011 parent district, else "
+               "of the biggest city whose footprint reaches the district, or null."),
         _field("cell", "Map hex", "int", None, "neutral", "india_boundaries",
                "A representative Indian land hex: the one nearest the district's largest part's centre (in its own "
                "state where possible). Lets a district smaller than a hex still be found on the map."),
@@ -208,6 +209,21 @@ def build() -> None:
     health = match_nfhs(nfhs["districts"], [bounds[c] for c in world["counties"]], parent_name, list(HEALTH))
 
     city_of: dict[str, str] = {}
+    # A district most of whose people (in its main 2011 parent district) live in one city belongs to that city, even
+    # when the city's footprint hex lies in a neighbour (Mumbai, Puducherry).
+    city_ids = {c["id"] for c in cities}
+    held: dict[str, tuple[int, str]] = {}
+    for u in load_interim("census2011_pca")["uas"]:
+        if u["id"] in city_ids:
+            for oc, n in u["district_pop"].items():
+                if n > held.get(oc, (0, ""))[0]:
+                    held[oc] = (n, u["id"])
+    for code, r in census.items():
+        if r["parents"]:
+            oc = r["parents"][0][0]
+            n, uid = held.get(oc, (0, None))
+            if uid and n * 2 > ((pca11.get(oc) or {}).get("total") or {}).get("TOT_P", 0):
+                city_of[code] = uid
     for c in cities:  # sorted by population: the biggest city claims a district first
         for d in c.get("counties") or []:
             city_of.setdefault(d, c["id"])

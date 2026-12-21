@@ -3,10 +3,11 @@
 Two published rules, both quotable in the UI (`rules[].text`):
 
 * `world_heritage`: every UNESCO World Heritage Site in India (cultural sites → kind "landmark", natural and mixed
-  → "natural"), at its first listed component inside India; a transboundary site keeps only its Indian component.
+  → "natural"), at its first listed component inside India (WHC_POSITION corrects one); a transboundary site keeps
+  only its Indian component.
   Ranked by year of inscription (oldest first), as the list itself carries no measure of importance.
-* `nirf`: the NIRF_TOP highest-ranked institutions of NIRF's Overall ranking, placed at their city (GeoNames
-  cities15000, the most populous place of that name, checked against NIRF's state).
+* `nirf`: the NIRF_TOP highest-ranked institutions of NIRF's Overall ranking, placed at their campus (CAMPUS) or
+  else their city (GeoNames cities15000, the most populous place of that name), checked against NIRF's state.
 
 A site's `cell` is the Indian land cell at its point, else the nearest within SITE_RINGS hexes; `state`, `county`
 and `cbsa` come from that cell (pipeline/build/sites.py). A 16 km hex near a state border can belong to the
@@ -35,6 +36,34 @@ NIRF_TOP = 20
 SITE_RINGS = 2
 KIND = {"Cultural": "landmark", "Natural": "natural", "Mixed": "natural"}
 KINDS = ["natural", "university", "landmark"]
+# Where a site's first UNESCO component misplaces it (keyed by WHC id): (lon, lat, source).
+WHC_POSITION: dict[str, tuple[float, float, str]] = {
+    # Mountain Railways of India: UNESCO lists the Kalka–Shimla line's Kalka end (Haryana) first, but the site was
+    # inscribed in 1999 as the Darjeeling Himalayan Railway (West Bengal); placed at its New Jalpaiguri end.
+    "944": (88.44388889, 26.68388889, "https://en.wikipedia.org/wiki/Darjeeling_Himalayan_Railway"),
+}
+# Campus positions for NIRF institutions whose city point is far from the campus or shared with others (five Delhi
+# institutions would stack on one point). From each English Wikipedia article's coordinates, read through
+# https://en.wikipedia.org/w/api.php?action=query&prop=coordinates&coprimary=all&redirects=1&titles=<article>
+# on 2026-12-21; JNU from Wikidata Q1147063 (P625).
+CAMPUS: dict[str, tuple[float, float]] = {
+    "IR-O-I-1074": (77.19222222, 28.545),       # IIT Delhi
+    "IR-O-N-15": (77.21, 28.565),               # AIIMS Delhi
+    "IR-O-U-0109": (77.17034389, 28.54580306),  # Jawaharlal Nehru University
+    "IR-O-U-0108": (77.2833, 28.5625),          # Jamia Millia Islamia
+    "IR-O-U-0120": (77.21, 28.69),              # University of Delhi (North Campus)
+    "IR-O-U-0013": (78.125242, 17.596188),      # IIT Hyderabad, Kandi (Sangareddy), ~40 km from Hyderabad
+    "IR-O-U-0456": (80.23362, 12.99151),        # IIT Madras
+    "IR-O-U-0306": (72.91535833, 19.13363611),  # IIT Bombay, Powai
+    "IR-O-I-1075": (80.23493, 26.511383),       # IIT Kanpur
+    "IR-O-U-0573": (87.30996389, 22.31971389),  # IIT Kharagpur
+    "IR-O-U-0560": (77.89638889, 29.86444444),  # IIT Roorkee
+    "IR-O-U-0391": (75.58701667, 28.36387778),  # BITS Pilani
+    "IR-O-U-0436": (76.9003, 10.9038),          # Amrita Vishwa Vidyapeetham, Ettimadai
+    "IR-O-U-0500": (82.9891, 25.2677),          # Banaras Hindu University
+    "IR-O-U-0496": (78.0788, 27.915),           # Aligarh Muslim University
+    "IR-O-U-0304": (72.926, 19.034),            # Homi Bhabha National Institute, Anushaktinagar
+}
 # NIRF city names GeoNames spells differently (none needed for the 2025 top 20; add here when one is).
 CITY_ALIAS: dict[str, str] = {}
 SHORT = [("Indian Institute of Technology ", "IIT "), ("Indian Institute of Science", "IISc Bengaluru"),
@@ -72,7 +101,7 @@ def _at(sites: Sites, state_of: StateOf, lon: float, lat: float) -> dict | None:
 def heritage(sites: Sites, state_of: StateOf, whc: dict) -> tuple[list[dict], list[str]]:
     out, off_map = [], []
     for rank, s in enumerate(whc["sites"], 1):
-        lon, lat = s["points"][0]
+        lon, lat = WHC_POSITION[str(s["id"])][:2] if str(s["id"]) in WHC_POSITION else s["points"][0]
         at = _at(sites, state_of, lon, lat)
         if at is None:
             off_map.append(s["name"])
@@ -105,6 +134,11 @@ def universities(sites: Sites, state_of: StateOf, nirf: dict, places: list[dict]
                 break
         if placed is None:
             raise ValueError(f"NIRF #{inst['rank']} {inst['name']}: no GeoNames place {city!r} in {inst['state']}")
+        if inst["id"] in CAMPUS:
+            campus = _at(sites, state_of, *CAMPUS[inst["id"]])
+            if campus is None or state_names.get(campus["state"]) != inst["state"]:
+                raise ValueError(f"NIRF {inst['name']}: CAMPUS position is not in {inst['state']}")
+            placed = campus
         out.append({
             "id": f"nirf-{inst['id']}", "name": inst["name"], "short": _short_inst(inst["name"]), "kind": "university",
             "rule": "nirf", "rank": inst["rank"],
@@ -127,7 +161,8 @@ def build() -> None:
     unis = universities(sites, state_of, nirf, load_interim("geonames_cities")["places"], state_names)
     latest = max(s["inscribed"] or 0 for s in whc["sites"])
     whs_text = (f"Every UNESCO World Heritage Site in India ({len(whc['sites'])} as of {latest}), shown at its first "
-                "listed component in India. Ranked by year of inscription, oldest first: the list has no measure of "
+                "listed component in India (the Mountain Railways at the Darjeeling Himalayan Railway, the site "
+                "inscribed in 1999). Ranked by year of inscription, oldest first: the list has no measure of "
                 "importance. Cultural sites are landmarks; natural and mixed sites are natural wonders.")
     if off_map:
         whs_text += f" Not shown, as no hex of it is land at this map's scale: {', '.join(off_map)}."
@@ -140,7 +175,7 @@ def build() -> None:
              "text": whs_text},
             {"id": "nirf", "kind": "university", "kinds": ["university"], "year": nirf["year"],
              "text": f"The {NIRF_TOP} highest-ranked institutions in NIRF {nirf['year']}'s Overall ranking (Ministry of "
-                     "Education), placed at their city. Institutions apply to be ranked, so a few well-known ones are "
+                     "Education), placed at their campus. Institutions apply to be ranked, so a few well-known ones are "
                      "not in it."},
         ],
         "national": {"world_heritage_sites": len(whc["sites"]), "world_heritage_year": latest,

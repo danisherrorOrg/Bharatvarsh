@@ -242,6 +242,12 @@ def check_world(r: Report, w) -> dict | None:
 
     if ok and r.count("FAIL") == fails_before:
         r.ok(f"world.json: {g['cols']}×{g['rows']} grid, {len(states)} states/UTs, {len(counties)} districts, {len(rivers)} rivers")
+    cmap = w.get("county")
+    if isinstance(cmap, list) and counties:
+        held = {k for k in cmap if is_int(k) and k >= 0}
+        none = [c.get("name") for k, c in enumerate(counties) if k not in held and isinstance(c, dict)]
+        r.note(f"districts that own no hex (smaller than their neighbours' share of a 16 km hex; reachable through "
+               f"lenses): {len(none)}" + (f": {', '.join(map(str, none))}" if none else ""))
     return {
         "n": n, "grid": g, "owner": owner if owner_ok else None, "states": states, "counties": counties,
         "width": w.get("width"), "height": w.get("height"), "rivers": rivers,

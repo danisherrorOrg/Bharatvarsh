@@ -34,11 +34,20 @@ STATE_OVERRIDE = {
     "76128533B13733639953372": "IN-NL",  # Phek, Nagaland (centroid lands in Manipur)
     "76128533B38230828972906": "IN-AS",  # Kamrup Metropolitan (Guwahati), Assam (centroid lands in Meghalaya)
 }
-# District names fixed or filled in (keyed by shapeID). The ADM2 polygon over Gilgit-Baltistan and
-# Pakistan-occupied Kashmir has no name in the source ("DATA NOT AVAILABLE").
+# District names fixed or filled in (keyed by shapeID).
 DISTRICT_NAME_FIX = {
-    "76128533B2782141712775": "Gilgit-Baltistan and PoK (no district data)",
     "76128533B84676164211579": "Hyderabad",  # "Hydrabad" in the source
+}
+# ADM2 polygons that cross a state/UT line and are emitted once per state. The source has one unnamed polygon
+# ("DATA NOT AVAILABLE") over Gilgit-Baltistan and Pakistan-occupied Kashmir; India's official map puts
+# Gilgit-Baltistan in Ladakh and PoK (Muzaffarabad, Mirpur) in Jammu and Kashmir (Survey of India political map,
+# https://surveyofindia.gov.in/pages/political-map-of-india). Each part keeps the whole outline; the builders give
+# a point of the outline to the part whose state's ADM1 polygon holds it (`split_of`, the shared shapeID).
+SPLIT_BY_STATE = {
+    "76128533B2782141712775": {
+        "IN-LA": ("76128533B2782141712775", "Gilgit-Baltistan (no district data)"),
+        "IN-JK": ("76128533B2782141712775-JK", "Pakistan-occupied Kashmir (no district data)"),
+    },
 }
 
 
@@ -102,11 +111,12 @@ class IndiaBoundaries(Source):
         homepage="https://www.geoboundaries.org/countryDownloads.html",
         license="ADM1: CC BY 2.5 India (DataMeet). ADM2: Open Data Commons Open Database License (ODbL) 1.0; "
         "derived boundary data is shared alike. Runfola et al. (2020), geoBoundaries, PLoS ONE 15(4): e0231866.",
-        description="Simplified outlines of India's 36 states and union territories and 735 districts (2021), drawn to "
+        description="Simplified outlines of India's 36 states and union territories and 735 districts (2021; 736 records, as one is split between two UTs), drawn to "
         "India's official boundary. They decide which state/UT and district each hex belongs to. State codes are "
         "ISO 3166-2:IN (three geoBoundaries codes corrected to the current list); a district's state is the "
         "state/UT polygon that contains it, corrected by hand for four districts whose simplified outlines miss it "
         "(Dadra and Nagar Haveli, Yanam, Phek, Kamrup Metropolitan). The source's unnamed district over Gilgit-Baltistan and PoK is "
+        "split in two by state, Gilgit-Baltistan (Ladakh) and Pakistan-occupied Kashmir (Jammu and Kashmir), each "
         "labelled as having no district data.",
         used_for=["Map: land vs. water", "State/UT borders", "District lookup for lenses"],
     )
@@ -139,6 +149,11 @@ class IndiaBoundaries(Source):
             p = f["properties"]
             rings = geojson_rings(f["geometry"])
             code = p["shapeID"]
+            if code in SPLIT_BY_STATE:
+                for state, (part, name) in SPLIT_BY_STATE[code].items():
+                    districts.append({"code": part, "name": name, "state_code": state, "rings": rings,
+                                      "split_of": code})
+                continue
             state = STATE_OVERRIDE.get(code) or states[parent_state(rings, states)]["code"]
             name = DISTRICT_NAME_FIX.get(code) or clean(p["shapeName"])
             districts.append({"code": code, "name": name, "state_code": state, "rings": rings})

@@ -51,23 +51,27 @@ class Sites:
             path = WEB_DATA / "cities.json"
             cities = json.loads(path.read_text()) if path.exists() else []
         self.city_of: dict[int, str] = {}
+        self.city_xy = {c["id"]: (c["x"], c["y"]) for c in cities if "x" in c}
+        self.city_pop = {c["id"]: c.get("population") or 1 for c in cities}
         for c in sorted(cities, key=lambda c: c.get("population") or 0):  # the most populous city wins a shared cell
             for cell in c.get("footprint") or [c["cell"]]:
                 self.city_of[cell] = c["id"]
 
-    def land_cell(self, x: float, y: float, rings: int = 1) -> int:
-        """The Indian land cell at x/y, else the nearest one in the first ring (up to `rings`) holding any; -1."""
+    def land_cell(self, x: float, y: float, rings: int = 1, only: int | None = None) -> int:
+        """The Indian land cell at x/y, else the nearest one in the first ring (up to `rings`) holding any; -1.
+        With `only` (an owner index), only that state's/UT's land counts."""
         grid, owner = self.grid, self.owner
+        ok = (lambda o: o >= 0) if only is None else (lambda o: o == only)
         cell = grid.cell_at(x, y)
         if cell < 0:
             return -1
-        if owner[cell] >= 0:
+        if ok(owner[cell]):
             return cell
         seen, frontier = {cell}, [cell]
         for _ in range(rings):
             ring = list(dict.fromkeys(n for c in frontier for n in grid.neighbours(c) if n not in seen))
             seen.update(ring)
-            land = [n for n in ring if owner[n] >= 0]
+            land = [n for n in ring if ok(owner[n])]
             if land:
                 return min(land, key=lambda n: math.dist(grid.center(*grid.col_row(n)), (x, y)))
             frontier = ring
@@ -83,6 +87,10 @@ class Sites:
         """`land_cell`, then moved to the nearest adjacent hex of the site's own state when the cell belongs to
         another state (see the module docstring). The own state is `state` (an abbr: the state a source files the
         site under) when given, else the one whose official outline holds x/y. x/y are not moved: `settle` does."""
+        if rings > 1 and state in self.abbrs:  # an offshore site snaps to its own state's coast, not just any
+            cell = self.land_cell(x, y, rings, self.abbrs.index(state))
+            if cell >= 0:
+                return cell
         cell = self.land_cell(x, y, rings)
         if cell < 0:
             return cell
@@ -98,12 +106,34 @@ class Sites:
         x, y = self.proj(lon, lat)
         return x, y, self.locate(x, y, rings, state)
 
-    def where(self, cell: int, x: float | None = None, y: float | None = None) -> dict:
-        """{state, county, cbsa} of a land cell; `state` from the official outline at x/y when given and in India."""
+    def city_near(self, cell: int, rings: int = 0, x: float | None = None, y: float | None = None) -> str | None:
+        """With rings 0: the city whose footprint holds `cell`, or None. Else, among the cities with a footprint cell
+        within `rings` hexes (the cell itself included), the one with the least distance from its own point
+        (cities.json x/y) to the site's true point x/y (the cell's centre when not given) ÷ √population; None."""
+        if rings <= 0:
+            return self.city_of.get(cell)
+        grid = self.grid
+        here = (x, y) if x is not None else grid.center(*grid.col_row(cell))
+        seen, frontier, hits = {cell}, [cell], [cell] if cell in self.city_of else []
+        for _ in range(rings):
+            ring = list(dict.fromkeys(n for c in frontier for n in grid.neighbours(c) if n not in seen))
+            seen.update(ring)
+            hits += [n for n in ring if n in self.city_of]
+            frontier = ring
+        if not hits:
+            return None
+        ids = {self.city_of[n] for n in hits}
+        # Gravity: distance ÷ √population, so a big city 15 km away beats a small town 12 km away (Delhi's
+        # airport sits next to Gurugram) and an airport whose own hex is a neighbour town's goes to the big city.
+        return min(sorted(ids), key=lambda c: math.dist(self.city_xy.get(c, here), here) / math.sqrt(self.city_pop[c]))
+
+    def where(self, cell: int, x: float | None = None, y: float | None = None, city_rings: int = 0) -> dict:
+        """{state, county, cbsa} of a land cell; `state` from the official outline at x/y when given and in India;
+        `cbsa` from `city_near(cell, city_rings)`."""
         ci = self.county[cell]
         own = self.state_of(x, y) if x is not None else -1
         return {"state": self.abbrs[own if own >= 0 else self.owner[cell]], "county": self.codes[ci] if ci >= 0 else None,
-                "cbsa": self.city_of.get(cell)}
+                "cbsa": self.city_near(cell, city_rings, x, y)}
 
     def settle(self, items: list[dict]) -> int:
         """Round x/y to 0.1 km, and move any point whose rounded position is not in its cell (an offshore or

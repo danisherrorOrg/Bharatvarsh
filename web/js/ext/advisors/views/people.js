@@ -31,7 +31,7 @@ export function mount(ctx) {
     value: "growth",
     options: [
       { value: "growth", label: "Growth", lens: () => growthLens(data, gLevel) },
-      ...(counties ? [lensOpt("density", "Density", "density"), lensOpt("age", "Age", "age"), lensOpt("foreign_born", "Born abroad", "foreign_born")] : []),
+      ...(counties ? [lensOpt("density", "Density", "density"), lensOpt("literacy", "Literacy", "literacy"), lensOpt("religion", "Religion", "religion")] : []),
       { value: "terrain", label: "Terrain", lens: () => null },
     ],
   });
