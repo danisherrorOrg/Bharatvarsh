@@ -5,8 +5,9 @@
 Part 1 checks each file's shape: required keys, types, per-cell array lengths
 and value ranges, cross references (lens sources, resource types, state order).
 Part 2 is a data-quality report: population conservation of the density lens,
-cities on water or sharing a cell, null yields, rivers outside the map, counties
+cities on water or sharing a cell, null yields, rivers outside the map, districts
 missing from the hex sampling and per-lens null shares.
+Between them, check_india compares the national totals with what all of India must add up to (INDIA below).
 
 Every line is PASS, WARN or FAIL (NOTE for information). The exit code is 1 if
 anything FAILed. WARN thresholds are the constants below.
@@ -30,10 +31,51 @@ from pathlib import Path
 
 from .core.paths import INTERIM, WEB_DATA
 
-# Density lens total vs the district (or county) population total. Tight because lenses.py uses the same
+# Density lens total vs the district population total. Tight because lenses.py uses the same
 # land-share formula, so this mainly catches dropped or double-counted people.
 CONSERVATION_TOLERANCE = 0.005
 LENS_NULL_WARN = 0.05  # share of Indian land cells with a null lens value
+
+# What a build of all of India must add up to (docs/DATA_CONTRACTS.md, "What a full India build must contain").
+# The boundary rule itself (Gilgit, Aksai Chin, Tawang and more on Indian hexes) is the world builder's check().
+INDIA = {
+    "states": 28, "uts": 8,
+    "district_records": 736,  # 735 districts; Gilgit-Baltistan and PoK share one outline in two records
+    "districts_2011": 640,
+    "no_data": 2,  # Gilgit-Baltistan and PoK, where the Census could not count
+    "population": 1_210_854_977,  # Census 2011, Primary Census Abstract (final)
+    "uas": 298, "towns": 170, "city_min": 100_000,
+    "gdp": (250e12, 700e12),  # ₹, a sanity range around GSDP 2024-25 (₹341 lakh crore)
+    "state_names": [
+        "Andaman and Nicobar Islands", "Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chandigarh", "Chhattisgarh",
+        "Dadra and Nagar Haveli and Daman and Diu", "Delhi", "Goa", "Gujarat", "Haryana", "Himachal Pradesh",
+        "Jammu and Kashmir", "Jharkhand", "Karnataka", "Kerala", "Ladakh", "Lakshadweep", "Madhya Pradesh", "Maharashtra",
+        "Manipur", "Meghalaya", "Mizoram", "Nagaland", "Odisha", "Puducherry", "Punjab", "Rajasthan", "Sikkim", "Tamil Nadu",
+        "Telangana", "Tripura", "Uttar Pradesh", "Uttarakhand", "West Bengal"],
+    "no_gsdp": {"DH", "LD"},  # RBI has no GSDP for these two
+    "gsdp_states": 30,  # at least this many report the nation's year (32 do for 2024-25)
+    "literacy": (0.5, 1.0),  # of every state (Bihar 0.618 is the lowest)
+    "summit_m": (4_500, 8_600),  # the highest hex; Kangchenjunga is 8,586 m
+    "nsdp_ratio": (0.7, 1.05),
+    "hexes_astray": 5,  # two on the Andhra Pradesh-Telangana line
+    "cities_astray": {"34-500100000"},  # Puducherry, whose hex is drawn as Tamil Nadu
+    "districts_astray": {"Diu", "Mahe", "Puducherry", "Yanam"},  # enclaves with no hex of their own state near
+    "column_nulls": 20,  # flood_severity has 14, for names two states share
+    "cities_with_age": 400,
+    # (file, key): the least entries (a little under what the sources give, so an update does not trip it)
+    "at_least": {("resources.json", "items"): 200, ("infrastructure.json", "roads"): 1200, ("infrastructure.json", "rail"): 1200,
+                 ("infrastructure.json", "ports"): 13, ("infrastructure.json", "airports"): 75, ("wonders.json", "wonders"): 75,
+                 ("districts.json", "cities"): 460, ("districts.json", "counties"): 730, ("citizens.json", "cities"): 460,
+                 ("world.json", "rivers"): 40},
+    "lenses": ["density", "decadal_growth", "urban", "sex_ratio", "sc", "st", "literacy", "religion", "hindu", "muslim",
+               "christian", "sikh", "buddhist", "stunting", "institutional_births", "mpi_poor", "clean_fuel", "sanitation",
+               "electricity", "tap_water", "latrine", "banking", "phone", "two_wheeler", "no_assets", "forest", "farmland",
+               "developed", "floods", "cyclones", "earthquakes"],
+    "area_km2": 3_287_263,  # https://www.indexmundi.com/india/geography_profile.html (CIA World Factbook)
+}
+PEOPLE_TOLERANCE = 1_000  # people: districts are apportioned and rounded (the sums are 25 off at most)
+PROJECTION_TOLERANCE = 20_000  # the table is in thousands, rounded per state
+AREA_TOLERANCE = 0.005  # Indian land hexes vs the official area (0.07% off); 25 hexes
 
 REQUIRED = ["world.json", "cities.json", "states.json", "nation.json", "lenses.json", "sources.json"]
 OPTIONAL = ["resources.json", "counties.json"]
@@ -46,7 +88,7 @@ COVER_KEYS = [
 ]
 PCT_KEYS = ["forest", "crop", "pasture", "grass", "shrub", "wetland", "developed"]
 YIELD_KEYS = ["food", "production", "gold", "science", "culture"]
-LENS_FORMATS = {"int", "usd", "inr", "pct", "signed", "float", "minutes", "years", "category"}  # signed: a change, ≥ −1
+LENS_FORMATS = {"int", "inr", "pct", "signed", "float", "category"}  # signed: a change, ≥ −1
 LENS_SCALES = {"log", "linear"}
 HIGHER_IS = {"good", "bad", "neutral"}
 RESOURCE_CATEGORIES = {"energy", "mineral", "agri"}
@@ -58,7 +100,7 @@ ECON_KEYS = ["population", "employed", "yields", "jobs", "median_income", "media
 GROWTH_MAX = 3.0  # sanity cap on 2011 → 2026 projected growth (Dadra and Nagar Haveli and Daman and Diu: +162%)
 CITY_RANK_BASE = ["population", "gdp", "gdp_per_capita", "growth"]
 PEERS = 5
-COUNTY_FORMATS = (LENS_FORMATS - {"category"}) | {"text", "km2"}  # categorical county columns are "text"
+COUNTY_FORMATS = (LENS_FORMATS - {"category"}) | {"text", "km2"}  # categorical district columns are "text"
 COUNTY_TEXT = ["code", "name", "state", "method", "census_2011", "city"]
 CITY_ID = re.compile(r"\d{2}-\d{6,9}")  # Census 2011 state code - UA or town code
 NOT_ADDITIVE: set[str] = set()  # resource types whose item values cannot be summed (summary value null); India has none
@@ -256,7 +298,7 @@ def check_world(r: Report, w) -> dict | None:
         r.note(f"districts that own no hex (smaller than their neighbours' share of a 16 km hex; listed in "
                f"the district panel of their `cell`): {len(none)}" + (f": {', '.join(map(str, none))}" if none else ""))
     return {
-        "n": n, "grid": g, "owner": owner if owner_ok else None, "states": states, "counties": counties,
+        "n": n, "grid": g, "owner": owner if owner_ok else None, "county": w.get("county"), "elev": w.get("elev"), "states": states, "counties": counties,
         "width": w.get("width"), "height": w.get("height"), "rivers": rivers,
     }
 
@@ -271,7 +313,7 @@ def _check_econ(r: Report, what: str, obj: dict, yield_keys) -> None:
         r.fail(f"{what}: yields must have exactly {list(yield_keys)} with number|null values, got {y!r}"[:240])
     if not isinstance(obj.get("jobs"), dict) or not all(v is None or is_num(v) for v in obj["jobs"].values()):
         r.fail(f"{what}: jobs must be {{industry: number|null}}")
-    for k in ("unemployment", "rent_burden"):
+    for k in ("unemployment", "rent_burden", "literacy", "urban_share", "sc_share", "st_share"):
         v = obj.get(k)
         if is_num(v) and not 0 <= v <= 1:
             r.fail(f"{what}: {k}={v} is not a 0..1 fraction")
@@ -590,9 +632,10 @@ def check_resources(r: Report, doc, ctx: dict | None, source_ids: set | None, ci
         if source_ids is not None and t["source"] not in source_ids:
             r.warn(f"{what}: source {t['source']!r} is not in sources.json")
     abbrs = {s.get("abbr") for s in ctx["states"] if isinstance(s, dict)} if ctx and ctx["states"] else None
+    codes = {c.get("code") for c in ctx["counties"] if isinstance(c, dict)} if ctx and ctx["counties"] else None
     bad_type, bad_shape, outside, bad_place = Counter(), 0, 0, 0
     for it in doc["items"]:
-        if not isinstance(it, dict) or not {"type", "name", "x", "y", "cell", "value", "detail", "state", "cbsa"} <= it.keys():
+        if not isinstance(it, dict) or not {"type", "name", "x", "y", "cell", "value", "detail", "state", "county", "cbsa"} <= it.keys():
             bad_shape += 1
             continue
         if it["type"] not in types:
@@ -600,14 +643,17 @@ def check_resources(r: Report, doc, ctx: dict | None, source_ids: set | None, ci
         if (it["state"] is not None and abbrs is not None and it["state"] not in abbrs) or not (
                 it["cbsa"] is None or (city_ids is None and isinstance(it["cbsa"], str)) or (city_ids and it["cbsa"] in city_ids)):
             bad_place += 1
+        elif it["county"] is not None and codes is not None and it["county"] not in codes:
+            bad_place += 1
         if not (is_num(it["x"]) and is_num(it["y"]) and is_int(it["cell"])) or (it["value"] is not None and not is_num(it["value"])):
             bad_shape += 1
         elif ctx and (not 0 <= it["cell"] < ctx["n"] or not (0 <= it["x"] <= (ctx["width"] or math.inf) and 0 <= it["y"] <= (ctx["height"] or math.inf))):
             outside += 1
     if bad_shape:
-        r.fail(f"resources.json: {bad_shape} items malformed (need type, name, x, y, cell, value number|null, detail, state, cbsa)")
+        r.fail(f"resources.json: {bad_shape} items malformed (need type, name, x, y, cell, value number|null, detail, state, county, cbsa)")
     if bad_place:
-        r.fail(f"resources.json: {bad_place} items with a state that is not a world.json abbr or a cbsa that is not a cities.json id")
+        r.fail(f"resources.json: {bad_place} items with a state that is not a world.json abbr, a county that is not a world.json "
+               f"district code or a cbsa that is not a cities.json id")
     _check_resource_summary(r, doc.get("summary"), types, [it for it in doc["items"] if isinstance(it, dict)])
     if bad_type:
         r.fail(f"resources.json: items with unknown types {dict(bad_type)}")
@@ -742,6 +788,190 @@ def check_sources(r: Report, doc) -> set | None:
     return ids
 
 
+# ---------------------------------------------------------------- all of India
+
+
+def web_outputs(pending: dict) -> list[str]:
+    """The web/data files the (non-pending) builders produce."""
+    from .build import BUILDERS
+
+    return sorted({out for m in BUILDERS.values() for out in m.PRODUCES if out.endswith(".json")} - set(pending))
+
+
+def check_india(r: Report, docs: dict, ctx: dict | None, want: dict) -> None:
+    """The national totals (INDIA) and the sums that must agree between files: a well-formed file that lacks a state, a
+    district or some of the people, or holds swapped or mis-scaled columns, is a FAIL.
+
+    docs: every web file by name (None when missing or unreadable, which _load has already reported)."""
+    fails_before = r.count("FAIL")
+
+    def equal(what: str, got, target) -> None:
+        if got != target:
+            r.fail(f"India: {what}: {got}, expected {target}")
+
+    def near(what: str, got, target, tol: float) -> None:
+        """|got − target| ≤ tol, in the figure's own unit."""
+        if not is_num(got) or not is_num(target) or abs(got - target) > tol:
+            r.fail(f"India: {what} is {got!r}, expected {target!r} ±{tol:g}")
+
+    def rows(name: str) -> list[dict]:
+        doc = docs.get(name)
+        return [x for x in doc if isinstance(x, dict)] if isinstance(doc, list) else []
+
+    def total(xs: list, k: str):
+        return sum(x[k] for x in xs if is_num(x.get(k)))
+
+    states, cities = rows("states.json"), rows("cities.json")
+    nation = (docs.get("nation.json") or {}).get("nation") or {}
+    co = docs.get("counties.json") or {}
+    districts = [dict(zip(co.get("columns") or [], row)) for row in co.get("rows") or []]
+    counted = [x for x in districts if x.get("method") is not None]
+
+    # Names and borders
+    if ctx:
+        kinds = Counter(s.get("type") for s in ctx["states"])
+        equal("states and union territories", (kinds["state"], kinds["ut"]), (want["states"], want["uts"]))
+        equal("state and UT names", sorted(set(want["state_names"]) ^ {str(s.get("name")) for s in ctx["states"]}), [])
+        equal("district records", len(ctx["counties"]), want["district_records"])
+        heights = [e for o, e in zip(ctx["owner"], ctx["elev"]) if o >= 0]
+        lo, hi = want["summit_m"]
+        if sum(e is None for e in heights) > 0.01 * len(heights):
+            r.fail(f"India: {sum(e is None for e in heights)} land hexes have no elevation")
+        elif not lo <= max(e for e in heights if e is not None) <= hi:
+            r.fail(f"India: the highest hex is {max(e for e in heights if e is not None)} m, expected {lo}–{hi}")
+        owner, county = ctx["owner"], ctx["county"]
+        hex_area = 1.5 * math.sqrt(3) * ctx["grid"]["radius"] ** 2
+        near("area of the land hexes (km²)", round(sum(1 for o in owner if o >= 0) * hex_area), want["area_km2"],
+             want["area_km2"] * AREA_TOLERANCE)
+        bare = sum(1 for o, k in zip(owner, county) if o >= 0 and k < 0)
+        if bare:
+            r.fail(f"India: {bare} land hexes have no district")
+        code = [s.get("code") for s in ctx["states"]]
+        astray = sum(1 for o, k in zip(owner, county) if o >= 0 and k >= 0 and ctx["counties"][k].get("state") != code[o])
+        if astray > want["hexes_astray"]:
+            r.fail(f"India: {astray} hexes hold a district of another state (at most {want['hexes_astray']} do)")
+        abbr = [s.get("abbr") for s in ctx["states"]]
+        away = [c.get("name") for c in cities if abbr[owner[c["cell"]]] not in c["states"] and c.get("id") not in want["cities_astray"]]
+        if away:
+            r.fail(f"India: cities on a hex of another state: {_sample(away)}")
+        away = [x.get("name") for x in districts if is_int(x.get("cell")) and abbr[owner[x["cell"]]] != x.get("state")
+                and x.get("name") not in want["districts_astray"]]
+        if away:
+            r.fail(f"India: districts whose cell is in another state: {_sample(away)}")
+
+    # People and money: the nation = Σ states = Σ districts
+    near("nation.json population", nation.get("population"), want["population"], 0)
+    for what, xs in (("states", states), ("districts", counted)):
+        blank = [x.get("abbr") or x.get("name") for x in xs if any(not is_num(x.get(k)) for k in ("population", "population_2026"))]
+        if blank:
+            r.fail(f"India: {what} without a population or a 2026 projection: {_sample(blank)}")
+        near(f"Σ {what} population", total(xs, "population"), want["population"], PEOPLE_TOLERANCE)
+        near(f"Σ {what} population_2026", total(xs, "population_2026"), nation.get("population_2026"), PROJECTION_TOLERANCE)
+        for k in ("food", "production", "science", "culture"):
+            got = sum((x.get("yields") or x).get(k) or 0 for x in xs)
+            near(f"Σ {what} {k}", got, (nation.get("yields") or {}).get(k), PEOPLE_TOLERANCE)
+    for k in ("employed", "workers", "households"):
+        near(f"Σ states {k}", total(states, k), nation.get(k), PEOPLE_TOLERANCE)
+    jobs = nation.get("jobs") or {}
+    for k in sorted({*jobs, *(j for s in states for j in s.get("jobs") or {})}):
+        near(f"Σ states jobs {k}", sum((s.get("jobs") or {}).get(k) or 0 for s in states), jobs.get(k), PEOPLE_TOLERANCE)
+    lo, hi = want["literacy"]
+    odd = [s.get("abbr") for s in states if not is_num(s.get("literacy")) or not lo <= s["literacy"] <= hi]
+    if odd:
+        r.fail(f"India: literacy outside {lo:g}–{hi:g} for {_sample(odd)}")
+    by_state = Counter()
+    for x in counted:
+        by_state[x.get("state")] += x["population"] if is_num(x.get("population")) else 0
+    off = [s.get("abbr") for s in states if by_state[s.get("abbr")] != s.get("population")]
+    if off:
+        r.fail(f"India: a state's population is not the sum of its districts' for {_sample(off)}")
+    people = total(counted, "population") or 1
+    for col, k in (("urban", "urban_share"), ("sc", "sc_share"), ("st", "st_share")):  # shares weighted by people
+        mean = sum((x.get(col) or 0) * (x.get("population") or 0) for x in counted) / people
+        near(f"the districts' mean {col}", round(mean, 4), nation.get(k), 0.001)
+    dense = [x.get("name") for x in counted if is_num(x.get("density")) and is_num(x.get("population")) and is_num(x.get("land_km2"))
+             and abs(x["density"] * x["land_km2"] - x["population"]) > 0.05 * x["population"]]
+    if dense:
+        r.fail(f"India: density is not population ÷ land_km2 for {_sample(dense)}")
+
+    lo, hi = want["gdp"]
+    if not is_num(nation.get("gdp")) or not lo <= nation["gdp"] <= hi:
+        r.fail(f"India: nation.json gdp {nation.get('gdp')!r} is outside ₹{lo:.3g}–{hi:.3g}")
+    same_year = [s for s in states if s.get("gdp_year") == nation.get("gdp_year") and is_num(s.get("gdp"))]
+    equal("states with GSDP for the nation's year", len(same_year), nation.get("gdp_states"))
+    if len(same_year) < want["gsdp_states"]:
+        r.fail(f"India: only {len(same_year)} states report GSDP for {nation.get('gdp_year')}")
+    equal("states and UTs without GSDP", {s.get("abbr") for s in states if s.get("gdp") is None}, want["no_gsdp"])
+    equal("currency", (docs.get("nation.json") or {}).get("currency"), "INR")
+    near("Σ states gdp", total(same_year, "gdp"), nation.get("gdp"), 1e7)
+    split = [x.get("name") or "nation" for x in [nation, *states, *cities] if x.get("gdp") != (x.get("yields") or {}).get("gold")]
+    if split:
+        r.fail(f"India: gdp and yields.gold differ for {_sample(split)}")
+    # Income per person (another RBI table) × people ÷ GSDP: 0.82–0.95 for every state, so a swapped or mis-scaled row shows.
+    lo, hi = want["nsdp_ratio"]
+    odd = [s.get("abbr") for s in states if is_num(s.get("gdp")) and s["gdp"] and is_num(s.get("pc_nsdp"))
+           and not lo <= s["pc_nsdp"] * (s.get("population_2026") or 0) / s["gdp"] <= hi]
+    if odd:
+        r.fail(f"India: gdp and pc_nsdp do not fit together for {_sample(odd)}")
+
+    # Cities
+    kinds = Counter(c.get("kind") for c in cities)
+    equal("urban agglomerations and towns", (kinds["ua"], kinds["town"]), (want["uas"], want["towns"]))
+    unlike = [c.get("name") for c in cities if c.get("metro") is not (c.get("kind") == "ua")]
+    if unlike:
+        r.fail(f"India: metro must be true for urban agglomerations only: {_sample(unlike)}")
+    equal("capital", [c.get("name") for c in cities if c.get("capital") is True], ["Delhi"])
+    small = [c.get("name") for c in cities if is_num(c.get("population")) and c["population"] < want["city_min"]]
+    if small:
+        r.fail(f"India: cities under {want['city_min']:,} people: {_sample(small)}")
+
+    # District columns: 2011 districts all used, no figures where the Census could not count, no emptied column
+    equal("2011 districts carried onto today's", len({c for x in districts for c in (x.get("census_2011") or "").split(";") if c}),
+          want["districts_2011"])
+    equal("district records without census data", len(districts) - len(counted), want["no_data"])
+    from .build.counties import fields
+    lost = [f["key"] for f in fields() if f["key"] not in (co.get("columns") or [])]
+    if lost:
+        r.fail(f"India: district columns missing: {', '.join(lost)}")
+    if any(not x.get(k) for x in districts for k in ("code", "name", "state")):
+        r.fail("India: a district row has no code, name or state")
+    known = {"code", "name", "state", "land_km2", "method", "cell", "forest", "crop", "grass", "developed"}
+    leaked = sorted({k for x in districts if x.get("method") is None for k, v in x.items() if v is not None and k not in known})
+    if leaked:
+        r.fail(f"India: figures for districts the Census could not count: {_sample(leaked)}")
+    for k in co.get("columns") or []:
+        vals = [x.get(k) for x in counted]
+        gaps = sum(v is None for v in vals)
+        if k != "city" and gaps > want["column_nulls"]:
+            r.fail(f"India: district column {k} is null for {gaps} districts (at most {want['column_nulls']} expected)")
+        if vals and all(v in (0, None) for v in vals):
+            r.fail(f"India: district column {k} is 0 or null everywhere")
+
+    # The other layers are there, and not hollow
+    lens_ids = {l.get("id") for l in (docs.get("lenses.json") or {}).get("lenses") or []}
+    lost = [i for i in want["lenses"] if i not in lens_ids]
+    if lost:
+        r.fail(f"India: lenses not built: {', '.join(lost)}")
+    if ctx:
+        for l in (docs.get("lenses.json") or {}).get("lenses") or []:
+            vals = [v for o, v in zip(ctx["owner"], l.get("values") or []) if o >= 0]
+            if sum(v is None for v in vals) > 0.1 * len(vals):
+                r.fail(f"India: lens {l.get('id')} has no value on {sum(v is None for v in vals)} of {len(vals)} land hexes")
+    for (name, key), least in want["at_least"].items():
+        part = (docs.get(name) or {}).get(key) or []
+        n = sum(1 for v in part.values() if v) if isinstance(part, dict) else len(part)
+        if n < least:
+            r.fail(f"India: {name} {key} has {n} entries, expected at least {least}")
+    aged = sum(1 for v in ((docs.get("citizens.json") or {}).get("cities") or {}).values() if v and v.get("age"))
+    if aged < want["cities_with_age"]:
+        r.fail(f"India: citizens.json has age rows for {aged} cities, expected at least {want['cities_with_age']}")
+
+    if r.count("FAIL") == fails_before:
+        r.ok(f"India: {want['states']} states + {want['uts']} UTs, {want['district_records']} district records, "
+             f"{total(states, 'population') / 1e6:,.1f}M people (Census 2011) in nation, states and districts, {len(cities)} "
+             f"cities, ₹{nation['gdp'] / 1e12:.0f} lakh crore GSDP, land area and all {len(docs)} files as expected")
+
+
 # ---------------------------------------------------------------- data quality
 
 
@@ -825,7 +1055,7 @@ def quality_cities(r: Report, ctx: dict, cities: list) -> None:
 
 def quality_null_yields(r: Report, name: str, rows: list, published: dict | None = None) -> None:
     """Null and zero yields. A zero is a WARN (a stand-in for unknown?) unless `published`
-    ({row id: {yield key: value}}, recomputed from the ACS interim) shows the source said 0 too."""
+    ({row id: {yield key: value}}, recomputed from the census interim) shows the source said 0 too."""
     nulls, zeros, confirmed = Counter(), Counter(), Counter()
     for row in rows:
         src = (published or {}).get(row.get("id") or row.get("code")) or {}
@@ -842,7 +1072,7 @@ def quality_null_yields(r: Report, name: str, rows: list, published: dict | None
 
 
 def published_city_yields(pca: dict | None) -> dict:
-    """{city id: Food} as the census_2011_pca interim publishes it, to tell a real 0 (a city with no farm workers)
+    """{city id: Food} as the census2011_pca interim publishes it, to tell a real 0 (a city with no farm workers)
     from a stand-in for unknown."""
     if not pca:
         return {}
@@ -886,20 +1116,20 @@ def quality_counties(r: Report, ctx: dict, world_interim: dict | None, county_po
                      ratio: float | None = None, placed: set | None = None) -> None:
     """Districts with census population that no hex sample hits and that counties.json does not anchor on land.
 
-    A group of such counties is a WARN unless the density lens conserves population to
+    A group of such districts is a WARN unless the density lens conserves population to
     within the smaller of the tolerance and half that group's share. Dropping the group
     would move the ratio by its whole share, so only then is the ratio evidence that
     (at least most of) them are placed.
     """
     if not world_interim or "county_samples" not in world_interim:
-        r.note("county coverage: _world interim missing")
+        r.note("district coverage: _world interim missing")
         return
-    geoids = world_interim.get("counties") or [c.get("code") for c in ctx["counties"]]
+    codes = world_interim.get("counties") or [c.get("code") for c in ctx["counties"]]
     hit = {k for s in world_interim["county_samples"] for k in s if k >= 0}
     hit |= {k for k in (world_interim.get("county") or []) if is_int(k) and k >= 0}
     if placed:  # districts that counties.json anchors on an Indian land cell (by their centre)
         hit |= placed
-    unsampled = [(geoids[k], county_pop[geoids[k]]) for k in range(len(geoids)) if k not in hit and geoids[k] in county_pop]
+    unsampled = [(codes[k], county_pop[codes[k]]) for k in range(len(codes)) if k not in hit and codes[k] in county_pop]
     if not unsampled:
         r.ok("district coverage: every district with census population is hit by a hex sample or anchored on a land cell")
         return
@@ -910,7 +1140,7 @@ def quality_counties(r: Report, ctx: dict, world_interim: dict | None, county_po
 
     un_pop = sum(p for _, p in unsampled)
     (r.note if consistent(un_pop) else r.warn)(
-        f"county coverage: {len(unsampled)} counties ({un_pop / 1e6:.2f}M people, {un_pop / total_pop:.2%}) are hit by no sample; "
+        f"district coverage: {len(unsampled)} districts ({un_pop / 1e6:.2f}M people, {un_pop / total_pop:.2%}) are hit by no sample; "
         + ("the density ratio is consistent with them being placed by their centre" if consistent(un_pop)
            else "the density ratio cannot confirm they are placed (builders must place them by their centre)"))
 
@@ -918,13 +1148,13 @@ def quality_counties(r: Report, ctx: dict, world_interim: dict | None, county_po
 def quality_lens_nulls(r: Report, ctx: dict, lenses: dict) -> None:
     if not ctx["owner"]:
         return
-    us = [i for i, o in enumerate(ctx["owner"]) if o >= 0]
+    land = [i for i, o in enumerate(ctx["owner"]) if o >= 0]
     for lens in lenses.get("lenses", []):
         vals = lens.get("values") if isinstance(lens, dict) else None
-        if not isinstance(vals, list) or len(vals) != ctx["n"] or not us:
+        if not isinstance(vals, list) or len(vals) != ctx["n"] or not land:
             continue
-        share = sum(1 for i in us if vals[i] is None) / len(us)
-        (r.warn if share > LENS_NULL_WARN else r.ok)(f"lens {lens.get('id')}: {share:.1%} of {len(us)} Indian land cells are null (warn above {LENS_NULL_WARN:.0%})")
+        share = sum(1 for i in land if vals[i] is None) / len(land)
+        (r.warn if share > LENS_NULL_WARN else r.ok)(f"lens {lens.get('id')}: {share:.1%} of {len(land)} Indian land cells are null (warn above {LENS_NULL_WARN:.0%})")
 
 
 # ---------------------------------------------------------------- entry point
@@ -936,9 +1166,22 @@ def _load(r: Report, web_dir: Path, name: str, required: bool):
         (r.fail if required else r.note)(f"{name}: missing" + ("" if required else " (optional, skipped)"))
         return None
     try:
-        return json.loads(p.read_text())
+        doc = json.loads(p.read_text())
     except ValueError as exc:
         r.fail(f"{name}: invalid JSON ({exc})")
+        return None
+    if not isinstance(doc, (dict, list)) or not doc:
+        r.fail(f"{name}: holds no data ({str(doc)[:20]})")
+        return None
+    return doc
+
+
+def _guard(r: Report, what: str, fn, *args):
+    """fn(r, *args); input too malformed for it to read is one FAIL line, so the rest of the report still prints."""
+    try:
+        return fn(r, *args)
+    except Exception as exc:
+        r.fail(f"{what}: too malformed to check ({type(exc).__name__}: {exc})")
         return None
 
 
@@ -990,12 +1233,13 @@ def run_builder_checks(r: Report, web_dir: Path, checks=None) -> None:
 
 
 def run(web_dir: Path = WEB_DATA, interim_dir: Path = INTERIM, quiet: bool = False, builder_checks_=None,
-        pending: dict[str, str] | None = None) -> Report:
+        pending: dict[str, str] | None = None, india: dict | None = INDIA) -> Report:
     """Run every check and return the report.
 
     builder_checks_: None = discover the builder check() functions (part 3); a list of (name, fn) to run those
     instead; [] to skip part 3.
     pending: {file name: TODO.md phase} of outputs whose builder is pending (build.PENDING): a missing one is a NOTE.
+    india: the national totals to expect; None for a dataset that is not all of India (the tests' fixtures).
     """
     r = Report(quiet)
     pending = pending or {}
@@ -1005,24 +1249,29 @@ def run(web_dir: Path = WEB_DATA, interim_dir: Path = INTERIM, quiet: bool = Fal
             r.note(f"{name}: not built yet (its builder is pending until {pending[name]} of TODO.md)")
     docs = {name: _load(r, web_dir, name, True) if not (name in pending and not (web_dir / name).exists()) else None
             for name in REQUIRED}
-    docs.update({name: _load(r, web_dir, name, False) for name in OPTIONAL})
-    ctx = check_world(r, docs["world.json"]) if docs["world.json"] is not None else None
-    source_ids = check_sources(r, docs["sources.json"]) if docs["sources.json"] is not None else None
-    yield_keys = check_nation(r, docs["nation.json"]) if docs["nation.json"] is not None else YIELD_KEYS
+    # Optional for the browser and for a partial dataset; a build of all of India must have every file.
+    docs.update({name: _load(r, web_dir, name, bool(india) and name not in pending) for name in OPTIONAL})
+    if india:
+        docs.update({name: _load(r, web_dir, name, True) for name in web_outputs(pending) if name not in docs})
+    ctx = _guard(r, "world.json", check_world, docs["world.json"]) if docs["world.json"] is not None else None
+    source_ids = _guard(r, "sources.json", check_sources, docs["sources.json"]) if docs["sources.json"] is not None else None
+    yield_keys = (_guard(r, "nation.json", check_nation, docs["nation.json"]) if docs["nation.json"] is not None else None) or YIELD_KEYS
     city_ids = None
     if docs["cities.json"] is not None:
-        check_cities(r, docs["cities.json"], ctx, yield_keys)
+        _guard(r, "cities.json", check_cities, docs["cities.json"], ctx, yield_keys)
         if isinstance(docs["cities.json"], list):
-            city_ids = {c.get("id") for c in docs["cities.json"] if isinstance(c, dict)}
+            city_ids = {c["id"] for c in docs["cities.json"] if isinstance(c, dict) and isinstance(c.get("id"), str)}
     if docs["states.json"] is not None:
-        check_states(r, docs["states.json"], ctx, yield_keys)
+        _guard(r, "states.json", check_states, docs["states.json"], ctx, yield_keys)
     if docs["lenses.json"] is not None:
-        check_lenses(r, docs["lenses.json"], ctx, source_ids)
+        _guard(r, "lenses.json", check_lenses, docs["lenses.json"], ctx, source_ids)
     if docs["resources.json"] is not None:
-        check_resources(r, docs["resources.json"], ctx, source_ids, city_ids)
+        _guard(r, "resources.json", check_resources, docs["resources.json"], ctx, source_ids, city_ids)
     if docs["counties.json"] is not None:
-        check_counties(r, docs["counties.json"], ctx, city_ids)
-    check_growth(r, docs)
+        _guard(r, "counties.json", check_counties, docs["counties.json"], ctx, city_ids)
+    _guard(r, "growth", check_growth, docs)
+    if india:
+        _guard(r, "India", check_india, docs, ctx, india)
 
     r.section("data quality")
     if ctx is None:
@@ -1031,24 +1280,26 @@ def run(web_dir: Path = WEB_DATA, interim_dir: Path = INTERIM, quiet: bool = Fal
         return r
     wi = _interim(interim_dir, "_world")
     world_interim = wi.get("data") if wi else None
-    county_pop = district_population(docs.get("counties.json"))
+    county_pop = _guard(r, "district populations", lambda _, doc: district_population(doc), docs.get("counties.json")) or {}
     samples = world_interim.get("county_samples") if world_interim else None
     ratio = None
     if isinstance(docs["lenses.json"], dict):
-        ratio = quality_density(r, ctx, docs["lenses.json"], samples, county_pop)
-        quality_lens_nulls(r, ctx, docs["lenses.json"])
-    quality_counties(r, ctx, world_interim, county_pop, ratio,
-                     district_cells(docs.get("counties.json"), ctx))
+        ratio = _guard(r, "density conservation", quality_density, ctx, docs["lenses.json"], samples, county_pop)
+        if india and (ratio is None or abs(ratio - 1) > CONSERVATION_TOLERANCE):
+            r.fail("India: the density lens does not hold the census population")
+        _guard(r, "quality lens nulls", quality_lens_nulls, ctx, docs["lenses.json"])
+    _guard(r, "quality counties", quality_counties, ctx, world_interim, county_pop, ratio,
+           _guard(r, "district cells", lambda _, doc: district_cells(doc, ctx), docs.get("counties.json")))
     if isinstance(docs["cities.json"], list):
         cities = [c for c in docs["cities.json"] if isinstance(c, dict)]
-        quality_cities(r, ctx, cities)
-        quality_null_yields(r, "cities", cities, published_city_yields(_interim(interim_dir, "census2011_pca")))
-        quality_growth(r, "cities", cities)
+        _guard(r, "quality cities", quality_cities, ctx, cities)
+        _guard(r, "quality null yields", quality_null_yields, "cities", cities, published_city_yields(_interim(interim_dir, "census2011_pca")))
+        _guard(r, "quality growth", quality_growth, "cities", cities)
     if isinstance(docs["states.json"], list):
         states = [s for s in docs["states.json"] if isinstance(s, dict)]
-        quality_null_yields(r, "states", states, published_state_food(_interim(interim_dir, "census2011_pca")))
-        quality_growth(r, "states/UTs", states)
-    quality_rivers(r, ctx)
+        _guard(r, "quality null yields", quality_null_yields, "states", states, published_state_food(_interim(interim_dir, "census2011_pca")))
+        _guard(r, "quality growth", quality_growth, "states/UTs", states)
+    _guard(r, "quality rivers", quality_rivers, ctx)
     run_builder_checks(r, web_dir, builder_checks_)
     return r
 

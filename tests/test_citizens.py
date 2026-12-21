@@ -83,6 +83,8 @@ class MatchTest(unittest.TestCase):
         self.assertEqual([t["name"] for t in C.city_tables(town, None, self.TABLES, self.by_name())], ["Jaipur (M Corp.)"])
         ua = {"id": "27-501300000", "kind": "ua", "towns": ["Greater Mumbai", "Thane", "Mira Bhayandar"], "full": "Greater Mumbai UA"}
         self.assertEqual(len(C.city_tables(ua, None, self.TABLES, self.by_name())), 2)
+        elsewhere = {"id": "27-509900000", "kind": "ua", "towns": ["Kalol"], "full": "Kalol UA"}  # the table is Gujarat's
+        self.assertEqual(C.city_tables(elsewhere, None, self.TABLES, self.by_name()), [])
         small = {"id": "32-500300000", "kind": "ua", "towns": ["Kannur"], "full": "Kannur UA"}
         self.assertEqual(C.city_tables(small, None, self.TABLES, self.by_name()), [])
 

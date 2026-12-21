@@ -35,8 +35,15 @@ ISLAND_UTS = {"IN-AN", "IN-LD"}
 # Kutch, flooded in WorldCover but walled in by land hexes, stays land.
 LAGOON_WATER_SHARE = 0.6
 
-# The boundary rule (TODO.md Phase 0): these points must fall on Indian land hexes.
-BOUNDARY_POINTS = {"Gilgit": (74.31, 35.92), "Aksai Chin": (79.3, 35.2), "Tawang": (91.86, 27.59)}
+# The boundary rule (TODO.md Phase 0 names the first three): these points must fall on Indian land hexes. The others are in
+# each part of the land that maps from abroad often cut off, inside both outlines the project may use (geoBoundaries
+# IND ADM1 and Natural Earth's India view; compared 2026-12-21). check.py's area rule covers the land between them.
+BOUNDARY_POINTS = {
+    "Gilgit": (74.31, 35.92), "Aksai Chin": (79.3, 35.2), "Tawang": (91.86, 27.59),
+    "Muzaffarabad": (73.47, 34.37), "Mirpur": (73.75, 33.15), "Skardu": (75.63, 35.30), "Hunza": (74.66, 36.32),
+    "Shaksgam": (75.9, 36.35), "Siachen": (77.1, 35.42), "north-east Aksai Chin": (79.9, 35.6), "Demchok": (79.45, 32.70),
+    "Longju": (93.4, 28.6), "Dibang": (95.9, 29.0), "Walong": (97.0, 28.13),
+}
 
 # Cell owner codes (besides state index >= 0)
 WATER, FOREIGN = -1, -2
@@ -700,8 +707,8 @@ def build() -> None:
 
 
 def check(web_dir: Path) -> list[tuple[str, str]]:
-    """The boundary rule (TODO.md Phase 0): India's official boundary must be on the map, so Gilgit, Aksai Chin and
-    Tawang must fall on Indian land hexes (owner >= 0). Also checks every state/UT has at least one hex."""
+    """The boundary rule (TODO.md Phase 0): India's official boundary must be on the map, so every one of
+    BOUNDARY_POINTS (Gilgit, Aksai Chin, Tawang, …) must fall on Indian land hexes (owner >= 0). Also checks every state/UT has at least one hex."""
     path = Path(web_dir) / "world.json"
     if not path.exists():
         return [("NOTE", "world.json missing; boundary rule not checked")]

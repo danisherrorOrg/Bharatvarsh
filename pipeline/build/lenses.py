@@ -47,13 +47,16 @@ def nice(v: float, up: bool) -> float:
 
 
 def percentile_domain(values: list, log: bool) -> list[float] | None:
-    """[2nd, 98th] percentile of the non-null hex values, rounded outward; positive values only on a log scale."""
+    """[2nd, 98th] percentile of the non-null hex values, rounded outward; positive values only on a log scale.
+    Never of zero width: a lens with one value v everywhere gets [v, v + |v|] (or [0, 1])."""
     vals = sorted(v for v in values if v is not None and (v > 0 or not log))
     if not vals:
         return None
     lo, hi = vals[int(0.02 * (len(vals) - 1))], vals[int(0.98 * (len(vals) - 1))]
     lo, hi = nice(lo, False), nice(hi, True)
-    return [lo, hi] if hi > lo else [lo, nice(vals[-1], True)]
+    if hi <= lo:
+        hi = nice(vals[-1], True)
+    return [lo, hi if hi > lo else lo + (abs(lo) or 1)]
 
 
 DOMAIN_NOTE = " Colours span the 2nd–98th percentile of hexes; values beyond are drawn at the end colours."
@@ -220,7 +223,8 @@ LAND_LENSES = {
     "forest": (["forest"], {
         "name": "Forest", "icon": "l-forest", "emoji": "🌲",
         "ramp": ["#0b1f0f", "#14401c", "#1f6b2b", "#3a9443", "#7fc07a", "#d5efcd"],
-        "description": "Share of the hex's land under tree cover or mangroves (ESA WorldCover 2021 classes 10, 95)."}),
+        "description": "Share of the hex's land under tree cover (ESA WorldCover 2021 class 10). Mangroves (class 95) "
+        "are not counted: the Sundarbans count as wetland."}),
     "farmland": (["crop"], {  # WorldCover has no pasture class: `pasture` is null
         "name": "Farmland", "icon": "l-farmland", "emoji": "🚜",
         "ramp": ["#141d05", "#2f4510", "#557019", "#84a02a", "#b8cf55", "#eef7b8"],

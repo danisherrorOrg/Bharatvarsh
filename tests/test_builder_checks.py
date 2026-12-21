@@ -29,7 +29,7 @@ class BuilderChecksTest(unittest.TestCase):
             web, interim = dataset()
         with tempfile.TemporaryDirectory() as tmp:
             wd, idir = write(web, interim, tmp)
-            return check.run(wd, idir, quiet=True, builder_checks_=checks)
+            return check.run(wd, idir, quiet=True, builder_checks_=checks, india=None)
 
     def test_lines_are_added_with_the_builder_name(self):
         seen = []
@@ -88,12 +88,12 @@ class BuilderChecksTest(unittest.TestCase):
 
 class CategoricalLensTest(unittest.TestCase):
     def lens(self):
-        return {"id": "faith_tradition", "group": "people", "name": "Largest tradition", "icon": "l-faith", "emoji": "*",
+        return {"id": "religion_demo", "group": "people", "name": "Largest tradition", "icon": "l-faith", "emoji": "*",
                 "unit": "", "format": "category", "scale": "linear", "domain": [0, 2],
                 "ramp": ["#aa0000", "#00aa00", "#0000aa"],
                 "categories": [{"id": "a", "name": "A", "color": "#aa0000"}, {"id": "b", "name": "B", "color": "#00aa00"},
                                {"id": "c", "name": "C", "color": "#0000aa"}],
-                "note": "Counts congregations' adherents, not residents' beliefs.",
+                "note": "Self-reported to the census enumerator.",
                 "higher_is": "neutral", "source": "census2011_pca", "description": "d", "values": [0, 1, None, 2, None, None]}
 
     def run_lens(self, lens):
@@ -101,7 +101,7 @@ class CategoricalLensTest(unittest.TestCase):
         web["lenses.json"]["lenses"].append(lens)
         with tempfile.TemporaryDirectory() as tmp:
             wd, idir = write(web, interim, tmp)
-            return check.run(wd, idir, quiet=True, builder_checks_=[])
+            return check.run(wd, idir, quiet=True, builder_checks_=[], india=None)
 
     def fails(self, rep):
         return [m for lv, m in rep.lines if lv == "FAIL"]

@@ -16,7 +16,7 @@ RUN_LAST = True
 def build() -> None:
     out = []
     for s in SOURCES:
-        if s.id in PENDING:  # US source awaiting its TODO.md phase: nothing on the map uses it
+        if s.id in PENDING:  # awaiting its replacement: nothing on the map uses it
             continue
         try:
             payload = load_interim_payload(s.id)

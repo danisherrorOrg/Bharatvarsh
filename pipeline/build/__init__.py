@@ -52,7 +52,7 @@ def _order(mods: dict[str, ModuleType]) -> list[str]:
 _MODS = _discover()
 BUILDERS = {name: _MODS[name] for name in _order(_MODS)}
 
-# Transitional (TODO.md): builders that still read US sources, with the phase that rewrites them. With no names,
+# Transitional (TODO.md): builders awaiting a rewrite, with the phase that brings it. With no names,
 # `build` (and so `all`) skips them, and `check` reports their missing outputs as NOTEs, not FAILs. Remove an entry
 # when its phase rewrites the builder. Empty since Phase 6.
 PENDING: dict[str, str] = {}

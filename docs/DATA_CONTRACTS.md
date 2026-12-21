@@ -18,8 +18,8 @@ Per-cell arrays have length `grid.cols * grid.rows`, with index `row * cols + co
   `county_samples` (7 district indices per Indian cell, `[]` for other cells; sample 0 = centre), `states` (state/UT code
   list, same order as world.json states), `counties` (district code list), `water`, `cover`, `pct` (same as world.json).
   Builders that need to know whether a cell is land must use `owner[cell] >= 0`.
-* **Pending (transitional).** `PENDING` in `pipeline/sources/__init__.py` and `pipeline/build/__init__.py` lists the US
-  sources and builders that a later `TODO.md` phase replaces. With no names, `fetch`/`process`/`build` (and `all`) skip them,
+* **Pending (transitional).** `PENDING` in `pipeline/sources/__init__.py` and `pipeline/build/__init__.py` lists the
+  sources and builders waiting for a replacement (none now), with the `TODO.md` phase that brings it. With no names, `fetch`/`process`/`build` (and `all`) skip them,
   `sources.json` leaves them out, and `pipeline check` reports a missing output of a pending builder as a NOTE.
 * Python is **standard library only**. Downloads go through `Source.download()` (or `Source.download_prefix()` for the
   leading block of a big sorted file), which cache them and record provenance in `data/raw/<id>/manifest.json`;
@@ -33,6 +33,30 @@ Per-cell arrays have length `grid.cols * grid.rows`, with index `row * cols + co
   tests run every discovered check against a dataset without your files); a check that raises is reported as a FAIL.
   Validate your file's shape against this document (keys, types, null rules, cell ranges against world.json) and add a
   short data-quality summary (counts, coverage) as PASS/NOTE lines.
+
+## What a full India build must contain
+
+`pipeline check` FAILs when the files are well formed but are not all of India (`check_india`; the figures are in `check.INDIA`):
+
+* every web file a builder PRODUCES exists and holds data (a pending builder's file excepted), and none is hollow: at least
+  200 resources, 1,200 road and rail links, 13 ports, 75 airports, 75 wonders, every lens of the table below;
+* 28 states and 8 union territories, by name; 736 district records (735 districts, one of them split in two, see world.json
+  `counties`); between them the districts' `census_2011` names all 640 districts of 2011;
+* the Census 2011 population, 1,210,854,977, exactly in nation.json and within 1,000 people as the sum of states.json and
+  of counties.json; the same for the 2026 projections (within 20,000) and for Food, Production, Science and Culture, and
+  for the states' `jobs`, `employed`, `workers` and `households`; each state's literacy is 50–100%; each
+  state's population is the sum of its districts'; the districts' urban, SC and ST shares average to the nation's;
+* `gdp` equals `yields.gold` everywhere; `nation.gdp` is the sum of the `gdp` of the `gdp_states` states that report
+  `gdp_year`, and lies in ₹250–700 lakh crore; each state's `pc_nsdp` × `population_2026` is 0.7–1.05 of its `gdp`; only
+  DH and LD have no `gdp`; at least 30 states report `gdp_year`; `currency` is `INR`;
+* 468 cities (298 urban agglomerations and 170 towns), each of at least 1 lakh people and on a hex of its own state (but for
+  Puducherry, whose hex is drawn as Tamil Nadu), Delhi alone the `capital`, every district's `cell` in its own state (but for Diu, Mahe,
+  Puducherry and Yanam), `metro` true for the urban agglomerations only;
+* the two district records without census data have null in every census, survey and index column; no other column is null
+  for more than 20 districts (`city` excepted) or 0 throughout; no lens is null on more than 10% of land hexes, and elevation
+  is known for 99% of them, the highest between 4,500 and 8,600 m;
+* the Indian land hexes add up to India's area, 32,87,263 km² (https://www.indexmundi.com/india/geography_profile.html),
+  within 0.5% (25 hexes). With the boundary rule (world.json) this fails a build whose outline has lost territory.
 
 ## world.json
 
@@ -68,7 +92,7 @@ Per-cell arrays have length `grid.cols * grid.rows`, with index `row * cols + co
   },
   "states":   [{"code": "IN-UP", "abbr": "UP", "name": "Uttar Pradesh", "type": "state"}],   // all 36 states/UTs
   "counties": [{"code": "76128533B75548370501185", "name": "Ashoknagar", "state": "IN-MP"}], // all 736 district records
-  "rivers":   [{"name": "Ganga", "rank": 3, "pts": [x0, y0, x1, y1, ...]}]   // clipped to the map; no lake centerlines
+  "rivers":   [{"name": "Ganga", "rank": 3, "pts": [x0, y0, x1, y1, ...]}]   // clipped to the map; lake centrelines only where they cross land hexes
 }
 ```
 
@@ -81,12 +105,13 @@ Per-cell arrays have length `grid.cols * grid.rows`, with index `row * cols + co
   data)" in Jammu and Kashmir (shapeID + `-JK`); a point of the outline belongs to the record of the state whose
   polygon holds it (`india_boundaries.SPLIT_BY_STATE`). A hex's district is the one at its centre point, then any
   district that owns no hex takes the hex of its own state where it covers most of the seven sample points, from a
-  district that keeps another (`world.give_districts_a_hex`); `check` NOTEs the districts still without a hex. The US-era key names
-  `county` / `counties` are kept so `web/` needs no renaming; the UI calls them districts. `code` is the geoBoundaries
+  district that keeps another (`world.give_districts_a_hex`); `check` NOTEs the districts still without a hex. The key names
+  `county` / `counties` come from usaciv and are kept so `web/` needs no renaming; the UI calls them districts. `code` is the geoBoundaries
   shapeID (geoBoundaries carries no LGD codes; Census 2011 figures are matched by outline, see counties.json); `state`
   is the state/UT `code` whose polygon holds the district (four corrected by hand, `india_boundaries.STATE_OVERRIDE`).
 * **Boundary rule.** The map must show India's official boundary. `pipeline check` (the world builder's `check()`) FAILs
-  unless Gilgit (74.31E, 35.92N), Aksai Chin (79.3E, 35.2N) and Tawang (91.86E, 27.59N) fall on Indian land hexes.
+  unless Gilgit (74.31E, 35.92N), Aksai Chin (79.3E, 35.2N), Tawang (91.86E, 27.59N) and the other `world.BOUNDARY_POINTS`
+  (Muzaffarabad, Mirpur, Skardu, Hunza, Shaksgam, Siachen, Demchok, Walong…) fall on Indian land hexes.
 
 Cover ids (fixed): 0 none · 1 forest_deciduous (broadleaf forest) · 2 forest_evergreen (conifer forest) · 3 forest_mixed ·
 4 scrub (scrub & desert) · 5 grassland · 6 pasture · 7 cropland · 8 wetland · 9 urban · 10 barren · 11 ice · 12 mangrove.
@@ -107,17 +132,17 @@ UA** of 1 lakh (100,000) people or more, 298 + 170 = 468 cities (`pipeline/build
   "kind": "ua",                   // "ua" | "town"
   "states": ["MH"], "metro": true, "capital": false,   // states: abbr of the state/UT it lies in. metro: kind == "ua".
                                                        // capital: the national capital (Delhi UA)
-  "x": 3912.1, "y": 1100.4,       // position of the main town (GeoNames, or POSITION in cities.py), map km
-  "cell": 4567,                   // land cell (owner >= 0), unique per city where possible; banners anchor here
+  "x": 861.9, "y": 2143.0,        // position of the main town (GeoNames, or POSITION in cities.py), map km
+  "cell": 12135,                  // land cell (owner >= 0), unique per city where possible; banners anchor here
   "population": 18394912,         // Census 2011 (1 March 2011)
-  "population_2026": 20590000,    // ≈ population × its state's projected growth 2011 → 2026, or null
-  "households": 4185000, "employed": 7064000, "workers": 7400000,   // employed = main workers; workers = main + marginal
-  "yields": {"food": 60356, "production": 2580029, "gold": 7.57e12, "science": 513083, "culture": 631107},  // any may be null
-  "jobs": {"cultivators": 1, "...": null},   // main workers per industry (nation.json industries)
+  "population_2026": 21167025,    // ≈ population × its state's projected growth 2011 → 2026, or null
+  "households": 4190812, "employed": 6832935, "workers": 7310492,   // employed = main workers; workers = main + marginal
+  "yields": {"food": 60356, "production": 2268331, "gold": 7566125264148, "science": 576088, "culture": 669724},  // any may be null
+  "jobs": {"cultivators": 24095, "...": null},   // main workers per industry (nation.json industries)
   "jobs_estimated": true,         // jobs other than cultivators/agricultural labourers are ≈ (see below)
-  "literacy": 0.89, "sex_ratio": 853, "urban_share": null, "sc_share": 0.06, "st_share": 0.01, "census_year": 2011,
-  "median_income": null, "median_rent": null, "home_value": null, "unemployment": null, "rent_burden": null,  // US-only: always null
-  "gdp": 7.57e12, "gdp_year": "2024-25",   // ₹ (INR), current prices; Indian fiscal year
+  "literacy": 0.8978, "sex_ratio": 863, "urban_share": null, "sc_share": 0.0722, "st_share": 0.0143, "census_year": 2011,
+  "median_income": null, "median_rent": null, "home_value": null, "unemployment": null, "rent_burden": null,  // no Indian source by city, state or district: always null
+  "gdp": 7566125264148, "gdp_year": "2024-25",   // ₹ (INR), current prices; Indian fiscal year
   "gdp_estimated": true,          // true = a share of the state's GSDP (by population), ≈
   "gdp_by_industry": null, "gdp_undisclosed": null,   // not published for India: null
   "growth": null, "growth_years": [2011, 2026],      // no city projections: growth is null for cities
@@ -126,10 +151,10 @@ UA** of 1 lakh (100,000) people or more, 298 + 170 = 468 cities (`pipeline/build
                                                      // spanning districts, code "000" in the Census, is split
                                                      // over them: census2011.SPLIT_000)
   "counties": ["76128533B..."],                      // world.json district codes under the footprint, sorted
-  "footprint": [3721, 3722],                         // land cells of the city, sorted (see below)
+  "footprint": [12135],                              // land cells of the city, sorted (see below)
   "pop_series": null,                                // no yearly series for Indian cities: null
-  "ranks": {"population": 1, "gdp": 2, "gdp_per_capita": 12, "growth": null,
-            "food": 1, "production": 1, "gold": 2, "science": 1, "culture": 1},     // 1 = top; null if value null
+  "ranks": {"population": 1, "gdp": 2, "gdp_per_capita": 148, "growth": null,
+            "food": 3, "production": 1, "gold": 2, "science": 1, "culture": 1},     // 1 = top; null if value null
   "peers": ["07-500100000", "..."]                   // ids of the 5 cities closest in population
 }
 ```
@@ -146,7 +171,7 @@ UA** of 1 lakh (100,000) people or more, 298 + 170 = 468 cities (`pipeline/build
   (ties broken by population), not the cities themselves. `null` where the value is null; non-null ranks are a permutation of 1..N, ties broken by population.
 * **`peers`**: the 5 other cities whose population is closest to this one's, by ratio (|log(p / q)|), nearest first.
 
-**Growth** (states and `nation.nation`): `growth = projected population 2026 / population 2011 − 1` (0.1756 =
+**Growth** (states and `nation.nation`): `growth = projected population 2026 / the same table's 2011 figure − 1` (0.1756 =
 +17.56%), `growth_years = [2011, 2026]`, from the NCP/MoHFW *Population Projections 2011–2036* (source
 `population_projections`): a projection (≈), not a count. Cities have `growth: null` (there are no city projections)
 but the same `growth_years`. `check` fails if a state or the nation has no growth while `growth_years` is set.
@@ -161,23 +186,24 @@ Product, ₹, current prices, same year as `gdp_year`; RBI table 19), `populatio
 Census 2011 on today's borders. `gdp` is the state's GSDP (RBI Handbook of Statistics on Indian States, table 21) for
 the newest year most states report (2024-25), an earlier year where a state has not reported it (`gdp_year` says
 which); `null` for Dadra and Nagar Haveli and Daman and Diu, and Lakshadweep, which RBI does not cover.
-`gdp_estimated` is `false`. `label` is an optional suggested anchor for the big state name: `angle` in degrees clockwise,
+`gdp_estimated` is `false` (`null` where `gdp` is). `label` is an optional suggested anchor for the big state name: `angle` in degrees clockwise,
 `size` a suggested font height in map km, clamped to 14..110 km. The 14 km minimum can exceed very small UTs, so the
 frontend should still clamp or hide those labels.
 
 Also, per state:
 
 ```jsonc
-"land": {"forest": 0.312, "crop": 0.204, "pasture": null, "grass": 0.12, "shrub": 0.08, "wetland": 0.06,
-         "developed": 0.044},   // or null (no hexes with land-cover samples)
-"energy": null                  // {unit, total, by_type, sites, note} once resources.json is built (Phase 6)
+"land": {"forest": 0.171, "crop": 0.697, "pasture": null, "grass": 0.075, "shrub": 0.035, "wetland": 0.0,
+         "developed": 0.019},   // Telangana; or null (no hexes with land-cover samples)
+"energy": {"unit": "MW", "total": 7489, "by_type": {"nuclear": 0, "hydro": 0, "coal_plant": 6700, "solar": 789, "...": 0},
+           "sites": {"coal_plant": 4, "solar": 3, "...": 0}, "note": "..."}   // both have every MW type; null if resources.json is missing
 ```
 
 * **`land`**: land-cover shares as **0..1 fractions**: the mean of world.json `pct` over the state's cells
   (`owner == index`) that have land-cover samples (`cover > 0`). Keys are world.json `pct` keys.
 * **`energy`**: MW summed from resources.json items whose `cell` is in the state, for every resource type with unit
   `MW`; **only the mapped sites above each type's threshold**, so not the state's total capacity; `note` says so.
-  `null` while resources.json is not built.
+  A state with no mapped plant has zeros (a real 0 of mapped sites), not `null`.
 
 ## nation.json
 
@@ -204,12 +230,13 @@ domestic work included (B-04 R–U, one group in the Census). Main workers worke
 
 ## lenses.json
 
-Produced by `pipeline/build/lenses.py` from the district columns of counties.json (so it runs after `counties`),
+Produced by `pipeline/build/lenses.py` from the district columns of counties.json (so it runs after `counties`; the floods lens's
+index is one of them),
 the hex land-cover shares of `_world`, and two hazard interims (`ibtracs_ni`, `usgs_earthquakes`).
 
 ```jsonc
 {
-  "vintage": "Census of India 2011 (houselisting 2010); NFHS-5 2019–21; ESA WorldCover 2021; IBTrACS 1990–2025; USGS ComCat",
+  "vintage": "Census of India 2011 (houselisting 2010); NFHS-5 and MPI 2019–21; ESA WorldCover 2021; IBTrACS 1990–2025; USGS ComCat",
   "groups": [{"id": "people", "name": "People"}, {"id": "knowledge", "name": "Knowledge"}, {"id": "faith", "name": "Religion"},
              {"id": "health", "name": "Health"}, {"id": "homes", "name": "Homes"}, {"id": "land", "name": "Land"},
              {"id": "hazards", "name": "Hazards"}],
@@ -260,8 +287,7 @@ the yield reports and the advisors' `COUNTY_LENS`). Each comes from the counties
 
 The two event-count hazard lenses have domain `[0, 98th percentile]`; the others the 2nd–98th percentile (the description says so).
 `lenses.py` defines `check(web_dir)`: every lens has a `note` and a `source` (FAIL otherwise), the religion categories,
-a coverage summary, and a NOTE for any expected lens missing. The US lenses (income, home value, poverty, age, born
-abroad, degrees, broadband, commute, homeowners, uninsured, faith, wellbeing, FEMA disasters, veterans) are gone.
+a coverage summary, and a NOTE for any expected lens missing.
 
 ## resources.json
 
@@ -273,9 +299,9 @@ Built by `pipeline/build/resources.py` from `wri_gppd` (power plants), `coal_dir
   "types": [{"id": "nuclear", "name": "Nuclear plant", "category": "energy|mineral|agri",
              "emoji": "☢️", "icon": "r-nuclear", "color": "#e8d44d",
              "unit": "MW", "description": "...", "source": "wri_gppd"}],
-  "items": [{"type": "nuclear", "name": "Kudankulam", "x": 1234.5, "y": 2345.6, "cell": 4321,
+  "items": [{"type": "nuclear", "name": "Kudankulam", "x": 1330.2, "y": 3360.0, "cell": 19088,
              "value": 2000, "detail": "commissioned 2015; ...", "state": "TN", "county": "<district code>",
-             "cbsa": "33-...|null"}]
+             "cbsa": null}]
 }
 ```
 
@@ -283,7 +309,7 @@ Type ids (rank order): `nuclear`, `uranium`, `gold`, `copper`, `lead_zinc`, `chr
 mines: a hand-placed list of major centres, `value` and `unit` null), `hydro`, `coal_mine` (a **coalfield**: value = geological resources in Mt), `coal_plant`,
 `gas_plant`, `oil` (value = crude oil and condensate, thousand t/yr), `gas` (gross gas, MMSCM/yr), `wind`, `solar`
 (both summed per hex; a named solar park spread over hexes within 60 km is one item, in its biggest hex). Power-plant capacities are WRI GPPD v1.3, i.e. the Central Electricity Authority's figures for
-2019: every description says so. Oil and gas items are PPAC's producing areas (an onshore state, a coal-bed methane state
+2019 (wind and solar: as the database lists them): the descriptions say so. Oil and gas items are PPAC's producing areas (an onshore state, a coal-bed methane state
 or an offshore area), each shown at its main field; offshore areas sit on the nearest Indian coast hex (up to 12 hexes).
 
 Each item also has `"state"` (a world.json state/UT abbr: the state the source files the site under, e.g. a coalfield's
@@ -302,7 +328,7 @@ one icon per cell at low zoom (the highest-ranked type wins) and may show more w
 "summary": {
   "note": "Totals of the mapped sites only (each type's threshold applies) ...",
   "national": {"nuclear": {"count": 7, "value": 6780, "unit": "MW"}, "oil": {"count": 8, "value": 27884, "unit": "thousand t/yr"}},
-  "states":   {"TN": {"nuclear": {"count": 1, "value": 2000, "unit": "MW"}, "...": {}}}   // only types present
+  "states":   {"TN": {"nuclear": {"count": 2, "value": 2440, "unit": "MW"}, "...": {}}}   // only types present
 }
 ```
 
@@ -312,7 +338,7 @@ which have no figures (types whose `unit` is null).
 
 ## counties.json
 
-One row per **district** on the map (world.json `counties` order, all 736 records; the file keeps its US-era name so `web/`
+One row per **district** on the map (world.json `counties` order, all 736 records; the file keeps its usaciv name so `web/`
 needs no renaming, and `districts.json` already means City-view districts), **column-oriented**:
 
 ```jsonc
@@ -363,11 +389,13 @@ needs no renaming, and `districts.json` already means City-view districts), **co
   name two conflicting values.
 * `city` is the cities.json id of the city holding more than half the people of the district's main 2011 parent
   district (Census UA members), else of the biggest city whose `counties` include the district, or null. `cell` (format
-  `int`) is a representative Indian land cell near the district's centre, in its own state where possible.
+  `int`) is a representative Indian land cell near the district's centre, in its own state where
+  possible; null if none is near (Lakshadweep).
 
 ## Optional map-layer files
 
-Every file below is **optional**: the app and `check` work without it, and each owning builder validates its own file with
+Every file below is **optional for the browser**: the app works without it. A build of all of India must have them all
+(`check_india`). Each owning builder validates its own file with
 a `check(web_dir)` (see Pipeline conventions). Shared rules:
 
 * Top level always has `"version": 1`, `"vintage"` (a human string, or `{part: string}`), and `"sources": [source ids]`
@@ -409,7 +437,7 @@ Figures are computed in the pipeline with **largest-remainder rounding** (each r
 }
 // a row:
 {
-  "workforce": {"total": 3800000, "counts": {"farmer": …}, "shares": {…}, "figures": {…}} | null,
+  "workforce": {"total": 3396259, "counts": {"farmer": …}, "shares": {…}, "figures": {…}} | null,
   "age": {"total": …, "counts": {…}, "shares": {…}, "figures": {…}, "median": 28.2} | null,
   "education": {"total": …, "counts": {…}, "shares": {…}, "figures": {…}, "graduates": 0.274} | null,   // people 25+
   "specialists": [{"row": "workforce", "key": "office", "share": 0.148, "national": 0.056, "ratio": 2.64}],
@@ -435,13 +463,13 @@ Figures are computed in the pipeline with **largest-remainder rounding** (each r
 * **national**: workforce = India's urban B-04 main workers; age and education = all 505 Class I cities together
   (the city tables have no all-India row). `specialists` compare with these: ≥ 1.5× (up to 4) or ≤ 0.67× (up to 2),
   categories under 1% in both skipped.
-* The US version's commute row is gone (the Census has no commuting table). Where people were born (D-series
+* There is no commute row (Census 2011 has no commuting table). Where people were born (D-series
   migration; D-03 Cities exists per state) is not fetched yet, so there is no origins row.
 
 ### districts.json (lazy)
 
 A city's industry specialisation as strategy-game districts, from Census 2011 table B-04 (main workers by industrial
-category, `census2011_b04`) and the PCA (`census2011_pca`). Built by `pipeline/build/districts.py`. About 730 kB: load
+category, `census2011_b04`) and the PCA (`census2011_pca`). Built by `pipeline/build/districts.py`. About 700 kB: load
 on demand. B-04 is not tabulated for urban agglomerations, so **a city's mix is the urban B-04 mix of its 2011
 district(s)**, weighted by the city's people in each (as cities.json `jobs`), applied to its own main workers other than
 cultivators and agricultural labourers; farm workers are the city's own PCA counts. Every city number is ≈.
@@ -460,19 +488,18 @@ cultivators and agricultural labourers; farm workers are the city's own PCA coun
     "badge": {"id": "industrial", "label": "Factory town", "labels": {"manufacturing_hhi": "Craft town", "mining": "Mining town", …}},
     "description": "…", "caveat": null
   }],
-  "industries": {"manufacturing_hhi": {"title": "Manufacturing, household industry", "nat_emp": 3218000}},   // every B-04 group; nat_emp: urban India
-  "national": {"emp": 125000000, "emp_total": 362000000, "avg_pay": null},   // urban / all main workers
-  "cities": {"27-501300000": {
-    "emp": 6832935, "avg_pay": null, "counties": null,              // emp: the city's main workers (PCA)
-    "top": [{"group": "manufacturing", "emp": 2086053, "lq": 1.44, "avg_pay": null, "oty_pct": null,
-             "suppressed": 0, "lower_bound": false}],               // up to 8 non-farm groups by LQ (≥ 1,000 workers)
-    "districts": [{"id": "industrial_zone", "lq": 1.44, "emp": 2100328, "share": 0.31, "avg_pay": null,
-                   "sub": "manufacturing", "sub_lq": 1.6, "sub_emp": 2086053, "sub_lower_bound": false,
-                   "via": "broad|specialty", "strength": 640000, "suppressed": 0, "lower_bound": false}],   // ≤ 5
-    "badge": {"id": "industrial", "label": "Factory town", "district": "industrial_zone", "basis": "census2011_b04",
-              "text": "Industrial zone: 1.4× India's urban share of workers"} | null
+  "industries": {"manufacturing_hhi": {"title": "Manufacturing, household industry", "nat_emp": 3988614}},   // every B-04 group; nat_emp: urban India
+  "national": {"emp": 116718809, "emp_total": 362611115, "avg_pay": null},   // urban / all main workers
+  "cities": {"24-503800000": {                                         // Surat
+    "emp": 1787170, "avg_pay": null, "counties": null,              // emp: the city's main workers (PCA)
+    "top": [{"group": "manufacturing", "emp": 962411, "lq": 3.12, "avg_pay": null, "oty_pct": null, "suppressed": 0, "lower_bound": false}],   // up to 8 non-farm groups by LQ (≥ 1,000 workers)
+    "districts": [{"id": "industrial_zone", "lq": 2.6, "emp": 987793, "share": 0.5527, "avg_pay": null,
+                   "sub": "manufacturing", "sub_lq": 3.12, "sub_emp": 962411, "sub_lower_bound": false,
+                   "via": "broad", "strength": 653990, "suppressed": 0, "lower_bound": false}],   // ≤ 5; via: "broad" | "specialty"
+    "badge": {"id": "industrial", "label": "Factory town", "district": "industrial_zone", "text": "Factories: 3.1× India's urban share of workers",
+              "basis": "census2011_b04"} | null
   } | null},                                                        // null: the city has no B-04 mix
-  "counties": {"<district code>": {"emp": 812000, "districts": [["government_plaza", 1.9, 41000]]}}   // [id, lq, emp]
+  "counties": {"76128533B71485440235524": {"emp": 1481851, "districts": [["aqueduct", 1.42, 10849]]}}   // [id, lq, emp]
 }
 ```
 
@@ -566,13 +593,14 @@ About 31 kB.
   "national": {"world_heritage_sites": 45, "world_heritage_year": 2026, "nirf_year": 2025, "nirf_ranked": 100},
   "wonders": [{
     "id": "whc-252",              // "whc-<UNESCO id_no>", "np-<park>" or "nirf-<NIRF institute id>"
-    "name": "Taj Mahal", "short": "Taj Mahal",   // short: the name before its first ", " / ": " / " – "
+    "name": "Taj Mahal", "short": "Taj Mahal",   // short: a heritage site up to its first ", " / ": " / " – ";
+                                                 // a park without "National Park"; an institution abbreviated ("IIT Madras")
     "kind": "natural|landmark|university",       // Cultural → landmark; Natural and Mixed → natural
     "rule": "world_heritage", "rank": 4,          // world_heritage: order of inscription (oldest first); nirf: NIRF rank
     "metrics": {"inscribed": 1983, "category": "Cultural", "area_ha": null, "components": 1, "in_danger": false,
                 "transboundary": null},           // nirf: {"nirf_rank", "score", "year", "city"}; national_parks: {"area_km2", "notified"}
-    "x": …, "y": …, "cell": 6168, "cells": null,  // cells: always null for India (no park outlines yet)
-    "state": "DL", "county": "<district code>|null", "cbsa": "<city id>|null", "curated": false
+    "x": 1419.7, "y": 1256.3, "cell": 7123, "cells": null,  // cells: always null for India (no park outlines yet)
+    "state": "UP", "county": "<district code>|null", "cbsa": "<city id>|null", "curated": false
   }]
 }
 ```
@@ -655,7 +683,7 @@ off();   // or app.unregisterStaticLayer("roads" | layer)
 * Built-in z steps: `WATER 10`, `LAND 20` (land tiles), `GRID 30`, `GLYPHS 40` (terrain), `RIVERS_BORDERS 50`, `CITIES 60`
   (city tiles), `FOG 70` (edge mist), `RESOURCES 80` (screen-space icons), `LABELS 90` (state names). A layer with z
   between two steps draws after the lower one; equal to a step = right after it. Suggested slots: 45 terrain
-  improvements, **55 roads and rail**, 58 restricted ground / protected land hatching, **65 sites** (ports, airports,
+  improvements, **55 roads and rail**, 58 protected-land hatching, **65 sites** (ports, airports,
   wonders, plaques).
 * The cache key includes every layer's id, `visible()` and `sig()`, so toggling or restyling re-renders the cache and
   nothing else does. Errors in `draw`/`hit`/`sig`/... are logged once per layer and the layer is skipped.
@@ -701,9 +729,9 @@ hash), e.g. an advisor's "show roads and rail" button; false if no toggle has th
   `{kind: "port"|"airport"|"wonder", data}`; the
   advisors rely on that shape for map-to-dashboard links, so keep it.
 
-**Who reads which fields.** The advisors read every counties.json column after `cell`, districts.json
+**Who reads which fields.** The advisors read the counties.json columns by name, districts.json
 `cities` and `counties`, and citizens.json `cities`; the City View reads citizens.json, districts.json and infrastructure.json `cbsa`. Update `web/js/ext/advisors` and `web/js/ext/cityView`
 when renaming a field in those files.
 
-**Lenses.** Legend ticks print numbers only (plus short units: %, $, min, /km²); a longer `unit` is printed once under
-the ticks, so keep `unit` a plain phrase ("adherents per 100 residents"), not part of the number. `lens.note` is shown in the legend; `format: "category"` lenses get a swatch legend (see lenses.json).
+**Lenses.** Legend ticks print numbers only (plus short units: %, ₹, /km²); a longer `unit` is printed once under
+the ticks, so keep `unit` a plain phrase ("people / km²"), not part of the number. `lens.note` is shown in the legend; `format: "category"` lenses get a swatch legend (see lenses.json).

@@ -1,0 +1,195 @@
+"""A small, hand-made India: every source interim the builders read, for 2 states and 3 districts.
+
+NOT real data: the outlines are rectangles and the figures are round numbers. Only names, codes and city positions are
+real, because the builders look some of them up (2011 state codes, NFHS spellings).
+
+    lat 18.3 ┌─────────┬───────────┬──────────────────┐
+             │ Khammam │ Bhadradri │  Visakhapatnam   │ sea
+             │  (TS)   │   (TS)    │      (AP)        │
+    lat 16.9 └─────────┴───────────┴──────────────────┘
+        lon 79.9     80.5        81.4               83.4      + Sri Lanka, a foreign country, far to the south
+
+In 2011 both states were Andhra Pradesh (28), with two districts: Khammam (541) covered today's Khammam and Bhadradri,
+and Visakhapatnam (544) is unchanged. So the fixture has an apportioned pair ("estimate") and an "exact" district.
+"""
+
+from __future__ import annotations
+
+SOUTH, NORTH = 16.9, 18.3
+LON = {"TS1": (79.9, 80.5), "TS2": (80.5, 81.4), "AP1": (81.4, 83.4)}
+KHAMMAM, BHADRADRI, VIZAG = "TS1", "TS2", "AP1"  # district codes
+
+# People: 2011 district → (rural, urban). India is these two districts.
+PEOPLE = {"541": (2_000_000, 600_000), "544": (2_200_000, 2_000_000)}
+INDIA_POP = 6_800_000
+GROUPS = ["plantation", "mining", "manufacturing_hhi", "manufacturing", "utilities", "construction", "trade_hhi", "trade",
+          "transport", "accommodation", "information_hhi", "information", "finance_professional", "admin_public",
+          "education_health", "other_services_hhi", "other_services"]
+
+
+def rect(west, east, south=SOUTH, north=NORTH):
+    return [[[west, south], [east, south], [east, north], [west, north], [west, south]]]
+
+
+def pca(people, farm=0.2):
+    """A Primary Census Abstract record in fixed proportions."""
+    n = lambda share: round(people * share)  # noqa: E731
+    return {"No_HH": n(0.25), "TOT_P": people, "TOT_M": n(0.52), "TOT_F": n(0.48), "P_06": n(0.1), "P_LIT": n(0.63),
+            "P_SC": n(0.15), "P_ST": n(0.05), "TOT_WORK_P": n(0.45), "MAINWORK_P": n(0.4), "MAIN_CL_P": n(farm / 2),
+            "MAIN_AL_P": n(farm / 2)}
+
+
+def b04(people, farm=0.2, **groups):
+    """Main workers (40% of the people) by group: farm workers, then the rest evenly but for `groups` (shares of people)."""
+    even = (0.4 - farm - sum(groups.values())) / (len(GROUPS) - len(groups))
+    out = {"cultivators": round(people * farm / 2), "agri_labourers": round(people * farm / 2)}
+    out |= {g: round(people * groups.get(g, even)) for g in GROUPS}
+    return {"main": sum(out.values()), **out}
+
+
+def add(*recs):
+    return {k: sum(r[k] for r in recs) for k in recs[0]}
+
+
+def parts(make):
+    """{2011 district: {rural, urban, total}} from make(district, people, "rural"|"urban")."""
+    out = {}
+    for d, (r, u) in PEOPLE.items():
+        rural, urban = make(d, r, "rural"), make(d, u, "urban")
+        out[d] = {"rural": rural, "urban": urban, "total": add(rural, urban)}
+    return out
+
+
+def interims() -> dict[str, dict]:
+    """{interim name: {"vintage", "data"}}, fresh on every call."""
+    census = parts(lambda d, n, kind: pca(n, 0.3 if kind == "rural" else 0.02))
+    # Khammam's towns are full of schools and hospitals: over a third of the urban main workers.
+    work = parts(lambda d, n, kind: b04(n, 0.3) if kind == "rural" else b04(n, 0.02, **({"education_health": 0.14} if d == "541" else {})))
+    faith = parts(lambda d, n, kind: {
+        "TOT_P": n, "hindu": round(n * (0.8 if d == "541" else 0.3)), "muslim": round(n * 0.1),
+        "christian": round(n * (0.02 if d == "541" else 0.52)), "sikh": round(n * 0.005),
+        "buddhist": round(n * 0.01), "jain": round(n * 0.015), "other": round(n * 0.02), "not_stated": round(n * 0.03)})
+    homes = parts(lambda d, n, kind: {
+        k: round(n * 0.25 * s) for k, s in {"hh": 1, "tap": 0.5, "electricity": 0.9, "latrine": 0.4, "banking": 0.6,
+                                            "tv": 0.5, "computer": 0.05, "phone": 0.7, "two_wheeler": 0.2, "car": 0.02,
+                                            "no_assets": 0.15}.items()})
+    names = {"541": "Khammam", "544": "Visakhapatnam"}
+    meta = lambda recs: {d: {"state": "28", "name": names[d], **r} for d, r in recs.items()}  # noqa: E731
+    total = lambda recs, kind="total": add(*(r[kind] for r in recs.values()))  # noqa: E731
+
+    def city(id_, name, kind, people, district, towns):
+        return {"id": id_, "kind": kind, "name": name, "state": "28", **pca(people, 0.02),
+                "district_pop": {district: people}, "towns": towns}
+
+    # Elevation: a 0.05° lattice, land at 100 m with a high ridge in the north of Bhadradri, sea at -60 m to the east and south.
+    lattice = [(79.9 + 0.05 * i, 16.4 + 0.05 * j) for i in range(83) for j in range(39)]
+    alt = [(-60 if lon > 83.4 or lat < SOUTH else 1500 + 700 * ((i // 39 + i) % 2) if 80.6 < lon < 81.3 and lat > 17.9 else 100)
+           for i, (lon, lat) in enumerate(lattice)]
+
+    # Land cover at 0.1°, one character per cell from 79.0E, 19.0N: crops, trees in Bhadradri, two built-up spots, sea.
+    rows = []
+    for r in range(30):
+        lat = 19.0 - 0.1 * r - 0.05
+        row = ""
+        for c in range(50):
+            lon = 79.0 + 0.1 * c + 0.05
+            row += ("b" if (80.0 < lon < 80.3 and 17.1 < lat < 17.4) or (83.0 < lon < 83.4 and 17.5 < lat < 17.9)
+                    else "w" if lon > 83.4 or lat < SOUTH else "t" if 80.5 < lon < 81.4 else "c")
+        rows.append(row)
+
+    year = {y: None for y in ("2023-24", "2024-25", "2025-26")}
+    ages = ["0-4", "5-9", "10-14", "15-19", "20-24", "25-29", "30-34", "35-39", "40-44", "45-49", "50-54", "55-59", "60-64",
+            "65-69", "70-74", "75-79", "80+"]
+    levels = ["illiterate", "literate_no_level", "below_primary", "primary", "middle", "matric", "higher_secondary",
+              "diploma_non_technical", "diploma_technical", "graduate"]
+    place = lambda name, lon, lat, pop: {"name": name, "ascii": name, "alt": [], "lon": lon, "lat": lat, "population": pop}  # noqa: E731
+    plant = lambda name, mw, lon, lat, fuel: {  # noqa: E731
+        "name": name, "mw": mw, "lon": lon, "lat": lat, "fuel": fuel, "other_fuels": [], "year": 2002, "owner": "NTPC",
+        "source": "CEA", "generation_gwh": None, "generation_year": None}
+    road = lambda type_, rank, *pts: {"type": type_, "expressway": 0, "scalerank": rank, "lines": [list(map(list, pts))]}  # noqa: E731
+
+    data = {
+        "india_boundaries": {
+            "states": [{"code": "IN-TS", "abbr": "TS", "name": "Telangana", "type": "state", "rings": rect(79.9, 81.4)},
+                       {"code": "IN-AP", "abbr": "AP", "name": "Andhra Pradesh", "type": "state", "rings": rect(81.4, 83.4)}],
+            "districts": [{"code": c, "name": n, "state_code": s, "rings": rect(*LON[c])} for c, n, s in
+                          [(KHAMMAM, "Khammam", "IN-TS"), (BHADRADRI, "Bhadradri", "IN-TS"), (VIZAG, "Visakhapatnam", "IN-AP")]]},
+        "natural_earth": {"countries": [{"name": "Sri Lanka", "rings": rect(80.0, 81.5, 6.0, 9.5)}], "lakes": [],
+                          "rivers": [{"name": "Godavari", "rank": 3, "featurecla": "River",
+                                      "line": [[80.0, 18.0], [81.0, 17.6], [82.0, 17.0]]}]},
+        "etopo": {"lon": [p[0] for p in lattice], "lat": [p[1] for p in lattice], "alt": alt},
+        "worldcover": {"west": 79.0, "north": 19.0, "res": 10, "cols": 50, "rows": rows,
+                       "legend": {".": 0, "t": 10, "c": 40, "b": 50, "w": 80}},
+        "datameet_districts_2011": {"districts": [
+            {"code": "541", "state": "28", "name": "Khammam", "rings": rect(79.9, 81.4)},
+            {"code": "544", "state": "28", "name": "Visakhapatnam", "rings": rect(81.4, 83.4)}]},
+        "census2011_pca": {
+            "nation": {k: total(census, k) for k in ("total", "rural", "urban")}, "districts": meta(census),
+            "uas": [city("28-802947", "Visakhapatnam (M Corp.)", "town", 1_700_000, "544", ["Visakhapatnam (M Corp.)"]),
+                    city("28-502300000", "Khammam UA", "ua", 260_000, "541", ["Khammam (M)"]),
+                    city("28-802900", "Kothagudem (M)", "town", 120_000, "541", ["Kothagudem (M)"])]},
+        "census2011_b04": {"groups": ["cultivators", "agri_labourers", *GROUPS], "districts": meta(work),
+                           "states": {"28": {k: total(work, k) for k in ("total", "rural", "urban")}}},
+        "census2011_c01": {"districts": meta(faith)},
+        "census2011_hl": {"districts": meta(homes)},
+        "census2011_a02": {"districts": {"541": {"p2001": 2_500_000, "p2011": 2_600_000},
+                                         "544": {"p2001": 3_500_000, "p2011": 4_200_000}}},
+        # Class I city tables: the UA of Khammam has none, so its age and education rows must be null.
+        "census2011_cities": {"cities": {"28-802947": {
+            "name": "Visakhapatnam (M Corp.)", "age": {a: 100_000 for a in ages}, "education": {e: 90_000 for e in levels}}}},
+        "geonames_cities": {"places": [place("Visakhapatnam", 83.20161, 17.68009, 1_700_000),
+                                       place("Khammam", 80.15143, 17.24767, 260_000),
+                                       place("Kothagudem", 80.61889, 17.55107, 120_000)]},
+        # 2025-26 is reported by one of two states, so 2024-25 is the year to use.
+        "rbi_gsdp": {"years": list(year),
+                     "gsdp": {"IN-TS": {**year, "2023-24": 14e12, "2024-25": 16e12},
+                              "IN-AP": {**year, "2023-24": 14e12, "2024-25": 15e12, "2025-26": 17e12}},
+                     "pc_nsdp": {"IN-TS": {**year, "2023-24": 350_000.0, "2024-25": 380_000.0}, "IN-AP": {**year, "2024-25": 266_000.0}}},
+        "population_projections": {"nation": {"2011": 6_800_000, "2026": 7_730_000},
+                                   "states": {"IN-TS": {"2011": 2_600_000, "2026": 2_900_000},
+                                              "IN-AP": {"2011": 4_200_000, "2026": 4_830_000}}},
+        # The survey, the MPI and the flood index each miss a district: Visakhapatnam has no survey or MPI row (null);
+        # Bhadradri has no MPI or flood row (its 2011 parent's figure).
+        "nfhs5_districts": {"districts": [
+            {"state": "IN-TS", "name": "Khammam", "stunting": 25.0, "institutional_births": 99.0, "clean_fuel": 80.0, "sanitation": 75.0},
+            {"state": "IN-TS", "name": "Bhadradri Kothagudem", "stunting": 35.0, "institutional_births": 90.0, "clean_fuel": 60.0,
+             "sanitation": 65.0}]},
+        "niti_mpi": {"districts": [{"state": "IN-TS", "name": "Khammam", "headcount": 4.0}]},
+        "flood_severity": {"districts": [{"state": "IN-TS", "name": "Khammam", "dfsi": 9.0},
+                                         {"state": "IN-AP", "name": "Visakhapatnam", "dfsi": 14.5}]},
+        "ibtracs_ni": {"first_season": 1990, "last_season": 2025, "cyclonic_kt": 34, "storms": [
+            {"sid": "2014279N11096", "season": 2014, "name": "HUDHUD", "points": [[85.0, 16.5, 95], [83.3, 17.7, 100], [82.5, 18.7, 50]]}]},
+        "usgs_earthquakes": {"start": "1976-01-01", "end": "2025-12-31", "min_mag": 5.0,
+                             "quakes": [{"id": "q1", "lon": 80.7, "lat": 17.9, "mag": 5.3}]},
+        # Over the size threshold: Simhadri, the coalfield, and the two wind farms of one hex together. Under it: the small coal plant.
+        "wri_gppd": {"plants": [plant("SIMHADRI", 2000, 83.09, 17.59, "coal"), plant("SMALL COAL", 90, 80.7, 17.6, "coal"),
+                                plant("WIND A", 70, 82.0, 17.5, "wind"), plant("WIND B", 60, 82.01, 17.5, "wind")]},
+        "coal_directory": {"as_of": "2025-04-01", "positions": {"Godavari Valley": {"lon": 80.62, "lat": 17.55}},
+                           "fields": [{"field": "Godavari Valley", "state": "Telangana", "proved_mt": 11000.0, "total_mt": 23000.0},
+                                      {"field": "Godavari Valley", "state": "Andhra Pradesh", "proved_mt": 1000.0, "total_mt": 4000.0}]},
+        "ppac_oil_gas": {"years": ["2024-25", "2025-26"], "crude_tmt": {}, "positions": {"KG offshore": {
+            "name": "Krishna–Godavari offshore", "state": "AP", "lon": 82.4, "lat": 16.6, "offshore": True, "note": None}},
+                         "gas_mmscm": {"KG offshore": {"kind": "offshore", "2024-25": 11000.0, "2025-26": 10500.0}}},
+        "metal_mines": {"mines": [{"type": "bauxite", "name": "Araku", "state": "Andhra Pradesh", "lon": 82.9, "lat": 18.2}]},
+        # The last road is in Sri Lanka and must not be drawn.
+        "natural_earth_roads": {"roads": [road("Major Highway", 3, (80.0, 17.3), (81.5, 17.5), (83.2, 17.7)),
+                                          road("Major Highway", 3, (80.2, 7.0), (81.2, 9.0))],
+                                "rail": [{"scalerank": 6, "lines": [[[80.1, 17.2], [83.2, 17.7]]]}]},
+        "osm_highways": {"points": [["NH16", 17.3 + 0.4 * k / 200, 80.0 + 3.2 * k / 200] for k in range(201)]},
+        "mopsw_ports": {"year": "2024-25", "ports": [{
+            "id": "Visakhapatnam", "name": "Visakhapatnam Port", "state": "AP", "lon": 83.29, "lat": 17.69, "tons": 82_000_000,
+            "overseas": 60_000_000, "coastal": 22_000_000, "tons_prev": 81_000_000, "rank": 1}]},
+        "aai_airports": {"year": "2024-25", "airports": [
+            {"id": "VTZ", "aai_name": "VISAKHAPATNAM", "name": "Visakhapatnam Airport", "city": "Visakhapatnam", "lon": 83.2245,
+             "lat": 17.7211, "passengers": 2_900_000, "passengers_prev": 2_800_000},
+            {"id": "XXX", "aai_name": "TINY", "name": "Tiny", "city": "Tiny", "lon": 81.0, "lat": 17.5, "passengers": 5_000,
+             "passengers_prev": 0}]},
+        "unesco_whc": {"sites": [{"id": 1570, "name": "Kakatiya Rudreshwara (Ramappa) Temple, Telangana", "category": "Cultural",
+                                  "inscribed": 2021, "area_ha": None, "danger": False, "transboundary": False,
+                                  "countries": ["India"], "points": [[79.96, 18.24]]}]},
+        "national_parks": {"parks": [{"name": "Papikonda", "state": "Andhra Pradesh", "year": 2008, "area_km2": 1012.9}],
+                           "positions": {"Papikonda": {"name": "Papikonda National Park", "lon": 81.6, "lat": 17.483}}},
+        "nirf": {"year": 2025, "institutions": [{"id": "IR-1", "name": "Andhra University", "city": "Visakhapatnam",
+                                                 "state": "Andhra Pradesh", "score": 60.0, "rank": 1}]},
+    }
+    return {name: {"name": name, "vintage": "hand-made", "files": ["x.csv"], "data": d} for name, d in data.items()}

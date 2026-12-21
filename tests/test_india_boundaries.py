@@ -53,7 +53,7 @@ class PendingTest(unittest.TestCase):
         self.assertFalse(set(builders) & set(PENDING_BUILDERS))
 
     def test_no_us_sources_or_builders_left(self):
-        """Phase 6 deleted the last US source and builder."""
+        """Phase 6 deleted the last source and builder of usaciv's US data."""
         self.assertEqual(PENDING_SOURCES, {})
         self.assertEqual(PENDING_BUILDERS, {})
 

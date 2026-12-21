@@ -31,7 +31,7 @@ PRODUCES = ["counties.json"]
 CENSUS = "census2011_pca"
 B04 = "census2011_b04"
 LAND = {  # output key → (world pct key, label, description)
-    "forest": ("forest", "Forest", "Share of the district's land under tree cover or mangroves (ESA WorldCover 10, 95)"),
+    "forest": ("forest", "Forest", "Share of the district's land under tree cover (ESA WorldCover 10; mangroves are not counted)"),
     "crop": ("crop", "Cropland", "Share of the district's land in cropland (ESA WorldCover 40)"),
     "grass": ("grass", "Grassland", "Share of the district's land in grassland, moss or lichen (ESA WorldCover 30, 100)"),
     "developed": ("developed", "Built-up", "Share of the district's land that is built up (ESA WorldCover 50)"),

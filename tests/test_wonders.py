@@ -56,6 +56,14 @@ class HeritageTest(unittest.TestCase):
         self.assertEqual(wonders._short_inst("Jadavpur University"), "Jadavpur University")
 
 
+    def test_corrected_position_and_danger(self):
+        whc = {"sites": [whs(944, "Mountain Railways of India", "Cultural", 1999, [[76.9, 30.8]]),
+                         {**whs(1, "Fort", "Cultural", 2000, [[78.0, 27.2]]), "danger": True}]}
+        with mock.patch.object(wonders, "_at", fake_at), mock.patch.object(wonders, "WHC_POSITION", {"944": (88.3, 27.0)}):
+            out, _ = wonders.heritage(None, None, whc)
+        self.assertEqual([(w["state"], w["metrics"]["in_danger"]) for w in out], [("BB", False), ("AA", True)])
+
+
 class UniversityRuleTest(unittest.TestCase):
     PLACES = [{"name": "Aurangabad", "ascii": "Aurangabad", "alt": [], "lon": 75.3, "lat": 19.9, "population": 1_000_000},
               {"name": "Aurangabad", "ascii": "Aurangabad", "alt": [], "lon": 84.4, "lat": 24.8, "population": 100_000},
@@ -72,6 +80,11 @@ class UniversityRuleTest(unittest.TestCase):
             out = wonders.universities(None, None, self.nirf(*rows), self.PLACES, self.STATES)
         self.assertEqual([(w["name"], w["rank"], w["state"]) for w in out], [("U1", 1, "AA"), ("U2", 2, "BB")])
         self.assertEqual(out[0]["metrics"], {"nirf_rank": 1, "score": 50.0, "year": 2025, "city": "Aurangabad"})
+
+    def test_a_known_campus_beats_the_city_centre(self):
+        with mock.patch.object(wonders, "_at", fake_at), mock.patch.object(wonders, "CAMPUS", {"IR-0": (75.9, 28.1)}):
+            out = wonders.universities(None, None, self.nirf(("U", "Pilani", "Maharashtra", 1)), self.PLACES, self.STATES)
+        self.assertEqual((out[0]["x"], out[0]["y"]), (75.9, 28.1))
 
     def test_a_city_not_in_its_state_is_an_error(self):
         with mock.patch.object(wonders, "_at", fake_at), self.assertRaises(ValueError):
@@ -92,11 +105,11 @@ def good_doc():
                   {"id": "nirf", "kind": "university", "kinds": ["university"], "text": "t"}],
         "wonders": [{"id": f"whc-{k}", "name": "P", "short": "P", "kind": "landmark" if k % 2 else "natural",
                      "rule": "world_heritage", "rank": k, "metrics": {"inscribed": 1983}, "x": 1.0, "y": 1.0, "cell": 0,
-                     "cells": None, "county": "01001", "cbsa": "07-500100000", "state": "AL", "curated": False}
+                     "cells": None, "county": "D1", "cbsa": "07-500100000", "state": "GA", "curated": False}
                     for k in range(1, 6)]
                    + [{"id": "nirf-1", "name": "U", "short": "U", "kind": "university", "rule": "nirf", "rank": 1,
                        "metrics": {"nirf_rank": 1}, "x": 1.0, "y": 1.0, "cell": 0, "cells": None, "county": None,
-                       "cbsa": None, "state": "AL", "curated": False}],
+                       "cbsa": None, "state": "GA", "curated": False}],
     }
 
 
@@ -125,7 +138,7 @@ class WondersCheckTest(unittest.TestCase):
             "kind not in kinds": lambda d: d["wonders"][0].update(kind="university"),
             "rank": lambda d: d["wonders"][1].update(rank=1),
             "duplicate id": lambda d: d["wonders"][1].update(id="whc-1"),
-            "state": lambda d: d["wonders"][0].update(state="TX"),
+            "state": lambda d: d["wonders"][0].update(state="ZZ"),
             "district": lambda d: d["wonders"][0].update(county="99999"),
             "cbsa": lambda d: d["wonders"][0].update(cbsa="99999"),
             "far": lambda d: d["wonders"][0].update(x=5000.0),

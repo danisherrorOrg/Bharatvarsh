@@ -17,7 +17,7 @@ HEX_AREA = 1.5 * math.sqrt(3) * 25.0**2
 
 
 def dataset():
-    """Grid 3×2: cells 0, 1, 3, 4 are state 0 (counties 0/1), cell 2 is ocean, cell 5 Canada."""
+    """Grid 3×2: cells 0, 1, 3, 4 are state 0 (districts 0/1), cell 2 is ocean, cell 5 foreign land."""
     owner = [0, 0, -1, 0, 0, -2]
     world = {
         "version": 2, "grid": {"radius": 25.0, "cols": 3, "rows": 2}, "width": 120.0, "height": 60.0, "margin": 0,
@@ -31,31 +31,31 @@ def dataset():
             "cover": [{"id": 0, "key": "none", "name": "None"}]
             + [{"id": i, "key": k, "name": k, "color": "#123456"} for i, k in enumerate(check.COVER_KEYS) if i],
         },
-        "states": [{"code": "IN-AL", "abbr": "AL", "name": "Alabama", "type": "state"},
-                   {"code": "IN-AK", "abbr": "AK", "name": "Alaska", "type": "ut"}],
-        "counties": [{"code": "01001", "name": "A County", "state": "IN-AL"}, {"code": "01003", "name": "B County", "state": "IN-AL"}],
+        "states": [{"code": "IN-GA", "abbr": "GA", "name": "Goa", "type": "state"},
+                   {"code": "IN-PY", "abbr": "PY", "name": "Puducherry", "type": "ut"}],
+        "counties": [{"code": "D1", "name": "A District", "state": "IN-GA"}, {"code": "D3", "name": "B District", "state": "IN-GA"}],
         "rivers": [{"name": "Big", "rank": 1, "pts": [1.0, 1.0, 50.0, 30.0]}],
     }
     # Ranks: equal values keep population order; Small has the higher GDP per person (same GDP, fewer people).
     city_ranks = {"population": 1, "gdp": 1, "gdp_per_capita": 2, "growth": 1,
                   **{k: (None if v is None else 1) for k, v in YIELDS.items()}}
     cities = [
-        {"id": "07-500100000", "name": "Big", "full": "Big, AL", "states": ["AL"], "metro": True, "capital": True,
-         "x": 1.0, "y": 1.0, "cell": 0, **ECON, "counties": ["01001"], "footprint": [0, 1],
+        {"id": "07-500100000", "name": "Big", "full": "Big UA", "states": ["GA"], "metro": True, "capital": True,
+         "x": 1.0, "y": 1.0, "cell": 0, **ECON, "counties": ["D1"], "footprint": [0, 1],
          "pop_series": {"2020": 990, "2021": 995, "2025": 1020}, "ranks": city_ranks, "peers": ["07-800001"]},
-        {"id": "07-800001", "name": "Small", "full": "Small, AL", "states": ["AL"], "metro": False, "capital": False,
-         "x": 40.0, "y": 40.0, "cell": 4, **ECON, "population": 10, "counties": ["01003"], "footprint": [3, 4],
+        {"id": "07-800001", "name": "Small", "full": "Small (town)", "states": ["GA"], "metro": False, "capital": False,
+         "x": 40.0, "y": 40.0, "cell": 4, **ECON, "population": 10, "counties": ["D3"], "footprint": [3, 4],
          "pop_series": None, "ranks": {k: (None if v is None else (1 if k == "gdp_per_capita" else 2))
                                        for k, v in city_ranks.items()}, "peers": ["07-500100000"]},
     ]
-    # Two states, so ranks have an order to check. Yields: AL > AK except culture (null in both).
+    # Two states, so ranks have an order to check. Yields: GA > PY except culture (null in both).
     ranks = {k: (None if v is None else 1) for k, v in YIELDS.items()}
     small = {k: (None if v is None else v / 2) for k, v in YIELDS.items()}
     land = {k: (0.5 if k == "forest" else 0.0) for k in check.PCT_KEYS}
     energy = {"unit": "MW", "total": 100, "by_type": {"nuclear": 100}, "sites": {"nuclear": 1}, "note": "mapped sites only"}
-    states = [{"code": "IN-AL", "abbr": "AL", "name": "Alabama", "type": "state", **ECON, "ranks": ranks,
+    states = [{"code": "IN-GA", "abbr": "GA", "name": "Goa", "type": "state", **ECON, "ranks": ranks,
                "label": {"x": 10, "y": 10, "angle": 0, "size": 12}, "land": land, "energy": energy},
-              {"code": "IN-AK", "abbr": "AK", "name": "Alaska", "type": "ut", **ECON, "yields": small,
+              {"code": "IN-PY", "abbr": "PY", "name": "Puducherry", "type": "ut", **ECON, "yields": small,
                "ranks": {k: (None if v is None else 2) for k, v in ranks.items()}, "land": None,
                "energy": {**energy, "total": 0, "by_type": {"nuclear": 0}, "sites": {"nuclear": 0}}}]
     nation = {"vintage": "Census 2011", "year": 2011, "gdp_vintage": None, "nation": ECON, "industries": {"agriculture": "Agriculture"},
@@ -73,19 +73,19 @@ def dataset():
     resources = {"types": [{"id": "nuclear", "name": "Nuclear", "category": "energy", "emoji": "*", "icon": "r-n", "color": "#e8d44d",
                             "unit": "MW", "description": "≥ 1 MW", "source": "census2011_pca"}],
                  "items": [{"type": "nuclear", "name": "P", "x": 5.0, "y": 5.0, "cell": 0, "value": 100, "detail": "",
-                            "state": "AL", "cbsa": "07-500100000"}],
+                            "state": "GA", "county": "D1", "cbsa": "07-500100000"}],
                  "summary": {"note": "mapped sites only", "national": {"nuclear": {"count": 1, "value": 100, "unit": "MW"}},
-                             "states": {"AL": {"nuclear": {"count": 1, "value": 100, "unit": "MW"}}}}}
+                             "states": {"GA": {"nuclear": {"count": 1, "value": 100, "unit": "MW"}}}}}
     county_fields = [{"key": k, "label": k, "format": f, "unit": None, "higher_is": "neutral", "source": "census2011_pca",
                       "description": "d"}
                      for k, f in [("code", "text"), ("name", "text"), ("state", "text"), ("population", "int"),
                                   ("land_km2", "km2"), ("density", "float"), ("literacy", "pct"), ("city", "text"),
                                   ("gold", "inr"), ("method", "text")]]
     counties = {"vintage": "Census 2011", "fields": county_fields, "columns": [f["key"] for f in county_fields],
-                "rows": [["01001", "A County", "AL", 1000, 100.0, 10.0, 0.72, "07-500100000", 1e9, "exact"],
-                         ["01003", "B County", "AL", 2000, 50.0, 40.0, None, None, None, "estimate"]]}
+                "rows": [["D1", "A District", "GA", 1000, 100.0, 10.0, 0.72, "07-500100000", 1e9, "exact"],
+                         ["D3", "B District", "GA", 2000, 50.0, 40.0, None, None, None, "estimate"]]}
     interim = {
-        "_world": {"data": {"counties": ["01001", "01003"], "county_samples": [[0] * 7, [0] * 7, [], [1] * 7, [1] * 7, []]}},
+        "_world": {"data": {"counties": ["D1", "D3"], "county_samples": [[0] * 7, [0] * 7, [], [1] * 7, [1] * 7, []]}},
     }
     return {"world.json": world, "cities.json": cities, "states.json": states, "nation.json": nation,
             "lenses.json": lenses, "sources.json": sources, "resources.json": resources, "counties.json": counties}, interim
@@ -104,7 +104,7 @@ class CheckTest(unittest.TestCase):
                 (idir / f"{name}.json").write_text(json.dumps(doc))
             # The world builder's boundary rule needs a real India grid, not this 3×2 toy (tests/test_world_boundary.py).
             checks = [(n, fn) for n, fn in check.builder_checks() if n != "world"]
-            return check.run(wd, idir, quiet=True, builder_checks_=checks)
+            return check.run(wd, idir, quiet=True, builder_checks_=checks, india=None)
 
     def levels(self, rep, level):
         return [m for lv, m in rep.lines if lv == level]
@@ -133,9 +133,9 @@ class CheckTest(unittest.TestCase):
         res["types"].append({**res["types"][0], "id": "oil", "unit": "thousand t/yr"})
         res["items"].append({**res["items"][0], "type": "oil", "value": 5000})
         res["summary"]["national"]["oil"] = {"count": 1, "value": 5000, "unit": "thousand t/yr"}
-        res["summary"]["states"]["AL"]["oil"] = {"count": 1, "value": 5000, "unit": "thousand t/yr"}
+        res["summary"]["states"]["GA"]["oil"] = {"count": 1, "value": 5000, "unit": "thousand t/yr"}
         self.assertFalse(self.run_check(web, interim).failed)
-        res["summary"]["national"]["oil"]["value"] = None  # oil production adds up (US play areas did not)
+        res["summary"]["national"]["oil"]["value"] = None  # oil production adds up
         self.assertTrue(self.run_check(web, interim).failed)
 
     def test_missing_required_fails(self):
@@ -181,7 +181,7 @@ class CheckTest(unittest.TestCase):
             "metro not a bool": lambda w: w["cities.json"][0].__setitem__("metro", "yes"),
             "capital not a bool": lambda w: w["cities.json"][1].__setitem__("capital", 0),
             "river rank not int": lambda w: w["world.json"]["rivers"][0].__setitem__("rank", "x"),
-            "pct on non-US cell": lambda w: w["world.json"]["pct"]["forest"].__setitem__(5, 30),
+            "pct on foreign cell": lambda w: w["world.json"]["pct"]["forest"].__setitem__(5, 30),
             "growth over 300%": lambda w: w["cities.json"][0].__setitem__("growth", 4.0),
             "growth as percent": lambda w: w["states.json"][0].__setitem__("growth", 31.0),
             "growth_years reversed": lambda w: w["cities.json"][0].__setitem__("growth_years", [2026, 2011]),
@@ -217,10 +217,13 @@ class CheckTest(unittest.TestCase):
             # resources state / cbsa / summary
             "resource unknown state": lambda w: w["resources.json"]["items"][0].__setitem__("state", "ZZ"),
             "resource unknown cbsa": lambda w: w["resources.json"]["items"][0].__setitem__("cbsa", "07-999"),
+            "resource unknown district": lambda w: w["resources.json"]["items"][0].__setitem__("county", "D9"),
+            "resource missing district": lambda w: w["resources.json"]["items"][0].pop("county"),
+            "US lens format": lambda w: w["lenses.json"]["lenses"][0].__setitem__("format", "usd"),
             "resource missing cbsa": lambda w: w["resources.json"]["items"][0].pop("cbsa"),
             "summary missing": lambda w: w["resources.json"].pop("summary"),
             "summary count off": lambda w: w["resources.json"]["summary"]["national"]["nuclear"].__setitem__("count", 2),
-            "summary value off": lambda w: w["resources.json"]["summary"]["states"]["AL"]["nuclear"].__setitem__("value", 5),
+            "summary value off": lambda w: w["resources.json"]["summary"]["states"]["GA"]["nuclear"].__setitem__("value", 5),
             "summary missing state": lambda w: w["resources.json"]["summary"].__setitem__("states", {}),
             # counties.json
             "county columns vs fields": lambda w: w["counties.json"]["columns"].reverse(),
@@ -283,28 +286,28 @@ class CheckTest(unittest.TestCase):
         self.assertIn("lens density: 25.0%", warns)
 
     def test_partial_land_share(self):
-        """Cells half covered by county samples count half their area."""
+        """Cells half covered by district samples count half their area."""
         web, interim = dataset()
         interim["_world"]["data"]["county_samples"][0] = [0, 0, 0, -1, -1, -1, 0]  # 4/7 land
         rep = self.run_check(web, interim)
         self.assertTrue(any("density conservation" in m for m in self.levels(rep, "WARN")))
 
     def _add_unsampled_county(self, web, interim, pop):
-        interim["_world"]["data"]["counties"].append("01005")
-        web["world.json"]["counties"].append({"code": "01005", "name": "C County", "state": "IN-AL"})
-        web["counties.json"]["rows"].append(["01005", "C County", "AL", pop, 10.0, pop / 10, None, None, None, "exact"])
+        interim["_world"]["data"]["counties"].append("D5")
+        web["world.json"]["counties"].append({"code": "D5", "name": "C District", "state": "IN-GA"})
+        web["counties.json"]["rows"].append(["D5", "C District", "GA", pop, 10.0, pop / 10, None, None, None, "exact"])
 
     def test_unsampled_county_placed_is_noted(self):
-        """The lens carries the unsampled county's people (ratio exactly 1), so the line is only a NOTE."""
+        """The lens carries the unsampled district's people (ratio exactly 1), so the line is only a NOTE."""
         web, interim = dataset()
         self._add_unsampled_county(web, interim, 1000.0)
-        web["lenses.json"]["lenses"][0]["values"][0] *= 2  # cells 0/1 now carry 2000 = counties 01001 + 01005
+        web["lenses.json"]["lenses"][0]["values"][0] *= 2  # cells 0/1 now carry 2000 = counties D1 + D5
         web["lenses.json"]["lenses"][0]["values"][1] *= 2
         rep = self.run_check(web, interim)
         self.assertTrue(any("hit by no sample" in m and "consistent" in m for m in self.levels(rep, "NOTE")))
 
     def test_dropped_unsampled_county_warns(self):
-        """A county dropped by the builders: the ratio is short by exactly its share, so the check can't vouch for it."""
+        """A district dropped by the builders: the ratio is short by exactly its share, so the check can't vouch for it."""
         web, interim = dataset()
         self._add_unsampled_county(web, interim, 5.0)  # 0.17%: inside CONSERVATION_TOLERANCE, so only this line can tell
         rep = self.run_check(web, interim)

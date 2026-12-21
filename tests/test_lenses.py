@@ -39,6 +39,15 @@ class SpreadTest(unittest.TestCase):
         self.assertIsNone(out[2])
 
 
+class DomainTest(unittest.TestCase):
+    def test_percentiles_rounded_outward_and_never_zero_width(self):
+        self.assertEqual(lenses.percentile_domain([None, *range(1, 101)], False), [2, 98])
+        self.assertEqual(lenses.percentile_domain([0, 0, 5, 7], True), [5, 7])  # no zeros on a log scale
+        self.assertEqual(lenses.percentile_domain([0.15] * 5, False), [0.15, 0.3])
+        self.assertEqual(lenses.percentile_domain([0, 0], False), [0, 1])
+        self.assertIsNone(lenses.percentile_domain([None], False))
+
+
 class HazardsTest(unittest.TestCase):
     def setUp(self):
         from pipeline.core.hexgrid import HexGrid
@@ -60,6 +69,15 @@ class HazardsTest(unittest.TestCase):
         self.assertEqual(counts[i], 1)
         far = self.grid.index(15, 2)
         self.assertEqual(counts[far], 0)  # a real zero on land, not null
+
+    def test_the_radius_is_a_circle_not_a_box(self):
+        cx, cy = self.grid.center(15, 15)
+        i = self.grid.index(15, 15)
+        for d, want in ((90, 0), (65, 1)):  # 127 km and 92 km off, diagonally
+            storm = {"points": [[cx + d, cy + d, 40], [cx + d + 1, cy + d + 1, 40]]}
+            self.assertEqual(lenses.cyclone_counts(self.grid, self.proj, self.owner, [storm], 34, 100)[i], want)
+            quake = {"lon": cx + d, "lat": cy + d}
+            self.assertEqual(lenses.quake_counts(self.grid, self.proj, self.owner, [quake], 100)[i], want)
 
     def test_quakes_within_radius(self):
         cx, cy = self.grid.center(10, 10)

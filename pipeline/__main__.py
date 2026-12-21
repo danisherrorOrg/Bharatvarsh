@@ -41,11 +41,11 @@ from .sources import PENDING as PENDING_SOURCES
 
 
 def _pick(names, registry, kind, pending=None):
-    """The named entries, or with no names every entry that is not pending (US data awaiting a TODO.md phase)."""
+    """The named entries, or with no names every entry that is not pending (awaiting a replacement, see TODO.md)."""
     if not names:
         skipped = [n for n in registry if n in (pending or {})]
         if skipped:
-            print(f"[{kind}] skipping {len(skipped)} pending (US data, see TODO.md): {', '.join(skipped)}")
+            print(f"[{kind}] skipping {len(skipped)} pending (see TODO.md): {', '.join(skipped)}")
         return [n for n in registry if n not in skipped]
     unknown = [n for n in names if n not in registry]
     if unknown:

@@ -4,6 +4,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from pipeline.build import infrastructure as infra
 from pipeline.core.hexgrid import HexGrid
@@ -89,6 +90,40 @@ class RoadsTest(unittest.TestCase):
         self.assertTrue(any(r[2] == 1 for r in roads))
         self.assertFalse(any(GRID.col_row(r[0])[1] == 1 for r in roads), "low-rank roads are left out")
 
+    def test_rail_tiers_and_land_rules(self):
+        owner = [0] * GRID.size
+        owner[GRID.index(9, 5)] = -2
+        y, y2 = centre(GRID.index(0, 5))[1], centre(GRID.index(0, 7))[1]
+        ne = {"rail": [{"scalerank": infra.RAIL_MAIN_SCALERANK, "lines": [[(1.0, y), (190.0, y)]]},
+                       {"scalerank": infra.RAIL_MAIN_SCALERANK + 1, "lines": [[(1.0, y2), (100.0, y2)]]}]}
+        rail = infra.build_rail(GRID, IdentityProj(), owner, ne, NoForeign())
+        tiers = {GRID.col_row(a)[1]: t for a, b, t in rail if GRID.col_row(a)[1] == GRID.col_row(b)[1]}
+        self.assertEqual(tiers, {5: 0, 7: 1})
+        self.assertFalse(any(owner[c] == -2 for a, b, _ in rail for c in (a, b)))
+
+    def test_a_line_stops_at_a_foreign_outline_inside_a_shared_hex(self):
+        class East:  # a foreign country east of x = 100, whose hexes are not marked foreign (sea, or shared with India)
+            def locate(self, x, y):
+                return 0 if x >= 100 else -1
+
+        y = centre(GRID.index(0, 5))[1]
+        ne = {"roads": [{"type": "Major Highway", "expressway": 0, "scalerank": 3, "lines": [[(1.0, y), (190.0, y)]]}],
+              "rail": [{"scalerank": 1, "lines": [[(1.0, y), (190.0, y)]]}]}
+        for links in (infra.build_roads(GRID, IdentityProj(), [0] * GRID.size, ne, East()),
+                      infra.build_rail(GRID, IdentityProj(), [0] * GRID.size, ne, East())):
+            self.assertTrue(links)
+            self.assertLess(max(centre(c)[0] for l in links for c in l[:2]), 100 + GRID.radius)
+
+    def test_ports_and_airports(self):
+        at = {"x": 1.0, "y": 1.0, "cell": 0, "state": "TS", "county": "D1", "cbsa": None}  # the hex is Telangana's
+        port = {"id": "P", "name": "P", "state": "AP", "lon": 0, "lat": 0, "tons": 1, "overseas": 1, "coastal": 0, "tons_prev": 1, "rank": 1}
+        air = lambda i, n, prev: {"id": i, "name": i, "city": i, "aai_name": i, "lon": 0, "lat": 0, "passengers": n, "passengers_prev": prev}  # noqa: E731
+        with mock.patch.object(infra, "_at", lambda *a: dict(at)):
+            ports = infra.build_ports(None, {"year": "2024-25", "ports": [port]})
+            airports, _ = infra.build_airports(None, {"year": "2024-25", "airports": [air("NEW", 200_000, 0), air("BIG", 900_000, 800_000)]})
+        self.assertEqual(ports[0]["state"], "AP")  # the state the ministry files it under
+        self.assertEqual([(a["id"], a["passengers_prev"]) for a in airports], [("BIG", 800_000), ("NEW", None)])  # opened this year: null
+
     def test_hub_classes(self):
         self.assertEqual([infra._hub(n) for n in (79_000_000, 10_000_000, 2_000_000, 150_000)], ["L", "L", "M", "S"])
         self.assertEqual(set(infra.HUBS), {"L", "M", "S"})
@@ -152,7 +187,7 @@ class CheckTest(unittest.TestCase):
             d["airports"][0]["cbsa"] = "99999"
 
         def bad_state(d):
-            d["ports"][0]["state"] = "TX"
+            d["ports"][0]["state"] = "ZZ"
 
         def missing_key(d):
             del d["airports"]

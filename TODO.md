@@ -578,18 +578,32 @@ at ×1.4 and Nagda a "Tourist town" on 699 workers; both are "Diversified" now, 
 
 ---
 
-## Phase 8: Data contracts, checks and tests
+## Phase 8: Data contracts, checks and tests ✅
 
-- [ ] Update `docs/DATA_CONTRACTS.md` for every changed file shape (IDs, field names, removed files).
-- [ ] `pipeline/check.py`: update the expected files and ranges (for example population totals near 1.21 billion
-      for 2011, 36 states/UTs, 735 or 640 districts). Add the **boundary check** from Phase 0.
-- [ ] Rewrite or delete the tests: `test_county_lenses`, `test_districts`, `test_gdp_fill`, `test_wonders`,
-      `test_infrastructure`, `test_citizens`, `test_growth`, `test_city_view`, `test_builders`,
-      `test_builder_checks`. Delete `test_military` and `test_trade`.
-- [ ] Commit small, hand-made India fixtures (for example 2 states and 3 districts) for the builder tests.
-- [ ] Run everything: `uv run python -m unittest discover -s tests` and `uv run python -m pipeline all` (exit 0, no FAIL).
+- [x] Update `docs/DATA_CONTRACTS.md` for every changed file shape. All 12 files were compared with it key by key; the examples now
+      hold real rows (Mumbai, Surat, Telangana), and a new section says what a full India build must contain.
+      `tests/test_contracts.py` fails if the district columns, lenses, resource types, city districts or yields drift from it.
+- [x] `pipeline/check.py`: `check_india` compares the build with the `INDIA` table (states, districts, the 640 districts of 2011,
+      people, cities, GSDP, land area within 0.5%, all 12 files and lenses) and with itself: nation = Σ states = Σ districts, GSDP
+      against income per person, every city on a hex of its state. The list is in `docs/DATA_CONTRACTS.md`. The **boundary check**
+      (since Phase 3, in the world builder's `check()`) tests 14 points now, not 3. A malformed file is a FAIL, not a crash.
+- [x] Rewrite or delete the tests. Most were rewritten with their builders in Phases 4–6, and `test_military`, `test_trade`,
+      `test_gdp_fill` and `test_growth` were already deleted. `test_county_lenses` is now `test_lenses`, and the toy
+      dataset in `test_check.py` no longer uses Alabama, Alaska and Canada.
+- [x] Small, hand-made India fixture: `tests/mini_india.py` (Telangana and Andhra Pradesh, 3 districts, one 2011 district
+      split in two; rectangles and round numbers, not real data). `tests/test_mini_india.py` runs **every** builder on it, then `check`.
+      It found a bug: a lens with one value everywhere got a colour domain of zero width (`lenses.percentile_domain`).
+- [x] Run everything (2026-12-21): 246 tests pass; `pipeline all --offline` exits 0 with 63 PASS, 0 WARN, 0 FAIL. No figure in the
+      rebuilt data changed, only three texts: the energy note (it quoted the US version's thresholds) and the Forest
+      lens and column (they said mangroves count as forest; they count as wetland).
 
-**Done when:** all tests pass and `pipeline check` shows only PASS and NOTE lines.
+**Done when:** all tests pass and `pipeline check` shows only PASS and NOTE lines. (done 2026-12-21)
+
+A second agent checked Phase 8 (2026-12-21) by breaking the code and the data on purpose; its findings were fixed the same day: the boundary check missed the loss of Hunza,
+the Siachen, most of Aksai Chin or Walong as long as its three points stayed; `check` passed with a state's people null
+or two states' GSDP swapped; the tests missed swapped district columns; about ten contract lines were out of date.
+Its 115 code changes were replayed after the fixes: the tests catch 110 (60 before) and `check` two more; the other three
+change no output. Still not caught: two districts of one state whose whole rows are swapped (nothing in the build says which is which).
 
 ---
 
