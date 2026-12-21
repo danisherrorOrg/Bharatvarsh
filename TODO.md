@@ -675,7 +675,7 @@ finding things and understanding them, most important first.
 
 ---
 
-## Phase 11: All the water bodies
+## Phase 11: All the water bodies ✅
 
 The map had a few dozen coarse rivers and only the lakes big enough to fill a hex.
 
@@ -685,10 +685,60 @@ The map had a few dozen coarse rivers and only the lakes big enough to fill a he
       tried and dropped: its licence forbids handing the data on as a file (HydroSHEDS Technical Documentation v1.4).
 - [x] **Names** of seas, rivers and lakes on the map, in tooltips, in the search box and in the Almanac; a "Water bodies" switch.
 - [x] **Dams:** 900 or so from Wikidata and OpenStreetMap, each linked to its reservoir and river, with their own switch.
-- [ ] **Gaps:** the National Register of Large Dams lists several thousand more dams. Kolleru Lake has no outline in either source; about 13,600 small tanks have no name; ponds under 10
-      hectares, streams and canals are left out.
+What the layer still lacks is listed in Phase 13.
 
 **Done when:** the layer is seen working in the browser, and all tests and `pipeline check` pass.
+
+---
+
+## Phase 12: What the map still lacks
+
+Listed 2026-12-21 by comparing `web/data` with what a map of India could show. **No source below has been checked yet.** For
+each item, first find a source and confirm its licence allows handing the data on, then write it in the item with its URL.
+
+**First batch:** these make the regions look and feel different from each other. Do them in this order.
+
+- [ ] **Crops:** rice, wheat, cotton, sugarcane, tea, spices and others by district. The map counts farm workers but not what they grow.
+- [ ] **Languages:** the main mother tongue of each district, next to the religion lens.
+- [ ] **Rainfall and temperature:** yearly rainfall, the monsoon, hot and cold regions.
+- [ ] **National parks and tiger reserves:** the full network with boundaries. Only a few are shown now, as natural wonders.
+- [ ] **Mountains and passes:** named peaks, ranges (Himalaya, Western Ghats, Aravalli) and passes (Khardung La).
+
+**Also useful**
+
+- [ ] **Factories:** steel plants, oil refineries, car plants, cement and textile centres.
+- [ ] **Railway stations and metro systems:** tracks are drawn, but not the major stations or the city metros.
+- [ ] **Smaller towns:** only 468 cities are shown.
+- [ ] **Canals and waterfalls:** the Indira Gandhi Canal, Jog Falls and others, as part of the water layer.
+- [ ] **Air quality** by city.
+- [ ] **Droughts and landslides**, next to cyclones, floods and earthquakes (droughts are also open in Phase 5).
+- [ ] **Smaller ports and fishing harbours:** only 13 ports are shown.
+
+**Culture and public life**
+
+- [ ] **Pilgrimage and heritage sites:** more temples, mosques, gurdwaras, forts and UNESCO sites; there are 37 landmarks now.
+- [ ] **Festivals, food and crafts:** for example products with a GI tag (Darjeeling tea, Banarasi sarees).
+- [ ] **Elections:** Lok Sabha constituencies and results.
+- [ ] **Hospitals and colleges:** 20 universities are shown, and no hospitals.
+
+**Done when:** each item is on the map with its source credited, or is dropped here with the reason; and all tests and
+`pipeline check` pass.
+
+---
+
+## Phase 13: Gaps in what is already there
+
+- [ ] **Dams:** 917 are shown; the National Register of Large Dams lists several thousand. About two thirds have no height, nearly
+      all lack an opening year, and about 170 have no name. Wikidata does not always mark a dam that was only planned: Kishau
+      and Tummidihetti were taken out by hand (`NOT_BUILT` in `make_water_bodies.py`), and there may be others.
+- [ ] **Lakes:** Kolleru Lake has no outline in either source. About 13,600 small tanks have no name. Ponds under 10 hectares
+      and streams are left out.
+- [ ] **Age of the water data:** most lake outlines date from around 2000 and the rivers from January 2021, so newer
+      reservoirs may be missing.
+- [ ] **Old people data:** much of it is from Census 2011. Replace it when Census 2027 results are published (see Known risks).
+- [ ] **City pictures:** cities use generic skylines, not Indian buildings (the open "City art" item in Phase 7).
+
+**Done when:** each gap is closed, or is noted here as one that no open source can close.
 
 ---
 
