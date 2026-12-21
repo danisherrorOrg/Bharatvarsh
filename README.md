@@ -72,7 +72,7 @@ installing.
 uv run python -m pipeline serve        # http://127.0.0.1:8765
 ```
 
-The built data (`web/data/`, about 7 MB) is included, so that is all it takes to run it. `web/` is a self-contained
+The built data (`web/data/`, about 12 MB) is included, so that is all it takes to run it. `web/` is a self-contained
 static site that you can upload to any static host (Netlify, S3, GitHub Pages…).
 
 To make a deploy package:
