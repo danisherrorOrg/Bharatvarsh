@@ -56,12 +56,13 @@
     <div id="legend" class="panel legend" hidden role="group" aria-label="Lens legend"></div>
     <div id="lens-dock" class="panel lens-dock" role="toolbar" aria-label="Map lenses">
       <button id="btn-res" class="lens-btn res-toggle" aria-pressed="true" aria-label="Resources on tiles (R)" title="Show or hide resources on tiles (R)" hidden></button>
+      <button id="btn-clean" class="lens-btn res-toggle" aria-pressed="false" aria-label="Clean map (C)" title="Hide every marking (names, banners, icons, roads) to see the land itself (C)"></button>
       <div id="lens-quick" class="lens-quick"></div>
       <button id="btn-lenses" class="lens-btn lens-more" aria-haspopup="dialog" aria-expanded="false" aria-controls="lens-picker"></button>
     </div>
   </div>
 
-  <div id="minimap-wrap" class="panel"><canvas id="minimap" aria-label="Minimap: click to jump" role="img"></canvas></div>
+  <div id="minimap-wrap" class="panel"><canvas id="minimap" aria-label="Minimap: click to jump, drag to draw a box to show" role="img"></canvas></div>
   <button id="btn-minimap" class="panel minimap-toggle" aria-pressed="false" aria-controls="minimap-wrap" aria-label="Show the minimap"></button>
 
   <div id="search-results" class="panel search-results" role="listbox" aria-label="Search results" hidden></div>

@@ -84,6 +84,7 @@ function layerOpts(ctx, vp, w, opts, extra) {
  *   labels = true   the big state names
  *   hits            optional object; gets hits.resources = [{item, x, y, r}] (x, y in km, r in css px)
  *   timings         optional {section: ms} for profiling (registered layers time as "layer:<id>")
+ *   cities          false: no city tiles (the clean map); labels false: no state names
  *   layers          registered static layers ({id, z, draw(ctx, vp, w, o), visible?, minRpx?, maxRpx?}, see
  *                   app.registerStaticLayer in main.js), drawn at their z among the steps below (see Z)
  *   app             handed to the layers as o.app
@@ -202,7 +203,7 @@ export function drawStatic(ctx, vp, w, opts) {
   // 6. City tiles.
   lap("rivers+borders");
   upTo(Z.CITIES);
-  drawCityTiles(ctx, w, Rpx, s, lod, opts.selectedCity || null, vp);
+  if (opts.cities !== false) drawCityTiles(ctx, w, Rpx, s, lod, opts.selectedCity || null, vp);
   lap("cities");
 
   // 7. Sea mist around the edges of the known world.

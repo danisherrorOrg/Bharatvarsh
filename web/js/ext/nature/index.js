@@ -89,6 +89,7 @@ export function makeNatureLayers(m, on, animal = () => null, stateName = () => "
 
   const forests = {
     id: "forests", z: 44, // over the land and its glyphs, under the lakes
+    keepClean: true, // part of the land: stays on the clean map
     visible: () => !!on.forests && !!m(), sig,
     draw(ctx, vp, w, o) {
       if (o.lens) return; // a lens owns the hex colours; the Forest lens shows all forest

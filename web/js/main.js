@@ -84,6 +84,7 @@ async function main() {
     highlight: null, // {cells?, cities?, states?, resources?, dimOthers?, color?} (render/overlays.js)
     resourceFilter: null, // {types?: Set<typeId>, minValue?: number}, set by advisors
     resourceExclude: new Set(), // resource types switched off in the Map menu (Power plants)
+    clean: false, // the clean map: terrain, water, forests and borders only, no banners, icons, names or layers
   };
   const states = Array.isArray(statesData) ? statesData : null;
   const lensById = new Map(lensFile.lenses.map((l) => [l.id, l]));
@@ -119,6 +120,10 @@ async function main() {
     cam.centerOn(x, y);
     requestDraw();
     url.schedule();
+  }, (x0, y0, x1, y1) => {
+    // A box drawn on the minimap: show exactly that area (as far as the zoom limits allow).
+    fitBounds(x0, y0, x1, y1, { padLeft: 0, padRight: 0, padTop: 0, padBottom: 0, ms: 500 });
+    url.schedule();
   });
   const pedia = initPedia({ world, nation, lenses: lensFile, sources: sources || [], w, resources, states, waters: () => app.waters, mountains: () => app.mountains,
     nature: () => app.nature });
@@ -131,7 +136,10 @@ async function main() {
   const cctx = cache.cv.getContext("2d");
   // Each registered layer's id, visibility and own sig() are part of the key, so toggling or restyling a layer
   // re-renders the cache (and nothing else does).
-  const layersSig = () => staticLayers.map((l) => {
+  // The clean map keeps only the layers that are the land itself (lakes, forests), marked keepClean.
+  const shownLayers = () => (state.clean ? staticLayers.filter((l) => l.keepClean) : staticLayers);
+  const showRes = () => state.showResources && !state.clean;
+  const layersSig = () => shownLayers().map((l) => {
     let vis = 1, sig = "";
     try {
       vis = typeof l.visible !== "function" || l.visible() !== false ? 1 : 0;
@@ -142,7 +150,7 @@ async function main() {
     return `${l.id}:${vis}:${sig}`;
   }).join(";");
   const cacheKey = () =>
-    `${state.lens?.id ?? "terrain"}|${state.band ? state.band.join(",") : ""}|${state.showResources ? 1 : 0}|${dpr}|${cam.w}x${cam.h}` +
+    `${state.lens?.id ?? "terrain"}|${state.band ? state.band.join(",") : ""}|${showRes() ? 1 : 0}|${state.clean ? 1 : 0}|${dpr}|${cam.w}x${cam.h}` +
     `|${state.selectedCity?.id ?? ""}|${resourceFilterSig(effectiveResourceFilter(state.resourceFilter, state.resourceExclude))}|${layersSig()}`;
 
   // lead: [-1|0|1, -1|0|1], the direction a pan ran off the cache; the new cache reaches further that way (and less
@@ -164,8 +172,9 @@ async function main() {
     }
     const hitsOut = {};
     drawStatic(cctx, vp, w, {
-      lens: state.lens, showResources: state.showResources, resourceFilter: effectiveResourceFilter(state.resourceFilter, state.resourceExclude),
-      selectedCity: state.selectedCity, hits: hitsOut, layers: staticLayers, app,
+      lens: state.lens, showResources: showRes(), resourceFilter: effectiveResourceFilter(state.resourceFilter, state.resourceExclude),
+      selectedCity: state.selectedCity, hits: hitsOut, layers: shownLayers(), app,
+      cities: !state.clean, labels: !state.clean,
     });
     cache.hits = { resources: hitsOut.resources || [] };
     cache.vp = vp;
@@ -268,7 +277,7 @@ async function main() {
     // Plates of cities beside an open dock stay clear of it (desktop docks only; phones use a bottom sheet).
     const d = isMobile() ? null : dockState();
     state.bannerBounds = d && d.open ? { x0: d.l, x1: cam.w - d.r } : null;
-    hits = drawBanners(ctx, cam, w, state, nation.yields, nation);
+    hits = state.clean ? [] : drawBanners(ctx, cam, w, state, nation.yields, nation);
     if (overlays.length) drawOverlays(ctx, cam, overlays, app, { dpr, zMin: 100 });
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     minimap.draw();
@@ -928,6 +937,23 @@ async function main() {
     };
     sync();
   }
+  // The clean map (C): everything drawn on top of the land goes, so the land itself is easy to read.
+  const cleanBtn = document.getElementById("btn-clean");
+  const setClean = (on) => {
+    state.clean = !!on;
+    cleanBtn?.classList.toggle("active", state.clean);
+    cleanBtn?.setAttribute("aria-pressed", String(state.clean));
+    document.body.classList.toggle("map-clean", state.clean);
+    hideTooltip();
+    requestDraw();
+    url.schedule();
+    announce(state.clean ? "Clean map: markings hidden." : "Markings shown.");
+  };
+  if (cleanBtn) {
+    cleanBtn.innerHTML = `${icon("terrain", "🗺️", { size: 15 })}<span>Clean map</span>`;
+    cleanBtn.onclick = () => setClean(!state.clean);
+  }
+  url.register("clean", { get: () => (state.clean ? "1" : null), set: (v) => { if ((v === "1") !== state.clean) setClean(v === "1"); } });
   const mmBtn = document.getElementById("btn-minimap");
   if (mmBtn) {
     mmBtn.innerHTML = icon("terrain", "🗺️", { size: 18 });
@@ -955,7 +981,7 @@ async function main() {
   const cellAt = (mx, my) => w.grid.cellAt(...cam.toWorld(mx, my));
   // The resource icon under a screen point (css px), from where the cached static layer placed the icons.
   function hitResource(mx, my) {
-    if (!state.showResources || !cache.vp) return null;
+    if (!showRes() || !cache.vp) return null;
     const k = cam.scale / cache.vp.s; // the cache is blitted scaled while a zoom settles
     for (const p of cache.hits.resources) {
       const [sx, sy] = cam.toScreen(p.x, p.y);
@@ -967,11 +993,12 @@ async function main() {
   // The topmost registered static layer item under a screen point (css px): {layer, item} or null. Layers are asked
   // from the highest z down, only when drawn at the current zoom, with the pointer in world km.
   function hitLayer(mx, my) {
-    if (!staticLayers.length) return null;
+    const layers = shownLayers();
+    if (!layers.length) return null;
     const Rpx = w.grid.R * cam.scale;
     let xy = null;
-    for (let k = staticLayers.length - 1; k >= 0; k--) {
-      const l = staticLayers[k];
+    for (let k = layers.length - 1; k >= 0; k--) {
+      const l = layers[k];
       if (typeof l.hit !== "function" || !layerActive(l, Rpx)) continue;
       xy ??= cam.toWorld(mx, my);
       let item = null;
@@ -1237,6 +1264,7 @@ async function main() {
       const step = e.shiftKey ? -1 : 1;
       setLens(all[(all.indexOf(state.lens) + step + all.length) % all.length]);
     } else if (k === "r" && w.resources) resBtn?.click();
+    else if (k === "c") cleanBtn?.click();
   });
   window.addEventListener("keyup", (e) => {
     const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;

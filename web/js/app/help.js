@@ -19,6 +19,8 @@ const ROWS = [
     [["L", "Shift L"], "Next / previous lens"],
     [["Legend"], "Hover or drag the scale to show only that range"],
     [["R"], "Show or hide resources"],
+    [["C"], "Clean map: hide every marking, or show them again"],
+    [["Drag on minimap"], "Draw a box to show that area"],
   ]],
   ["Panels", [
     [["?"], "This help"],

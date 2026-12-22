@@ -941,6 +941,8 @@ const off = app.registerStaticLayer({
   click(item, ev) { return true; },             // optional; true consumes the click (see below)
   warm(ctx, vp, w, o) {},      // optional; paint sprites for vp's zoom in idle time (stamps may land anywhere)
   snapshot: true,              // default true: drawn into share images too
+  keepClean: false,            // true: still drawn on the clean map (C), which hides every other layer; only for the
+                               // land itself (lakes, forests), never names, icons or routes
 });
 off();   // or app.unregisterStaticLayer("roads" | layer)
 ```

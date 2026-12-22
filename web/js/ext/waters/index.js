@@ -53,6 +53,7 @@ export function makeWaterLayers(m, on, stateName = () => "", damsOn = () => true
 
   const lakes = {
     id: "lakes", z: 45, // over the land and its glyphs, under the rivers
+    keepClean: true, // part of the land: stays on the clean map
     visible, sig,
     draw(ctx, vp, w, o) {
       const minKm2 = MIN_PX2 / (o.s * o.s);

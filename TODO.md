@@ -673,6 +673,12 @@ finding things and understanding them, most important first.
 - [x] **`pipeline serve`:** it sends no `Cache-Control`, so Chrome mixed old cached files with new ones after an edit.
       Fixed: `Cache-Control: no-cache`.
 
+- [x] **Busy map:** names, banners, icons and routes cover the land. (2026-12-22)
+      Fixed: a "Clean map" switch (C, kept in the link as `clean=1`) leaves only terrain, water, rivers, lakes, forests and the
+      borders; layers stay on it only when marked `keepClean`.
+- [x] **Minimap:** it could only jump to a point. (2026-12-22)
+      Fixed: a drag on the minimap draws a box of any size and the map shows that area; a drag inside a small view box still moves it.
+
 **Done when:** each fix is seen working in the browser, and all tests and `pipeline check` pass. (done and deployed 2026-12-21)
 
 ---
