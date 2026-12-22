@@ -193,6 +193,22 @@ class MiniIndiaTest(unittest.TestCase):
         self.assertLess(abs(r["angle"]), 0.1)  # it runs west to east
         self.assertAlmostEqual(r["length_km"], 140, delta=15)
 
+    def test_nature(self):
+        doc = self.doc["nature"]
+        col = {c: k for k, c in enumerate(doc["area_columns"])}
+        areas = {r[col["name"]]: r for r in doc["areas"]}
+        self.assertEqual(list(areas), ["Papi Tiger Reserve", "Papikonda National Park"])  # largest first; not the one in Sri Lanka
+        self.assertEqual([areas[n][col["animals"]] for n in areas], [["tiger"], ["tiger"]])
+        self.assertEqual(areas["Papikonda National Park"][col["state"]], "AP")
+        forest = dict(zip(doc["forest_columns"], doc["forests"][0]))
+        self.assertEqual((forest["name"], forest["reserved"], forest["state"]), ("Khammam Reserved Forest", True, "TS"))
+        animals = {a["id"]: a for a in doc["animals"]}
+        self.assertEqual(list(animals), ["tiger", "elephant"])  # the lion has no sightings
+        self.assertEqual((animals["tiger"]["records"], animals["tiger"]["areas"], len(animals["tiger"]["cells"])), (4, 2, 2))
+        self.assertEqual(animals["elephant"]["areas"], 0)
+        self.assertEqual([(z["name"], z["state"]) for z in doc["zoos"]],
+                         [("Indira Gandhi Zoological Park", "AP"), ("Town Park", "TS")])
+
     def test_floods_have_their_own_file(self):
         doc = self.doc["floods"]
         by_code = dict(zip([r[0] for r in self.doc["counties"]["rows"]], doc["values"]))

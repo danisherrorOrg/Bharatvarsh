@@ -39,6 +39,34 @@ function mountainsPage(m) {
       ${list("Highest passes", m.passes.filter((p) => p.elev_m != null).slice(0, 8).map((p) => [p.name, `${int(p.elev_m)} m`]))}`;
 }
 
+// The Almanac's page on protected areas, forests, animals and zoos, from nature.json (ext/nature model). The national total
+// (1,134 protected areas, February 2025) is the Wildlife Institute of India's ENVIS table,
+// https://wiienvis.nic.in/Database/Protected_Area_854.aspx (Internet Archive capture of 13 January 2026).
+const AREA_NAMES = { tiger_reserve: "tiger reserves", national_park: "national parks", wildlife_sanctuary: "wildlife sanctuaries",
+  biosphere_reserve: "biosphere reserves", elephant_reserve: "elephant reserves", conservation_reserve: "conservation reserves",
+  community_reserve: "community reserves" };
+function naturePage(m) {
+  const list = (title, rows) => `<table><tr><th colspan="2">${title}</th></tr>${rows.map(([a, b]) => `<tr><td><b>${esc(a)}</b></td><td>${b}</td></tr>`).join("")}</table>`;
+  const count = {};
+  for (const a of m.areas) count[a.kind] = (count[a.kind] || 0) + 1;
+  const one = (k) => AREA_NAMES[k].replace(/ies$/, "y").replace(/s$/, ""); // "sanctuaries" → "sanctuary"
+  const kinds = Object.keys(AREA_NAMES).filter((k) => count[k]).map((k) => `${int(count[k])} ${count[k] === 1 ? one(k) : AREA_NAMES[k]}`);
+  const parks = m.areas.filter((a) => a.kind === "national_park").slice(0, 10);
+  const zoos = m.zoos.filter((z) => z.kind !== "park").length;
+  return `<p>The map draws the outlines of ${kinds.join(", ")} as mapped by OpenStreetMap's volunteers, and ${int(m.forests.length)}
+      named forests (${int(m.forests.filter((f) => f.reserved).length)} of them reserved or protected forests). Most of India's forest has
+      no name on the map: the Forest lens shows all of it. The Wildlife Institute of India counted 1,134 national parks, sanctuaries and
+      conservation and community reserves in February 2025, so some are missing here, and a few outlines are rough.</p>
+      ${list("Largest national parks, as mapped", parks.map((a) => [a.name, `${int(a.area)} km²`]))}
+      <p>Animals: where ${m.animals.length} of India's best-known wild animals have been seen since 2000, from records shared on GBIF
+      under open licences (observations only; most of iNaturalist's records carry a non-commercial licence and are left out). A protected
+      area lists the animals with at least one record inside it, so an animal missing from a park may still live there. Search an
+      animal's name to see where it has been seen.</p>
+      ${list("Animals", m.animals.map((a) => [`${a.sign} ${a.name}`, `${int(a.records)} records · ${int(a.areas)} protected areas`]))}
+      <p>${int(zoos)} zoos, safari parks and botanical gardens and ${int(m.zoos.length - zoos)} city parks of 5 hectares or more are
+      marked from OpenStreetMap.</p>`;
+}
+
 export function initPedia(data) {
   const modal = document.getElementById("pedia");
   const card = modal.querySelector(".modal-card");
@@ -116,6 +144,7 @@ export function initPedia(data) {
       <table>${t.water.filter((x) => x.id > 0).map(row).join("")}</table>
       ${data.waters?.() ? watersPage(data.waters()) : ""}
       ${data.mountains?.() ? `<h4>${icon("terrain", "⛰", { size: 16 })} Mountains</h4>${mountainsPage(data.mountains())}` : ""}
+      ${data.nature?.() ? `<h4>${icon("l-forest", "🌲", { size: 16 })} Forests, protected areas and wildlife</h4>${naturePage(data.nature())}` : ""}
       <h4>Beyond the borders</h4>
       <p class="muted">Foreign land (Pakistan, China, Nepal, Bhutan, Bangladesh, Myanmar, Sri Lanka and beyond) is drawn under a light fog:
       it is shown for context and not mapped in detail.</p>`;

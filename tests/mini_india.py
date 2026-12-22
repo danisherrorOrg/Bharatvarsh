@@ -238,6 +238,30 @@ def interims() -> dict[str, dict]:
         "natural_earth_regions": {"regions": [
             {"name": "Papi Hills", "kind": "range", "wikidata": None, "scalerank": 4, "rings": rect(80.6, 82.0, 17.4, 17.6)},
             {"name": "Lanka Hills", "kind": "range", "wikidata": None, "scalerank": 4, "rings": rect(80.4, 81.2, 6.8, 8.0)}]},
+        # Nature: a tiger reserve in Visakhapatnam with a national park inside it, a sanctuary in Sri Lanka (left out), a
+        # reserved forest in Khammam, a zoo and a city park; tigers seen in the park and in Khammam, an elephant nowhere near.
+        "osm_nature": {
+            "areas": [{"id": "r1", "name": "Papi Tiger Reserve", "kind": "tiger_reserve", "designation": None, "wikidata": None,
+                       "area_km2": 2400.0, "rings": [r[:-1] for r in rect(81.6, 82.4, 17.2, 17.8)]},
+                      {"id": "w2", "name": "Papikonda National Park", "kind": "national_park", "designation": "National Park",
+                       "wikidata": "Q7132626", "area_km2": 400.0, "rings": [r[:-1] for r in rect(81.8, 82.0, 17.4, 17.6)]},
+                      {"id": "w3", "name": "Lanka Sanctuary", "kind": "wildlife_sanctuary", "designation": None, "wikidata": None,
+                       "area_km2": 50.0, "rings": [r[:-1] for r in rect(80.6, 80.8, 7.2, 7.4)]}],
+            "forests": [{"id": "w4", "name": "Khammam Reserved Forest", "reserved": True, "wikidata": None, "area_km2": 120.0,
+                         "rings": [r[:-1] for r in rect(80.0, 80.2, 17.0, 17.2)]}],
+            "zoos": [{"id": "w5", "name": "Indira Gandhi Zoological Park", "kind": "zoo", "zoo": None, "wikidata": None,
+                      "area_km2": 2.5, "lon": 83.34, "lat": 17.76},
+                     {"id": "n6", "name": "Town Park", "kind": "park", "zoo": None, "wikidata": None, "area_km2": None,
+                      "lon": 80.15, "lat": 17.25}]},
+        "gbif_wildlife": {
+            "species": [{"id": "tiger", "name": "Tiger", "scientific": "Panthera tigris", "sign": "🐅"},
+                        {"id": "elephant", "name": "Asian elephant", "scientific": "Elephas maximus", "sign": "🐘"},
+                        {"id": "lion", "name": "Asiatic lion", "scientific": "Panthera leo", "sign": "🦁"}],
+            "sightings": [{"species": "tiger", "lon": 81.9, "lat": 17.5, "dataset": "d1", "records": 3, "last_year": 2024},
+                          {"species": "tiger", "lon": 80.1, "lat": 17.1, "dataset": "d1", "records": 1, "last_year": 2020},
+                          {"species": "elephant", "lon": 80.3, "lat": 18.2, "dataset": "d2", "records": 2, "last_year": 2023}],
+            "datasets": [{"key": "d1", "title": "One", "publisher": "P", "license": "CC0 1.0", "records": 4},
+                         {"key": "d2", "title": "Two", "publisher": "P", "license": "CC BY 4.0", "records": 2}]},
         "nirf": {"year": 2025, "institutions": [{"id": "IR-1", "name": "Andhra University", "city": "Visakhapatnam",
                                                  "state": "Andhra Pradesh", "score": 60.0, "rank": 1}]},
     }

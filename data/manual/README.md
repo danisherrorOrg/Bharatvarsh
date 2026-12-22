@@ -136,3 +136,18 @@ HydroRIVERS was not used: its licence does not allow the data to be handed on as
   `lake` is the `id` in `lakes.csv` of the water at the dam, `river` the river crossed (Wikidata's, else the longest one in
   `rivers.csv` within 500 m). Heights over 261 m were altitudes and are left empty; Tehri's is from
   https://en.wikipedia.org/wiki/Tehri_Dam. `building` 1 = under construction according to Wikidata.
+
+## `nature/`: forests, protected areas, zoos and gardens (OpenStreetMap) and wild animals (GBIF)
+
+Made on 2026-12-22 by `make_nature.py` (in the folder; its docstring gives the rules). "In India" means inside India's official
+outline. Coordinates of outlines are whole 1/10,000 degrees, as in `water_bodies/`: each ring starts with a position, then
+steps; rings are joined with `|`.
+
+* `protected_areas.csv`, `forests.csv`, `zoos.csv`: from Geofabrik's India snapshot of 21 December 2026,
+  https://download.geofabrik.de/asia/india/india-261221.osm.pbf (1.7 GB; ODbL, © OpenStreetMap contributors), read with
+  pyosmium (a one-off tool outside the pipeline: `uv run --with osmium`). Overpass was not used: its public servers were
+  overloaded on the day. `kind` in `protected_areas.csv` is read from the name, `protection_title` and `designation` tags
+  (`DESIGNATIONS` in the script); `reserved` in `forests.csv` is 1 for a reserved or protected forest.
+* `wildlife.csv`, `datasets.csv`: GBIF occurrences (https://www.gbif.org/developer/occurrence), queried through the API:
+  one row per animal, place (0.01°) and dataset, with the number of records and the newest year; and the datasets with
+  their publisher and licence. Only CC0 1.0 and CC BY 4.0 records are used; CC BY asks for the credit in `datasets.csv`.

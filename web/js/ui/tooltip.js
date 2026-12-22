@@ -8,7 +8,9 @@ const el = () => document.getElementById("tooltip");
 const nameOf = (table, id) => table.find((t) => t.id === id)?.name;
 
 // `cityExtra(city) → html` adds lines under a city's name (app.registerCityInfo: the live weather and air).
-export function showCellTooltip(mx, my, w, i, lens, showResources = true, cityExtra = null) {
+// cellExtra(i) → html: lines that extensions add about the place under the pointer (app.registerCellInfo), after the
+// district line.
+export function showCellTooltip(mx, my, w, i, lens, showResources = true, cityExtra = null, cellExtra = null) {
   const raw = w.raw;
   const lines = [];
   const city = w.cityByCell.get(i);
@@ -39,6 +41,8 @@ export function showCellTooltip(mx, my, w, i, lens, showResources = true, cityEx
   } else if (o === FOREIGN) {
     lines.push(`<span class="muted">Beyond the borders (not mapped)</span>`);
   }
+  const here = cellExtra ? cellExtra(i) : "";
+  if (here) lines.push(here);
   const res = showResources && w.resources?.byCell.get(i);
   if (res) {
     for (const it of res.slice(0, 4)) {

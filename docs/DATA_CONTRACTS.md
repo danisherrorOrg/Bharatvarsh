@@ -455,7 +455,8 @@ a `check(web_dir)` (see Pipeline conventions). Shared rules:
   and the Almanac can quote them.
 * **Loading** (browser): `infrastructure`, `wonders` load eagerly right after the first frame (keep
   each **under ~300 kB**); `ext/waters` asks for `waters` when it installs, also after the first frame; `citizens`,
-  `districts` load on demand with `app.loadData(name)`; `ext/mountains` asks for `mountains` after the first frame.
+  `districts` load on demand with `app.loadData(name)`; `ext/mountains` and `ext/nature` ask for `mountains` and `nature`
+  after the first frame.
 
 ### citizens.json (lazy)
 
@@ -727,6 +728,43 @@ change no hex: a hex's height and relief are world.json's.
   the part of Natural Earth's area for it inside India's official outline. A range's name may appear twice (Natural Earth
   draws the Western Ghats as two areas). The switch is `mountains`.
 
+### nature.json (after the first frame)
+
+Protected areas, named forests, where wild animals have been seen, and zoos and gardens, built by `pipeline/build/nature.py`
+and drawn by `web/js/ext/nature/`. They change no hex: a hex's land cover (and the Forest lens) is world.json's.
+
+```jsonc
+{
+  "version": 1, "vintage": {"osm": "OpenStreetMap, 21 December 2026 (Geofabrik)", "animals": "GBIF.org, December 2026"},
+  "sources": ["osm_nature", "gbif_wildlife"],
+  "unit": 0.05,                    // km per whole step of every coordinate list, as in waters.json
+  "rules": {"areas": "…", "forests": "…", "animals": "…", "zoos": "…"},
+  "area_columns": ["id", "name", "kind", "area_km2", "state", "x", "y", "wikidata", "animals", "rings"],
+  "areas": [["r1234", "Kanha Tiger Reserve", "tiger_reserve", 2051.8, "MP", 1371.2, 1702.5, "Q…", ["tiger", "leopard"], [[…], …]]],
+                                   // largest first
+  "forest_columns": ["id", "name", "reserved", "area_km2", "state", "x", "y", "rings"],
+  "forests": [["w5678", "Saranda Reserved Forest", true, 820.4, "JH", …, …, [[…]]]],          // largest first
+  "animals": [{"id": "tiger", "name": "Tiger", "scientific": "Panthera tigris", "sign": "🐅", "records": 2400, "areas": 90,
+               "cells": [[x, y, records], …]}],                               // in order of importance; cells most records first
+  "zoos": [{"id": "w91", "name": "Nehru Zoological Park", "kind": "zoo", "zoo": null, "area_km2": 1.4, "x": …, "y": …,
+            "state": "TG", "wikidata": null}]                                 // zoos, safaris and gardens largest first, then parks
+}
+```
+
+* **`id`**: the OpenStreetMap object, `w` (way), `r` (relation) or `n` (node) and its number. `wikidata` is its tag, or null.
+* **`areas`**: `kind` is one of `tiger_reserve`, `national_park`, `wildlife_sanctuary`, `biosphere_reserve`, `elephant_reserve`,
+  `conservation_reserve`, `community_reserve`, read from the name and the `protection_title` / `designation` tags. `rings` are coded
+  like waters.json's (even-odd: inner rings are holes). `x`, `y` is a point inside, and `state` the state/UT it lies in.
+  `area_km2` is the mapped area. A reserve contains parks and sanctuaries; each is its own row. `animals` lists the `animals` ids
+  with at least one sighting inside the outline, in the `animals` order.
+* **`forests`**: `reserved` is true for a reserved or protected forest (by its name or tags).
+* **`animals`**: `cells` pool the sightings into 10 km squares: the records' mean position and how many there are. `records` is
+  their sum; `areas` the number of `areas` that list the animal; `sign` an emoji the map draws it with.
+* **`zoos`**: `kind` is `zoo`, `safari`, `botanical_garden` or `park`; `zoo` is OpenStreetMap's `zoo=` tag (`petting_zoo`,
+  `aviary`, `wildlife_park` …) or null; `area_km2` null for a place mapped as a point.
+* The switches are `forests`, `protected`, `wildlife` and `zoos`. The hash key `animal` (an `animals` id) shows where that animal
+  has been seen.
+
 ## Live data (fetched by the browser; never in web/data)
 
 The weather and air of each city **now** come from Open-Meteo, a free service that needs no key and allows browser
@@ -803,7 +841,8 @@ saved by `download_prefix()` has a `partial` note in the manifest, and its `sha2
 ## Browser extension API (window.__app; main.js "extension API", app/api.js)
 
 Extensions live in `web/js/ext/<name>/index.js` and export `install(app)`; `ext/index.js` loads `cityView`, `advisors`,
-`layers` (roads, rail, ports, airports and wonders), `waters` (lakes, rivers, sea names), `mountains` and `live`
+`layers` (roads, rail, ports, airports and wonders), `waters` (lakes, rivers, sea names), `mountains`, `nature`
+(forests, protected areas, wildlife, zoos) and `live`
 (the weather and air now, see "Live data"). The API:
 
 **Data.**
@@ -891,7 +930,9 @@ hash), e.g. an advisor's "show roads and rail" button; false if no toggle has th
 when renaming a field in those files.
 
 **City info.** `app.registerCityInfo({id, tooltip(city) → html | ""})` adds a line to the city tooltip; the string
-is HTML, so escape data yourself. Registering the same id again replaces it. `app.rehover()` redraws the tooltip
+is HTML, so escape data yourself. Registering the same id again replaces it. `app.registerCellInfo({id, tooltip(cell,
+x, y) → html | ""})` does the same for the hex tooltip, under the district line; `x`, `y` is the pointer in map km (the
+nature layer names the protected area and forest there). `app.rehover()` redraws the tooltip
 under the pointer, for example when data the line shows has just arrived. `app.refreshLens()` repaints the current lens
 after its `values` (or `note`) changed in place.
 

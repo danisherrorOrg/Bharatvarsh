@@ -756,12 +756,34 @@ value shows its time, and a value older than 2 hours, or a failed request, shows
 
 **Forests, wildlife, parks and zoos**
 
-- [ ] **Forests:** named forests and reserved forests with their outlines. Now there is only the Forest lens and the tree art.
-- [ ] **National parks, wildlife sanctuaries, tiger reserves and biosphere reserves:** the full network with boundaries. Only 24
-      natural wonders are shown now, most of them national parks.
-- [ ] **Wildlife:** which animals live where (tiger, elephant, lion, rhino, snow leopard and others), shown with the parks.
-- [ ] **Zoos** and safari parks. City parks and botanical gardens too, if the source has them.
-- [ ] Sources to look at: OpenStreetMap (the same Geofabrik extract as the rivers) and Wikidata for places, GBIF for animals.
+All four done 2026-12-22, in one file, `nature.json`, drawn by `web/js/ext/nature/` with the switches Forests, Protected areas,
+Wildlife, and Zoos and gardens. A reserve covers many hexes, so it adds a line to the hex tooltip (the new `app.registerCellInfo`)
+and does not hide it. Extracts by `data/manual/nature/make_nature.py`.
+
+- [x] **Forests:** named forests and reserved forests with their outlines.
+      Source `osm_nature`: every named `landuse=forest` / `natural=wood` area of 2 km² or more in Geofabrik's India snapshot of
+      21 December 2026, https://download.geofabrik.de/asia/india/ (ODbL), read with pyosmium as a one-off tool. 305 forests,
+      191 of them reserved or protected forests (by name or tags). Overpass was tried first; its public servers were overloaded.
+      - [ ] Later: OpenStreetMap names few of India's forests. The Forest Survey of India's maps are not open data.
+- [x] **National parks, wildlife sanctuaries, tiger reserves and biosphere reserves** with boundaries.
+      Same source: 526 named areas of 1 km² or more (400 sanctuaries, 84 national parks, 36 tiger reserves, 2 biosphere,
+      3 conservation and 1 community reserve), the kind read from the name, `protection_title`, `designation` and
+      `protect_class` tags. Eco-sensitive zones, buffers, core zones and proposed areas are left out.
+      - [ ] Later: the Wildlife Institute of India counts 1,134 protected areas (February 2025,
+        https://wiienvis.nic.in/Database/Protected_Area_854.aspx), so many are missing from OpenStreetMap, and only 2 biosphere
+        reserves and no elephant reserve have outlines there. WDPA (Protected Planet) has more, but its terms do not allow
+        handing the data on without permission (https://www.protectedplanet.net/en/legal).
+- [x] **Wildlife:** which animals live where, shown with the parks.
+      Source `gbif_wildlife`: GBIF occurrences since 2000 (https://www.gbif.org/developer/occurrence) of 23 animals, only
+      observations placed to within 10 km and only records under CC0 or CC BY (not CC BY-NC); 5,201 records of 22 animals
+      from 23 datasets, credited in DATA-LICENCES.txt. A protected area lists the animals with a sighting inside it (85 areas
+      have one); search an animal, or `#animal=tiger`, to see its sightings. The Kashmir stag has no open record.
+      - [ ] Later: the records are thin and lean on the Anamalai Hills surveys; most iNaturalist records are CC BY-NC, and a
+        CC0 dataset of 2,300 tiger sightings places them only to 20-40 km. The tiger census (NTCA) and the elephant reserves
+        (Project Elephant) are PDFs, worth transcribing by hand.
+- [x] **Zoos** and safari parks, city parks and botanical gardens.
+      Same OSM source: 111 zoos, 11 safari parks, 72 botanical gardens and 606 named city parks of 5 hectares or more.
+- [x] Sources looked at: OpenStreetMap (Geofabrik) and GBIF are used. Wikidata was not needed: OSM's `wikidata` tags are kept in the file.
 
 **Also useful**
 

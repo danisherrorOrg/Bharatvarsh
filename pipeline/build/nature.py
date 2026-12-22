@@ -1,0 +1,180 @@
+"""Nature: protected areas, named forests, where wild animals have been seen, and zoos and gardens → nature.json.
+
+Drawn over the hexes and never changing them: a hex's land cover (and the Forest lens) is the world builder's (ESA
+WorldCover). Everything here keeps its own outline or position.
+
+* Protected areas and forests: OpenStreetMap outlines (osm_nature), projected and coded like waters.json's lakes, each
+  with the state/UT its middle lies in. Largest first, so the browser can stop at the first one too small to see.
+* Animals: GBIF sightings (gbif_wildlife). Each protected area lists the animals seen inside its outline, in the order of
+  importance of the source's SPECIES; each animal's sightings are pooled into squares of CELL_KM for the map.
+* Zoos, safari parks, botanical gardens and city parks: one point each, largest first.
+"""
+
+from __future__ import annotations
+
+import json
+from collections import defaultdict
+from pathlib import Path
+
+from ..core.store import load_interim, load_interim_payload, write_web
+from .sites import Sites
+from .waters import _line_ok, coded, inside, middle
+
+REQUIRES = ["_world", "india_boundaries", "osm_nature", "gbif_wildlife"]
+PRODUCES = ["nature.json"]
+
+UNIT_KM = 0.05
+CELL_KM = 10.0
+AREA_KINDS = ("tiger_reserve", "national_park", "wildlife_sanctuary", "biosphere_reserve", "elephant_reserve",
+              "conservation_reserve", "community_reserve")
+ZOO_KINDS = ("zoo", "safari", "botanical_garden", "park")
+AREA_COLUMNS = ["id", "name", "kind", "area_km2", "state", "x", "y", "wikidata", "animals", "rings"]
+FOREST_COLUMNS = ["id", "name", "reserved", "area_km2", "state", "x", "y", "rings"]
+
+
+def _place(sites: Sites, rings) -> tuple[float, float, str] | None:
+    """A point well inside the shape and the state it lies in (else the state of any point of its edge)."""
+    x, y = middle(rings)
+    k = sites.state_of(x, y)
+    if k < 0:
+        k = next((s for p in rings[0] if (s := sites.state_of(*p)) >= 0), -1)
+    return None if k < 0 else (x, y, sites.abbrs[k])
+
+
+def build() -> None:
+    sites = Sites(load_interim("_world"), cities=[])
+    proj = sites.proj
+    osm, gbif = load_interim_payload("osm_nature"), load_interim_payload("gbif_wildlife")
+    species = gbif["data"]["species"]
+    order = {s["id"]: k for k, s in enumerate(species)}
+
+    # Sightings, projected; a bucket grid so each area tests only those near it.
+    seen = [(s["species"], *proj(s["lon"], s["lat"]), s["records"]) for s in gbif["data"]["sightings"]]
+    near = defaultdict(list)
+    for sp, x, y, n in seen:
+        near[int(x // CELL_KM), int(y // CELL_KM)].append((sp, x, y, n))
+
+    areas, in_areas = [], defaultdict(int)
+    for a in sorted(osm["data"]["areas"], key=lambda a: (-a["area_km2"], a["id"])):
+        rings = [[proj(*p) for p in r] for r in a["rings"]]
+        where = _place(sites, rings)
+        packed = [c for c in map(coded, rings) if len(c) >= 6]
+        if where is None or not packed:
+            continue
+        xs, ys = [x for r in rings for x, _ in r], [y for r in rings for _, y in r]
+        found: dict[str, int] = defaultdict(int)
+        for gx in range(int(min(xs) // CELL_KM), int(max(xs) // CELL_KM) + 1):
+            for gy in range(int(min(ys) // CELL_KM), int(max(ys) // CELL_KM) + 1):
+                for sp, x, y, n in near.get((gx, gy), ()):
+                    if inside(rings, x, y):
+                        found[sp] += n
+        animals = sorted(found, key=lambda sp: order[sp])
+        for sp in animals:
+            in_areas[sp] += 1
+        x, y, abbr = where
+        areas.append([a["id"], a["name"], a["kind"], a["area_km2"], abbr, round(x, 1), round(y, 1), a["wikidata"], animals, packed])
+
+    forests = []
+    for f in sorted(osm["data"]["forests"], key=lambda f: (-f["area_km2"], f["id"])):
+        rings = [[proj(*p) for p in r] for r in f["rings"]]
+        where = _place(sites, rings)
+        packed = [c for c in map(coded, rings) if len(c) >= 6]
+        if where is None or not packed:
+            continue
+        x, y, abbr = where
+        forests.append([f["id"], f["name"], f["reserved"], f["area_km2"], abbr, round(x, 1), round(y, 1), packed])
+
+    animals = []
+    for s in species:
+        cells: dict[tuple[int, int], list[float]] = defaultdict(lambda: [0.0, 0.0, 0])
+        for sp, x, y, n in seen:
+            if sp == s["id"]:
+                c = cells[int(x // CELL_KM), int(y // CELL_KM)]
+                c[0] += x * n
+                c[1] += y * n
+                c[2] += n
+        if not cells:
+            continue
+        pooled = sorted(([round(sx / n, 1), round(sy / n, 1), n] for sx, sy, n in cells.values()), key=lambda c: (-c[2], c[0], c[1]))
+        animals.append({**s, "records": sum(c[2] for c in pooled), "areas": in_areas[s["id"]], "cells": pooled})
+
+    zoos = []
+    for z in osm["data"]["zoos"]:
+        x, y = proj(z["lon"], z["lat"])
+        k = sites.state_of(x, y)
+        if k < 0:
+            continue
+        zoos.append({"id": z["id"], "name": z["name"], "kind": z["kind"], "zoo": z["zoo"], "area_km2": z["area_km2"],
+                     "x": round(x, 2), "y": round(y, 2), "state": sites.abbrs[k], "wikidata": z["wikidata"]})
+    zoos.sort(key=lambda z: (z["kind"] == "park", -(z["area_km2"] or 0), z["id"]))  # parks after the rest
+
+    by_kind = defaultdict(int)
+    for a in areas:
+        by_kind[a[2]] += 1
+    print(f"    {len(areas)} protected areas ({', '.join(f'{n} {k}' for k, n in sorted(by_kind.items()))}), {len(forests)} "
+          f"forests ({sum(1 for f in forests if f[2])} reserved), {len(animals)} animals, {len(zoos)} zoos, gardens and parks")
+    write_web("nature.json", {
+        "version": 1, "vintage": {"osm": osm["vintage"], "animals": gbif["vintage"]},
+        "sources": ["osm_nature", "gbif_wildlife"], "unit": UNIT_KM,
+        "rules": {
+            "areas": "Every national park, wildlife sanctuary, tiger, elephant and biosphere reserve and conservation or community "
+                     "reserve mapped in OpenStreetMap with a name and at least 1 km² inside India's official boundary, in its "
+                     "mapped outline. The kind is read from the area's name and tags. A tiger or biosphere reserve contains "
+                     "parks and sanctuaries, which are drawn on top of it.",
+            "forests": "Every named forest or wood of at least 2 km² mapped in OpenStreetMap, in its outline. Reserved and "
+                       "protected forests are marked so when their name or tags say so. Most of India's forest is not "
+                       "mapped with a name: the Forest lens shows all of it.",
+            "animals": "Sightings since 2000 recorded in GBIF under CC0 or CC BY (not CC BY-NC), observations only, placed to "
+                       f"within 10 km; pooled into {CELL_KM:g} km squares. An area lists an animal if at least one sighting "
+                       "lies inside its outline. A missing record does not mean that an animal is absent.",
+            "zoos": "Zoos and safari parks, botanical gardens and named city parks of 5 hectares or more in OpenStreetMap."},
+        "area_columns": AREA_COLUMNS, "areas": areas, "forest_columns": FOREST_COLUMNS, "forests": forests,
+        "animals": animals, "zoos": zoos})
+
+
+def check(web_dir: Path) -> list[tuple[str, str]]:
+    path = Path(web_dir) / "nature.json"
+    if not path.exists():
+        return [("NOTE", "nature.json missing; nature not checked")]
+    d, w = json.loads(path.read_text()), json.loads((Path(web_dir) / "world.json").read_text())
+    if d.get("version") != 1 or d.get("area_columns") != AREA_COLUMNS or d.get("forest_columns") != FOREST_COLUMNS \
+            or not isinstance(d.get("unit"), float) or d["unit"] <= 0:
+        return [("FAIL", "nature.json: version, unit or columns are not the contract's")]
+    size, abbrs = (w["width"], w["height"], d["unit"]), {s["abbr"] for s in w["states"]}
+    on_map = lambda x, y: 0 <= x <= size[0] and 0 <= y <= size[1]  # noqa: E731
+    ids = {a["id"] for a in d.get("animals") or []}
+    out = []
+    for key, cols, ok_row in (
+        ("areas", AREA_COLUMNS, lambda g: g("kind") in AREA_KINDS and all(sp in ids for sp in g("animals"))),
+        ("forests", FOREST_COLUMNS, lambda g: type(g("reserved")) is bool),
+    ):
+        col, rows, bad = {c: k for k, c in enumerate(cols)}, d.get(key) or [], []
+        for r in rows:
+            g = lambda c: r[col[c]]  # noqa: B023, E731
+            if not (len(r) == len(cols) and isinstance(g("name"), str) and g("name").strip() and g("state") in abbrs
+                    and g("area_km2") > 0 and on_map(g("x"), g("y")) and g("rings")
+                    and all(_line_ok(a, 6, *size) for a in g("rings")) and ok_row(g)):
+                bad.append(r[0])
+        if len({r[0] for r in rows}) != len(rows):
+            bad.append("(ids repeat)")
+        areas = [r[col["area_km2"]] for r in rows]
+        if areas != sorted(areas, reverse=True):  # the browser stops at the first one too small to see
+            bad.append("(not largest first)")
+        out.append(("FAIL", f"nature.json: {len(bad)} malformed {key} ({bad[:5]})") if bad
+                   else ("PASS", f"nature.json: {len(rows)} {key} well formed"))
+    bad = [a.get("id") for a in d.get("animals") or [] if not (a.get("name") and a.get("sign") and a.get("records", 0) > 0
+           and a["records"] == sum(c[2] for c in a.get("cells") or []) and all(on_map(c[0], c[1]) for c in a["cells"]))]
+    out.append(("FAIL", f"nature.json: malformed animals {bad}") if bad
+               else ("PASS", f"nature.json: {len(ids)} animals with sightings"))
+    bad = [z.get("id") for z in d.get("zoos") or [] if not (z.get("name") and z.get("kind") in ZOO_KINDS and z.get("state") in abbrs
+           and on_map(z["x"], z["y"]) and (z.get("area_km2") is None or z["area_km2"] > 0))]
+    out.append(("FAIL", f"nature.json: {len(bad)} malformed zoos ({bad[:5]})") if bad
+               else ("PASS", f"nature.json: {len(d.get('zoos') or [])} zoos, gardens and parks well formed"))
+    kinds = defaultdict(int)
+    for r in d.get("areas") or []:
+        kinds[r[2]] += 1
+    tiger = next((a for a in d.get("animals") or [] if a["id"] == "tiger"), None)
+    out.append(("NOTE", f"nature.json: {dict(kinds)}; tiger seen in {tiger and tiger['areas']} areas; "
+                        f"{path.stat().st_size / 1e6:.1f} MB"))
+    return out
+

@@ -45,6 +45,10 @@ the same way.
   floods, cyclones, earthquakes, main language, main crop, rainfall, the monsoon, heat and cold and more: 46 in all. The legend is a histogram you can brush, and it states the caveats.
 - **Mountains.** 391 named peaks and 102 passes (Khardung La, Nathu La, the ghats of the Western Ghats) with their heights, and
   the names of the ranges and plateaus written along them. Turn them on and off from the **Map** menu.
+- **Forests, protected areas and wildlife.** The outlines of 526 national parks, wildlife sanctuaries and tiger, biosphere and other
+  reserves and 305 named forests (191 reserved or protected) from OpenStreetMap; which of 22 animals (tiger, Asiatic lion, rhino,
+  elephant, gaur and others) have been seen in each park, from open GBIF records; and 194 zoos, safari parks and botanical gardens
+  and 606 city parks. Search an animal to see where it has been seen. Four switches in the **Map** menu.
 - **City View.** Click a city:
   - Its **citizens** appear as rows of little figures by industry, age and education.
   - Its **districts** come from what its workers specialise in: Campus, Commercial hub, Industrial zone, Government plaza and
@@ -74,7 +78,7 @@ installing.
 uv run python -m pipeline serve        # http://127.0.0.1:8765
 ```
 
-The built data (`web/data/`, about 13 MB) is included, so that is all it takes to run it. `web/` is a self-contained
+The built data (`web/data/`, about 14 MB) is included, so that is all it takes to run it. `web/` is a self-contained
 static site that you can upload to any static host (Netlify, S3, GitHub Pages…).
 
 To make a deploy package:
@@ -278,9 +282,10 @@ which is published with the site. In short:
 | Data | Licence |
 |---|---|
 | Districts (geoBoundaries ADM2, Pathways Data) | **ODbL 1.0**: credit, and share derived boundary data alike |
-| National Highway numbers, © OpenStreetMap contributors | **ODbL 1.0** |
+| National Highway numbers, rivers, protected areas, forests and zoos, © OpenStreetMap contributors | **ODbL 1.0** |
 | States/UTs (geoBoundaries ADM1), 2011 districts: DataMeet India | CC BY 2.5 India |
 | ESA WorldCover, WRI Global Power Plant Database, GeoNames | CC BY 4.0 |
+| Animal sightings from GBIF.org (CC0 and CC BY records only; datasets listed in the licences file) | CC BY 4.0 / CC0 |
 | UNESCO World Heritage List, positions from Wikipedia | CC BY-SA 4.0 |
 | District Flood Severity Index, IIT Delhi | **CC BY-NC 4.0: non-commercial use only** |
 | Live weather and air, Open-Meteo.com and CAMS (fetched by the browser; not in `web/data`) | CC BY 4.0; Open-Meteo's free API is **non-commercial only** |

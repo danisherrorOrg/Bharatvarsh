@@ -120,7 +120,8 @@ async function main() {
     requestDraw();
     url.schedule();
   });
-  const pedia = initPedia({ world, nation, lenses: lensFile, sources: sources || [], w, resources, states, waters: () => app.waters, mountains: () => app.mountains });
+  const pedia = initPedia({ world, nation, lenses: lensFile, sources: sources || [], w, resources, states, waters: () => app.waters, mountains: () => app.mountains,
+    nature: () => app.nature });
   const help = initHelp();
 
   // --- static layer cache ----------------------------------------------------------------------------------------
@@ -1018,6 +1019,11 @@ async function main() {
   const cityExtra = (city) => [...cityInfo.values()].map((c) => {
     try { return c.tooltip?.(city) || ""; } catch (err) { console.error(`city info ${c.id}:`, err); return ""; }
   }).filter(Boolean).join("<br>");
+  // app.registerCellInfo: id → {tooltip(cell, x, y) → html}, x/y the pointer in map km (lines for the hex tooltip)
+  const cellInfo = new Map();
+  const cellExtraAt = (x, y) => (cell) => [...cellInfo.values()].map((c) => {
+    try { return c.tooltip?.(cell, x, y) || ""; } catch (err) { console.error(`cell info ${c.id}:`, err); return ""; }
+  }).filter(Boolean).join("<br>");
   let lastPointer = null; // [mx, my] of the last hover, for app.rehover()
 
   function hover(mx, my) {
@@ -1039,7 +1045,10 @@ async function main() {
     }
     if (city) showCityTooltip(mx, my, city, cityExtra(city));
     else if (tip != null && tip !== "") showHtmlTooltip(mx, my, tip);
-    else if (cell >= 0) showCellTooltip(mx, my, w, cell, state.lens, state.showResources, cityExtra);
+    else if (cell >= 0) {
+      const cellExtra = cellInfo.size ? cellExtraAt(...cam.toWorld(mx, my)) : null;
+      showCellTooltip(mx, my, w, cell, state.lens, state.showResources, cityExtra, cellExtra);
+    }
     else hideTooltip();
     if (events.has("hover")) emitHover(cell, city || w.cityByCell.get(cell) || null, hitResource(mx, my), mx, my, lh);
   }
@@ -1294,6 +1303,11 @@ async function main() {
       if (!c || !c.id) throw new Error("registerCityInfo({id, tooltip(city)})");
       cityInfo.set(c.id, c);
       return () => cityInfo.delete(c.id);
+    },
+    registerCellInfo(c) {
+      if (!c || !c.id) throw new Error("registerCellInfo({id, tooltip(cell, x, y)})");
+      cellInfo.set(c.id, c);
+      return () => cellInfo.delete(c.id);
     },
     rehover() { if (lastPointer && tooltipShown()) hover(...lastPointer); },
     registerOverlay(o) {

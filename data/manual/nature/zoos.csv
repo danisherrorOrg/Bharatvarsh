@@ -1,0 +1,801 @@
+id,name,kind,zoo,wikidata,area_km2,lon,lat
+w799740245,Sorsan Wildlife Sanctuary,zoo,wildlife_park,,17.716,76.24014,25.07844
+r1458381,Rajaji National Park,park,,,14.62,78.33149,30.11596
+w1009693854,Devaliya Safari Park,safari,safari_park,,5.31,70.50676,21.15796
+w955285397,Etawah Safari Park,safari,safari_park,Q93969065,3.516,78.99105,26.77218
+w693908169,Ambardi Safari Park,safari,safari_park,,3.423,71.05691,21.36586
+w28206920,Arignar Anna Zoo Park,zoo,,Q647587,3.341,80.09221,12.88321
+w188617256,NTPC Eco Park,park,,,3.046,77.31724,28.52155
+w266580450,"Alexandra Island, Mahatma Gandhi Marine National Park",park,,,2.961,92.60888,11.57616
+w1541201271,Sri Venkateswara Zoological Park,zoo,,Q7586332,2.784,79.36369,13.63036
+w1022341006,Thyavarekoppa Lion and Tiger Safari,safari,,Q7859688,2.47,75.48664,13.96856
+w465589976,Ekamra Kanan,park,,Q87771516,2.006,85.80423,20.30085
+w244342863,Indroda Nature Park,zoo,,Q6027142,1.642,72.65256,23.19266
+w1389900382,Vajapayee Zoological Park,safari,safari_park,,1.542,76.47430,15.26492
+w508418521,Janeshwar Mishra Park,park,,Q18126216,1.467,80.99054,26.83636
+w314711237,Bondla Zoo,zoo,,,1.459,74.10647,15.43430
+r9102486,Maidan,park,,Q987578,1.438,88.34540,22.56299
+w754510770,Vasundhara Bio-Diversity Park,park,,,1.417,87.30574,23.58157
+w27937605,Nehru Zoological Park,zoo,,Q3493970,1.378,78.44409,17.35242
+w1583758813,Kambalakonda Eco Park,zoo,wildlife_park,,1.323,83.33805,17.77372
+r7733103,Smritivan Earthquake Memorial and Museum,park,,Q113649401,1.294,69.69076,23.24600
+w1096064478,Kanan Pendari Zoo,zoo,,,1.204,82.06160,22.10926
+w52097541,Acharya Jagadish Chandra Bose Indian Botanic Garden,park,,Q3346386,1.153,88.29153,22.55717
+w435703167,Chattbir Zoo,zoo,,,1.11,76.79148,30.60269
+w254041053,Ranthambore Fort,park,,,1.097,76.45476,26.01907
+w1443200835,Horticulture Botanical Garden,botanical_garden,,,1.027,77.36874,13.47564
+w60260876,Jubilee Park,park,,,1.023,86.19701,22.81181
+w431410162,Kaveri Nisargadhama,park,,Q5395240,1.005,75.93439,12.44195
+w1025403079,Adina Deer Park,park,,Q4682873,0.988,88.17414,25.14233
+w263160024,Nihal Vihar Park,park,,,0.939,77.07380,28.66002
+w1240814227,Sakkarbaug Zoological Garden,zoo,,Q2774335,0.932,70.47031,21.54281
+w209245862,Manyawar Shri Kanshiram Ji Green Eco Garden,park,,Q24932472,0.916,80.91949,26.80785
+w15802464,Lalbagh Botanical Gardens,park,,Q200711,0.909,77.58596,12.94831
+w29124485,Botanical Gardens,botanical_garden,,Q6434103,0.899,78.35854,17.45401
+w1025484565,Mahavir Harina Vanasthali National Park,park,,,0.871,78.58388,17.34028
+w516685983,Bhagawan Birsa Biological Park Zoo,park,,Q81036087,0.829,85.45639,23.45818
+r9365696,Eco Park,park,,Q7012129,0.817,88.46703,22.59878
+w855828491,Chandigarh Botanical Garden,park,,,0.814,76.76049,30.77718
+w1459200762,Lingambudhi City Park,park,,,0.799,76.61347,12.27198
+w504043105,Sanjay Lake Park,park,,,0.795,77.29881,28.61571
+w704905546,Kanpur Zoological Park,zoo,,Q4731647,0.785,80.30038,26.50059
+w189447678,Bharat Vandana Park,park,,Q130527973,0.765,77.05953,28.57085
+w1548472719,Jambu Zoo,park,,,0.749,74.89272,32.79504
+w1314888850,Gobindgarh Fort,park,,,0.745,74.86271,31.62503
+w1069266340,Mangaldeep Eco Tourism Park,park,,,0.74,88.49695,23.12903
+r17894500,Cantonment Park,park,,,0.736,82.95280,25.34292
+w554955919,Eco Park,park,,,0.724,91.74043,25.24616
+w80513403,D.D.A. Park Panchsheel,park,,,0.712,77.22262,28.54611
+w134033292,Indira Gandhi Zoological Park,zoo,,Q6025038,0.704,83.35046,17.76602
+w78484399,Swarn Jayanti Park,park,,,0.702,77.11615,28.72232
+w78473710,Shalimar Bagh,park,,Q107366356,0.674,77.15042,28.71983
+w129779632,Rajindra Park,park,,,0.671,76.79916,30.76576
+w80429893,Raj Ghat,park,,Q1210083,0.653,77.25013,28.64555
+w188106889,Noida Botanical Garden,park,,,0.652,77.32956,28.56084
+w201879942,Vaccine Depot,park,,,0.649,74.49378,15.83012
+r6013399,Deer Park,park,,Q5250803,0.642,77.19521,28.55581
+w22895320,Cubbon Park,park,,Q3633776,0.609,77.59332,12.97500
+w1015911496,Shivtirtha Adventure Park,park,,,0.589,78.81367,21.43227
+w1328178381,Medicinal Gardens,botanical_garden,,,0.578,85.76186,20.24601
+w403404735,City Park,park,,,0.577,86.15440,23.65764
+w28791645,Chandrashekhar Azad Park,park,,Q5071456,0.564,81.84897,25.45411
+w236511874,Jayadev Vatika,park,,,0.551,85.78221,20.26154
+r12320169,Rajiv Gandhi Snake Park,park,,,0.532,73.86058,18.45269
+w457620248,Moti Mahal Palace,park,,,0.513,77.53134,27.21677
+w1122287736,Baramura Eco Park,park,,,0.5,91.58076,23.81672
+w168100747,Jawaharlal Nehru Memorial Botanical Garden,botanical_garden,,,0.487,74.88195,34.09163
+w272783001,Ram Niwas Public Gardens,park,,Q2770471,0.486,75.81962,26.91247
+w632857886,Qila Rai Pithora,park,,Q14512138,0.482,77.19490,28.51974
+w1360508795,Narayan Bagh,park,,,0.481,78.59688,25.46646
+w1318966999,hill,park,,,0.472,73.78406,18.55018
+w1495326778,Avilala Park,park,,,0.461,79.40966,13.60927
+w1053226427,bhagyanagaram Nandhanavanam,park,,,0.461,78.60296,17.41545
+w479658972,Aastha Kunj,park,,,0.449,77.25540,28.55373
+w1380596863,Doddabommasandra Lake Park,park,,,0.445,77.56434,13.06388
+w623063411,Sanjay Gandhi Jaivik Udyan,zoo,,Q7418426,0.433,85.10031,25.59872
+w71866002,Biodiversity Park,park,,,0.427,77.39710,28.51286
+w1418091013,Chakkar Maidan,park,,,0.418,85.36727,26.11732
+w228137190,Jheel Park,park,,,0.41,77.16072,28.58957
+r13628737,Lake Park Kalyani,park,,,0.404,88.44254,22.97024
+w374785498,Kinfra Park-Ottappalam,park,,,0.4,76.42654,10.77806
+w281883248,Botanical Garden,botanical_garden,,,0.399,73.82597,18.56628
+w265150545,Shivaji Marg Park Part 2,park,,,0.396,77.15592,28.66757
+w136382626,Mahamongkolchai,park,,,0.394,82.03499,27.51372
+w610111576,Agara Lake Park,park,,,0.385,77.64245,12.92147
+w649092821,Kotmi Sonar Crocodile Park,park,,,0.383,82.35586,22.02868
+w89583607,Mehrauli Archaeological Park,park,,Q6809814,0.373,77.18539,28.52126
+w31831855,Saijan Niwas gardens,park,,,0.37,73.69121,24.57246
+w199050474,Pilikula Biological Park,zoo,,,0.368,74.90187,12.92793
+w80678169,Buddha Jayanti Park,park,,Q4984155,0.358,77.17705,28.61597
+w29124107,Sanjeevaiah Park,park,,Q7418524,0.354,78.47506,17.43149
+r14983098,Central Park,park,,Q5061588,0.346,73.06709,19.05790
+w28950421,Sri Chamarajendra Zoological Garden,zoo,,Q3523523,0.344,76.66747,12.30151
+r9973276,Sayaji Baug,park,,Q2774615,0.341,73.19009,22.31325
+w118357093,Kumarmangalam Park,park,,,0.336,87.30252,23.56362
+w133125683,Annie Besant Park,park,,,0.331,77.56569,13.27925
+w544021562,SajjanGarh Biological Park,zoo,,Q22080053,0.323,73.64753,24.59492
+w1240163351,Eco Park Hyderabad,park,,,0.321,78.37387,17.31388
+w80439675,Indraprastha Park,park,,Q6026969,0.312,77.25380,28.59913
+w78154942,Ashoka Garden,park,,,0.311,77.17871,28.68427
+w1127484002,Sunder Nursery,park,,Q15628824,0.311,77.24703,28.59593
+w154481140,Bannerghatta Zoo,zoo,,,0.306,77.57412,12.80110
+w961949534,Forest Area,park,,,0.302,77.17320,28.51392
+w80442502,Lodhi Gardens,park,,Q2985076,0.3,77.22046,28.59344
+w211375521,Ram Manohar Lohia Park,park,,Q24906415,0.298,80.97975,26.85439
+w162339433,Central Park,park,,,0.298,88.41683,22.58673
+w30055082,Company Bagh,park,,,0.296,74.87846,31.63789
+w1238152531,Nehru Park,park,,,0.293,77.19274,28.59028
+w1360702721,CITY PARK KOTA,park,,,0.291,75.85064,25.14055
+r9151320,Satpuda Botanical Garden,park,,,0.29,79.04056,21.15793
+w1241556749,Malathhalli Lake Park,park,,,0.29,77.49483,12.96531
+w37107047,Jayaprakash Narayan Park,park,,,0.29,77.55073,13.03498
+w1426400017,Ashok Vatika,park,,,0.284,82.70584,22.36495
+r13639535,Swarnim Park,park,,,0.281,72.64904,23.22332
+w1270788423,Sarakki Lake Park,park,,,0.281,77.57877,12.89900
+w166380300,Qadian Wali,park,,,0.277,75.58018,31.24921
+w845255699,Atal Bihari Botanical Garden,park,,,0.276,77.75647,13.02954
+w1233783922,Kandlakoya Oxygen Park,park,,,0.269,78.49253,17.60532
+w852034805,Jublee Park,park,,,0.262,88.48785,22.95651
+w29124111,Indira Park,park,,Q11219005,0.262,78.48226,17.41399
+w201253853,Botanical Garden,botanical_garden,,,0.257,77.57584,13.08005
+w330192702,Forest Department Nursery,park,,,0.255,76.96314,13.60317
+r9994370,Kukkarahalli Lake Park,park,,,0.255,76.63150,12.31015
+w212818837,National Botanical Research Institute,park,,,0.253,80.95062,26.85796
+w291408835,"District Park, Gulabi Bagh",park,,,0.252,77.18546,28.67721
+w208645780,Parimal Kanan,park,,,0.252,87.34438,22.73296
+w320570436,CV Garden,park,,,0.251,75.85317,25.18756
+w1296416079,Saul Kere Park,park,,,0.251,77.67987,12.91852
+w283753356,Nrupathunga Betta Park,park,,,0.25,75.12773,15.37588
+w469351153,Pampavana Park,park,,,0.25,76.32326,15.27506
+w133726967,Gandhi Maidan,park,,Q5520700,0.247,85.14451,25.61768
+w665704860,Wadadham Fossil Park,park,,,0.246,80.07748,18.74043
+w1106130417,Krishna Sayar Park,park,,,0.245,87.84772,23.24567
+w283732270,Smriti Van,park,,,0.241,77.33943,28.60673
+w1184940953,Baansera,park,,,0.239,77.26092,28.59271
+w32256323,Tholkappiar Ecological Park,park,,Q7786692,0.239,80.26733,13.02210
+w629441086,Machia Biological Park,zoo,,,0.238,72.97912,26.30427
+w750880707,DDA Park,park,,,0.237,77.28308,28.50423
+w217765474,Nalanda,park,,Q216243,0.236,85.44311,25.13679
+w1158933420,Tiger & Lion Safari,safari,safari_park,,0.235,72.87513,19.23453
+w129784714,Leisure Valley,park,,,0.234,76.79193,30.75355
+w839527448,Motijheel,park,,,0.234,88.28021,24.15777
+w370139958,Punarjani Gardens,park,,,0.232,76.43135,10.71252
+w1229915760,Kurumbapatti Zoo-Park,zoo,,,0.231,78.17036,11.74609
+w305617275,KD Paliwal Park,park,,,0.231,78.01362,27.20187
+w290620874,Coronation Park,park,,Q5172223,0.23,77.19662,28.72315
+w86918631,Kirti Gardens,park,,,0.23,73.77461,18.54095
+w728977814,Victoria Memorial Garden,park,,Q1356352,0.229,88.34289,22.54486
+w28786994,Khusrau Bagh,park,,Q3815023,0.229,81.82167,25.44228
+w978414531,FOREST PARK,park,,,0.228,78.10930,20.36040
+w477515024,Cenetary Park,park,,,0.227,86.17948,22.78311
+w1101520477,Nilgiri van park,park,,,0.227,78.97260,20.02062
+w1414314293,Butterfly Park Ranchi,safari,safari_park,,0.226,85.45550,23.46618
+w862993069,Cannoly Plot,park,,,0.226,76.20729,11.26561
+w641805666,Matariaya Talav Park,park,,,0.221,72.98049,21.71540
+w140551163,Mehboob Gulshan Gardens,park,,,0.217,76.83332,17.33236
+w149110279,Symbi Hill,park,,,0.214,73.83392,18.52337
+w555536212,Sa-I-Mika Park Resort,park,,,0.211,91.70595,25.28630
+w713301534,Nana Rao park,park,,,0.211,80.36058,26.47200
+w352614486,KUD Botanical Garden,botanical_garden,,,0.209,74.98195,15.43474
+w458439974,IG Park,park,,,0.208,93.62130,27.09861
+w280058224,Kakatiya Zoological Park,zoo,,Q16999992,0.208,79.56092,17.99349
+w228444189,Atal Park,park,,,0.207,77.00849,29.69883
+w668139563,nature park,park,,,0.206,74.95925,28.29576
+w212503403,Residency Park,park,,,0.202,80.92548,26.86119
+w112796885,Veermata Jijabai Bhosale Zoo & Botanical Garden,zoo,,Q647766,0.202,72.83698,18.97814
+w1482527516,Timarpur Lake,park,,,0.201,77.22432,28.71303
+w610094122,Kaikondrahalli Lake Park,park,,,0.197,77.67357,12.91365
+w529853241,Jungle Safari Park,park,,,0.196,73.66828,24.56258
+w727042812,F.R.I,park,,,0.196,77.99779,30.34409
+w150676706,Indira Gandhi Park,park,,,0.195,84.87435,22.24049
+w52098113,Alipore Zoo,park,,Q3346440,0.191,88.33158,22.53667
+w1113038613,NBU Tea Garden,botanical_garden,,,0.191,88.34778,26.71091
+w262517131,Paschim Vihar District Park,park,,,0.19,77.09591,28.67158
+w1122283115,Khumulwng Park,park,,,0.188,91.43928,23.79283
+w290559810,Roshanara Bagh,park,,,0.188,77.19922,28.67279
+w390547309,Botanical Garden Auroville,botanical_garden,,,0.187,79.80779,11.98655
+w191800514,Kamla Nehru Prani Sangrahalaya,zoo,,Q24038908,0.186,75.88002,22.70056
+w1548239667,Parappar Dam Area,park,,,0.184,77.06840,8.95763
+w1363975879,Atal Bihari Vajpayee Park,park,,,0.182,77.67172,12.98030
+w831602315,Barabati Fort Park Area,park,,,0.182,85.86528,20.48561
+w99609120,Naqvi Park,park,,,0.18,78.07431,27.90218
+w1423900866,Thagda Dam Durg,park,,,0.18,81.30023,21.18070
+w291408836,DDA Park,park,,,0.179,77.17434,28.67591
+w902714498,Nahargarh Zoological Park,zoo,,,0.177,75.86550,27.01636
+w1219767608,City Forest Park,park,,,0.177,74.46260,15.78309
+w131684629,Ashok Udyan,park,,,0.175,72.97637,26.25203
+w1346107775,Horamavu Agara Lake Park,park,,,0.171,77.65877,13.03565
+w133288244,Gadag Zoo,zoo,,,0.171,75.59695,15.41417
+w750885463,Kalakshetra,park,,,0.171,91.82318,26.13091
+w261147322,Tau Devilal Park,park,,,0.17,77.08381,28.98778
+w677424840,Baag - e - Bahu Park,park,,,0.167,74.87971,32.72607
+w385874268,Dumurjola Stadium Park,park,,,0.167,88.30819,22.57949
+w277860546,Dr. Ram Manohar Lohia Park,park,,,0.167,77.34929,28.68265
+w129720601,Rose Garden,park,,,0.166,76.78201,30.74708
+w744528603,Jai Prakash Udyan (Sandish Compound),park,,,0.166,86.99209,25.25340
+w680550560,chittoor park,park,,,0.166,79.11307,13.22328
+w29124126,NTR Gardens,park,,Q6955496,0.163,78.46747,17.41275
+w1530292279,Coffee & Black Pepper Gardens,park,,,0.162,84.11377,19.89288
+w49682798,Maharashtra Nature Park,park,,,0.159,72.86197,19.05252
+w524846502,NIRMAL MAHATO PARK,park,,,0.159,85.36858,24.00793
+w471500117,Atal Bihari Vajpayee Regional Park,park,,Q24942300,0.159,75.85694,22.67767
+w230497009,Kokernag Spring Botanical Garden,botanical_garden,,,0.159,75.29639,33.58799
+w1108945354,Mettur Dam Park,park,,,0.159,77.80363,11.80348
+w598584806,Palghar Ground,park,,,0.158,72.77373,19.70159
+r17172051,Rani Park,park,,,0.158,80.36146,22.63579
+w782592556,Central Nursery Park,park,,,0.157,77.05769,28.59442
+r15989436,Yelahanka Lake Park,park,,,0.157,77.59477,13.11140
+w193446984,Malampuzha Garden,park,,,0.156,76.68117,10.83132
+w61370308,Tau Devi Lal Bio-Diversity and Botonical Garden,park,,,0.156,77.09254,28.43167
+w943908482,belmondo gardenia,park,,,0.155,73.70660,18.66088
+w53154871,Empress Botanical Garden,park,,Q97487028,0.154,73.89792,18.51345
+w679006070,Manda Deer Park,park,,,0.153,74.86654,32.75079
+w154080415,La Martiniere College Playgrounds,park,,,0.153,80.95841,26.84153
+w420552944,Punit Van,park,,Q7260229,0.15,72.66788,23.21677
+w549076750,Abhayaranyam Elephant Park,zoo,,Q105972879,0.149,76.52900,10.19366
+w138959019,Yadavindra Gardens,park,,Q3763822,0.148,76.91327,30.79370
+w103163461,Group of Monuments - Mahabalipuram,park,,,0.148,80.19177,12.61707
+w351843396,Gandhi Maidan,park,,,0.148,84.90015,26.62792
+w1150343721,Gunjuru Palya Lake Park,park,,,0.148,77.72144,12.91906
+w276480531,Vaishnavi DDA Park & Nursery,park,,,0.148,77.17642,28.69852
+w459971795,Biju Pattanaik Park,park,,,0.147,85.81266,20.48378
+w442860839,Central Park,park,,,0.147,75.81018,26.90384
+w1489458003,Nasa Park,park,,,0.147,77.49238,28.46648
+w1271173775,Medicinal Park,park,,,0.147,77.40292,28.51495
+w370170825,Jawahar Circle,park,,Q6165899,0.145,75.80092,26.83978
+w1016215350,Vasant Vihar District Park,park,,,0.145,77.16581,28.55793
+w818074727,Shivalik DDA Park,park,,,0.143,77.20571,28.53609
+w313423570,Gandhi Maidan,park,,,0.143,84.99753,24.78939
+w1265780842,Toyota Eco Zone,park,,,0.143,77.42385,12.78829
+w62519997,Sector 28 Garden,park,,,0.142,72.65889,23.24837
+w41206188,Allalasandra Lake,park,,,0.142,77.58730,13.09143
+w156512874,VUDA Park,park,,Q24945964,0.139,83.33988,17.72419
+w80950088,Safdarjung's Tomb,park,,Q375624,0.139,77.21151,28.59057
+w24501701,Leisure Valley Park,park,,,0.138,77.06625,28.46937
+w122624637,Indira Gandhi Glass House and Park,park,,,0.137,75.13105,15.35184
+w315280240,Thiruvananthapuram Zoo,zoo,,Q7785508,0.137,76.95487,8.51103
+w419905428,Atal Park,park,,Q24935388,0.137,81.78356,21.15751
+w43165950,Sivaganga Park,park,,Q7532312,0.136,79.13167,10.78368
+w1316872307,Forest park,park,,,0.135,76.78436,30.69315
+w553845693,Talkatora Gardens,park,,Q7679719,0.134,77.19403,28.62407
+w16565028,Rose Garden,park,,,0.134,75.82320,30.90682
+w1128124942,Paruki park,park,,,0.134,86.45335,23.84954
+w480076948,Jheel Park,park,,,0.133,77.27746,28.67477
+r19063725,Jakkur Lake Park,park,,,0.133,77.60976,13.08813
+w54937943,Katraj Lake,park,,,0.132,73.86133,18.45335
+w496706048,Dr. Babasaheb Ambedkar Udyan,park,,,0.131,72.89671,19.12881
+w456834637,Bojjannakonda,park,,Q4938681,0.13,83.01446,17.70982
+w636629973,B.B.M.B Rock Garden,park,,,0.13,75.84993,31.95022
+w1336988674,Abbigere Lake Park,park,,,0.129,77.52860,13.07997
+w670225852,Meghdhoot Upwan,park,,,0.129,75.88621,22.75069
+r19522877,Kalkere Lake Park,park,,,0.129,77.66581,13.04783
+w1261303120,Kailasagiri Park,park,,Q17061607,0.128,83.34182,17.74933
+w1270054492,"Jewels, Navi Mumbai",park,,,0.128,73.01140,19.02616
+w1528794912,Indira Gandhi Park,park,,,0.128,83.14004,17.65724
+w318140180,Siddharth Garden,park,,,0.128,75.31458,19.87885
+w55684220,Dr Rajkumar Park,park,,,0.128,77.55984,12.95163
+w494498097,Tarkeshwar Mandir Hill,park,,,0.127,73.88158,18.54623
+w1269423843,Pasaka (Parivesha Samvardhana Kanana),zoo,wildlife_park,,0.127,86.08314,23.49836
+w461706525,Rabongla Buddha Park,park,,,0.127,88.36390,27.31195
+w78484471,Colonel Prem Sahgal Park,park,,,0.126,77.10942,28.72310
+w283915800,Saurabh Van Vihar,park,,,0.126,76.53224,32.12906
+w1038152735,Tikona Park Okhla,park,,,0.126,77.28576,28.55880
+w769923425,Vindhyavasani Park,park,,,0.125,83.39409,26.74943
+w1248752830,Shaheed Bhagat Singh Park,park,,,0.124,77.47881,28.43203
+w78595584,District Park,park,,,0.124,77.12724,28.70862
+w367616575,KMDA Park,park,,,0.124,88.34962,22.86083
+r20750735,Ramapura Lake Park,park,,,0.123,77.68620,13.04693
+w96190519,Deva Deva Vana,park,,,0.123,77.55567,17.87327
+w693712096,Boat Club Park,park,,,0.122,82.24261,16.99149
+w323804157,Gandhi Bagh,park,,,0.122,77.70307,29.00671
+w480476098,Himalayan Zoological Park,zoo,wildlife_park,,0.121,88.62755,27.35076
+w156782317,Botanical Gardern,park,,,0.121,79.82259,11.92836
+w1237382960,Sahastralinga Tank,park,,,0.121,72.09717,23.86258
+w469636118,Public Garden Park,park,,,0.121,78.46952,17.39846
+w745642651,shivaji sangha park,park,,,0.121,88.29680,22.59620
+w1076588237,manji tora forest,park,,,0.119,88.49890,23.08292
+w545603455,Deccan Park,park,,,0.119,78.39855,17.39524
+w1488536093,Sati Radhika Shaanti Udyan,park,,,0.119,91.75516,26.19519
+w28438461,Government Botanical Garden,park,,,0.118,76.71326,11.41980
+w1279585942,Kodimanchanahalli Tree Park,park,,,0.118,77.69747,13.25915
+w325065879,Company Bagh,park,,,0.118,77.69768,29.46148
+w1303741723,Nagarjuna Sagar Right Canal Park,park,,,0.118,79.31489,16.57028
+w28404811,"Children's Park, Guindy",zoo,,Q648548,0.118,80.23792,13.00470
+w310986777,T B Board Garden,park,,,0.118,76.34116,15.26370
+w1466071632,Botanical Garden,botanical_garden,,,0.117,73.74211,19.94028
+w1455700201,Jhulelal Park,park,,,0.117,80.93005,26.86413
+w984011587,Channa Reddy Estate,park,,,0.117,77.89403,12.68527
+w35463239,Tau Devi Lal Park,park,,,0.116,77.05665,28.50219
+w80511826,Hansraj Sethi Park,park,,,0.115,77.26105,28.54717
+w662490110,Shyama Prasad Mukherji Park,park,,,0.115,77.45822,28.64718
+w1540967279,Biodiversity Park -Botanical Garden,park,,,0.115,83.33651,17.72895
+w467716523,Gandhi Park,park,,,0.114,75.57499,13.93326
+w380516810,Company Garden,park,,,0.114,76.60969,27.56217
+w399600018,Srirangam Buttefly Park,park,butterfly,,0.114,78.63631,10.87721
+w369199700,Peechi Dam Park,park,,,0.114,76.36941,10.53218
+w723056549,Madhusudan Das Park,park,,,0.114,85.81039,20.24569
+w1270860707,Dore Kere Park,park,,,0.114,77.55089,12.90275
+w481402140,Vrandavan Garden,park,,,0.113,72.98461,20.27660
+w583460223,JUNGLE BOOK,park,,,0.113,79.41860,13.65406
+w541916262,Sarita Udhyan,park,,,0.113,72.65977,23.20227
+w486699752,smriti wan,park,,,0.112,82.18694,22.07480
+w1257541692,"District Park, Sector 23",park,,,0.112,77.05160,28.56767
+w460553474,Choupati,park,,,0.111,81.02483,21.09227
+w199766016,Vazhani Dam Park,park,,,0.11,76.30642,10.63651
+w212819242,Khatu Shyam Park,park,,,0.11,80.94683,26.86191
+w236237497,Bird Valley Park,park,,,0.11,73.80174,18.65768
+w658361184,GERI Campus,park,,,0.11,73.16231,22.31340
+w583461766,DIVYARAMAM WALKING ROUTE,park,,,0.11,79.40775,13.64866
+w1429959441,HA Ground,park,,,0.11,73.81785,18.62732
+w1135950153,Panathuru Tree Park,park,,,0.109,77.71560,12.92923
+r9973275,Sayaji Baug Zoo,zoo,,,0.108,73.19267,22.31207
+w221182451,Janakpur B Block District Park,park,,,0.108,77.09074,28.62304
+w154329213,Vikaspuri M Blocck District Park,park,,,0.108,77.07463,28.63496
+r19063726,Rachenahalli Lake Park,park,,,0.107,77.61361,13.06191
+r19667909,Chakkarpur Wazirabad Bundh,park,,,0.107,77.08978,28.46007
+w782592557,District Park,park,,,0.106,77.05488,28.59673
+w506689515,Sanjay Van park,park,,,0.106,80.32534,26.42878
+w215248873,Jetavane,park,,,0.106,82.03911,27.50875
+w934565090,Polo ground,park,,,0.105,76.39135,30.32280
+w87218843,Aditi Garden,park,,,0.105,73.92624,18.51475
+w400934854,Amanikere park,park,,,0.105,77.10731,13.34712
+w777698893,Garden Of Conifers,park,,,0.105,76.73691,30.70908
+w199055511,Western Group of Temples,park,,,0.104,79.92139,24.85276
+w1550112350,KDMC City Park,park,,,0.104,73.15505,19.25399
+w693876116,Vivekananda Park,park,,,0.104,82.23257,16.96159
+w1554793316,new,park,,,0.104,78.63661,17.27283
+w838881627,Square Field,park,,,0.103,88.25036,24.09595
+w287217477,Gopalpur Zoo,zoo,,,0.103,76.45441,32.13890
+w1171728284,Rajbari Park,park,,,0.102,88.72180,26.53892
+w264904087,Dilli Chalo Park,park,,,0.102,77.24253,28.65233
+w701030618,Shahid Van,park,,,0.102,70.39630,22.58138
+w1257178105,DDA park,park,,,0.101,77.26071,28.54700
+w264584566,Vegetable park,park,,,0.1,78.53374,19.66048
+w185779482,Rose Garden,park,,,0.1,74.93958,30.23200
+w961351143,Sundargarh Park,park,,,0.1,84.03566,22.08988
+w481621263,Shyor Bithi Park,park,,,0.1,87.68610,23.69728
+w170574186,Meghdootam Park,park,,,0.1,77.37379,28.57572
+w293518759,Badam Waari,park,,,0.099,74.82126,34.11159
+w129779630,Bougainvilla Park,park,,,0.099,76.79544,30.75838
+w229772987,Ispat Nehru Park,park,,,0.099,84.86579,22.26097
+w962675979,Rajiv Gandhi Memorial Ground,park,,,0.099,87.30188,23.55791
+w566349043,Virasat Van,park,,,0.098,73.52971,22.50051
+w573291581,Gymkhana,park,,,0.098,72.91258,19.13500
+w80936826,Ajmal Khan Park,park,,Q19456690,0.097,77.19702,28.65347
+w252269782,The English and Foreign Languages University (EFLU),park,,,0.097,78.52517,17.42425
+w262662777,District Park,park,,,0.096,77.09808,28.66555
+w183298968,"O. P. Jindal Park, Mill Gate",park,,,0.096,75.74842,29.16039
+w197954185,P L Deshpande Garden,park,,Q14474083,0.096,73.83749,18.49297
+w265149999,Shivaji Marg Park Part 1,park,,,0.096,77.15261,28.66380
+w210682551,District Park,park,,,0.096,77.05431,28.57598
+w50284168,Ram Bagh,park,,,0.096,78.03812,27.20523
+w26754524,Forest Park (Biju Patnaik Park),park,,,0.095,85.82552,20.25743
+w252060830,Sector 41,park,,,0.095,75.65534,16.15452
+w1340863310,Bhagwan Mahavir Vanasthali Park,park,,,0.095,77.17716,28.60359
+w280422678,Maharaj Bagh,zoo,,,0.095,79.07670,21.14350
+w790696651,Herbal park,park,,,0.094,78.29553,30.12539
+w313280625,Agriculture Field,park,,,0.094,78.60339,17.54721
+w491533219,Shastri Maidan,park,,,0.094,70.79955,22.29471
+w1150673333,Green Land/Area at Bhalaswa,park,,,0.094,77.16133,28.73479
+w276002131,Shri Maa Anandmayee Ashram Park,park,,,0.094,77.27387,28.54379
+w759153167,Berhampore Stadium,park,,,0.094,88.25980,24.09347
+w1302195165,Army Camp Ground,park,,,0.094,75.61739,31.94441
+w235978553,Wonders Park,park,,,0.093,73.02549,19.02577
+w52155067,New Belilious Park,park,,,0.093,88.32813,22.59499
+w113711205,Shivaji Park,park,,Q7499285,0.093,72.83837,19.02648
+w235625787,District Park Sarita Vihar,park,,,0.093,77.29258,28.52713
+w693784303,District Sports Authority,park,,,0.093,82.24704,16.98330
+w1328608907,Rose Garden - Yercaud,park,,,0.092,78.20118,11.77389
+w71941258,Swarna Jayanti Park,park,,,0.092,77.36836,28.64373
+w1109197788,Kargil Park,park,,,0.092,80.31423,26.47593
+w42215018,Chambal Gardens,park,,,0.092,75.82344,25.16378
+w441423825,Shiv Park,park,,,0.092,74.74376,20.89998
+w591201840,Botanical Garden,park,,,0.092,78.71200,14.46937
+w674349198,Yeshwant Club,park,,,0.091,75.87697,22.72391
+w1090290434,Platimun Park,park,,,0.091,80.03167,12.88647
+w1548275389,University Park Area,park,,,0.09,75.72387,32.96267
+w1120055179,BMC Park,park,,,0.09,72.82384,19.19418
+w753529512,Murinchaadu,park,,,0.09,75.99532,11.24461
+w1564216710,botanical garden,park,,,0.089,74.82393,31.63294
+w52151956,Bidhan Sishu Udyan,park,,,0.089,88.39635,22.58628
+w326681684,Kankaria Zoo,zoo,,,0.089,72.60277,23.00847
+w1184821494,Shri Gondeshwar Temple,park,,,0.088,74.00237,19.85077
+w1137839363,Gomti RiverFront Park,park,,,0.088,80.97092,26.84492
+w245577179,Park of Unity,park,,,0.088,79.81022,12.00699
+w1528797007,Nehru Park,park,,,0.088,83.16473,17.66314
+w285871449,Tata Zoological Park,zoo,,,0.088,86.19473,22.81546
+w1113038609,NBU Garden 1,botanical_garden,,,0.088,88.35679,26.71078
+w265008228,Salvage Park,park,,,0.088,77.11043,28.61468
+r6908897,Chinar Park,park,,,0.087,77.42412,23.23171
+w979769345,Sector 128 Park,park,,,0.087,77.37367,28.51963
+w476862100,TNAU Botanical Garden,botanical_garden,,,0.087,76.93190,11.01569
+w1544768629,Walking Track,park,,,0.087,73.22054,22.33816
+w556263430,Katraj Park,park,,,0.086,73.86240,18.44430
+w469886608,Elliot Park,park,,,0.085,88.34710,22.54885
+w921366084,Doctor Sushila Nayyar Park,park,,,0.085,77.12259,28.62357
+w1206956967,Eco City,park,,,0.085,88.62902,26.53834
+w1113038610,Padmaja Park,park,,,0.085,88.35366,26.70793
+w1156196453,Kadugodi Reserved Forest,park,,,0.085,77.74566,12.98716
+w544708860,Rock Garden,park,,,0.084,77.16829,28.64934
+w1191384676,The Lake Paradise Park,park,,,0.084,79.40344,28.97420
+w211464418,Ambedkar Gomti Park,park,,,0.084,80.96611,26.85287
+w581313412,Butterfly Park Gurgaon,park,,,0.084,77.09247,28.43630
+w290645151,Nirankari Santokh Sarovar,park,,,0.083,77.19909,28.72572
+w1290938439,Jadeshwar Van,park,,,0.083,72.66233,23.01187
+w1423082308,Naniyala Eco park,park,,,0.083,78.56175,12.85817
+w108233467,Krishnakanth Park,park,,,0.082,78.43015,17.44031
+w252036228,Sector 9,park,,,0.082,75.66609,16.16548
+w813026096,Woodland Park,park,,,0.081,75.77841,26.84381
+w1532719400,Sugam Park,park,,,0.081,86.97855,23.70236
+w15802611,MN Krishna Rao Park,park,,,0.081,77.57511,12.94196
+w177337949,Shivalik Park,park,,,0.081,76.83624,30.71881
+w315604332,Ratangiri Bore,park,,,0.081,75.77180,13.34212
+w470226662,Picnic hut Ground,park,,,0.081,77.18158,28.51195
+w129473468,Garden of Fragrance,park,,,0.081,76.75753,30.73335
+w1545346026,Bird Park,park,,,0.08,75.78438,26.93817
+w1312557079,Thirumenahalli Lake Park,park,,,0.08,77.62832,13.09249
+w1416370971,Neyyar Dam Park,park,,,0.08,77.14663,8.53457
+w877946178,Sericulture Nursery 3,park,,,0.079,88.38095,26.72523
+w837612520,HUDA city park,park,,,0.079,76.60110,28.90067
+w963191195,college ground,park,,,0.079,77.51054,27.21024
+w26738163,Benia Bagh Park,park,,,0.079,83.00564,25.31505
+w701033798,Shakti Van,park,,,0.079,70.69178,21.78813
+w1549365178,Malmel Ecotourism,park,,,0.079,76.86283,8.95716
+w154080395,Lucknow Golf Course,park,,,0.079,80.95962,26.83664
+w503368282,Brahaman Path,park,,,0.079,73.32890,28.01640
+w1358332408,Pragati Welness Park,park,,,0.079,80.49170,16.48815
+w1490475914,Sardar Jassa Singh Ramgarhia Park,park,,,0.079,77.12196,28.63277
+w915321021,NaMo Grand Central Park,park,,,0.079,72.98977,19.22856
+w414336477,The Garden of Five Senses,park,,Q5522390,0.079,77.19762,28.51392
+w165597349,Botanical Garden,botanical_garden,,,0.078,75.89013,11.13364
+w435123161,Shilpa Garden,park,,,0.078,74.72955,19.07727
+w37238703,"Naadaprabhu Kempegowda Park, Mallasandra",park,,,0.078,77.51305,13.05600
+w553776282,Botanical Garden,park,,,0.078,72.78353,21.22419
+w275273211,DDA Park,park,,,0.078,77.18162,28.57000
+w910557881,Amirthi Zoological Park,zoo,,Q4746784,0.078,79.05609,12.73131
+w912075884,Gurudwara Gobind Bagh,park,,,0.078,77.32284,19.15255
+w129720606,Shanti Kunj,park,,,0.078,76.77755,30.74401
+w516476924,Santipur College,park,,,0.077,88.43399,23.25344
+w338585949,Nehru Park,park,,,0.077,79.51616,11.61254
+w296222968,Ashoka Park,park,,,0.077,77.27692,28.56928
+w29251806,Shilparamam,park,,,0.077,78.37796,17.45178
+w211350469,Ambedkar Park,park,,,0.077,80.96812,26.85052
+w1302091781,Deer Park,zoo,,,0.077,83.99180,21.47180
+w486653036,Shahid Bhagat Singh Stadium Park,park,,,0.077,87.30411,23.53368
+w486694930,Fairydale,park,,,0.077,80.96113,26.83665
+w78154704,Janak Vatika,park,,,0.077,77.17640,28.67935
+w1428289853,Rajeev gandhi park,park,,,0.076,74.64000,25.35651
+w1294790763,Dasarahalli Lake Park,park,,,0.076,77.51250,13.04120
+w508323477,Tau Devi Lal Park,park,,,0.076,76.91566,28.69900
+w515967464,Rock Garden,park,,,0.075,85.31298,23.40322
+w402890424,Doctor Y. S. Rajasekhara Reddy Central Park,park,,Q38250834,0.075,83.30570,17.72198
+w309050506,Ambazari Garden,park,,,0.075,79.04451,21.13367
+r20742796,Doddanekundi Lake Park,park,,,0.075,77.68826,12.97404
+w87180075,City Park,park,,,0.075,77.52086,28.47333
+w443225463,Madhavaram Botanical Garden,park,,Q15068112,0.075,80.24243,13.14907
+w360686789,Aanad Sarovar,park,,,0.075,71.90980,23.84522
+w23892256,People's Park,park,,,0.075,80.27200,13.08902
+w1328835858,Krishna Nagara Lake Park,park,,,0.074,77.57954,12.87402
+w200647970,Bhagwan Mahavir Children Park,park,,,0.074,73.81894,15.49790
+w1469048705,Oxygen Park Rankala,park,,,0.074,74.21101,16.68313
+w488187938,DEER PARK,park,,,0.073,79.13337,18.40695
+w259755592,D Park,park,,,0.073,77.36462,28.61667
+w1019408418,Shalimar Gardens,park,,,0.073,75.38054,31.38602
+w171605370,Jheel Park,park,,,0.073,77.13312,28.69161
+w1466161773,Phalke Smarak,park,,,0.073,73.74955,19.94377
+w24240071,Anna Nagar Tower Park,park,,Q4767371,0.073,80.21401,13.08663
+w761456873,Sanskriti Kunj,park,,,0.073,72.66219,23.20406
+w471502959,Malibu Town Parks,park,,,0.073,77.04274,28.42083
+w904408547,Dr B.R Ambedkar Stadium Park,park,,,0.072,87.29630,23.54993
+w887552850,Bengal Nagpur Railway Garden,park,,,0.072,87.33335,22.33393
+w191352335,Cariappa Memorial Park,park,,,0.072,77.60383,12.97733
+w1196756504,Nature Park,park,,,0.072,72.49488,23.07731
+w511269804,Tapovan,park,,,0.072,77.74292,28.97400
+w133628229,Mandya Agriculture Office,park,,,0.072,76.88335,12.52464
+w52097785,Eden Gardens Park,park,,,0.072,88.34103,22.56416
+w465570423,BDA City Centre (NICCO Park),park,,,0.071,85.83177,20.28542
+w205256728,Bryant Park,park,,,0.071,77.49235,10.23014
+w1175380826,"Herbal Park, Jind",park,,,0.071,76.33243,29.31002
+w473084616,Radha Bagh,park,,,0.07,78.01685,27.23836
+w1264096553,Babuji Memorial Ashram,park,,,0.07,80.17691,13.01962
+w970834703,Ramlila Ground Ashok Vihar,park,,,0.07,77.17088,28.68518
+w1418928205,Dr. M.S. Swaminathan Wetland Eco Park,park,,,0.07,80.14598,13.04104
+w625712164,Phoolpada Ground,park,,,0.07,72.81629,19.45443
+w842486250,Outside of Arati Cotton Mill,park,,,0.07,88.30684,22.60212
+w263958485,Malabar Garden,park,,,0.07,77.12750,28.63754
+w338241741,Sims Park,park,,,0.07,76.79968,11.35581
+w473647188,Ratan Wala Park,park,,,0.07,77.19429,28.69965
+w552283100,Taj Nagri Phase 2 Zonal Park,park,,,0.07,78.05677,27.14772
+w844543143,KCR Eco Park,park,,,0.07,78.08578,16.76626
+w438541816,Kutagarasala Vihara,park,,,0.069,85.10906,26.01415
+w1393433430,Eco Park,park,,,0.069,84.07048,21.90951
+w701032165,Ekta Van,park,,,0.069,73.07111,21.18167
+w1455701192,Kargil Shaheed Smiriti Vatika,park,,,0.069,80.92819,26.86316
+r19908854,Kodigehalli Lake Park,park,,,0.069,77.72929,13.00045
+w1429088144,DDA Park Sector 20,park,,,0.069,77.06385,28.57382
+w215452001,Buddhist Archaeological Site,park,,,0.068,83.89028,26.73916
+w1297694017,Smriti Vatika,park,,,0.068,77.17368,28.58661
+w802178645,Mango Meadows Agricultural Theme Park,park,,,0.068,76.47198,9.74356
+w465573373,Utkal University Stadium,park,,,0.068,85.83959,20.29815
+w265786948,Chaliyam Thek Musiem Under Forest Department,park,,,0.067,75.80788,11.15968
+w1189303853,Borengajuli Airstrip,park,,,0.067,91.81308,26.74587
+w224920565,Energy Education Park,park,,,0.067,88.39958,22.53960
+w190905006,Agri Horticultural Society of India,park,,,0.067,88.33397,22.52818
+w1239449110,Kanakapura Park,park,,,0.067,77.40953,12.53335
+r7812804,Veer Savarkar Udyan,park,,,0.067,73.76275,18.65597
+w1275046999,Khoraj Lake Garden,park,,,0.067,72.55087,23.13746
+w1419083002,Jafer Park,park,,,0.067,76.52715,11.29908
+w134056920,Sivaji Park,park,,Q17152169,0.067,83.33146,17.73767
+w273780381,Indira Gandhi Musical Fountain Park,park,,,0.066,77.59113,12.98535
+w1426586690,DDA Park Shahpur Jat,park,,,0.066,77.21592,28.54569
+w834264584,Gayeshpur Stadium,park,,,0.066,88.48712,22.95047
+w38757942,Priyadarshini Park,park,,,0.066,72.79938,18.95821
+w203076133,Shahi Qila,park,,Q51655970,0.066,82.68837,25.74982
+w387137623,Kumhrar Excavation Park,park,,,0.066,85.18536,25.59899
+r21020271,Gulimangala Lake,park,,,0.066,77.69588,12.85528
+r19425229,Doddathogur Park,park,,,0.066,77.65905,12.85676
+w464262251,Tabak Udyan,park,,,0.065,74.11063,16.81510
+w958456151,parkin,park,,,0.065,76.38230,10.88474
+w473799711,Gulzaar Colony park,park,,,0.065,75.85680,22.69338
+w641877932,Subash Bagh,park,,,0.065,74.63184,26.46854
+w1433659901,sunset park,park,,,0.065,68.95679,22.24215
+w129878484,Fountain Park,park,,,0.065,76.85574,30.70019
+w842485957,Arati Cotton Mill outside,park,,,0.065,88.30895,22.60091
+r19509696,Begur Lake Park,park,,,0.065,77.63061,12.87400
+w840844251,Malabar Botanical Garden and Institute for Plant Sciences,botanical_garden,,,0.064,75.82823,11.23847
+w463672530,Kanchirapuzha Dam Park,park,,,0.064,76.53576,10.98912
+w143683341,Rose Garden,park,,,0.064,77.29709,28.38872
+w631913270,Satpula Lake Park DSA,park,,,0.064,77.22281,28.53315
+w350297468,Lloyd Botanical Garden (Fulbari),botanical_garden,,Q927658,0.064,88.26240,27.04425
+w737078266,AnandVan,park,,,0.064,73.90945,18.47851
+w383977076,Kanakakkunnu Palace,park,,,0.064,76.95807,8.51118
+w517468487,Anand Amusement Park,park,,,0.063,87.30101,23.53536
+w657856747,Chetpat Eco Park,park,,,0.063,80.24213,13.07570
+w171773694,Sector 93A Park,park,,,0.063,77.38004,28.52085
+w1156852872,Pragati Park,park,,,0.063,80.71357,22.04693
+w543748699,Microsoft B3 Park,park,,,0.063,78.34045,17.42840
+r9730409,Shanti Park,park,,,0.062,77.18718,28.59008
+w519234909,Rajiv Gandhi Garden,park,,Q24895427,0.062,73.66084,24.59720
+w1020017948,Sayajiraje Park,park,,,0.062,74.99388,17.91151
+w479847181,Satyabrata park,park,,,0.062,85.86492,20.48289
+w315604586,Buddha Jayanti Park,park,,Q15205531,0.062,85.13614,25.60615
+w77339781,Amir Khusro Park,park,,,0.062,77.24158,28.59444
+w383976862,Museum complex and Botanical Garden,park,,,0.062,76.95554,8.50927
+w409536129,Gandhi Udhyan,park,,,0.062,79.42747,28.34521
+w1292678252,Panathur Kere Park,park,,,0.062,77.70691,12.93181
+w1205842718,Shastri Medan,park,,,0.062,72.92571,22.55248
+w835403693,Taluka Krida Sankul,park,,,0.061,75.01279,18.11092
+w258880202,Nagar Van Park,park,,,0.061,77.10048,28.59998
+w641761936,Sheelavanthana Kere Park,park,,,0.061,77.74282,12.96437
+w209256207,Jyotiba Phule Zonal Park,park,,,0.061,80.90898,26.78572
+w1346318719,Kalaignar Centenary Climate Park,park,,,0.061,80.07972,12.87093
+w29124134,Lumbini Park,park,,Q1650886,0.061,78.47329,17.40970
+w444506571,Bandhwa Park,park,,,0.061,82.18335,22.06212
+w162425487,HUDA Park,park,,,0.061,76.13806,28.80611
+w489499127,Mahatma Gandhi National Zoo,zoo,,,0.061,75.89895,17.65031
+w477816599,Teak Museum Park,park,,Q3461660,0.06,76.25025,11.29983
+w325066753,Rana Bagh,park,,,0.06,77.69965,29.43604
+w650451427,Kekorapool Park,park,,,0.06,92.79217,26.62225
+w759154749,Lal Dighi Park,park,,,0.06,88.25368,24.09454
+w706422926,Maharaja Surajmal Park,park,,,0.06,77.30210,28.66407
+w292257419,Maharaja Park,park,,,0.06,76.09970,13.00833
+w360334144,Kamla Nehru Bal Udhayan,park,,,0.06,77.46128,23.23093
+w1539775944,Jagatpur Oxygen Park,park,,,0.06,72.54747,23.11405
+w258397880,O.P. Jindal Park,park,,,0.059,76.83003,29.97904
+w1466785633,Manasbal park,park,,,0.059,74.68695,34.25455
+w1284852011,Agrahara Lake Park,park,,,0.059,77.62459,13.08963
+w135437211,Rakh Bagh,park,,,0.059,75.84244,30.90877
+w318606407,Lake View Park,park,,,0.059,78.46362,17.41428
+w448099209,Bhosari Sahal Kendra Udyan,park,,,0.059,73.84896,18.62502
+w486651627,Major,park,,,0.059,87.29321,23.57077
+w848568584,park 1,park,,,0.059,77.85095,28.40321
+r19796501,Vibuthipura Lake Park,park,,,0.059,77.67754,12.96815
+w755361934,Vishwapriya Shastri Park,park,,,0.058,77.50423,27.20379
+w818318800,Birla Mill District Park,park,,,0.058,77.19777,28.67701
+w761709949,Town Park,park,,,0.058,77.31676,28.44091
+w1243254563,Deverabisanahalli Lake Park,park,,,0.058,77.68720,12.92333
+w1589797893,Jaypee Aman Park,park,,,0.058,77.46613,28.44459
+w1192694258,Nahar Nature Park,park,,,0.058,72.90012,19.11030
+w817534199,Keshopur District Park,park,,,0.058,77.08202,28.64744
+w432071640,Aamrai Garden,park,,,0.058,74.57219,16.86522
+w670978267,BKGS Main park,park,,,0.058,77.71411,27.28801
+w1379295147,Chhatrapati Shivaji Park,park,,,0.058,77.12680,28.65796
+w26754657,Indira Gandhi Park,park,,Q130554077,0.058,85.83276,20.26951
+w693725089,RMC grounds,park,,,0.057,82.24306,16.97562
+w1265835948,Madiwala Lake Park,park,,,0.057,77.61408,12.90790
+w80429795,Atal Bihari Vajpayee Sadbhavna Park,park,,,0.057,77.24618,28.64166
+w1557782187,Dr. YSR Smruthi Vanam,park,,,0.057,78.58309,15.80876
+w215457512,Veluvana monastery,park,,,0.057,85.41881,25.01594
+w1340032894,Curzon Park,park,,Q68476643,0.057,88.34962,22.56476
+w557408946,Periyar Park,park,,,0.057,79.12901,12.91727
+w1459183376,Botanical Garden Lingambudhi Lake,botanical_garden,,,0.057,76.61655,12.27244
+w701035305,Shyamal Van,park,,,0.057,73.39005,23.69671
+w1287628598,Gatha Lake Park.,park,,,0.057,75.70313,33.00153
+w497662315,Subhash Chandra Bose Ground,park,,,0.056,72.84025,19.29801
+w252715312,Deer Rehabilitaion Centre,zoo,,,0.056,77.05209,8.96718
+w491530492,Bal Bhavan,park,,,0.056,70.78892,22.29908
+w36884560,Freedom Park,park,,Q5500576,0.056,77.58201,12.97730
+w448097838,PCMC Park,park,,,0.056,73.83044,18.62578
+w55667612,Iqbal Park,park,,,0.056,74.80475,34.06509
+w103172567,Deer Park,zoo,,,0.056,83.02393,25.38262
+w118357103,Nehru Stadium,park,,,0.056,87.30316,23.56645
+w129878500,Yavnika Park,park,,,0.056,76.85218,30.69511
+w842112082,Westview Park,park,,,0.056,72.98244,19.26043
+w943486250,Phool Bagh,park,,,0.056,79.43249,28.32486
+w1104627644,bavdhan walking area,park,,,0.056,73.78033,18.51868
+w49176399,Mumbai Port Trust Garden,park,,,0.056,72.82336,18.91098
+w295426489,Gwalior Zoo,zoo,,,0.056,78.16825,26.20931
+w68026625,Danvaigudem Park,park,,,0.056,80.13675,17.27330
+w517468488,Solar Energy Park,park,,,0.055,87.30823,23.53316
+w842100222,Hiranandani Hills,park,,,0.055,72.97769,19.25306
+w371900315,District Park IP Extension Park,park,,,0.055,77.31093,28.62708
+w54812802,Walker's Club,park,,,0.055,78.14983,9.93357
+w1284450692,Bird Park,zoo,aviary,,0.055,76.81174,30.75070
+w193439977,Kuppanna Park,park,,,0.055,76.66221,12.30812
+w630451418,Queens Garden,park,,,0.055,74.50047,15.85906
+w1465352696,Shivalik Butterfly Park and Herbal Garden,botanical_garden,,,0.055,78.13510,30.21688
+w369617762,Dam Park,park,,,0.054,76.53502,10.51572
+w34475788,Narayanagiri Gardens,park,,,0.054,79.34275,13.68078
+w396909877,Ratnagiri Buddhist site,park,,,0.054,86.33581,20.64175
+w817528620,RGA FLAT POCKET-A DDA PARK RAGHUBIR NAGAR,park,,,0.054,77.10700,28.65643
+w1257705679,Hooda Park,park,,,0.054,76.14214,28.27125
+w486721156,Japenese Garden,park,,,0.054,79.06663,21.16280
+w164338128,Tau Devi Lal Park,park,,,0.054,76.62813,28.88690
+w1292785902,Santipur National Parrk,park,,,0.054,88.43156,23.25266
+w291554263,Andolan Park,park,,,0.054,77.22156,28.54084
+w1315843940,Kote Nisarga Udyana,park,,,0.054,74.75471,15.33474
+w1153423633,Nehru Garden,park,,,0.054,75.35818,19.88971
+w53272975,Sarasbaug,park,,Q7423180,0.054,73.85280,18.50059
+w546997083,Eco park,park,,,0.054,85.11365,25.59834
+w178744420,bio conversation,park,,,0.054,78.46741,17.43546
+w901957635,Nehru Sishu Kendra,park,,,0.054,87.29913,23.55831
+w1157886187,Harinalaya,zoo,,,0.054,88.46215,22.60827
+w1546815472,bus stand park,park,,,0.054,75.71461,32.98784
+w23954915,Kalaignar Noorandu Poonga,park,,,0.053,80.25439,13.05039
+w28792182,Madan Mohan Malaviya Park,park,,Q17073686,0.053,81.86219,25.43202
+w315436611,Rajdhani Vatika,park,,,0.053,85.11484,25.60177
+w131610644,BBMP Thavarkere Park,park,,,0.053,77.60193,12.92884
+r17591395,Japanese garden,park,,Q19892152,0.053,76.78267,30.70387
+w1172679518,Deer park,park,,,0.053,77.32127,28.68373
+w651977789,Lala Lajpat Rai Memorial Park,park,,,0.053,77.24836,28.57006
+w291156489,Mango Park,park,,,0.053,73.03966,19.02649
+w395256499,Nirvana Meditation Park,park,,,0.053,76.36740,30.35280
+w392300826,Ramtek Deer Zoo,zoo,,,0.053,79.34187,21.38894
+w714495782,Thyagaraj Park,park,,,0.053,77.21513,28.57770
+w80511825,Asaf Ali Park,park,,,0.053,77.24599,28.55027
+w1376164090,Bhesan Lake Garden,park,,,0.053,72.75723,21.21680
+w863009191,Bungalow Hills,park,,,0.052,76.23486,11.28887
+w701033797,Nagesh Van,park,,,0.052,69.08266,22.33207
+w1330717970,Eco Park,park,,,0.052,77.54279,8.10228
+w526388325,"Flower Park, Sabarmati Riverfront",park,,,0.052,72.57373,23.01985
+w463206266,Riverfront Park,park,,,0.052,72.58185,23.05634
+w1192008348,Chharodi Park,park,,Q120970245,0.052,72.54058,23.12283
+w1526542923,DDA Orchard Park,park,,,0.052,77.13988,28.72961
+w719561149,constructing are or park,park,,,0.052,75.92843,11.12352
+w129878485,Nirjhar Park,park,,,0.052,76.85648,30.70177
+w859039289,Saraswati vihar DIstrict Park,park,,,0.051,77.12256,28.69747
+w1348973434,Oval park,park,,,0.051,69.83606,22.38072
+w1271917962,Mahalila Lawns and Filmcity,park,,,0.051,74.74632,20.88720
+w186557852,Picnic Garden,park,,,0.051,88.42315,22.98310
+w1292305677,mountain,park,,,0.051,83.42479,19.17050
+w952462005,Gaimukh Chowpatty,park,,,0.051,72.94169,19.28855
+w134100155,Mudasarlova Park,park,,Q39049439,0.051,83.29987,17.76290
+w175567866,Lions Safari Park,park,,,0.051,88.35831,22.51263
+w651655601,District Park Nanakpura,park,,,0.051,77.17096,28.58369
+w687369302,Atharva Garden,park,,,0.051,75.91266,17.68348
+w1265721075,Nayandahalli Lake Park,park,,,0.051,77.52131,12.93966
+w1237382948,Rani Ki Vav,park,,,0.051,72.10239,23.85864
+w817534200,Bodella District Park,park,,,0.051,77.07594,28.65097
+w28217451,Osho Teerth Park,park,,,0.051,73.89121,18.53629
+w543750079,Biodiversity Park,park,,Q24906616,0.05,78.37560,17.42894
+w103721309,Kadri Park,park,,,0.05,74.85616,12.88885
+w259332584,Bhakti Park,park,,,0.05,72.88094,19.02757
+w500633569,Bongaigaon Eco Park,park,,,0.05,90.54810,26.48401
+w335988435,Suraj Kund Park,park,,,0.05,77.71964,28.97579
+w220371178,Parade ground of Armed Reserve Police Force,park,,,0.05,78.13255,9.94662
+w210642594,Annual elephant camp Mettupalayam,zoo,,,0.043,76.89254,11.28871
+w1136894941,Kaprikkad Mini Zoo,zoo,,,0.041,76.52942,10.19300
+w224684383,Crocodile Bank,zoo,,Q3043083,0.04,80.23953,12.74295
+w923635386,Bhiwani Zoo,zoo,,,0.04,76.14454,28.80722
+w378406360,Butterfly Park,zoo,butterfly,,0.035,77.57619,12.79673
+w169667475,Nainital Zoo,zoo,,,0.033,79.46888,29.38062
+w103513162,Rewalsar Zoo,zoo,,,0.031,76.83485,31.63662
+w1271767135,Japalouppe,zoo,petting_zoo,,0.031,73.69529,18.70242
+w129878498,National Cactus and Succulent Botanical Garden and Research Centre,botanical_garden,,,0.027,76.85124,30.69741
+w1224028908,Kottakkal Arya Vaidya Sala Herbal Garden,botanical_garden,,,0.026,75.99869,10.99920
+w351497677,Ballari Zoo,zoo,,,0.025,76.90312,15.14480
+w868932161,HAU Botanical Garden,botanical_garden,,,0.023,75.71250,29.14172
+w753465490,Kuzhipallam Botanical Garden,botanical_garden,,,0.019,77.04415,8.39046
+w1158461757,Rabi Aranya,botanical_garden,,,0.019,88.47122,22.59640
+w793320580,Sundarvan,zoo,,,0.018,72.52105,23.02648
+w451951473,Padmaja Naidu Himalayan Zoological Park,zoo,,Q3495905,0.017,88.25527,27.05686
+w797819401,Munnar Botanical Garden,botanical_garden,,,0.016,77.07191,10.08359
+w1158240716,Bamboo Garden,botanical_garden,,,0.016,88.46702,22.60423
+w1356878222,BOTANICAL GARDEN,botanical_garden,,,0.015,82.98941,25.26745
+w844973309,Suvarnodyanam Biological Park,botanical_garden,,,0.015,76.36886,10.15041
+w1328375888,Charak Udyan,botanical_garden,,,0.015,85.75705,20.24438
+w589915684,Botanical Garden,botanical_garden,,,0.014,90.52478,26.50813
+w992970819,"Government Silk Farn (Resham Baag), Kusumkhera",botanical_garden,,,0.014,79.49445,29.21243
+w1086060310,Suvarnodyanam Herbal Garden,botanical_garden,,,0.014,76.36732,10.14937
+w1051990568,Biodiversity Park,botanical_garden,,,0.013,79.51581,29.19962
+w1158201995,Herbal Garden,botanical_garden,,,0.012,88.46452,22.60216
+w1158422521,Butterfly Garden,zoo,butterfly,,0.012,88.46557,22.60794
+w1224484715,"Government Silk Farm (Resham Bagh), Kamaluwaganja",botanical_garden,,,0.012,79.46416,29.20955
+w208180364,Fergusson College Botanical Garden,botanical_garden,,,0.011,73.84065,18.52355
+w281318848,Botanical Gardens,botanical_garden,,,0.011,91.88696,25.57668
+w1102632326,Deer Rehabilitation Centre Vlavetty,zoo,,,0.009,77.14071,8.54909
+w684524085,Military Mahadev Zoo,zoo,,,0.008,74.50506,15.84684
+w1362243217,jai bajrang bali nursery,botanical_garden,,,0.007,72.53691,23.05611
+w344477101,Chennai Snake Park,zoo,,Q5091461,0.007,80.23849,13.00328
+w687720400,Dattaji Salvi Botanical Garden,botanical_garden,,,0.007,72.96718,19.18074
+w488384587,Deer Park,zoo,,,0.006,85.15578,20.84742
+w798892680,Pambanar GunasheelanTeaGarden,botanical_garden,,,0.006,77.02701,9.57859
+w1463193503,Botanical Garden SPC,botanical_garden,,,0.005,74.81576,34.07751
+w1458945041,Kishkindha Moolika Bonsai Garden,botanical_garden,,,0.005,76.65797,12.28430
+n10106333410,Department of Forestry Nursery,botanical_garden,,,,75.03241,33.91015
+n10111017992,Govt. Ayurveda College Botanic Garden,botanical_garden,,,,76.97367,8.49115
+n10222740917,Botanical Garden,botanical_garden,,,,93.01819,25.16364
+n10226866318,Borail Nursery,botanical_garden,,,,93.02998,25.12634
+n10253124087,Private Birds Zoo,zoo,,,,94.08990,25.69250
+n10264341178,Sepahijala Zoological Park,zoo,,,,91.32007,23.67287
+n10279426906,Bardhaman Zoological Park,zoo,,,,87.85125,23.25466
+n10607551024,Kukrail Crocodile Park,zoo,wildlife_park,,,80.98857,26.91056
+n10904527800,gandhi zoological park,zoo,,,,78.20374,26.21239
+n10940047838,Corbett Falls Ecopark,zoo,wildlife_park,,,79.32098,29.27782
+n11006983340,Eco park,botanical_garden,,,,78.92686,21.36464
+n11147890591,Van udyan Yeldari,botanical_garden,,,,76.74100,19.72339
+n11356610270,TIRUAL TEA ESTATE,botanical_garden,,,,94.39726,26.68676
+n11405584589,ZOO PARK,zoo,,,,78.17080,11.74550
+n11407521601,Biological Park,zoo,wildlife_park,,,92.70225,11.50299
+n1155184387,Night Safari,safari,,,,80.09530,12.86814
+n11628632374,Badhris botanical heaven,botanical_garden,,,,76.49372,9.12301
+n11687844571,Assam State Zoo cum Botanical Garden,zoo,,,,91.78071,26.16323
+n11690381779,Kamla Nehru Prani Sangralaya,zoo,,,,75.87785,22.70425
+n11690503913,Gaushala,zoo,petting_zoo,,,69.63579,23.21932
+n11691618258,SGB botanical garden,botanical_garden,,,,77.80054,20.94258
+n11698572195,BOTO GARD,botanical_garden,,,,82.99117,25.26266
+n11725933805,Kambalkonda Wildlife Sanctuary,zoo,wildlife_park,,,83.30797,17.82009
+n11805114827,farm,botanical_garden,,,,81.36290,25.58071
+n12122555968,UST Botanical Garden,botanical_garden,,,,76.88330,8.53576
+n12424703312,Gulab Bagh Bird Park,zoo,,,,73.69108,24.57101
+n12540697794,Bandipur Safari Point,safari,safari_park,,,76.64285,11.71575
+n12543291951,Mother's Flower Garden,botanical_garden,,,,79.81165,12.00196
+n12571477377,Nanhagopal,zoo,,,,75.66493,27.65705
+n12595605070,botanical garden jnv,botanical_garden,,,,78.23397,29.13850
+n12595642742,damanjodi's botanical garden,botanical_garden,,,,82.90868,18.75660
+n13913504194,Crocodile Rehabilitation and Research Centre,zoo,wildlife_park,Q5187389,,77.14957,8.53417
+n13952247409,Renukaji Mini Zoo,zoo,,,,77.45476,30.61094
+n14050116801,Gorewada Zoo,zoo,,,,79.01016,21.19173
+n1413103952,elephant zone end point,zoo,,,,78.31162,30.10209
+n14370266102,Bhaktiedanta Swami Goshala,zoo,,,,77.68086,27.57633
+n14370267201,Cow Retreat by ISKCON,zoo,,,,77.68138,27.57653
+n14380457601,Deer's,zoo,,,,74.57911,26.49194
+n1709866479,Vandalur Zoo,zoo,,Q647587,,80.08235,12.88007
+n1734227401,Punnathur Aanakotta,zoo,,,,76.03006,10.61427
+n1805677685,Botanic Garden,botanical_garden,,,,79.43598,29.38420
+n1811162852,Karnataka Forest Department Mini Zoo Anagodu,zoo,,,,76.06049,14.38830
+n1821127395,Sakkare Bailu Elephant Camp,zoo,,,,75.51474,13.84085
+n1919728789,Himalayan Bird Park,zoo,,,,77.14752,31.10290
+n2360365190,Advocates Colony,zoo,,,,79.55634,17.99405
+n293675271,Mini Zoo,zoo,,,,92.72536,11.67744
+n3068361886,Botanical Garden,botanical_garden,,,,78.00222,30.34060
+n3164910561,T B Dam Zoo & Park,zoo,,,,76.34146,15.26429
+n335686794,Periyar Wildlife Sanctuary (Entrance),zoo,,,,77.17298,9.59766
+n398994100,Tiger Reservat,zoo,,,,76.61149,11.56674
+n4025966731,Buffalo campsite,zoo,,,,78.31193,30.07280
+n4025966744,Elephant campsite,zoo,,,,78.31555,30.08813
+n4306071195,Taj Nature Walk,zoo,wildlife_park,,,78.04858,27.17030
+n4455193020,Elefantastic,zoo,,,,75.90068,26.98746
+n4556843148,Nandankanan Zoological Park,zoo,,,,85.82056,20.39610
+n4567971162,Kota zoo,zoo,,,,75.85498,25.18866
+n5232371384,Sivagangai Park Zoo,zoo,,,,79.13096,10.78467
+n5296963918,Tropical Botanical Garden and Research Institute,botanical_garden,,Q5792262,,77.02432,8.75466
+n5334637647,Mini Zoo Roing,zoo,,,,95.85396,28.15678
+n5346575710,Deers,zoo,,,,96.20741,27.48471
+n5346578291,Mini zoo,zoo,,,,96.20709,27.48556
+n6663390972,Pillalamari Zoo,zoo,,,,78.01225,16.77824
+n7142206192,Snake Park,safari,safari_park,,,83.66022,18.46543
+n7463222082,Chimmini Wildlife Sanctuary,zoo,wildlife_park,,,76.49141,10.43128
+n7471881395,Medicinal Botanical Garden,botanical_garden,,,,75.15980,12.36145
+n7471881396,P N Panicker Souhruda Ayurveda Medical College Herbal Garden,botanical_garden,,,,75.15989,12.36130
+n7522681788,ICAR - National Camel Research Centre,zoo,,,,73.36208,27.97858
+n7707961936,Butterfly Garden Park,botanical_garden,,,,78.47691,17.43028
+n7707961938,Rose Garden,botanical_garden,,,,78.47763,17.43415
+n7707961948,Rock Garden,botanical_garden,,,,78.47571,17.43397
+n7848122816,Subhash Garden,botanical_garden,,,,82.96008,22.02294
+n8384426815,Nahargarh Biological Park,zoo,,,,75.87458,27.01413
+n8634329332,"Prakrithi Garden And Nursery, Karumancode",botanical_garden,,,,77.02859,8.73139
+n8645210177,KSCSTE Jawaharlal Nehru Tropical Botanic Garden And Research Institute,botanical_garden,,,,77.02343,8.75514
+n8762093517,Malabar Botanical garden,botanical_garden,,,,75.82771,11.23993
+n8904661994,Chengannur Botanical Garden,botanical_garden,,,,76.62739,9.30224
+n8909961662,Animals Zoo,zoo,,,,75.16131,27.62345
+n8909984694,Hippopotamus Zone,zoo,,,,85.82127,20.39782
+n8909991857,Nandan Kanan Zoo Safari,safari,,,,85.81434,20.39617
+n8909992605,Nocturnal House,zoo,,,,85.82070,20.39473
+n8909992790,Aviary in Zoo,zoo,,,,85.82321,20.39673
+n8910012333,Asiatic wild dog,zoo,,,,85.81851,20.39447
+n9154294550,Thattekkad Bird Santuary,zoo,wildlife_park,,,76.68707,10.12953
+n9192603361,Tata Steel Zoological Park,zoo,,,,86.19730,22.81555
+n9494185909,V M K Botanical Garden,botanical_garden,,,,75.88920,11.34654
+n9763714520,Kosi Biodiversity Park,botanical_garden,,,,79.13693,29.41116
+n9953056779,Little Woods,botanical_garden,,,,79.02446,21.12142
