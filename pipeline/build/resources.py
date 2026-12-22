@@ -6,7 +6,8 @@ and nuclear plants are single sites; solar and wind are filed as many small proj
 first. Coalfields are the Geological Survey of India's fields (Coal Directory of India, Table 2.3) with the largest
 resources. Oil and gas are PPAC's producing areas (each onshore state, coal-bed methane state and offshore area),
 shown at their main field; offshore areas sit on the nearest coast hex. Metal mines are a hand-placed list of major
-mining centres, without figures.
+mining centres, without figures. Factories: every oil refinery (PPAC, with its capacity) and a hand-placed list of the major
+steel plants, car plants and cement and textile centres, without figures.
 
 Each item is tagged with its state, district and (if any) the cities.json city whose footprint holds its hex, and
 `summary` totals the mapped sites per type, nationally and per state.
@@ -24,7 +25,8 @@ from collections import defaultdict
 from ..core.store import load_interim, load_interim_payload, write_web
 from .sites import Sites
 
-REQUIRES = ["_world", "india_boundaries", "wri_gppd", "coal_directory", "ppac_oil_gas", "metal_mines", "cities.json"]
+REQUIRES = ["_world", "india_boundaries", "wri_gppd", "coal_directory", "ppac_oil_gas", "metal_mines", "ppac_refineries",
+            "industry_centres", "cities.json"]
 PRODUCES = ["resources.json"]
 
 # --- thresholds ------------------------------------------------------------------
@@ -44,6 +46,11 @@ CLUSTER = ("Projects are summed per hex (a solar park or wind zone is filed as m
 
 MINES = ("One of the major {} centres on a hand-placed list (positions from Wikipedia or the USGS Mineral Resources Data "
          "System); not a complete list. No figure is shown: output is published by state, not by mine.")
+
+
+CENTRES = ("One of the major {} on a hand-placed list: each is placed at its Wikipedia coordinate (the plant's own, or "
+           "else its town's) and kept only where a Wikipedia article says what is made there. Not a complete list, and no "
+           "figures: no open source gives them per plant.")
 
 
 def _t(id, name, category, emoji, color, unit, description, source):
@@ -84,6 +91,19 @@ TYPES = [
        f"Producing areas with at least {GAS_MIN} million standard cubic metres of gas (gross) in the latest year "
        "(PPAC, by onshore state, coal-bed methane state or offshore area). Each area is shown at its main field; "
        "offshore areas sit on the nearest coast hex. Value is the whole area's production.", "ppac_oil_gas"),
+    _t("refinery", "Oil refinery", "industry", "🛢️", "#5e4a8a", "million t/yr",
+       "Every refinery in PPAC's Ready Reckoner (Table 4.1). Value is its installed capacity on 1 April 2026 "
+       "(provisional), million tonnes of crude oil a year; Reliance's two Jamnagar refineries, side by side, are one "
+       "site. Positions from Wikipedia.", "ppac_refineries"),
+    _t("steel", "Steel plant", "industry", "🏗️", "#6f7f8f", None,
+       CENTRES.format("integrated steel plants (SAIL, RINL, NMDC, Tata Steel, JSW, Jindal Steel, AM/NS India)"),
+       "industry_centres"),
+    _t("car", "Car plant", "industry", "🚗", "#b0473a", None, CENTRES.format("car assembly plants"), "industry_centres"),
+    _t("cement", "Cement works", "industry", "🧱", "#9a9384", None,
+       CENTRES.format("cement-making towns (several works may stand around one town)"), "industry_centres"),
+    _t("textile", "Textile centre", "industry", "🧵", "#b5547f", None,
+       CENTRES.format("textile, knitwear and silk-weaving centres (thousands of mills and looms, not one factory)"),
+       "industry_centres"),
     _t("wind", "Wind farms", "energy", "🌬️", "#9fd8cb", "MW",
        f"Wind capacity, shown where a hex totals at least {CLUSTER_MIN['wind']} MW. {CLUSTER} The database holds only "
        "the 108 wind farms registered under the UN's Clean Development Mechanism, a small part of India's wind fleet.",
@@ -313,7 +333,36 @@ def oil_gas(sites: Sites) -> list[dict]:
     return items
 
 
-NOT_ADDITIVE = {t["id"] for t in TYPES if t["source"] == "metal_mines"}  # no figures
+def factories(sites: Sites) -> list[dict]:
+    """Refineries (one item per site, Jamnagar's two summed) and the hand-placed steel, car, cement and textile sites."""
+    items, refineries = [], defaultdict(list)
+    abbr_of = {st["name"]: st["abbr"] for st in load_interim("india_boundaries")["states"]}
+    for r in load_interim("ppac_refineries")["refineries"]:
+        refineries[r["site"]].append(r)
+    for site, rows in refineries.items():
+        r0 = rows[0]
+        abbr = abbr_of[r0["state"]]
+        x, y, cell = sites.place(r0["lon"], r0["lat"], 2, abbr)
+        cap = round(sum(r["capacity"] for r in rows), 2)
+        parts = " + ".join(f"{r['refinery'].split('(')[-1].rstrip(')')} {r['capacity']:g}" for r in rows) if len(rows) > 1 else ""
+        crude = sum(r["crude_2025_26"] for r in rows)
+        name = {"Koyali": "Gujarat Refinery (Koyali)", "Visakh": "Visakh Refinery"}.get(site, f"{site} Refinery")
+        detail = (f"{r0['company']}; {cap:g} million t/yr capacity{f' ({parts})' if parts else ''}; "
+                  f"processed {crude:g} million t of crude oil in 2025-26")
+        items.append(_item("refinery", name, x, y, cell, cap, detail, abbr))
+    what = {"steel": "Integrated steel plant", "car": "Car assembly plant", "cement": "Cement works around the town",
+            "textile": "Textile centre"}
+    for s in load_interim("industry_centres")["sites"]:
+        abbr = abbr_of[s["state"]]
+        x, y, cell = sites.place(s["lon"], s["lat"], 2, abbr)
+        at = sites.where(cell, x, y)["state"] if cell >= 0 else None
+        if at != abbr:
+            raise ValueError(f"{s['type']} {s['name']}: position is in {at}, not {abbr}")
+        items.append(_item(s["type"], s["name"], x, y, cell, None, f"{s['state']}. {what[s['type']]}; no figure is published", abbr))
+    return items
+
+
+NOT_ADDITIVE = {t["id"] for t in TYPES if t["source"] in ("metal_mines", "industry_centres")}  # no figures
 SUMMARY_NOTE = ("Totals of the mapped sites only: each type has a size threshold (see its description), and power "
                 "plants are as of 2019, so these are not a state's or India's full capacity or output.")
 
@@ -345,7 +394,7 @@ def build() -> None:
     world = load_interim("_world")
     sites = Sites(world)
     fields, unplaced = coalfields(sites)
-    items = power_plants(sites) + fields + oil_gas(sites) + metal_mines(sites)
+    items = power_plants(sites) + fields + oil_gas(sites) + metal_mines(sites) + factories(sites)
     items.sort(key=lambda it: (RANK[it["type"]], -(it["value"] or 0)))
     for it in items:  # before settle: the official state is the one at the site's true (or mean) point
         where = sites.where(it["cell"], it["x"], it["y"])

@@ -9,6 +9,7 @@ import { LABEL_FONT } from "../../world.js";
 import { LAKE_RGB } from "../../render/art/water.js";
 import { drawDam } from "../../render/art/sites.js";
 import { createWaters } from "./model.js";
+import { createCanals, makeCanalLayers } from "./canals.js";
 
 const KIND = { reservoir: "Reservoir", lake: "Lake", lagoon: "Lagoon", unknown: "Lake, tank or reservoir" };
 const MIN_PX2 = 3.5; // a lake is drawn from this size on screen (css px²): all of them at the closest zoom
@@ -211,9 +212,14 @@ export function install(app) {
   const layers = makeWaterLayers(() => model, () => on, (abbr) => w.raw.states.find((s) => s.abbr === abbr)?.name || "", () => damsOn);
   layers[0].R = w.grid.R;
   for (const l of layers) app.registerStaticLayer(l);
+  let canals = null;
+  for (const l of makeCanalLayers(() => canals, () => on, (abbr) => w.raw.states.find((s) => s.abbr === abbr)?.name || "")) {
+    l.R = w.grid.R;
+    app.registerStaticLayer(l);
+  }
   app.ui.addMapToggle({
     id: "waters", label: "Water bodies", icon: "r-hydro", default: true,
-    title: "Lakes, tanks and reservoirs of 10 hectares or more (HydroLAKES), rivers (OpenStreetMap) and their names",
+    title: "Lakes, tanks and reservoirs of 10 hectares or more (HydroLAKES), rivers, canals and waterfalls (OpenStreetMap) and their names",
     get: () => on,
     set: (v) => { on = !!v; sync(); app.requestDraw(); },
   });
@@ -226,9 +232,11 @@ export function install(app) {
   app.loadData("waters").then((d) => {
     if (!d) return;
     model = createWaters(d);
+    canals = createCanals(d);
     app.waters = model;
+    app.canals = canals;
     sync();
-    app.search.add?.(searchEntries(model, w));
+    app.search.add?.([...searchEntries(model, w), ...canalEntries(canals, w)]);
     app.requestDraw();
   }).catch((err) => console.warn("waters failed to load", err));
 }
@@ -252,6 +260,26 @@ function searchEntries(model, w) {
     if (!d.name) continue;
     out.push({ name: d.name, icon: "t-dam", size: d.height_m || 0, pick: (app) => { app.ui.setMapToggle("dams", true); app.flyTo(d.x, d.y, 3.2); },
       sub: ["Dam", abbrs.get(d.state), d.height_m != null ? `${int(d.height_m)} m high` : null].filter(Boolean).join(" · ") });
+  }
+  return out;
+}
+
+/** Canals and waterfalls for the search box. */
+function canalEntries(c, w) {
+  const abbrs = new Map(w.raw.states.map((s) => [s.abbr, s.name]));
+  const out = [];
+  const seen = new Set();
+  for (const k of c.canals) {
+    if (seen.has(k.name)) continue; // a name in pieces far apart: the longest
+    seen.add(k.name);
+    const b = k.bbox;
+    out.push({ name: k.name, icon: "r-hydro", size: k.length, sub: `Canal · about ${int(k.length)} km`,
+      pick: (app) => { app.ui.setMapToggle("waters", true); app.fitBounds(b[0] - 8, b[1] - 8, b[2] + 8, b[3] + 8, { maxScale: 4 }); } });
+  }
+  for (const f of c.falls) {
+    out.push({ name: f.name, icon: "r-hydro", size: f.height_m || 1,
+      sub: ["Waterfall", abbrs.get(f.state), f.height_m != null ? `${int(f.height_m)} m` : null].filter(Boolean).join(" · "),
+      pick: (app) => { app.ui.setMapToggle("waters", true); app.flyTo(f.x, f.y, 4); } });
   }
   return out;
 }

@@ -1,0 +1,95 @@
+type,name,state,position_page,evidence_page,keyword
+refinery,Barauni,Bihar,Barauni_Refinery,Barauni_Refinery,refinery
+refinery,Koyali,Gujarat,Gujarat_Refinery,Gujarat_Refinery,Koyali
+refinery,Haldia,West Bengal,Haldia_Refinery,Haldia_Refinery,refinery
+refinery,Mathura,Uttar Pradesh,Mathura_Refinery,Mathura_Refinery,refinery
+refinery,Panipat,Haryana,Panipat_Refinery,Panipat_Refinery,refinery
+refinery,Guwahati,Assam,Noonmati,Guwahati_Refinery,refinery
+refinery,Digboi,Assam,Digboi_Refinery,Digboi_Refinery,refinery
+refinery,Bongaigaon,Assam,Bongaigaon_Refinery,Bongaigaon_Refinery,refinery
+refinery,Paradip,Odisha,Paradip_Refinery,Paradip_Refinery,refinery
+refinery,HPCL Mumbai,Maharashtra,Mahul,Mumbai_Refinery_(HPCL),refinery
+refinery,Visakh,Andhra Pradesh,Visakhapatnam,Visakhapatnam_Refinery,refinery
+refinery,HMEL-Bathinda,Punjab,Guru_Gobind_Singh_Refinery,Guru_Gobind_Singh_Refinery,Bathinda
+refinery,BPCL Mumbai,Maharashtra,Mumbai_Refinery_(BPCL),Mumbai_Refinery_(BPCL),refinery
+refinery,Kochi,Kerala,Tripunithura,Kochi_Refinery,refinery
+refinery,BORL-Bina,Madhya Pradesh,Bina_Refinery,Bina_Refinery,refinery
+refinery,Manali,Tamil Nadu,Manali_Refinery,Manali_Refinery,refinery
+refinery,Numaligarh,Assam,Numaligarh,Numaligarh_Refinery,refinery
+refinery,Tatipaka,Andhra Pradesh,Tatipaka,List_of_oil_refineries,Tatipaka
+refinery,MRPL-Mangalore,Karnataka,Surathkal,Mangalore_Refinery_and_Petrochemicals,refinery
+refinery,RIL-Jamnagar,Gujarat,Jamnagar_Refinery,Jamnagar_Refinery,refinery
+refinery,NEL-Vadinar,Gujarat,Vadinar_Refinery,Vadinar_Refinery,refinery
+steel,Bhilai Steel Plant,Chhattisgarh,Bhilai_Steel_Plant,Bhilai_Steel_Plant,steel
+steel,Bokaro Steel Plant,Jharkhand,Bokaro_Steel_City,Bokaro_Steel_Plant,steel
+steel,Rourkela Steel Plant,Odisha,Rourkela,Rourkela_Steel_Plant,steel
+steel,Durgapur Steel Plant,West Bengal,Durgapur,Durgapur_Steel_Plant,steel
+steel,IISCO Steel Plant (Burnpur),West Bengal,Burnpur,IISCO_Steel_Plant,steel
+steel,Salem Steel Plant,Tamil Nadu,"Salem,_Tamil_Nadu",Salem_Steel_Plant,steel
+steel,Visakhapatnam Steel Plant,Andhra Pradesh,Gajuwaka,Visakhapatnam_Steel_Plant,steel
+steel,Nagarnar Steel Plant,Chhattisgarh,Nagarnar_Steel_Plant,Nagarnar_Steel_Plant,steel
+steel,Tata Steel Jamshedpur,Jharkhand,Jamshedpur,Tata_Steel,Jamshedpur
+steel,Tata Steel Kalinganagar,Odisha,Kalinganagar,Tata_Steel,Kalinganagar
+steel,Tata Steel Meramandali,Odisha,Dhenkanal,Bhushan_Steel,Meramandali
+steel,JSW Vijayanagar Works,Karnataka,Toranagallu,JSW_Steel,Vijayanagar
+steel,JSW Dolvi Works,Maharashtra,"Pen,_Raigad",JSW_Steel,Dolvi
+steel,Jindal Steel Angul,Odisha,Angul,Jindal_Steel_and_Power,Angul
+steel,Jindal Steel Raigarh,Chhattisgarh,Raigarh,Jindal_Steel_and_Power,Raigarh
+steel,AM/NS India Hazira,Gujarat,Hazira,ArcelorMittal,Hazira
+car,Maruti Suzuki Gurugram,Haryana,Gurgaon,Maruti_Suzuki,Gurgaon
+car,Maruti Suzuki Manesar,Haryana,Manesar,Maruti_Suzuki,Manesar
+car,Maruti Suzuki Kharkhoda,Haryana,Kharkhoda,Maruti_Suzuki,Kharkhoda
+car,Suzuki Motor Gujarat (Hansalpur),Gujarat,Becharaji,Maruti_Suzuki,Hansalpur
+car,Hyundai Sriperumbudur,Tamil Nadu,Sriperumbudur,Hyundai_Motor_India,Sriperumbudur
+car,Hyundai Talegaon,Maharashtra,Talegaon_Dabhade,Hyundai_Motor_India,Talegaon
+car,Tata Motors Pune,Maharashtra,Pimpri-Chinchwad,Pimpri-Chinchwad,Tata Motors
+car,Tata Motors Sanand,Gujarat,Sanand,Sanand,Tata
+car,Tata Motors Ranjangaon,Maharashtra,Ranjangaon,Ranjangaon,Fiat
+car,Mahindra Chakan,Maharashtra,"Chakan,_Pune","Chakan,_Pune",Mahindra
+car,Mahindra Nashik,Maharashtra,Nashik,Mahindra_&_Mahindra,Nashik
+car,Toyota Bidadi,Karnataka,Bidadi,Toyota_Kirloskar_Motor,Bidadi
+car,Kia Anantapur,Andhra Pradesh,Penukonda,Kia_India,Anantapur
+car,Renault Nissan Oragadam,Tamil Nadu,Oragadam,Renault_Nissan_Automotive_India,Oragadam
+car,Honda Tapukara,Rajasthan,Bhiwadi,Honda_Cars_India,Tapukara
+car,MG Halol,Gujarat,Halol,MG_Motor_India,Halol
+car,Skoda Volkswagen Chakan,Maharashtra,"Chakan,_Pune",Škoda_Auto_Volkswagen_India,Chakan
+car,Skoda Volkswagen Aurangabad,Maharashtra,Aurangabad,Škoda_Auto_Volkswagen_India,Aurangabad
+car,Mercedes-Benz Chakan,Maharashtra,"Chakan,_Pune",Mercedes-Benz_India,Chakan
+car,BMW Chennai,Tamil Nadu,Maraimalai_Nagar,BMW_India,Chennai
+car,Stellantis Ranjangaon,Maharashtra,Ranjangaon,Fiat_India_Automobiles,Ranjangaon
+car,Isuzu Sri City,Andhra Pradesh,Sri_City,Isuzu_Motors_India,Sri City
+cement,Satna,Madhya Pradesh,Satna,Satna,cement
+cement,Katni,Madhya Pradesh,Katni,Katni,cement
+cement,Chittorgarh,Rajasthan,Chittorgarh,Chittorgarh,cement
+cement,Nimbahera,Rajasthan,Nimbahera,Nimbahera,cement
+cement,Lakheri,Rajasthan,Lakheri,Lakheri,cement
+cement,Beawar,Rajasthan,Beawar,Beawar,cement
+cement,Sedam,Karnataka,Sedam,Sedam,cement
+cement,Wadi,Karnataka,"Wadi,_Karnataka","Wadi,_Karnataka",cement
+cement,Tandur,Telangana,Tandur,Tandur,cement
+cement,Ariyalur,Tamil Nadu,Ariyalur,Ariyalur,cement
+cement,Dalmiapuram,Tamil Nadu,Dalmiapuram,Dalmiapuram,cement
+cement,Rajgangpur,Odisha,Rajgangpur,Rajgangpur,cement
+cement,Baloda Bazar,Chhattisgarh,Baloda_Bazar,Baloda_Bazar,cement
+cement,Ghugus,Maharashtra,Ghugus,Ghugus,cement
+cement,Kodinar,Gujarat,Kodinar,Kodinar,cement
+cement,Sikka,Gujarat,"Sikka,_Gujarat","Sikka,_Gujarat",cement
+textile,Tiruppur,Tamil Nadu,Tiruppur,Tiruppur,knitwear
+textile,Coimbatore,Tamil Nadu,Coimbatore,Coimbatore,textile
+textile,Karur,Tamil Nadu,Karur,Karur,textile
+textile,Erode,Tamil Nadu,Erode,Erode,textile
+textile,Salem,Tamil Nadu,"Salem,_Tamil_Nadu","Salem,_Tamil_Nadu",textile
+textile,Kanchipuram,Tamil Nadu,Kanchipuram,Kanchipuram,silk
+textile,Surat,Gujarat,Surat,Surat,textile
+textile,Ahmedabad,Gujarat,Ahmedabad,Ahmedabad,textile
+textile,Ludhiana,Punjab,Ludhiana,Ludhiana,hosiery
+textile,Panipat,Haryana,Panipat,Panipat,textile
+textile,Bhiwandi,Maharashtra,Bhiwandi,Bhiwandi,textile
+textile,Ichalkaranji,Maharashtra,Ichalkaranji,Ichalkaranji,textile
+textile,Malegaon,Maharashtra,Malegaon,Malegaon,loom
+textile,Solapur,Maharashtra,Solapur,Solapur,textile
+textile,Bhilwara,Rajasthan,Bhilwara,Bhilwara,textile
+textile,Varanasi,Uttar Pradesh,Varanasi,Varanasi,silk
+textile,Bhagalpur,Bihar,Bhagalpur,Bhagalpur,silk
+textile,Mysuru,Karnataka,Mysore,Mysore,silk
+textile,Kanpur,Uttar Pradesh,Kanpur,Kanpur,mill

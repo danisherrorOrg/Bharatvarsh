@@ -17,7 +17,7 @@ class FloodsJs(unittest.TestCase):
         self.assertEqual(d["columns"][d["columns"].index("mpi_poor") + 1], "flood_severity")
         self.assertEqual(d["column"], d["values"])
         self.assertTrue(d["rest"] and d["without"] and d["twice"])
-        self.assertEqual(d["lensIds"][-3:], ["floods", "cyclones", "earthquakes"])
+        self.assertEqual(d["lensIds"][-4:], ["floods", "cyclones", "droughts", "earthquakes"])
 
 
 if __name__ == "__main__":

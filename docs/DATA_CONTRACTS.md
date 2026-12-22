@@ -232,7 +232,8 @@ domestic work included (B-04 R–U, one group in the Census). Main workers worke
 
 Produced by `pipeline/build/lenses.py` from the district columns of counties.json (so it runs after `counties`),
 the speakers of each language in `_census_districts` (`c16`, with names from `census2011_c16`), the hex land-cover
-shares of `_world`, the CRU CL 2.0 climate grid (`cru_cl2`), and two hazard interims (`ibtracs_ni`, `usgs_earthquakes`).
+shares of `_world`, the CRU CL 2.0 climate grid (`cru_cl2`), CRU TS yearly rainfall (`cru_ts_rain`), and two hazard
+interims (`ibtracs_ni`, `usgs_earthquakes`).
 
 ```jsonc
 {
@@ -293,6 +294,7 @@ the yield reports and the advisors' `DISTRICT_LENS`). Each comes from the counti
 | `electricity`, `tap_water`, `latrine`, `banking`, `phone`, `two_wheeler`, `no_assets` | homes | `pct` | `census2011_hl` | share of households, houselisting 2010 |
 | `forest`, `farmland`, `developed` | land | `pct` | `worldcover` | the hex's land-cover share (`_world.pct`; farmland = `crop`, the counties.json column the advisors link to it) |
 | `cyclones` | hazards | `int` | `ibtracs_ni` | storms of the 1990–2025 seasons whose track, while IMD rated it ≥ 34 kt, passed within 100 km |
+| `droughts` | hazards | `int` | `cru_ts_rain` | years of 1976–2025 with rainfall ≥ 25% below the hex's 1971–2020 mean (0.5° cells under its 7 points, averaged) |
 | `earthquakes` | hazards | `int` | `usgs_earthquakes` | M5+ epicentres 1976–2025 within 100 km |
 
 The two event-count hazard lenses have domain `[0, 98th percentile]`; the others the 2nd–98th percentile (the description says so).
@@ -323,11 +325,12 @@ by people, like the other district lenses.
 ## resources.json
 
 Built by `pipeline/build/resources.py` from `wri_gppd` (power plants), `coal_directory` (coalfields),
-`ppac_oil_gas` (oil and gas production) and `metal_mines` (metal mines), placed with `pipeline/build/sites.py`.
+`ppac_oil_gas` (oil and gas production), `metal_mines` (metal mines), `ppac_refineries` (refineries) and `industry_centres`
+(steel, car, cement and textile sites), placed with `pipeline/build/sites.py`.
 
 ```jsonc
 {
-  "types": [{"id": "nuclear", "name": "Nuclear plant", "category": "energy|mineral|agri",
+  "types": [{"id": "nuclear", "name": "Nuclear plant", "category": "energy|mineral|agri|industry",
              "emoji": "☢️", "icon": "r-nuclear", "color": "#e8d44d",
              "unit": "MW", "description": "...", "source": "wri_gppd"}],
   "items": [{"type": "nuclear", "name": "Kudankulam", "x": 1330.2, "y": 3360.0, "cell": 19088,
@@ -338,7 +341,9 @@ Built by `pipeline/build/resources.py` from `wri_gppd` (power plants), `coal_dir
 
 Type ids (rank order): `nuclear`, `uranium`, `gold`, `copper`, `lead_zinc`, `chromite`, `bauxite`, `manganese`, `iron` (metal
 mines: a hand-placed list of major centres, `value` and `unit` null), `hydro`, `coal_mine` (a **coalfield**: value = geological resources in Mt), `coal_plant`,
-`gas_plant`, `oil` (value = crude oil and condensate, thousand t/yr), `gas` (gross gas, MMSCM/yr), `wind`, `solar`
+`gas_plant`, `oil` (value = crude oil and condensate, thousand t/yr), `gas` (gross gas, MMSCM/yr), the factories (category
+`industry`): `refinery` (value = installed capacity on 1 April 2026, million t of crude a year; Jamnagar's two refineries are
+one site), `steel`, `car`, `cement` and `textile` (a hand-placed list like the metal mines, `value` and `unit` null), `wind`, `solar`
 (both summed per hex; a named solar park spread over hexes within 60 km is one item, in its biggest hex). Power-plant capacities are WRI GPPD v1.3, i.e. the Central Electricity Authority's figures for
 2019 (wind and solar: as the database lists them): the descriptions say so. Oil and gas items are PPAC's producing areas (an onshore state, a coal-bed methane state
 or an offshore area), each shown at its main field; offshore areas sit on the nearest Indian coast hex (up to 12 hexes).
@@ -364,8 +369,8 @@ one icon per cell at low zoom (the highest-ranked type wins) and may show more w
 ```
 
 `summary.national` has every type in `types`; `summary.states` has, per state abbr with at least one item, the types
-present there. `value` is the sum of the items' `value` (nulls skipped). It is null for the metal mines,
-which have no figures (types whose `unit` is null).
+present there. `value` is the sum of the items' `value` (nulls skipped). It is null for the metal mines and the hand-placed
+factories, which have no figures (types whose `unit` is null).
 
 ## counties.json
 
@@ -455,8 +460,8 @@ a `check(web_dir)` (see Pipeline conventions). Shared rules:
   and the Almanac can quote them.
 * **Loading** (browser): `infrastructure`, `wonders` load eagerly right after the first frame (keep
   each **under ~300 kB**); `ext/waters` asks for `waters` when it installs, also after the first frame; `citizens`,
-  `districts` load on demand with `app.loadData(name)`; `ext/mountains` and `ext/nature` ask for `mountains` and `nature`
-  after the first frame.
+  `districts` load on demand with `app.loadData(name)`; `ext/mountains`, `ext/nature`, `ext/towns` and `ext/transport` ask for
+  `mountains`, `nature`, `towns` and `transport` after the first frame.
 
 ### citizens.json (lazy)
 
@@ -678,14 +683,17 @@ change them: `world.json` `water` alone says which hexes are water.
 ```jsonc
 {
   "version": 1, "vintage": {"lakes": "HydroLAKES v1.0 (2016)", "rivers": "OpenStreetMap, 1 January 2021 (Geofabrik)"},
-  "sources": ["hydrolakes", "osm_rivers", "dams", "natural_earth"],
+  "sources": ["hydrolakes", "osm_rivers", "dams", "osm_canals_falls", "natural_earth"],
   "unit": 0.05,                    // km per whole step of every coordinate list below
-  "rules": {"lakes": "…", "rivers": "…", "seas": "…"},
+  "rules": {"lakes": "…", "rivers": "…", "dams": "…", "canals": "…", "falls": "…", "seas": "…"},
   "lake_columns": ["id", "name", "kind", "area_km2", "volume_mcm", "depth_m", "elev_m", "state", "x", "y", "rings"],
   "lakes": [[<one value per column>], …],                      // largest first (the browser stops at the first too small to see)
   "rivers": [{"name": "Godavari", "length_km": 1400, "rank": 3, "source": "osm_rivers", "parts": [[…], …]}],
   "dams": [{"id": "Q1815211", "name": "Indirasagar Dam", "x": 1246.5, "y": 1817.9, "state": "MP", "height_m": 91.4, "length_m": null,
             "opened": null, "river": "Narmada", "building": false, "lake": -2810519}],     // most prominent first
+  "canals": [{"name": "Indira Gandhi Canal", "length_km": 836, "parts": [[…], …]}],          // longest first
+  "falls": [{"id": "n459795464", "name": "Jog Falls", "x": 1039.42, "y": 2694.87, "state": "KA", "height_m": 253,
+             "wikidata": "Q672241"}],                                         // tallest first, then those with a Wikidata item
   "seas": [{"name": "Bay of Bengal", "x": 2380.1, "y": 2540.7, "size": 150}]   // size: letter height in map km
 }
 ```
@@ -702,6 +710,9 @@ change them: `world.json` `water` alone says which hexes are water.
 * **`dams`**: `x`, `y` the true position; `lake` = the `id` of the lake it holds back, or null; a dam without a name (null) always
   has one. `building` true = under construction. Heights, lengths and opening years are null where no source gives them.
   Their switch is `dams`.
+* **`canals`**: named canals of 20 km or more of mapped course, coded like `rivers`; a name in pieces more than 15 km apart is
+  more than one entry. **`falls`**: `id` an OpenStreetMap node or way; `height_m` OpenStreetMap's or Wikidata's, or null (most).
+  Both are drawn under the "Water bodies" switch.
 * The browser draws `rivers` **instead of** world.json `rivers` while the "Water bodies" switch (`waters`) is on.
 
 ### mountains.json (after the first frame)
@@ -764,6 +775,57 @@ and drawn by `web/js/ext/nature/`. They change no hex: a hex's land cover (and t
   `aviary`, `wildlife_park` …) or null; `area_km2` null for a place mapped as a point.
 * The switches are `forests`, `protected`, `wildlife` and `zoos`. The hash key `animal` (an `animals` id) shows where that animal
   has been seen.
+
+### transport.json (after the first frame)
+
+Railway stations, metro systems and the smaller ports and fishing harbours, built by `pipeline/build/transport.py` and drawn by
+`web/js/ext/transport/`. infrastructure.json's rail links, Major Ports and airports are not changed.
+
+```jsonc
+{
+  "version": 1, "vintage": {"stations": "Wikidata, December 2026", "osm": "OpenStreetMap, 21 December 2026 (Geofabrik); …"},
+  "sources": ["wikidata_stations", "osm_transport"],
+  "unit": 0.05,                    // km per whole step of every coordinate list, as in waters.json
+  "rules": {"stations": "…", "metro": "…", "harbours": "…"},
+  "station_columns": ["id", "name", "code", "sitelinks", "state", "x", "y"],
+  "stations": [["Q235884", "Chhatrapati Shivaji Terminus", "CSMT", 56, "MH", 412.3, 2101.7]],   // most Wikipedias first
+  "metros": [{"name": "Delhi Metro", "state": "DL", "x": …, "y": …, "length_km": 352.2,
+              "lines": [{"name": "Pink Line", "ref": "7", "kind": "subway|light_rail|monorail", "colour": "#FC8EAC",
+                         "length_km": 71.2, "parts": [[…], …]}],
+              "stations": [["Rajiv Chowk", x, y], …]}],                                          // longest system first
+  "harbours": [{"id": "w156026274", "name": "Mangalore Fishing Port", "kind": "port|harbour|fishing", "x": …, "y": …,
+                "state": "KA", "wikidata": null}]                                            // ports, harbours, then fishing
+}
+```
+
+* **`stations`**: `id` the Wikidata item; `code` Indian Railways' station code; `sitelinks` the number of Wikipedia editions with
+  an article on it, the order the map names them in (a stand-in for importance, which Indian Railways publishes only zone by
+  zone). `state` is the state/UT of India's official outline at the point.
+* **`metros`**: one per network; `colour` is OpenStreetMap's (a CSS colour) or null; `length_km` of a line is one direction of its
+  longest route, and of a system the sum of its lines. A station is listed under the system whose line passes within 1 km.
+  `state` is where the middle of its lines lies (the Delhi–Meerut RRTS: UP).
+* **`harbours`**: `id` an OpenStreetMap object (`w`, `n`, `r` and its number) or a Wikidata item (`Q…`). `kind` is read from the name:
+  `fishing` (fishing harbour, fish landing centre), `harbour`, else `port`. A harbour within 8 km of a Major Port is not listed.
+* The switches are `stations`, `metro` and `harbours`.
+
+### towns.json (after the first frame)
+
+Towns of 15,000 people or more that are not one of cities.json's census cities, built by `pipeline/build/towns.py` from
+`geonames_cities` and drawn by `web/js/ext/towns/` (switch `towns`).
+
+```jsonc
+{
+  "version": 1, "vintage": "GeoNames cities15000", "sources": ["geonames_cities"],
+  "rule": "…",
+  "columns": ["id", "name", "population", "state", "x", "y"],
+  "towns": [[1264728, "Luckeesarai", 99979, "BR", 1903.2, 1352.8], …]      // biggest first; a null population last of all
+}
+```
+
+* `id` is the GeoNames id. `population` is GeoNames' figure (mostly Census 2011), or **null** where GeoNames gives 100,000 or
+  more: every town that big is one of the cities, so such a figure is a district's or a city's. A null is ranked as 15,000.
+* A place is left out if it is a city or one of a city's member towns (by name), lies on one of a city's hexes, is a section
+  of another place (GeoNames PPLX) or, with a figure of 100,000 or more, lies within 30 km of a city.
 
 ## Live data (fetched by the browser; never in web/data)
 
@@ -842,7 +904,7 @@ saved by `download_prefix()` has a `partial` note in the manifest, and its `sha2
 
 Extensions live in `web/js/ext/<name>/index.js` and export `install(app)`; `ext/index.js` loads `cityView`, `advisors`,
 `layers` (roads, rail, ports, airports and wonders), `waters` (lakes, rivers, sea names), `mountains`, `nature`
-(forests, protected areas, wildlife, zoos) and `live`
+(forests, protected areas, wildlife, zoos), `transport` (railway stations, metros, harbours), `towns` and `live`
 (the weather and air now, see "Live data"). The API:
 
 **Data.**

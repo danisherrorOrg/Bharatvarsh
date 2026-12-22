@@ -72,7 +72,9 @@ INDIA = {
                  ("world.json", "rivers"): 40, ("waters.json", "lakes"): 10_000, ("waters.json", "rivers"): 1_000,
                  ("waters.json", "dams"): 800, ("mountains.json", "peaks"): 300, ("mountains.json", "passes"): 80,
                  ("mountains.json", "ranges"): 10, ("nature.json", "areas"): 450, ("nature.json", "forests"): 250,
-                 ("nature.json", "animals"): 18, ("nature.json", "zoos"): 600},
+                 ("nature.json", "animals"): 18, ("nature.json", "zoos"): 600, ("transport.json", "stations"): 4000,
+                 ("transport.json", "metros"): 20, ("transport.json", "harbours"): 80,
+                 ("towns.json", "towns"): 2000, ("waters.json", "canals"): 250, ("waters.json", "falls"): 350},
     "lenses": ["density", "decadal_growth", "urban", "sex_ratio", "sc", "st", "literacy", "religion", "hindu", "muslim",
                "christian", "sikh", "buddhist", "stunting", "institutional_births", "mpi_poor", "clean_fuel", "sanitation",
                "electricity", "tap_water", "latrine", "banking", "phone", "two_wheeler", "no_assets", "forest", "farmland",
@@ -99,7 +101,7 @@ YIELD_KEYS = ["food", "production", "gold", "science", "culture"]
 LENS_FORMATS = {"int", "inr", "pct", "signed", "float", "category"}  # signed: a change, ≥ −1
 LENS_SCALES = {"log", "linear"}
 HIGHER_IS = {"good", "bad", "neutral"}
-RESOURCE_CATEGORIES = {"energy", "mineral", "agri"}
+RESOURCE_CATEGORIES = {"energy", "mineral", "agri", "industry"}
 COLOR = re.compile(r"^#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?([0-9a-fA-F]{2})?$")
 ECON_NUMBERS = ["population", "employed", "median_income", "median_rent", "home_value", "unemployment", "rent_burden", "gdp"]
 # The economic shape shared by a city, a state and nation.json "nation" (gdp_by_industry is optional).

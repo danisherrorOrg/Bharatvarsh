@@ -369,7 +369,7 @@ one file per 2011 state, like B-04; https://censusindia.gov.in/nada/index.php/ca
       `electricity`, `tap_water`, `latrine`, `banking`, `phone`, `two_wheeler`, `no_assets` lenses (+ `tv`,
       `computer`, `car` columns). Counted in 2010, which the caveat says.
 - [x] Land cover shares (from Phase 3, same as now) → `forest`, `farmland`, `developed` (WorldCover).
-- [~] Disasters (EM-DAT or NDMA): floods, cyclones, droughts by state or district. Replaces FEMA.
+- [x] Disasters (EM-DAT or NDMA): floods, cyclones, droughts by state or district. Replaces FEMA.
       → EM-DAT needs a login and NDMA has no data files, so two hazard lenses from open event lists instead:
       `cyclones` (IBTrACS North Indian basin, IMD winds ≥ 34 kt, 1990–2025, tracks within 100 km) and `earthquakes`
       (USGS ComCat M5+, 1976–2025, within 100 km).
@@ -380,6 +380,8 @@ one file per 2011 state, like B-04; https://censusindia.gov.in/nada/index.php/ca
       **Not done: droughts.** A district SPEI-12 dataset (https://zenodo.org/records/24445534) was tried and dropped: its
       recent years look wrong (1981–90 has 24.5% of months in drought, 2016–25 only 9%; Karnataka in September 2018
       comes out wetter than normal). IMD's gridded rainfall would allow an own index.
+      → Done 2026-12-22 (Phase 12): the `droughts` lens counts the years of 1976–2025 with rainfall 25% or more below
+      the 1971–2020 mean, from CRU TS 4.10 (ODbL), not IMD's gridded rainfall, whose terms were not checked here.
       `disasters.py` (FEMA/NOAA) was deleted in Phase 6.
 - [x] Remove: veterans, broadband, US income and poverty measures. (The MPI from NITI Aayog's *National
       Multidimensional Poverty Index* report can replace poverty at district level.) → all US lenses gone;
@@ -787,12 +789,56 @@ and does not hide it. Extracts by `data/manual/nature/make_nature.py`.
 
 **Also useful**
 
-- [ ] **Factories:** steel plants, oil refineries, car plants, cement and textile centres.
-- [ ] **Railway stations and metro systems:** tracks are drawn, but not the major stations or the city metros.
-- [ ] **Smaller towns:** only 468 cities are shown.
-- [ ] **Canals and waterfalls:** the Indira Gandhi Canal, Jog Falls and others, as part of the water layer.
-- [ ] **Droughts and landslides**, next to cyclones, floods and earthquakes (droughts are also open in Phase 5).
-- [ ] **Smaller ports and fishing harbours:** only 13 ports are shown.
+- [x] **Factories:** steel plants, oil refineries, car plants, cement and textile centres.
+      Done 2026-12-22, as five resource types (category `industry`, under the Resources switch). Refineries (`ppac_refineries`):
+      all 22 working ones of PPAC's Ready Reckoner FY 2025-26, Table 4.1, with their capacity on 1 April 2026 (Jamnagar's two
+      as one site; the Cauvery Basin Refinery, at 0 while it is rebuilt, is not drawn). Steel, car, cement and textile
+      (`industry_centres`): a hand-made list like the metal mines, no figures, each site placed at a Wikipedia coordinate and
+      kept only where a Wikipedia article says what is made there (`data/manual/industry/make_positions.py`): 16 integrated
+      steel plants, 22 car plants, 16 cement towns, 19 textile centres. No open dataset was found: OpenStreetMap tags few
+      factories by product, Wikidata has about a hundred in India, and the Global Energy Monitor's steel and cement trackers
+      state no open licence on their pages.
+      - [ ] Later: capacities of the steel and cement plants (company annual reports, or the Joint Plant Committee).
+- [x] **Railway stations and metro systems:** tracks are drawn, but not the major stations or the city metros.
+      Done 2026-12-22 in a new transport.json (`pipeline/build/transport.py`, `web/js/ext/transport/`, switches "Stations" and
+      "Metro"). Stations (`wikidata_stations`): Wikidata's 4,256 stations with an Indian Railways code (P5696,
+      https://www.wikidata.org/wiki/Property:P5696), a position and an English Wikipedia article, CC0; named in order of how
+      many Wikipedias have an article on each, as Indian Railways' NSG categories are published only zone by zone as PDFs and
+      platform counts (P1103) are on 85 items only. Metros (`osm_transport`): every metro, monorail and RRTS route relation
+      in Geofabrik's India snapshot of 21 December 2026 (ODbL), 22 systems, 54 lines (lengths one direction: Delhi 352 km),
+      953 stations within 1 km of a line; ways tagged as being built are left out.
+      - [ ] Later: passenger numbers of the busiest stations, if Indian Railways publishes them as one table.
+- [x] **Smaller towns:** only 468 cities are shown.
+      Done 2026-12-22 in towns.json (`pipeline/build/towns.py`, `web/js/ext/towns/`, switch "Towns"): 2,189 places of 15,000
+      or more from GeoNames cities15000 (CC BY 4.0, https://download.geonames.org/export/dump/), the source the cities are
+      already placed with, leaving out the cities, their member towns, places on a city's hexes and sections (PPLX). GeoNames
+      gives some places a district's figure (Kallakurichi 1.7 million): every town of 100,000 or more is one of the census
+      cities, so such a figure is null, and such a place within 30 km of a city is dropped as a suburb (Pimpri, Gajuwaka).
+      A town's name is left to a railway station of the same name when that station is drawn.
+      - [ ] Later: Census 2011 town populations (Town Directory / PCA by town) instead of GeoNames', and towns under 15,000.
+- [x] **Canals and waterfalls:** the Indira Gandhi Canal, Jog Falls and others, as part of the water layer.
+      Done 2026-12-22 (`osm_canals_falls`, in waters.json and `web/js/ext/waters/canals.js`, under the "Water bodies"
+      switch): 318 named canals of 20 km or more and 440 named waterfalls from Geofabrik's India snapshot of 21 December 2026
+      (ODbL). Heights from OpenStreetMap, else Wikidata (CC0; P2048): only 33 falls have one, so most show without.
+      - [ ] Later: heights of the best-known falls from their Wikipedia articles.
+- [x] **Droughts and landslides**, next to cyclones, floods and earthquakes (droughts are also open in Phase 5).
+      Droughts done 2026-12-22: the `droughts` hazard lens, from CRU TS 4.10 monthly precipitation 1901–2025
+      (https://crudata.uea.ac.uk/cru/data/hrg/, ODbL; Harris et al. 2020, https://doi.org/10.1038/s41597-020-0453-3),
+      kept as yearly totals for India's 1,311 half-degree cells (`data/manual/cru_ts/`). A dry year is one with rainfall
+      25% or more below the 1971–2020 mean, IMD's line for a moderate drought; the lens counts them in 1976–2025.
+      Checked: India's driest years in the grid are 1918, 1972, 2002 and 1987, the known drought years; Gujarat and
+      Rajasthan have the most dry years. The grid exaggerates swings on the west coast (Goa), which the lens says.
+      **Landslides dropped.** NASA's Global Landslide Catalog (https://catalog.data.gov/dataset/global-landslide-catalog-export)
+      is a one-time export of 2016, of rain-triggered slides found in the news, and its export asks users to agree to
+      "Terms and Conditions" that are not published where it can be read (checked 2026-12-22; gpm.nasa.gov/landslides
+      returns 404). ISRO's Landslide Atlas of India and the GSI inventory (Bhukosh) give no open licence.
+- [x] **Smaller ports and fishing harbours:** only 13 ports are shown.
+      Done 2026-12-22 in transport.json (`osm_transport`, switch "Harbours"): 92 ports and harbours beside the Major Ports
+      (53 ports, 20 harbours, 19 fishing harbours): OpenStreetMap's named ones (Geofabrik's India snapshot of 21 December
+      2026, ODbL), tagged as ports or harbours or named so, with 24 ports only Wikidata has (CC0). A harbour within 8 km of
+      a Major Port is part of it. Fishing harbours are told apart only by their name, so the 19 are surely too few.
+      - [ ] Later: an official list of fishing harbours (Department of Fisheries; source and licence not yet checked).
+      - [ ] Later: cargo of the non-major ports (state maritime boards publish it, each its own way).
 
 **Culture and public life**
 

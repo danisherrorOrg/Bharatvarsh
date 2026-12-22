@@ -9,7 +9,7 @@ const COVER_ICON = { forest_deciduous: "l-forest", forest_evergreen: "l-forest",
 const inkOn = (hex) => {
   try { return /^#[0-9a-f]{6}$/i.test(hex || "") && luminance(parseHex(hex)) > 0.4 ? "#1c1710" : "#f8f0d8"; } catch { return "#f8f0d8"; }
 };
-const CATEGORY = { energy: "Energy", mineral: "Minerals", agri: "Agriculture" };
+const CATEGORY = { energy: "Energy", mineral: "Minerals", agri: "Agriculture", industry: "Factories" };
 
 // The Almanac's list of water bodies, from waters.json (ext/waters model).
 function watersPage(m) {

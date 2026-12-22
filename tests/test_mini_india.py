@@ -209,6 +209,25 @@ class MiniIndiaTest(unittest.TestCase):
         self.assertEqual([(z["name"], z["state"]) for z in doc["zoos"]],
                          [("Indira Gandhi Zoological Park", "AP"), ("Town Park", "TS")])
 
+    def test_canals_and_falls(self):
+        doc = self.doc["waters"]
+        self.assertEqual([(c["name"], c["length_km"]) for c in doc["canals"]], [("Eluru Canal", 60)])
+        self.assertEqual([(f["name"], f["state"], f["height_m"]) for f in doc["falls"]], [("Bogatha Falls", "TS", 15)])
+
+    def test_towns(self):
+        doc = self.doc["towns"]
+        self.assertEqual([r[1:4] for r in doc["towns"]], [["Narsipatnam", 33_000, "AP"], ["Paderu", None, "AP"]])
+
+    def test_transport(self):
+        doc = self.doc["transport"]
+        col = {c: k for k, c in enumerate(doc["station_columns"])}
+        self.assertEqual([(r[col["code"]], r[col["state"]]) for r in doc["stations"]], [("VSKP", "AP"), ("KMT", "TS")])
+        metro = doc["metros"][0]
+        self.assertEqual((metro["name"], metro["state"], len(metro["lines"]), metro["length_km"]), ("Vizag Metro", "AP", 1, 15.0))
+        self.assertEqual([s[0] for s in metro["stations"]], ["Beach Road"])  # not the stop 5 km off the line
+        self.assertEqual([(h["name"], h["kind"], h["state"]) for h in doc["harbours"]],
+                         [("Bheemili Fishing Harbour", "fishing", "AP")])  # the other is part of the Major Port
+
     def test_floods_have_their_own_file(self):
         doc = self.doc["floods"]
         by_code = dict(zip([r[0] for r in self.doc["counties"]["rows"]], doc["values"]))
@@ -261,7 +280,12 @@ class MiniIndiaTest(unittest.TestCase):
 
     def test_sites_and_networks(self):
         items = {i["type"]: i for i in self.doc["resources"]["items"]}
-        self.assertEqual(set(items), {"coal_plant", "coal_mine", "gas", "bauxite", "wind"})  # the 90 MW plant is under the threshold
+        self.assertEqual(set(items), {"coal_plant", "coal_mine", "gas", "bauxite", "wind", "refinery", "steel", "textile"})  # the 90 MW plant is under the threshold
+        # the refinery's two rows are one site; the hand-placed factories have no figure
+        self.assertEqual((items["refinery"]["value"], items["refinery"]["state"]), (15.0, "AP"))
+        self.assertEqual((items["steel"]["value"], items["steel"]["state"], items["textile"]["state"]), (None, "AP", "TS"))
+        national = self.doc["resources"]["summary"]["national"]
+        self.assertEqual((national["refinery"]["value"], national["steel"]["value"], national["steel"]["count"]), (15, None, 1))
         self.assertEqual((items["gas"]["state"], self.owner[items["gas"]["cell"]]), ("AP", 0))  # offshore → its state's coast
         self.assertEqual((items["coal_mine"]["value"], items["coal_mine"]["state"]), (27000, "TS"))
         self.assertIsNone(items["bauxite"]["value"])
@@ -306,6 +330,8 @@ class MiniIndiaTest(unittest.TestCase):
         coast = self.cell(83.2, 17.8)
         self.assertEqual((self.lens("cyclones")[coast], self.lens("cyclones")[west]), (1, 0))  # 0 here is a real zero
         self.assertEqual(self.lens("earthquakes")[self.cell(80.7, 17.8)], 1)
+        # ten years 40% short in the west; in the east none (a real zero)
+        self.assertEqual((self.lens("droughts")[self.cell(80.0, 17.5)], self.lens("droughts")[self.cell(82.5, 17.8)]), (10, 0))
 
 
 def layer(src, name):

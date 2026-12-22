@@ -1,0 +1,95 @@
+type,name,state,lat,lon,position_source,evidence
+refinery,Barauni,Bihar,25.434,86.059,https://en.wikipedia.org/wiki/Barauni_Refinery,https://en.wikipedia.org/wiki/Barauni_Refinery
+refinery,Koyali,Gujarat,22.3705,73.1255,https://en.wikipedia.org/wiki/Gujarat_Refinery,https://en.wikipedia.org/wiki/Gujarat_Refinery
+refinery,Haldia,West Bengal,22.04803,88.10653,https://en.wikipedia.org/wiki/Haldia_Refinery,https://en.wikipedia.org/wiki/Haldia_Refinery
+refinery,Mathura,Uttar Pradesh,27.37831,77.68644,https://en.wikipedia.org/wiki/Mathura_Refinery,https://en.wikipedia.org/wiki/Mathura_Refinery
+refinery,Panipat,Haryana,29.47094,76.87225,https://en.wikipedia.org/wiki/Panipat_Refinery,https://en.wikipedia.org/wiki/Panipat_Refinery
+refinery,Guwahati,Assam,26.18,91.8,https://en.wikipedia.org/wiki/Noonmati,https://en.wikipedia.org/wiki/Guwahati_Refinery
+refinery,Digboi,Assam,27.39083,95.61861,https://en.wikipedia.org/wiki/Digboi_Refinery,https://en.wikipedia.org/wiki/Digboi_Refinery
+refinery,Bongaigaon,Assam,26.51583,90.53167,https://en.wikipedia.org/wiki/Bongaigaon_Refinery,https://en.wikipedia.org/wiki/Bongaigaon_Refinery
+refinery,Paradip,Odisha,20.24764,86.59819,https://en.wikipedia.org/wiki/Paradip_Refinery,https://en.wikipedia.org/wiki/Paradip_Refinery
+refinery,HPCL Mumbai,Maharashtra,19,72.88333,https://en.wikipedia.org/wiki/Mahul,https://en.wikipedia.org/wiki/Mumbai_Refinery_(HPCL)
+refinery,Visakh,Andhra Pradesh,17.69389,83.29222,https://en.wikipedia.org/wiki/Visakhapatnam,https://en.wikipedia.org/wiki/Visakhapatnam_Refinery
+refinery,HMEL-Bathinda,Punjab,29.93056,74.94583,https://en.wikipedia.org/wiki/Guru_Gobind_Singh_Refinery,https://en.wikipedia.org/wiki/Guru_Gobind_Singh_Refinery
+refinery,BPCL Mumbai,Maharashtra,19.01194,72.86009,https://en.wikipedia.org/wiki/Mumbai_Refinery_(BPCL),https://en.wikipedia.org/wiki/Mumbai_Refinery_(BPCL)
+refinery,Kochi,Kerala,9.94389,76.34944,https://en.wikipedia.org/wiki/Thrippunithura,https://en.wikipedia.org/wiki/Kochi_Refinery
+refinery,BORL-Bina,Madhya Pradesh,24.2515,78.1587,https://en.wikipedia.org/wiki/Bina_Refinery,https://en.wikipedia.org/wiki/Bina_Refinery
+refinery,Manali,Tamil Nadu,13.16044,80.27753,https://en.wikipedia.org/wiki/Manali_Refinery,https://en.wikipedia.org/wiki/Manali_Refinery
+refinery,Numaligarh,Assam,26.63333,93.75,https://en.wikipedia.org/wiki/Numaligarh,https://en.wikipedia.org/wiki/Numaligarh_Refinery
+refinery,Tatipaka,Andhra Pradesh,16.50361,81.87556,https://en.wikipedia.org/wiki/Tatipaka,https://en.wikipedia.org/wiki/List_of_oil_refineries
+refinery,MRPL-Mangalore,Karnataka,12.96932,74.77915,https://en.wikipedia.org/wiki/Surathkal,https://en.wikipedia.org/wiki/Mangalore_Refinery_and_Petrochemicals_Limited
+refinery,RIL-Jamnagar,Gujarat,22.34806,69.86889,https://en.wikipedia.org/wiki/Jamnagar_refinery,https://en.wikipedia.org/wiki/Jamnagar_refinery
+refinery,NEL-Vadinar,Gujarat,22.33167,69.74722,https://en.wikipedia.org/wiki/Vadinar_Refinery,https://en.wikipedia.org/wiki/Vadinar_Refinery
+steel,Bhilai Steel Plant,Chhattisgarh,21.17808,81.38943,https://en.wikipedia.org/wiki/Bhilai_Steel_Plant,https://en.wikipedia.org/wiki/Bhilai_Steel_Plant
+steel,Bokaro Steel Plant,Jharkhand,23.67,86.15,https://en.wikipedia.org/wiki/Bokaro_Steel_City,https://en.wikipedia.org/wiki/Bokaro_Steel_Plant
+steel,Rourkela Steel Plant,Odisha,22.24917,84.88278,https://en.wikipedia.org/wiki/Rourkela,https://en.wikipedia.org/wiki/Rourkela_Steel_Plant
+steel,Durgapur Steel Plant,West Bengal,23.55,87.31667,https://en.wikipedia.org/wiki/Durgapur,https://en.wikipedia.org/wiki/Durgapur_Steel_Plant
+steel,IISCO Steel Plant (Burnpur),West Bengal,23.6667,86.9333,https://en.wikipedia.org/wiki/Burnpur,https://en.wikipedia.org/wiki/IISCO_Steel_Plant
+steel,Salem Steel Plant,Tamil Nadu,11.65,78.15,"https://en.wikipedia.org/wiki/Salem,_Tamil_Nadu",https://en.wikipedia.org/wiki/Salem_Steel_Plant
+steel,Visakhapatnam Steel Plant,Andhra Pradesh,17.7,83.2167,https://en.wikipedia.org/wiki/Gajuwaka,https://en.wikipedia.org/wiki/Rashtriya_Ispat_Nigam
+steel,Nagarnar Steel Plant,Chhattisgarh,19.0916,82.1659,https://en.wikipedia.org/wiki/Nagarnar_Steel_Plant,https://en.wikipedia.org/wiki/Nagarnar_Steel_Plant
+steel,Tata Steel Jamshedpur,Jharkhand,22.7925,86.18417,https://en.wikipedia.org/wiki/Jamshedpur,https://en.wikipedia.org/wiki/Tata_Steel
+steel,Tata Steel Kalinganagar,Odisha,20.94583,86.12917,https://en.wikipedia.org/wiki/Kalinganagar,https://en.wikipedia.org/wiki/Tata_Steel
+steel,Tata Steel Meramandali,Odisha,20.67,85.6,https://en.wikipedia.org/wiki/Dhenkanal,https://en.wikipedia.org/wiki/Tata_Steel_BSL
+steel,JSW Vijayanagar Works,Karnataka,15.07,76.55,https://en.wikipedia.org/wiki/Toranagallu,https://en.wikipedia.org/wiki/JSW_Steel
+steel,JSW Dolvi Works,Maharashtra,18.75,73.08,"https://en.wikipedia.org/wiki/Pen,_India",https://en.wikipedia.org/wiki/JSW_Steel
+steel,Jindal Steel Angul,Odisha,20.83806,85.09556,https://en.wikipedia.org/wiki/Angul,https://en.wikipedia.org/wiki/Jindal_Steel
+steel,Jindal Steel Raigarh,Chhattisgarh,21.89739,83.395,https://en.wikipedia.org/wiki/Raigarh,https://en.wikipedia.org/wiki/Jindal_Steel
+steel,AM/NS India Hazira,Gujarat,21.161,72.664,https://en.wikipedia.org/wiki/Hazira,https://en.wikipedia.org/wiki/ArcelorMittal
+car,Maruti Suzuki Gurugram,Haryana,28.456,77.029,https://en.wikipedia.org/wiki/Gurgaon,https://en.wikipedia.org/wiki/Maruti_Suzuki
+car,Maruti Suzuki Manesar,Haryana,28.3553,76.9327,https://en.wikipedia.org/wiki/Manesar,https://en.wikipedia.org/wiki/Maruti_Suzuki
+car,Maruti Suzuki Kharkhoda,Haryana,28.87668,76.91156,"https://en.wikipedia.org/wiki/Kharkhoda,_Haryana",https://en.wikipedia.org/wiki/Maruti_Suzuki
+car,Suzuki Motor Gujarat (Hansalpur),Gujarat,23.498,72.043,https://en.wikipedia.org/wiki/Becharaji,https://en.wikipedia.org/wiki/Maruti_Suzuki
+car,Hyundai Sriperumbudur,Tamil Nadu,12.96667,79.945,https://en.wikipedia.org/wiki/Sriperumbudur,https://en.wikipedia.org/wiki/Hyundai_Motor_India
+car,Hyundai Talegaon,Maharashtra,18.72,73.68,https://en.wikipedia.org/wiki/Talegaon_Dabhade,https://en.wikipedia.org/wiki/Hyundai_Motor_India
+car,Tata Motors Pune,Maharashtra,18.61806,73.80111,https://en.wikipedia.org/wiki/Pimpri-Chinchwad,https://en.wikipedia.org/wiki/Pimpri-Chinchwad
+car,Tata Motors Sanand,Gujarat,22.98,72.38,https://en.wikipedia.org/wiki/Sanand,https://en.wikipedia.org/wiki/Sanand
+car,Tata Motors Ranjangaon,Maharashtra,18.75,74.23333,https://en.wikipedia.org/wiki/Ranjangaon,https://en.wikipedia.org/wiki/Ranjangaon
+car,Mahindra Chakan,Maharashtra,18.75,73.85,"https://en.wikipedia.org/wiki/Chakan,_Pune","https://en.wikipedia.org/wiki/Chakan,_Pune"
+car,Mahindra Nashik,Maharashtra,19.9975,73.78981,https://en.wikipedia.org/wiki/Nashik,https://en.wikipedia.org/wiki/Mahindra_&_Mahindra
+car,Toyota Bidadi,Karnataka,12.867,77.4,https://en.wikipedia.org/wiki/Bidadi,https://en.wikipedia.org/wiki/Toyota_Kirloskar_Motor
+car,Kia Anantapur,Andhra Pradesh,14.085,77.596,https://en.wikipedia.org/wiki/Penukonda,https://en.wikipedia.org/wiki/Kia_India
+car,Renault Nissan Oragadam,Tamil Nadu,12.8439,79.9481,https://en.wikipedia.org/wiki/Oragadam,https://en.wikipedia.org/wiki/Renault_Nissan_Automotive_India
+car,Honda Tapukara,Rajasthan,28.21,76.87,https://en.wikipedia.org/wiki/Bhiwadi,https://en.wikipedia.org/wiki/Honda_Cars_India
+car,MG Halol,Gujarat,22.5,73.47,https://en.wikipedia.org/wiki/Halol,https://en.wikipedia.org/wiki/JSW_MG_Motor_India
+car,Skoda Volkswagen Chakan,Maharashtra,18.75,73.85,"https://en.wikipedia.org/wiki/Chakan,_Pune",https://en.wikipedia.org/wiki/Škoda_Auto_Volkswagen_India
+car,Skoda Volkswagen Aurangabad,Maharashtra,19.88,75.32,https://en.wikipedia.org/wiki/Aurangabad,https://en.wikipedia.org/wiki/Škoda_Auto_Volkswagen_India
+car,Mercedes-Benz Chakan,Maharashtra,18.75,73.85,"https://en.wikipedia.org/wiki/Chakan,_Pune",https://en.wikipedia.org/wiki/Mercedes-Benz_India
+car,BMW Chennai,Tamil Nadu,12.78519,80.0256,https://en.wikipedia.org/wiki/Maraimalai_Nagar,https://en.wikipedia.org/wiki/BMW_India
+car,Stellantis Ranjangaon,Maharashtra,18.75,74.23333,https://en.wikipedia.org/wiki/Ranjangaon,https://en.wikipedia.org/wiki/Fiat_India_Automobiles
+car,Isuzu Sri City,Andhra Pradesh,13.55767,80.02949,https://en.wikipedia.org/wiki/Sri_City,https://en.wikipedia.org/wiki/Isuzu_Motors_India
+cement,Satna,Madhya Pradesh,24.57471,80.83283,https://en.wikipedia.org/wiki/Satna,https://en.wikipedia.org/wiki/Satna
+cement,Katni,Madhya Pradesh,23.83422,80.38953,https://en.wikipedia.org/wiki/Katni,https://en.wikipedia.org/wiki/Katni
+cement,Chittorgarh,Rajasthan,24.88,74.63,https://en.wikipedia.org/wiki/Chittorgarh,https://en.wikipedia.org/wiki/Chittorgarh
+cement,Nimbahera,Rajasthan,24.62,74.68,https://en.wikipedia.org/wiki/Nimbahera,https://en.wikipedia.org/wiki/Nimbahera
+cement,Lakheri,Rajasthan,25.67,76.17,https://en.wikipedia.org/wiki/Lakheri,https://en.wikipedia.org/wiki/Lakheri
+cement,Beawar,Rajasthan,26.1,74.32,https://en.wikipedia.org/wiki/Beawar,https://en.wikipedia.org/wiki/Beawar
+cement,Sedam,Karnataka,17.183,77.283,https://en.wikipedia.org/wiki/Sedam,https://en.wikipedia.org/wiki/Sedam
+cement,Wadi,Karnataka,17.07,76.98,"https://en.wikipedia.org/wiki/Wadi,_Karnataka","https://en.wikipedia.org/wiki/Wadi,_Karnataka"
+cement,Tandur,Telangana,17.2576,77.5875,https://en.wikipedia.org/wiki/Tandur,https://en.wikipedia.org/wiki/Tandur
+cement,Ariyalur,Tamil Nadu,11.13722,79.07778,https://en.wikipedia.org/wiki/Ariyalur,https://en.wikipedia.org/wiki/Ariyalur
+cement,Dalmiapuram,Tamil Nadu,10.97667,78.9525,https://en.wikipedia.org/wiki/Kallakudi,https://en.wikipedia.org/wiki/Kallakudi
+cement,Rajgangpur,Odisha,22.2,84.583,https://en.wikipedia.org/wiki/Rajgangpur,https://en.wikipedia.org/wiki/Rajgangpur
+cement,Baloda Bazar,Chhattisgarh,21.65699,82.16106,https://en.wikipedia.org/wiki/Baloda_Bazar,https://en.wikipedia.org/wiki/Baloda_Bazar
+cement,Ghugus,Maharashtra,19.93,79.13,https://en.wikipedia.org/wiki/Ghugus,https://en.wikipedia.org/wiki/Ghugus
+cement,Kodinar,Gujarat,20.86,70.8,https://en.wikipedia.org/wiki/Kodinar,https://en.wikipedia.org/wiki/Kodinar
+cement,Sikka,Gujarat,22.42443,69.84202,"https://en.wikipedia.org/wiki/Sikka,_India","https://en.wikipedia.org/wiki/Sikka,_India"
+textile,Tiruppur,Tamil Nadu,11.1085,77.3411,https://en.wikipedia.org/wiki/Tiruppur,https://en.wikipedia.org/wiki/Tiruppur
+textile,Coimbatore,Tamil Nadu,11.00083,76.96333,https://en.wikipedia.org/wiki/Coimbatore,https://en.wikipedia.org/wiki/Coimbatore
+textile,Karur,Tamil Nadu,10.96,78.075,https://en.wikipedia.org/wiki/Karur,https://en.wikipedia.org/wiki/Karur
+textile,Erode,Tamil Nadu,11.34089,77.71711,https://en.wikipedia.org/wiki/Erode,https://en.wikipedia.org/wiki/Erode
+textile,Salem,Tamil Nadu,11.65,78.15,"https://en.wikipedia.org/wiki/Salem,_Tamil_Nadu","https://en.wikipedia.org/wiki/Salem,_Tamil_Nadu"
+textile,Kanchipuram,Tamil Nadu,12.83201,79.70366,https://en.wikipedia.org/wiki/Kanchipuram,https://en.wikipedia.org/wiki/Kanchipuram
+textile,Surat,Gujarat,21.205,72.84,https://en.wikipedia.org/wiki/Surat,https://en.wikipedia.org/wiki/Surat
+textile,Ahmedabad,Gujarat,23.0225,72.57139,https://en.wikipedia.org/wiki/Ahmedabad,https://en.wikipedia.org/wiki/Ahmedabad
+textile,Ludhiana,Punjab,30.909,75.8516,https://en.wikipedia.org/wiki/Ludhiana,https://en.wikipedia.org/wiki/Ludhiana
+textile,Panipat,Haryana,29.3875,76.97,https://en.wikipedia.org/wiki/Panipat,https://en.wikipedia.org/wiki/Panipat
+textile,Bhiwandi,Maharashtra,19.29666,73.06312,https://en.wikipedia.org/wiki/Bhiwandi,https://en.wikipedia.org/wiki/Bhiwandi
+textile,Ichalkaranji,Maharashtra,16.7,74.47,https://en.wikipedia.org/wiki/Ichalkaranji,https://en.wikipedia.org/wiki/Ichalkaranji
+textile,Malegaon,Maharashtra,20.55,74.55,https://en.wikipedia.org/wiki/Malegaon,https://en.wikipedia.org/wiki/Malegaon
+textile,Solapur,Maharashtra,17.6703,75.9011,https://en.wikipedia.org/wiki/Solapur,https://en.wikipedia.org/wiki/Solapur
+textile,Bhilwara,Rajasthan,25.35,74.63,https://en.wikipedia.org/wiki/Bhilwara,https://en.wikipedia.org/wiki/Bhilwara
+textile,Varanasi,Uttar Pradesh,25.31889,83.01278,https://en.wikipedia.org/wiki/Varanasi,https://en.wikipedia.org/wiki/Varanasi
+textile,Bhagalpur,Bihar,25.25184,86.98609,https://en.wikipedia.org/wiki/Bhagalpur,https://en.wikipedia.org/wiki/Bhagalpur
+textile,Mysuru,Karnataka,12.30861,76.65306,https://en.wikipedia.org/wiki/Mysore,https://en.wikipedia.org/wiki/Mysore
+textile,Kanpur,Uttar Pradesh,26.44992,80.33187,https://en.wikipedia.org/wiki/Kanpur,https://en.wikipedia.org/wiki/Kanpur

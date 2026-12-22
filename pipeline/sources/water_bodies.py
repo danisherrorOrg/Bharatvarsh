@@ -1,4 +1,4 @@
-"""Lakes (HydroLAKES) and rivers (OpenStreetMap) of India, from the extracts in data/manual/water_bodies/.
+"""Lakes (HydroLAKES), rivers, canals and waterfalls (OpenStreetMap) of India, from the extracts in data/manual/water_bodies/.
 
 The originals are about 1 GB of downloads for two small tables, so make_water_bodies.py next to them made the extracts
 once and they are committed; see data/manual/README.md. HydroRIVERS is not used: its licence agreement
@@ -9,6 +9,7 @@ as a stand-alone product, which a JSON file on a public site would be.
 from __future__ import annotations
 
 import csv
+import re
 import sys
 
 from ..core.source import Source, SourceInfo
@@ -18,6 +19,9 @@ FOLDER = "water_bodies"
 HYDROLAKES_URL = "https://data.hydrosheds.org/file/hydrolakes/HydroLAKES_polys_v10_shp.zip"
 OSM_URL = "https://download.geofabrik.de/asia/india/india-210101-free.shp.zip"
 SCALE = 1e-4  # degrees per step in the extracts
+OSM_2026_URL = "https://download.geofabrik.de/asia/india/india-261221.osm.pbf"
+# A waterfall's name that is only a description ("10m falls", "small Waterfall", "5 No. Pond"): not drawn.
+NOT_A_NAME = re.compile(r"^\d|\bpond\b|^(small|big|mini|seasonal|the)?\s*(water ?falls?|falls?)$", re.I)
 
 
 def decode(text: str) -> list[list[float]]:
@@ -110,3 +114,37 @@ class Dams(Source):
                      "building": r["building"] == "1", "lake": int(r["lake"]) if r["lake"] else None} for r in csv.DictReader(f)]
         print(f"    {len(dams)} dams")
         return {"vintage": "Wikidata, December 2026; OpenStreetMap, 1 January 2021", "_files": ["dams.csv"], "dams": dams}
+
+
+class OsmCanalsFalls(Source):
+    info = SourceInfo(
+        id="osm_canals_falls",
+        title="Canals and waterfalls in OpenStreetMap, India",
+        publisher="© OpenStreetMap contributors; Wikidata contributors",
+        homepage="https://www.openstreetmap.org/copyright",
+        license="Open Database License (ODbL) 1.0; attribution: © OpenStreetMap contributors. Some waterfall heights from "
+        "Wikidata: CC0 1.0",
+        description="Every named canal of 20 km or more (its mapped pieces joined by name) and every named waterfall in "
+        "Geofabrik's India snapshot of 21 December 2026, inside India's official outline. A waterfall's height is "
+        "OpenStreetMap's, else Wikidata's; most have none. Distributaries and small channels are left out.",
+        used_for=["Canals and waterfalls (Water bodies)"],
+    )
+    FILES = ["canals.csv", "waterfalls.csv"]
+
+    def fetch(self, force=False):
+        copy_manual(self, FOLDER, {name: OSM_2026_URL for name in self.FILES}, force,
+                    transcribed_from="extract (make_canals.py)")
+
+    def process(self):
+        csv.field_size_limit(sys.maxsize)
+        with open(self.raw_dir / "canals.csv", encoding="utf-8", newline="") as f:
+            canals = [{"name": r["name"], "length_km": float(r["length_km"]), "lines": [decode(t) for t in r["parts"].split("|") if t]}
+                      for r in csv.DictReader(f)]
+        with open(self.raw_dir / "waterfalls.csv", encoding="utf-8", newline="") as f:
+            rows = list(csv.DictReader(f))
+        falls = [{"id": r["id"], "name": r["name"], "height_m": number(r["height_m"]), "height_from": r["height_from"] or None,
+                  "wikidata": r["wikidata"] or None, "lon": float(r["lon"]), "lat": float(r["lat"])}
+                 for r in rows if not NOT_A_NAME.search(r["name"].strip())]
+        print(f"    {len(canals)} canals, {len(falls)} waterfalls ({len(rows) - len(falls)} names that only describe one left "
+              f"out, {sum(f['height_m'] is not None for f in falls)} with a height)")
+        return {"vintage": "OpenStreetMap, 21 December 2026 (Geofabrik)", "_files": self.FILES, "canals": canals, "falls": falls}

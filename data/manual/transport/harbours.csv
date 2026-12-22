@@ -1,0 +1,118 @@
+id,name,kind,wikidata,lon,lat,source
+w49499133,Jawaharlal Nehru Port,port,Q1984452,72.94828,18.94565,osm
+w97246721,Kochi Port,port,Q5139316,76.2708,9.96481,osm
+w124351625,Mormugão Port,port,Q60296757,73.80202,15.40558,osm
+w136146085,Krishnapatnam Port,port,Q6437585,80.1123,14.26402,osm
+w156026274,Mangalore Fishing Port,fishing,,74.83237,12.86007,osm
+w169799364,Beypore Port,port,,75.80726,11.16666,osm
+w173008361,Malpe Port,fishing,,74.69959,13.34776,osm
+w206817484,Mumbai Port Trust,port,Q15260223,72.84419,18.94712,osm
+w261074436,Pandu Port,port,Q41748314,91.67819,26.17045,osm
+w369454724,Kamarajar Port Limited,port,,80.34152,13.26503,osm
+w369458013,Ennore Minor Port,port,,80.34785,13.21162,osm
+w401389956,Perumathura Fishing Harbour,fishing,,76.78568,8.63614,osm
+w452433118,Belekeri Port,port,,74.25679,14.70743,osm
+w475691319,Muanmbam Harbour,harbour,,76.17042,10.18252,osm
+w658557382,Dharamtar Port,port,,73.02962,18.71022,osm
+w668058867,Puducherry Fishing Harbour,fishing,,79.82321,11.90886,osm
+w668058868,Puducherry Port,port,,79.82543,11.91838,osm
+w684512907,Gopalpur Port,port,Q25587695,84.95843,19.30272,osm
+w722702820,Thoppumpady Fishing Harbour,fishing,,76.26246,9.93875,osm
+w799063948,Muthalpozhy Fishing Harbour,fishing,,76.78901,8.6331,osm
+w902549545,Karanja Port,port,,72.96976,18.85069,osm
+w1081579630,Erayumanthurai Fishing Harbour,fishing,,77.1653,8.2432,osm
+w1126744103,Vizhinjam International Seaport,port,Q7938012,77.00214,8.36865,osm
+w1164626902,Dighi Port,port,Q114633218,72.96963,18.27518,osm
+w1174705135,Nakkapalli Port,port,,82.75456,17.35533,osm
+w1175380692,Muthalapozhi Port,port,,76.78659,8.63127,osm
+w1201702920,Bhavanapadu Fishing Harbour,fishing,,84.34977,18.56254,osm
+w1263687519,Jodiya Harbour,harbour,,70.27879,22.72486,osm
+w1264420665,Jakhau Port,port,Q7231164,68.60777,23.24082,osm
+w1392107255,Amadalli Port,port,,74.22839,14.74639,osm
+w1419118286,Machilipatnam Port,port,,81.21101,16.20943,osm
+w1472415855,Cleveland Bunder,port,,72.81721,19.01613,osm
+w243515472,Kollam Harbour,harbour,,76.58332,8.87778,osm
+w28746258,Chennai Port Trust,port,,80.28994,13.0845,osm
+w84730819,Paradip Port,port,,86.67072,20.27488,osm
+w128715258,Okha Port,port,,69.08143,22.47239,osm
+w157749319,Karaikal Port,port,,79.8493,10.83856,osm
+w158493338,Dhamra Port,port,,86.958,20.82776,osm
+w197357705,Jaigad Port,port,,73.2238,17.2926,osm
+w252751923,Karwar Port,port,,74.11532,14.79961,osm
+w278001520,Neendakara Harbour,harbour,,76.53844,8.93721,osm
+w361413186,Vaddy Fishing Harbour,fishing,,76.57412,8.88185,osm
+w395241970,Jawaharlal Nehru Port Trust,port,,72.99238,18.91643,osm
+w402615371,Kottayam Port,port,,76.50672,9.55922,osm
+w534519561,Ghogha Port,port,,72.28348,21.67452,osm
+w536617391,Kottaippattinam Fishing Port,fishing,,79.20344,9.98071,osm
+w738709586,kasargod kadappuram harbor,harbour,,74.97934,12.49213,osm
+w797949751,kuryadi harbour,harbour,,75.57509,11.60672,osm
+w798880428,Thottappally Harbor,harbour,,76.37845,9.31915,osm
+w802021312,Ajanur Fishing Harbour,fishing,,75.06522,12.33624,osm
+w981686333,Azheekal harbour,harbour,,76.46681,9.1314,osm
+w1033783850,Aryapalli South-Local Harbor,harbour,,84.96464,19.30735,osm
+w1033783851,Aryapalli Northern-GPL Harbor,harbour,,84.96361,19.30949,osm
+w1105894455,Gangavaram Port,port,,83.20765,17.65916,osm
+w1211516234,Nagapattinam International Harbour,harbour,,79.85003,10.76447,osm
+w1270376059,Thalai Fishing Harbor,fishing,,75.50688,11.73202,osm
+w1272045464,Tanur Fishing Harbour,fishing,,75.86632,10.97759,osm
+w1305017214,Cuddalore Port,port,,79.77405,11.70752,osm
+w1310612568,Kollam Port,port,,76.58309,8.87747,osm
+w1328092584,Hazira Port,port,,72.63413,21.08087,osm
+w1358695032,Madakkara Harbour,harbour,,75.13083,12.21476,osm
+w1395430759,Tiruvottiyur Harbour,harbour,,80.31164,13.16334,osm
+n293673959,Kuangtung Harbour,harbour,,92.73549,12.30647,osm
+n293674077,Elphinstone Harbour,harbour,,92.91668,12.30001,osm
+n1384210418,Tadadi Port,port,,74.35529,14.52455,osm
+n1706649872,Ganges Harbour,harbour,,93.77802,7.22582,osm
+n3362882366,Mangalore Port,port,,74.81297,12.92767,osm
+n3732668135,Krishnapatnam Port,port,,80.14802,14.24958,osm
+n3983551458,Poonthura Fishing Harbour,fishing,,76.94943,8.43517,osm
+n4009123406,Gudkagal Fishing Jetty,fishing,,74.37875,14.50858,osm
+n4582224184,chennai sea port,port,Q3524002,80.30052,13.11165,osm
+n5645327250,Chethi Fishing Harbour,fishing,,76.29591,9.62373,osm
+n6936822552,Masulipatinam Port,port,,81.149,16.14972,osm
+n7083947986,Kasimedu Fishing Harbour,fishing,,80.30253,13.11198,osm
+n7448381146,Ayikkara Fishing Harbour,fishing,,75.37551,11.85665,osm
+n7452464058,KOYILANDY HARBOUR,harbour,,75.69126,11.43419,osm
+n7499282065,Onambalam Fish Landing Centre,fishing,,76.6643,8.99806,osm
+n7523460353,Madakara Harbour,harbour,,75.12897,12.21129,osm
+n8900466617,Munakkakadav Fish landing centre,fishing,,76.03094,10.52754,osm
+n9452076357,JAKHO PORT,port,,68.59872,23.24736,osm
+n10123051069,Chombal Harbour,harbour,,75.55156,11.66235,osm
+n11974225321,Ponnani Harbour,harbour,,75.91881,10.78543,osm
+Q30124422,Tajpur Port,port,Q30124422,87.61012,21.64469,wikidata
+Q111387008,Veraval Port,port,Q111387008,70.36667,20.9,wikidata
+Q111387331,Sikka Port,port,Q111387331,69.83333,22.43333,wikidata
+Q5521085,Gangavaram Port,port,Q5521085,83.23333,17.61667,wikidata
+Q6349454,Kakinada Port,port,Q6349454,82.279,16.975,wikidata
+Q6416203,Kirtania port,port,Q6416203,87.32928,21.56121,wikidata
+Q7230862,Port Pipavav,port,Q7230862,71.53,20.94,wikidata
+Q7231119,Dahej port,port,Q7231119,72.53333,21.7,wikidata
+Q7231171,Port of Kolkata,port,Q7231171,88.3014,22.5481,wikidata
+Q7231186,Port of Magdalla,port,Q7231186,72.65,21.08,wikidata
+Q7231212,Port of Navlakhi,port,Q7231212,70.45,22.96667,wikidata
+Q7319042,Rewas Port,port,Q7319042,72.94657,18.82066,wikidata
+Q7935583,Visakhapatnam Port,port,Q7935583,83.2786,17.6983,wikidata
+Q10986919,Ennore Port,port,Q10986919,80.32683,13.25164,wikidata
+Q12988613,V.O. Chidambaranar Port Authority,port,Q12988613,78.1215,8.473,wikidata
+Q17072061,Nagapattinam Port,port,Q17072061,79.85112,10.75947,wikidata
+Q17380352,Dugarajapatnam Port,port,Q17380352,83.2786,17.6983,wikidata
+Q18359172,Vijaydurg Port,port,Q18359172,73.33803,16.55619,wikidata
+Q21074409,Colachel Seaport,port,Q21074409,77.18361,8.22417,wikidata
+Q123746325,Jafrabad Port,port,Q123746325,71.38293,20.8674,wikidata
+Q127061124,Ramayapatnam Port,port,Q127061124,80.0525,15.01917,wikidata
+Q34964062,Port Anson,port,Q34964062,92.73333,12.3,wikidata
+Q34965034,Port of Nhāva-Sheba,port,Q34965034,72.93333,18.95,wikidata
+Q34966174,Revadanda Port,port,Q34966174,72.91667,18.53333,wikidata
+Q34966286,Sewri Port,port,Q34966286,72.85,18.98333,wikidata
+Q48734307,Victor Port,port,Q48734307,71.55889,20.97194,wikidata
+Q62116002,Kulpi port,port,Q62116002,88.22578,22.08131,wikidata
+Q107380806,Haldia Port,port,Q107380806,88.08333,22.01667,wikidata
+Q3634490,Mumbai Harbour,harbour,Q3634490,72.85,18.96,wikidata
+Q7375144,Royapuram fishing harbour,fishing,Q7375144,80.29765,13.12555,wikidata
+Q140077181,Dadanpatrabar Port,port,Q140077181,87.70667,21.67,wikidata
+Q16346141,Fishing Harbour Visakhapatnam,fishing,Q16346141,83.3025,17.6958,wikidata
+Q31726354,Kakdwip Fishing Port,fishing,Q31726354,88.17444,21.86444,wikidata
+Q113821978,Chellanam Fishing Harbour,fishing,Q113821978,76.27485,9.80051,wikidata
+Q135263614,Chhara Port,port,Q135263614,70.73178,20.7225,wikidata

@@ -20,7 +20,7 @@ class GeonamesCities(Source):
         description="Latitude and longitude of every Indian city or town of 15,000 people or more, with its other "
         "spellings (Bengaluru/Bangalore, Ahmedabad/Ahmadabad). A city banner is placed at the GeoNames point that "
         "matches the Census urban agglomeration's main town; the census, not GeoNames, gives every number.",
-        used_for=["City positions"],
+        used_for=["City positions", "Towns of 15,000 or more outside the cities, with their population"],
     )
 
     def fetch(self, force=False):

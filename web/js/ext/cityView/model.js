@@ -88,7 +88,7 @@ export function buildModel(app, city) {
   items.forEach((it, index) => {
     if (it.cbsa === city.id) sites.push({ item: it, index, type: typeById.get(it.type) || null });
   });
-  const catRank = { energy: 0, mineral: 1, agri: 2 };
+  const catRank = { energy: 0, mineral: 1, agri: 2, industry: 3 };
   sites.sort((a, b) => (catRank[a.type?.category] ?? 3) - (catRank[b.type?.category] ?? 3)
     || (b.item.value ?? 0) - (a.item.value ?? 0));
   const siteCells = new Map(); // cell -> [site]

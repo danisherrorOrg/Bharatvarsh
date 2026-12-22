@@ -62,6 +62,10 @@ PDF: https://ppac.gov.in/download.php?file=rep_studies/1784899305_The_PPAC_Ready
   up to the table's onshore (9,733) and offshore (25,043) totals for 2025-26.
 * `field_positions.csv`: where each producing area is drawn: its main field, or the town its fields are run from
   (Wikipedia / Wikidata coordinate; URL and a note on each row).
+* `table4_1_refineries.csv`: Table 4.1, each refinery's installed capacity on 1 April 2026 (provisional, MMTPA) and the crude
+  oil it processed in 2024-25 and 2025-26 (MMT), with the company group the table files it under. Copied on 2026-12-22. The
+  capacities add up to the table's All India 258.1; the processing columns to 268.8 and 271.9, against the table's 268.6
+  and 272.0 (each row is rounded). Where each refinery is drawn is in `industry/positions.csv`.
 
 ## `mopsw_ports_2025/`: cargo handled at Major Ports, April-March 2024-25 (Ministry of Ports, Shipping and Waterways)
 
@@ -98,6 +102,28 @@ PDF: https://www.niti.gov.in/sites/default/files/2023-08/India-National-Multidim
 * `positions.csv`: 19 centres, compiled on 2026-12-21. `position_source` is the page the coordinate comes from (Wikipedia
   or USGS MRDS); `evidence` is a page that says what is mined there. Barbil-Joda and Panchpatmali are placed at the towns
   of Barbil and Damanjodi. Rampura Agucha (zinc) has no reliable published position, so it is left out.
+
+## `cru_ts/`: each year's rainfall over India, 1901-2025 (CRU TS 4.10, ODbL)
+
+Made on 2026-12-22 by `make_rain.py` (in the folder; its docstring gives the file's layout and the checks) from the 210 MB
+monthly precipitation file of CRU TS 4.10.
+
+* `annual_rain.csv`: for each 0.5-degree cell with its centre or a corner inside India's official outline (1,311), the sum of
+  each year's twelve months in whole mm, 1901 to 2025.
+
+## `industry/`: refineries, steel plants, car plants, cement and textile centres
+
+Made on 2026-12-22 by `make_positions.py` (in the folder; its docstring gives the rules). No open dataset lists India's
+factories with positions (OpenStreetMap tags few by product, Wikidata has about a hundred, and the Global Energy Monitor's
+steel and cement trackers state no open licence), so the sites are a hand-made list, each checked against Wikipedia:
+
+* `centres_list.csv`: the list: for each site its type, name, state, the English Wikipedia article its position comes from
+  (the plant's own where it has a coordinate, else its town's), and an article that must contain a keyword saying what is
+  made there (a car plant: its town's name in the maker's article; a cement town: "cement" in the town's article).
+  The refineries are the 22 of PPAC's Table 4.1 that are running (Jamnagar's two share a row).
+* `positions.csv`: what the script wrote: every row whose position page has a coordinate and whose evidence page has the
+  keyword (all 94), with both URLs. Rows that failed were changed by hand (another page) or dropped; dropped: the cement
+  towns Maihar, Neemuch, Yerraguntla, Mattampally, Jhinkpani and Dalla, whose articles do not mention cement.
 
 ## `mountains/`: peaks and passes of India (Wikidata, CC0)
 
@@ -137,6 +163,13 @@ HydroRIVERS was not used: its licence does not allow the data to be handed on as
   `rivers.csv` within 500 m). Heights over 261 m were altitudes and are left empty; Tehri's is from
   https://en.wikipedia.org/wiki/Tehri_Dam. `building` 1 = under construction according to Wikidata.
 
+Canals and waterfalls, made on 2026-12-22 by `make_canals.py` (in the folder; its docstring gives the rules) from Geofabrik's
+India snapshot of 21 December 2026 (ODbL, © OpenStreetMap contributors), with a few waterfall heights from Wikidata (CC0):
+
+* `canals.csv`: every named canal of 20 km or more of mapped course inside India, its pieces joined by name (318).
+* `waterfalls.csv`: every named waterfall inside India (462); `height_from` says whether a height is OpenStreetMap's or
+  Wikidata's. The pipeline leaves out 22 whose name only describes a fall ("10m falls", "small Waterfall").
+
 ## `nature/`: forests, protected areas, zoos and gardens (OpenStreetMap) and wild animals (GBIF)
 
 Made on 2026-12-22 by `make_nature.py` (in the folder; its docstring gives the rules). "In India" means inside India's official
@@ -151,3 +184,19 @@ steps; rings are joined with `|`.
 * `wildlife.csv`, `datasets.csv`: GBIF occurrences (https://www.gbif.org/developer/occurrence), queried through the API:
   one row per animal, place (0.01°) and dataset, with the number of records and the newest year; and the datasets with
   their publisher and licence. Only CC0 1.0 and CC BY 4.0 records are used; CC BY asks for the credit in `datasets.csv`.
+
+## `transport/`: railway stations, metro systems, ports and harbours
+
+Made on 2026-12-22 by `make_transport.py` (in the folder; its docstring gives the rules) from Geofabrik's India snapshot of
+21 December 2026 (ODbL, © OpenStreetMap contributors) and the Wikidata Query Service (CC0). "In India" means inside India's
+official outline. Coordinates of lines are whole 1/10,000 degrees: a position, then steps; parts joined with "|".
+
+* `stations.csv`: Wikidata's stations with an Indian Railways code (P5696), a position and an English Wikipedia article, with
+  the number of Wikipedia editions that have an article on each (`sitelinks`), most first.
+* `metro_lines.csv`: every route relation of a metro, light rail or monorail (and the Delhi–Meerut RRTS, which OpenStreetMap
+  tags as a metro), one row per line of a network; `length_km` is the longest single route of the line (one direction).
+* `metro_stations.csv`: stations tagged station=subway, light_rail or monorail, with their network tag.
+* `harbours_osm.csv`: named ports, harbours and fishing harbours of OpenStreetMap (`DROP` in the script lists five names
+  taken out by hand: a business, a shop, a town, an archaeological site and a nameless "city harbour").
+* `harbours.csv`: `harbours_osm.csv` and the ports of Wikidata that OpenStreetMap lacks (`source` says which); the pipeline
+  reads this one.

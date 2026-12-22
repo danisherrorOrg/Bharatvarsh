@@ -117,7 +117,8 @@ def interims() -> dict[str, dict]:
             "65-69", "70-74", "75-79", "80+"]
     levels = ["illiterate", "literate_no_level", "below_primary", "primary", "middle", "matric", "higher_secondary",
               "diploma_non_technical", "diploma_technical", "graduate"]
-    place = lambda name, lon, lat, pop: {"name": name, "ascii": name, "alt": [], "lon": lon, "lat": lat, "population": pop}  # noqa: E731
+    place = lambda name, lon, lat, pop: {"id": sum(map(ord, name)), "name": name, "ascii": name, "alt": [], "lon": lon,  # noqa: E731
+                                         "lat": lat, "fcode": "PPL", "admin1": "", "population": pop}
     plant = lambda name, mw, lon, lat, fuel: {  # noqa: E731
         "name": name, "mw": mw, "lon": lon, "lat": lat, "fuel": fuel, "other_fuels": [], "year": 2002, "owner": "NTPC",
         "source": "CEA", "generation_gwh": None, "generation_year": None}
@@ -175,7 +176,10 @@ def interims() -> dict[str, dict]:
             "name": "Visakhapatnam (M Corp.)", "age": {a: 100_000 for a in ages}, "education": {e: 90_000 for e in levels}}}},
         "geonames_cities": {"places": [place("Visakhapatnam", 83.20161, 17.68009, 1_700_000),
                                        place("Khammam", 80.15143, 17.24767, 260_000),
-                                       place("Kothagudem", 80.61889, 17.55107, 120_000)]},
+                                       place("Kothagudem", 80.61889, 17.55107, 120_000),
+                                       # towns: one kept; one GeoNames gives its district's figure (null); one in a city's hex
+                                       place("Narsipatnam", 82.61, 17.67, 33_000), place("Paderu", 82.66, 18.07, 400_000),
+                                       place("Madhurawada", 83.21, 17.69, 40_000)]},
         # 2025-26 is reported by one of two states, so 2024-25 is the year to use.
         "rbi_gsdp": {"years": list(year),
                      "gsdp": {"IN-TS": {**year, "2023-24": 14e12, "2024-25": 16e12},
@@ -229,6 +233,11 @@ def interims() -> dict[str, dict]:
         "cru_cl2": {"res": 1 / 6, "window": [79, 16, 84, 19], "months": 12, "cells": [
             [round(79.5 + (i + 0.5) / 6, 4), round(16.5 + (j + 0.5) / 6, 4), [p * (2 if 79.5 + (i + 0.5) / 6 > 81.4 else 1) for p in CRU_RAIN],
              CRU_TEMP, [10.0] * 12] for i in range(27) for j in range(12)]},
+        # Yearly rainfall, 1901-2025, on 0.5-degree cells: west of 81.4 E, every fifth year of 1976-2025 is 40% short
+        # (ten dry years); east of it rain is steady (none).
+        "cru_ts_rain": {"res": 0.5, "first": 1901, "last": 2025, "cells": [
+            [lon + 0.25, lat + 0.25, [600 if lon < 81.4 and y >= 1976 and y % 5 == 0 else 1000 for y in range(1901, 2026)]]
+            for lon in [79.5 + 0.5 * i for i in range(10)] for lat in [16.5 + 0.5 * j for j in range(5)]]},
         # Mountains: a hill in Khammam, a summit a little off Visakhapatnam's coast (the nearest land hex's state), a
         # pass with no height; a range in India and one in Sri Lanka, which is not named.
         "wikidata_mountains": {"peaks": [{"id": "Q10", "name": "Papikonda Peak", "lon": 81.5, "lat": 17.5, "elev_m": 1000},
@@ -262,6 +271,40 @@ def interims() -> dict[str, dict]:
                           {"species": "elephant", "lon": 80.3, "lat": 18.2, "dataset": "d2", "records": 2, "last_year": 2023}],
             "datasets": [{"key": "d1", "title": "One", "publisher": "P", "license": "CC0 1.0", "records": 4},
                          {"key": "d2", "title": "Two", "publisher": "P", "license": "CC BY 4.0", "records": 2}]},
+        # Factories: a refinery at Visakhapatnam (two rows, one site, as Jamnagar's), a steel plant there and a textile centre in
+        # Khammam.
+        "ppac_refineries": {"not_drawn": ["Shut"], "refineries": [
+            {"refinery": "Visakh (A)", "company": "HPCL", "capacity": 10.0, "crude_2024_25": 9.0, "crude_2025_26": 9.5,
+             "site": "Visakh", "state": "Andhra Pradesh", "lat": 17.69, "lon": 83.25, "position_source": "x"},
+            {"refinery": "Visakh (B)", "company": "HPCL", "capacity": 5.0, "crude_2024_25": 4.0, "crude_2025_26": 4.5,
+             "site": "Visakh", "state": "Andhra Pradesh", "lat": 17.69, "lon": 83.25, "position_source": "x"}]},
+        "industry_centres": {"sites": [
+            {"type": "steel", "name": "Vizag Steel Plant", "state": "Andhra Pradesh", "lat": 17.62, "lon": 83.15,
+             "position_source": "x", "evidence": "x"},
+            {"type": "textile", "name": "Khammam", "state": "Telangana", "lat": 17.25, "lon": 80.15, "position_source": "x",
+             "evidence": "x"}]},
+        # A canal in Andhra Pradesh; a waterfall in Telangana and one in Sri Lanka (left out).
+        "osm_canals_falls": {
+            "canals": [{"name": "Eluru Canal", "length_km": 60.0, "lines": [[[81.5, 16.7], [81.0, 16.9]]]}],
+            "falls": [{"id": "n1", "name": "Bogatha Falls", "height_m": 15.0, "height_from": "osm", "wikidata": None, "lon": 80.3, "lat": 17.4},
+                      {"id": "n2", "name": "Dunhinda Falls", "height_m": 64.0, "height_from": "osm", "wikidata": None, "lon": 81.0, "lat": 7.0}]},
+        # Transport: three stations (one in Sri Lanka, left out); a metro in Visakhapatnam whose line is mapped twice and
+        # a station of a line still being built 5 km off it; a harbour at the Major Port (part of it), a fishing harbour.
+        "wikidata_stations": {"stations": [
+            {"id": "Q1", "name": "Visakhapatnam Junction", "code": "VSKP", "sitelinks": 9, "lon": 83.29, "lat": 17.72},
+            {"id": "Q2", "name": "Khammam", "code": "KMT", "sitelinks": 3, "lon": 80.15, "lat": 17.25},
+            {"id": "Q3", "name": "Colombo Fort", "code": "CMB", "sitelinks": 12, "lon": 79.85, "lat": 6.93}]},
+        "osm_transport": {
+            "lines": [{"network": "Vizag Metro", "ref": "1", "name": "Blue Line", "kind": "subway", "colour": "blue",
+                       "length_km": 15.0, "parts": [[[83.15, 17.75], [83.25, 17.75], [83.3, 17.75]]]},
+                      {"network": "Vizag Metro", "ref": "1", "name": "Blue Line", "kind": "subway", "colour": "blue",
+                       "length_km": 15.0, "parts": [[[83.15, 17.75], [83.3, 17.75]]]}],
+            "stations": [{"id": "n1", "name": "Beach Road", "network": None, "lon": 83.2, "lat": 17.7505},
+                         {"id": "n2", "name": "Future Stop", "network": "Vizag Metro", "lon": 83.2, "lat": 17.8}],
+            "harbours": [{"id": "w1", "name": "Vizag Outer Harbour", "kind": "harbour", "wikidata": None, "lon": 83.3,
+                          "lat": 17.68, "from": "osm"},
+                         {"id": "w2", "name": "Bheemili Fishing Harbour", "kind": "fishing", "wikidata": None, "lon": 83.39,
+                          "lat": 17.89, "from": "osm"}]},
         "nirf": {"year": 2025, "institutions": [{"id": "IR-1", "name": "Andhra University", "city": "Visakhapatnam",
                                                  "state": "Andhra Pradesh", "score": 60.0, "rank": 1}]},
     }

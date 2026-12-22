@@ -20,6 +20,13 @@ None of these publishers endorses Bharatvarsh.
                        https://www.openstreetmap.org/copyright
    [osm_nature]        Protected areas, forests, zoos, gardens and parks: (c) OpenStreetMap contributors (Geofabrik's India
                        snapshot of 21 December 2026). https://www.openstreetmap.org/copyright
+   [osm_canals_falls]  Canals and waterfalls: (c) OpenStreetMap contributors (Geofabrik's India snapshot of 21 December
+                       2026). A few waterfall heights are from Wikidata (CC0).
+   [osm_transport]     Metro lines and stations, ports and harbours: (c) OpenStreetMap contributors (Geofabrik's India
+                       snapshot of 21 December 2026). https://www.openstreetmap.org/copyright
+   [cru_ts_rain]       Yearly rainfall 1901-2025 (the Droughts lens): CRU TS 4.10, Climatic Research Unit, University of East
+                       Anglia; Harris, I., Osborn, T.J., Jones, P. and Lister, D. (2020), Version 4 of the CRU TS monthly
+                       high-resolution gridded multivariate climate dataset, Scientific Data 7: 109. (ODbL)
    [cru_cl2]           Climate: CRU CL 2.0, Climatic Research Unit, University of East Anglia; New, M., Lister, D., Hulme, M.
                        and Makin, I. (2002), A high-resolution data set of surface climate over global land areas, Climate
                        Research 21: 1-25. https://crudata.uea.ac.uk/cru/data/hrg/ (ODbL, contents under the DbCL 1.0)
@@ -35,8 +42,10 @@ None of these publishers endorses Bharatvarsh.
      * resources.json, wonders.json
                             the district of each site ("county")
      * infrastructure.json  the district of each port and airport ("county"), and the National Highway numbers of road links
-     * waters.json          the rivers, the lakes with a negative id, the names of lakes, and the dams whose id starts with "osm"
+     * waters.json          the rivers, the lakes with a negative id, the names of lakes, the dams whose id starts with "osm",
+                            the canals and the waterfalls
      * nature.json          the protected areas, forests, zoos, gardens and parks, and which animals each protected area lists
+     * transport.json       the metro lines and stations, and the ports and harbours whose id starts with "w", "n" or "r"
    This covers the boundary, highway, river, nature and climate data, not the other figures in those files, which keep the terms below.
    The method is in the source code (pipeline/build/), offered with the site as bharatvarsh-source.zip.
    If you publish a changed version of this boundary, highway, river, nature or climate data, share it under the ODbL and keep these credits.
@@ -69,7 +78,8 @@ None of these publishers endorses Bharatvarsh.
                               Changed: only India's; outlines simplified; names from OpenStreetMap and Wikidata (CC0).
    [wri_gppd]                 Global Power Plant Database v1.3, World Resources Institute. CC BY 4.0.
                               Changed: only large plants in India; one position corrected.
-   [geonames_cities]          City positions: GeoNames, https://www.geonames.org/. CC BY 4.0.
+   [geonames_cities]          City positions, and the towns in towns.json with their population: GeoNames,
+                              https://www.geonames.org/. CC BY 4.0.
    [nfhs5_districts]          CSV conversion of the NFHS-5 fact sheets: phase 1 by Pratap Vardhan, CC BY 4.0
                               (https://github.com/pratapvardhan/NFHS-5); phase 2 and the joined file by Sai Siddhardha
                               Kalla (https://github.com/SaiSiddhardhaKalla/NFHS), who states no licence.
@@ -138,11 +148,12 @@ None of these publishers endorses Bharatvarsh.
    [unesco_whc]        World Heritage Sites in India: UNESCO World Heritage Centre, https://data.unesco.org/
                        In wonders.json. One position (Darjeeling Himalayan Railway) is from Wikipedia.
    Positions from English Wikipedia articles (https://en.wikipedia.org/):
-   [metal_mines], [ppac_oil_gas], [coal_directory] (two coalfields)   in resources.json
+   [metal_mines], [ppac_oil_gas], [coal_directory] (two coalfields),
+   [ppac_refineries], [industry_centres] (factories; also which plant or trade each site has)   in resources.json
    [mopsw_ports]                                                      in infrastructure.json
    [national_parks], [nirf]                                           in wonders.json
    Seven cities in cities.json (six from Wikipedia) and one power plant in resources.json.
-   The article of each mine, field, port and park is in data/manual/ in the source code. For the institutions it is the
+   The article of each mine, field, factory, port and park is in data/manual/ in the source code. For the institutions it is the
    institution's own article (pipeline/build/wonders.py), for the cities the city's (pipeline/build/cities.py).
 
 
@@ -159,7 +170,8 @@ None of these publishers endorses Bharatvarsh.
                              Population Projections, National Commission on Population, MoHFW (July 2020).
    [niti_mpi]                National Multidimensional Poverty Index: A Progress Review 2023, NITI Aayog.
    [coal_directory]          Coal Directory of India 2024-25, Coal Controller's Organisation, Ministry of Coal.
-   [ppac_oil_gas]            Ready Reckoner FY 2025-26, Petroleum Planning & Analysis Cell, MoPNG.
+   [ppac_oil_gas], [ppac_refineries]
+                             Ready Reckoner FY 2025-26, Petroleum Planning & Analysis Cell, MoPNG.
    [mopsw_ports]             Cargo handled at Major Ports 2024-25, Ministry of Ports, Shipping and Waterways.
    [aai_airports]            Traffic news, Annexure III-C, 2024-25, Airports Authority of India.
    [nirf]                    India Rankings 2025, National Institutional Ranking Framework, Ministry of Education.
@@ -185,6 +197,8 @@ None of these publishers endorses Bharatvarsh.
    [metal_mines]       Some mine positions: Mineral Resources Data System, U.S. Geological Survey.
    [dams]              Most dams, with their heights: Wikidata (CC0). The rest are OpenStreetMap's (ODbL, section 1).
    [wikidata_mountains] Peaks and mountain passes, with their heights: Wikidata (CC0).
+   [wikidata_stations] Railway stations, their codes and positions: Wikidata (CC0). The ports in transport.json whose id
+                       starts with "Q" are Wikidata's too.
    Most positions of coalfields, and some of parks, ports and institutions, are from Wikidata (CC0).
 
 

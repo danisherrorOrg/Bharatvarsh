@@ -39,10 +39,19 @@ the same way.
 - **Tile improvements.** Highways (with National Highway numbers), railways, the major ports (by cargo) and the 85
   airports with 1 lakh passengers a year or more (Agatti, the 86th, is on an island too small for a hex). Turn them on and off from the **Map** menu.
 - **Resources.** The biggest power plants, coalfields, and oil and gas fields, and 19 major metal-mining centres.
+- **Factories.** All 21 working oil refineries with their capacity (PPAC), and 16 integrated steel plants, 22 car plants, 16
+  cement towns and 19 textile centres, each checked against Wikipedia. They are resource sites, so the Resources switch shows them.
+- **Stations, metros and harbours.** 4,256 railway stations with their codes, the best known named first; 22 metro and rapid
+  transit systems with their lines in their own colours and about 950 stations; and 92 smaller ports and fishing harbours
+  beside the 12 Major Ports. Each has its own switch.
+- **Towns.** 2,189 towns of 15,000 people or more that are not part of a census city, from GeoNames, the bigger ones first as
+  you zoom in.
+- **Canals and waterfalls.** 318 named canals of 20 km or more (the Indira Gandhi, Narmada and Buckingham canals …) and 440
+  named waterfalls, with a height where one is known (Dudhsagar 310 m, Jog 253 m), as part of the water layer.
 - **Wonders.** 81 wonders, each chosen by a published rule: all 45 World Heritage Sites, the largest national parks and the top 20
   institutions of the NIRF ranking.
 - **Lenses.** Colour every district by literacy, poverty, density, growth, religion, health, household amenities, land cover,
-  floods, cyclones, earthquakes, main language, main crop, rainfall, the monsoon, heat and cold and more: 46 in all. The legend is a histogram you can brush, and it states the caveats.
+  floods, cyclones, droughts, earthquakes, main language, main crop, rainfall, the monsoon, heat and cold and more: 47 in all. The legend is a histogram you can brush, and it states the caveats.
 - **Mountains.** 391 named peaks and 102 passes (Khardung La, Nathu La, the ghats of the Western Ghats) with their heights, and
   the names of the ranges and plateaus written along them. Turn them on and off from the **Map** menu.
 - **Forests, protected areas and wildlife.** The outlines of 526 national parks, wildlife sanctuaries and tiger, biosphere and other
@@ -179,7 +188,7 @@ uv run python -m unittest discover -s tests           # tests
 
 ## Data sources
 
-All are public and none needs an API key: 38 sources in all. The Almanac (open it from the top bar) lists the exact
+All are public and none needs an API key: 46 sources in all. The Almanac (open it from the top bar) lists the exact
 files, URLs, checksums and caveats.
 
 | Source | Publisher | Used for |
@@ -211,17 +220,23 @@ files, URLs, checksums and caveats.
 | Crop area, production and yield (APY), 2017-18 to 2022-23 | Directorate of Economics & Statistics, MoA&FW, via India Data Portal (ODC-By 1.0) | Crop lenses, biggest crops of each district |
 | CRU CL 2.0, 1961–1990 climate means | Climatic Research Unit, University of East Anglia (ODbL) | Rainfall, monsoon and temperature lenses |
 | Peaks and mountain passes | Wikidata (CC0) | Peaks and passes |
+| CRU TS 4.10 monthly precipitation, 1901–2025 | Climatic Research Unit, University of East Anglia | Droughts |
+| Canals and waterfalls | © OpenStreetMap contributors (ODbL), Wikidata (CC0) | Canals, waterfalls |
+| Railway stations with an Indian Railways code | Wikidata (CC0) | Stations |
+| Metro lines and stations, ports and harbours | © OpenStreetMap contributors (ODbL), Wikidata (CC0) | Metros, harbours |
 | Geography regions, 1:10m | Natural Earth | Names of mountain ranges and plateaus |
 | Global Power Plant Database v1.3 | World Resources Institute | Power plants |
 | Coal Directory of India 2024-25 | Coal Controller's Organisation | Coalfields |
 | Ready Reckoner FY 2025-26 | Petroleum Planning & Analysis Cell | Oil and gas fields |
 | Metal-mining centres | Compiled from Wikipedia and USGS MRDS | Metal mines |
+| Ready Reckoner FY 2025-26, Table 4.1 | Petroleum Planning & Analysis Cell | Refineries and their capacity |
+| Steel, car, cement and textile sites | Compiled from Wikipedia (each row checked against an article) | Factories |
 | Cargo at Major Ports 2024-25 | Ministry of Ports, Shipping and Waterways | Ports |
 | Airport traffic 2024-25 | Airports Authority of India; positions from OurAirports | Airports |
 | World Heritage List | UNESCO | Heritage wonders |
 | National Parks of India, February 2025 | Wildlife Institute of India | Park wonders |
 | India Rankings 2025, Overall | NIRF, Ministry of Education | University wonders |
-| cities15000 | GeoNames | City positions |
+| cities15000 | GeoNames | City positions; towns and their population |
 
 ### Live weather and air
 
@@ -262,9 +277,14 @@ The map is drawn to be fun, but the numbers are real, so it is worth knowing whe
 - **Missing data stays missing:** it is null, never 0. The census could not count people in Gilgit-Baltistan and
   Pakistan-occupied Kashmir, so those districts have terrain but no figures.
 - **Some lists are incomplete or old.** Power-plant capacities are as of 2019. The metal mines have no output figures, and the largest
-  zinc mine (Rampura Agucha) is missing.
+  zinc mine (Rampura Agucha) is missing. The steel, car, cement and textile sites are the best-known ones, with no
+  capacities: no open source lists India's factories. Which stations are named first is set by how many Wikipedias have
+  an article on each, not by passengers, which Indian Railways does not publish as one list. Harbours are mapped by
+  volunteers: some are missing, and a "harbour" may also be a fishing harbour. A town's population is GeoNames' figure (mostly
+  Census 2011); where GeoNames gives a district's figure instead, it is left blank.
 - **Selections are rules, not opinions**, with one exception. The rules for wonders, ports, airports, power plants, coalfields and oil and gas
-  are published inside the data files and shown in the app. The 19 metal-mining centres are a hand-made list.
+  are published inside the data files and shown in the app. The 19 metal-mining centres and the steel, car, cement and textile
+  sites are hand-made lists.
 
 ### Boundaries
 
@@ -282,7 +302,7 @@ which is published with the site. In short:
 | Data | Licence |
 |---|---|
 | Districts (geoBoundaries ADM2, Pathways Data) | **ODbL 1.0**: credit, and share derived boundary data alike |
-| National Highway numbers, rivers, protected areas, forests and zoos, © OpenStreetMap contributors | **ODbL 1.0** |
+| National Highway numbers, rivers, canals, waterfalls, protected areas, forests, zoos, metros and harbours, © OpenStreetMap contributors | **ODbL 1.0** |
 | States/UTs (geoBoundaries ADM1), 2011 districts: DataMeet India | CC BY 2.5 India |
 | ESA WorldCover, WRI Global Power Plant Database, GeoNames | CC BY 4.0 |
 | Animal sightings from GBIF.org (CC0 and CC BY records only; datasets listed in the licences file) | CC BY 4.0 / CC0 |

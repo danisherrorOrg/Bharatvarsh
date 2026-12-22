@@ -16,7 +16,7 @@ from ..core.paths import WEB_DATA
 from ..core.store import load_interim, load_interim_payload, write_web
 from .sites import Sites
 
-REQUIRES = ["_world", "india_boundaries", "hydrolakes", "osm_rivers", "dams", "world.json"]
+REQUIRES = ["_world", "india_boundaries", "hydrolakes", "osm_rivers", "dams", "osm_canals_falls", "world.json"]
 PRODUCES = ["waters.json"]
 
 UNIT_KM = 0.05  # coordinates are whole steps of 50 m: a third of a pixel at the closest zoom
@@ -166,6 +166,23 @@ def build() -> None:
             rivers.append({"name": r["name"], "length_km": None, "rank": r["rank"], "source": "natural_earth", "parts": [coded(p) for p in runs]})
     rivers.sort(key=lambda r: (r["rank"], -(r["length_km"] or 0), r["name"] or "~"))
 
+    extra = load_interim_payload("osm_canals_falls")
+    canals = []
+    for c in extra["data"]["canals"]:
+        parts = [[proj(*p) for p in ln] for ln in c["lines"]]
+        packed = [a for a in (coded(p) for p in parts if all(0 <= x <= width and 0 <= y <= height for x, y in p)) if len(a) >= 4]
+        if packed:
+            canals.append({"name": c["name"], "length_km": round(c["length_km"]), "parts": packed})
+    canals.sort(key=lambda c: (-c["length_km"], c["name"]))
+    falls = []
+    for f in extra["data"]["falls"]:
+        x, y = proj(f["lon"], f["lat"])
+        k = sites.state_of(x, y)
+        if k >= 0:
+            falls.append({"id": f["id"], "name": f["name"], "x": round(x, 2), "y": round(y, 2), "state": sites.abbrs[k],
+                          "height_m": None if f["height_m"] is None else round(f["height_m"]), "wikidata": f["wikidata"]})
+    falls.sort(key=lambda f: (f["height_m"] is None, -(f["height_m"] or 0), f["wikidata"] is None, f["name"], f["id"]))
+
     seas = []
     for name, lon, lat, size in SEAS:
         x, y = proj(lon, lat)
@@ -173,10 +190,11 @@ def build() -> None:
         if cell >= 0 and sites.owner[cell] == -1:
             seas.append({"name": name, "x": round(x, 1), "y": round(y, 1), "size": size})
     print(f"    {len(lakes)} lakes ({sum(r[3] for r in lakes):,.0f} km², {sum(1 for r in lakes if r[1])} named), {len(rivers)} rivers "
-          f"({sum(1 for r in rivers if r['name'])} named, {kept} from Natural Earth), {len(dams)} dams, {len(seas)} seas")
+          f"({sum(1 for r in rivers if r['name'])} named, {kept} from Natural Earth), {len(dams)} dams, {len(canals)} canals, {len(falls)} waterfalls, {len(seas)} seas")
     write_web("waters.json", {
-        "version": 1, "vintage": {"lakes": hydro["vintage"], "rivers": osm["vintage"], "dams": dam_src["vintage"]},
-        "sources": ["hydrolakes", "osm_rivers", "dams", "natural_earth"], "unit": UNIT_KM,
+        "version": 1, "vintage": {"lakes": hydro["vintage"], "rivers": osm["vintage"], "dams": dam_src["vintage"],
+                                  "canals": extra["vintage"]},
+        "sources": ["hydrolakes", "osm_rivers", "dams", "osm_canals_falls", "natural_earth"], "unit": UNIT_KM,
         "rules": {
             "lakes": "Every lake, tank and reservoir of 10 hectares or more in HydroLAKES, and those only OpenStreetMap has (named, or "
                      "tagged a reservoir), with at least half of its shore inside India's official boundary, in its mapped outline. Ponds and tanks under 10 hectares are left out.",
@@ -184,8 +202,13 @@ def build() -> None:
                       "canals and drains are left out. Outside the extract the great rivers are Natural Earth's.",
             "dams": "Dams and barrages in Wikidata, and those only OpenStreetMap has that are named or stand at a lake on this map. Not a "
                     "complete register. The most prominent (by height and the size of the lake) show first.",
+            "canals": "Every canal mapped in OpenStreetMap with a name and 20 km or more of mapped course (its pieces joined by "
+                      "name). Distributaries and village channels are left out; a length is that of the mapped course.",
+            "falls": "Every named waterfall in OpenStreetMap. A height is OpenStreetMap's or Wikidata's; most falls have none. "
+                     "The tallest show first, then those with a Wikidata item.",
             "seas": "Names from Natural Earth; the place of each label is chosen by eye."},
-        "lake_columns": LAKE_COLUMNS, "lakes": lakes, "rivers": rivers, "dams": dams, "seas": seas})
+        "lake_columns": LAKE_COLUMNS, "lakes": lakes, "rivers": rivers, "dams": dams, "canals": canals, "falls": falls,
+        "seas": seas})
 
 
 def _line_ok(a, least: int, width: float, height: float, unit: float) -> bool:
@@ -232,6 +255,16 @@ def check(web_dir: Path) -> list[tuple[str, str]]:
     if len({m["id"] for m in d["dams"]}) != len(d["dams"]):
         bad.append("(ids repeat)")
     out.append(("FAIL", f"waters.json: {len(bad)} malformed dams ({bad[:5]})") if bad else ("PASS", f"waters.json: {len(d['dams'])} dams well formed"))
+    bad = [c.get("name") for c in d.get("canals", []) if not (c.get("name") and c.get("length_km", 0) >= 20 and c.get("parts")
+                                                          and all(_line_ok(a, 4, *size) for a in c["parts"]))]
+    out.append(("FAIL", f"waters.json: {len(bad)} malformed canals ({bad[:5]})") if bad
+               else ("PASS", f"waters.json: {len(d.get('canals', []))} canals well formed"))
+    bad = [f.get("id") for f in d.get("falls", []) if not (f.get("name") and f.get("state") in abbrs and 0 <= f["x"] <= size[0]
+           and 0 <= f["y"] <= size[1] and (f["height_m"] is None or 0 < f["height_m"] <= 1000))]
+    if len({f["id"] for f in d.get("falls", [])}) != len(d.get("falls", [])):
+        bad.append("(ids repeat)")
+    out.append(("FAIL", f"waters.json: {len(bad)} malformed waterfalls ({bad[:5]})") if bad
+               else ("PASS", f"waters.json: {len(d.get('falls', []))} waterfalls well formed"))
     off = [s["name"] for s in d["seas"] if not (0 <= s["x"] <= size[0] and 0 <= s["y"] <= size[1])]
     if off:
         out.append(("FAIL", f"waters.json: sea names off the map: {off}"))

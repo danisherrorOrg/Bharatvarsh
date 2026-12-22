@@ -24,7 +24,8 @@ from .counties import RELIGION_IDS, RELIGIONS
 from .farming import KIND_IDS, KINDS, SHARE_COLUMNS
 from .languages import COLORS as LANGUAGE_COLORS, SPARE as SPARE_COLORS, language_people, slug
 
-REQUIRES = ["_world", "_census_districts", "census2011_c16", "counties.json", "cru_cl2", "ibtracs_ni", "usgs_earthquakes"]  # des_apy: through counties.json
+REQUIRES = ["_world", "_census_districts", "census2011_c16", "counties.json", "cru_cl2", "cru_ts_rain", "ibtracs_ni",
+            "usgs_earthquakes"]  # des_apy: through counties.json
 PRODUCES = ["lenses.json"]
 
 GROUPS = [
@@ -441,6 +442,38 @@ def _seg_dist(px, py, ax, ay, bx, by) -> float:
     return math.hypot(px - (ax + t * dx), py - (ay + t * dy))
 
 
+NORMAL_YEARS = (1971, 2020)  # IMD's current long-period average
+DROUGHT_YEARS = (1976, 2025)  # the last fifty years
+DROUGHT_DEFICIT = 0.25  # rain 25% or more below normal: IMD's "moderate" meteorological drought (26-50%) and worse
+
+
+def drought_counts(grid: HexGrid, proj: MapProjection, owner: list, rain: dict) -> list:
+    """Per land hex: the years of DROUGHT_YEARS whose rainfall was DROUGHT_DEFICIT or more below the mean of NORMAL_YEARS,
+    for the mean series of the 0.5-degree cells under the hex's 7 points; None where no cell is under them."""
+    res, first = rain["res"], rain["first"]
+    cells = {(math.floor(lon / res), math.floor(lat / res)): vals for lon, lat, vals in rain["cells"]}
+    ring = [(0.0, 0.0)] + [(0.5 * grid.radius * math.cos(math.pi / 3 * k), 0.5 * grid.radius * math.sin(math.pi / 3 * k))
+                           for k in range(6)]
+    normal = range(NORMAL_YEARS[0] - first, NORMAL_YEARS[1] - first + 1)
+    counted = range(DROUGHT_YEARS[0] - first, DROUGHT_YEARS[1] - first + 1)
+    out = [None] * grid.size
+    for i, o in enumerate(owner):
+        if o < 0:
+            continue
+        cx, cy = grid.center(*grid.col_row(i))
+        hits = [c for dx, dy in ring
+                if (c := cells.get(tuple(math.floor(v / res) for v in proj.inverse(cx + dx, cy + dy)))) is not None]
+        if not hits:
+            continue
+        series = [None if any(c[k] is None for c in hits) else sum(c[k] for c in hits) / len(hits) for k in range(len(hits[0]))]
+        base = [series[k] for k in normal if series[k] is not None]
+        if len(base) < 40 or not sum(base):
+            continue
+        mean = sum(base) / len(base)
+        out[i] = sum(1 for k in counted if series[k] is not None and series[k] <= (1 - DROUGHT_DEFICIT) * mean)
+    return out
+
+
 def cyclone_counts(grid: HexGrid, proj: MapProjection, owner: list, storms: list[dict], min_kt: float,
                    radius_km: float = HAZARD_KM) -> list:
     """Per land hex: the number of storms whose track, while at least `min_kt`, passed within radius_km of its
@@ -606,6 +639,22 @@ def build() -> None:
         "Meteorological Department's best tracks.",
         "values": cyclone_counts(grid, proj, owner, ib["storms"], ib["cyclonic_kt"]),
     })
+    rain = load_interim("cru_ts_rain")
+    lenses.append({
+        "id": "droughts", "group": "hazards", "name": "Droughts", "icon": "l-rain", "emoji": "🏜️",
+        "unit": f"dry years, {DROUGHT_YEARS[0]}–{DROUGHT_YEARS[1]}", "format": "int", "scale": "linear", "higher_is": "bad",
+        "ramp": ["#14161f", "#3a2a14", "#6e4a1c", "#a8722a", "#d9a54f", "#f6e2a8"],
+        "source": "cru_ts_rain",
+        "note": "A shortfall of rain in the year, not crop loss or water scarcity; an irrigated district can come through "
+                "a dry year well, and a dry spell inside a normal year does not count. On the steep west coast (Goa) the grid's "
+                "yearly swings are wider than the rain gauges', so it counts more dry years there than there were.",
+        "description": f"Years of {DROUGHT_YEARS[0]}–{DROUGHT_YEARS[1]} in which the year's rainfall was "
+        f"{DROUGHT_DEFICIT:.0%} or more below the hex's {NORMAL_YEARS[0]}–{NORMAL_YEARS[1]} average, the India "
+        "Meteorological Department's line for a moderate drought. Rainfall from CRU TS 4.10 (University of East Anglia), "
+        "a grid of about 55 km interpolated from weather stations: where stations are few, as in the Himalaya and the "
+        "north-east, it shows fewer dry years than there were.",
+        "values": drought_counts(grid, proj, owner, rain),
+    })
     us = load_interim("usgs_earthquakes")
     lenses.append({
         "id": "earthquakes", "group": "hazards", "name": "Earthquakes", "icon": "l-earthquakes", "emoji": "🌋",
@@ -633,10 +682,10 @@ def build() -> None:
 
     groups = [g for g in GROUPS if any(l["group"] == g["id"] for l in lenses)]
     write_web("lenses.json", {"vintage": "Census of India 2011 (houselisting 2010, C-16 mother tongues); NFHS-5 and MPI 2019–21; DES crop "
-                                         f"statistics 2017-18…2022-23; CRU CL 2.0 1961–1990; ESA WorldCover 2021; IBTrACS {span}; USGS ComCat", "groups": groups, "lenses": lenses})
+                                         f"statistics 2017-18…2022-23; CRU CL 2.0 1961–1990; ESA WorldCover 2021; IBTrACS {span}; CRU TS 4.10 1901–2025; USGS ComCat", "groups": groups, "lenses": lenses})
 
 
-EXPECTED = ["density", *DISTRICT_LENSES, "religion", "language", "other_language", "main_crop", *CROP_LENSES, *CLIMATE_LENSES, *LAND_LENSES, "cyclones", "earthquakes"]
+EXPECTED = ["density", *DISTRICT_LENSES, "religion", "language", "other_language", "main_crop", *CROP_LENSES, *CLIMATE_LENSES, *LAND_LENSES, "cyclones", "droughts", "earthquakes"]
 
 
 def check(web_dir) -> list[tuple[str, str]]:
@@ -683,7 +732,7 @@ def check(web_dir) -> list[tuple[str, str]]:
         out.append(("PASS", "lens main_crop: " + ", ".join(f"{cats[i]['id']} {c}" for i, c in counts.most_common()
                                                            if i < len(cats))))
     for lid in ("literacy", "decadal_growth", "stunting", "mpi_poor", "crop_rice", *CLIMATE_LENSES, "cyclones",
-                "earthquakes"):
+                "droughts", "earthquakes"):
         nums = sorted(v for v in (by_id.get(lid) or {}).get("values") or [] if v is not None)
         if nums:
             out.append(("PASS", f"lens {lid}: {len(nums)} hexes, median {nums[len(nums) // 2]}, "
