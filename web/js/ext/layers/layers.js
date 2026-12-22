@@ -82,6 +82,8 @@ export function makeLayers(model, on, { tips = {}, app = null } = {}) {
     warm(ctx, vp, w, o) { hubs.draw(ctx, vp, w, o); },
     hit: (x, y, Rpx) => hitSites(hubs.list(Rpx), x, y, Rpx, grid()),
     tooltip: (it) => moved(it, (it.kind === "port" ? tips.port?.(it.data, m) : tips.airport?.(it.data, m)) ?? null),
+    find: (id) => { const it = [...m.ports, ...m.airports].find((x) => x.data.id === id); return it ? { ...it } : null; },
+    card: (it) => ({ id: it.data.id, x: it.x, y: it.y }),
   };
   const wonders = {
     id: "wonders", z: 67, minRpx: 2.4,
@@ -96,6 +98,9 @@ export function makeLayers(model, on, { tips = {}, app = null } = {}) {
     warm(ctx, vp, w, o) { wonders.draw(ctx, vp, w, o); },
     hit: (x, y, Rpx) => hitSites(wonders.list(Rpx), x, y, Rpx, grid()),
     tooltip: (it) => moved(it, tips.wonder?.(it.data, m) ?? null),
+    find: (id) => { const it = m.wonders.find((x) => x.data.id === id); return it ? { ...it } : null; },
+    card: (it) => ({ id: it.data.id, x: it.x, y: it.y, links: /^whc-\d+$/.test(it.data.id)
+      ? [{ label: "UNESCO page", url: `https://whc.unesco.org/en/list/${it.data.id.slice(4)}` }] : [] }),
   };
   // Name plates under the wonders, laid out together in one pass (by
   // rank), so no two overlap; each keeps clear of where city banners stand and, in the City View, of the hexes that
@@ -171,6 +176,7 @@ export function makeLayers(model, on, { tips = {}, app = null } = {}) {
       const box = drawPlaque(ctx, text, sx, y, { kind, scale, measureOnly: true });
       if (placed.some((p) => box[0] < p[2] && p[0] < box[2] && box[1] < p[3] && p[1] < box[3])) continue;
       placed.push(box);
+      o.labels.block(box, text);
       drawPlaque(ctx, text, sx, y, { kind, scale });
     }
     o.world();

@@ -8,6 +8,8 @@
 // link with #animal=tiger) shows the places it has been seen; Esc clears it.
 import { esc, int } from "../../format.js";
 import { LABEL_FONT } from "../../world.js";
+import { PRIO, weight } from "../../render/labels.js";
+import { lazyData } from "../lazy.js";
 import { areaText } from "../waters/index.js";
 import { createNature, AREA_KIND, ZOO_KIND } from "./model.js";
 
@@ -112,24 +114,14 @@ export function makeNatureLayers(m, on, animal = () => null, stateName = () => "
       ctx.setLineDash([]);
       if (o.Rpx < 14) return;
       o.screen();
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.lineJoin = "round";
+      const W = (vp.x1 - vp.x0) * o.s, H = (vp.y1 - vp.y0) * o.s;
       ctx.font = `italic 600 11px ${LABEL_FONT}`;
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = "rgba(10,36,16,.75)";
-      ctx.fillStyle = "#dff0c8";
-      const placed = [], W = (vp.x1 - vp.x0) * o.s, H = (vp.y1 - vp.y0) * o.s;
       for (const f of m().forests) {
         const wide = Math.sqrt(f.area) * o.s;
         if (wide < 70) break;
         const [x, y] = o.toScreen(f.x, f.y);
-        if (x < -100 || y < -20 || x > W + 100 || y > H + 20) continue;
-        const half = ctx.measureText(f.name).width / 2 + 3, b = [x - half, y - 8, x + half, y + 8];
-        if (half * 2 > wide * 1.6 || placed.some((p) => b[0] < p[2] && p[0] < b[2] && b[1] < p[3] && p[1] < b[3])) continue;
-        placed.push(b);
-        ctx.strokeText(f.name, x, y);
-        ctx.fillText(f.name, x, y);
+        if (x < -100 || y < -20 || x > W + 100 || y > H + 20 || ctx.measureText(f.name).width + 6 > wide * 1.6) continue;
+        o.labels.add({ text: f.name, x, y, size: 11, font: ctx.font, fill: "#dff0c8", stroke: "rgba(10,36,16,.75)", prio: PRIO.FOREST + weight(f.area, 2000) });
       }
     },
   };
@@ -162,25 +154,15 @@ export function makeNatureLayers(m, on, animal = () => null, stateName = () => "
       }
       if (o.Rpx < 10 || o.lens) return;
       o.screen();
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.lineJoin = "round";
+      const W = (vp.x1 - vp.x0) * o.s, H = (vp.y1 - vp.y0) * o.s;
       ctx.font = `600 12px ${LABEL_FONT}`;
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = "rgba(14,40,16,.8)";
-      ctx.fillStyle = "#e8f6d4";
-      const placed = [], W = (vp.x1 - vp.x0) * o.s, H = (vp.y1 - vp.y0) * o.s;
       for (const a of m().areas) {
         const wide = Math.sqrt(a.area) * o.s;
         if (wide < 60) break;
         const [x, y] = o.toScreen(a.x, a.y);
-        if (x < -120 || y < -20 || x > W + 120 || y > H + 20) continue;
-        const half = ctx.measureText(a.name).width / 2 + 4, ty = y - (on.wildlife && a.animals.length ? 18 : 0);
-        const b = [x - half, ty - 9, x + half, ty + 9];
-        if (half * 2 > wide * 2 || placed.some((p) => b[0] < p[2] && p[0] < b[2] && b[1] < p[3] && p[1] < b[3])) continue;
-        placed.push(b);
-        ctx.strokeText(a.name, x, ty);
-        ctx.fillText(a.name, x, ty);
+        if (x < -120 || y < -20 || x > W + 120 || y > H + 20 || ctx.measureText(a.name).width + 8 > wide * 2) continue;
+        o.labels.add({ text: a.name, x, y: y - (on.wildlife && a.animals.length ? 18 : 0), size: 12, font: ctx.font,
+          fill: "#e8f6d4", stroke: "rgba(14,40,16,.8)", prio: PRIO.AREA + weight(a.area, 5000) });
       }
     },
   };
@@ -224,6 +206,8 @@ export function makeNatureLayers(m, on, animal = () => null, stateName = () => "
       return a && { kind: "protected_area", data: a };
     },
     tooltip: (it) => areaTip(it.data, stateName(it.data.state)),
+    find: (id) => { const a = m()?.areas.find((x) => x.id === id); return a ? { kind: "protected_area", data: a } : null; },
+    card: (it) => ({ id: it.data.id, x: it.data.x, y: it.data.y, box: it.data.bbox, wikidata: it.data.wikidata }),
     R: 16,
   };
 
@@ -245,19 +229,9 @@ export function makeNatureLayers(m, on, animal = () => null, stateName = () => "
       }
       ctx.globalAlpha = 1;
       if (o.Rpx < 24 || o.lens) return;
-      ctx.font = `600 11px ${LABEL_FONT}`;
-      ctx.textBaseline = "top";
-      ctx.lineJoin = "round";
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = "rgba(25,18,10,.75)";
-      ctx.fillStyle = "#fff3d6";
-      const placed = [];
       for (const [z, x, y] of named) {
-        const top = y + size * 0.7, half = ctx.measureText(z.name).width / 2 + 3, b = [x - half, top, x + half, top + 13];
-        if (placed.some((p) => b[0] < p[2] && p[0] < b[2] && b[1] < p[3] && p[1] < b[3])) continue;
-        placed.push(b);
-        ctx.strokeText(z.name, x, top);
-        ctx.fillText(z.name, x, top);
+        o.labels.add({ text: z.name, x, y: y + size * 0.7 + 7, size: 11, font: `600 11px ${LABEL_FONT}`,
+          fill: "#fff3d6", stroke: "rgba(25,18,10,.75)", prio: PRIO.ZOO + (z.kind === "park" ? 0 : 5) });
       }
     },
     hit(x, y, Rpx) {
@@ -265,6 +239,8 @@ export function makeNatureLayers(m, on, animal = () => null, stateName = () => "
       return z && { kind: "zoo", data: z };
     },
     tooltip: (it) => zooTip(it.data, stateName(it.data.state)),
+    find: (id) => { const z = m()?.zoos.find((x) => x.id === id); return z ? { kind: "zoo", data: z } : null; },
+    card: (it) => ({ id: it.data.id, x: it.data.x, y: it.data.y, wikidata: it.data.wikidata }),
     R: 16,
   };
   return [forests, areas, sightings, wildlife, zoos];
@@ -272,9 +248,15 @@ export function makeNatureLayers(m, on, animal = () => null, stateName = () => "
 
 export function install(app) {
   let model = null, picked = null;
-  const on = { forests: true, areas: true, wildlife: true, zoos: true };
+  const on = { forests: false, areas: false, wildlife: false, zoos: false };
   const { w } = app;
   const stateName = (abbr) => w.raw.states.find((s) => s.abbr === abbr)?.name || "";
+  const load = lazyData(app, "nature", (d) => {
+    model = createNature(d);
+    app.nature = model;
+    if (pending) pick(pending, { fly: false });
+  });
+  let pending = null; // an #animal= that arrived before the data
   const layers = makeNatureLayers(() => model, on, () => picked, stateName);
   for (const l of layers) {
     if (l.R) l.R = w.grid.R;
@@ -283,7 +265,7 @@ export function install(app) {
   const toggle = (id, key, label, icon, title) => app.ui.addMapToggle({
     id, label, icon, default: true, title,
     get: () => on[key],
-    set: (v) => { on[key] = !!v; app.requestDraw(); },
+    set: (v) => { on[key] = !!v; if (v) load(); app.requestDraw(); },
   });
   toggle("forests", "forests", "Forests", "l-forest", "Named forests, and reserved and protected forests, in their OpenStreetMap outlines");
   toggle("protected", "areas", "Protected areas", "l-forest",
@@ -305,10 +287,9 @@ export function install(app) {
       app.fitBounds(Math.min(...xs) - pad, Math.min(...ys) - pad, Math.max(...xs) + pad, Math.max(...ys) + pad);
     }
   };
-  let pending = null; // an #animal= that arrived before the data
   app.hash.register("animal", {
     get: () => picked?.id || null,
-    set: (v) => { if (model) pick(v, { fly: false }); else pending = v; },
+    set: (v) => { if (model) pick(v, { fly: false }); else { pending = v; if (v) load(); } },
   });
   app.on("escape", () => {
     if (!picked) return false;
@@ -332,43 +313,5 @@ export function install(app) {
       return lines.join("<br>");
     },
   });
-
-  app.loadData("nature").then((d) => {
-    if (!d) return;
-    model = createNature(d);
-    app.nature = model;
-    app.search.add?.(searchEntries(model, w, pick));
-    if (pending) pick(pending, { fly: false });
-    app.requestDraw();
-  }).catch((err) => console.warn("nature failed to load", err));
-}
-
-/** Protected areas, forests, zoos and animals for the search box. */
-function searchEntries(model, w, pick) {
-  const { width, height } = w.raw;
-  const abbrs = new Map(w.raw.states.map((s) => [s.abbr, s.name]));
-  const fly = (b, toggle) => (app) => {
-    app.ui.setMapToggle(toggle, true);
-    const pad = Math.max(8, (b[2] - b[0]) * 0.15, (b[3] - b[1]) * 0.15);
-    app.fitBounds(Math.max(0, b[0] - pad), Math.max(0, b[1] - pad), Math.min(width, b[2] + pad), Math.min(height, b[3] + pad), { maxScale: 4 });
-  };
-  const out = [];
-  for (const a of model.areas) {
-    out.push({ name: a.name, icon: "l-forest", size: a.area, pick: fly(a.bbox, "protected"),
-      sub: [AREA_KIND[a.kind], abbrs.get(a.state), areaText(a.area), signs(a.animals, 4)].filter(Boolean).join(" · ") });
-  }
-  for (const f of model.forests) {
-    out.push({ name: f.name, icon: "l-forest", size: f.area / 10, pick: fly(f.bbox, "forests"),
-      sub: [f.reserved ? "Reserved forest" : "Forest", abbrs.get(f.state), areaText(f.area)].filter(Boolean).join(" · ") });
-  }
-  for (const z of model.zoos) {
-    out.push({ name: z.name, icon: "l-forest", size: z.area_km2 || 0,
-      pick: (app) => { app.ui.setMapToggle("zoos", true); app.flyTo(z.x, z.y, 4); },
-      sub: [ZOO_KIND[z.kind], abbrs.get(z.state)].filter(Boolean).join(" · ") });
-  }
-  for (const a of model.animals) {
-    out.push({ name: a.name, icon: "l-forest", size: 1e6 + a.records, pick: () => pick(a.id),
-      sub: `${a.sign} Animal · ${a.scientific} · seen in ${int(a.areas)} protected areas` });
-  }
-  return out;
+  (app.pickers ??= {}).animal = (id) => load().then(() => pick(id));
 }

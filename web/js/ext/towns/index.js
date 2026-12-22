@@ -2,6 +2,8 @@
 // their names, the bigger ones first. Data: towns.json, loaded after the first frame.
 import { esc, int } from "../../format.js";
 import { LABEL_FONT } from "../../world.js";
+import { PRIO, weight } from "../../render/labels.js";
+import { lazyData } from "../lazy.js";
 import { createTowns } from "./model.js";
 
 const muted = (s) => `<span class="muted">${s}</span>`;
@@ -35,17 +37,10 @@ export function makeTownLayer(m, on, stateName = () => "", named = () => false) 
         shown.push([t, x, y]);
       }
       if (o.lens) return;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "bottom";
-      ctx.lineJoin = "round";
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = "rgba(255,250,238,.85)";
-      ctx.fillStyle = "#3a2c1c";
       for (const [t, x, y] of shown) {
         if (named(t, o.Rpx)) continue;
-        ctx.font = `${(t.population ?? 0) >= 50_000 ? "700" : "600"} 10px ${LABEL_FONT}`;
-        ctx.strokeText(t.name, x, y - SIZE);
-        ctx.fillText(t.name, x, y - SIZE);
+        o.labels.add({ text: t.name, x, y: y - SIZE - 5, size: 10, font: `${(t.population ?? 0) >= 50_000 ? "700" : "600"} 10px ${LABEL_FONT}`,
+          fill: "#3a2c1c", stroke: "rgba(255,250,238,.85)", prio: PRIO.TOWN + weight((t.population ?? 0) / 1000, 100) });
       }
     },
     hit(x, y, Rpx) {
@@ -53,6 +48,8 @@ export function makeTownLayer(m, on, stateName = () => "", named = () => false) 
       return t && { kind: "town", data: t };
     },
     tooltip: (it) => tip(it.data, stateName(it.data.state)),
+    find: (id) => { const t = m()?.towns.find((x) => String(x.id) === String(id)); return t ? { kind: "town", data: t } : null; },
+    card: (it) => ({ id: it.data.id, x: it.data.x, y: it.data.y }),
     R: 16,
   };
   return layer;
@@ -60,7 +57,7 @@ export function makeTownLayer(m, on, stateName = () => "", named = () => false) 
 
 export function install(app) {
   let model = null;
-  const on = { towns: true };
+  const on = { towns: false };
   const { w } = app;
   const names = new Map(w.raw.states.map((s) => [s.abbr, s.name]));
   let near = null; // town id → from which zoom a station of its name, near it, is drawn; made once both files are in
@@ -81,6 +78,10 @@ export function install(app) {
     }
     return tr.shows?.("stations") !== false && near.has(t.id) && Rpx >= near.get(t.id);
   };
+  const load = lazyData(app, "towns", (d) => {
+    model = createTowns(d);
+    app.towns = model;
+  });
   const layer = makeTownLayer(() => model, on, (a) => names.get(a) || "", named);
   layer.R = w.grid.R;
   app.registerStaticLayer(layer);
@@ -88,17 +89,6 @@ export function install(app) {
     id: "towns", label: "Towns", icon: "t-trade", default: true,
     title: "Towns of 15,000 people or more that are not one of the census cities (GeoNames)",
     get: () => on.towns,
-    set: (v) => { on.towns = !!v; app.requestDraw(); },
+    set: (v) => { on.towns = !!v; if (v) load(); app.requestDraw(); },
   });
-  app.loadData("towns").then((d) => {
-    if (!d) return;
-    model = createTowns(d);
-    app.towns = model;
-    app.search.add?.(model.towns.map((t) => ({
-      name: t.name, icon: "t-trade", size: t.population ?? 15_000,
-      sub: ["Town", t.population == null ? null : `${int(t.population)} people`, names.get(t.state)].filter(Boolean).join(" · "),
-      pick: (a) => { a.ui.setMapToggle("towns", true); a.flyTo(t.x, t.y, 4); },
-    })));
-    app.requestDraw();
-  }).catch((err) => console.warn("towns failed to load", err));
 }

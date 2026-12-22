@@ -108,7 +108,7 @@ ECON_NUMBERS = ["population", "employed", "median_income", "median_rent", "home_
 ECON_KEYS = ["population", "employed", "yields", "jobs", "median_income", "median_rent", "home_value",
              "unemployment", "rent_burden", "gdp", "gdp_year", "growth", "growth_years"]
 GROWTH_MAX = 3.0  # sanity cap on 2011 → 2026 projected growth (Dadra and Nagar Haveli and Daman and Diu: +162%)
-CITY_RANK_BASE = ["population", "gdp", "gdp_per_capita", "growth"]
+CITY_RANK_BASE = ["population", "gdp", "growth"]
 PEERS = 5
 COUNTY_FORMATS = (LENS_FORMATS - {"category"}) | {"text", "km2"}  # categorical district columns are "text"
 COUNTY_TEXT = ["code", "name", "state", "method", "census_2011", "city"]
@@ -443,8 +443,6 @@ def _check_city_view(r: Report, what: str, c: dict, ctx: dict | None, ids: set) 
 def _check_city_ranks(r: Report, cities: list, keys: list) -> None:
     """ranks: exactly `keys`; per key the non-null ranks are a permutation of 1..N, null exactly where the value is."""
     def value(c, k):
-        if k == "gdp_per_capita":
-            return c["gdp"] / c["population"] if is_num(c.get("gdp")) and is_num(c.get("population")) and c["population"] else None
         return c.get(k) if k in CITY_RANK_BASE else (c.get("yields") or {}).get(k)
 
     rows = [c for c in cities if isinstance(c, dict)]

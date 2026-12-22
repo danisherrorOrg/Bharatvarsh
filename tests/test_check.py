@@ -36,8 +36,8 @@ def dataset():
         "counties": [{"code": "D1", "name": "A District", "state": "IN-GA"}, {"code": "D3", "name": "B District", "state": "IN-GA"}],
         "rivers": [{"name": "Big", "rank": 1, "pts": [1.0, 1.0, 50.0, 30.0]}],
     }
-    # Ranks: equal values keep population order; Small has the higher GDP per person (same GDP, fewer people).
-    city_ranks = {"population": 1, "gdp": 1, "gdp_per_capita": 2, "growth": 1,
+    # Ranks: equal values keep population order.
+    city_ranks = {"population": 1, "gdp": 1, "growth": 1,
                   **{k: (None if v is None else 1) for k, v in YIELDS.items()}}
     cities = [
         {"id": "07-500100000", "name": "Big", "full": "Big UA", "states": ["GA"], "metro": True, "capital": True,
@@ -45,7 +45,7 @@ def dataset():
          "pop_series": {"2020": 990, "2021": 995, "2025": 1020}, "ranks": city_ranks, "peers": ["07-800001"]},
         {"id": "07-800001", "name": "Small", "full": "Small (town)", "states": ["GA"], "metro": False, "capital": False,
          "x": 40.0, "y": 40.0, "cell": 4, **ECON, "population": 10, "counties": ["D3"], "footprint": [3, 4],
-         "pop_series": None, "ranks": {k: (None if v is None else (1 if k == "gdp_per_capita" else 2))
+         "pop_series": None, "ranks": {k: (None if v is None else 2)
                                        for k, v in city_ranks.items()}, "peers": ["07-500100000"]},
     ]
     # Two states, so ranks have an order to check. Yields: GA > PY except culture (null in both).
@@ -207,9 +207,9 @@ class CheckTest(unittest.TestCase):
             "pop_series bad year": lambda w: w["cities.json"][0]["pop_series"].__setitem__("y2", 5),
             "peer is self": lambda w: w["cities.json"][0].__setitem__("peers", ["07-500100000"]),
             "unknown peer": lambda w: w["cities.json"][0].__setitem__("peers", ["99999"]),
-            "city ranks missing key": lambda w: w["cities.json"][0]["ranks"].pop("gdp_per_capita"),
-            "city ranks against value": lambda w: (w["cities.json"][0]["ranks"].__setitem__("gdp_per_capita", 1),
-                                                   w["cities.json"][1]["ranks"].__setitem__("gdp_per_capita", 2)),
+            "city ranks missing key": lambda w: w["cities.json"][0]["ranks"].pop("gdp"),
+            "city ranks against value": lambda w: (w["cities.json"][0]["ranks"].__setitem__("population", 2),
+                                                   w["cities.json"][1]["ranks"].__setitem__("population", 1)),
             "city rank on null yield": lambda w: w["cities.json"][0]["ranks"].__setitem__("culture", 1),
             # states land / energy
             "land as percent": lambda w: w["states.json"][0]["land"].__setitem__("forest", 50),

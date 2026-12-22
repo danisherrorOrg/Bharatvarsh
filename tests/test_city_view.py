@@ -17,7 +17,6 @@ class RanksTest(unittest.TestCase):
         cities.add_ranks(cs)
         r = {c["id"]: c["ranks"] for c in cs}
         self.assertEqual([r[i]["population"] for i in "ABCD"], [1, 2, 3, 4])
-        self.assertEqual([r[i]["gdp_per_capita"] for i in "ABCD"], [2, 1, None, 3])
         self.assertEqual([r[i]["growth"] for i in "ABCD"], [3, None, 1, 2])
         self.assertEqual([r[i]["food"] for i in "ABCD"], [2, 1, 3, 4])  # tie C/D keeps population order
         self.assertIsNone(r["A"]["science"])

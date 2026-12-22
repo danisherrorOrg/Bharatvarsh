@@ -13,7 +13,7 @@ export const DISTRICT_ICON = {
 const panelEl = () => document.getElementById("city-panel");
 
 // Yield tiles; `ranks` (optional) adds "#3 of 36" under each.
-export function yieldGrid(nation, yields, ranks = null, rankOfAll = 0, rankOfGold = rankOfAll) {
+export function yieldGrid(nation, yields, ranks = null, rankOfAll = 0, rankOfGold = rankOfAll, goldEstimated = false) {
   return nation.yields
     .map((y) => {
       const rankOf = y.key === "gold" ? rankOfGold : rankOfAll;
@@ -22,7 +22,7 @@ export function yieldGrid(nation, yields, ranks = null, rankOfAll = 0, rankOfGol
       const label = y.key === "gold" ? "GSDP" : y.label;
       return `<div class="yield-tile" title="${esc(y.label)}${y.key === "gold" ? " (GSDP)" : ""}: ${esc(y.description || "")}">
         <div class="ico" style="color:${esc(y.color)}">${glyph(y, 20)}</div>
-        <div class="val" style="color:${esc(y.color)}">${yieldValue(y, v)}</div>
+        <div class="val" style="color:${esc(y.color)}">${goldEstimated && y.key === "gold" && v != null ? "≈" : ""}${yieldValue(y, v)}</div>
         <div class="lbl">${esc(label)}</div>
         <div class="what">${esc(yieldCounts(y.key))}</div>
         ${r ? `<div class="rank" title="Rank among the ${rankOf} mapped states (1 = largest)">#${r} of ${rankOf}</div>` : ""}</div>`;

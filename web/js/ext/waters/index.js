@@ -6,6 +6,8 @@
 // land or water by the rules in world.json, and lakes smaller than that are drawn over the land hexes.
 import { esc, int } from "../../format.js";
 import { LABEL_FONT } from "../../world.js";
+import { PRIO, weight } from "../../render/labels.js";
+import { lazyData } from "../lazy.js";
 import { LAKE_RGB } from "../../render/art/water.js";
 import { drawDam } from "../../render/art/sites.js";
 import { createWaters } from "./model.js";
@@ -94,6 +96,9 @@ export function makeWaterLayers(m, on, stateName = () => "", damsOn = () => true
       return r ? { kind: "river", data: r } : null;
     },
     tooltip: (it) => (it.kind === "lake" ? lakeTip(it.data, stateName(it.data.state)) : riverTip(it.data)),
+    find: (id) => { const l = m()?.lakes.find((x) => String(x.id) === String(id)); return l ? { kind: "lake", data: l } : null; },
+    // Only a lake with a name has a card: a click on a river or an unnamed tank opens the district, as on any land.
+    card: (it) => (it.kind === "lake" && it.data.name ? { id: it.data.id, x: it.data.x, y: it.data.y, box: it.data.bbox } : null),
     R: 16,
   };
 
@@ -108,23 +113,12 @@ export function makeWaterLayers(m, on, stateName = () => "", damsOn = () => true
       }
       if (o.Rpx < 34 || o.lens) return;
       o.screen();
-      ctx.textAlign = "center";
-      ctx.textBaseline = "top";
-      ctx.lineJoin = "round";
-      ctx.font = `600 11px ${LABEL_FONT}`;
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = "rgba(25,18,10,.75)";
-      ctx.fillStyle = "#fff3d6";
-      const placed = [];
       for (const d of m().damsAt(o.Rpx, w.grid.R, size)) {
         if (!d.name) continue;
-        const [x, y] = o.toScreen(d.x, d.y), top = y + size * 0.3, half = ctx.measureText(d.name).width / 2 + 3;
+        const [x, y] = o.toScreen(d.x, d.y);
         if (x < -90 || y < -40 || x > (vp.x1 - vp.x0) * o.s + 90 || y > (vp.y1 - vp.y0) * o.s + 40) continue;
-        const b = [x - half, top, x + half, top + 13];
-        if (placed.some((p) => b[0] < p[2] && p[0] < b[2] && b[1] < p[3] && p[1] < b[3])) continue;
-        placed.push(b);
-        ctx.strokeText(d.name, x, top);
-        ctx.fillText(d.name, x, top);
+        o.labels.add({ text: d.name, x, y: y + size * 0.3 + 7, size: 11, font: `600 11px ${LABEL_FONT}`,
+          fill: "#fff3d6", stroke: "rgba(25,18,10,.75)", prio: PRIO.DAM + weight(d.height_m || 0, 260) });
       }
     },
     hit(x, y, Rpx) {
@@ -137,6 +131,8 @@ export function makeWaterLayers(m, on, stateName = () => "", damsOn = () => true
       return best && { kind: "dam", data: best };
     },
     tooltip: (it) => damTip(it.data, stateName(it.data.state)),
+    find: (id) => { const d = m()?.dams.find((x) => x.id === id); return d ? { kind: "dam", data: d } : null; },
+    card: (it) => ({ id: it.data.id, x: it.data.x, y: it.data.y, wikidata: /^Q/.test(it.data.id) ? it.data.id : null }),
   };
 
   const names = {
@@ -146,40 +142,22 @@ export function makeWaterLayers(m, on, stateName = () => "", damsOn = () => true
       if (o.lens) return;
       o.screen();
       const W = (vp.x1 - vp.x0) * o.s, H = (vp.y1 - vp.y0) * o.s;
-      const placed = [];
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.lineJoin = "round";
-      const write = (text, x, y, px, { angle = 0, halo = "rgba(12,34,54,.7)", ink = "#cfe8f7", dy = 0 } = {}) => {
+      const write = (text, x, y, px, prio, { angle = 0, halo = "rgba(12,34,54,.7)", ink = "#cfe8f7", dy = 0, once = true } = {}) => {
         if (x < -80 || y < -40 || x > W + 80 || y > H + 40) return false;
-        ctx.font = `italic ${px.toFixed(1)}px ${LABEL_FONT}`;
-        const tw = ctx.measureText(text).width / 2 + 5, th = px * 0.7;
-        const c = Math.abs(Math.cos(angle)), n = Math.abs(Math.sin(angle));
-        const bw = tw * c + th * n, bh = tw * n + th * c;
-        const b = [x - bw, y + dy - bh, x + bw, y + dy + bh];
-        if (placed.some((p) => b[0] < p[2] && p[0] < b[2] && b[1] < p[3] && p[1] < b[3])) return false;
-        placed.push(b);
-        ctx.save();
-        ctx.translate(x, y + dy);
-        ctx.rotate(angle);
-        ctx.strokeStyle = halo;
-        ctx.lineWidth = Math.max(2, px * 0.2);
-        ctx.strokeText(text, 0, 0);
-        ctx.fillStyle = ink;
-        ctx.fillText(text, 0, 0);
-        ctx.restore();
+        o.labels.add({ text, x, y: y + dy, size: px, angle, font: `italic ${px.toFixed(1)}px ${LABEL_FONT}`, fill: ink, stroke: halo,
+          lw: Math.max(2, px * 0.2), prio, once });
         return true;
       };
       for (const q of m().seas) {
         const px = Math.min(44, q.size * o.s);
-        if (px >= 9) write(q.name, ...o.toScreen(q.x, q.y), px, { halo: "rgba(12,34,54,.35)", ink: "rgba(196,224,242,.8)" });
+        if (px >= 9) write(q.name, ...o.toScreen(q.x, q.y), px, PRIO.SEA, { halo: "rgba(12,34,54,.35)", ink: "rgba(196,224,242,.8)" });
       }
       if (o.Rpx < 12) return;
       for (const l of m().lakes) {
         const wide = Math.sqrt(l.area) * o.s; // about how wide it is on screen
         if (wide < 9) break;
         if (!l.name || !seen(l.bbox, vp, 0)) continue;
-        write(l.name, ...o.toScreen(l.x, l.y), Math.min(17, 10 + wide * 0.05), { dy: wide < 60 ? wide * 0.4 + 9 : 0 });
+        write(l.name, ...o.toScreen(l.x, l.y), Math.min(17, 10 + wide * 0.05), PRIO.LAKE + weight(l.area, 900), { dy: wide < 60 ? wide * 0.4 + 9 : 0 });
       }
       for (const r of m().rivers) {
         if (!r.name || o.Rpx < Math.max(14, r.minRpx * 2.2) || !seen(r.bbox, vp, 0)) continue;
@@ -197,7 +175,7 @@ export function makeWaterLayers(m, on, stateName = () => "", damsOn = () => true
             else if (angle < -Math.PI / 2) angle += Math.PI;
             // beside the river, not on it
             const off = px * 0.85;
-            if (write(r.name, x + Math.sin(angle) * off, y - Math.cos(angle) * off, px, { angle })) last = [x, y];
+            if (write(r.name, x + Math.sin(angle) * off, y - Math.cos(angle) * off, px, PRIO.RIVER + Math.max(0, 9 - r.rank), { angle, once: false })) last = [x, y];
           }
         }
       }
@@ -207,13 +185,20 @@ export function makeWaterLayers(m, on, stateName = () => "", damsOn = () => true
 }
 
 export function install(app) {
-  let model = null, on = true, damsOn = true;
+  let model = null, on = false, damsOn = false;
   const { w } = app;
   const sync = () => { w.rivers = on && model ? model.riverList : null; };
+  let canals = null;
+  const load = lazyData(app, "waters", (d) => {
+    model = createWaters(d);
+    canals = createCanals(d);
+    app.waters = model;
+    app.canals = canals;
+    sync();
+  });
   const layers = makeWaterLayers(() => model, () => on, (abbr) => w.raw.states.find((s) => s.abbr === abbr)?.name || "", () => damsOn);
   layers[0].R = w.grid.R;
   for (const l of layers) app.registerStaticLayer(l);
-  let canals = null;
   for (const l of makeCanalLayers(() => canals, () => on, (abbr) => w.raw.states.find((s) => s.abbr === abbr)?.name || "")) {
     l.R = w.grid.R;
     app.registerStaticLayer(l);
@@ -222,65 +207,12 @@ export function install(app) {
     id: "waters", label: "Water bodies", icon: "r-hydro", default: true,
     title: "Lakes, tanks and reservoirs of 10 hectares or more (HydroLAKES), rivers, canals and waterfalls (OpenStreetMap) and their names",
     get: () => on,
-    set: (v) => { on = !!v; sync(); app.requestDraw(); },
+    set: (v) => { on = !!v; if (on) load(); sync(); app.requestDraw(); },
   });
   app.ui.addMapToggle({
     id: "dams", label: "Dams", icon: "t-dam", default: true,
     title: "Dams and barrages (Wikidata and OpenStreetMap); more of them appear as you zoom in",
     get: () => damsOn,
-    set: (v) => { damsOn = !!v; app.requestDraw(); },
+    set: (v) => { damsOn = !!v; if (v) load(); app.requestDraw(); },
   });
-  app.loadData("waters").then((d) => {
-    if (!d) return;
-    model = createWaters(d);
-    canals = createCanals(d);
-    app.waters = model;
-    app.canals = canals;
-    sync();
-    app.search.add?.([...searchEntries(model, w), ...canalEntries(canals, w)]);
-    app.requestDraw();
-  }).catch((err) => console.warn("waters failed to load", err));
-}
-
-/** Named water for the search box: every named river, lake and dam. pick() flies there and turns the layer on. */
-function searchEntries(model, w) {
-  const { width, height } = w.raw;
-  const abbrs = new Map(w.raw.states.map((s) => [s.abbr, s.name]));
-  const fly = (b) => (app) => {
-    app.ui.setMapToggle("waters", true);
-    const pad = Math.max(12, (b[2] - b[0]) * 0.1, (b[3] - b[1]) * 0.1);
-    app.fitBounds(Math.max(0, b[0] - pad), Math.max(0, b[1] - pad), Math.min(width, b[2] + pad), Math.min(height, b[3] + pad), { maxScale: 4 });
-  };
-  const out = [];
-  // A short stray piece of a long river (the Ganga's 3 km side channel) is not worth a line of its own.
-  const longest = new Map();
-  for (const r of model.rivers) if (r.name) longest.set(r.name, Math.max(longest.get(r.name) || 0, r.length || 0));
-  for (const r of model.rivers) if (r.name && (r.length || 0) >= longest.get(r.name) * 0.1) out.push({ name: r.name, sub: `River${r.length != null ? ` · about ${int(r.length)} km` : ""}`, size: r.length || 0, pick: fly(r.bbox) });
-  for (const l of model.lakes) if (l.name) out.push({ name: l.name, sub: `${KIND[l.kind] || KIND.unknown} · ${abbrs.get(l.state) || ""} · ${areaText(l.area)}`, size: l.area, pick: fly(l.bbox) });
-  for (const d of model.dams) {
-    if (!d.name) continue;
-    out.push({ name: d.name, icon: "t-dam", size: d.height_m || 0, pick: (app) => { app.ui.setMapToggle("dams", true); app.flyTo(d.x, d.y, 3.2); },
-      sub: ["Dam", abbrs.get(d.state), d.height_m != null ? `${int(d.height_m)} m high` : null].filter(Boolean).join(" · ") });
-  }
-  return out;
-}
-
-/** Canals and waterfalls for the search box. */
-function canalEntries(c, w) {
-  const abbrs = new Map(w.raw.states.map((s) => [s.abbr, s.name]));
-  const out = [];
-  const seen = new Set();
-  for (const k of c.canals) {
-    if (seen.has(k.name)) continue; // a name in pieces far apart: the longest
-    seen.add(k.name);
-    const b = k.bbox;
-    out.push({ name: k.name, icon: "r-hydro", size: k.length, sub: `Canal · about ${int(k.length)} km`,
-      pick: (app) => { app.ui.setMapToggle("waters", true); app.fitBounds(b[0] - 8, b[1] - 8, b[2] + 8, b[3] + 8, { maxScale: 4 }); } });
-  }
-  for (const f of c.falls) {
-    out.push({ name: f.name, icon: "r-hydro", size: f.height_m || 1,
-      sub: ["Waterfall", abbrs.get(f.state), f.height_m != null ? `${int(f.height_m)} m` : null].filter(Boolean).join(" · "),
-      pick: (app) => { app.ui.setMapToggle("waters", true); app.flyTo(f.x, f.y, 4); } });
-  }
-  return out;
 }

@@ -17,6 +17,7 @@ import { drawTerrainGlyphs, GLYPHS_MIN_RPX } from "./art/terrain.js";
 import { drawCityTile, cityTileVisible, cityIsDot, metroSpill } from "./art/city.js";
 import { drawWater, drawRivers, strokeSegs } from "./art/water.js";
 import { lodFor } from "./art/lod.js";
+import { createLabels } from "./labels.js";
 
 export const OCEAN_BG = OCEAN_DEEP_CSS;
 export { cityIsDot } from "./art/city.js";
@@ -65,6 +66,7 @@ function layerOpts(ctx, vp, w, opts, extra) {
     Rpx, s, dpr, lod: lodFor(Rpx),
     lens: opts.lens || null, selectedCity: opts.selectedCity || null, showResources: !!opts.showResources,
     snapshot: !!opts.snapshot, app: opts.app || null,
+    labels: createLabels(), // the names of all layers, placed together (labels.js); drawStatic passes its own
     // ctx back to world units (km, the default when draw() is called) or to screen css px of this canvas
     world: () => ctx.setTransform(dpr * s, 0, 0, dpr * s, -vp.x0 * dpr * s, -vp.y0 * dpr * s),
     screen: () => ctx.setTransform(dpr, 0, 0, dpr, 0, 0),
@@ -87,12 +89,13 @@ function layerOpts(ctx, vp, w, opts, extra) {
  *   cities          false: no city tiles (the clean map); labels false: no state names
  *   layers          registered static layers ({id, z, draw(ctx, vp, w, o), visible?, minRpx?, maxRpx?}, see
  *                   app.registerStaticLayer in main.js), drawn at their z among the steps below (see Z)
+ *   banners         optional () → [{x, y, w, h, city}] (css px of this canvas): where the city banners stand, for the names
  *   app             handed to the layers as o.app
  *   snapshot        true when drawing a share image (layers see o.snapshot)
  *
  * A layer's draw(ctx, vp, w, o) starts in world units (km; o.screen() / o.world() switch transforms) with ctx saved
  * and restored around it. o = {Rpx, s, dpr, lod, lens, selectedCity, showResources, snapshot, app, cells, range,
- * world(), screen(), toScreen(x, y) → css px}. An error is logged once per layer and the layer is skipped.
+ * labels, world(), screen(), toScreen(x, y) → css px}. A layer gives its names to o.labels (labels.js). An error is logged once per layer and the layer is skipped.
  */
 export function drawStatic(ctx, vp, w, opts) {
   const { grid } = w;
@@ -125,10 +128,11 @@ export function drawStatic(ctx, vp, w, opts) {
   const layers = (opts.layers || []).filter((l) => layerActive(l, Rpx)).sort((a, b) => (a.z ?? 0) - (b.z ?? 0));
   let nextLayer = 0;
   let lo = null;
+  const names = createLabels();
   const upTo = (z) => {
     while (nextLayer < layers.length && (layers[nextLayer].z ?? 0) < z) {
       const l = layers[nextLayer++];
-      lo ??= layerOpts(ctx, vp, w, opts, { cells, range: { r0, r1, c0, c1 } });
+      lo ??= layerOpts(ctx, vp, w, opts, { cells, range: { r0, r1, c0, c1 }, labels: names });
       ctx.save();
       lo.world();
       try {
@@ -219,6 +223,10 @@ export function drawStatic(ctx, vp, w, opts) {
   lap("resources");
   upTo(Z.LABELS);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if (names.size) {
+    for (const b of opts.banners?.() || []) names.block([b.x - 3, b.y - 2, b.x + b.w + 3, b.y + b.h + 4], b.city.name);
+    names.flush(ctx);
+  }
   if (opts.labels !== false) drawStateLabels(ctx, vp, w, Rpx);
   lap("labels");
   upTo(Infinity);

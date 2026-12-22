@@ -30,7 +30,7 @@ export function openCityPanel(city, ctx) {
     sub: `${esc(city.full || "")}${states ? `<div class="chips">${states}</div>` : ""}`,
     headExtra: popLine(city, growth),
     sections: [
-      { title: "Yields", html: `<div class="yield-grid">${yieldGrid(nation, city.yields)}</div>` },
+      { title: "Yields", html: `<div class="yield-grid">${yieldGrid(nation, city.yields, null, 0, 0, city.gdp_estimated)}</div>` },
       { title: "People", html: people(city, n) + gdpRow(city) },
       { title: `Industries · main workers, 2011${city.jobs_estimated ? " ≈" : ""}`, html: industries(city, nation) },
       city.towns?.length > 1 && { title: "Member towns", html: `<p class="muted">${esc(city.towns.slice(0, 12).join(", "))}${city.towns.length > 12 ? ` and ${city.towns.length - 12} more` : ""}</p>` },

@@ -153,7 +153,7 @@ UA** of 1 lakh (100,000) people or more, 298 + 170 = 468 cities (`pipeline/build
   "counties": ["76128533B..."],                      // world.json district codes under the footprint, sorted
   "footprint": [12135],                              // land cells of the city, sorted (see below)
   "pop_series": null,                                // no yearly series for Indian cities: null
-  "ranks": {"population": 1, "gdp": 2, "gdp_per_capita": 148, "growth": null,
+  "ranks": {"population": 1, "gdp": 2, "growth": null,
             "food": 3, "production": 1, "gold": 2, "science": 1, "culture": 1},     // 1 = top; null if value null
   "peers": ["07-500100000", "..."]                   // ids of the 5 cities closest in population
 }
@@ -166,9 +166,9 @@ UA** of 1 lakh (100,000) people or more, 298 + 170 = 468 cities (`pipeline/build
   state's 2011 population (≈, `gdp_estimated`). Food, Production, Science and Culture follow nation.json `yields`.
 * **`footprint`**: the banner `cell` plus, for a city of 10 lakh or more (1 ring) or 50 lakh or more (2 rings), the
   neighbouring Indian land hexes that are at least 30% built up (world.json `pct.developed`). Never empty.
-* **`ranks`**: rank among all cities, 1 = highest, for `population`, `gdp`, `gdp_per_capita`, `growth` and each yield
-  key. Because a city's Gold is its state's GSDP per person × its people, `gdp_per_capita` ranks the cities' states
-  (ties broken by population), not the cities themselves. `null` where the value is null; non-null ranks are a permutation of 1..N, ties broken by population.
+* **`ranks`**: rank among all cities, 1 = highest, for `population`, `gdp`, `growth` and each yield key. `null` where the
+  value is null; non-null ranks are a permutation of 1..N, ties broken by population. There is no rank for GSDP per person: a
+  city's Gold is its state's GSDP per person × its people, so every city of a state has the same.
 * **`peers`**: the 5 other cities whose population is closest to this one's, by ratio (|log(p / q)|), nearest first.
 
 **Growth** (states and `nation.nation`): `growth = projected population 2026 / the same table's 2011 figure − 1` (0.1756 =
@@ -840,6 +840,30 @@ Railway stations, metro systems and the smaller ports and fishing harbours, buil
 * **`harbours`**: `id` an OpenStreetMap object (`w`, `n`, `r` and its number) or a Wikidata item (`Q…`). `kind` is read from the name:
   `fishing` (fishing harbour, fish landing centre), `harbour`, else `port`. A harbour within 8 km of a Major Port is not listed.
 * The switches are `stations`, `metro` and `harbours`.
+
+### search.json (when the search box is first used)
+
+The names of everything on the map but states, districts and cities (`pipeline/build/search_index.py`), copied from the layer files, so the
+browser need not load those files to find a name. `check` fails when it no longer matches them.
+
+```jsonc
+{"version": 1,
+ "columns": ["kind", "id", "name", "state", "size", "x", "y", "w", "h", "also"],
+ "rows": [["tomb", "Q9141", "Taj Mahal", "UP", 188, 1419.7, 1256.2],                              // trailing nulls are left out
+          ["airport", "DEL", "Indira Gandhi International Airport", "DL", 79259890, 1330.7, 1100.3, null, null, "DEL New Delhi airport"]]}
+```
+
+* `kind`: `river`, `canal`, `reservoir`, `lake`, `lagoon`, `water` (kind not known), `dam`, `waterfall`; `peak`, `pass`, `range`, `plateau`; the
+  nature.json area kinds, `forest`, `reserved_forest`, `zoo`, `safari`, `botanical_garden`, `city_park`, `animal`; `station`, `metro`,
+  `small_port`, `harbour`, `fishing_harbour`; `town`; the heritage.json site kinds and `circuit`; `major_port`, `airport`;
+  `world_heritage`, `wonder_park`, `university`; `r:<resources.json type>`. `web/js/app/searchIndex.js` says how each reads.
+* `id`: the thing's id in its own file (for `r:` its index in resources.json `items`), null where that file has none.
+* `size`: its measure, null when not known: km (river, canal, range, metro), km² (lakes, areas, forests, zoos), m (dam, waterfall, peak,
+  pass), people (town), tonnes (major_port), passengers (airport), Wikipedias with an article (station, heritage sites), protected areas
+  it was seen in (animal), sites (circuit), the type's unit (`r:`).
+* `x`, `y`: map km; with `w`, `h` the centre and size of its box. `also`: other words that find it (a station's code, an airport's city).
+* Left out: things with no name, river pieces under a tenth of the longest river of that name, and a wonder within 5 km of a
+  heritage site of the same name.
 
 ### towns.json (after the first frame)
 

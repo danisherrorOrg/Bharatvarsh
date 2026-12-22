@@ -217,7 +217,7 @@ export function initPedia(data) {
     },
     Heritage: () => `
       ${h2("l-faith", "🛕", "Pilgrimage and heritage")}
-      ${data.heritage?.() ? heritagePage(data.heritage()) : `<p class="muted">The heritage sites have not loaded yet, or this data build has none.</p>`}`,
+      ${data.heritage?.() ? heritagePage(data.heritage()) : ``}`,
     "Credits & licences": () => `
       ${h2("pedia", "📖", "Credits & licences")}
       <p>Bharatvarsh is a fork of <a href="https://karpathy.ai/usaciv" target="_blank" rel="noopener">usaciv</a> by Andrej Karpathy.
@@ -249,10 +249,24 @@ export function initPedia(data) {
         <table>${(s.files || []).map((f) => `<tr><td><code>${esc(f.url)}</code></td><td class="muted" style="white-space:nowrap">${esc((f.retrieved || "").slice(0, 10))}<br>${((f.bytes || 0) / 1e6).toFixed(1)} MB</td></tr>`).join("")}</table>`).join("")}`,
   };
 
+  // Pages that list a map layer's things load its file first and fill in when it arrives.
+  const NEEDS = { Terrain: ["waters", "mountains", "nature"], Heritage: ["heritage"] };
+  let page = null;
   const show = (name) => {
     if (!pages[name]) name = "About this map";
+    page = name;
     body.innerHTML = pages[name]();
     body.scrollTop = 0;
+    const missing = (NEEDS[name] || []).filter((n) => !data[n]?.());
+    if (missing.length && data.ensure) {
+      body.insertAdjacentHTML("beforeend", `<p class="muted" data-wait>Loading the lists…</p>`);
+      data.ensure(missing).then(() => {
+        if (page !== name || modal.hidden) return;
+        const top = body.scrollTop;
+        body.innerHTML = pages[name]();
+        body.scrollTop = top;
+      });
+    }
     nav.querySelectorAll("button").forEach((b) => {
       const on = b.dataset.page === name;
       b.classList.toggle("active", on);

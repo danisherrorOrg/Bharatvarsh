@@ -84,7 +84,7 @@ STATE_REACH = 2  # a GeoNames point counts as in a state if a hex of it lies wit
 FOOTPRINT_RINGS = [(5_000_000, 2), (1_000_000, 1)]  # cities of at least this many people take this many rings
 FOOTPRINT_DEVELOPED = 30  # % built-up (world pct.developed) for a neighbouring hex to join a footprint
 PEERS = 5
-RANK_KEYS = ["population", "gdp", "gdp_per_capita", "growth"] + [y["key"] for y in YIELDS]
+RANK_KEYS = ["population", "gdp", "growth"] + [y["key"] for y in YIELDS]
 STATUS = re.compile(r"\s*\((?:[^()]*)\)\s*$")  # "(M Corp.)", "(M Cl + OG)", "(CT)" …
 
 
@@ -153,8 +153,6 @@ def add_ranks(cities: list[dict]) -> None:
     """ranks: 1 = highest among all cities, null where the value is null (cities are sorted by population,
     so ties keep population order). peers: the PEERS cities closest in population (by ratio)."""
     def value(c, key):
-        if key == "gdp_per_capita":
-            return c["gdp"] / c["population"] if c.get("gdp") is not None and c.get("population") else None
         if key in ("population", "gdp", "growth"):
             return c.get(key)
         return c["yields"].get(key)

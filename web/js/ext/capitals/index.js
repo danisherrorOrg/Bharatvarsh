@@ -3,6 +3,7 @@
 // and 8 union territories with their capitals, a click opening the state's panel. Data: states.json `capitals`.
 import { esc } from "../../format.js";
 import { LABEL_FONT } from "../../world.js";
+import { PRIO } from "../../render/labels.js";
 
 const ROLE = { capital: "Capital", summer: "Summer capital", winter: "Winter capital", joint: "Joint capital", legislature: "Legislature" };
 const STAR = `<svg class="icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2.5l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.7l7.1-.6z"/></svg>`;
@@ -80,22 +81,10 @@ export function install(app) {
         shown.push([p, x, y, r]);
       }
       if (o.lens) return;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "top";
-      ctx.lineJoin = "round";
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = "rgba(20,14,6,.85)";
-      // Main capitals first; a name that would overlap one already drawn is left out (its star still shows).
-      const boxes = [];
-      shown.sort((a, b) => b[0].main - a[0].main);
       for (const [p, x, y, r] of shown) {
-        ctx.font = `${p.main ? "700" : "600"} ${p.main ? 11 : 10}px ${LABEL_FONT}`;
-        const hw = ctx.measureText(p.name).width / 2 + 2, top = y + r + 1, box = [x - hw, top, x + hw, top + 13];
-        if (boxes.some((b) => b[0] < box[2] && box[0] < b[2] && b[1] < box[3] && box[1] < b[3])) continue;
-        boxes.push(box);
-        ctx.fillStyle = p.main ? "#fbe7a6" : "#efe4c6";
-        ctx.strokeText(p.name, x, y + r + 1);
-        ctx.fillText(p.name, x, y + r + 1);
+        const px = p.main ? 11 : 10;
+        o.labels.add({ text: p.name, x, y: y + r + 7, size: px, font: `${p.main ? "700" : "600"} ${px}px ${LABEL_FONT}`,
+          fill: p.main ? "#fbe7a6" : "#efe4c6", stroke: "rgba(20,14,6,.85)", prio: PRIO.CAPITAL + (p.main ? 5 : 0) });
       }
     },
     hit(x, y, Rpx) {
@@ -109,6 +98,8 @@ export function install(app) {
     },
     tooltip: (it) => `<b>★ ${esc(it.data.name)}</b><br>${roleText(it.data)}${
       it.data.of.filter((o) => o.note).map((o) => `<br><span class="muted">${esc(o.note)}</span>`).join("")}`,
+    find: (name) => { const p = points.find((x) => x.name === name); return p ? { kind: "capital", data: p } : null; },
+    card: (it) => ({ id: it.data.name, x: it.data.x, y: it.data.y, city: it.data.city }),
     R: w.grid.R,
   };
   app.registerStaticLayer(layer);
@@ -123,7 +114,7 @@ export function install(app) {
   app.search?.add?.(points.filter((p) => !p.city).map((p) => ({
     name: p.name, icon: "g-people", size: 50_000,
     sub: p.of.map((o) => `${ROLE[o.role] || "Capital"} of ${o.state}`).join(" · "),
-    pick: (a) => { a.ui.setMapToggle?.("capitals", true); a.selectState(p.of[0].abbr, { fly: false }); a.flyTo(p.x, p.y, 4); },
+    pick: (a) => { a.ui.setMapToggle?.("capitals", true); a.selectState(p.of[0].abbr, { fly: false }); a.flyTo(p.x, p.y, 4); a.openSite?.("capitals", p.name); },
   })));
 
   // --- the States & UTs list --------------------------------------------------------------------------------------

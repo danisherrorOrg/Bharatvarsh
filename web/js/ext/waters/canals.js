@@ -4,6 +4,7 @@
 //   createCanals(data) → {canals, falls, fallsAt(Rpx, R, size), canalNear(x, y, padKm), nearest(list, x, y, padKm)}
 import { esc, int } from "../../format.js";
 import { LABEL_FONT } from "../../world.js";
+import { PRIO, weight } from "../../render/labels.js";
 import { thin } from "../nature/model.js";
 import { decodeLine } from "./model.js";
 
@@ -90,21 +91,14 @@ export function makeCanalLayers(m, on, stateName = () => "") {
       }
       if (o.Rpx < 14 || o.lens) return;
       o.screen(); // the name along the canal's longest part, once
-      ctx.font = `italic 600 10px ${LABEL_FONT}`;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "bottom";
-      ctx.lineWidth = 3;
-      ctx.lineJoin = "round";
-      ctx.strokeStyle = "rgba(240,246,252,.85)";
-      ctx.fillStyle = "#1d5c94";
       const W = (vp.x1 - vp.x0) * o.s, H = (vp.y1 - vp.y0) * o.s;
       for (const c of m().canals) {
         if (o.Rpx < c.minRpx + 8) continue;
         const main = c.parts.reduce((a, b) => (b.length > a.length ? b : a)), k = Math.floor(main.length / 4) * 2;
         const [x, y] = o.toScreen(main[k], main[k + 1]);
         if (x < 0 || y < 0 || x > W || y > H) continue;
-        ctx.strokeText(c.name, x, y - 3);
-        ctx.fillText(c.name, x, y - 3);
+        o.labels.add({ text: c.name, x, y: y - 8, size: 10, font: `italic 600 10px ${LABEL_FONT}`, fill: "#1d5c94", stroke: "rgba(240,246,252,.85)",
+          prio: PRIO.CANAL + weight(c.length, 800) });
       }
     },
     hit(x, y, Rpx) {
@@ -142,16 +136,9 @@ export function makeCanalLayers(m, on, stateName = () => "") {
         shown.push([f, x, y]);
       }
       if (o.Rpx < 18) return;
-      ctx.font = `600 10px ${LABEL_FONT}`;
-      ctx.textBaseline = "top";
-      ctx.lineJoin = "round";
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = "rgba(240,246,252,.85)";
-      ctx.fillStyle = "#1d4f7c";
       for (const [f, x, y] of shown) {
-        const label = f.height_m != null ? `${f.name} ${f.height_m} m` : f.name;
-        ctx.strokeText(label, x, y + size * 0.7);
-        ctx.fillText(label, x, y + size * 0.7);
+        o.labels.add({ text: f.height_m != null ? `${f.name} ${f.height_m} m` : f.name, x, y: y + size * 0.7 + 6, size: 10, font: `600 10px ${LABEL_FONT}`,
+          fill: "#1d4f7c", stroke: "rgba(240,246,252,.85)", prio: PRIO.FALLS + weight(f.height_m || 0, 320) });
       }
     },
     hit(x, y, Rpx) {
@@ -163,6 +150,8 @@ export function makeCanalLayers(m, on, stateName = () => "") {
       return [`<b>${esc(f.name)}</b> ${muted("Waterfall")}`, esc(stateName(f.state)),
         f.height_m != null ? `${int(f.height_m)} m high` : muted("Height not known"), muted("© OpenStreetMap contributors")].join("<br>");
     },
+    find: (id) => { const f = m()?.falls.find((x) => x.id === id); return f ? { kind: "waterfall", data: f } : null; },
+    card: (it) => ({ id: it.data.id, x: it.data.x, y: it.data.y, wikidata: it.data.wikidata }),
     R: 16,
   };
   return [canals, falls];

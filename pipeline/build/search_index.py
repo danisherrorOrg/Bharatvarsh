@@ -1,0 +1,168 @@
+"""The search box's index of everything on the map that is not a state, a district or a city → search.json.
+
+The map's layer files are large (waters.json alone is 5 MB) and every layer starts switched off, so the browser loads a
+layer when it is switched on, not before. The search box still has to know their names: this file has them, with just
+enough to fly there and to say what each thing is. The browser loads it when the search box is first used.
+
+One row per thing: kind, id, name, state, size, x, y, w, h, also (docs/DATA_CONTRACTS.md, search.json). Rows of one kind
+keep the order of their own file (most important first). No figure is made here: all of them are copied.
+"""
+
+from __future__ import annotations
+
+import json
+import math
+from pathlib import Path
+
+from ..core.paths import WEB_DATA
+from ..core.store import write_web
+
+REQUIRES = ["waters.json", "nature.json", "transport.json", "towns.json", "heritage.json", "mountains.json",
+            "infrastructure.json", "wonders.json", "resources.json"]
+PRODUCES = ["search.json"]
+
+COLUMNS = ["kind", "id", "name", "state", "size", "x", "y", "w", "h", "also"]
+SAME_KM = 5.0  # a wonder this close to a heritage site of the same name is that site
+STRAY = 0.1  # a river piece shorter than this share of the longest river of its name is a stray side channel
+LAKE_KINDS = {"reservoir": "reservoir", "lake": "lake", "lagoon": "lagoon"}
+
+
+def boxes(parts, unit):
+    """The box [x0, y0, x1, y1] (km) of delta-coded lines (docs/DATA_CONTRACTS.md, waters.json)."""
+    b = [math.inf, math.inf, -math.inf, -math.inf]
+    for p in parts:
+        x = y = 0
+        for k in range(0, len(p) - 1, 2):
+            x, y = x + p[k], y + p[k + 1]
+            b = [min(b[0], x), min(b[1], y), max(b[2], x), max(b[3], y)]
+    return [v * unit for v in b]
+
+
+def row(kind, id_, name, state, size, x, y, box=None, also=None):
+    """A row, without its trailing nulls. With a box, x and y are its centre and w, h its size."""
+    w = h = None
+    if box:
+        x, y, w, h = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2, box[2] - box[0], box[3] - box[1]
+    out = [kind, id_, name, state, size, round(x, 1), round(y, 1),
+           None if w is None else round(w, 1), None if h is None else round(h, 1), also or None]
+    while out[-1] is None:
+        out.pop()
+    return out
+
+
+def table(rows, columns):
+    return [dict(zip(columns, r, strict=False)) for r in rows]
+
+
+def rows_of(files: dict) -> list[list]:
+    """Every row, from the web files by name (without .json)."""
+    out = []
+    waters, nature, transport = files["waters"], files["nature"], files["transport"]
+    u = waters["unit"]
+    longest: dict[str, float] = {}
+    for r in waters["rivers"]:
+        if r["name"]:
+            longest[r["name"]] = max(longest.get(r["name"], 0), r["length_km"] or 0)
+    for r in waters["rivers"]:
+        if r["name"] and (r["length_km"] or 0) >= longest[r["name"]] * STRAY:
+            out.append(row("river", None, r["name"], None, r["length_km"], 0, 0, boxes(r["parts"], u)))
+    for lk in table(waters["lakes"], waters["lake_columns"]):
+        if lk["name"]:
+            out.append(row(LAKE_KINDS.get(lk["kind"], "water"), lk["id"], lk["name"], lk["state"], lk["area_km2"], 0, 0, boxes(lk["rings"], u)))
+    for d in waters["dams"]:
+        if d["name"]:
+            out.append(row("dam", d["id"], d["name"], d["state"], d["height_m"], d["x"], d["y"]))
+    seen = set()
+    for c in waters.get("canals") or []:
+        if c["name"] not in seen:  # a name in pieces far apart: the longest
+            seen.add(c["name"])
+            out.append(row("canal", None, c["name"], None, c["length_km"], 0, 0, boxes(c["parts"], u)))
+    for f in waters.get("falls") or []:
+        out.append(row("waterfall", f["id"], f["name"], f["state"], f["height_m"], f["x"], f["y"]))
+
+    for p in files["mountains"]["peaks"]:
+        out.append(row("peak", p["id"], p["name"], p["state"], p["elev_m"], p["x"], p["y"]))
+    for p in files["mountains"]["passes"]:
+        out.append(row("pass", p["id"], p["name"], p["state"], p["elev_m"], p["x"], p["y"]))
+    for r in files["mountains"]["ranges"]:
+        half = r["length_km"] / 2
+        out.append(row(r["kind"], None, r["name"], None, r["length_km"], 0, 0,
+                       [r["x"] - half, r["y"] - half, r["x"] + half, r["y"] + half]))
+
+    u = nature["unit"]
+    for a in table(nature["areas"], nature["area_columns"]):
+        out.append(row(a["kind"], a["id"], a["name"], a["state"], a["area_km2"], 0, 0, boxes(a["rings"], u)))
+    for f in table(nature["forests"], nature["forest_columns"]):
+        out.append(row("reserved_forest" if f["reserved"] else "forest", f["id"], f["name"], f["state"], f["area_km2"], 0, 0, boxes(f["rings"], u)))
+    for z in nature["zoos"]:
+        out.append(row("city_park" if z["kind"] == "park" else z["kind"], z["id"], z["name"], z["state"], z["area_km2"], z["x"], z["y"]))
+    for a in nature["animals"]:
+        xs, ys = [c[0] for c in a["cells"]], [c[1] for c in a["cells"]]
+        out.append(row("animal", a["id"], a["name"], None, a["areas"], 0, 0, [min(xs), min(ys), max(xs), max(ys)], f"{a['sign']} {a['scientific']}"))
+
+    for s in table(transport["stations"], transport["station_columns"]):
+        out.append(row("station", s["id"], s["name"], s["state"], s["sitelinks"], s["x"], s["y"], None, s["code"]))
+    for m in transport["metros"]:
+        box = boxes([p for ln in m["lines"] for p in ln["parts"]], transport["unit"])
+        out.append(row("metro", None, m["name"], m["state"], m["length_km"], 0, 0, box))
+    for h in transport["harbours"]:
+        out.append(row({"port": "small_port", "fishing": "fishing_harbour"}.get(h["kind"], "harbour"), h["id"], h["name"], h["state"], None, h["x"], h["y"]))
+    for t in table(files["towns"]["towns"], files["towns"]["columns"]):
+        out.append(row("town", t["id"], t["name"], t["state"], t["population"], t["x"], t["y"]))
+
+    sites = table(files["heritage"]["sites"], files["heritage"]["columns"])
+    at = {}
+    for s in sites:
+        out.append(row(s["kind"], s["id"], s["name"], s["state"], s["sitelinks"], s["x"], s["y"]))
+        at.setdefault(s["name"].lower(), []).append((s["x"], s["y"]))
+    for c in files["heritage"]["circuits"]:
+        own = [s for s in sites if c["id"] in (s["circuits"] or [])]
+        if own:
+            xs, ys = [s["x"] for s in own], [s["y"] for s in own]
+            out.append(row("circuit", c["id"], c["name"], None, len(own), 0, 0, [min(xs), min(ys), max(xs), max(ys)], c["faith"]))
+
+    infra = files["infrastructure"]
+    for p in infra["ports"]:
+        out.append(row("major_port", p["id"], p["name"], p["state"], p["tons"], p["x"], p["y"]))
+    for a in infra["airports"]:
+        out.append(row("airport", a["id"], a["name"], a["state"], a["passengers"], a["x"], a["y"], None, f"{a['id']} {a['city'] or ''} airport".replace("  ", " ")))
+    for x in files["wonders"]["wonders"]:
+        near = at.get(x["name"].lower(), [])
+        if any(math.hypot(x["x"] - a, x["y"] - b) <= SAME_KM for a, b in near):
+            continue
+        kind = "university" if x["kind"] == "university" else "wonder_park" if x["rule"] == "national_parks" else "world_heritage"
+        out.append(row(kind, x["id"], x["name"], x["state"], None, x["x"], x["y"], None, x["short"] if x["short"] != x["name"] else None))
+    for k, it in enumerate(files["resources"]["items"]):
+        if it["name"]:
+            out.append(row(f"r:{it['type']}", k, it["name"], it["state"], it["value"], it["x"], it["y"]))
+    return out
+
+
+def build() -> None:
+    files = {f.removesuffix(".json"): json.loads((WEB_DATA / f).read_text()) for f in REQUIRES}
+    rows = rows_of(files)
+    print(f"    {len(rows)} names")
+    write_web("search.json", {"version": 1, "columns": COLUMNS, "rows": rows})
+
+
+def check(web_dir: Path) -> list[tuple[str, str]]:
+    path = Path(web_dir) / "search.json"
+    if not path.exists():
+        return [("NOTE", "search.json missing; the search index not checked")]
+    d, w = json.loads(path.read_text()), json.loads((Path(web_dir) / "world.json").read_text())
+    if d.get("version") != 1 or d.get("columns") != COLUMNS:
+        return [("FAIL", "search.json: version or columns are not the contract's")]
+    abbrs = {s["abbr"] for s in w["states"]} | {None}
+    rows = d.get("rows") or []
+    bad = [r[:3] for r in rows if not (7 <= len(r) <= len(COLUMNS) and isinstance(r[0], str) and r[2] and r[3] in abbrs
+                                       and all(isinstance(v, (int, float)) for v in r[5:7]))]
+    out = [("FAIL", f"search.json: {len(bad)} malformed rows ({bad[:3]})") if bad else ("PASS", f"search.json: {len(rows)} names well formed")]
+    # Every layer file here must be the one the index was made from.
+    missing = [f for f in REQUIRES if not (Path(web_dir) / f).exists()]
+    if missing:
+        return [*out, ("NOTE", f"search.json: {', '.join(missing)} missing; the index was not compared with them")]
+    files = {f.removesuffix(".json"): json.loads((Path(web_dir) / f).read_text()) for f in REQUIRES}
+    same = json.loads(json.dumps(rows_of(files))) == rows
+    out.append(("PASS", "search.json: the index matches the layer files") if same
+               else ("FAIL", "search.json: out of date with the layer files; run `pipeline build search_index`"))
+    return out

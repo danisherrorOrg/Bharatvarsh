@@ -4,6 +4,8 @@
 // box shows only its sites, named (Escape shows all again). Data: heritage.json, loaded after the first frame.
 import { esc, int } from "../../format.js";
 import { LABEL_FONT } from "../../world.js";
+import { PRIO, weight } from "../../render/labels.js";
+import { lazyData } from "../lazy.js";
 import { createHeritage } from "./model.js";
 
 const muted = (s) => `<span class="muted">${s}</span>`;
@@ -105,21 +107,11 @@ export function makeHeritageLayer(m, on, stateName = () => "", circuit = () => n
         shown.push([s, x, y]);
       }
       if (o.Rpx < 9 && !c) return;
-      ctx.textAlign = "left";
-      ctx.textBaseline = "middle";
-      ctx.lineJoin = "round";
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = "rgba(40,26,12,.7)";
-      const placed = [];
       for (const [s, x, y] of shown) {
-        ctx.font = `${s.circuits.length || s.sitelinks >= 12 ? "700" : "600"} 10.5px ${LABEL_FONT}`;
-        const lx = x + size * 0.8, tw = ctx.measureText(s.name).width;
-        const b = [lx - 2, y - 7, lx + tw + 2, y + 7];
-        if (placed.some((q) => b[0] < q[2] && q[0] < b[2] && b[1] < q[3] && q[1] < b[3])) continue;
-        placed.push(b);
-        ctx.strokeText(s.name, lx, y);
-        ctx.fillStyle = s.circuits.length ? "#ffe7a8" : "#fff3e0";
-        ctx.fillText(s.name, lx, y);
+        const known = s.circuits.length || s.sitelinks >= 12;
+        o.labels.add({ text: s.name, x: x + size * 0.8, y, align: "left", size: 10.5, font: `${known ? "700" : "600"} 10.5px ${LABEL_FONT}`,
+          fill: s.circuits.length ? "#ffe7a8" : "#fff3e0", stroke: "rgba(40,26,12,.7)",
+          prio: c ? PRIO.CAPITAL : PRIO.HERITAGE + weight(s.sitelinks, 100) + (s.circuits.length ? 5 : 0) });
       }
     },
     hit(x, y, Rpx) {
@@ -128,15 +120,23 @@ export function makeHeritageLayer(m, on, stateName = () => "", circuit = () => n
       return s && { kind: "heritage", data: s };
     },
     tooltip: (it) => tip(it.data, stateName(it.data.state), circuitName),
+    find: (id) => { const s = m()?.sites.find((x) => x.id === id); return s ? { kind: "heritage", data: s } : null; },
+    card: (it) => ({ id: it.data.id, x: it.data.x, y: it.data.y, wikidata: it.data.id,
+      // Every site without an ASI number is here because the English Wikipedia has an article on it (heritage.json rules).
+      wikipedia: !it.data.asi || it.data.sitelinks >= 5 }),
     R: 16,
   };
   return layer;
 }
 
 export function install(app) {
-  let model = null, on = true, picked = null; // picked: the circuit shown alone, or null
+  let model = null, on = false, picked = null; // picked: the circuit shown alone, or null
   const { w } = app;
   const names = new Map(w.raw.states.map((s) => [s.abbr, s.name]));
+  const load = lazyData(app, "heritage", (d) => {
+    model = createHeritage(d);
+    app.heritage = model;
+  });
   const layer = makeHeritageLayer(() => model, () => on, (a) => names.get(a) || "", () => picked);
   layer.R = w.grid.R;
   app.registerStaticLayer(layer);
@@ -144,42 +144,23 @@ export function install(app) {
     id: "heritage", label: "Heritage", icon: "l-faith", default: true,
     title: "Temples, mosques, gurdwaras, churches, forts, palaces and protected monuments, and pilgrimage circuits (Wikidata)",
     get: () => on,
-    set: (v) => { on = !!v; app.requestDraw(); },
+    set: (v) => { on = !!v; if (on) load(); app.requestDraw(); },
   });
-  app.loadData("heritage").then((d) => {
-    if (!d) return;
-    model = createHeritage(d);
-    app.heritage = model;
-    app.search.add?.(searchEntries(model, names, (id) => { picked = id; app.requestDraw(); }));
+  // A circuit picked in the search box: only its sites, all of them named. Esc shows every site again.
+  (app.pickers ??= {}).circuit = (id) => load().then(() => {
+    const sites = model?.members(id) || [];
+    if (!sites.length) return;
+    picked = id;
+    const xs = sites.map((s) => s.x), ys = sites.map((s) => s.y), pad = 40, off = model.circuit(id).unmapped.length;
     app.requestDraw();
-  }).catch((err) => console.warn("heritage failed to load", err));
+    app.fitBounds(Math.min(...xs) - pad, Math.min(...ys) - pad, Math.max(...xs) + pad, Math.max(...ys) + pad);
+    app.ui.toast?.(`${model.circuit(id).name}: ${int(sites.length)} sites${off ? ` (${off} not on the map)` : ""}. Esc shows all again.`);
+  });
+  app.circuit = { get id() { return picked; }, clear() { picked = null; app.requestDraw(); } };
   app.on("escape", () => {
     if (!picked) return false;
     picked = null;
     app.requestDraw();
     return true;
   });
-}
-
-/** Sites and circuits for the search box. A site flies there (and shows every site again); a circuit shows only its sites. */
-function searchEntries(model, names, pick) {
-  const out = model.sites.map((s) => ({
-    name: s.name, icon: s.group === "heritage" ? "w-landmark" : "l-faith", size: s.sitelinks,
-    sub: [s.label, names.get(s.state), ...s.circuits.map((c) => model.circuit(c)?.name)].filter(Boolean).join(" · "),
-    pick: (a) => { pick(null); a.ui.setMapToggle("heritage", true); a.flyTo(s.x, s.y, 4); },
-  }));
-  for (const c of model.circuits) {
-    if (!c.sites.length) continue;
-    const xs = c.sites.map((s) => s.x), ys = c.sites.map((s) => s.y), pad = 40;
-    out.push({
-      name: c.name, icon: "l-faith", size: 1000,
-      sub: `Pilgrimage circuit · ${c.sites.length} sites on the map${c.unmapped.length ? ` (${c.unmapped.length} not)` : ""} · Esc shows all again`,
-      pick: (a) => {
-        pick(c.id);
-        a.ui.setMapToggle("heritage", true);
-        a.fitBounds(Math.min(...xs) - pad, Math.min(...ys) - pad, Math.max(...xs) + pad, Math.max(...ys) + pad);
-      },
-    });
-  }
-  return out;
 }

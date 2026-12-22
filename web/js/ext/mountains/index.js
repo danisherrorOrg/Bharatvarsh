@@ -3,6 +3,8 @@
 // change: they are ETOPO's, in world.json. Clicking a peak opens its 3D view (view3d.js; terrain3d.json lists them).
 import { esc, int } from "../../format.js";
 import { LABEL_FONT } from "../../world.js";
+import { PRIO, weight } from "../../render/labels.js";
+import { lazyData } from "../lazy.js";
 import { createMountains } from "./model.js";
 import * as view3d from "./view3d.js";
 
@@ -106,7 +108,7 @@ export function makeMountainLayers(m, on, stateName = () => "", has3d = () => fa
       if (o.lens) return;
       const size = markSize(o.Rpx), list = m().shownAt(o.Rpx, w.grid.R, size);
       o.screen();
-      const W = (vp.x1 - vp.x0) * o.s, H = (vp.y1 - vp.y0) * o.s, placed = [];
+      const W = (vp.x1 - vp.x0) * o.s, H = (vp.y1 - vp.y0) * o.s;
       const seen = [];
       for (const p of list) {
         const [x, y] = o.toScreen(p.x, p.y);
@@ -116,21 +118,11 @@ export function makeMountainLayers(m, on, stateName = () => "", has3d = () => fa
         seen.push([p, x, y]);
       }
       if (o.Rpx < 9) return;
-      ctx.textAlign = "left";
-      ctx.textBaseline = "middle";
-      ctx.lineJoin = "round";
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = "rgba(40,26,12,.7)";
       for (const [p, x, y] of seen) {
-        const name = p.elev_m != null ? `${p.name} ${int(p.elev_m)}` : p.name;
-        ctx.font = `${p.kind === "peak" ? "600" : "italic 600"} 11px ${LABEL_FONT}`;
-        const lx = x + size * 0.6, tw = ctx.measureText(name).width;
-        const b = [lx - 2, y - 8, lx + tw + 2, y + 8];
-        if (placed.some((q) => b[0] < q[2] && q[0] < b[2] && b[1] < q[3] && q[1] < b[3])) continue;
-        placed.push(b);
-        ctx.strokeText(name, lx, y);
-        ctx.fillStyle = p.kind === "peak" ? "#fff3d6" : "#f6dcc0";
-        ctx.fillText(name, lx, y);
+        const peak = p.kind === "peak";
+        o.labels.add({ text: p.elev_m != null ? `${p.name} ${int(p.elev_m)}` : p.name, x: x + size * 0.6, y, align: "left", size: 11,
+          font: `${peak ? "600" : "italic 600"} 11px ${LABEL_FONT}`, fill: peak ? "#fff3d6" : "#f6dcc0", stroke: "rgba(40,26,12,.7)",
+          prio: PRIO.PEAK - (peak ? 0 : 5) + (p.elev_m || 0) / 1000 });
       }
     },
     hit(x, y, Rpx) {
@@ -138,6 +130,9 @@ export function makeMountainLayers(m, on, stateName = () => "", has3d = () => fa
       return p && { kind: p.kind, data: p };
     },
     tooltip: (it) => tip(it.data, stateName(it.data.state), it.kind === "peak" && has3d(it.data)),
+    find: (id) => { const p = m() && [...m().peaks, ...m().passes].find((x) => x.id === id); return p ? { kind: p.kind, data: p } : null; },
+    card: (it) => ({ id: it.data.id, x: it.data.x, y: it.data.y, wikidata: it.data.id, wikipedia: true, // rules in mountains.json
+      actions: it.kind === "peak" && open3d && has3d(it.data) ? [{ label: "See it in 3D", icon: "hills", run: () => open3d(it.data) }] : [] }),
     click(it) {
       if (it?.kind !== "peak" || !open3d || !has3d(it.data)) return false;
       open3d(it.data);
@@ -149,11 +144,16 @@ export function makeMountainLayers(m, on, stateName = () => "", has3d = () => fa
 }
 
 export function install(app) {
-  let model = null, on = true, with3d = null; // with3d: terrain3d.json's peaks (id → model summit), once loaded
+  let model = null, on = false, with3d = null; // with3d: terrain3d.json's peaks (id → model summit), once loaded
   const { w } = app;
   const stateName = (abbr) => w.raw.states.find((s) => s.abbr === abbr)?.name || "";
   const has3d = (p) => !!with3d && p.id in with3d;
   const open3d = (p) => view3d.open(p, stateName(p.state));
+  const load = lazyData(app, "mountains", (d) => {
+    model = createMountains(d);
+    app.mountains = model;
+    app.loadData("terrain3d").then((t) => { with3d = t?.peaks || null; app.emit("layer", "terrain3d"); }, () => {});
+  });
   const layers = makeMountainLayers(() => model, () => on, stateName, has3d, open3d);
   layers[1].R = w.grid.R;
   for (const l of layers) app.registerStaticLayer(l);
@@ -161,33 +161,7 @@ export function install(app) {
     id: "mountains", label: "Mountains", icon: "terrain", default: true,
     title: "Named peaks and passes (Wikidata) and the names of mountain ranges and plateaus (Natural Earth)",
     get: () => on,
-    set: (v) => { on = !!v; app.requestDraw(); },
+    set: (v) => { on = !!v; if (on) load(); app.requestDraw(); },
   });
-  app.loadData("mountains").then((d) => {
-    if (!d) return;
-    model = createMountains(d);
-    app.mountains = model;
-    app.search.add?.(searchEntries(model, w));
-    app.requestDraw();
-    return app.loadData("terrain3d");
-  }).then((t) => { with3d = t?.peaks || null; }).catch((err) => console.warn("mountains failed to load", err));
   app.on("escape", () => (view3d.isOpen() ? (view3d.close(), true) : false));
-}
-
-/** Peaks, passes and ranges for the search box. pick() flies there and turns the layer on. */
-function searchEntries(model, w) {
-  const abbrs = new Map(w.raw.states.map((s) => [s.abbr, s.name]));
-  const fly = (x, y, scale) => (app) => { app.ui.setMapToggle("mountains", true); app.flyTo(x, y, scale); };
-  const out = [];
-  for (const p of [...model.peaks, ...model.passes]) {
-    out.push({ name: p.name, icon: "terrain", size: p.elev_m || 0, pick: fly(p.x, p.y, 3.2),
-      sub: [p.kind === "peak" ? "Peak" : "Pass", abbrs.get(p.state), p.elev_m != null ? `${int(p.elev_m)} m` : null].filter(Boolean).join(" · ") });
-  }
-  for (const r of model.ranges) {
-    const half = r.length_km / 2;
-    const pick = (app) => { app.ui.setMapToggle("mountains", true); app.fitBounds(r.x - half, r.y - half, r.x + half, r.y + half); };
-    out.push({ name: r.name, icon: "terrain", size: r.length_km, pick,
-      sub: `${r.kind === "plateau" ? "Plateau" : "Mountain range"} · about ${int(r.length_km)} km in India` });
-  }
-  return out;
 }

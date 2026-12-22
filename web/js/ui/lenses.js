@@ -1,7 +1,7 @@
 // Lens dock: a quick row (Terrain + the 3 most recent lenses), a grouped lens picker, and a rich legend with a
 // histogram of hex values whose ramp can be hovered or dragged to highlight a band of values on the map.
 import { compact, esc } from "../format.js";
-import { lensScale } from "../world.js";
+import { lensScale, NO_DATA_CSS } from "../world.js";
 import { rampColor, parseHex } from "../color.js";
 import { icon, glyph } from "./icon.js";
 
@@ -232,6 +232,12 @@ export function initLensDock(opts) {
     histCache.set(key, counts);
     return counts;
   };
+  // Indian hexes the lens has no value for: named in the legend, so grey is not read as a low value.
+  const noDataHtml = (l) => {
+    let n = 0;
+    for (let i = 0; i < l.values.length; i++) if (l.values[i] == null && w.raw.owner[i] >= 0) n++;
+    return n ? `<div class="lg-nodata"><i style="background:${NO_DATA_CSS}"></i>No data (${n} hex${n === 1 ? "" : "es"})</div>` : "";
+  };
   const noteHtml = (l) => (l.note ? `<div class="lg-note">${esc(l.note)}</div>` : "");
 
   function renderCategoricalLegend(l) {
@@ -241,11 +247,12 @@ export function initLensDock(opts) {
     legend.hidden = false;
     legend.innerHTML = `
       <div class="lg-head"><span class="lg-ic">${glyph(l, 18)}</span><span class="title">${esc(l.name)}</span>
-        <button class="icon-btn lg-more" aria-expanded="${legendExpanded}" aria-label="Show the full legend" title="Details">${legendExpanded ? "−" : "+"}</button>
+        <button class="icon-btn lg-more" aria-expanded="${legendExpanded}" aria-label="${legendExpanded ? "Show less" : "Read the full description"}" title="${legendExpanded ? "Show less" : "Read the full description"}">${legendExpanded ? "−" : "+"}</button>
         <button class="icon-btn lg-close" aria-label="Turn the lens off (back to terrain)" title="Back to terrain">${icon("close", "✕", { size: 11 })}</button></div>
       <div class="desc">${esc(l.description || l.unit || "")}</div>
       ${noteHtml(l)}
       <div class="lg-cats" role="group" aria-label="${esc(l.name)} categories: click one to show only it">${sw}</div>
+      ${noDataHtml(l)}
       <div class="lg-meta"><span class="src">${sourceLine(l)}</span></div>
       <div class="lg-hint" aria-live="polite">Click a category to show only it</div>`;
     legend.querySelector(".lg-close").onclick = () => opts.onPick(null);
@@ -296,7 +303,7 @@ export function initLensDock(opts) {
     legend.hidden = false;
     legend.innerHTML = `
       <div class="lg-head"><span class="lg-ic">${glyph(l, 18)}</span><span class="title">${esc(l.name)}</span>
-        <button class="icon-btn lg-more" aria-expanded="${legendExpanded}" aria-label="Show the full legend" title="Details">${legendExpanded ? "−" : "+"}</button>
+        <button class="icon-btn lg-more" aria-expanded="${legendExpanded}" aria-label="${legendExpanded ? "Show less" : "Read the full description"}" title="${legendExpanded ? "Show less" : "Read the full description"}">${legendExpanded ? "−" : "+"}</button>
         <button class="icon-btn lg-close" aria-label="Turn the lens off (back to terrain)" title="Back to terrain">${icon("close", "✕", { size: 11 })}</button></div>
       <div class="desc">${esc(l.description || l.unit || "")}</div>
       ${noteHtml(l)}
@@ -306,6 +313,7 @@ export function initLensDock(opts) {
         <div class="ramp" style="background:linear-gradient(90deg, ${l.ramp.map(esc).join(",")})"><div class="band-mark" hidden></div></div>
       </div>
       <div class="ticks">${ticks}</div>
+      ${noDataHtml(l)}
       ${l.unit ? `<div class="lg-unit">${esc(l.unit)}</div>` : ""}
       <div class="lg-meta">${hib}<span class="src">${l.unit ? esc(l.unit) + " · " : ""}${sourceLine(l)}</span></div>
       <div class="lg-hint" aria-live="polite">Hover or drag the scale to show only that range</div>`;

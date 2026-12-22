@@ -3,6 +3,8 @@
 // twelve Major Ports and the airports are ext/layers' (infrastructure.json).
 import { esc, int } from "../../format.js";
 import { LABEL_FONT } from "../../world.js";
+import { PRIO, weight } from "../../render/labels.js";
+import { lazyData } from "../lazy.js";
 import { createTransport, HARBOUR_KIND, METRO_KIND } from "./model.js";
 
 const muted = (s) => `<span class="muted">${s}</span>`;
@@ -102,20 +104,9 @@ export function makeTransportLayers(m, on, stateName = () => "") {
         }
       }
       if (o.Rpx < 48 || o.lens) return;
-      ctx.font = `600 10px ${LABEL_FONT}`;
-      ctx.textAlign = "left";
-      ctx.textBaseline = "middle";
-      ctx.lineJoin = "round";
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = "rgba(255,255,255,.85)";
-      ctx.fillStyle = "#222";
-      const placed = [];
       for (const [s, x, y] of named) {
-        const tw = ctx.measureText(s.name).width, b = [x + r + 2, y - 6, x + r + 4 + tw, y + 6];
-        if (placed.some((p) => b[0] < p[2] && p[0] < b[2] && b[1] < p[3] && p[1] < b[3])) continue;
-        placed.push(b);
-        ctx.strokeText(s.name, x + r + 3, y);
-        ctx.fillText(s.name, x + r + 3, y);
+        o.labels.add({ text: s.name, x: x + r + 3, y, align: "left", size: 10, font: `600 10px ${LABEL_FONT}`,
+          fill: "#222", stroke: "rgba(255,255,255,.85)", prio: PRIO.METRO });
       }
     },
     hit(x, y, Rpx) {
@@ -142,21 +133,10 @@ export function makeTransportLayers(m, on, stateName = () => "") {
       }
       ctx.globalAlpha = 1;
       if (o.Rpx < 10 || o.lens) return;
-      ctx.textAlign = "left";
-      ctx.textBaseline = "middle";
-      ctx.lineJoin = "round";
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = "rgba(14,24,48,.75)";
-      ctx.fillStyle = "#e6eeff";
-      const placed = [];
       for (const [s, x, y] of shown) {
         if (o.Rpx < 20 && s.sitelinks < 5) continue; // far out, only the best known are named
-        ctx.font = `${s.sitelinks >= 8 ? "700" : "600"} 10px ${LABEL_FONT}`;
-        const lx = x + size * 0.8, tw = ctx.measureText(s.name).width, b = [lx - 1, y - 7, lx + tw + 2, y + 7];
-        if (placed.some((p) => b[0] < p[2] && p[0] < b[2] && b[1] < p[3] && p[1] < b[3])) continue;
-        placed.push(b);
-        ctx.strokeText(s.name, lx, y);
-        ctx.fillText(s.name, lx, y);
+        o.labels.add({ text: s.name, x: x + size * 0.8, y, align: "left", size: 10, font: `${s.sitelinks >= 8 ? "700" : "600"} 10px ${LABEL_FONT}`,
+          fill: "#e6eeff", stroke: "rgba(14,24,48,.75)", prio: PRIO.STATION + weight(s.sitelinks, 40) });
       }
     },
     hit(x, y, Rpx) {
@@ -164,6 +144,8 @@ export function makeTransportLayers(m, on, stateName = () => "") {
       return s && { kind: "station", data: s };
     },
     tooltip: (it) => stationTip(it.data, stateName(it.data.state)),
+    find: (id) => { const s = m()?.stations.find((x) => x.id === id); return s ? { kind: "station", data: s } : null; },
+    card: (it) => ({ id: it.data.id, x: it.data.x, y: it.data.y, wikidata: it.data.id, wikipedia: true }), // rules in transport.json
     R: 16,
   };
 
@@ -184,19 +166,9 @@ export function makeTransportLayers(m, on, stateName = () => "") {
         shown.push([h, x, y]);
       }
       if (o.Rpx < 24) return;
-      ctx.font = `600 10px ${LABEL_FONT}`;
-      ctx.textBaseline = "top";
-      ctx.lineJoin = "round";
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = "rgba(10,28,48,.8)";
-      ctx.fillStyle = "#e4f1ff";
-      const placed = [];
       for (const [h, x, y] of shown) {
-        const top = y + size * 0.7, half = ctx.measureText(h.name).width / 2 + 2, b = [x - half, top, x + half, top + 12];
-        if (placed.some((p) => b[0] < p[2] && p[0] < b[2] && b[1] < p[3] && p[1] < b[3])) continue;
-        placed.push(b);
-        ctx.strokeText(h.name, x, top);
-        ctx.fillText(h.name, x, top);
+        o.labels.add({ text: h.name, x, y: y + size * 0.7 + 6, size: 10, font: `600 10px ${LABEL_FONT}`,
+          fill: "#e4f1ff", stroke: "rgba(10,28,48,.8)", prio: PRIO.HARBOUR });
       }
     },
     hit(x, y, Rpx) {
@@ -204,6 +176,8 @@ export function makeTransportLayers(m, on, stateName = () => "") {
       return h && { kind: "harbour", data: h };
     },
     tooltip: (it) => harbourTip(it.data, stateName(it.data.state)),
+    find: (id) => { const h = m()?.harbours.find((x) => x.id === id); return h ? { kind: "harbour", data: h } : null; },
+    card: (it) => ({ id: it.data.id, x: it.data.x, y: it.data.y, wikidata: it.data.id.startsWith("Q") ? it.data.id : it.data.wikidata }),
     R: 16,
   };
   return [metro, stations, harbours];
@@ -211,9 +185,14 @@ export function makeTransportLayers(m, on, stateName = () => "") {
 
 export function install(app) {
   let model = null;
-  const on = { stations: true, metro: true, harbours: true };
+  const on = { stations: false, metro: false, harbours: false };
   const { w } = app;
   const stateName = (abbr) => w.raw.states.find((s) => s.abbr === abbr)?.name || "";
+  const load = lazyData(app, "transport", (d) => {
+    model = createTransport(d);
+    model.shows = (id) => !!on[id]; // is a switch on (ext/towns leaves a town's name to its station)
+    app.transport = model;
+  });
   for (const l of makeTransportLayers(() => model, on, stateName)) {
     if (l.R) l.R = w.grid.R;
     app.registerStaticLayer(l);
@@ -221,40 +200,9 @@ export function install(app) {
   const toggle = (id, label, icon, title) => app.ui.addMapToggle({
     id, label, icon, default: true, title,
     get: () => on[id],
-    set: (v) => { on[id] = !!v; app.requestDraw(); },
+    set: (v) => { on[id] = !!v; if (v) load(); app.requestDraw(); },
   });
   toggle("stations", "Stations", "t-rail", "Railway stations with an article in the English Wikipedia; the best known show first (Wikidata)");
   toggle("metro", "Metro", "t-rail", "Metro, monorail and regional rapid transit lines and their stations (OpenStreetMap)");
   toggle("harbours", "Harbours", "t-port", "Smaller ports, harbours and fishing harbours (OpenStreetMap, Wikidata)");
-
-  app.loadData("transport").then((d) => {
-    if (!d) return;
-    model = createTransport(d);
-    model.shows = (id) => !!on[id]; // is a switch on (ext/towns leaves a town's name to its station)
-    app.transport = model;
-    app.search.add?.(searchEntries(model, w));
-    app.requestDraw();
-  }).catch((err) => console.warn("transport failed to load", err));
-}
-
-/** Stations, metro systems and harbours for the search box. */
-function searchEntries(model, w) {
-  const abbrs = new Map(w.raw.states.map((s) => [s.abbr, s.name]));
-  const fly = (x, y, scale, toggle) => (app) => { app.ui.setMapToggle(toggle, true); app.flyTo(x, y, scale); };
-  const out = [];
-  for (const s of model.stations) {
-    out.push({ name: `${s.name} (${s.code})`, icon: "t-rail", size: s.sitelinks, pick: fly(s.x, s.y, 4, "stations"),
-      sub: ["Railway station", abbrs.get(s.state)].filter(Boolean).join(" · ") });
-  }
-  for (const m of model.metros) {
-    const b = m.bbox;
-    out.push({ name: m.name, icon: "t-rail", size: 100 + m.length_km,
-      pick: (app) => { app.ui.setMapToggle("metro", true); app.fitBounds(b[0] - 3, b[1] - 3, b[2] + 3, b[3] + 3, { maxScale: 6 }); },
-      sub: `Metro · ${m.lines.length} line${m.lines.length === 1 ? "" : "s"}, about ${km(m.length_km)} · ${abbrs.get(m.state) || ""}` });
-  }
-  for (const h of model.harbours) {
-    out.push({ name: h.name, icon: "t-port", size: 1, pick: fly(h.x, h.y, 4, "harbours"),
-      sub: [HARBOUR_KIND[h.kind], abbrs.get(h.state)].filter(Boolean).join(" · ") });
-  }
-  return out;
 }

@@ -218,7 +218,7 @@ function reportGold(rep, nation, n, st, ct) {
   rep.boards.modes = [
     {
       id: "abs", label: "Largest GSDP", hint: cityNote,
-      states: rank(st, gdp, { fmt: money, exact: rupees }), cities: rank(ct, gdp, { fmt: money, exact: rupees }),
+      states: rank(st, gdp, { fmt: money, exact: rupees }), cities: rank(ct, gdp, { fmt: (v) => `≈${money(v)}`, exact: (v) => `≈ ${rupees(v)}` }),
     },
     {
       id: "rel", label: "Per person", hint: `Per capita Net State Domestic Product, current prices (RBI).`,

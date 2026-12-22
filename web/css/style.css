@@ -123,6 +123,16 @@ kbd {
   box-shadow: 0 6px 18px rgba(0,0,0,.5);
 }
 
+/* card of a place on the map (ui/siteCard.js) */
+.site-card { position: fixed; z-index: 12; top: calc(var(--topbar-h) + 12px); left: calc(12px + var(--dock-left, 0px)); width: 310px; max-width: calc(100vw - 24px);
+  max-height: calc(100vh - var(--topbar-h) - 280px); overflow-y: auto; padding: 12px 14px; font-size: 13px; line-height: 1.5; }
+.sc-text { padding-right: 26px; }
+.sc-text > b:first-child { display: block; font: normal 19px/1.2 var(--serif); color: var(--gold-bright); }
+.sc-close { position: absolute; top: 10px; right: 10px; }
+.sc-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.sc-btn { text-decoration: none; font-size: 12.5px; }
+body.site-open .welcome { display: none; }
+
 /* first-visit card (app/welcome.js): over the empty west of the map, so India stays in view */
 .welcome { position: fixed; z-index: 11; top: calc(var(--topbar-h) + 12px); left: 12px; width: 290px; max-height: calc(100vh - var(--topbar-h) - 24px); overflow-y: auto; padding: 14px 16px; font-size: 13px; line-height: 1.45; }
 .welcome h2 { margin: 0 28px 6px 0; font: normal 19px/1.2 var(--serif); color: var(--gold-bright); }
@@ -375,6 +385,9 @@ body.panel-open #lens-area { right: calc(394px + var(--dock-right, 0px)); }
 .legend .title { font-family: var(--serif); color: var(--gold-bright); font-size: 15px; letter-spacing: .06em; flex: 1; }
 .lg-close { width: 20px; height: 20px; }
 .legend .desc { color: var(--ink-dim); margin-bottom: 6px; line-height: 1.4; max-height: 4.3em; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+.legend.expanded .desc { display: block; max-height: none; -webkit-line-clamp: none; }
+.lg-nodata { display: flex; align-items: center; gap: 6px; margin-top: 5px; font-size: 11px; color: var(--ink-dim); }
+.lg-nodata i { width: 11px; height: 11px; border-radius: 2px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.25); flex: none; }
 .lg-scale { position: relative; cursor: crosshair; touch-action: none; padding-top: 2px; border-radius: 3px; }
 .lg-hist { display: block; width: 100%; height: 38px; }
 .legend .ramp { position: relative; height: 11px; border-radius: 2px; border: 1px solid rgba(0,0,0,.5); box-shadow: 0 0 0 1px rgba(201,164,92,.25); }
@@ -402,10 +415,19 @@ body.panel-open #lens-area { right: calc(394px + var(--dock-right, 0px)); }
 .map-layers-btn { position: relative; }
 .map-layers-btn .ml-count { min-width: 15px; height: 15px; padding: 0 3px; border-radius: 8px; background: var(--gold); color: #1a1208;
   font-size: 10px; line-height: 15px; text-align: center; }
-.map-layers-pop { align-self: flex-end; width: 240px; max-width: calc(100vw - 16px); max-height: 60vh; overflow-y: auto; padding: 4px 0 6px; }
-.ml-head { padding: 4px 12px 6px; font: normal 11px var(--serif); letter-spacing: .18em; text-transform: uppercase; color: var(--gold);
+.map-layers-pop { align-self: flex-end; width: 430px; max-width: calc(100vw - 16px); max-height: calc(100vh - 150px); overflow-y: auto; padding: 4px 0 8px; }
+.ml-head { display: flex; justify-content: space-between; align-items: center; padding: 4px 12px 6px; font: normal 11px var(--serif); letter-spacing: .18em; text-transform: uppercase; color: var(--gold);
   border-bottom: 1px solid var(--line); margin-bottom: 3px; }
-.ml-row { display: flex; align-items: center; gap: 9px; width: 100%; padding: 7px 12px; min-height: 36px; cursor: pointer; text-align: left;
+.ml-off { background: none; border: 0; padding: 2px 4px; cursor: pointer; font: 11.5px var(--sans); letter-spacing: 0; text-transform: none; color: var(--gold-bright); text-decoration: underline; }
+.ml-off[disabled] { opacity: .4; cursor: default; text-decoration: none; }
+.ml-presets { display: flex; flex-wrap: wrap; gap: 5px; padding: 6px 12px 4px; }
+.ml-preset { display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 12px; cursor: pointer; font-size: 12px; color: var(--ink); background: rgba(0,0,0,.25); border: 1px solid rgba(201,164,92,.4); }
+.ml-preset:hover { border-color: var(--gold-bright); }
+.ml-preset.on { background: #5a4a24; border-color: var(--gold-bright); color: var(--gold-bright); }
+.ml-body { columns: 2; column-gap: 6px; }
+.ml-body section { break-inside: avoid; }
+.ml-body h4 { margin: 6px 12px 1px; font: normal 10.5px var(--serif); letter-spacing: .16em; text-transform: uppercase; color: var(--gold); }
+.ml-row { display: flex; align-items: center; gap: 9px; width: 100%; padding: 4px 12px; min-height: 30px; cursor: pointer; text-align: left;
   background: none; border: 0; font-size: 12.5px; color: var(--ink-dim); }
 .ml-row:hover, .ml-row:focus-visible { background: rgba(201,164,92,.1); }
 .ml-row.on { color: var(--ink); }
@@ -415,16 +437,15 @@ body.panel-open #lens-area { right: calc(394px + var(--dock-right, 0px)); }
 .ml-switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 10px; height: 10px; border-radius: 50%; background: var(--ink-dim); transition: left .12s; }
 .ml-row.on .ml-switch { background: #5a4a24; border-color: var(--gold-bright); }
 .ml-row.on .ml-switch::after { left: 14px; background: var(--gold-bright); }
-/* The details toggle only matters beside a docked dashboard (advisors), where the legend is a compact strip at the
-   top right of the map instead of a card over the south-east. */
-.lg-more { display: none; width: 20px; height: 20px; font-size: 14px; line-height: 1; }
+/* The details toggle shows the whole description. Beside a docked dashboard (advisors) the legend is a compact strip at the
+   top right of the map instead of a card over the south-east, and the toggle opens all of it. */
+.lg-more { display: inline-grid; place-items: center; width: 20px; height: 20px; font-size: 14px; line-height: 1; }
 @media (min-width: 701px) {
-  body.dock-open .lg-more { display: inline-grid; place-items: center; }
   body.dock-open #legend { position: absolute; right: 0; bottom: calc(100vh - 12px - var(--topbar-h) - 10px); transform: translateY(100%); }
   body.dock-open #legend:not(.expanded) { width: 230px; padding: 5px 8px 4px; }
   body.dock-open #legend:not(.expanded) .lg-ic { width: 20px; height: 20px; }
   body.dock-open #legend:not(.expanded) .title { font-size: 13px; }
-  body.dock-open #legend:not(.expanded) :is(.desc, .lg-hist, .lg-meta, .lg-hint) { display: none; }
+  body.dock-open #legend:not(.expanded) :is(.desc, .lg-hist, .lg-meta, .lg-hint, .lg-nodata) { display: none; }
   body.dock-open #legend:not(.expanded) .band-mark { top: -3px; }
   body.dock-open #legend:not(.expanded) .ticks span:nth-child(2n) { display: none; }
   body.dock-open #legend:not(.expanded) .lg-unit { display: block; }
@@ -529,10 +550,11 @@ body.panel-open #lens-area { right: calc(394px + var(--dock-right, 0px)); }
   .lens-dock { border-radius: 10px 10px 0 0; border-left: none; border-right: none; border-bottom: none; padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); }
   .lens-quick { flex: 1; }
   .res-toggle span:not(.emoji), .lens-more span:not(.caret):not(.emoji) { display: none; }
-  .map-layers-pop { margin: 0 8px; width: auto; align-self: stretch; }
+  .map-layers-pop { margin: 0 8px; width: auto; align-self: stretch; max-height: 66vh; }
   .ml-row { min-height: 42px; }
   .legend { width: auto; margin: 0 8px; }
-  .legend .desc { display: none; }
+  .legend:not(.expanded) .desc { display: none; }
+  .legend.expanded { max-height: 60vh; overflow-y: auto; }
   .lens-picker { width: auto; margin: 0 8px; max-height: 60vh; }
   .lp-body { columns: 1; }
 
@@ -572,6 +594,9 @@ body.panel-open #lens-area { right: calc(394px + var(--dock-right, 0px)); }
   #pedia-body { padding: 14px 16px; }
   .help-card { padding: 16px; }
   .welcome { left: 8px; right: 8px; width: auto; z-index: 14; }
+  .site-card { top: auto; left: 8px; right: 8px; bottom: 62px; width: auto; max-width: none; max-height: 42vh; z-index: 14; }
+  body.panel-open .site-card { display: none; }
+  body.site-open :is(#minimap-wrap, .minimap-toggle, #legend) { display: none; }
   body.panel-open .welcome { display: none; }
   .toast { top: calc(var(--topbar-h) + 10px); }
 

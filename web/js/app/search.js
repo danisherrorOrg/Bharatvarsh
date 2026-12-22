@@ -1,10 +1,13 @@
-// Top-bar search over cities, districts, states and named water: prefix matches first, then word-prefix, then substring, then other
-// names; if nothing matches, close spellings (fuzzy.js); ties go to states, then cities by population, then districts.
+// Top-bar search over states, cities, districts, the lenses and every named thing on the map (search.json, loaded when the
+// box is first used; searchIndex.js): prefix matches first, then word-prefix, then all the words in any order ("taj mahal
+// agra", "temple madurai"), then substring; if nothing matches, close spellings (fuzzy.js). Names in Hindi work for the
+// places of i18n/names.hi.js. Ties go to states, then cities by population, then districts, then the more important place.
 import { esc, popShort } from "../format.js";
 import { icon } from "../ui/icon.js";
 import { fuzzyDistance } from "./fuzzy.js";
+import { HI_NAMES } from "../i18n/names.hi.js";
 
-const norm = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+const norm = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9\u0900-\u097f]+/g, " ").trim();
 const MAX = 8;
 
 // Other names people type: former official names, and common spellings. Key: the name on the map (city, district or
@@ -72,20 +75,35 @@ export function initSearch(opts) {
     entries.push({ kind: "district", index, name: d.name, state: d.state, n: norm(d.name), full: "", pop: 0, sub: `District · ${d.state || ""}`, label: d.name });
   });
   for (const e of entries) e.alias = norm(ALIASES[e.kind === "district" && ALIASES[`${e.name}, ${e.state}`] ? `${e.name}, ${e.state}` : e.name]);
-  const KIND = { state: 0, city: 1, district: 2, water: 3 };
+  // Every entry also knows its state, so "aurangabad bihar" and "taj mahal uttar pradesh" find the right one.
+  const stateNames = new Map((opts.states || []).filter(Boolean).map((s) => [s.abbr, s.name]));
+  const finish = (e, more = "") => {
+    e.hi = norm(HI_NAMES[e.name] || "");
+    e.words = ` ${[e.n, e.full, e.alias, e.hi, norm(more)].filter(Boolean).join(" ")}`;
+    return e;
+  };
+  for (const e of entries) finish(e, e.kind === "city" ? (e.city.states || []).map((a) => stateNames.get(a) || a).join(" ") : e.kind === "district" ? `${e.state} district` : "");
+  for (const l of opts.lenses || []) {
+    entries.push(finish({ kind: "lens", lens: l, icon: l.icon, name: l.name, n: norm(l.name), full: "", alias: "", pop: 0, sub: "Lens: colours the map", label: l.name }, "lens map"));
+  }
+  const KIND = { state: 0, city: 1, lens: 2, district: 3, place: 4 };
 
   let results = [];
   let guessed = false; // nothing matched as typed: the results are close spellings
   let sel = -1;
 
-  function score(e, q) {
+  function score(e, q, tokens) {
     if (e.abbr && e.abbr === q) return 0;
     if (e.n.startsWith(q)) return e.n === q ? 0 : 1;
     if ((" " + e.n).includes(" " + q)) return 2;
     if (e.alias && (" " + e.alias).includes(" " + q)) return e.alias === q ? 0 : 2;
     if ((" " + e.full).includes(" " + q)) return 3;
-    if (e.n.includes(q)) return 4;
-    if (e.full.includes(q)) return 5;
+    if (e.code && e.code === q) return 0; // a station's or an airport's code
+    if (e.hi && (" " + e.hi).includes(" " + q)) return e.hi === q ? 0 : 1;
+    if (tokens.length > 1 && tokens.every((t) => e.words.includes(" " + t))) return 4;
+    if (tokens.length === 1 && e.kind === "place" && e.words.includes(" " + q)) return 5;
+    if (e.n.includes(q)) return 6;
+    if (e.full.includes(q)) return 7;
     return -1;
   }
 
@@ -93,12 +111,12 @@ export function initSearch(opts) {
     q = norm(q);
     guessed = false;
     if (!q) return [];
-    const out = [];
+    const out = [], tokens = q.split(" ");
     for (const e of entries) {
-      const s = score(e, q);
+      const s = score(e, q, tokens);
       if (s >= 0) out.push([s, e]);
     }
-    if (!out.length) {
+    if (!out.length && !loading) {
       for (const e of entries) {
         const d = fuzzyDistance(q, [e.n, e.alias]);
         if (d >= 0) out.push([d, e]);
@@ -117,9 +135,16 @@ export function initSearch(opts) {
     box.style.width = width + "px";
   }
 
+  const WHERE = "a state, city, town, district, lens, river, lake, dam, peak, park, station, airport, port, factory, temple, fort or other site";
   function render() {
+    if (!results.length && loading && input.value.trim()) {
+      box.innerHTML = `<div class="sr-empty">Looking through the places on the map…</div>`;
+      box.hidden = false;
+      position();
+      return;
+    }
     if (!results.length) {
-      box.innerHTML = input.value.trim() ? `<div class="sr-empty">No city, district, state, river, lake or dam matches “${esc(input.value.trim())}”</div>` : "";
+      box.innerHTML = input.value.trim() ? `<div class="sr-empty">Nothing here matches “${esc(input.value.trim())}”. You can search for ${WHERE}.</div>` : "";
       box.hidden = !input.value.trim();
       input.setAttribute("aria-expanded", String(!box.hidden));
       input.removeAttribute("aria-activedescendant");
@@ -128,9 +153,9 @@ export function initSearch(opts) {
     }
     box.innerHTML = (guessed ? `<div class="sr-guess" role="presentation">Nothing is spelled “${esc(input.value.trim())}”. Did you mean:</div>` : "") + results
       .map((e, i) => `<div class="sr-item ${i === sel ? "sel" : ""}" role="option" id="sr-${i}" aria-selected="${i === sel}" data-i="${i}">
-        <span class="sr-ic">${e.kind !== "city" ? icon(e.icon || (e.kind === "water" ? "r-hydro" : "terrain"), "🗺️", { size: 16 }) : icon("pop", "🏙️", { size: 16 })}</span>
+        <span class="sr-ic">${e.kind !== "city" ? icon(e.icon || "terrain", "🗺️", { size: 16 }) : icon("pop", "🏙️", { size: 16 })}</span>
         <span class="sr-main"><b>${esc(e.label)}</b><span class="sr-sub">${esc(e.sub)}</span></span>
-        <span class="sr-pop">${e.pop && e.kind !== "water" ? popShort(e.pop) : ""}</span></div>`)
+        <span class="sr-pop">${e.pop && e.kind !== "place" ? popShort(e.pop) : ""}</span></div>`)
       .join("");
     box.hidden = false;
     input.setAttribute("aria-expanded", "true");
@@ -145,7 +170,7 @@ export function initSearch(opts) {
     close();
     input.value = "";
     input.blur();
-    if (e.kind === "water") opts.onPick(e);
+    if (e.kind === "place" || e.kind === "lens") opts.onPick(e);
     else opts.onPick(e.kind === "city" ? { kind: "city", city: e.city } : { kind: e.kind, index: e.index });
   }
 
@@ -157,12 +182,29 @@ export function initSearch(opts) {
     input.removeAttribute("aria-activedescendant");
   }
 
+  // The names of everything else on the map, once.
+  let loading = false, asked = false;
+  function loadPlaces() {
+    if (asked || !opts.loadPlaces) return;
+    asked = loading = true;
+    opts.loadPlaces().then((list) => {
+      for (const e of list || []) entries.push(finish({ ...e, kind: "place", place: e, n: norm(e.name), full: "", alias: "", pop: e.weight, label: e.name, code: norm(e.code) }, `${e.also || ""} ${e.district || ""} ${e.state} ${e.label}`));
+    }).catch((err) => console.warn("the search index failed to load", err)).finally(() => {
+      loading = false;
+      if (document.activeElement !== input || !input.value.trim()) return;
+      results = query(input.value);
+      sel = results.length ? 0 : -1;
+      render();
+    });
+  }
   input.addEventListener("input", () => {
+    loadPlaces();
     results = query(input.value);
     sel = results.length ? 0 : -1;
     render();
   });
   input.addEventListener("focus", () => {
+    loadPlaces();
     if (input.value.trim()) {
       results = query(input.value);
       sel = results.length ? 0 : -1;
@@ -207,10 +249,11 @@ export function initSearch(opts) {
   window.addEventListener("resize", () => !box.hidden && position());
 
   return {
-    /** Add rivers and lakes once their file has loaded: [{name, sub, size, pick(app)}]. `size` breaks ties. */
-    add(waters) {
-      for (const e of waters) entries.push({ ...e, kind: "water", n: norm(e.name), full: "", alias: "", pop: e.size, label: e.name });
+    /** Add places of an extension's own: [{name, sub, size, pick(app)}]. */
+    add(list) {
+      for (const e of list) entries.push(finish({ ...e, kind: "place", place: e, n: norm(e.name), full: "", alias: "", pop: 0.3, label: e.name }, e.sub));
     },
+    loadPlaces,
     focus() {
       input.focus();
       input.select();

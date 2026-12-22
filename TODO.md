@@ -945,23 +945,43 @@ Features were added faster than ways to find and read them, so do this before ad
 
 **Improve what is there**
 
-- [ ] **Search, what it covers:** airports, ports, wonders, power plants, mines and factories are not in it ("refinery" and "IIT Bombay" find
+- [x] **Search, what it covers:** airports, ports, wonders, power plants, mines and factories are not in it ("refinery" and "IIT Bombay" find
       nothing; "airport" finds one railway halt), nor are the lenses ("literacy", "rainfall").
-- [ ] **Search, how it matches:** words in any order and across name and state ("taj mahal agra"), and Hindi names ("दिल्ली").
+      Done 2026-12-22: the new `search.json` (`pipeline/build/search_index.py`) holds the 24,496 names of every layer,
+      and the lenses are in the list too. `check` fails when it no longer matches the layer files.
+- [x] **Search, how it matches:** words in any order and across name and state ("taj mahal agra"), and Hindi names ("दिल्ली").
       The "nothing matches" text should name everything that can be searched.
-- [ ] **After a search:** mark the place found and open its card (a peak: its 3D view). Nanda Devi lands unmarked in a crowd of peaks.
-- [ ] **Site cards:** a click on a heritage site opens the district panel. Open a small card instead: name, kind, state, circuit, and a
+      Done 2026-12-22: all the words in any order, over name, district, state and kind ("temple madurai"); station and
+      airport codes (NDLS, DEL); Hindi names of the states, about 180 cities and some sites, rivers and seas
+      (`js/i18n/names.hi.js`).
+- [x] **After a search:** mark the place found and open its card (a peak: its 3D view). Nanda Devi lands unmarked in a crowd of peaks.
+      Done 2026-12-22: a pin marks the place and its card opens. A peak's card has a "See it in 3D" button, so the map
+      stays in view first.
+- [x] **Site cards:** a click on a heritage site opens the district panel. Open a small card instead: name, kind, state, circuit, and a
       link to its Wikipedia article or Wikidata item.
-- [ ] **Labels:** each layer places its names on its own, so with many layers on they overlap, and a capital is named twice (Jaipur,
+      Done 2026-12-22: one card for every layer (`js/ui/siteCard.js`): heritage, capitals, towns, peaks, passes,
+      stations, harbours, ports, airports, named lakes, dams, waterfalls, parks, zoos and wonders. It links to
+      Wikipedia, Wikidata or UNESCO where the data says there is a page, opens the district, and is kept in the link
+      (`#site=heritage:Q9141`). Rivers, canals and metro lines keep only a tooltip: a click there opens the district.
+- [x] **Labels:** each layer places its names on its own, so with many layers on they overlap, and a capital is named twice (Jaipur,
       Patna: banner and star). One shared label placer with priorities.
-- [ ] **Map menu:** 19 switches in one list, the last six below the scroll at 820 px high. Group them (transport, nature, water, culture) and
+      Done 2026-12-22: `js/render/labels.js` places the names of all layers together, the most important first, clear
+      of the banners, and names a place once. Range and state names are still drawn on their own.
+- [x] **Map menu:** 19 switches in one list, the last six below the scroll at 820 px high. Group them (transport, nature, water, culture) and
       add presets such as "Pilgrimage" and "Wildlife".
-- [ ] **City Gold:** it is the state's GSDP shared out by people, so Mumbai, Pune and Nagpur all get ₹4.11 lakh each per person. The report says
+      Done 2026-12-22: five sections in two columns, four presets (Pilgrimage, Wildlife, Travel, Mountains and rivers)
+      and "Turn all off".
+- [x] **City Gold:** it is the state's GSDP shared out by people, so Mumbai, Pune and Nagpur all get ₹4.11 lakh each per person. The report says
       so, but the banners show it without ≈. Add the ≈, or weight it by the job mix (still an estimate). `ranks.gdp_per_capita` in `cities.json`
       orders these equal values by rounding error (Nagpur 144, Mumbai 148, Pune 151): drop it, or give ties one rank.
-- [ ] **First load:** about 2.2 of 3 MB (gzipped) is for layers that start switched off, 1.5 MB of it `waters.json`. They load now because search
+      Done 2026-12-22: ≈ on the banners, the city panel and the ranking. `ranks.gdp_per_capita` is gone from
+      `cities.json`.
+- [x] **First load:** about 2.2 of 3 MB (gzipped) is for layers that start switched off, 1.5 MB of it `waters.json`. They load now because search
       needs their names: build a small search index, and fetch each layer when it is switched on or picked from search.
-- [ ] **Lens legend:** the description is cut after three lines (and hidden on phones). Add "more", and a "no data" key.
+      Done 2026-12-22: the six big layer files load when a layer is switched on, or when a search, a link or the
+      Almanac needs one. `search.json` (0.5 MB gzipped) loads when the search box is first used.
+- [x] **Lens legend:** the description is cut after three lines (and hidden on phones). Add "more", and a "no data" key.
+      Done 2026-12-22: a + opens the whole text, on phones too, and the legend counts the hexes without data.
 
 **New features**
 

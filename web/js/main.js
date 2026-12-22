@@ -23,6 +23,8 @@ import { withFloodColumn, withFloodLens } from "./floods.js";
 import { withLiveLenses } from "./live.js";
 import { initHelp } from "./app/help.js";
 import { initWelcome } from "./app/welcome.js";
+import { entriesFrom, pickPlace } from "./app/searchIndex.js";
+import { initSiteCard } from "./ui/siteCard.js";
 
 const { drawStatic, drawOverlay, OCEAN_BG } = mapRender;
 
@@ -127,7 +129,9 @@ async function main() {
     url.schedule();
   });
   const pedia = initPedia({ world, nation, lenses: lensFile, sources: sources || [], w, resources, states, waters: () => app.waters, mountains: () => app.mountains,
-    nature: () => app.nature, heritage: () => app.heritage });
+    nature: () => app.nature, heritage: () => app.heritage,
+    // The lists of the layers' things need the layers' files, which load only when wanted.
+    ensure: (names) => Promise.all(names.map((n) => app.ensure?.(n))) });
   const help = initHelp();
 
   // --- static layer cache ----------------------------------------------------------------------------------------
@@ -154,6 +158,14 @@ async function main() {
     `${state.lens?.id ?? "terrain"}|${state.band ? state.band.join(",") : ""}|${showRes() ? 1 : 0}|${state.clean ? 1 : 0}|${dpr}|${cam.w}x${cam.h}` +
     `|${state.selectedCity?.id ?? ""}|${resourceFilterSig(effectiveResourceFilter(state.resourceFilter, state.resourceExclude))}|${layersSig()}`;
 
+  // Where the city banners stand on the static layer `vp` (css px of its canvas), so no name is written under one.
+  function bannerBoxes(vp) {
+    if (state.clean) return [];
+    const [ox, oy] = [vp.x0 * vp.s, vp.y0 * vp.s];
+    const at = { scale: vp.s, w: vp.cssW, h: vp.cssH, toScreen: (x, y) => [x * vp.s - ox, y * vp.s - oy] };
+    return drawBanners(ctx, at, w, { ...state, hoverCell: -1, bannerBounds: null }, nation.yields, nation, { layoutOnly: true });
+  }
+
   // lead: [-1|0|1, -1|0|1], the direction a pan ran off the cache; the new cache reaches further that way (and less
   // the other way, same size), so a steady pan re-renders less often.
   function renderStatic(lead = null) {
@@ -175,7 +187,7 @@ async function main() {
     drawStatic(cctx, vp, w, {
       lens: state.lens, showResources: showRes(), resourceFilter: effectiveResourceFilter(state.resourceFilter, state.resourceExclude),
       selectedCity: state.selectedCity, hits: hitsOut, layers: shownLayers(), app,
-      cities: !state.clean, labels: !state.clean,
+      cities: !state.clean, labels: !state.clean, banners: () => bannerBoxes(vp),
     });
     cache.hits = { resources: hitsOut.resources || [] };
     cache.vp = vp;
@@ -755,8 +767,15 @@ async function main() {
     cities,
     states: w.raw.states.map((s, i) => ({ name: states?.[i]?.name || s.name, abbr: s.abbr, type: s.type, population: states?.[i]?.population })),
     districts: w.raw.counties.map((d) => ({ name: d.name, state: states?.[stateIndex(w, d.state)]?.name || "" })),
+    lenses: lensFile.lenses,
+    async loadPlaces() {
+      const names = new Map(w.raw.states.map((s) => [s.abbr, s.name])), types = new Map((resources?.types || []).map((t) => [t.id, t]));
+      return entriesFrom(await loadData("search"), { stateName: (a) => names.get(a) || a, resourceType: (id) => types.get(id) || null,
+        districtAt: (x, y) => w.raw.counties[w.raw.county[w.grid.cellAt(x, y)]]?.name || "" });
+    },
     onPick(r) {
-      if (r.kind === "water") r.pick(app);
+      if (r.kind === "place") (r.place.pick ? r.place.pick(app) : pickPlace(app, r.place));
+      else if (r.kind === "lens") { setLens(r.lens); dock.remember(r.lens.id); }
       else if (r.kind === "city") selectCity(r.city, { fly: true });
       else if (r.kind === "district") selectState(stateIndex(w, w.raw.counties[r.index].state), { fly: true, district: r.index });
       else selectState(r.index, { fly: true });
@@ -976,6 +995,7 @@ async function main() {
   ui.addMapToggle = mapToggles.add;
   ui.mapToggles = mapToggles.list;
   ui.setMapToggle = mapToggles.set;
+  ui.setMapLayers = mapToggles.only; // exactly these switches on, the others off
 
   // --- input -----------------------------------------------------------------------------------------------------
   const hitCity = (mx, my) => hits.find((h) => mx >= h.x && mx <= h.x + h.w && my >= h.y && my <= h.y + h.h)?.city;
@@ -1163,16 +1183,17 @@ async function main() {
       // A static layer's click(item, ev) returning true consumes the click (e.g. opening its own card). It goes
       // before the "mapclick" handlers, except while a mode (City View, advisors) is active: the mode owns clicks.
       const layerClick = () => {
-        if (!lh || typeof lh.layer.click !== "function") return false;
+        if (!lh) return false;
         try {
-          return lh.layer.click(lh.item, ev) === true;
+          if (lh.layer.click?.(lh.item, ev) === true) return true;
         } catch (err) {
           layerError(lh.layer, "click", err);
-          return false;
         }
+        return !modes.mode && siteCard.show(lh.layer, lh.item);
       };
       if (!modes.mode && layerClick()) return;
       if (events.emit("mapclick", ev)) return;
+      siteCard.close();
       if (modes.mode && layerClick()) return;
       if (city) selectCity(city);
       else if (owner >= 0) {
@@ -1234,6 +1255,7 @@ async function main() {
     if (mapToggles.isOpen) return mapToggles.close();
     if (pedia.isOpen) return pedia.close();
     if (modes.escape()) return; // the active mode (e.g. the City view) goes before the panels
+    if (siteCard.isOpen) return siteCard.close();
     if (events.emit("escape", {})) return;
     if (state.selectedCity || state.selectedState != null) return clearSelection();
     if (welcome.isOpen) welcome.close();
@@ -1421,6 +1443,21 @@ async function main() {
     mode: { get: () => modes.mode, enumerable: true }, // name of the active mode or null
     modeParams: { get: () => modes.modeParams, enumerable: true },
   });
+  // The card of a place: what "open the district here" does, and where the card must not hide its place.
+  const siteCard = initSiteCard(app, {
+    visibleArea: () => visibleArea(),
+    flyTo: (x, y) => flyToVisible(x, y, Math.max(cam.scale, 4)),
+    openDistrict: {
+      at(x, y) {
+        const cell = w.grid.cellAt(x, y), idx = cell >= 0 ? w.raw.owner[cell] : -1;
+        if (!(idx >= 0)) return null;
+        const k = w.raw.county[cell], own = k >= 0 && w.raw.counties[k]?.state === w.raw.states[idx].code;
+        return { label: own ? `${w.raw.counties[k].name} district` : stateName(idx), open: () => selectState(idx, { cell }) };
+      },
+    },
+  });
+  app.siteCard = siteCard;
+  app.openSite = siteCard.openSite;
   window.__app = app;
 
   // --- go --------------------------------------------------------------------------------------------------------

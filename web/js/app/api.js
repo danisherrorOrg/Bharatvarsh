@@ -370,6 +370,22 @@ export function createUi(app, { toast, onLayout }) {
 
 // --- map layer toggles -------------------------------------------------------------------------------------------
 
+// The Map menu's sections, by switch id; a switch no section names goes under "Other".
+const SECTIONS = [
+  ["Places", ["capitals", "towns", "heritage", "wonders"]],
+  ["Transport", ["roads", "rail", "stations", "metro", "airports", "ports", "harbours"]],
+  ["Water", ["waters", "dams"]],
+  ["Nature", ["mountains", "forests", "protected", "wildlife", "zoos"]],
+  ["Energy", ["plants"]],
+];
+// One click for a set of layers. A preset is on when exactly its switches are on.
+const PRESETS = [
+  ["Pilgrimage", "l-faith", ["heritage", "waters", "stations"]],
+  ["Wildlife", "l-forest", ["protected", "wildlife", "forests"]],
+  ["Travel", "t-rail", ["roads", "rail", "stations", "airports", "capitals"]],
+  ["Mountains and rivers", "hills", ["mountains", "waters", "dams"]],
+];
+
 /**
  * app.ui.addMapToggle({id, label, icon, get() → bool, set(on), title?, default?}) → remove function
  *   A switch for a map layer, listed in the "Map layers" menu next to the Resources toggle in the lens dock (one
@@ -444,6 +460,9 @@ export function createMapToggles({ dock, after, area, hash, onChange }) {
     (area || document.body).insertBefore(pop, (area || document.body).firstChild);
     btn.onclick = () => (pop.hidden ? open() : close());
     pop.onclick = (e) => {
+      if (e.target.closest("[data-off]")) return only([]);
+      const pre = PRESETS.find((p) => p[0] === e.target.closest("[data-preset]")?.dataset.preset);
+      if (pre) return only(isPreset(pre[2]) ? [] : pre[2]);
       const row = e.target.closest("[data-toggle]");
       if (!row) return;
       const t = toggles.get(row.dataset.toggle);
@@ -477,18 +496,40 @@ export function createMapToggles({ dock, after, area, hash, onChange }) {
     btn.setAttribute("aria-label", `Map layers (${nOn} of ${list.length} on)`);
     btn.innerHTML = `${glyph("map-layers", 15)}<span>Map</span>${nOn ? `<b class="ml-count">${nOn}</b>` : ""}`;
     if (pop.hidden) return;
-    pop.innerHTML = `<div class="ml-head">Map layers</div>` + list.map((t) => {
+    const at = document.activeElement?.closest?.("#map-layers-pop [data-toggle], #map-layers-pop [data-preset]");
+    const back = at && (at.dataset.toggle ? `[data-toggle="${at.dataset.toggle}"]` : `[data-preset="${at.dataset.preset}"]`);
+    const row = (t) => {
       const on = isOn(t);
       return `<button type="button" class="ml-row${on ? " on" : ""}" role="menuitemcheckbox" aria-checked="${on}" data-toggle="${esc(t.id)}"
         ${t.title ? `title="${esc(t.title)}"` : ""}><span class="ml-ic">${glyph(t.icon, 16)}</span><span class="ml-lbl">${esc(t.label)}</span>
         <span class="ml-switch" aria-hidden="true"></span></button>`;
-    }).join("");
+    };
+    const named = new Set(SECTIONS.flatMap((s) => s[1])), rest = list.filter((t) => !named.has(t.id)).map((t) => t.id);
+    const sections = [...SECTIONS, ["Other", rest]].map(([name, ids]) => [name, ids.map((id) => toggles.get(id)).filter(Boolean)]).filter((s) => s[1].length);
+    pop.innerHTML = `<div class="ml-head"><span>Map layers</span><button type="button" class="ml-off" data-off ${nOn ? "" : "disabled"}>Turn all off</button></div>
+      <div class="ml-presets" role="group" aria-label="Ready-made sets">${PRESETS.filter((p) => p[2].every((id) => toggles.has(id))).map(([name, ic, ids]) => {
+        const on = isPreset(ids);
+        return `<button type="button" class="ml-preset${on ? " on" : ""}" aria-pressed="${on}" data-preset="${esc(name)}">${glyph(ic, 14)}${esc(name)}</button>`;
+      }).join("")}</div>
+      <div class="ml-body">${sections.map(([name, ts]) => `<section role="group" aria-label="${esc(name)}"><h4>${esc(name)}</h4>${ts.map(row).join("")}</section>`).join("")}</div>`;
+    if (back) pop.querySelector(back)?.focus();
+  }
+  const isPreset = (ids) => [...toggles.values()].every((t) => isOn(t) === ids.includes(t.id));
+  function only(ids) {
+    for (const t of toggles.values()) setOn(t, ids.includes(t.id));
+    syncWanted();
+    render();
+    onChange?.();
+    hash.update();
   }
 
+  // The lens legend stands in the same corner: it steps aside while the menu is open (as for the lens picker).
+  const legend = (behind) => document.getElementById("legend")?.classList.toggle("behind", behind);
   function open() {
     if (!pop) return;
     restoreFocus = document.activeElement;
     pop.hidden = false;
+    legend(true);
     btn.setAttribute("aria-expanded", "true");
     render();
     pop.querySelector("[data-toggle]")?.focus();
@@ -496,6 +537,7 @@ export function createMapToggles({ dock, after, area, hash, onChange }) {
   function close(restore = true) {
     if (!pop || pop.hidden) return false;
     pop.hidden = true;
+    legend(false);
     btn.setAttribute("aria-expanded", "false");
     if (restore) (restoreFocus && document.contains(restoreFocus) ? restoreFocus : btn).focus();
     return true;
@@ -534,6 +576,7 @@ export function createMapToggles({ dock, after, area, hash, onChange }) {
   return {
     add,
     set: setToggle,
+    only,
     list: () => [...toggles.values()].map((t) => ({ id: t.id, label: t.label, on: isOn(t) })),
     close,
     get isOpen() { return !!pop && !pop.hidden; },

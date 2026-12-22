@@ -154,7 +154,7 @@ function measure(ctx, city, yields, nation, L) {
   ctx.font = L.yieldFont;
   const parts = (yields || []).map((yd) => {
     const v = city.yields?.[yd.key];
-    const t = (yd.unit === "inr" && v != null ? "₹" : "") + compact(v);
+    const t = (yd.unit === "inr" && v != null ? `${city.gdp_estimated ? "≈" : ""}₹` : "") + compact(v); // a city's share of its state's GSDP
     return { yd, t, w: ctx.measureText(t).width };
   });
   const yieldsW = parts.reduce((a, p) => a + L.yieldIcon + 2 + p.w + L.yieldGap, 0) - L.yieldGap;
@@ -578,8 +578,9 @@ function popFloor(Rpx) {
  * above the plate (the hit rect includes it).
  * bannerBounds (optional {x0, x1} css px): plates of cities near or just past those edges (default: the screen) are
  * slid inside them, with the pointer still aimed at the city.
+ * layoutOnly: work out where the plates stand and return them, without drawing.
  */
-export function drawBanners(ctx, cam, w, state, yields, nation = state.nation) {
+export function drawBanners(ctx, cam, w, state, yields, nation = state.nation, { layoutOnly = false } = {}) {
   const { grid } = w;
   const Rpx = grid.R * cam.scale;
   const minPop = popFloor(Rpx);
@@ -652,6 +653,10 @@ export function drawBanners(ctx, cam, w, state, yields, nation = state.nation) {
       if (tiered && city !== hov) tiers++;
     }
 
+    if (layoutOnly) {
+      hits.push({ x, y: y - tab, w: width, h: height + tab, city });
+      continue;
+    }
     const col = w.stateColor[w.raw.owner[city.cell]] || [190, 190, 190];
     const selected = sel === city;
     const dimmed = !selected && w.dim && w.dim[city.cell];
