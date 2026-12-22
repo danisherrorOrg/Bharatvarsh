@@ -917,6 +917,58 @@ and does not hide it. Extracts by `data/manual/nature/make_nature.py`.
 
 ---
 
+## Phase 14: Easier to find and read
+
+Found by using the live site in Chrome (2026-12-22) at desktop size, and at phone and tablet sizes in a frame, not on a real phone.
+Features were added faster than ways to find and read them, so do this before adding more layers. Work from the top.
+
+**Broken: fix first**
+
+- [ ] **Top bar:** Help and Almanac run off the right edge. Measured: both at 1414 and 1920 px, the Almanac at 1440 and 1512 px;
+      1024–1366, 1536 and 1620–1728 px fit. Probably since the "States & UTs" button was added. Check every width from 701 to 1920 px.
+- [ ] **Empty lens button on phones:** `.lens-quick .lens-btn:not(.active) span` in `style.css` hides the label, and also the emoji that
+      stands in for a missing icon. 16 lenses have no icon in `icons.js`: Sex ratio, Scheduled Castes, Scheduled Tribes, Stunting,
+      Institutional births, Clean cooking fuel, Improved sanitation, Electricity, Tap water, Latrine at home, Banking, Phone,
+      Two-wheeler, No assets, Earthquakes and Air quality now. The groups Health, Homes and Live now have none either.
+- [ ] **One icon for three buttons:** Map, Clean map and Terrain look the same on phones. Give each its own.
+- [ ] **Gold report, Cities, Per person** shows only "No data". Hide that choice for cities (`ui/yieldReport.js`).
+- [ ] **`test_staleness` fails on Linux** (1 of 309 tests, Python 3.10). Probably files written in the same clock tick: `is_stale` in
+      `pipeline/__main__.py` compares with `>=`. Not checked on macOS.
+
+**Improve what is there**
+
+- [ ] **Search, what it covers:** airports, ports, wonders, power plants, mines and factories are not in it ("refinery" and "IIT Bombay" find
+      nothing; "airport" finds one railway halt), nor are the lenses ("literacy", "rainfall").
+- [ ] **Search, how it matches:** words in any order and across name and state ("taj mahal agra"), and Hindi names ("दिल्ली").
+      The "nothing matches" text should name everything that can be searched.
+- [ ] **After a search:** mark the place found and open its card (a peak: its 3D view). Nanda Devi lands unmarked in a crowd of peaks.
+- [ ] **Site cards:** a click on a heritage site opens the district panel. Open a small card instead: name, kind, state, circuit, and a
+      link to its Wikipedia article or Wikidata item.
+- [ ] **Labels:** each layer places its names on its own, so with many layers on they overlap, and a capital is named twice (Jaipur,
+      Patna: banner and star). One shared label placer with priorities.
+- [ ] **Map menu:** 19 switches in one list, the last six below the scroll at 820 px high. Group them (transport, nature, water, culture) and
+      add presets such as "Pilgrimage" and "Wildlife".
+- [ ] **City Gold:** it is the state's GSDP shared out by people, so Mumbai, Pune and Nagpur all get ₹4.11 lakh each per person. The report says
+      so, but the banners show it without ≈. Add the ≈, or weight it by the job mix (still an estimate). `ranks.gdp_per_capita` in `cities.json`
+      orders these equal values by rounding error (Nagpur 144, Mumbai 148, Pune 151): drop it, or give ties one rank.
+- [ ] **First load:** about 2.2 of 3 MB (gzipped) is for layers that start switched off, 1.5 MB of it `waters.json`. They load now because search
+      needs their names: build a small search index, and fetch each layer when it is switched on or picked from search.
+- [ ] **Lens legend:** the description is cut after three lines (and hidden on phones). Add "more", and a "no data" key.
+
+**New features**
+
+- [ ] **Compare two places** side by side (states, districts or cities).
+- [ ] **Two lenses together:** a swipe or a scatter plot, such as literacy against poverty.
+- [ ] **Guided stories** of 5–6 steps, such as "Follow the Ganga" or "The twelve Jyotirlingas".
+- [ ] **Quiz:** "Find this district".
+- [ ] **Hindi interface**, then other languages.
+- [ ] **Indian city art** for the biggest cities: the open "City art" item in Phase 7.
+
+**Done when:** each fix is seen working in the browser at phone, laptop and 1920 px widths, each new feature is built or dropped here with
+the reason, and all tests and `pipeline check` pass.
+
+---
+
 ## Milestones at a glance
 
 1. **Map only** (Phases 1–3): terrain, states, districts and rivers for India. *Estimate: 2–4 days.*
