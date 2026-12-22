@@ -1028,8 +1028,9 @@ first (true consumes it), then the `"mapclick"` handlers, then the default (sele
 
 **Map toggles.** `app.ui.addMapToggle({id, label, icon, get() → bool, set(on), title?, default?}) → remove()`: a switch
 in the "Map" menu next to the Resources toggle in the lens dock (one button + a small menu, so it fits phones). `set` is
-yours (flip the state your layer's `visible()` reads); main redraws. The hash key `layers` lists the switches that are on
-(`#layers=roads,rail,wonders`, `layers=none`) and is written only while some switch differs from its default; switches
+yours (flip the state your layer's `visible()` reads); main redraws. **Every switch starts off** (`set(false)` when it is
+added; `default` is ignored), so the first view is a clean map. The hash key `layers` lists the switches that are on
+(`#layers=roads,rail,wonders`, `layers=none`) and is written only while some switch is on; switches
 added after load are set from it, and ids whose extension has not loaded yet stay in the URL. `app.ui.mapToggles()` →
 `[{id, label, on}]`. `app.ui.setMapToggle(id, on) → bool` switches one from code exactly as the menu would (redraw,
 hash), e.g. an advisor's "show roads and rail" button; false if no toggle has that id (yet).

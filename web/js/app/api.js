@@ -378,8 +378,8 @@ export function createUi(app, { toast, onLayout }) {
  *   text / emoji. `set(on)` is yours: flip your layer's state (its visible()/sig() then change and the static map
  *   re-renders; main also calls app.requestDraw()). `default` is the state when the URL says nothing (defaults to
  *   get() at the time of adding).
- *   The URL hash key `layers` lists the toggles that are on (`#layers=roads,rail,wonders`; `layers=none` = all
- *   off) and is written only while some toggle differs from its default; a toggle added after the page loaded is
+ *   Every toggle starts off. The URL hash key `layers` lists the toggles that are on (`#layers=roads,rail,wonders`;
+ *   `layers=none` = all off) and is written only while some toggle is on; a toggle added after the page loaded is
  *   set from the current hash right away. Calling it again with the same id replaces the toggle.
  * app.ui.setMapToggle(id, on) → bool       switch one from code, as the menu would (false if no such toggle)
  * app.ui.mapToggles() → [{id, label, on}]   for debugging and tests
@@ -502,16 +502,15 @@ export function createMapToggles({ dock, after, area, hash, onChange }) {
     return true;
   }
 
-  function add({ id, label, icon: ic = "", get, set, title = "", default: def } = {}) {
+  // Every map layer starts off (a clean map; the visitor turns on what they want). An extension's `default` is not used
+  // for the first view; a link with layers= still turns its layers on.
+  function add({ id, label, icon: ic = "", get, set, title = "" } = {}) {
     if (!id || typeof get !== "function" || typeof set !== "function") throw new Error("addMapToggle({id, label, icon, get, set})");
     const t = { id: String(id), label: label || String(id), icon: ic, title, get, set, def: false };
-    t.def = def === undefined ? isOn(t) : !!def;
     toggles.set(t.id, t);
     ensureDom();
-    if (wanted) {
-      setOn(t, wanted.has(t.id));
-      onChange?.();
-    }
+    setOn(t, wanted ? wanted.has(t.id) : false);
+    onChange?.();
     render();
     return () => {
       if (toggles.get(t.id) !== t) return;
