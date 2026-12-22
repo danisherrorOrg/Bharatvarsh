@@ -9,6 +9,8 @@
 //   labels.flush(ctx)                                       place and draw (ctx in screen css px) → what was drawn
 //
 // PRIO: a layer adds up to 9.9 to its own number for the more important of its things.
+import { placeName } from "../i18n/index.js";
+
 export const PRIO = Object.freeze({
   SEA: 100, CAPITAL: 90, PEAK: 70, HERITAGE: 60, AREA: 55, STATION: 50, LAKE: 45, TOWN: 40, RIVER: 38, DAM: 35, FALLS: 32, HARBOUR: 30,
   CANAL: 28, FOREST: 25, ZOO: 22, METRO: 20,
@@ -56,7 +58,7 @@ export function createLabels() {
         const n = key(l.text);
         if (l.once !== false && names.get(n)?.some(([x, y]) => Math.hypot(x - l.x, y - l.y) < TWICE)) continue;
         ctx.font = l.font;
-        const w = ctx.measureText(l.text).width, h = (l.size || 11) * 1.15;
+        const said = placeName(l.text), w = ctx.measureText(said).width, h = (l.size || 11) * 1.15;
         let b;
         if (l.angle) {
           const c = Math.abs(Math.cos(l.angle)), s = Math.abs(Math.sin(l.angle)), bw = (w * c + h * s) / 2, bh = (w * s + h * c) / 2;
@@ -75,12 +77,12 @@ export function createLabels() {
           ctx.save();
           ctx.translate(l.x, l.y);
           ctx.rotate(l.angle);
-          ctx.strokeText(l.text, 0, 0);
-          ctx.fillText(l.text, 0, 0);
+          ctx.strokeText(said, 0, 0);
+          ctx.fillText(said, 0, 0);
           ctx.restore();
         } else {
-          ctx.strokeText(l.text, l.x, l.y);
-          ctx.fillText(l.text, l.x, l.y);
+          ctx.strokeText(said, l.x, l.y);
+          ctx.fillText(said, l.x, l.y);
         }
         drawn.push({ text: l.text, box: b, prio: l.prio });
       }

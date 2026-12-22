@@ -1,0 +1,62 @@
+// The stories, the quiz, the Hindi texts and the city landmarks, for tests/test_explore_js.py.
+import { readFileSync } from "node:fs";
+import { STORIES, helpers } from "../../web/js/ext/explore/stories.js";
+import { judge, questions } from "../../web/js/ext/explore/quizModel.js";
+import { toHindi } from "../../web/js/i18n/index.js";
+import { HI_NAMES } from "../../web/js/i18n/names.hi.js";
+import { UI_HI } from "../../web/js/i18n/ui.hi.js";
+import { makeGrid } from "../../web/js/hex.js";
+import { LANDMARKS, drawLandmark, landmarkOf } from "../../web/js/render/art/landmarks.js";
+
+const read = (f) => JSON.parse(readFileSync(new URL(`../../web/data/${f}.json`, import.meta.url)));
+const raw = read("world"), cities = read("cities"), states = read("states"), search = read("search");
+const lensFile = read("lenses"), lenses = lensFile.lenses || lensFile;
+const w = { raw, grid: makeGrid(raw.grid) };
+const h = helpers({ w, data: { states }, lensById: new Map(lenses.map((l) => [l.id, l])) });
+
+const bad = [];
+for (const s of STORIES) for (const st of s.steps) {
+  const at = `${s.id}: ${st.t[0]}`;
+  if (st.site) {
+    const row = search.rows.find((r) => r[1] === st.site[1]);
+    if (!row) bad.push(`${at}: no site ${st.site[1]}`);
+    else if (Math.hypot(row[5] - st.at[0], row[6] - st.at[1]) > 5) bad.push(`${at}: the map goes elsewhere`);
+  }
+  for (const l of [st.lens, st.lens2]) if (l && !lenses.some((x) => x.id === l)) bad.push(`${at}: no lens ${l}`);
+  const text = typeof st.text === "function" ? st.text(h) : st.text;
+  if (text.length !== 2 || text.some((t) => !t || /NaN|undefined|null|Infinity/.test(t))) bad.push(`${at}: ${text}`);
+  if (st.site?.[0] === "peaks" && !text.every((t) => t.includes(search.rows.find((r) => r[1] === st.site[1])[4].toLocaleString("en-US")))) bad.push(`${at}: the height is not the map's`);
+  const figures = (t) => (t.match(/\d[\d,.–]*\d|\d/g) || []).sort().join(" ");
+  if (figures(text[0]) !== figures(text[1])) bad.push(`${at}: the two languages give different figures: ${figures(text[0])} | ${figures(text[1])}`);
+}
+
+// Every question of a kind can be answered right by clicking the place, and wrong by clicking the sea.
+const sea = raw.owner.findIndex((o) => o < 0), quiz = {};
+for (const kind of ["states", "districts", "cities"]) {
+  const all = questions(w, cities, kind, 1e4, () => 0.5);
+  quiz[kind] = {
+    n: all.length, names: new Set(all.map((q) => `${q.name}|${q.state}`)).size, ten: questions(w, cities, kind, 10).length,
+    unsolvable: all.filter((q) => !judge(w, q, q.cell ?? q.cells[0]).ok).map((q) => q.name),
+    sea: all.some((q) => judge(w, q, sea).ok),
+  };
+}
+const kerala = questions(w, cities, "states", 1e4).find((q) => q.name === "Kerala");
+const inPunjab = raw.owner.indexOf(raw.states.findIndex((s) => s.name === "Punjab"));
+const miss = judge(w, kerala, inPunjab);
+
+const known = new Set(["India", ...states.flatMap((s) => [s.name, ...s.capitals.map((c) => c.name)]), ...read("waters").seas.map((x) => x.name),
+  ...cities.map((c) => c.name), ...search.rows.map((r) => r[2]), ...raw.counties.map((c) => c.name)]);
+// A canvas that accepts everything, and counts the unbalanced save()s.
+let depth = 0;
+const g = new Proxy({}, { get: (_, k) => (k === "save" ? () => depth++ : k === "restore" ? () => depth-- : /Gradient$/.test(String(k)) ? () => ({ addColorStop() {} }) : () => {}), set: () => true });
+const drawn = LANDMARKS.map((id) => drawLandmark(g, id, 0, 0, 20, { detail: 2 }));
+const withArt = cities.filter((c) => landmarkOf(c));
+
+console.log(JSON.stringify({
+  bad, steps: STORIES.map((s) => s.steps.length), quiz, miss: { ok: miss.ok, far: miss.km > 1500, clicked: miss.clicked },
+  strange: Object.keys(HI_NAMES).filter((n) => !known.has(n)), statesWithout: states.filter((s) => !HI_NAMES[s.name]).map((s) => s.name),
+  untranslated: Object.entries({ ...UI_HI, ...HI_NAMES }).filter(([, v]) => !/[\u0900-\u097F]/.test(v)).map(([k]) => k),
+  hindi: ["Share", " Kerala ", "≈ Kerala", "Kerala, Punjab", "Kerala, nowhere known", "123", "केरल"].map(toHindi),
+  repeat: [...Object.values(UI_HI), ...Object.values(HI_NAMES)].filter((v) => { const t = toHindi(v); return t && t !== v; }),
+  landmarks: { drawn: drawn.every(Boolean), depth, cities: withArt.map((c) => c.name).sort(), used: new Set(withArt.map(landmarkOf)).size, all: LANDMARKS.length, spill: landmarkOf({ name: "Delhi", of: {} }) },
+}));

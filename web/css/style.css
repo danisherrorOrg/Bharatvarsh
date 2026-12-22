@@ -508,8 +508,8 @@ body.panel-open #lens-area { right: calc(394px + var(--dock-right, 0px)); }
 /* Top bar steps: js/ui/topbarFit.js measures the bar and adds these classes to <body>, in this order, until it fits. */
 .tb-no-turn .turn { display: none; }
 .tb-no-brand .brand-text { display: none; }
-.tb-short :is(#btn-share, #btn-pedia) .lbl { display: none; }
-.tb-short :is(#btn-share, #btn-pedia) { padding: 4px 7px; }
+.tb-short :is(#btn-share, #btn-pedia, #btn-states) .lbl { display: none; }
+.tb-short :is(#btn-share, #btn-pedia, #btn-states) { padding: 4px 7px; }
 .tb-tight #topbar { gap: 10px; }
 .tb-tight .yields { gap: 7px; }
 .tb-tight .yield { font-size: 13px; gap: 4px; }

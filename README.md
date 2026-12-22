@@ -31,7 +31,8 @@ the same way.
 
 - **The map.** India within its official boundary, on about 4,900 land hexes: snow peaks in Ladakh, dunes in the Thar, salt in the Rann of
   Kutch, crop patchwork on the northern plain, red soil on the Deccan, wet green mountains in the Western Ghats, mangroves
-  in the Sundarbans. Coasts and lakes are smoothed. Cities grow from towns into skylines. All art is drawn in code.
+  in the Sundarbans. Coasts and lakes are smoothed. Cities grow from towns into skylines, and 13 have
+  their landmark in front: India Gate, Howrah Bridge, Charminar, Hawa Mahal and others. All art is drawn in code.
 - **Yields.** The top bar and the city banners show Food, Production, Gold, Science and Culture. Gold is state GDP (GSDP) from
   the RBI Handbook. The others are main workers by industry from the Census of India 2011. Click a yield for a report with
   leaderboards. Money is in ₹ lakh and crore, with a switch that shows US$ beside it.
@@ -76,10 +77,21 @@ the same way.
 - **Advisors.** Docked dashboards for Economy, Prosperity & Homes, Commerce, Energy & Resources, People, Knowledge, Culture and Land,
   each linked both ways with the map. The **Explorer** turns any column of states, cities or 736 districts into
   a table and a scatter plot, and highlights your selection on the map.
+- **Explore** (the compass in the top bar).
+  - Five **guided stories**: along the Ganga, the monsoon, the peaks, the twelve Jyotirlingas, and school and poverty. The
+    statistics in them are worked out from the map's data.
+  - A **quiz**: find ten states, districts or cities on a map with its names hidden.
+  - **Compare two places**: any two states, districts or cities, side by side.
+  - **Two lenses side by side**, with a line to drag between them.
+- **Hindi.** The button हिन्दी (or `?lang=hi` in the address) turns the interface, the stories and the main place names to
+  Hindi. The Almanac, the longer notes and most names of districts and sites are still in English.
 - **Sharing and navigation.**
   - Every view has a link (the URL hash holds it), and share images are rendered off-screen.
   - A welcome card on the first visit says what the map is and where to start.
-  - Search with `/`, by old names too (Bombay, Madras, Calcutta…) and with small misspellings; press `?` for keyboard help.
+  - Search with `/` finds about 24,500 places (every city, district, site, station, river and peak on the map) and the
+    lenses: words in any order, a district or state added ("taj mahal agra"), station and airport codes, old names (Bombay,
+    Madras, Calcutta…), Hindi names of the main places, and small misspellings. A place opens a card with links to read more.
+  - Press `?` for keyboard help.
   - Works on phones.
 - **Art gallery** at `/dev/art.html`: every terrain, city, water, icon, banner and map-layer specimen at four zoom
   levels, for working on the art.
@@ -141,7 +153,7 @@ web/
   js/         main.js (app shell), camera, hex grid (mirrors pipeline/core/hexgrid.py),
               render/ (map layers, banners, off-screen snapshots) and render/art/ (all the tile art),
               ui/ (panels, lenses, Almanac, minimap), app/ (app API, search, sharing, URL state),
-              ext/ (extensions: City View, Advisors, map layers)
+              ext/ (extensions: City View, Advisors, Explore, map layers), i18n/ (Hindi)
   data/       the generated JSON the browser loads
   dev/        the art gallery, the social card and the trailer maker
 data/manual/  tables copied by hand from PDFs, with their sources

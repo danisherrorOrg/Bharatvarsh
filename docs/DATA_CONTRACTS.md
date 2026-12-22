@@ -1067,6 +1067,9 @@ hash), e.g. an advisor's "show roads and rail" button; false if no toggle has th
   negative = zoomed out past it. It is relative so a link frames the same area on any screen size; it is *not* the
   absolute scale (css px per km) that `app.flyTo(x, y, scale)` and `camera.scale` use. Convert with
   `scale = fitScale × 2^z`. `at` is written only once the user (or an extension) has moved the camera.
+* The Explore screens' hash keys: `story` (`ganga.2`, story and step), `compare` (`s:JK,s:KL`; `s:` a state, `d:` a district,
+  `c:` a city) and `lens2` (the lens right of the split line, with `lens` on the left). The language is not in the hash but
+  in the query (`?lang=hi`).
 * When the hash is written: during a fly-to the link names the **destination** right away (within one 350 ms debounce
   of the flight starting); after a pan or wheel zoom it catches up 350 ms after the camera settles; `app.setMode`
   writes it on the next task. Lens, selection and mode changes push a history entry (Back undoes them); camera moves

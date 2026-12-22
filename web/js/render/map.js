@@ -18,6 +18,7 @@ import { drawCityTile, cityTileVisible, cityIsDot, metroSpill } from "./art/city
 import { drawWater, drawRivers, strokeSegs } from "./art/water.js";
 import { lodFor } from "./art/lod.js";
 import { createLabels } from "./labels.js";
+import { lang, placeName } from "../i18n/index.js";
 
 export const OCEAN_BG = OCEAN_DEEP_CSS;
 export { cityIsDot } from "./art/city.js";
@@ -597,11 +598,14 @@ function drawStateLabels(ctx, vp, w, Rpx) {
   // Biggest labels first; a label that would collide with one already placed is dropped.
   const order = [...w.stateLabels].sort((a, b) => b.size - a.size);
   const placed = [];
-  for (const lbl of order) {
+  for (const lbl0 of order) {
+    // In Hindi every state has its whole name: Devanagari has no short forms like "HP", and letter-spacing would break it.
+    const name = lang() === "hi" ? placeName(w.raw.states[lbl0.state].name) : null;
+    const lbl = name ? { ...lbl0, text: name } : lbl0;
     let a = stateLabelAlpha(lbl, Rpx, s);
     if (a < 0.02) continue;
     let px = Math.min(lbl.size * s, 110);
-    const abbr = lbl.text.length <= 3;
+    const abbr = lbl0.text.length <= 3;
     if (abbr) {
       // Small states (DE, RI, CT, NJ, MD, DC...): a modest postal code that must fit the state on screen.
       const extent = Math.sqrt(cells[lbl.state] || 1) * Rpx * 1.6;
@@ -625,8 +629,8 @@ function drawStateLabels(ctx, vp, w, Rpx) {
     ctx.lineWidth = Math.max(abbr ? 2.5 : 1.5, px * 0.07);
     ctx.strokeStyle = `rgba(25,18,10,${(abbr ? 0.6 : 0.45) * a})`;
     ctx.fillStyle = `rgba(255,246,222,${(abbr ? 0.8 : 0.72) * a})`;
-    const gap = px * (abbr ? 0.12 : LABEL_SPACING);
-    if (spaced) {
+    const gap = name ? 0 : px * (abbr ? 0.12 : LABEL_SPACING);
+    if (spaced || name) {
       ctx.letterSpacing = `${gap.toFixed(1)}px`;
       // letterSpacing also adds space after the last glyph; shift by half of it to stay centred.
       ctx.strokeText(lbl.text, gap / 2, 0);

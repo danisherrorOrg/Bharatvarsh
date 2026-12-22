@@ -41,9 +41,9 @@ export const HI_NAMES = {
   Panaji: "पणजी", Leh: "लेह", Kargil: "कारगिल", Dharamshala: "धर्मशाला", Amaravati: "अमरावती", "Port Blair": "पोर्ट ब्लेयर", Kavaratti: "कवरत्ती",
   Daman: "दमन", Gairsain: "गैरसैंण",
 
-  "Taj Mahal": "ताजमहल", "Golden Temple": "स्वर्ण मंदिर", "Red Fort": "लाल किला", "Qutb Minar": "कुतुब मीनार", "India Gate": "इंडिया गेट",
+  "Taj Mahal": "ताजमहल", "Harmandir Sahib": "स्वर्ण मंदिर", "Red Fort": "लाल किला", "Qutb Minar and its Monuments, Delhi": "कुतुब मीनार",
   "Vaishno Devi Temple": "वैष्णो देवी मंदिर", "Kedarnath Temple": "केदारनाथ मंदिर", "Badrinath Temple": "बद्रीनाथ मंदिर", "Kashi Vishwanath Temple": "काशी विश्वनाथ मंदिर",
   Ganga: "गंगा", Yamuna: "यमुना", Narmada: "नर्मदा", Godavari: "गोदावरी", Krishna: "कृष्णा", Kaveri: "कावेरी", Brahmaputra: "ब्रह्मपुत्र", Mahanadi: "महानदी",
-  Himalayas: "हिमालय", Vindhyas: "विंध्य", "Western Ghats": "पश्चिमी घाट", "Eastern Ghats": "पूर्वी घाट",
+  Himalayas: "हिमालय", "Vindhya Range": "विंध्य", "Western Ghats": "पश्चिमी घाट", "Eastern Ghats": "पूर्वी घाट",
   "Arabian Sea": "अरब सागर", "Bay of Bengal": "बंगाल की खाड़ी", "Indian Ocean": "हिंद महासागर", "Andaman Sea": "अंडमान सागर",
 };

@@ -23,6 +23,7 @@ import { withFloodColumn, withFloodLens } from "./floods.js";
 import { withLiveLenses } from "./live.js";
 import { initHelp } from "./app/help.js";
 import { initWelcome } from "./app/welcome.js";
+import { initI18n, lang, setLang } from "./i18n/index.js";
 import { entriesFrom, pickPlace } from "./app/searchIndex.js";
 import { initSiteCard } from "./ui/siteCard.js";
 
@@ -87,6 +88,9 @@ async function main() {
     highlight: null, // {cells?, cities?, states?, resources?, dimOthers?, color?} (render/overlays.js)
     resourceFilter: null, // {types?: Set<typeId>, minValue?: number}, set by advisors
     resourceExclude: new Set(), // resource types switched off in the Map menu (Power plants)
+    lens2: null, split: 0.5, // two lenses side by side (ext/explore/split.js): the second one, and where it starts (0..1 of the map's width)
+    onClick: null, // takes every click on the map while set (the quiz)
+    quiet: false, // no tooltips: the quiz asks for a place and must not name it
     clean: false, // the clean map: terrain, water, forests and borders only, no banners, icons, names or layers
   };
   const states = Array.isArray(statesData) ? statesData : null;
@@ -139,6 +143,8 @@ async function main() {
   // plus a margin. Panning blits it; zooming blits it scaled and re-renders once the camera settles.
   const cache = { cv: document.createElement("canvas"), key: null, vp: null, hits: { resources: [] } };
   const cctx = cache.cv.getContext("2d");
+  const second = { cv: document.createElement("canvas"), ctx: null, w: null, lens: null }; // the second lens's map (state.lens2)
+  second.ctx = second.cv.getContext("2d");
   // Each registered layer's id, visibility and own sig() are part of the key, so toggling or restyling a layer
   // re-renders the cache (and nothing else does).
   // The clean map keeps only the layers that are the land itself (lakes, forests), marked keepClean.
@@ -155,7 +161,7 @@ async function main() {
     return `${l.id}:${vis}:${sig}`;
   }).join(";");
   const cacheKey = () =>
-    `${state.lens?.id ?? "terrain"}|${state.band ? state.band.join(",") : ""}|${showRes() ? 1 : 0}|${state.clean ? 1 : 0}|${dpr}|${cam.w}x${cam.h}` +
+    `${state.lens?.id ?? "terrain"}|${state.lens2?.id ?? ""}|${state.band ? state.band.join(",") : ""}|${showRes() ? 1 : 0}|${state.clean ? 1 : 0}|${dpr}|${cam.w}x${cam.h}` +
     `|${state.selectedCity?.id ?? ""}|${resourceFilterSig(effectiveResourceFilter(state.resourceFilter, state.resourceExclude))}|${layersSig()}`;
 
   // Where the city banners stand on the static layer `vp` (css px of its canvas), so no name is written under one.
@@ -190,6 +196,16 @@ async function main() {
       cities: !state.clean, labels: !state.clean, banners: () => bannerBoxes(vp),
     });
     cache.hits = { resources: hitsOut.resources || [] };
+    if (state.lens2) {
+      // The same view once more in the second lens's colours, on a canvas of its own; draw() shows its right-hand part.
+      second.w ??= Object.create(w); // its own colours, everything else shared
+      if (second.lens !== state.lens2) { applyLens(second.w, state.lens2, null); second.lens = state.lens2; }
+      if (second.cv.width !== W || second.cv.height !== H) { second.cv.width = W; second.cv.height = H; }
+      drawStatic(second.ctx, vp, second.w, {
+        lens: state.lens2, showResources: showRes(), resourceFilter: effectiveResourceFilter(state.resourceFilter, state.resourceExclude),
+        selectedCity: state.selectedCity, layers: shownLayers(), app, cities: !state.clean, labels: !state.clean, banners: () => bannerBoxes(vp),
+      });
+    }
     cache.vp = vp;
     cache.key = cacheKey();
     record(perf.static, performance.now() - t0);
@@ -280,6 +296,14 @@ async function main() {
     ctx.imageSmoothingEnabled = true;
     const [dx, dy] = cam.toScreen(vp.x0, vp.y0);
     ctx.drawImage(cache.cv, dx, dy, vp.cssW * k, vp.cssH * k);
+    if (state.lens2) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(cam.w * state.split, 0, cam.w, cam.h);
+      ctx.clip();
+      ctx.drawImage(second.cv, dx, dy, vp.cssW * k, vp.cssH * k);
+      ctx.restore();
+    }
 
     const s = cam.scale;
     ctx.setTransform(dpr * s, 0, 0, dpr * s, dpr * (cam.w / 2 - cam.x * s), dpr * (cam.h / 2 - cam.y * s));
@@ -757,6 +781,8 @@ async function main() {
     return b;
   };
   setBtn("btn-share", `${icon("share", "🔗", { size: 15 })}<span class="lbl">Share</span>`);
+  const langBtn = setBtn("btn-lang", lang() === "hi" ? "English" : "हिन्दी");
+  if (langBtn) langBtn.onclick = () => { url.flush(); setLang(lang() === "hi" ? "en" : "hi"); };
   setBtn("btn-help", icon("help", "?", { size: 15 }));
   setBtn("btn-pedia", `${icon("pedia", "📖", { size: 16 })}<span class="lbl">Almanac</span>`);
   const searchIc = document.querySelector(".search-ic");
@@ -930,6 +956,7 @@ async function main() {
   const welcome = initWelcome({
     city: () => { const c = cities.find((x) => x.name === "Mumbai") || cities[0]; if (c) selectCity(c, { fly: true }); },
     lens: () => { const l = lensById.get("literacy"); if (l) { setLens(l); dock.remember(l.id); } },
+    story: () => { location.hash = "#story=ganga.1"; },
     advisors: () => app.setMode("advisor", {}),
   });
   document.getElementById("help").addEventListener("click", (e) => {
@@ -1083,6 +1110,11 @@ async function main() {
       state.hoverCell = cell;
       requestDraw();
     }
+    if (state.quiet) {
+      hideTooltip();
+      if (events.has("hover")) emitHover(cell, null, null, mx, my, null);
+      return;
+    }
     const lh = city ? null : hitLayer(mx, my);
     let tip = null;
     if (lh && typeof lh.layer.tooltip === "function") {
@@ -1180,6 +1212,7 @@ async function main() {
         cell, city: city || null, resource, state: owner >= 0 ? owner : null, x: mx, y: my, pointerType: e.pointerType,
         layer: lh?.layer.id ?? null, item: lh?.item ?? null,
       };
+      if (state.onClick) return state.onClick(ev);
       // A static layer's click(item, ev) returning true consumes the click (e.g. opening its own card). It goes
       // before the "mapclick" handlers, except while a mode (City View, advisors) is active: the mode owns clicks.
       const layerClick = () => {
@@ -1344,6 +1377,7 @@ async function main() {
     invalidate() { cache.key = null; invalidateHighlight(); requestDraw(); },
     // a lens whose values changed in place (the live lenses): repaint it if it is on
     refreshLens() {
+      second.lens = null;
       if (!state.lens) return;
       applyLens(w, state.lens, state.band);
       dock.render(state.lens, state.band);
@@ -1413,6 +1447,14 @@ async function main() {
       if (lens && !modes.mode) dock.remember(lens.id);
     },
     setBand,
+    /** Show a second lens on the right-hand part of the map (null: off); at: where it starts, 0..1 of the width. */
+    setSplit(ref, at = state.split) {
+      state.lens2 = ref == null ? null : lensById.get(typeof ref === "string" ? ref : ref.id) || null;
+      state.split = Math.max(0.05, Math.min(0.95, at));
+      if (!state.lens2) { second.cv.width = second.cv.height = 1; second.lens = null; }
+      requestDraw();
+    },
+    setClean,
     flyTo(x, y, scale = cam.scale, ms = 750) { flyToVisible(x, y, scale, ms); },
     fitBounds,
     home() { const h = homeView(); cam.flyTo(h.x, h.y, h.s, 750); userMoved = false; requestDraw(); },
@@ -1462,6 +1504,7 @@ async function main() {
 
   // --- go --------------------------------------------------------------------------------------------------------
   renderTopbar(nation);
+  initI18n();
   initTopbarFit();
   resize();
   setLens(null);

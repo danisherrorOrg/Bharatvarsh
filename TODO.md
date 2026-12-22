@@ -548,7 +548,7 @@ in `world.py`, `terrain.js`, `share.js` and `_resource_util.py`. The rest was fi
       plain, red soil and flat-topped hills on the Deccan, steep green mountains in the Western Ghats, mangroves on
       creeks in the Sundarbans, wooded hills in the Northeast. The Great Basin, Colorado Plateau, centre-pivot and
       cactus art is deleted. The gallery has a new "Regions of India" section with real crops of the map.
-- [ ] **City art (`render/art/city.js`):** optional, not done: cities keep the generic skylines, and Indian wonders still
+- [x] **City art (`render/art/city.js`):** done in Phase 14 for 13 cities; the others keep the generic skylines. Indian wonders still
       reuse the nearest existing motif (`ext/layers/model.js`). "Rail town" has no icon of its own either.
 - [x] **Search (`app/search.js`):** states, districts and cities, with other spellings for about 145 places (Bombay, Madras,
       Calcutta, Bangalore, Gurgaon, Vizag, Trichy…).
@@ -911,7 +911,7 @@ and does not hide it. Extracts by `data/manual/nature/make_nature.py`.
 - [ ] **Age of the water data:** most lake outlines date from around 2000 and the rivers from January 2021, so newer
       reservoirs may be missing.
 - [ ] **Old people data:** much of it is from Census 2011. Replace it when Census 2027 results are published (see Known risks).
-- [ ] **City pictures:** cities use generic skylines, not Indian buildings (the open "City art" item in Phase 7).
+- [x] **City pictures:** 13 cities have a landmark of their own (Phase 14); the others use generic skylines.
 
 **Done when:** each gap is closed, or is noted here as one that no open source can close.
 
@@ -985,12 +985,26 @@ Features were added faster than ways to find and read them, so do this before ad
 
 **New features**
 
-- [ ] **Compare two places** side by side (states, districts or cities).
-- [ ] **Two lenses together:** a swipe or a scatter plot, such as literacy against poverty.
-- [ ] **Guided stories** of 5–6 steps, such as "Follow the Ganga" or "The twelve Jyotirlingas".
-- [ ] **Quiz:** "Find this district".
-- [ ] **Hindi interface**, then other languages.
-- [ ] **Indian city art** for the biggest cities: the open "City art" item in Phase 7.
+- [x] **Compare two places** side by side (states, districts or cities).
+      Done 2026-12-22: in the new Explore menu (`ext/explore/compare.js`), with the advisors' figures; the link keeps
+      the pair.
+- [x] **Two lenses together:** a swipe or a scatter plot, such as literacy against poverty.
+      Done 2026-12-22: two lenses with a line to drag between them (`ext/explore/split.js`). A scatter plot was
+      already in the Explorer advisor.
+- [x] **Guided stories** of 5–6 steps, such as "Follow the Ganga" or "The twelve Jyotirlingas".
+      Done 2026-12-22: five stories of 3–6 steps in English and Hindi: the Ganga, the monsoon, the peaks, the
+      Jyotirlingas, school and poverty. Their statistics are worked out from the map's data.
+- [x] **Quiz:** "Find this district".
+      Done 2026-12-22: ten questions on states, districts or cities, with the map's names hidden while it runs.
+- [x] **Hindi interface**, then other languages.
+      Done 2026-12-22: a language button and `?lang=hi`: buttons, menus, panels, stories, all states, the main cities
+      and places. Still in English: the Almanac, long lens descriptions, the advisors' notes and most names of
+      districts and sites. The texts are in `js/i18n/` and need a reading by a native speaker before release. No other
+      language yet.
+- [x] **Indian city art** for the biggest cities: the open "City art" item in Phase 7.
+      Done 2026-12-22: `render/art/landmarks.js` draws 12 landmarks for 13 cities: Delhi, Mumbai, Kolkata, Chennai,
+      Hyderabad, Bengaluru, Jaipur, Agra, Amritsar, Lucknow, Madurai, Varanasi and Thanjavur. They replace the
+      American capitol that Delhi's tile still had.
 
 **Done when:** each fix is seen working in the browser at phone, laptop and 1920 px widths, each new feature is built or dropped here with
 the reason, and all tests and `pipeline check` pass.

@@ -1,0 +1,207 @@
+// Guided stories: a few steps each, every step a view of the map (a place, a lens, layers) and a few lines about it. The
+// statistics in the text are worked out from the map's own data when the step opens, so they cannot drift from what the map
+// shows; a height is written out, and tests/test_explore_js.py checks it against the map's.
+// A step: {t, text: [English, Hindi] or (h) => [English, Hindi], and what the map does:
+//   site: [layer, id], at: [x, y, css px per km] | home: true | state: "TN", lens, lens2, layers: [switches], circuit}
+import { esc, int } from "../../format.js";
+import { icon } from "../../ui/icon.js";
+import { lang, pick, placeName } from "../../i18n/index.js";
+
+const p = (en, hi) => [en, hi];
+export const STORIES = [
+  {
+    id: "ganga", icon: "r-hydro", t: p("Follow the Ganga", "गंगा के साथ-साथ"), about: p("From the mountains to the sea, in six stops.", "पहाड़ों से समुद्र तक, छह पड़ाव।"),
+    steps: [
+      { t: p("Gangotri", "गंगोत्री"), site: ["heritage", "Q818612"], at: [1515, 836, 4.5], layers: ["heritage", "waters", "mountains"],
+        text: p("The Bhagirathi, one of the two rivers that make the Ganga, comes down from the ice above Gangotri. The temple here is one of the four of the Chota Char Dham.",
+          "गंगा को बनाने वाली दो नदियों में से एक, भागीरथी, गंगोत्री के ऊपर की बर्फ़ से उतरती है। यहां का मंदिर छोटा चार धाम के चार मंदिरों में से एक है।") },
+      { t: p("Devprayag", "देवप्रयाग"), site: ["heritage", "Q27832"], at: [1482, 928, 5], layers: ["heritage", "waters"],
+        text: p("The Bhagirathi meets the Alaknanda at Devprayag. From here on the river is called the Ganga.", "देवप्रयाग में भागीरथी और अलकनंदा मिलती हैं। यहीं से नदी का नाम गंगा होता है।") },
+      { t: p("Haridwar", "हरिद्वार"), site: ["heritage", "Q273030"], at: [1439, 947, 4], layers: ["heritage", "waters"],
+        text: p("At Haridwar the Ganga leaves the mountains for the plain. Look at the hexes change from forest and hills to fields.", "हरिद्वार में गंगा पहाड़ छोड़कर मैदान में आती है। देखिए, षट्भुज जंगल और पहाड़ियों से खेतों में कैसे बदलते हैं।") },
+      { t: p("Triveni Sangam", "त्रिवेणी संगम"), site: ["heritage", "Q2654257"], at: [1799, 1455, 3.5], layers: ["heritage", "waters"],
+        text: p("The Yamuna, which has come past Delhi, Mathura and Agra, joins the Ganga at Prayagraj.", "दिल्ली, मथुरा और आगरा से होकर आई यमुना प्रयागराज में गंगा से मिलती है।") },
+      { t: p("The crowded plain", "घनी आबादी वाला मैदान"), at: [1950, 1430, 0.6], lens: "density", layers: ["waters"],
+        text: (h) => p(`People live close together along the river: Bihar has about ${int(h.density("BR"))} people per km², Rajasthan about ${int(h.density("RJ"))}.`,
+          `नदी के किनारे घनी आबादी है: बिहार में प्रति वर्ग किमी लगभग ${int(h.density("BR"))} लोग हैं, राजस्थान में लगभग ${int(h.density("RJ"))}।`) },
+      { t: p("Gangasagar", "गंगासागर"), site: ["heritage", "Q60626335"], at: [2433, 1867, 3], layers: ["heritage", "waters"],
+        text: p("The Hooghly, the Ganga's western arm, reaches the Bay of Bengal at Sagar Island. The dark green hexes to the east are the mangroves of the Sundarbans.",
+          "गंगा की पश्चिमी शाखा हुगली सागर द्वीप पर बंगाल की खाड़ी में मिलती है। पूर्व के गहरे हरे षट्भुज सुंदरबन के मैंग्रोव हैं।") },
+    ],
+  },
+  {
+    id: "monsoon", icon: "l-rain", t: p("Chase the monsoon", "मानसून के पीछे"), about: p("Where the rain falls, and when.", "बारिश कहां होती है, और कब।"),
+    steps: [
+      { t: p("Wet and dry India", "गीला और सूखा भारत"), home: true, lens: "rainfall", layers: [],
+        text: (h) => p(`Blue is wet, brown is dry. Meghalaya gets about ${int(h.mean("rainfall", "ML"))} mm of rain in an average year, Rajasthan about ${int(h.mean("rainfall", "RJ"))} mm.`,
+          `नीला गीला है, भूरा सूखा। औसत साल में मेघालय में लगभग ${int(h.mean("rainfall", "ML"))} मिमी बारिश होती है, राजस्थान में लगभग ${int(h.mean("rainfall", "RJ"))} मिमी।`) },
+      { t: p("The wall in the west", "पश्चिम की दीवार"), at: [1010, 2550, 0.55], lens: "rainfall", layers: ["mountains"],
+        text: p("The winds of the monsoon come off the Arabian Sea and climb the Western Ghats. The coast and the crest are soaked; the Deccan just behind them stays dry.",
+          "मानसूनी हवाएं अरब सागर से आकर पश्चिमी घाट पर चढ़ती हैं। तट और चोटियां भीग जाती हैं; ठीक पीछे का दक्कन सूखा रह जाता है।") },
+      { t: p("Four months of rain", "बारिश के चार महीने"), home: true, lens: "monsoon", layers: [],
+        text: (h) => p(`This lens shows how much of the year's rain falls from June to September: about ${h.pct(h.mean("monsoon", "GJ"))} in Gujarat.`,
+          `यह लेंस दिखाता है कि साल की कितनी बारिश जून से सितंबर के बीच होती है: गुजरात में लगभग ${h.pct(h.mean("monsoon", "GJ"))}।`) },
+      { t: p("Tamil Nadu waits", "तमिलनाडु का इंतज़ार"), at: [1450, 3000, 0.6], lens: "monsoon", layers: [],
+        text: (h) => p(`Tamil Nadu gets only about ${h.pct(h.mean("monsoon", "TN"))} of its rain in those months. Most of it comes later, with the north-east monsoon of October to December.`,
+          `तमिलनाडु में इन महीनों में केवल लगभग ${h.pct(h.mean("monsoon", "TN"))} बारिश होती है। ज़्यादातर बाद में, अक्टूबर से दिसंबर के उत्तर-पूर्वी मानसून में आती है।`) },
+      { t: p("When it fails", "जब मानसून चूक जाता है"), home: true, lens: "droughts", layers: [],
+        text: (h) => p(`Dry years from 1976 to 2025, with at least a quarter less rain than usual: about ${h.one(h.mean("droughts", "GJ"))} in Gujarat, about ${h.one(h.mean("droughts", "WB"))} in West Bengal.`,
+          `1976 से 2025 के सूखे साल, जब सामान्य से कम से कम एक चौथाई कम बारिश हुई: गुजरात में लगभग ${h.one(h.mean("droughts", "GJ"))}, पश्चिम बंगाल में लगभग ${h.one(h.mean("droughts", "WB"))}।`) },
+    ],
+  },
+  {
+    id: "peaks", icon: "hills", t: p("The roof of India", "भारत की छत"), about: p("Peaks and a pass, from K2 to Anamudi.", "K2 से अनामुडी तक, चोटियां और एक दर्रा।"),
+    steps: [
+      { t: p("K2", "K2"), site: ["peaks", "Q43512"], at: [1300, 297, 3.6], layers: ["mountains"],
+        text: p("The highest peak within India's official boundary is K2 in the Karakoram, 8,611 m. Open its card and choose “See it in 3D”.", "भारत की आधिकारिक सीमा के भीतर सबसे ऊंची चोटी काराकोरम की K2 है, 8,611 मी। उसका कार्ड खोलकर “3D में देखें” चुनें।") },
+      { t: p("Khardung La", "खारदुंग ला"), site: ["peaks", "Q866388"], at: [1397, 473, 3.6], layers: ["mountains", "roads"],
+        text: p("A pass is where a road can get through. Khardung La, 5,359 m, joins Leh to the Nubra valley.", "दर्रा वह जगह है जहां से सड़क निकल सकती है। 5,359 मी ऊंचा खारदुंग ला लेह को नुब्रा घाटी से जोड़ता है।") },
+      { t: p("Nanda Devi", "नंदा देवी"), site: ["peaks", "Q213262"], at: [1614, 905, 3.6], layers: ["mountains"],
+        text: p("Nanda Devi, 7,816 m, stands in Uttarakhand inside a ring of other peaks.", "7,816 मी ऊंची नंदा देवी उत्तराखंड में दूसरी चोटियों के घेरे के बीच खड़ी है।") },
+      { t: p("Kanchenjunga", "कंचनजंगा"), site: ["peaks", "Q82019"], at: [2415, 1191, 3.6], layers: ["mountains"],
+        text: p("Far to the east, on Sikkim's border with Nepal, is Kanchenjunga, 8,586 m: the third-highest mountain in the world.", "दूर पूर्व में, नेपाल से लगी सिक्किम की सीमा पर कंचनजंगा है, 8,586 मी: दुनिया का तीसरा सबसे ऊंचा पर्वत।") },
+      { t: p("Anamudi", "अनामुडी"), site: ["peaks", "Q485550"], at: [1268, 3155, 3.6], layers: ["mountains", "protected"],
+        text: p("The south has heights too. Anamudi in Kerala, 2,695 m, is the highest point of the Western Ghats.", "दक्षिण में भी ऊंचाइयां हैं। केरल की अनामुडी, 2,695 मी, पश्चिमी घाट की सबसे ऊंची चोटी है।") },
+    ],
+  },
+  {
+    id: "jyotirlingas", icon: "l-faith", t: p("The twelve Jyotirlingas", "बारह ज्योतिर्लिंग"), about: p("One pilgrimage across the whole country.", "पूरे देश में फैली एक तीर्थयात्रा।"),
+    steps: [
+      { t: p("Twelve shrines", "बारह मंदिर"), circuit: "jyotirlinga", layers: ["heritage", "waters"],
+        text: p("Twelve temples of Shiva, spread from the Himalaya to the southern tip. Only they are shown now, each with a gold ring.", "शिव के बारह मंदिर, हिमालय से दक्षिणी छोर तक फैले हुए। अभी केवल वही दिखाए गए हैं, हर एक सुनहरे घेरे के साथ।") },
+      { t: p("Somnath", "सोमनाथ"), site: ["heritage", "Q1143887"], at: [618, 1924, 3.5], layers: ["heritage"],
+        text: p("Somnath stands on the shore of the Arabian Sea in Gujarat. It is traditionally counted as the first of the twelve.", "सोमनाथ गुजरात में अरब सागर के तट पर है। परंपरा में इसे बारह में पहला गिना जाता है।") },
+      { t: p("Kedarnath", "केदारनाथ"), site: ["heritage", "Q866014"], at: [1528, 864, 4], layers: ["heritage", "mountains"],
+        text: p("Kedarnath is the highest and the farthest north. Snow closes it for the winter.", "केदारनाथ सबसे ऊंचाई पर और सबसे उत्तर में है। सर्दियों में बर्फ़ के कारण यह बंद रहता है।") },
+      { t: p("Kashi Vishwanath", "काशी विश्वनाथ"), site: ["heritage", "Q3675"], at: [1911, 1469, 4], layers: ["heritage", "waters"],
+        text: p("Kashi Vishwanath is in Varanasi, on the bank of the Ganga.", "काशी विश्वनाथ वाराणसी में गंगा के तट पर है।") },
+      { t: p("Rameswaram", "रामेश्वरम"), site: ["heritage", "Q14565670"], at: [1514, 3258, 3.5], layers: ["heritage"],
+        text: p("Ramanathaswamy at Rameswaram, on an island off Tamil Nadu, is the farthest south.", "तमिलनाडु के पास एक द्वीप पर रामेश्वरम का रामनाथस्वामी मंदिर सबसे दक्षिण में है।") },
+    ],
+  },
+  {
+    id: "school", icon: "l-degrees", t: p("School and poverty", "पढ़ाई और ग़रीबी"), about: p("Two lenses on one map.", "एक नक्शे पर दो लेंस।"),
+    steps: [
+      { t: p("Who can read", "कौन पढ़ सकता है"), home: true, lens: "literacy", layers: [],
+        text: (h) => { const r = h.states("literacy"); return p(`Light is high. In 2011 ${h.pct(r[0].v)} of people aged 7 and over could read and write in ${esc(r[0].name)}, ${h.pct(r.at(-1).v)} in ${esc(r.at(-1).name)}.`,
+          `हल्का रंग ज़्यादा है। 2011 में 7 साल और उससे बड़े लोगों में से ${esc(placeName(r[0].name))} में ${h.pct(r[0].v)} पढ़-लिख सकते थे, ${esc(placeName(r.at(-1).name))} में ${h.pct(r.at(-1).v)}।`); } },
+      { t: p("Drag the line", "रेखा खींचें"), home: true, lens: "literacy", lens2: "mpi_poor", layers: [],
+        text: p("Literacy is on the left of the line, poverty on the right. Drag it across the plain of the Ganga: many of the places with least reading in 2011 were still among the poorest in 2019–21. Two maps that look alike do not show that one thing causes the other.",
+          "रेखा के बाईं ओर साक्षरता है, दाईं ओर ग़रीबी। इसे गंगा के मैदान पर खींचें: 2011 में सबसे कम साक्षरता वाली कई जगहें 2019–21 में भी सबसे ग़रीब थीं। दो नक्शों का मिलता-जुलता दिखना यह नहीं बताता कि एक चीज़ दूसरी का कारण है।") },
+      { t: p("The hill states", "पहाड़ी राज्य"), at: [2950, 1330, 0.65], lens: "literacy", layers: [],
+        text: (h) => p(`Averages hide a lot. In the north-east, Mizoram reached ${h.pct(h.state("MZ").literacy)}, Arunachal Pradesh ${h.pct(h.state("AR").literacy)}.`,
+          `औसत बहुत कुछ छिपा लेता है। पूर्वोत्तर में मिज़ोरम ${h.pct(h.state("MZ").literacy)} तक पहुंचा, अरुणाचल प्रदेश ${h.pct(h.state("AR").literacy)}।`) },
+    ],
+  },
+];
+
+/** Figures for the texts, from the data on the map. Exported for the tests. */
+export function helpers(app) {
+  const { owner, states } = app.w.raw, idx = (a) => states.findIndex((s) => s.abbr === a);
+  const st = app.data.states || [], byAbbr = (a) => st.find((s) => s.abbr === a) || {};
+  const h = {
+    pct: (v) => `${Math.round(v * 100)}%`, one: (v) => (Math.round(v * 10) / 10).toString(), state: byAbbr,
+    /** Mean of a lens over a state's hexes. */
+    mean(id, abbr) {
+      const values = app.lensById.get(id)?.values || [], k = idx(abbr);
+      let n = 0, sum = 0;
+      for (let i = 0; i < values.length; i++) if (owner[i] === k && values[i] != null) { n++; sum += values[i]; }
+      return n ? sum / n : NaN;
+    },
+    /** People of 2011 per km² of the state's hexes. */
+    density(abbr) {
+      const k = idx(abbr), R = app.w.grid.R, hex = (3 * Math.sqrt(3) / 2) * R * R;
+      return Math.round(byAbbr(abbr).population / (owner.filter((o) => o === k).length * hex) / 10) * 10;
+    },
+    states: (key) => st.filter((s) => s[key] != null).map((s) => ({ name: s.name, v: s[key] })).sort((a, b) => b.v - a.v),
+  };
+  return h;
+}
+
+export function setup(app, { opened }) {
+  const el = document.createElement("section");
+  el.className = "panel guide story";
+  el.hidden = true;
+  el.setAttribute("role", "region");
+  el.setAttribute("aria-label", "Guided story");
+  document.body.appendChild(el);
+  const h = helpers(app), say = (pair) => pair[lang() === "hi" ? 1 : 0];
+  let isOpen = false, story = null, k = 0, before = null, token = 0;
+  const shut = `<button type="button" class="icon-btn sc-close" data-close aria-label="Leave the story (Esc)">${icon("close", "✕", { size: 12 })}</button>`;
+
+  function list() {
+    story = null;
+    el.innerHTML = `${shut}<div class="gd-kind">${pick("Guided stories", "कहानियां")}</div><h2>${pick("Pick a story", "एक कहानी चुनें")}</h2>
+      ${STORIES.map((s) => `<button type="button" class="wl-step" data-story="${s.id}"><span class="wl-ic">${icon(s.icon, "•", { size: 18 })}</span><span><b>${esc(say(s.t))}</b><small>${esc(say(s.about))}</small></span></button>`).join("")}`;
+    el.querySelector("[data-story]").focus({ preventScroll: true });
+    app.hash.update();
+  }
+  async function step(i, { focus = true } = {}) {
+    k = Math.max(0, Math.min(story.steps.length - 1, i));
+    const s = story.steps[k], me = ++token, n = story.steps.length;
+    const text = typeof s.text === "function" ? s.text(h) : s.text;
+    el.innerHTML = `${shut}<div class="gd-kind">${esc(say(story.t))} · ${k + 1} / ${n}</div><h2>${esc(say(s.t))}</h2><p>${say(text)}</p>
+      <div class="gd-dots" aria-hidden="true">${story.steps.map((_, j) => `<i class="${j === k ? "on" : ""}"></i>`).join("")}</div>
+      <div class="sc-row"><button type="button" class="btn" data-go="-1" ${k ? "" : "disabled"}>${pick("Back", "पीछे")}</button>
+      ${k + 1 < n ? `<button type="button" class="btn" data-go="1">${pick("Next", "आगे")}</button>` : `<button type="button" class="btn" data-list>${pick("More stories", "और कहानियां")}</button>`}</div>`;
+    if (focus) el.querySelector("[data-go='1'], [data-list]")?.focus({ preventScroll: true });
+    app.clearSelection();
+    app.siteCard.close();
+    app.circuit?.clear();
+    if (app.explore?.split.isOpen && !s.lens2) app.explore.split.close();
+    app.setLens(s.lens || null);
+    app.ui.setMapLayers(s.layers || []);
+    app.hash.update();
+    if (s.lens2) app.explore.split.show(s.lens, s.lens2);
+    if (s.home) app.home();
+    if (s.at) app.flyTo(...s.at, 1400);
+    if (s.circuit) await app.pickers.circuit(s.circuit);
+    // The pin and the card come when the flight has landed (the card itself waits for its layer's file).
+    if (s.site) { await new Promise((r) => setTimeout(r, 1500)); if (me === token && isOpen) app.openSite(...s.site); }
+  }
+  el.addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    if ("close" in b.dataset) close();
+    else if ("list" in b.dataset) list();
+    else if (b.dataset.story) { story = STORIES.find((s) => s.id === b.dataset.story); step(0); }
+    else if (b.dataset.go) step(k + +b.dataset.go);
+  });
+  el.addEventListener("keydown", (e) => {
+    const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    if (d && story) { e.preventDefault(); step(k + d); }
+  });
+  function show() {
+    opened();
+    if (!isOpen) before = { lens: app.state.lens?.id ?? null, layers: app.ui.mapToggles().filter((t) => t.on).map((t) => t.id) };
+    isOpen = true;
+    el.hidden = false;
+    document.body.classList.add("guide-on");
+  }
+  function open() { show(); list(); }
+  function close() {
+    if (!isOpen) return;
+    isOpen = false;
+    token++;
+    el.hidden = true;
+    story = null;
+    document.body.classList.remove("guide-on");
+    app.siteCard.close();
+    app.circuit?.clear();
+    if (app.explore?.split.isOpen) app.explore.split.close();
+    app.setLens(before.lens);
+    app.ui.setMapLayers(before.layers);
+    app.hash.update();
+  }
+  app.hash.register("story", {
+    get: () => (isOpen && story ? `${story.id}.${k + 1}` : null),
+    set: (v) => {
+      const [id, n] = String(v || "").split("."), s = STORIES.find((x) => x.id === id);
+      if (!s) { if (!v) close(); return; }
+      if (isOpen && story === s && k === (+n || 1) - 1) return;
+      const go = () => { show(); story = s; step((+n || 1) - 1, { focus: false }); };
+      app.extensions ? go() : app.on("extensions", () => { go(); });
+    },
+  });
+  return { open, close, get isOpen() { return isOpen; }, get inStory() { return isOpen && !!story; } };
+}

@@ -21,6 +21,8 @@ const ROWS = [
     [["Legend"], "Hover or drag the scale to show only that range"],
     [["R"], "Show or hide resources"],
     [["C"], "Clean map: hide every marking, or show them again"],
+    [["Compass"], "Stories, a quiz, two places or two lenses side by side"],
+    [["हिन्दी"], "The interface in Hindi, and back (on a phone: in the compass menu)"],
     [["Drag on minimap"], "Draw a box to show that area"],
   ]],
   ["Panels", [

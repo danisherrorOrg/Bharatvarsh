@@ -23,6 +23,7 @@ import { drawIcon, hasIcon } from "../icons.js";
 import { compact, popShort } from "../ext/cityView/fmt.js"; // format.js plus a 1000K → 1.0M roll-over fix
 import { isCapital } from "../world.js";
 import { cityIsDot } from "./art/city.js";
+import { placeName, toHindi, lang } from "../i18n/index.js";
 
 const SERIF = '"Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif';
 const SANS = "-apple-system, system-ui, sans-serif";
@@ -136,7 +137,7 @@ function measure(ctx, city, yields, nation, L) {
   let m = metrics.get(key);
   if (m && m.nation === nation && m.yields === yields && m.cityRef === city.name + city.population) return m;
   ctx.save();
-  const runs = smallCapRuns(city.name);
+  const runs = smallCapRuns(placeName(city.name));
   let nameW = 0;
   for (const r of runs) {
     ctx.font = r.big ? L.big : L.small;

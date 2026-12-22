@@ -1,0 +1,73 @@
+/* The Explore menu (ext/explore): stories, the quiz, comparing two places, two lenses side by side. */
+.ex-pop { position: fixed; z-index: 40; width: min(320px, calc(100vw - 16px)); padding: 8px; }
+.ex-pop .wl-step:last-child { margin-bottom: 0; }
+.ex-lang { display: none; }
+
+/* The card of a story or the quiz: over the sea at the left, where the site card would be; the site card moves under it. */
+.guide { position: fixed; z-index: 13; top: calc(var(--topbar-h) + 12px); left: 12px; width: 320px; max-height: calc(100vh - var(--topbar-h) - 280px); overflow-y: auto;
+  padding: 14px 16px; font-size: 14px; line-height: 1.5; }
+.guide h2 { margin: 2px 26px 6px 0; font: normal 21px/1.2 var(--serif); color: var(--gold-bright); }
+.guide h2.good { color: #9be88f; }
+.guide h2.bad { color: #ffb08a; }
+.guide p { margin: 0 0 8px; }
+.gd-kind { padding-right: 28px; font: normal 11.5px var(--serif); letter-spacing: .08em; color: var(--gold); }
+.gd-dots { display: flex; gap: 6px; margin: 8px 0 0; }
+.gd-dots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(201,164,92,.35); }
+.gd-dots i.on { background: var(--gold-bright); }
+.guide .btn[disabled] { opacity: .4; cursor: default; }
+.qz-best { margin-left: auto; font-size: 12px; color: var(--ink-dim); white-space: nowrap; }
+body.guide-on .welcome { display: none; }
+body.guide-on .site-card { left: 344px; width: 280px; }
+body.quiz-on :is(#lens-area, #minimap-wrap, .minimap-toggle) { display: none; }
+
+/* Two lenses side by side */
+.split-bar { position: fixed; z-index: 13; top: calc(var(--topbar-h) + 12px); left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; padding: 6px 8px; }
+.split-bar select { max-width: 190px; padding: 4px 6px; font: 13px var(--sans); color: var(--ink); background: #1b2838; border: 1px solid var(--line); border-radius: 4px; }
+.split-bar .icon-btn { width: 24px; height: 24px; flex: none; }
+.split-line { position: fixed; z-index: 9; top: var(--topbar-h); bottom: 0; width: 24px; margin-left: -12px; cursor: ew-resize; touch-action: none; }
+.split-line::before { content: ""; position: absolute; left: 10.5px; top: 0; bottom: 0; width: 3px; background: var(--gold-bright); box-shadow: 0 0 6px rgba(0,0,0,.8); }
+.split-line span { position: absolute; top: 45%; left: -6px; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; font-size: 18px; color: #1a1208; background: var(--gold-bright); box-shadow: 0 2px 8px rgba(0,0,0,.6); }
+.split-key { position: fixed; z-index: 9; top: calc(var(--topbar-h) + 64px); width: 190px; padding: 7px 9px; font-size: 12px; pointer-events: none; }
+.split-key b { font: normal 14px var(--serif); color: var(--gold-bright); }
+.split-key i { display: block; height: 9px; margin-top: 5px; border-radius: 2px; }
+.split-ends { display: flex; justify-content: space-between; margin-top: 2px; font-size: 11px; color: var(--ink-dim); }
+
+/* Two places side by side */
+.cmp-panel { position: fixed; z-index: 13; top: calc(var(--topbar-h) + 12px); right: 12px; bottom: 12px; width: min(520px, calc(100vw - 24px)); padding: 14px 16px 0; display: flex; flex-direction: column; font-size: 13px; }
+.cmp-panel h2 { margin: 0 0 10px; font: normal 21px/1.2 var(--serif); color: var(--gold-bright); }
+.cmp-close { position: absolute; top: 12px; right: 12px; }
+.cmp-head { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; margin-bottom: 8px; }
+.cmp-side { position: relative; min-width: 0; }
+.cmp-side input { width: 100%; padding: 6px 8px; font: 13.5px var(--sans); color: var(--ink); background: rgba(0,0,0,.35); border: 2px solid var(--c); border-radius: 5px; text-overflow: ellipsis; }
+.cmp-list { position: absolute; z-index: 3; left: 0; right: 0; top: calc(100% + 4px); padding: 4px; max-height: 300px; overflow-y: auto; }
+.cmp-body { overflow-y: auto; flex: 1; padding-bottom: 12px; margin-right: -10px; padding-right: 10px; }
+.cmp-panel table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.cmp-panel th { padding: 10px 0 3px; font: normal 11px var(--serif); letter-spacing: .16em; text-transform: uppercase; color: var(--gold); text-align: center; }
+.cmp-panel td { padding: 4px 4px; border-bottom: 1px solid rgba(201,164,92,.16); vertical-align: middle; }
+.cmp-f { width: 36%; text-align: center; color: var(--ink-dim); font-size: 12px; line-height: 1.25; }
+.cmp-v { width: 32%; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.cmp-v.none { font-weight: 400; color: var(--ink-dim); }
+.cmp-v i { display: block; height: 4px; margin-top: 3px; border-radius: 2px; }
+.cmp-v.l { text-align: right; }
+.cmp-v.l i { margin-left: auto; background: var(--a); }
+.cmp-v.r i { background: var(--b); }
+body.cmp-on #lens-area { right: 546px; }
+body.cmp-on :is(.welcome, #legend) { display: none; }
+
+@media (max-width: 1000px) { body.guide-on .site-card { display: none; } }
+@media (max-width: 700px) {
+  #btn-lang { display: none; }
+  .ex-lang { display: flex; }
+  .guide { top: auto; left: 8px; right: 8px; bottom: 62px; width: auto; max-height: 44vh; }
+  body.quiz-on .guide { bottom: 10px; }
+  body.guide-on :is(#legend, .minimap-toggle) { display: none; }
+  .split-bar { left: 8px; right: 8px; transform: none; justify-content: center; }
+  .split-bar select { min-width: 0; flex: 1; }
+  .split-key { width: 132px; }
+  body.split-on :is(#legend, .minimap-toggle) { display: none; }
+  .cmp-panel { top: auto; left: 0; right: 0; bottom: 0; width: auto; height: 62dvh; border-radius: 14px 14px 0 0; z-index: 25; }
+  body.cmp-on #lens-area { right: 0; }
+}
+
+/* Devanagari is written joined up: letter-spacing would pull its letters apart. */
+html[lang="hi"] * { letter-spacing: 0 !important; }

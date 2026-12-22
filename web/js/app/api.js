@@ -351,7 +351,7 @@ export function createUi(app, { toast, onLayout }) {
     b.innerHTML = `${glyph}${label ? `<span class="lbl">${esc(label)}</span>` : ""}`;
     if (onClick) b.addEventListener("click", (e) => onClick(e, b));
     // Extension buttons go before the built-in ones (Share, Help, Almanac), in the order they were added.
-    const firstBuiltIn = host.querySelector("#btn-share") || host.firstChild;
+    const firstBuiltIn = host.querySelector("#btn-lang") || host.firstChild;
     host.insertBefore(b, firstBuiltIn);
     return b;
   }
