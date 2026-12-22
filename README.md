@@ -62,6 +62,10 @@ the same way.
   reserves and 305 named forests (191 reserved or protected) from OpenStreetMap; which of 22 animals (tiger, Asiatic lion, rhino,
   elephant, gaur and others) have been seen in each park, from open GBIF records; and 194 zoos, safari parks and botanical gardens
   and 606 city parks. Search an animal to see where it has been seen. Four switches in the **Map** menu.
+- **Pilgrimage and heritage.** 7,918 temples, mosques, dargahs, gurdwaras, churches, Jain and Buddhist sites, ashrams, forts,
+  palaces and monuments from Wikidata: every one with an English Wikipedia article, and the 4,611 the Archaeological Survey of
+  India catalogues. They are coloured by faith (forts and monuments in stone), and the best known show first. Search a pilgrimage
+  circuit (the twelve Jyotirlingas, Char Dham, Chota Char Dham, Panj Takht, the Buddhist holy sites) to see only its sites.
 - **City View.** Click a city:
   - Its **citizens** appear as rows of little figures by industry, age and education.
   - Its **districts** come from what its workers specialise in: Campus, Commercial hub, Industrial zone, Government plaza and
@@ -228,6 +232,7 @@ files, URLs, checksums and caveats.
 | CRU TS 4.10 monthly precipitation, 1901–2025 | Climatic Research Unit, University of East Anglia | Droughts |
 | Canals and waterfalls | © OpenStreetMap contributors (ODbL), Wikidata (CC0) | Canals, waterfalls |
 | Railway stations with an Indian Railways code | Wikidata (CC0) | Stations |
+| Places of worship, forts, palaces, ASI monuments; pilgrimage circuits | Wikidata (CC0); circuits from Wikipedia's lists | Pilgrimage and heritage |
 | Metro lines and stations, ports and harbours | © OpenStreetMap contributors (ODbL), Wikidata (CC0) | Metros, harbours |
 | Geography regions, 1:10m | Natural Earth | Names of mountain ranges and plateaus |
 | Global Power Plant Database v1.3 | World Resources Institute | Power plants |

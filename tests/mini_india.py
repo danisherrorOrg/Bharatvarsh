@@ -253,6 +253,18 @@ def interims() -> dict[str, dict]:
         "terrain_tiles": {"zoom": 9, "grid": 3, "step_km": 1.0, "half_km": 1.0, "peaks": {
             q: {"summit_m": top, "h": [top - 300, top - 200, top - 300, top - 100, top, top - 100, -20, top - 200, top - 300]}
             for q, top in (("Q10", 990), ("Q11", 395), ("Q12", 280))}},
+        # Heritage: a temple on a circuit in Khammam, a fort a little off Visakhapatnam's coast (the nearest land hex's
+        # state), a better-known mosque, and a stupa in Sri Lanka, with no Indian land near (left out).
+        "wikidata_heritage": {"circuits": [{"id": "jyotirlinga", "name": "The twelve Jyotirlingas", "faith": "Hindu",
+                                            "source": "https://en.wikipedia.org/wiki/Jyotirlinga"}],
+                              "sites": [{"id": "Q30", "name": "Khammam Temple", "kind": "temple", "lon": 80.15, "lat": 17.25,
+                                         "sitelinks": 3, "en": True, "asi": None, "whs": False, "circuits": ["jyotirlinga"]},
+                                        {"id": "Q31", "name": "Sea Fort", "kind": "fort", "lon": 83.42, "lat": 17.6,
+                                         "sitelinks": 1, "en": False, "asi": "N-AP-1", "whs": False, "circuits": []},
+                                        {"id": "Q32", "name": "Vizag Mosque", "kind": "mosque", "lon": 83.2, "lat": 17.7,
+                                         "sitelinks": 9, "en": True, "asi": None, "whs": True, "circuits": []},
+                                        {"id": "Q33", "name": "Lanka Stupa", "kind": "buddhist", "lon": 80.7, "lat": 7.3,
+                                         "sitelinks": 20, "en": True, "asi": None, "whs": False, "circuits": []}]},
         "natural_earth_regions": {"regions": [
             {"name": "Papi Hills", "kind": "range", "wikidata": None, "scalerank": 4, "rings": rect(80.6, 82.0, 17.4, 17.6)},
             {"name": "Lanka Hills", "kind": "range", "wikidata": None, "scalerank": 4, "rings": rect(80.4, 81.2, 6.8, 8.0)}]},

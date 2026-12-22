@@ -193,6 +193,14 @@ class MiniIndiaTest(unittest.TestCase):
         self.assertLess(abs(r["angle"]), 0.1)  # it runs west to east
         self.assertAlmostEqual(r["length_km"], 140, delta=15)
 
+    def test_heritage(self):
+        doc = self.doc["heritage"]
+        rows = [dict(zip(doc["columns"], r)) for r in doc["sites"]]
+        self.assertEqual([(r["name"], r["state"], r["circuits"]) for r in rows],  # most Wikipedias first, Sri Lanka left out
+                         [("Vizag Mosque", "AP", []), ("Khammam Temple", "TS", ["jyotirlinga"]), ("Sea Fort", "AP", [])])
+        self.assertEqual((rows[0]["whs"], rows[2]["asi"]), (True, "N-AP-1"))
+        self.assertEqual([c["id"] for c in doc["circuits"]], ["jyotirlinga"])
+
     def test_terrain3d(self):
         doc = self.doc["terrain3d"]
         self.assertEqual(doc["peaks"], {"Q10": 990, "Q11": 395, "Q12": 280})

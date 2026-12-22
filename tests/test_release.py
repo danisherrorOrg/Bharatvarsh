@@ -84,7 +84,7 @@ class Provenance(unittest.TestCase):
         named = {lens["source"] for lens in load("lenses.json")["lenses"]}
         named |= {t["source"] for t in load("resources.json")["types"]}
         for f in ("infrastructure.json", "wonders.json", "citizens.json", "districts.json", "waters.json", "mountains.json",
-                  "nature.json", "transport.json", "towns.json"):
+                  "nature.json", "transport.json", "towns.json", "heritage.json"):
             named |= set(load(f)["sources"])
         # counties.json also names two steps of the pipeline itself: which 2011 districts, and which city
         named |= {f["source"] for f in load("counties.json")["fields"]} - {"census_districts", "cities.json"}

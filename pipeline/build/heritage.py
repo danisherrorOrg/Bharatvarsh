@@ -1,0 +1,92 @@
+"""Pilgrimage and heritage sites: places of worship, forts, palaces and protected monuments (Wikidata) → heritage.json.
+
+Drawn over the hexes and never changing them. Every site of `wikidata_heritage` is kept at its true position, with the
+state of India's official outline it lies in (a point just off the outline, on a coast, takes the state of the nearest
+Indian land hex within two hexes; one with none is left out and counted). Sites are ordered by how many Wikipedias have
+an article on them, so the front end draws the best known first.
+
+The World Heritage Sites themselves are wonders.json's; a site here that Wikidata lists as one, or as part of one, is
+marked `whs` and is not a second wonder.
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from ..core.store import load_interim, write_web
+from .sites import Sites
+
+REQUIRES = ["_world", "india_boundaries", "wikidata_heritage"]
+PRODUCES = ["heritage.json"]
+
+COLUMNS = ["id", "name", "kind", "sitelinks", "state", "x", "y", "asi", "whs", "circuits"]
+# kind → (label, group). Groups: the faith of a place of worship, or "heritage" for a fort, palace, tomb or monument.
+KINDS = {
+    "temple": ("Temple", "hindu"), "mosque": ("Mosque", "muslim"), "dargah": ("Dargah", "muslim"),
+    "gurdwara": ("Gurdwara", "sikh"), "church": ("Church", "christian"), "buddhist": ("Buddhist site", "buddhist"),
+    "ashram": ("Ashram", "hindu"), "jain": ("Jain temple", "jain"), "synagogue": ("Synagogue", "jewish"), "fort": ("Fort", "heritage"),
+    "palace": ("Palace", "heritage"), "tomb": ("Tomb", "heritage"), "monument": ("Monument", "heritage"),
+}
+
+
+def build() -> None:
+    sites = Sites(load_interim("_world"), cities=[])
+    src = load_interim("wikidata_heritage")
+    rows, off = [], []
+    for s in src["sites"]:
+        x, y = sites.proj(s["lon"], s["lat"])
+        k = sites.state_of(x, y)
+        if k < 0:
+            cell = sites.land_cell(x, y, 2)
+            if cell < 0:
+                off.append(s["name"])
+                continue
+            k = sites.owner[cell]
+        rows.append([s["id"], s["name"], s["kind"], s["sitelinks"], sites.abbrs[k], round(x, 2), round(y, 2), s["asi"],
+                     s["whs"], s["circuits"]])
+    rows.sort(key=lambda r: (-r[3], r[1], r[0]))
+    count = {k: sum(1 for r in rows if r[2] == k) for k in KINDS}
+    print(f"    {len(rows)} sites (" + ", ".join(f"{n} {k}" for k, n in count.items() if n) + ")"
+          + (f"; left out, no Indian land near: {off}" if off else ""))
+    write_web("heritage.json", {
+        "version": 1, "vintage": src.get("vintage", "Wikidata, December 2026"), "sources": ["wikidata_heritage"],
+        "columns": COLUMNS,
+        "kinds": {k: {"label": label, "group": group} for k, (label, group) in KINDS.items()},
+        "circuits": src["circuits"],
+        "rules": {
+            "sites": "Every temple, ashram, mosque, dargah, gurdwara, church, synagogue, Jain and Buddhist site, fort and palace inside "
+                     "India's official boundary that has an article in the English Wikipedia, and every monument the "
+                     "Archaeological Survey of India has catalogued (Wikidata's ASI monument ID), as Wikidata's volunteers "
+                     "have recorded them. Those with articles in the most Wikipedias are drawn first; more appear as you zoom in.",
+            "circuits": "The members of five pilgrimage circuits as their Wikipedia articles list them. Where tradition "
+                        "disputes a Jyotirlinga's place (Vaidyanath, Nageshvara), the site Wikipedia lists first is used."},
+        "sites": rows})
+
+
+def check(web_dir: Path) -> list[tuple[str, str]]:
+    path = Path(web_dir) / "heritage.json"
+    if not path.exists():
+        return [("NOTE", "heritage.json missing; heritage sites not checked")]
+    d, w = json.loads(path.read_text()), json.loads((Path(web_dir) / "world.json").read_text())
+    if d.get("version") != 1 or d.get("columns") != COLUMNS or set(d.get("kinds") or {}) != set(KINDS):
+        return [("FAIL", "heritage.json: version, columns or kinds are not the contract's")]
+    abbrs = {s["abbr"] for s in w["states"]}
+    circuits = {c["id"] for c in d.get("circuits") or []}
+    rows = d.get("sites") or []
+    bad = [r[1] if len(r) > 1 else r for r in rows
+           if not (len(r) == len(COLUMNS) and r[1] and r[2] in KINDS and isinstance(r[3], int) and r[4] in abbrs
+                   and 0 <= r[5] <= w["width"] and 0 <= r[6] <= w["height"] and (r[7] is None or isinstance(r[7], str))
+                   and isinstance(r[8], bool) and isinstance(r[9], list) and set(r[9]) <= circuits)]
+    if len({r[0] for r in rows}) != len(rows):
+        bad.append("(ids repeat)")
+    links = [r[3] for r in rows if len(r) > 3]
+    if links != sorted(links, reverse=True):  # the front end draws the first ones first
+        bad.append("(not most Wikipedias first)")
+    out = [("FAIL", f"heritage.json: {len(bad)} malformed sites ({bad[:5]})") if bad
+           else ("PASS", f"heritage.json: {len(rows)} sites well formed, most Wikipedias first")]
+    members = {c: sum(1 for r in rows if c in r[9]) for c in circuits}
+    empty = [c for c, n in members.items() if n == 0]
+    out.append(("FAIL", f"heritage.json: circuits with no site: {empty}") if empty
+               else ("PASS", "heritage.json: pilgrimage circuits " + ", ".join(f"{c} {n}" for c, n in members.items())))
+    return out

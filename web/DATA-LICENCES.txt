@@ -205,6 +205,9 @@ None of these publishers endorses Bharatvarsh.
    [metal_mines]       Some mine positions: Mineral Resources Data System, U.S. Geological Survey.
    [dams]              Most dams, with their heights: Wikidata (CC0). The rest are OpenStreetMap's (ODbL, section 1).
    [wikidata_mountains] Peaks and mountain passes, with their heights: Wikidata (CC0).
+   [wikidata_heritage] Temples, mosques, gurdwaras, churches, forts, palaces and ASI-protected monuments, with their
+                       positions, kinds and ASI numbers: Wikidata (CC0). The members of the pilgrimage circuits were
+                       read from the English Wikipedia's articles on them (a list of names, not their text).
    [wikidata_stations] Railway stations, their codes and positions: Wikidata (CC0). The ports in transport.json whose id
                        starts with "Q" are Wikidata's too.
    Most positions of coalfields, and some of parks, ports and institutions, are from Wikidata (CC0).

@@ -126,7 +126,7 @@ async function main() {
     url.schedule();
   });
   const pedia = initPedia({ world, nation, lenses: lensFile, sources: sources || [], w, resources, states, waters: () => app.waters, mountains: () => app.mountains,
-    nature: () => app.nature });
+    nature: () => app.nature, heritage: () => app.heritage });
   const help = initHelp();
 
   // --- static layer cache ----------------------------------------------------------------------------------------

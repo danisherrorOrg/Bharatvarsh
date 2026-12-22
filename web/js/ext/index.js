@@ -5,10 +5,11 @@
 // layers/: static map layers (roads, rail, ports, airports, wonders) and their toggles. waters/: lakes, rivers, seas.
 // mountains/: peaks, passes and the names of ranges. nature/: forests, protected areas, wildlife, zoos and gardens.
 // transport/: railway stations, metro systems, smaller ports and fishing harbours. towns/: towns of 15,000 people or more.
+// heritage/: temples, mosques, gurdwaras, churches, forts, palaces, protected monuments and pilgrimage circuits.
 // capitals/: the state and UT capitals on the map, and the States & UTs list in the top bar.
 // live/: the weather and air of each city now (after cityView, whose city panel it adds to).
 const MODULES = ["./cityView/index.js", "./advisors/index.js", "./layers/index.js", "./waters/index.js", "./mountains/index.js",
-  "./nature/index.js", "./towns/index.js", "./transport/index.js", "./capitals/index.js", "./live/index.js"];
+  "./nature/index.js", "./towns/index.js", "./heritage/index.js", "./transport/index.js", "./capitals/index.js", "./live/index.js"];
 
 export async function installExtensions(app, list = MODULES) {
   const loads = list.map((spec) => import(spec).then((m) => ({ m }), (err) => ({ err })));

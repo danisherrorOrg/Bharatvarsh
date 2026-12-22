@@ -74,7 +74,7 @@ INDIA = {
                  ("mountains.json", "ranges"): 10, ("nature.json", "areas"): 450, ("nature.json", "forests"): 250,
                  ("nature.json", "animals"): 18, ("nature.json", "zoos"): 600, ("transport.json", "stations"): 4000,
                  ("transport.json", "metros"): 20, ("transport.json", "harbours"): 80,
-                 ("towns.json", "towns"): 2000, ("waters.json", "canals"): 250, ("waters.json", "falls"): 350},
+                 ("towns.json", "towns"): 2000, ("heritage.json", "sites"): 7000, ("waters.json", "canals"): 250, ("waters.json", "falls"): 350},
     "lenses": ["density", "decadal_growth", "urban", "sex_ratio", "sc", "st", "literacy", "religion", "hindu", "muslim",
                "christian", "sikh", "buddhist", "stunting", "institutional_births", "mpi_poor", "clean_fuel", "sanitation",
                "electricity", "tap_water", "latrine", "banking", "phone", "two_wheeler", "no_assets", "forest", "farmland",

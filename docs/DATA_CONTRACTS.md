@@ -471,8 +471,8 @@ a `check(web_dir)` (see Pipeline conventions). Shared rules:
   and the Almanac can quote them.
 * **Loading** (browser): `infrastructure`, `wonders` load eagerly right after the first frame (keep
   each **under ~300 kB**); `ext/waters` asks for `waters` when it installs, also after the first frame; `citizens`,
-  `districts` load on demand with `app.loadData(name)`; `ext/mountains`, `ext/nature`, `ext/towns` and `ext/transport` ask for
-  `mountains`, `nature`, `towns` and `transport` after the first frame.
+  `districts` load on demand with `app.loadData(name)`; `ext/mountains`, `ext/nature`, `ext/towns`, `ext/heritage` and `ext/transport`
+  ask for `mountains`, `nature`, `towns`, `heritage` and `transport` after the first frame.
 
 ### citizens.json (lazy)
 
@@ -859,6 +859,34 @@ Towns of 15,000 people or more that are not one of cities.json's census cities, 
   more: every town that big is one of the cities, so such a figure is a district's or a city's. A null is ranked as 15,000.
 * A place is left out if it is a city or one of a city's member towns (by name), lies on one of a city's hexes, is a section
   of another place (GeoNames PPLX) or, with a figure of 100,000 or more, lies within 30 km of a city.
+
+### heritage.json (after the first frame)
+
+Pilgrimage and heritage sites, built by `pipeline/build/heritage.py` from `wikidata_heritage` (the extract and hand-made
+circuit list in `data/manual/heritage/`) and drawn by `web/js/ext/heritage/` (switch `heritage`). About 0.7 MB (220 kB gzipped).
+
+```jsonc
+{
+  "version": 1, "vintage": "Wikidata, December 2026", "sources": ["wikidata_heritage"],
+  "columns": ["id", "name", "kind", "sitelinks", "state", "x", "y", "asi", "whs", "circuits"],
+  "kinds": {"temple": {"label": "Temple", "group": "hindu"}, …},   // group: hindu, muslim, sikh, christian, buddhist,
+                                                                   // jain, jewish, or heritage (fort, palace, tomb, monument)
+  "circuits": [{"id": "jyotirlinga", "name": "The twelve Jyotirlingas", "faith": "Hindu",
+                "source": "https://en.wikipedia.org/wiki/Jyotirlinga"}, …],
+  "rules": {"sites": "…", "circuits": "…"},
+  "sites": [["Q9141", "Taj Mahal", "tomb", 180, "UP", 1419.7, 1256.3, "N-UP-A12", true, []], …]  // most Wikipedias first
+}
+```
+
+* `id` is the Wikidata item. `kind` is one of `kinds`: from the item's class (temple, mosque, dargah, gurdwara, church,
+  synagogue, jain, buddhist, palace, fort; a "church" named as an ashram is an `ashram`), else, for a monument the ASI catalogues, from the words of its class (`tomb`),
+  else `monument`. `sitelinks` is how many Wikipedias have an article on it: the order the map draws them in.
+* `asi` is the ASI monument number (Wikidata P1371) or **null**; `whs` is true when Wikidata lists the item as a World Heritage
+  Site or a part of one (the sites themselves are wonders.json's); `circuits` lists the circuit ids it belongs to (`[]`: none).
+* `state` is the state/UT of India's official outline at the point; a point just off the outline takes the state of the
+  nearest Indian land hex within two hexes, and one with none is left out.
+* `check` fails on an unknown kind, state or circuit, a point off the map, a repeated id, an order that is not most
+  Wikipedias first, or a circuit with no site.
 
 ## Live data (fetched by the browser; never in web/data)
 

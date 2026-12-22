@@ -1,0 +1,27 @@
+"""web/js/ext/heritage/model.js: which heritage sites are drawn at a zoom, and a circuit on its own (needs Node)."""
+
+import json
+import shutil
+import subprocess
+import unittest
+from pathlib import Path
+
+SCRIPT = Path(__file__).parent / "js" / "heritage_cases.mjs"
+
+
+@unittest.skipUnless(shutil.which("node"), "Node is not installed")
+class HeritageJs(unittest.TestCase):
+    def test_model(self):
+        got = json.loads(subprocess.run(["node", str(SCRIPT)], capture_output=True, text=True, check=True).stdout)
+        self.assertEqual(got["minRpx"], [0, 12, 6, 56])  # a circuit member shows from no closer than 6
+        self.assertEqual(got["far"], ["Q1"])  # only the best known from far out
+        self.assertEqual(got["mid"], ["Q3", "Q1"])  # circuit members are placed first; the temple stands on the fort
+        self.assertEqual(got["close"], ["Q3", "Q1", "Q2", "Q4"])
+        self.assertEqual(got["circuit"], ["Q3"])  # a picked circuit shows its sites at any zoom, and nothing else
+        self.assertEqual(got["members"], ["Q3"])
+        self.assertEqual(got["unknownKind"], ["stupa", "heritage"])
+        self.assertEqual(got["nearest"], "Shrine")
+
+
+if __name__ == "__main__":
+    unittest.main()

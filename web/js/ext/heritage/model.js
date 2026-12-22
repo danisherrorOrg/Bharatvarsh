@@ -1,0 +1,50 @@
+// The heritage model: decodes heritage.json (docs/DATA_CONTRACTS.md) and answers "which sites are drawn at this zoom" and
+// "what is under the pointer". No drawing and no DOM, so tests/test_heritage_js.py runs it in Node.
+//
+//   createHeritage(data) → {sites, circuits, kinds, at(Rpx, R, size, circuit), nearest(list, x, y, padKm), members(circuit)}
+//   site: {id, name, kind, group, label, sitelinks, state, x, y, asi, whs, circuits, minRpx}   (most Wikipedias first)
+import { thin } from "../nature/model.js";
+
+/** From which hex radius (css px) a site is drawn: the best known (most Wikipedias) from farther out; a site on a
+ *  pilgrimage circuit from no closer than a small one. */
+export const siteMinRpx = (s) => {
+  // Most of the ASI's monuments have no article in any Wikipedia (0): they wait until the map is close in.
+  const by = s.sitelinks >= 25 ? 0 : s.sitelinks >= 12 ? 6 : s.sitelinks >= 6 ? 12 : s.sitelinks >= 3 ? 22 : s.sitelinks >= 1 ? 36 : 56;
+  return s.circuits?.length ? Math.min(by, 6) : by;
+};
+
+export function createHeritage(data) {
+  const col = Object.fromEntries((data.columns || []).map((c, k) => [c, k]));
+  const kinds = data.kinds || {};
+  const sites = (data.sites || []).map((r) => {
+    const s = Object.fromEntries(Object.entries(col).map(([c, k]) => [c, r[k]]));
+    const kind = kinds[s.kind] || { label: s.kind, group: "heritage" };
+    return { ...s, label: kind.label, group: kind.group, circuits: s.circuits || [], minRpx: siteMinRpx(s) };
+  });
+  // Drawn first: circuit members, then the rest, most Wikipedias first (stable).
+  const order = [...sites].sort((a, b) => (b.circuits.length > 0) - (a.circuits.length > 0));
+  const circuits = (data.circuits || []).map((c) => ({ ...c, sites: sites.filter((s) => s.circuits.includes(c.id)) }));
+  const byCircuit = new Map(circuits.map((c) => [c.id, c]));
+  let cache = { key: null, list: [] };
+
+  return {
+    sites, circuits, kinds,
+    /** The sites drawn at this zoom; with `circuit` (an id), only that circuit's sites, all of them. */
+    at(Rpx, R, size, circuit = null) {
+      if (circuit) return byCircuit.get(circuit)?.sites || [];
+      const key = Math.round(Rpx * 4);
+      if (cache.key !== key) cache = { key, list: thin(order, Rpx, R, size) };
+      return cache.list;
+    },
+    nearest(list, x, y, padKm) {
+      let best = null, bestD = padKm;
+      for (const s of list) {
+        const d = Math.hypot(s.x - x, s.y - y);
+        if (d <= bestD) { bestD = d; best = s; }
+      }
+      return best;
+    },
+    members: (id) => byCircuit.get(id)?.sites || [],
+    circuit: (id) => byCircuit.get(id) || null,
+  };
+}
