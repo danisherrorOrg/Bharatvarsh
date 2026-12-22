@@ -12,6 +12,7 @@ import { geo } from "../js/regions.js";
 import { STATE_PALETTE } from "../js/color.js";
 import { drawStatic } from "../js/render/map.js";
 import { drawTerrainGlyphs, GLYPHS_MIN_RPX, terrainArtStats } from "../js/render/art/terrain.js";
+import { LANDMARKS, drawLandmark } from "../js/render/art/landmarks.js";
 import { drawCityTile, cityTileVisible, cityIsDot, cityClass } from "../js/render/art/city.js";
 import { drawOceanTexture, drawWaterGlyphs, drawRivers } from "../js/render/art/water.js";
 import { lodFor } from "../js/render/art/lod.js";
@@ -302,12 +303,12 @@ function renderScene() {
 
 function renderCities() {
   const sec = section("cities", "City tiles",
-    "<code>render/art/city.js drawCityTile()</code> on a grassland hex, by population, plus the national capital. " +
+    "<code>render/art/city.js drawCityTile()</code> on a grassland hex, by population, plus Delhi with its landmark. " +
     "At small zoom a city is a dot (<code>cityIsDot</code>) or hidden (<code>cityTileVisible</code>).");
   // One population per size class (render/art/city.js cityClass), labelled with the class.
   const pops = [8e4, 2.5e5, 8e5, 3e6, 2e7];
   const specs = pops.map((p, k) => ({ id: `c${k}`, name: `${p}`, population: p, capital: false, label: `${cityClass(p).id} · ${fmtPop(p)}` }));
-  specs.push({ id: "cap", name: "Capital", population: 6.3e6, capital: true, label: "Capital (6.3M)" });
+  specs.push({ id: "cap", name: "Delhi", population: 6.3e6, capital: true, label: "Delhi (capital)" });
   const grass = "rgb(150,170,92)";
   for (const Rpx of TIERS) {
     const s = Rpx / R;
@@ -338,6 +339,20 @@ function renderCities() {
       worldAt(ctx, px, py, 0, 0, s);
       drawCityTile(ctx, city, 0, 0, R, { Rpx, s, lod: lodFor(Rpx), stateColor: STATE_PALETTE[k % STATE_PALETTE.length], seed: 1000 + k * 37 });
       if (opts.lodLabels) text(ctx, cityIsDot(city, Rpx) ? "dot" : "tile", px, py + rowH / 2 - 2, { color: dimColor(), font: "10px -apple-system, system-ui, sans-serif" });
+    });
+  }
+}
+
+/** Every landmark by itself, at three sizes. */
+function renderLandmarks() {
+  const sec = section("landmarks", "City landmarks", "<code>render/art/landmarks.js drawLandmark()</code>: the building that stands in a big city's tile.");
+  for (const size of [12, 26, 62]) {
+    const colW = size * 2.6 + 24, per = Math.max(1, Math.min(LANDMARKS.length, Math.floor(1100 / colW))), rowH = size * 2.4 + 30;
+    const ctx = makeCanvas(tierBlock(sec, `${size * 2} px`), colW * per, rowH * Math.ceil(LANDMARKS.length / per));
+    LANDMARKS.forEach((id, k) => {
+      const x = colW * ((k % per) + 0.5), y = rowH * Math.floor(k / per) + rowH - 24;
+      drawLandmark(ctx, id, x, y, size, { px: (n) => n, detail: size < 20 ? 0 : size < 50 ? 1 : 2 });
+      if (size > 20) text(ctx, id.replace(/_/g, " "), x, y + 16, { color: dimColor(), font: "10px -apple-system, system-ui, sans-serif" });
     });
   }
 }
@@ -689,7 +704,7 @@ async function renderAll() {
   const main = document.getElementById("gallery");
   main.innerHTML = '<p class="muted" id="status">Rendering…</p>';
   const t0 = performance.now();
-  const steps = [renderTerrain, renderRegions, renderScene, renderCities, renderWater, renderLayers, renderSites, renderCitizens, renderIcons, renderBanners];
+  const steps = [renderTerrain, renderRegions, renderScene, renderCities, renderLandmarks, renderWater, renderLayers, renderSites, renderCitizens, renderIcons, renderBanners];
   for (const step of steps) {
     try {
       await step();

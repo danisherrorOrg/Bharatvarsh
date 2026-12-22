@@ -1,5 +1,5 @@
 // City-tile art: the city-centre hex (a village, or a pseudo-isometric street grid that grows from a small town into
-// a dense skyline), the capital's domed landmark, the small marker used for cities when hexes are too small for a
+// a dense skyline), a big city's own landmark (landmarks.js), the small marker used for cities when hexes are too small for a
 // tile, and the suburban-fringe art that terrain.js can stamp on urban cells.
 //
 // Interface (used by render/map.js, render/art/terrain.js and web/dev/gallery.js):
@@ -33,10 +33,10 @@
 //                a bigger pad and taller towers; outside the pad the hex has scattered houses and trees.
 //   Buildings are boxes with a lit top, a half-lit south-west face and a shaded south-east face (light from the
 //   upper left), cast shadows to the lower right (one fill, so overlaps don't darken twice), gable roofs, set-backs,
-//   crowns in the state colour, a spire on the tallest tower, windows at close zoom. The capital gets a domed
-//   capitol on a stone plaza at the head of a tree-lined mall with an obelisk, and a low skyline around it.
+//   crowns in the state colour, a spire on the tallest tower, windows at close zoom. The biggest and
+//   best-known cities get their own landmark (landmarks.js) on a plaza at the front of the skyline.
 //
-// Every tile is painted once into an offscreen sprite keyed by (city seed, class, colour, capital, zoom bucket,
+// Every tile is painted once into an offscreen sprite keyed by (city seed, class, colour, landmark, zoom bucket,
 // device scale) and blitted with drawImage afterwards; an LRU with a pixel budget bounds the memory. Close-zoom tiles
 // (over 220 device px of hex radius) have their own smaller LRU; past 480 px they are painted directly.
 import { hash01 } from "../../hex.js";
@@ -45,6 +45,7 @@ import { isCapital } from "../../world.js";
 import { COVER } from "../../terrain.js";
 import { lodFor } from "./lod.js";
 import { rng } from "./sprites.js";
+import { drawLandmark, landmarkOf } from "./landmarks.js";
 
 /** Cities draw as a dot (on top of the terrain) rather than a full tile when hexes are small. */
 export const cityIsDot = (city, Rpx) =>
@@ -117,7 +118,7 @@ const P = {
   roofs: [[170, 78, 56], [124, 82, 60], [92, 98, 112], [184, 110, 66], [70, 82, 100]],
   stone: [[208, 196, 172], [188, 178, 160], [168, 98, 74], [196, 188, 176], [150, 118, 96]],
   glass: [[118, 160, 190], [96, 128, 158], [150, 178, 196], [196, 170, 112], [128, 170, 176]],
-  marble: [240, 236, 224], dome: [246, 244, 236], white: [244, 240, 230],
+  white: [244, 240, 230],
 };
 
 // --- geometry ------------------------------------------------------------------------------------------------------
@@ -602,21 +603,20 @@ function paintVillage(p, seed, accent, Rpx) {
 
 /** Blocks of the tile: {L (pitch), sw (street width), bh (block half size), lots: [{x, y, u, v, c, id, type}],
  *  fringe: [{x, y, id}]} (km). */
-function gridLayout(cls, seed, R, Rpx, capital) {
+function gridLayout(cls, seed, R, Rpx, landmark) {
   const L = Math.max(cls.lot * R, (LOT_MIN_PX / Rpx) * R);
   const sw = Math.max(L * 0.19, (1.3 / Rpx) * R);
   const half = L / 2, bh = half - sw / 2;
   const n = Math.ceil((R * 1.2) / L) + 1;
   const lots = [], fringe = [];
   const H = (id, salt) => hash01(seed * 7919 + id, salt);
-  const capR = capital ? capitolExtent(R, Rpx) : null;
   for (let u = -n; u <= n; u++) {
     for (let v = -n; v <= n; v++) {
       const [x, y] = iso(u * L, v * L);
       const id = (u + 64) * 131 + (v + 64);
       const rho = Math.max(...foot(x, y, half, half).map((q) => hexRho(q[0], q[1], R)));
       const rc = hexRho(x, y, R);
-      const reserved = capR && reservedByCapitol(u * L, v * L, L, capR);
+      const reserved = landmark && inPlaza(x, y, R);
       const cut = !reserved && rc > cls.extent * 0.68 && H(id, 10) < cls.ragged;
       if (rho <= cls.extent && !cut) {
         const c = Math.max(0, Math.min(1, 1 - rc / cls.extent + (H(id, 11) - 0.5) * 0.16));
@@ -645,7 +645,7 @@ function gridLayout(cls, seed, R, Rpx, capital) {
     const plaza = best((l) => l.c > 0.45 && l.c < 0.82, 14);
     if (plaza) plaza.type = "plaza";
   }
-  if (cls.civic && free.length >= 8 && !capital) {
+  if (cls.civic && free.length >= 8 && !landmark) {
     const civ = best((l) => l.c > 0.3 && l.c < 0.75, 16);
     if (civ) civ.type = "civic";
   }
@@ -659,183 +659,26 @@ function gridLayout(cls, seed, R, Rpx, capital) {
   return { L, sw, half, bh, lots, fringe };
 }
 
-// --- the capitol complex ---------------------------------------------------------------------------------------
+// --- the landmark's plaza --------------------------------------------------------------------------------------------
 
-function capitolExtent(R, Rpx) {
-  const q = R * 0.1 * Math.max(1, Math.min(1.5, 26 / Rpx)); // grows a bit when zoomed out, to stay legible
-  return { q, half: q * 2.9, mallFrom: q * 2.9, mallTo: Math.min(R * 0.78, q * 8.5), mallHalf: q * 1.05 };
-}
-function reservedByCapitol(u, v, L, C) {
-  const h = L * 0.5;
-  const inSq = Math.abs(u) - h < C.half && Math.abs(v) - h < C.half;
-  const inMall = u + h > C.mallFrom && u - h < C.mallTo && Math.abs(v) - h < C.mallHalf;
-  return inSq || inMall;
-}
+// A big city's landmark (landmarks.js) stands at the front of its skyline, on a paved plaza cut out of the street grid.
+const PLAZA = { x: 0, y: 0.33, a: 0.27 }; // centre and half size, in hex radii
+const LANDMARK = { y: 0.42, size: 0.36 }; // its foot, and its half-width
+const inPlaza = (x, y, R) => Math.abs(x) / (PLAZA.a * 1.75 * R) + Math.abs(y - PLAZA.y * R) / (PLAZA.a * 1.05 * R) < 1;
 
-function paintCapitolGround(p, C) {
-  const g = p.g;
-  // stone plaza
-  fillPoly(g, foot(0, 0, C.half, C.half), css(P.plaza));
-  fillPoly(g, foot(0, 0, C.half * 0.82, C.half * 0.82), css(P.plazaInner));
-  // the mall: lawn with two gravel walks and rows of trees
-  const mu = (C.mallFrom + C.mallTo) / 2, mh = (C.mallTo - C.mallFrom) / 2;
-  const [mx, my] = iso(mu, 0);
-  fillPoly(g, foot(mx, my, mh, C.mallHalf), css(P.lawn));
-  if (p.detail >= 1) {
-    for (const sv of [-0.55, 0.55]) {
-      const [ax, ay] = iso(C.mallFrom, sv * C.mallHalf), [bx, by] = iso(C.mallTo, sv * C.mallHalf);
-      g.beginPath();
-      g.moveTo(ax, ay);
-      g.lineTo(bx, by);
-      g.strokeStyle = css(P.path, 0.85);
-      g.lineWidth = Math.max(p.px(1), C.q * 0.12);
-      g.stroke();
-    }
-    // reflecting pool near the far end
-    const [rx, ry] = iso(C.mallTo - C.q * 1.6, 0);
-    fillPoly(g, foot(rx, ry, C.q * 0.9, C.q * 0.22), "rgba(110,170,210,.95)");
-  }
-}
-
-/** Items to draw in depth order for the capitol complex: [{y, draw()}]. */
-function capitolItems(p, C) {
-  const items = [];
-  const q = C.q;
-  // tree rows along the mall
-  if (p.detail >= 1) {
-    const nT = Math.max(2, Math.floor((C.mallTo - C.mallFrom - q) / Math.max(q * 0.9, p.px(5))));
-    for (let k = 0; k <= nT; k++) {
-      const u = C.mallFrom + q * 0.5 + ((C.mallTo - C.mallFrom - q * 1.6) * k) / nT;
-      for (const sv of [-0.95, 0.95]) {
-        const [tx, ty] = iso(u, sv * C.mallHalf);
-        items.push({ y: ty, draw: () => p.tree(tx, ty, Math.max(q * 0.22, p.px(1.6))) });
-      }
-    }
-  }
-  // the obelisk at the far end of the mall
-  const [ox, oy] = iso(C.mallTo - q * 0.4, 0);
-  items.push({
-    y: oy,
-    draw: () => {
-      const a = Math.max(q * 0.13, p.px(1.2)), h = q * 2.1;
-      const F = foot(ox, oy, a, a);
-      p.shadow(F, h);
-      const t = p.box(F, 0, h, P.marble, { outline: false });
-      const tip = [ox, oy - h - a * 2.4];
-      fillPoly(p.g, [t.W, t.S, tip], css(shade(P.marble, 0.05)));
-      fillPoly(p.g, [t.S, t.E, tip], css(shade(P.marble, -0.3)));
-    },
-  });
-  // the capitol: a long marble block (long axis along B), a portico toward the mall, a drum and a dome
-  items.push({
-    y: 0,
-    draw: () => {
-      const g = p.g;
-      const wingH = q * 0.55;
-      const F = foot(0, 0, q * 0.95, q * 2.5);
-      p.shadow(F, q * 1.4);
-      p.box(F, 0, wingH, P.marble);
-      // centre block, a little taller
-      const Fc = foot(0, 0, q * 1.05, q * 0.95);
-      p.box(Fc, 0, wingH * 1.25, P.marble);
-      // portico on the SE face with columns
-      const Fp = foot(q * 1.25, 0, q * 0.3, q * 0.6);
-      const por = p.box(Fp, 0, wingH * 1.1, shade(P.marble, -0.02));
-      // pediment
-      const ped = [por.S, por.E, [(por.S[0] + por.E[0]) / 2, (por.S[1] + por.E[1]) / 2 - q * 0.28]];
-      fillPoly(g, ped, css(shade(P.marble, -0.12)));
-      if (p.detail >= 1) {
-        const [, E, S] = Fp;
-        g.beginPath();
-        for (let k = 1; k < 6; k++) {
-          const t = k / 6;
-          const bx = S[0] + (E[0] - S[0]) * t, by = S[1] + (E[1] - S[1]) * t;
-          g.moveTo(bx, by - q * 0.05);
-          g.lineTo(bx, by - wingH * 1.0);
-        }
-        g.strokeStyle = "rgba(255,255,250,.85)";
-        g.lineWidth = Math.max(p.px(0.6), q * 0.05);
-        g.stroke();
-      }
-      // drum (a short cylinder) on the centre block
-      const z = wingH * 1.25;
-      const rx = q * 0.78, ry = rx * 0.5, dh = q * 0.55;
-      const cy = -z;
-      const drum = g.createLinearGradient(-rx, 0, rx, 0);
-      drum.addColorStop(0, css(shade(P.dome, 0.0)));
-      drum.addColorStop(0.45, css(shade(P.dome, -0.08)));
-      drum.addColorStop(1, css(shade(P.dome, -0.4)));
-      g.beginPath();
-      g.ellipse(0, cy, rx, ry, 0, 0, Math.PI);
-      g.lineTo(-rx, cy - dh);
-      g.ellipse(0, cy - dh, rx, ry, 0, Math.PI, 2 * Math.PI);
-      g.closePath();
-      g.fillStyle = drum;
-      g.fill();
-      g.beginPath();
-      g.ellipse(0, cy - dh, rx, ry, 0, 0, Math.PI * 2);
-      g.fillStyle = css(shade(P.dome, -0.12));
-      g.fill();
-      if (p.detail >= 1) {
-        g.beginPath();
-        for (let k = 1; k < 10; k++) {
-          const a = Math.PI - (k * Math.PI) / 10;
-          const cx = Math.cos(a) * rx;
-          g.moveTo(cx, cy + Math.sin(a) * ry - q * 0.04);
-          g.lineTo(cx, cy + Math.sin(a) * ry - dh + q * 0.04);
-        }
-        g.strokeStyle = "rgba(120,110,95,.45)";
-        g.lineWidth = Math.max(p.px(0.5), q * 0.035);
-        g.stroke();
-      }
-      // dome: a tall half-ellipse with a highlight from the upper left
-      const dy = cy - dh, dr = rx * 0.9, dhh = q * 1.05;
-      const dome = g.createRadialGradient(-dr * 0.35, dy - dhh * 0.6, dr * 0.05, 0, dy - dhh * 0.3, dr * 1.25);
-      dome.addColorStop(0, "#ffffff");
-      dome.addColorStop(0.5, css(P.dome));
-      dome.addColorStop(1, css(shade(P.dome, -0.42)));
-      g.beginPath();
-      g.ellipse(0, dy, dr, ry * 0.9, 0, 0, Math.PI);
-      g.ellipse(0, dy, dr, dhh, 0, Math.PI, 0);
-      g.closePath();
-      g.fillStyle = dome;
-      g.fill();
-      g.strokeStyle = "rgba(60,50,40,.4)";
-      g.lineWidth = p.px(0.6);
-      g.stroke();
-      if (p.detail >= 1) {
-        // ribs
-        g.beginPath();
-        for (const f of [-0.55, 0, 0.55]) {
-          g.moveTo(dr * f, dy + ry * 0.9 * Math.sqrt(1 - f * f) * 0.9);
-          g.quadraticCurveTo(dr * f * 0.95, dy - dhh * 0.7, 0, dy - dhh);
-        }
-        g.strokeStyle = "rgba(150,140,120,.45)";
-        g.lineWidth = p.px(0.5);
-        g.stroke();
-      }
-      // lantern and statue
-      const lw = Math.max(q * 0.16, p.px(1.2)), lh = q * 0.36;
-      g.fillStyle = css(shade(P.dome, -0.05));
-      g.fillRect(-lw, dy - dhh - lh, lw * 2, lh + q * 0.04);
-      g.fillStyle = css(shade(P.dome, -0.35));
-      g.fillRect(0, dy - dhh - lh, lw, lh + q * 0.04);
-      g.beginPath();
-      g.arc(0, dy - dhh - lh - lw * 0.5, lw * 0.75, 0, Math.PI * 2);
-      g.fillStyle = "#c9a45c";
-      g.fill();
-    },
-  });
-  return items;
+function paintPlaza(p) {
+  const { g, R } = p, y = PLAZA.y * R;
+  fillPoly(g, foot(0, y, PLAZA.a * R, PLAZA.a * R), css(P.plaza));
+  fillPoly(g, foot(0, y, PLAZA.a * R * 0.86, PLAZA.a * R * 0.86), css(P.plazaInner));
 }
 
 // --- painting a whole tile ---------------------------------------------------------------------------------------
 
-function paintTile(g, city, R, Rpx, dev, detail, col, seed, capital) {
+function paintTile(g, city, R, Rpx, dev, detail, col, seed) {
   const cls = cityClass(city.population);
   const sCss = Rpx / R;
   const p = new Painter(g, R, sCss, dev, detail, col);
-  const items = cls.village ? paintVillage(p, seed, col, Rpx) : paintGrid(p, cls, seed, Rpx, capital);
+  const items = cls.village ? paintVillage(p, seed, col, Rpx) : paintGrid(p, cls, seed, Rpx, landmarkOf(city));
   items.sort((a, b) => a.y - b.y);
 
   // All cast shadows first, as one fill so overlapping shadows don't darken twice, then the buildings. The
@@ -858,9 +701,9 @@ function paintTile(g, city, R, Rpx, dev, detail, col, seed, capital) {
 }
 
 /** Town and bigger: lawn base, paved street grid, block fills; returns the standing items. */
-function paintGrid(p, cls, seed, Rpx, capital) {
+function paintGrid(p, cls, seed, Rpx, landmark) {
   const g = p.g, R = p.R;
-  const lay = gridLayout(cls, seed, R, Rpx, capital);
+  const lay = gridLayout(cls, seed, R, Rpx, landmark);
   const { L, half, bh, lots, fringe } = lay;
   const ci = CITY_CLASSES.indexOf(cls);
   const accent = p.accent;
@@ -960,12 +803,11 @@ function paintGrid(p, cls, seed, Rpx, capital) {
     g.setLineDash([]);
     g.restore();
   }
-  const C = capital ? capitolExtent(R, Rpx) : null;
-  if (C) paintCapitolGround(p, C);
+  if (landmark) paintPlaza(p);
 
   // 5. Everything that stands up.
   const items = [];
-  const hMax = R * (capital ? Math.min(cls.height, 0.24) : cls.height);
+  const hMax = R * cls.height;
   const big = bh * p.s >= 6; // blocks big enough to subdivide (css px)
   let tallest = null;
   for (const l of lots) {
@@ -1041,7 +883,11 @@ function paintGrid(p, cls, seed, Rpx, capital) {
       }
     }
   }
-  if (C) items.push(...capitolItems(p, C));
+  if (landmark) {
+    // Its y puts it in front of the buildings around the plaza.
+    const ly = LANDMARK.y * R;
+    items.push({ y: ly + PLAZA.a * R * 0.4, draw: () => drawLandmark(p.g, landmark, 0, ly, LANDMARK.size * R, { px: (n) => p.px(n), detail: p.detail }) });
+  }
   return items;
 }
 
@@ -1558,7 +1404,7 @@ export function drawCityTile(ctx, city, x, y, R, opts = {}) {
   }
   const lod = opts.lod ?? lodFor(Rpx);
   const detail = lod === "close" ? 2 : lod === "near" ? 1 : 0;
-  const capital = isCapital(city);
+  const landmark = landmarkOf(city);
   const RpxB = bucket(Rpx, 4); // layout zoom bucket (css px)
   const m = ctx.getTransform ? ctx.getTransform() : null;
   const kDev = m && m.a > 0 ? m.a : s; // device px per km
@@ -1579,14 +1425,14 @@ export function drawCityTile(ctx, city, x, y, R, opts = {}) {
   const kS = isBig ? kDev : kB;
   let sp = null;
   if (flat && R * kS <= MAX_BIG_RPX) {
-    const key = `${seed}|${cityClass(city.population).id}|${col.join(",")}|${capital ? 1 : 0}|${RpxB.toFixed(3)}|${detail}|${kS.toFixed(4)}|${R}`;
-    const paint = (g, k) => paintTile(g, city, R, RpxB, k, detail, col, seed, capital);
+    const key = `${seed}|${cityClass(city.population).id}|${col.join(",")}|${landmark || ""}|${RpxB.toFixed(3)}|${detail}|${kS.toFixed(4)}|${R}`;
+    const paint = (g, k) => paintTile(g, city, R, RpxB, k, detail, col, seed);
     sp = isBig ? getSprite(bigSpriteCache, key, kS, R, paint, BIG_KEEP_MS) : getSprite(spriteCache, key, kS, R, paint);
   }
   if (!sp) {
     ctx.save();
     ctx.translate(x, y);
-    paintTile(ctx, city, R, RpxB, kDev, detail, col, seed, capital);
+    paintTile(ctx, city, R, RpxB, kDev, detail, col, seed);
     ctx.restore();
     return;
   }
@@ -1625,7 +1471,7 @@ export function drawCityDot(ctx, x, y, R, { Rpx, s, capital = false, population 
   if (capital) drawCapitalLandmark(ctx, x, y - r * 0.05, r * 4.2, { s });
 }
 
-/** The capital marker used with dots: a small gold star (the full tile has the domed capitol instead). */
+/** The capital marker used with dots: a small gold star (the full tile has India Gate instead). */
 export function drawCapitalLandmark(ctx, x, y, R, { s = 1 } = {}) {
   ctx.beginPath();
   star(ctx, x, y, Math.max(R * 0.2, 3.2 / s));
