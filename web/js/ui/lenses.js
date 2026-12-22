@@ -51,7 +51,7 @@ export function lensValueAt(lens, t) {
   return d0 + t * (d1 - d0);
 }
 
-const TERRAIN = { id: null, icon: "terrain", emoji: "🗺️", name: "Terrain" };
+const TERRAIN = { id: null, icon: "hills", emoji: "🗺️", name: "Terrain" };
 const RECENT_KEY = "bharatvarsh.recentLenses";
 const DEFAULT_RECENT = ["density", "literacy", "religion"];
 const BINS = 40;
@@ -123,7 +123,7 @@ export function initLensDock(opts) {
         <div class="lp-tiles">${items.map(tile).join("")}</div></section>`;
     picker.innerHTML = `<div class="lp-head"><span>Choose a lens</span><button class="icon-btn lp-close" aria-label="Close lens picker">${icon("close", "✕", { size: 12 })}</button></div>
       <div class="lp-body">
-      ${sec({ id: "base", name: "Base map", icon: "terrain" }, [TERRAIN])}
+      ${sec({ id: "base", name: "Base map", icon: "hills" }, [TERRAIN])}
       ${groups.map((g) => sec(g, lenses.filter((l) => (g.id === "__other" ? !known.has(l.group) : l.group === g.id)))).join("")}
       </div>`;
   }

@@ -941,6 +941,156 @@ const RAW = {
       D('M4.8 12.6h8.4M4.8 15.4h5.6', 1.2),
     ],
   },
+  'l-sex-ratio': {
+    bg: '#5a4a7a',
+    paths: [
+      // a pair of scales
+      S('M12 3v17.4M4.4 6.4h15.2', 2),
+      F('M1.6 14.2h7a3.5 3.5 0 0 1-7 0Z' + 'M15.4 14.2h7a3.5 3.5 0 0 1-7 0Z'),
+      TS('M5.1 7L2.6 13.6M5.1 7l2.5 6.6M18.9 7l-2.5 6.6M18.9 7l2.5 6.6', 1.4),
+      F(rrect(7.4, 19.6, 9.2, 2.2, 1)),
+    ],
+  },
+  'l-stunting': {
+    bg: '#7a4a5a',
+    paths: [
+      // a child beside a height rule
+      F(circle(8, 8.2, 3)),
+      F('M3.4 21.4v-4.2a4.6 4.6 0 0 1 9.2 0v4.2Z'),
+      T(rrect(16, 2, 5.4, 19.4, 0.8)),
+      S('M16.2 5.6h2.6M16.2 9.4h2.6M16.2 13.2h2.6M16.2 17h2.6', 1.5),
+    ],
+  },
+  'l-births': {
+    bg: '#2f6a7a',
+    paths: [
+      // a hospital: a building with a cross
+      T('M2 21.4V11h5v10.4Z' + 'M17 21.4V11h5v10.4Z'),
+      F('M6.4 21.4V2.6h11.2v18.8h-3.8v-4.6h-3.6v4.6Z' + 'M10.9 5.2v2.2H8.7v2.2h2.2v2.2h2.2V9.6h2.2V7.4h-2.2V5.2Z'),
+    ],
+  },
+  'l-clean-fuel': {
+    bg: '#8a4a1a',
+    paths: [
+      F('M12.4 1.6c.3 2.7 4.2 4.7 4.2 9.1a4.6 4.6 0 0 1-9.2 0c0-2.3 1.3-3.9 2.2-4.8-.1 1.6.6 2.6 1.5 2.9-.5-2.6.1-5.2 1.3-7.2Z'),
+      S('M5.4 17.6h13.2', 2.4),
+      TS('M7.6 21.2v-3.4M16.4 21.2v-3.4', 2.2),
+    ],
+  },
+  'l-sanitation': {
+    bg: '#2a6a6a',
+    paths: [
+      // a hand-washing drop over a bowl
+      F('M12 1.8c0 0-3.8 4.4-3.8 7a3.8 3.8 0 0 0 7.6 0c0-2.6-3.8-7-3.8-7Z'),
+      F('M2.6 14.6h18.8a9.4 6.4 0 0 1-5.6 5.4v1.6H8.2V20a9.4 6.4 0 0 1-5.6-5.4Z'),
+    ],
+  },
+  'l-electricity': {
+    bg: '#8a7014',
+    paths: [
+      // a light bulb with a bolt
+      F('M12 1.6a7.4 7.4 0 0 1 4.4 13.4c-.8.6-1.2 1.4-1.2 2.4H8.8c0-1-.4-1.8-1.2-2.4A7.4 7.4 0 0 1 12 1.6Z' +
+        poly([[13, 4.4], [8.8, 10.2], [11.4, 10.2], [10.8, 14.4], [15.2, 8.6], [12.5, 8.6]])),
+      S('M9.4 19.6h5.2M10.4 22h3.2', 1.6),
+    ],
+  },
+  'l-tap-water': {
+    bg: '#2a5a8a',
+    paths: [
+      F('M2.4 8.2h5.2V6.8h2.6V4.4H7.4V2.2h9v2.2h-2.8v2.4h1.8a5.4 5.4 0 0 1 5.4 5.4v1.6h-4.6v-1.4a1 1 0 0 0-1-1H2.4Z'),
+      T('M18.4 15.8c0 0-2.2 2.7-2.2 4.1a2.2 2.2 0 0 0 4.4 0c0-1.4-2.2-4.1-2.2-4.1Z'),
+    ],
+  },
+  'l-latrine': {
+    bg: '#4a5a6a',
+    paths: [
+      T(rrect(4.4, 2.2, 5.2, 9.2, 1)),
+      F('M4.4 11.4h15.8a7 7 0 0 1-5 6.6l.8 3.8H7.4l.6-4.2a6 6 0 0 1-3.6-6.2Z'),
+    ],
+  },
+  'l-banking': {
+    bg: '#5a5a2a',
+    paths: [
+      F('M12 1.8l10 5.4v1.8H2V7.2Z'),
+      F('M4.2 10.6h2.8v7H4.2Z' + 'M10.6 10.6h2.8v7h-2.8Z' + 'M17 10.6h2.8v7H17Z'),
+      T(rrect(2, 19, 20, 2.8, 0.6)),
+    ],
+  },
+  'l-phone': {
+    bg: '#3a4a7a',
+    paths: [F(rrect(6.4, 1.6, 11.2, 20.8, 2.2) + 'M8.4 4.6h7.2v12.4H8.4Z' + circle(12, 19.6, 1.1)), T('M8.4 4.6h7.2v12.4H8.4Z')],
+  },
+  'l-two-wheeler': {
+    bg: '#6a3a2a',
+    paths: [
+      F(circle(5.4, 16.6, 4) + circle(5.4, 16.6, 1.8)), F(circle(18.6, 16.6, 4) + circle(18.6, 16.6, 1.8)),
+      S('M5.4 16.6l4-5.6h6l-3.2 5.6h-3', 2),
+      S('M15 5.4h2.4l1.2 11.2', 2),
+      T('M4.6 8.6h6.6v2.6H6.2Z'),
+    ],
+  },
+  'l-no-assets': {
+    bg: '#5a4a3a',
+    paths: [
+      // an empty bowl
+      F('M2.2 11.4h19.6a9.8 8.6 0 0 1-6 7.8v2.4H8.2v-2.4a9.8 8.6 0 0 1-6-7.8Z'),
+      TS('M6 8.2c2-1.4 10-1.4 12 0', 1.8),
+    ],
+  },
+  'l-earthquakes': {
+    bg: '#6a3a3a',
+    paths: [
+      // a seismograph trace
+      S('M1.6 12.6h4l2-5.4 3 12 3-16 3 13.4 1.6-4h4.2', 2.2),
+      TS('M3 21.8h18', 1.4),
+    ],
+  },
+  'l-air': {
+    bg: '#4a5a6a',
+    paths: [
+      // haze: a cloud over drifting lines
+      F('M6.6 10.8a4 4 0 0 1 .4-7.9 5.4 5.4 0 0 1 10.2 1.2 3.4 3.4 0 0 1-.2 6.7Z'),
+      S('M2.6 14.4h13M8.4 18h13', 2),
+      TS('M18.4 14.4h3M2.6 18h3M5 21.4h11', 2),
+    ],
+  },
+  'l-people-group': {
+    bg: '#4a4a6a',
+    paths: [
+      F(circle(12, 5, 3)), F('M7.2 14.6v-1.4a4.8 4.8 0 0 1 9.6 0v1.4Z'),
+      T(circle(5, 12.6, 2.4)), T('M1 21.6v-1.4a4 4 0 0 1 8 0v1.4Z'),
+      T(circle(19, 12.6, 2.4)), T('M15 21.6v-1.4a4 4 0 0 1 8 0v1.4Z'),
+    ],
+  },
+  // map controls: the layers menu, the clean map and the plain terrain, each with its own sign
+  'map-layers': {
+    paths: [
+      T('M2 11l5.4-1.6 9.2 2.6 5.4-1.6v9.8l-5.4 1.8-9.2-2.6L2 21Z'),
+      F('M12 1.6a5.4 5.4 0 0 1 5.4 5.4c0 3.6-5.4 9.8-5.4 9.8S6.6 10.6 6.6 7A5.4 5.4 0 0 1 12 1.6Z' + circle(12, 7, 2)),
+    ],
+  },
+  clean: {
+    paths: [
+      // an eye struck out: markings hidden
+      F('M12 5.4c5 0 8.6 3.6 10.4 6.6-1.8 3-5.4 6.6-10.4 6.6S3.4 15 1.6 12C3.4 9 7 5.4 12 5.4Z' + circle(12, 12, 4.2)),
+      T(circle(12, 12, 2.2)),
+      S('M4 21L20 3', 2.4),
+    ],
+  },
+  hills: {
+    paths: [
+      F('M1.6 20.4L9 5.6l4.2 8 2.4-4 6.8 10.8Z'),
+      D('M6.6 10.6l2.4 1.6 1.8-1.8', 1.2),
+      T(circle(18.4, 5.2, 2.4)),
+    ],
+  },
+  'g-live': {
+    paths: [
+      F(circle(12, 12, 2.8)),
+      S('M7.2 7.2a6.8 6.8 0 0 0 0 9.6M16.8 7.2a6.8 6.8 0 0 1 0 9.6', 2.2),
+      TS('M4 4a11.3 11.3 0 0 0 0 16M20 4a11.3 11.3 0 0 1 0 16', 2),
+    ],
+  },
   // lens groups (ui/lenses.js and ui/pedia.js look up `g-<group id>`)
   'g-faith': {
     bg: '#5a3a7a',
@@ -1007,7 +1157,11 @@ export const ALIASES = {
   't-airport': 'd-aerodrome',
   'w-natural': 'w-park',
   'l-faith_tradition': 'l-faith-tradition',
-  // India lenses reusing a glyph (the others fall back to their emoji)
+  // India lenses reusing a glyph
+  'l-sc': 'l-people-group',
+  'l-st': 'l-people-group',
+  'g-health': 'l-births',
+  'g-homes': 'l-home',
   'g-language': 'l-language',
   'g-farming': 'y-food',
   'g-climate': 'l-rain',

@@ -242,9 +242,6 @@ body.dock-open .welcome { display: none; }
 .app-dock-left { left: 0; border-left: none; }
 .app-dock-right { right: 0; border-right: none; }
 .btn-ext.active, .btn-ext[aria-pressed="true"] { background: linear-gradient(180deg, #5a4a24, #3a2f15); border-color: var(--gold-bright); }
-/* Extension buttons cost top-bar room: the turn line, then the brand text give way before any button's label does. */
-@media (max-width: 1900px) { body.tb-ext .turn { display: none; } }
-@media (max-width: 1620px) and (min-width: 701px) { body.tb-ext .brand-text { display: none; } }
 /* A docked dashboard plus the minimap leave the lens dock no room on smaller desktops: drop the minimap. */
 @media (max-width: 1360px) and (min-width: 701px) {
   body.dock-open #minimap-wrap { display: none; }
@@ -334,7 +331,7 @@ body.panel-open #lens-area { right: calc(394px + var(--dock-right, 0px)); }
 #lens-area { container-type: inline-size; }
 /* A narrow dock (e.g. beside the open panel) shows icons only for the quick lenses. */
 @container (max-width: 560px) {
-  .lens-quick .lens-btn:not(.active) span, .res-toggle span { display: none; }
+  .lens-quick .lens-btn:not(.active) span:not(.emoji), .res-toggle span:not(.emoji) { display: none; }
 }
 .lens-dock { display: flex; align-items: center; gap: 4px; padding: 5px; max-width: 100%; min-width: 0; }
 .lens-quick { display: flex; gap: 4px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
@@ -487,23 +484,23 @@ body.panel-open #lens-area { right: calc(394px + var(--dock-right, 0px)); }
 /* ---------- narrower desktops ---------- */
 #topbar { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
 #topbar::-webkit-scrollbar { display: none; }
-/* The "Turn" label is the first thing to go when the bar is short of room (it needs about 1360px). */
-@media (max-width: 1380px) { .turn { display: none; } }
-@media (max-width: 1200px) {
-  #topbar { gap: 12px; }
-  .yields { gap: 10px; }
-  .yield { font-size: 13px; }
-  .btn .lbl { display: none; }
-  .btn { padding: 4px 7px; }
-  .search { flex-basis: 180px; min-width: 130px; }
-}
+/* Top bar steps: js/ui/topbarFit.js measures the bar and adds these classes to <body>, in this order, until it fits. */
+.tb-no-turn .turn { display: none; }
+.tb-no-brand .brand-text { display: none; }
+.tb-short :is(#btn-share, #btn-pedia) .lbl { display: none; }
+.tb-short :is(#btn-share, #btn-pedia) { padding: 4px 7px; }
+.tb-tight #topbar { gap: 10px; }
+.tb-tight .yields { gap: 7px; }
+.tb-tight .yield { font-size: 13px; gap: 4px; }
+.tb-tight .search { flex-basis: 170px; min-width: 120px; }
+.tb-icons .btn .lbl { display: none; }
+.tb-icons #topbar .btn { padding: 4px 7px; }
+/* Last, the yields row scrolls on its own (topbar.js marks it .clipped). */
+.tb-scroll .yields { flex: 0 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.tb-scroll .yields::-webkit-scrollbar, .yields::-webkit-scrollbar { display: none; }
+.tb-scroll .yields.clipped, .tb-phone .yields.clipped { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 22px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 22px), transparent); }
 @media (max-width: 1000px) and (min-width: 701px) {
-  .brand-text { display: none; }
   .lp-body { columns: 1; }
-  #topbar { gap: 10px; padding: 0 10px; }
-  .yields { gap: 8px; }
-  .yield { font-size: 12.5px; gap: 4px; }
-  .search { flex: 0 1 150px; min-width: 112px; }
   /* With a panel open there is no room for the dock beside the minimap: hide the minimap, give the dock the width. */
   body.panel-open #minimap-wrap { display: none; }
   body.panel-open #lens-area { left: calc(12px + var(--dock-left, 0px)); }
@@ -512,12 +509,6 @@ body.panel-open #lens-area { right: calc(394px + var(--dock-right, 0px)); }
 @media (max-width: 1000px) and (min-width: 701px) and (orientation: portrait) {
   #minimap-wrap { display: none; }
   #lens-area { left: calc(12px + var(--dock-left, 0px)); }
-}
-/* The yields row gives way first when the bar is short of room (topbar.js marks it .clipped). */
-@media (max-width: 1400px) {
-  .yields { flex: 0 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
-  .yields::-webkit-scrollbar { display: none; }
-  .yields.clipped { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 22px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 22px), transparent); }
 }
 
 /* ---------- phones ---------- */
@@ -530,12 +521,14 @@ body.panel-open #lens-area { right: calc(394px + var(--dock-right, 0px)); }
   .search { flex: 1 1 0; min-width: 0; }
   .brand-emblem { margin-right: 0; }
   .search-kbd { display: none; }
-  .yields { order: 1; flex: 1 0 100%; gap: 14px; padding: 0 5px; }
+  .yields { order: 1; flex: 1 0 100%; gap: 14px; padding: 0 5px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+  .btn .lbl, .turn { display: none; }
+  .btn { padding: 4px 7px; }
   #lens-area { left: 0; right: 0; bottom: 0; gap: 6px; align-items: stretch; z-index: 13; }
   body.panel-open #lens-area { right: 0; }
   .lens-dock { border-radius: 10px 10px 0 0; border-left: none; border-right: none; border-bottom: none; padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); }
   .lens-quick { flex: 1; }
-  .res-toggle span, .lens-more span:not(.caret) { display: none; }
+  .res-toggle span:not(.emoji), .lens-more span:not(.caret):not(.emoji) { display: none; }
   .map-layers-pop { margin: 0 8px; width: auto; align-self: stretch; }
   .ml-row { min-height: 42px; }
   .legend { width: auto; margin: 0 8px; }

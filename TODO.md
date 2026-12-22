@@ -924,16 +924,24 @@ Features were added faster than ways to find and read them, so do this before ad
 
 **Broken: fix first**
 
-- [ ] **Top bar:** Help and Almanac run off the right edge. Measured: both at 1414 and 1920 px, the Almanac at 1440 and 1512 px;
+- [x] **Top bar:** Help and Almanac run off the right edge. Measured: both at 1414 and 1920 px, the Almanac at 1440 and 1512 px;
       1024–1366, 1536 and 1620–1728 px fit. Probably since the "States & UTs" button was added. Check every width from 701 to 1920 px.
-- [ ] **Empty lens button on phones:** `.lens-quick .lens-btn:not(.active) span` in `style.css` hides the label, and also the emoji that
+      Done 2026-12-22: `js/ui/topbarFit.js` measures the bar and drops its least useful parts one step at a time until
+      it fits, instead of fixed widths. Checked in headless Chrome every 25 px from 701 to 1976 px: no button is cut
+      off.
+- [x] **Empty lens button on phones:** `.lens-quick .lens-btn:not(.active) span` in `style.css` hides the label, and also the emoji that
       stands in for a missing icon. 16 lenses have no icon in `icons.js`: Sex ratio, Scheduled Castes, Scheduled Tribes, Stunting,
       Institutional births, Clean cooking fuel, Improved sanitation, Electricity, Tap water, Latrine at home, Banking, Phone,
       Two-wheeler, No assets, Earthquakes and Air quality now. The groups Health, Homes and Live now have none either.
-- [ ] **One icon for three buttons:** Map, Clean map and Terrain look the same on phones. Give each its own.
-- [ ] **Gold report, Cities, Per person** shows only "No data". Hide that choice for cities (`ui/yieldReport.js`).
-- [ ] **`test_staleness` fails on Linux** (1 of 309 tests, Python 3.10). Probably files written in the same clock tick: `is_stale` in
+      Done 2026-12-22: 15 new icons (Scheduled Castes and Tribes share one), and icons for the three groups; the emoji
+      stand-in is no longer hidden. `tests/test_ui_js.py` fails if a lens has no icon.
+- [x] **One icon for three buttons:** Map, Clean map and Terrain look the same on phones. Give each its own.
+      Done 2026-12-22: a pin on a map, a struck-out eye and hills.
+- [x] **Gold report, Cities, Per person** shows only "No data". Hide that choice for cities (`ui/yieldReport.js`).
+      Done 2026-12-22: a ranking with nothing in the open tab is not offered.
+- [x] **`test_staleness` fails on Linux** (1 of 309 tests, Python 3.10). Probably files written in the same clock tick: `is_stale` in
       `pipeline/__main__.py` compares with `>=`. Not checked on macOS.
+      Done 2026-12-22: it was a timestamp tie. `is_stale` now compares nanosecond times with `>`.
 
 **Improve what is there**
 

@@ -353,7 +353,6 @@ export function createUi(app, { toast, onLayout }) {
     // Extension buttons go before the built-in ones (Share, Help, Almanac), in the order they were added.
     const firstBuiltIn = host.querySelector("#btn-share") || host.firstChild;
     host.insertBefore(b, firstBuiltIn);
-    document.body.classList.add("tb-ext");
     return b;
   }
 
@@ -476,7 +475,7 @@ export function createMapToggles({ dock, after, area, hash, onChange }) {
     const nOn = list.filter(isOn).length;
     btn.classList.toggle("active", nOn > 0);
     btn.setAttribute("aria-label", `Map layers (${nOn} of ${list.length} on)`);
-    btn.innerHTML = `${glyph("terrain", 15)}<span>Map</span>${nOn ? `<b class="ml-count">${nOn}</b>` : ""}`;
+    btn.innerHTML = `${glyph("map-layers", 15)}<span>Map</span>${nOn ? `<b class="ml-count">${nOn}</b>` : ""}`;
     if (pop.hidden) return;
     pop.innerHTML = `<div class="ml-head">Map layers</div>` + list.map((t) => {
       const on = isOn(t);

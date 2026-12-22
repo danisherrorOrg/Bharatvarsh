@@ -134,7 +134,8 @@ def is_stale(mod: ModuleType) -> bool:
     if not all(p.exists() for p in inputs):
         return True  # let build() fail with its own clear message
     inputs += helper_files(Path(mod.__file__))
-    return max((p.stat().st_mtime for p in inputs), default=0) >= min(p.stat().st_mtime for p in outs)
+    # ">" and not ">=": files written in the same clock tick have equal times on Linux, and an output is made after its inputs.
+    return max((p.stat().st_mtime_ns for p in inputs), default=0) > min(p.stat().st_mtime_ns for p in outs)
 
 
 def cmd_build(names, force=False, with_deps=False, builders=None):

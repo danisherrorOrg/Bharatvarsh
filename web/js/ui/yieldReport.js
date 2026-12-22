@@ -221,7 +221,7 @@ function reportGold(rep, nation, n, st, ct) {
       states: rank(st, gdp, { fmt: money, exact: rupees }), cities: rank(ct, gdp, { fmt: money, exact: rupees }),
     },
     {
-      id: "rel", label: "Per person", hint: `Per capita Net State Domestic Product, current prices (RBI). Cities have no per-person GSDP of their own.`,
+      id: "rel", label: "Per person", hint: `Per capita Net State Domestic Product, current prices (RBI).`,
       states: rank(st, (o) => o.pc_nsdp ?? null, { fmt: money, exact: rupees }), cities: [],
     },
   ];
@@ -353,14 +353,20 @@ export function initYieldReports(opts) {
     pop.style.left = Math.round(left) + "px";
   }
 
+  // A ranking with nothing in the open tab (a city has no GSDP per person of its own) is not offered there.
+  const fitMode = (modes) => {
+    if (!modes.find((x) => x.id === mode)?.[tab].length) mode = modes.find((x) => x[tab].length)?.id || mode;
+  };
+
   function render() {
     const { rep } = current;
     const def = rep.def;
     const modes = rep.boards.modes;
     if (!modes.some((m) => m.id === mode)) mode = modes[0]?.id || "abs";
-    const m = modes.find((x) => x.id === mode);
     const hasStates = modes.some((x) => x.states.length), hasCities = modes.some((x) => x.cities.length);
     if (tab === "states" && !hasStates && hasCities) tab = "cities";
+    fitMode(modes);
+    const m = modes.find((x) => x.id === mode);
     pop.style.setProperty("--yc", def.color || "var(--gold-bright)");
     pop.innerHTML = `
       <div class="yr-head">
@@ -383,7 +389,7 @@ export function initYieldReports(opts) {
             <button role="tab" id="yr-tab-cities" data-tab="cities" aria-controls="yr-board" aria-selected="${tab === "cities"}" tabindex="${tab === "cities" ? 0 : -1}" ${hasCities ? "" : "disabled"}>Cities</button>
           </div>
           ${modes.length > 1 ? `<div class="yr-modes" role="group" aria-label="Ranking">${modes
-            .map((x) => `<button data-mode="${x.id}" aria-pressed="${x.id === mode}">${esc(x.label)}</button>`).join("")}</div>` : ""}
+            .map((x) => `<button data-mode="${x.id}" aria-pressed="${x.id === mode}"${x[tab].length ? "" : " hidden"}>${esc(x.label)}</button>`).join("")}</div>` : ""}
         </div>
         <p class="yr-note yr-hint">${esc(hintText(m))}</p>
         <div id="yr-board" role="tabpanel" aria-labelledby="yr-tab-${tab}">${boardHtml(m?.[tab], tab === "cities" ? m?.noCities : "")}</div></section>` : ""}
@@ -417,13 +423,18 @@ export function initYieldReports(opts) {
 
   // Re-render the leaderboard only (keeps focus on the control that changed it).
   function renderBoard() {
-    const m = current.rep.boards.modes.find((x) => x.id === mode);
+    const modes = current.rep.boards.modes;
+    fitMode(modes);
+    const m = modes.find((x) => x.id === mode);
     pop.querySelectorAll("[data-tab]").forEach((b) => {
       const on = b.dataset.tab === tab;
       b.setAttribute("aria-selected", String(on));
       b.tabIndex = on ? 0 : -1;
     });
-    pop.querySelectorAll("[data-mode]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
+    pop.querySelectorAll("[data-mode]").forEach((b) => {
+      b.setAttribute("aria-pressed", String(b.dataset.mode === mode));
+      b.hidden = !modes.find((x) => x.id === b.dataset.mode)?.[tab].length;
+    });
     const hint = pop.querySelector(".yr-hint");
     if (hint) hint.textContent = hintText(m);
     const board = pop.querySelector("#yr-board");

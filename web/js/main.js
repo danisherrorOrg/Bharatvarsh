@@ -3,6 +3,7 @@ import { prepareWorld, applyLens, stateIndex } from "./world.js";
 import * as mapRender from "./render/map.js";
 import { drawBanners } from "./render/banners.js";
 import { renderTopbar } from "./ui/topbar.js";
+import { initTopbarFit } from "./ui/topbarFit.js";
 import { showCellTooltip, showCityTooltip, showHtmlTooltip, hideTooltip, tooltipShown } from "./ui/tooltip.js";
 import { initLensDock, formatLensValue, lensValueAt } from "./ui/lenses.js";
 import { openCityPanel, closeCityPanel } from "./ui/cityPanel.js";
@@ -950,7 +951,7 @@ async function main() {
     announce(state.clean ? "Clean map: markings hidden." : "Markings shown.");
   };
   if (cleanBtn) {
-    cleanBtn.innerHTML = `${icon("terrain", "🗺️", { size: 15 })}<span>Clean map</span>`;
+    cleanBtn.innerHTML = `${icon("clean", "🗺️", { size: 15 })}<span>Clean map</span>`;
     cleanBtn.onclick = () => setClean(!state.clean);
   }
   url.register("clean", { get: () => (state.clean ? "1" : null), set: (v) => { if ((v === "1") !== state.clean) setClean(v === "1"); } });
@@ -1424,6 +1425,7 @@ async function main() {
 
   // --- go --------------------------------------------------------------------------------------------------------
   renderTopbar(nation);
+  initTopbarFit();
   resize();
   setLens(null);
   dock.render(null, null);
