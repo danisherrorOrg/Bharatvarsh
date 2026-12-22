@@ -54,10 +54,13 @@ def dataset():
     land = {k: (0.5 if k == "forest" else 0.0) for k in check.PCT_KEYS}
     energy = {"unit": "MW", "total": 100, "by_type": {"nuclear": 100}, "sites": {"nuclear": 1}, "note": "mapped sites only"}
     states = [{"code": "IN-GA", "abbr": "GA", "name": "Goa", "type": "state", **ECON, "ranks": ranks,
-               "label": {"x": 10, "y": 10, "angle": 0, "size": 12}, "land": land, "energy": energy},
+               "label": {"x": 10, "y": 10, "angle": 0, "size": 12}, "land": land, "energy": energy,
+               "capitals": [{"name": "Panaji", "role": "capital", "note": None, "x": 10, "y": 10, "cell": 0, "city": None},
+                            {"name": "Porvorim", "role": "legislature", "note": "Assembly", "x": 11, "y": 10, "cell": 0, "city": None}]},
               {"code": "IN-PY", "abbr": "PY", "name": "Puducherry", "type": "ut", **ECON, "yields": small,
                "ranks": {k: (None if v is None else 2) for k, v in ranks.items()}, "land": None,
-               "energy": {**energy, "total": 0, "by_type": {"nuclear": 0}, "sites": {"nuclear": 0}}}]
+               "energy": {**energy, "total": 0, "by_type": {"nuclear": 0}, "sites": {"nuclear": 0}},
+               "capitals": [{"name": "Puducherry", "role": "capital", "note": None, "x": 12, "y": 12, "cell": 0, "city": "07-500100000"}]}]
     nation = {"vintage": "Census 2011", "year": 2011, "gdp_vintage": None, "nation": ECON, "industries": {"agriculture": "Agriculture"},
               "yields": [{"key": k, "icon": f"y-{k}", "emoji": "*", "label": k, "color": "#7fbf3f", "unit": "inr" if k == "gold" else "workers", "description": "d"}
                          for k in check.YIELD_KEYS]}

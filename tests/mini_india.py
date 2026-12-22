@@ -185,6 +185,11 @@ def interims() -> dict[str, dict]:
                      "gsdp": {"IN-TS": {**year, "2023-24": 14e12, "2024-25": 16e12},
                               "IN-AP": {**year, "2023-24": 14e12, "2024-25": 15e12, "2025-26": 17e12}},
                      "pc_nsdp": {"IN-TS": {**year, "2023-24": 350_000.0, "2024-25": 380_000.0}, "IN-AP": {**year, "2024-25": 266_000.0}}},
+        # Made-up capitals inside each rectangle: Khammam a census city, a second one in AP that is not.
+        "capitals": {"capitals": [
+            {"state": "TS", "name": "Khammam", "role": "capital", "note": None, "lat": 17.24767, "lon": 80.15143, "source": "x"},
+            {"state": "AP", "name": "Visakhapatnam", "role": "capital", "note": None, "lat": 17.68009, "lon": 83.20161, "source": "x"},
+            {"state": "AP", "name": "Paderu", "role": "winter", "note": "Made up", "lat": 18.07, "lon": 82.66, "source": "x"}]},
         "population_projections": {"nation": {"2011": 6_800_000, "2026": 7_730_000},
                                    "states": {"IN-TS": {"2011": 2_600_000, "2026": 2_900_000},
                                               "IN-AP": {"2011": 4_200_000, "2026": 4_830_000}}},

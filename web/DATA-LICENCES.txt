@@ -147,6 +147,9 @@ None of these publishers endorses Bharatvarsh.
 
    [unesco_whc]        World Heritage Sites in India: UNESCO World Heritage Centre, https://data.unesco.org/
                        In wonders.json. One position (Darjeeling Himalayan Railway) is from Wikipedia.
+   [capitals]          The capitals of the states and union territories (states.json `capitals`): Wikipedia, List of
+                       state and union territory capitals in India. Positions: GeoNames (CC BY 4.0), four from Wikipedia;
+                       the URL of each is in data/manual/capitals/capitals.csv in the source code.
    Positions from English Wikipedia articles (https://en.wikipedia.org/):
    [metal_mines], [ppac_oil_gas], [coal_directory] (two coalfields),
    [ppac_refineries], [industry_centres] (factories; also which plant or trade each site has)   in resources.json

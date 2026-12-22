@@ -842,6 +842,14 @@ and does not hide it. Extracts by `data/manual/nature/make_nature.py`.
 
 **Culture and public life**
 
+- [x] **States, UTs and their capitals:** every state and UT with its capital, including second capitals.
+      Done 2026-12-22. Source `capitals`: Wikipedia, https://en.wikipedia.org/wiki/List_of_state_and_union_territory_capitals_in_India
+      (revision 1392334954), hand-copied to `data/manual/capitals/capitals.csv` with a position per row from GeoNames, or from
+      Wikipedia for Dispur, Porvorim, Gairsain and Kavaratti. Second capitals included: summer and winter (J&K, Himachal,
+      Uttarakhand), the legislature's winter session (Nagpur, Belagavi), Kargil (joint, Ladakh) and Porvorim (Goa's assembly).
+      In states.json `capitals`. On the map as gold stars (switch `capitals`), in the state panel, and in a "States & UTs"
+      list in the top bar. **Not included:** High Court seats (judicial capitals), because the flattened copy of the
+      Wikipedia table did not show them reliably.
 - [ ] **Pilgrimage and heritage sites:** more temples, mosques, gurdwaras, forts and UNESCO sites; there are 37 landmarks now.
 - [ ] **Festivals, food and crafts:** for example products with a GI tag (Darjeeling tea, Banarasi sarees).
 - [ ] **Elections:** Lok Sabha constituencies and results.

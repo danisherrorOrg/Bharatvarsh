@@ -200,3 +200,13 @@ official outline. Coordinates of lines are whole 1/10,000 degrees: a position, t
   taken out by hand: a business, a shop, a town, an archaeological site and a nameless "city harbour").
 * `harbours.csv`: `harbours_osm.csv` and the ports of Wikidata that OpenStreetMap lacks (`source` says which); the pipeline
   reads this one.
+
+## `capitals/`: capitals of the states and union territories
+
+* `capitals.csv`: one row per capital of each of the 36 states and UTs, from Wikipedia's *List of state and union
+  territory capitals in India* (https://en.wikipedia.org/wiki/List_of_state_and_union_territory_capitals_in_India,
+  read 2026-12-22, revision 1392334954). `role` is `capital`, `summer`, `winter` (a winter capital, or the seat of the
+  legislature's winter session: Nagpur, Belagavi), `joint` (Kargil) or `legislature` (Porvorim, Goa's assembly seat).
+  A state's first row is its main capital. Positions are GeoNames points (the same as `geonames_cities`) or, for the
+  four places GeoNames' list lacks (Dispur, Porvorim, Gairsain, Kavaratti), the coordinates on their Wikipedia
+  pages; the URL is on each row. Chandigarh is listed three times: for Punjab, Haryana and the UT itself.

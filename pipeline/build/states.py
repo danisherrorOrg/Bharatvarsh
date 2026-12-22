@@ -8,6 +8,9 @@ state's GSDP (RBI), null for the two UTs RBI does not cover (Dadra and Nagar Hav
 Also land-cover shares over the state's hexes and the MW of the power plants mapped in resources.json
 (only the sites above each type's threshold, so not the state's total capacity).
 
+`capitals` lists each state's capitals (source `capitals`): the main one first, then any summer, winter, joint or
+legislature seat, each placed on the hex map like any site (sites.py) and tied to the census city on its hex, if any.
+
 Ranks are among the 36 states and UTs (1 = largest). The label anchor is the state's
 "pole of inaccessibility" on the hex map (the hex farthest from the border, by hex
 steps, or one nearly as deep that fits a bigger name), turned along the state's long axis
@@ -26,8 +29,10 @@ from ..core.hexgrid import HexGrid
 from ..core.paths import WEB_DATA
 from ..core.store import load_interim, write_web
 from .economy import YIELDS, jobs_from_b04, latest_gsdp, newest_common_year, profile
+from .sites import Sites
 
-REQUIRES = ["_world", "_census_districts", "rbi_gsdp", "population_projections", "resources.json"]
+REQUIRES = ["_world", "_census_districts", "rbi_gsdp", "population_projections", "resources.json", "capitals",
+            "india_boundaries", "cities.json"]
 PRODUCES = ["states.json"]
 
 MIN_LABEL_KM, MAX_LABEL_KM = 14.0, 110.0  # suggested font height range, map km
@@ -156,6 +161,34 @@ def energy_by_state() -> dict[str, dict] | None:
     return out
 
 
+def capitals_by_state(world: dict) -> dict[str, list[dict]]:
+    """abbr → [{name, role, note, x, y, cell, city}] in the table's order (the main capital first). x/y is the true
+    position; `cell` its hex, or for an island with no hex nearby the state's nearest hex. `city` is the
+    cities.json id whose hexes hold the capital, or null. A capital outside its own state's outline is an error,
+    except the shared one (Chandigarh, capital of Punjab and Haryana, is a UT of its own)."""
+    sites = Sites(world)
+    out: dict[str, list[dict]] = {}
+    for c in load_interim("capitals")["capitals"]:
+        x, y = sites.proj(c["lon"], c["lat"])
+        k = sites.state_of(x, y)
+        inside = sites.abbrs[k] if k >= 0 else None
+        shared = c["name"] == "Chandigarh" and inside == "CH"
+        if inside != c["state"] and not shared:
+            raise ValueError(f"capital {c['name']} of {c['state']} lies in {inside}: check its position")
+        cell = sites.locate(x, y, rings=2, state=inside if shared else c["state"])
+        if cell < 0:  # an island with no hex of its own (Kavaratti): the nearest hex of its state
+            own = sites.abbrs.index(c["state"])
+            mine = [i for i, o in enumerate(sites.owner) if o == own]
+            cell = min(mine, key=lambda i: math.dist(sites.grid.center(*sites.grid.col_row(i)), (x, y)), default=-1)
+        if cell < 0:
+            raise ValueError(f"capital {c['name']} ({c['state']}) is not on the map")
+        out.setdefault(c["state"], []).append({
+            "name": c["name"], "role": c["role"], "note": c["note"], "x": round(x, 1), "y": round(y, 1),
+            "cell": cell, "city": sites.city_near(cell),
+        })
+    return out
+
+
 GROWTH_FROM, GROWTH_TO = "2011", "2026"
 
 
@@ -203,6 +236,7 @@ def build() -> None:
     state_of = {c["code"]: c["state"] for c in meta["counties"]}
     names = {s["code"]: s for s in meta["states"]}
 
+    capitals = capitals_by_state(world)
     energy = energy_by_state()
     if energy is None:
         print("    resources.json not built yet: energy left null")
@@ -223,6 +257,7 @@ def build() -> None:
             "growth": growth,
             "growth_years": years,
             "ranks": {},
+            "capitals": capitals.get(m["abbr"], []),
             "label": label_anchor(grid, owner, i, m["name"]),
             "land": land_shares(world, i),
             "energy": dict(energy.get(m["abbr"]) or energy[""]) if energy is not None else None,

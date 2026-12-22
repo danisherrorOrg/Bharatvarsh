@@ -488,12 +488,31 @@ def check_states(r: Report, states, ctx: dict | None, yield_keys=YIELD_KEYS) -> 
                                      and sum(v or 0 for v in land.values()) <= 1 + 0.01 * len(PCT_KEYS)):
             r.fail(f"{what}: land must be null or {{{', '.join(PCT_KEYS)}}} 0..1 fractions or null, got {land!r}"[:240])
         _check_energy(r, what, s.get("energy", "missing"))
+        _check_capitals(r, what, s.get("capitals", "missing"), ctx)
         if r.count("FAIL") - fails_before > 20:
             r.fail("states.json: too many errors, stopping")
             return
     _check_ranks(r, states, yield_keys)
     if r.count("FAIL") == fails_before:
         r.ok(f"states.json: {len(states)} states/UTs, ranks are 1..N permutations ordered by yield")
+
+
+CAPITAL_ROLES = {"capital", "summer", "winter", "joint", "legislature"}
+
+
+def _check_capitals(r: Report, what: str, caps, ctx: dict | None) -> None:
+    """At least one capital, each {name, role, note, x, y, cell, city} with a known role and a hex on the map."""
+    if not isinstance(caps, list) or not caps:
+        r.fail(f"{what}: capitals must be a non-empty list, got {caps!r}"[:240])
+        return
+    cells = len(ctx["owner"]) if ctx and isinstance(ctx.get("owner"), list) else None
+    for c in caps:
+        ok = (isinstance(c, dict) and isinstance(c.get("name"), str) and c.get("role") in CAPITAL_ROLES
+              and is_num(c.get("x")) and is_num(c.get("y")) and is_int(c.get("cell"))
+              and (cells is None or 0 <= c["cell"] < cells) and (c.get("city") is None or isinstance(c["city"], str))
+              and (c.get("note") is None or isinstance(c["note"], str)))
+        if not ok:
+            r.fail(f"{what}: bad capital {c!r}"[:240])
 
 
 def _check_energy(r: Report, what: str, e) -> None:

@@ -199,6 +199,17 @@ Also, per state:
            "sites": {"coal_plant": 4, "solar": 3, "...": 0}, "note": "..."}   // both have every MW type; null if resources.json is missing
 ```
 
+```jsonc
+"capitals": [   // main capital first; every state/UT has at least one (source `capitals`)
+  {"name": "Mumbai", "role": "capital", "note": null, "x": 452.3, "y": 1903.4, "cell": 12345, "city": "27-501300000"},
+  {"name": "Nagpur", "role": "winter", "note": "The legislature's winter session sits here", "x": …, "y": …, "cell": …, "city": "27-500800000"}
+]
+```
+
+* **`capitals`**: `role` is `capital` | `summer` | `winter` | `joint` | `legislature`. `x`/`y` is the true position
+  (map km), `cell` its hex, or for an island with no hex nearby (Kavaratti) the state's nearest hex. `city` is the
+  cities.json id whose hexes hold it, or `null` (a capital smaller than 1 lakh people). Chandigarh is the capital of
+  Punjab, Haryana and the UT itself, so it lies outside Punjab and Haryana.
 * **`land`**: land-cover shares as **0..1 fractions**: the mean of world.json `pct` over the state's cells
   (`owner == index`) that have land-cover samples (`cover > 0`). Keys are world.json `pct` keys.
 * **`energy`**: MW summed from resources.json items whose `cell` is in the state, for every resource type with unit

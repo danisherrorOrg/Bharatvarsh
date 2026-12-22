@@ -585,6 +585,7 @@ async function main() {
     onPedia: () => pedia.open("Yields"),
     onState: (idx) => selectState(idx, { fly: true }),
     onCity: (city) => selectCity(city, { fly: true }),
+    onPlace: (x, y) => flyToVisible(x, y, Math.max(cam.scale, 4)),
   });
 
   function selectCity(city, { fly = true } = {}) {

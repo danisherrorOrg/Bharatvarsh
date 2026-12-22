@@ -264,6 +264,14 @@ class MiniIndiaTest(unittest.TestCase):
         self.assertAlmostEqual(self.cities["Khammam"]["gdp"], 16e12 * 260_000 / 2_600_000, delta=1)
         self.assertAlmostEqual(self.districts[mini.VIZAG]["gold"], 15e12, delta=1e8)
 
+    def test_capitals(self):
+        ts, ap = self.states["TS"]["capitals"], self.states["AP"]["capitals"]
+        self.assertEqual([(c["name"], c["role"], c["city"]) for c in ts], [("Khammam", "capital", "28-502300000")])
+        # the main capital first, then the second one; a capital that is no census city has a null city
+        self.assertEqual([(c["name"], c["role"], c["city"]) for c in ap],
+                         [("Visakhapatnam", "capital", "28-802947"), ("Paderu", "winter", None)])
+        self.assertTrue(all(self.owner[c["cell"]] == 0 for c in ap))
+
     def test_cities(self):
         self.assertEqual([c["name"] for c in self.doc["cities"]], ["Visakhapatnam", "Khammam", "Kothagudem"])
         self.assertEqual([c["states"] for c in self.doc["cities"]], [["AP"], ["TS"], ["TS"]])

@@ -41,11 +41,27 @@ function districtSection(d, fields, nation, names2011) {
     <p class="muted" title="${tip("method")}">${how}</p>`;
 }
 
+// How each capital's role reads (states.json capitals[].role).
+const ROLE = { capital: "Capital", summer: "Summer capital", winter: "Winter capital", joint: "Joint capital", legislature: "Legislature" };
+
+/** "Capital: Mumbai · Winter capital: Nagpur", for the panel's head. */
+export function capitalLine(caps) {
+  return (caps || []).map((c) => `${ROLE[c.role] || "Capital"}: <b>${esc(c.name)}</b>`).join(" · ");
+}
+
+// The capitals section: one row each, to the census city when there is one, else to the place on the map.
+function capitalRows(caps) {
+  return `<div class="city-list">${caps.map((c, i) => `<button class="city-row" data-capital="${i}" title="${esc(c.note || c.name)}">
+      <span class="cr-name">★ ${esc(c.name)}</span><span class="cr-pop">${esc(ROLE[c.role] || "Capital")}</span>
+      <span class="cr-go" aria-hidden="true">›</span></button>`).join("")}</div>${
+    caps.filter((c) => c.note).map((c) => `<p class="muted">${esc(c.name)}: ${esc(c.note)}.</p>`).join("")}`;
+}
+
 /**
  * Opens the panel for state `idx` (index into world.json states / states.json).
  * ctx: {w, nation, states (states.json or null), cities, onClose, onPedia, onCity(city),
  *       district (a counties.json row object or null), districtFields, districtLoading, districtNames2011 (2011 district code → name),
- *       smallDistricts [{k, name}] (districts too small to own a hex), onDistrict(k)}
+ *       smallDistricts [{k, name}] (districts too small to own a hex), onDistrict(k), onPlace(x, y) (fly to a map point)}
  */
 export function openStatePanel(idx, ctx) {
   const { w, nation } = ctx;
@@ -78,15 +94,17 @@ export function openStatePanel(idx, ctx) {
         .map((s) => `<button class="city-row" data-district="${s.k}"><span class="cr-name">${esc(s.name)}</span>
             <span class="cr-go" aria-hidden="true">›</span></button>`).join("")}</div>`
     : "";
+  const caps = st.capitals || [];
   const hasEcon = st.population != null || st.yields;
   showPanel({
     kind: "state",
     kindLabel: kind,
     stripe: css(w.stateColor[idx] || [190, 190, 190]),
     title: name,
-    sub: esc(geo.code || st.code || abbr),
+    sub: caps.length ? capitalLine(caps) : esc(geo.code || st.code || abbr),
     headExtra: hasEcon ? popLine(st, growthSpan(st, n)) : "",
     sections: [
+      caps.length && { title: caps.length > 1 ? "Capitals" : "Capital", html: capitalRows(caps) },
       district && { title: "District", html: district },
       small && { title: "Small districts", html: small },
       st.yields && { title: `Yields · rank among ${count} states &amp; UTs`, html: `<div class="yield-grid">${yieldGrid(nation, st.yields, st.ranks, count, gdpCount)}</div>` },
@@ -96,11 +114,16 @@ export function openStatePanel(idx, ctx) {
       !hasEcon && { title: "Data", html: `<p class="muted">State statistics are not in this data build (states.json is missing).</p>` },
     ],
     foot: `Source: ${esc(nation.vintage)} (on today's borders)${nation.gdp_vintage ? `; GSDP: ${esc(nation.gdp_vintage)}` : ""}${
-      nation.projection_vintage ? `; projections: ${esc(nation.projection_vintage)}` : ""}. Production, Science and Culture: Census 2011 table B-04. Poverty: NITI Aayog, MPI 2023. Languages: Census 2011 table C-16. Crops: DES district crop statistics. Ranks are among the ${count} states and union territories (GSDP: the ${gdpCount} that report it; 1 = largest); – = not published.`,
+      nation.projection_vintage ? `; projections: ${esc(nation.projection_vintage)}` : ""}. Production, Science and Culture: Census 2011 table B-04. Poverty: NITI Aayog, MPI 2023. Languages: Census 2011 table C-16. Crops: DES district crop statistics. Capitals: Wikipedia's list of state and union territory capitals. Ranks are among the ${count} states and union territories (GSDP: the ${gdpCount} that report it; 1 = largest); – = not published.`,
     onClose: ctx.onClose,
     onPedia: ctx.onPedia,
     wire(panel) {
       panel.querySelectorAll("[data-district]").forEach((b) => { b.onclick = () => ctx.onDistrict(+b.dataset.district); });
+      panel.querySelectorAll("[data-capital]").forEach((b) => {
+        const c = caps[+b.dataset.capital];
+        const city = c.city && ctx.cities?.find((x) => x.id === c.city);
+        b.onclick = () => (city ? ctx.onCity(city) : ctx.onPlace?.(c.x, c.y));
+      });
       panel.querySelectorAll("[data-city]").forEach((b) => {
         b.onclick = () => {
           const c = ctx.cities.find((x) => x.id === b.dataset.city);
