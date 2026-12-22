@@ -729,16 +729,30 @@ where an item says so.** For each item, first find a source and confirm its lice
 Rule: only live data, at most 1–2 hours old. The browser fetches it when the map is open; it is never built into `web/data`. Every
 value shows its time, and a value older than 2 hours, or a failed request, shows "no live data", never an old number.
 
-- [ ] **Temperature now** (with feels-like, humidity, rain and wind) for cities, in the tooltip, the city panel and a lens.
-- [ ] **Air quality now** (AQI, PM2.5, PM10) for cities, in the same places.
-- [ ] **Choose the source.** Tried 2026-12-21: Open-Meteo needs no key and lets a browser call it. Weather comes in 15-minute steps
-      (https://open-meteo.com/en/docs), air quality hourly (https://open-meteo.com/en/docs/air-quality-api). Before using it:
-      - Its values are from models, not measured at a station. The air quality is the CAMS global forecast, about 45 km coarse
-        and made only every 12 hours, so the value is for this hour but was computed earlier. Decide if that meets the rule;
-        if not, find a feed of station readings (CPCB, OpenAQ) and check its key, licence and browser access.
-      - The free service is for non-commercial use, under 600 calls a minute, 5,000 an hour and 10,000 a day, with credit under CC BY 4.0
-        (https://open-meteo.com/en/terms). Check whether each city in one request counts as a call: there are 468.
-      - Visitors' browsers would contact an outside service, which sees their IP address. Say so in the Help and the README.
+- [x] **Choose the source.** Open-Meteo, checked 2026-12-22. It needs no key and allows browser requests (CORS
+      `access-control-allow-origin: *`). The station feeds need a key that a static site cannot hide: OpenAQ v3 answers
+      401 without `X-API-Key`, and data.gov.in's CPCB data answers 400 "Authorization field missing". So the values are model
+      estimates and are labelled so everywhere. Weather comes in 15-minute steps interpolated from hourly ones
+      (https://open-meteo.com/en/docs). Air comes as hourly CAMS global values, about 45 km apart
+      (https://open-meteo.com/en/docs/air-quality-api). Each value carries its model time, and the 2-hour rule is applied to that.
+      - Calls: each location in a request costs one call (a two-city request answered `X-RateLimit-Cost: 2.0`). The free limits
+        are 600 a minute, 5,000 an hour and 10,000 a day per IP address, non-commercial only, CC BY 4.0
+        (https://open-meteo.com/en/terms, https://open-meteo.com/en/pricing). One pass over all 468 cities is 468 calls for
+        weather and 468 for air, so the browser asks for all of them only while a live lens is on. It asks 100 at a time, at
+        most once per 30 min (weather) or 60 min (air) per city. It counts its calls in localStorage and stops at 500, 4,000 and
+        8,000, and it pauses on a 429 or a low `X-RateLimit-Remaining`.
+      - AQI: India's National AQI, worked out in the browser from CAMS PM2.5, PM10, NO2, SO2 (24-hour means), O3 and CO (8-hour
+        means) with CPCB's breakpoints (CPCB, National Ambient Air Quality Status & Trends 2019, p. 83:
+        https://static.pib.gov.in/WriteReadData/userfiles/NAAQS.pdf). Severe is shown as "401+".
+      - The Help, the README, the city panel and DATA-LICENCES.txt (section 7) say the browser contacts Open-Meteo, which
+        sees the visitor's IP address, and give the CC BY 4.0 credit (Open-Meteo.com and CAMS).
+- [x] **Temperature now** (with feels-like, humidity, rain and wind) for cities: in the city tooltip, the city panel and
+      the City View (`web/js/ext/live`), and the lens **Temperature now** (group "Live now", `web/js/live.js`). A hex takes the
+      value of the nearest city within 50 km; others have none.
+- [x] **Air quality now** (AQI with its category and main pollutant, PM2.5 and PM10) in the same places, and the lens
+      **Air quality now** (CPCB categories). Model: `web/js/ext/live/model.js`, tested by `tests/test_live_js.py`.
+      - [ ] Later: values between cities (an Open-Meteo grid) would colour all of India, but a 32 km grid is about 5,000
+        points, over the hourly limit. It would need a coarser grid or a cache server.
 
 **Forests, wildlife, parks and zoos**
 

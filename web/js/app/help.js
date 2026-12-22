@@ -42,7 +42,12 @@ export function initHelp() {
     <p class="help-foot">Every number traces back to public data: open the <b>Almanac</b> for sources.
       The link in the address bar always reopens this exact view.
       Source code: <a href="bharatvarsh-source.zip" download>bharatvarsh-source.zip</a> (MIT; run it with uv, see its README).
-      Data licences: <a href="DATA-LICENCES.txt" target="_blank" rel="noopener">DATA-LICENCES.txt</a>.</p>`;
+      Data licences: <a href="DATA-LICENCES.txt" target="_blank" rel="noopener">DATA-LICENCES.txt</a>.</p>
+    <p class="help-foot"><b>Live weather and air.</b> A city's tooltip and panel, and the <b>Live now</b> lenses, show its
+      weather and air now. Your browser fetches these straight from
+      <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>, an outside service that sees your IP
+      address. It is the only outside service the site contacts. They are model estimates, not station readings. Nothing older
+      than 2 hours is shown. Data by Open-Meteo.com and CAMS (CC BY 4.0).</p>`;
 
   const close = () => {
     if (modal.hidden) return;

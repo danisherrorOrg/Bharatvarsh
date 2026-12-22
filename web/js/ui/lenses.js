@@ -201,6 +201,7 @@ export function initLensDock(opts) {
   }
 
   function sourceLine(lens) {
+    if (lens.source_label) return esc(lens.source_label); // a lens whose source is not in sources.json (the live ones)
     const src = sources.find((s) => s.id === lens.source);
     const name = src ? src.publisher && src.title.length > 44 ? src.publisher : src.title : lens.source;
     const vintage = src?.vintage || lensFile?.vintage || "";

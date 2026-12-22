@@ -727,6 +727,58 @@ change no hex: a hex's height and relief are world.json's.
   the part of Natural Earth's area for it inside India's official outline. A range's name may appear twice (Natural Earth
   draws the Western Ghats as two areas). The switch is `mountains`.
 
+## Live data (fetched by the browser; never in web/data)
+
+The weather and air of each city **now** come from Open-Meteo, a free service that needs no key and allows browser
+requests from any site (CORS). The visitor's browser fetches them while the map is open (`web/js/ext/live`), so no
+file in `web/data` holds them and `pipeline check` never sees them. The rule: **a value is shown only if its
+time is no more than 2 hours old.** A failed request, a refused one (over the call budget) or an older value shows
+"no live data", never an old number. Every value is shown with its time (IST).
+
+* Weather: `https://api.open-meteo.com/v1/forecast`, `current=` temperature_2m, apparent_temperature,
+  relative_humidity_2m, precipitation, wind_speed_10m, wind_direction_10m, `timeformat=unixtime`. These are model
+  values (15-minute steps interpolated from hourly ones for India), not station readings.
+* Air: `https://air-quality-api.open-meteo.com/v1/air-quality`, `current=pm2_5,pm10` plus `hourly=` pm2_5, pm10,
+  nitrogen_dioxide, sulphur_dioxide, ozone, carbon_monoxide with `past_hours=24&forecast_hours=1`: 25 hourly values
+  ending at the current hour, all in μg/m³. They are CAMS model values, about 45 km apart and updated a few times a day.
+* The AQI is India's National AQI (CPCB), worked out in the browser (`ext/live/model.js` `naqi`) from those values: PM2.5,
+  PM10, NO2 and SO2 as 24-hour means, and O3 and CO as 8-hour means (CO in mg/m³). Each value gets a sub-index from CPCB's
+  breakpoints, and the AQI is the highest of them. It needs at least 3 pollutants, one of them PM2.5 or PM10.
+  In the Severe band (401–500) CPCB gives no upper concentration, so the AQI is shown as "401+".
+* Each city gets one location per request. Open-Meteo counts each location as one call, and its free,
+  non-commercial limits are 600 calls a minute, 5,000 an hour and 10,000 a day, per IP address. The browser keeps a count
+  in `localStorage` (`bharatvarsh.live.calls`) and stops below them, at 500, 4,000 and 8,000.
+
+Records the extension keeps per city id (in memory and in `localStorage` `bharatvarsh.live.cache`):
+
+```jsonc
+{
+  "weather": {"time": 1797920100000, "interval": 900,   // ms since 1970 (start of the model step); step in seconds
+              "temp": 30.7, "feels": 31.9, "humidity": 34, // °C, °C, %
+              "precip": 0.0, "wind": 2.3, "wind_dir": 252}, // mm in the step before `time`; km/h at 10 m; degrees it
+                                                           // blows from. Any value may be null.
+  "air": {"time": 1797919200000, "interval": 3600,
+          "pm25": 149.5, "pm10": 169.5,                    // μg/m³, this hour
+          "aqi": 312, "above": false, "category": 4,        // above: Severe, shown "401+"; category 0 Good … 5 Severe
+          "dominant": "pm25", "pollutants": 6},             // the pollutant with the highest sub-index; how many counted
+  "weatherAt": 1797920463000, "airAt": 1797920463000,      // when each was last asked for (even if it failed)
+  "weatherFailed": false, "airFailed": false
+}
+```
+
+**Lenses.** `web/js/live.js` `withLiveLenses(lensFile, size)` adds a group `live` ("Live now") and two lenses, whose
+`values` (one per cell) start as all null. `ext/live` fills them while one of them is on: a land hex gets the value
+of the nearest city whose position is within 50 km of the hex's centre, if that value is fresh. Every other hex is null.
+
+| id | format | values |
+|---|---|---|
+| `live_temperature` | `float`, `°C`, domain [-10, 45] | the air temperature now |
+| `live_aqi` | `category`: `good, satisfactory, moderate, poor, very_poor, severe` | the CPCB AQI category now |
+
+Both have `source: "open_meteo"`, which is not in sources.json because nothing is downloaded at build time, so they
+carry `source_label`, the text the legend shows in place of the source's title and vintage. `note` is rewritten with the
+time span of the values shown.
+
 ## sources.json
 
 A list of `{id, title, publisher, homepage, license, description, used_for, vintage, files: [{file, url, retrieved, sha256, bytes}]}`.
@@ -751,7 +803,8 @@ saved by `download_prefix()` has a `partial` note in the manifest, and its `sha2
 ## Browser extension API (window.__app; main.js "extension API", app/api.js)
 
 Extensions live in `web/js/ext/<name>/index.js` and export `install(app)`; `ext/index.js` loads `cityView`, `advisors`,
-`layers` (roads, rail, ports, airports and wonders) and `waters` (lakes, rivers, sea names). The API:
+`layers` (roads, rail, ports, airports and wonders), `waters` (lakes, rivers, sea names), `mountains` and `live`
+(the weather and air now, see "Live data"). The API:
 
 **Data.**
 * `app.data.<name>`: the core files (`world`, `cities`, `states`, `nation`, `lenses`, `resources`, `sources`) are loaded
@@ -836,6 +889,11 @@ hash), e.g. an advisor's "show roads and rail" button; false if no toggle has th
 **Who reads which fields.** The advisors read the counties.json columns by name, districts.json
 `cities` and `counties`, and citizens.json `cities`; the City View reads citizens.json, districts.json and infrastructure.json `cbsa`. Update `web/js/ext/advisors` and `web/js/ext/cityView`
 when renaming a field in those files.
+
+**City info.** `app.registerCityInfo({id, tooltip(city) → html | ""})` adds a line to the city tooltip; the string
+is HTML, so escape data yourself. Registering the same id again replaces it. `app.rehover()` redraws the tooltip
+under the pointer, for example when data the line shows has just arrived. `app.refreshLens()` repaints the current lens
+after its `values` (or `note`) changed in place.
 
 **Lenses.** Legend ticks print numbers only (plus short units: %, ₹, /km²); a longer `unit` is printed once under
 the ticks, so keep `unit` a plain phrase ("people / km²"), not part of the number. `lens.note` is shown in the legend; `format: "category"` lenses get a swatch legend (see lenses.json).

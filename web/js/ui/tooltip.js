@@ -7,11 +7,14 @@ const el = () => document.getElementById("tooltip");
 
 const nameOf = (table, id) => table.find((t) => t.id === id)?.name;
 
-export function showCellTooltip(mx, my, w, i, lens, showResources = true) {
+// `cityExtra(city) → html` adds lines under a city's name (app.registerCityInfo: the live weather and air).
+export function showCellTooltip(mx, my, w, i, lens, showResources = true, cityExtra = null) {
   const raw = w.raw;
   const lines = [];
   const city = w.cityByCell.get(i);
   if (city) lines.push(`<b>${esc(city.name)}</b> <span class="muted">· ${popShort(city.population)} people</span>`);
+  const extra = city && cityExtra ? cityExtra(city) : "";
+  if (extra) lines.push(extra);
 
   const wt = w.water[i];
   if (wt) {
@@ -62,8 +65,8 @@ export function showHtmlTooltip(mx, my, content) {
   show(mx, my, html);
 }
 
-export function showCityTooltip(mx, my, city) {
-  show(mx, my, `<b>${esc(city.full)}</b><br><span class="muted">Click to open the city</span>`);
+export function showCityTooltip(mx, my, city, extra = "") {
+  show(mx, my, `<b>${esc(city.full)}</b>${extra ? `<br>${extra}` : ""}<br><span class="muted">Click to open the city</span>`);
 }
 
 function show(mx, my, html) {
@@ -73,6 +76,10 @@ function show(mx, my, html) {
   const r = t.getBoundingClientRect();
   t.style.left = Math.max(4, Math.min(window.innerWidth - r.width - 8, mx + 16)) + "px";
   t.style.top = Math.max(4, Math.min(window.innerHeight - r.height - 8, my + 16)) + "px";
+}
+
+export function tooltipShown() {
+  return !el().hidden;
 }
 
 export function hideTooltip() {

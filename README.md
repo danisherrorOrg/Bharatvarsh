@@ -219,6 +219,26 @@ files, URLs, checksums and caveats.
 | India Rankings 2025, Overall | NIRF, Ministry of Education | University wonders |
 | cities15000 | GeoNames | City positions |
 
+### Live weather and air
+
+The one exception to "built once into `web/data`": a city's tooltip and panel, and the **Live now** lenses, show the city's
+temperature (with feels-like, humidity, rain and wind) and air quality (India's AQI, PM2.5 and PM10) **now**. The visitor's
+browser fetches them from [Open-Meteo](https://open-meteo.com/) while the map is open. Open-Meteo needs no key and allows
+browser requests from any site.
+
+- **Privacy.** Open-Meteo is the only outside service the site contacts, and only for this. It sees the visitor's IP
+  address. It does not run until a city is hovered or opened, or a live lens is turned on.
+- **Model values, not stations.** The weather comes from forecast models, and the air from CAMS (Copernicus) model values
+  about 45 km apart. The AQI is worked out in the browser with CPCB's method and breakpoints
+  ([CPCB 2019 report, p. 83](https://static.pib.gov.in/WriteReadData/userfiles/NAAQS.pdf)). The station feeds, OpenAQ and
+  data.gov.in's CPCB data, need an API key that a static site cannot keep secret.
+- **Never old.** Every value shows its time, and anything over 2 hours old, or a failed request, reads "no live data".
+- **Terms.** Open-Meteo's free API is for non-commercial use, under 10,000 calls a day, 5,000 an hour and 600 a minute per IP
+  address, and each city in a request counts as one call ([terms](https://open-meteo.com/en/terms),
+  [pricing](https://open-meteo.com/en/pricing)). The browser counts its calls and stops below these limits. A commercial
+  deployment needs an Open-Meteo plan, or the extension removed (`web/js/ext/live`). The data is CC BY 4.0: credit
+  Open-Meteo.com (and CAMS for the air).
+
 ### Reading the map honestly
 
 The map is drawn to be fun, but the numbers are real, so it is worth knowing where the game metaphor stops:
@@ -263,6 +283,7 @@ which is published with the site. In short:
 | ESA WorldCover, WRI Global Power Plant Database, GeoNames | CC BY 4.0 |
 | UNESCO World Heritage List, positions from Wikipedia | CC BY-SA 4.0 |
 | District Flood Severity Index, IIT Delhi | **CC BY-NC 4.0: non-commercial use only** |
+| Live weather and air, Open-Meteo.com and CAMS (fetched by the browser; not in `web/data`) | CC BY 4.0; Open-Meteo's free API is **non-commercial only** |
 | Census of India, NFHS-5, MoSPI and other Government of India publications | [GODL-India](https://www.data.gov.in/Godl), with credit (some name no licence themselves) |
 | RBI Handbook of Statistics on Indian States | [RBI's terms](https://www.rbi.org.in/Scripts/Disclaimer.aspx): accurate reproduction, with credit |
 | NFHS-5 tables converted to CSV by volunteers | CC BY 4.0 for phase 1; none stated for phase 2 |

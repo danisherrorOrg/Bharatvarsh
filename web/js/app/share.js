@@ -27,7 +27,11 @@ const SERIF = '"Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif';
 const SANS = '-apple-system, "Segoe UI", system-ui, sans-serif';
 const CREDIT = "Data: Census of India 2011, RBI, NITI Aayog, NFHS-5, ESA, geoBoundaries";
 // Lenses whose licence asks for credit wherever the figures are shown: this line replaces the general one.
-const LENS_CREDIT = { floods: "Data: India Flood Inventory, IIT Delhi (CC BY-NC 4.0); map: ESA, geoBoundaries" };
+const LENS_CREDIT = {
+  floods: "Data: India Flood Inventory, IIT Delhi (CC BY-NC 4.0); map: ESA, geoBoundaries",
+  live_temperature: "Weather now: Open-Meteo.com (CC BY 4.0), model estimates; map: ESA, geoBoundaries",
+  live_aqi: "Air now: Open-Meteo.com, CAMS (CC BY 4.0); AQI by the CPCB method; map: ESA, geoBoundaries",
+};
 
 async function copyText(text) {
   try {

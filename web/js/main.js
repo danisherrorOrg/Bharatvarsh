@@ -3,7 +3,7 @@ import { prepareWorld, applyLens, stateIndex } from "./world.js";
 import * as mapRender from "./render/map.js";
 import { drawBanners } from "./render/banners.js";
 import { renderTopbar } from "./ui/topbar.js";
-import { showCellTooltip, showCityTooltip, showHtmlTooltip, hideTooltip } from "./ui/tooltip.js";
+import { showCellTooltip, showCityTooltip, showHtmlTooltip, hideTooltip, tooltipShown } from "./ui/tooltip.js";
 import { initLensDock, formatLensValue, lensValueAt } from "./ui/lenses.js";
 import { openCityPanel, closeCityPanel } from "./ui/cityPanel.js";
 import { openStatePanel } from "./ui/statePanel.js";
@@ -19,6 +19,7 @@ import { resourceFilterSig, effectiveResourceFilter, layerActive, layerError, Z 
 import { installExtensions } from "./ext/index.js";
 import { initShare } from "./app/share.js";
 import { withFloodColumn, withFloodLens } from "./floods.js";
+import { withLiveLenses } from "./live.js";
 import { initHelp } from "./app/help.js";
 import { initWelcome } from "./app/welcome.js";
 
@@ -77,6 +78,7 @@ async function main() {
   const lensFile = lenses && Array.isArray(lenses.lenses) ? lenses : { vintage: "", groups: [], lenses: [] };
   lensFile.lenses = withFloodLens(lensFile.lenses, floods);
   const w = prepareWorld(world, cities, { resources });
+  Object.assign(lensFile, withLiveLenses(lensFile, w.grid.size)); // filled by ext/live while the map is open
   const state = {
     cities, lens: null, band: null, hoverCell: -1, selectedCity: null, selectedState: null, showResources: !!w.resources,
     highlight: null, // {cells?, cities?, states?, resources?, dimOthers?, color?} (render/overlays.js)
@@ -1012,7 +1014,14 @@ async function main() {
   let lastTap = null; // {t, x, y}
   let pendingTap = 0;
 
+  const cityInfo = new Map(); // app.registerCityInfo: id → {tooltip(city) → html}
+  const cityExtra = (city) => [...cityInfo.values()].map((c) => {
+    try { return c.tooltip?.(city) || ""; } catch (err) { console.error(`city info ${c.id}:`, err); return ""; }
+  }).filter(Boolean).join("<br>");
+  let lastPointer = null; // [mx, my] of the last hover, for app.rehover()
+
   function hover(mx, my) {
+    lastPointer = [mx, my];
     const city = hitCity(mx, my);
     const cell = cellAt(mx, my);
     if (cell !== state.hoverCell) {
@@ -1028,9 +1037,9 @@ async function main() {
         layerError(lh.layer, "tooltip", err);
       }
     }
-    if (city) showCityTooltip(mx, my, city);
+    if (city) showCityTooltip(mx, my, city, cityExtra(city));
     else if (tip != null && tip !== "") showHtmlTooltip(mx, my, tip);
-    else if (cell >= 0) showCellTooltip(mx, my, w, cell, state.lens, state.showResources);
+    else if (cell >= 0) showCellTooltip(mx, my, w, cell, state.lens, state.showResources, cityExtra);
     else hideTooltip();
     if (events.has("hover")) emitHover(cell, city || w.cityByCell.get(cell) || null, hitResource(mx, my), mx, my, lh);
   }
@@ -1272,6 +1281,21 @@ async function main() {
     // drawing
     requestDraw,
     invalidate() { cache.key = null; invalidateHighlight(); requestDraw(); },
+    // a lens whose values changed in place (the live lenses): repaint it if it is on
+    refreshLens() {
+      if (!state.lens) return;
+      applyLens(w, state.lens, state.band);
+      dock.render(state.lens, state.band);
+      rebuildMinimap();
+      cache.key = null;
+      requestDraw();
+    },
+    registerCityInfo(c) {
+      if (!c || !c.id) throw new Error("registerCityInfo({id, tooltip(city)})");
+      cityInfo.set(c.id, c);
+      return () => cityInfo.delete(c.id);
+    },
+    rehover() { if (lastPointer && tooltipShown()) hover(...lastPointer); },
     registerOverlay(o) {
       if (!o || typeof o.draw !== "function") throw new Error("registerOverlay({id, z, space, draw})");
       const k = overlays.findIndex((x) => x.id === o.id && o.id != null);
