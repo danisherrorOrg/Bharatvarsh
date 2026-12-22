@@ -1,4 +1,5 @@
-"""Pilgrimage and heritage sites: places of worship, forts, palaces and protected monuments (Wikidata) → heritage.json.
+"""Pilgrimage and heritage sites: places of worship, forts, palaces, protected monuments and pilgrimage places
+(Wikidata, Wikipedia) → heritage.json.
 
 Drawn over the hexes and never changing them. Every site of `wikidata_heritage` is kept at its true position, with the
 state of India's official outline it lies in (a point just off the outline, on a coast, takes the state of the nearest
@@ -20,13 +21,13 @@ from .sites import Sites
 REQUIRES = ["_world", "india_boundaries", "wikidata_heritage"]
 PRODUCES = ["heritage.json"]
 
-COLUMNS = ["id", "name", "kind", "sitelinks", "state", "x", "y", "asi", "whs", "circuits"]
+COLUMNS = ["id", "name", "kind", "sitelinks", "state", "x", "y", "asi", "whs", "circuits", "listed"]
 # kind → (label, group). Groups: the faith of a place of worship, or "heritage" for a fort, palace, tomb or monument.
 KINDS = {
     "temple": ("Temple", "hindu"), "mosque": ("Mosque", "muslim"), "dargah": ("Dargah", "muslim"),
     "gurdwara": ("Gurdwara", "sikh"), "church": ("Church", "christian"), "buddhist": ("Buddhist site", "buddhist"),
     "ashram": ("Ashram", "hindu"), "jain": ("Jain temple", "jain"), "synagogue": ("Synagogue", "jewish"), "fort": ("Fort", "heritage"),
-    "palace": ("Palace", "heritage"), "tomb": ("Tomb", "heritage"), "monument": ("Monument", "heritage"),
+    "place": ("Sacred place", "hindu"), "palace": ("Palace", "heritage"), "tomb": ("Tomb", "heritage"), "monument": ("Monument", "heritage"),
 }
 
 
@@ -44,7 +45,7 @@ def build() -> None:
                 continue
             k = sites.owner[cell]
         rows.append([s["id"], s["name"], s["kind"], s["sitelinks"], sites.abbrs[k], round(x, 2), round(y, 2), s["asi"],
-                     s["whs"], s["circuits"]])
+                     s["whs"], s["circuits"], s["listed"]])
     rows.sort(key=lambda r: (-r[3], r[1], r[0]))
     count = {k: sum(1 for r in rows if r[2] == k) for k in KINDS}
     print(f"    {len(rows)} sites (" + ", ".join(f"{n} {k}" for k, n in count.items() if n) + ")"
@@ -59,8 +60,11 @@ def build() -> None:
                      "India's official boundary that has an article in the English Wikipedia, and every monument the "
                      "Archaeological Survey of India has catalogued (Wikidata's ASI monument ID), as Wikidata's volunteers "
                      "have recorded them. Those with articles in the most Wikipedias are drawn first; more appear as you zoom in.",
-            "circuits": "The members of five pilgrimage circuits as their Wikipedia articles list them. Where tradition "
-                        "disputes a Jyotirlinga's place (Vaidyanath, Nageshvara), the site Wikipedia lists first is used."},
+            "circuits": "The members of each pilgrimage circuit as its Wikipedia article lists them, with other major "
+                        "pilgrimage places (listed: true). A sacred town, confluence or hill is a 'Sacred place'. Where "
+                        "tradition disputes a Jyotirlinga's place (Vaidyanath, Nageshvara), the site Wikipedia lists first "
+                        "is used. A member with no published position, or outside India's official boundary, is named "
+                        "in its circuit's `unmapped` list."},
         "sites": rows})
 
 
@@ -73,11 +77,15 @@ def check(web_dir: Path) -> list[tuple[str, str]]:
         return [("FAIL", "heritage.json: version, columns or kinds are not the contract's")]
     abbrs = {s["abbr"] for s in w["states"]}
     circuits = {c["id"] for c in d.get("circuits") or []}
+    if not all(isinstance(c.get("unmapped"), list) and all(u.get("name") and u.get("why") for u in c["unmapped"])
+               for c in d.get("circuits") or []):
+        return [("FAIL", "heritage.json: a circuit's unmapped list is malformed")]
     rows = d.get("sites") or []
     bad = [r[1] if len(r) > 1 else r for r in rows
            if not (len(r) == len(COLUMNS) and r[1] and r[2] in KINDS and isinstance(r[3], int) and r[4] in abbrs
                    and 0 <= r[5] <= w["width"] and 0 <= r[6] <= w["height"] and (r[7] is None or isinstance(r[7], str))
-                   and isinstance(r[8], bool) and isinstance(r[9], list) and set(r[9]) <= circuits)]
+                   and isinstance(r[8], bool) and isinstance(r[9], list) and set(r[9]) <= circuits
+                   and isinstance(r[10], bool) and (r[10] or not r[9]))]
     if len({r[0] for r in rows}) != len(rows):
         bad.append("(ids repeat)")
     links = [r[3] for r in rows if len(r) > 3]

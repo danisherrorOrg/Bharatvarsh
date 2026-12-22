@@ -256,15 +256,18 @@ def interims() -> dict[str, dict]:
         # Heritage: a temple on a circuit in Khammam, a fort a little off Visakhapatnam's coast (the nearest land hex's
         # state), a better-known mosque, and a stupa in Sri Lanka, with no Indian land near (left out).
         "wikidata_heritage": {"circuits": [{"id": "jyotirlinga", "name": "The twelve Jyotirlingas", "faith": "Hindu",
-                                            "source": "https://en.wikipedia.org/wiki/Jyotirlinga"}],
+                                            "source": "https://en.wikipedia.org/wiki/Jyotirlinga",
+                                            "unmapped": [{"name": "Lost Shrine", "why": "no published position"}]}],
+                              "unmapped": [],
                               "sites": [{"id": "Q30", "name": "Khammam Temple", "kind": "temple", "lon": 80.15, "lat": 17.25,
-                                         "sitelinks": 3, "en": True, "asi": None, "whs": False, "circuits": ["jyotirlinga"]},
+                                         "sitelinks": 3, "en": True, "asi": None, "whs": False, "circuits": ["jyotirlinga"],
+                                         "listed": True},
                                         {"id": "Q31", "name": "Sea Fort", "kind": "fort", "lon": 83.42, "lat": 17.6,
-                                         "sitelinks": 1, "en": False, "asi": "N-AP-1", "whs": False, "circuits": []},
+                                         "sitelinks": 1, "en": False, "asi": "N-AP-1", "whs": False, "circuits": [], "listed": False},
                                         {"id": "Q32", "name": "Vizag Mosque", "kind": "mosque", "lon": 83.2, "lat": 17.7,
-                                         "sitelinks": 9, "en": True, "asi": None, "whs": True, "circuits": []},
+                                         "sitelinks": 9, "en": True, "asi": None, "whs": True, "circuits": [], "listed": False},
                                         {"id": "Q33", "name": "Lanka Stupa", "kind": "buddhist", "lon": 80.7, "lat": 7.3,
-                                         "sitelinks": 20, "en": True, "asi": None, "whs": False, "circuits": []}]},
+                                         "sitelinks": 20, "en": True, "asi": None, "whs": False, "circuits": [], "listed": False}]},
         "natural_earth_regions": {"regions": [
             {"name": "Papi Hills", "kind": "range", "wikidata": None, "scalerank": 4, "rings": rect(80.6, 82.0, 17.4, 17.6)},
             {"name": "Lanka Hills", "kind": "range", "wikidata": None, "scalerank": 4, "rings": rect(80.4, 81.2, 6.8, 8.0)}]},

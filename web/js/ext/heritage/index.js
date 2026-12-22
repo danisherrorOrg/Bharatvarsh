@@ -1,4 +1,4 @@
-// Pilgrimage and heritage: temples, mosques, dargahs, gurdwaras, churches, Jain and Buddhist sites, forts, palaces and the
+// Pilgrimage and heritage: sacred places, temples, mosques, dargahs, gurdwaras, churches, Jain and Buddhist sites, forts, palaces and the
 // monuments the Archaeological Survey of India protects (Wikidata), drawn as small marks coloured by faith (stone for forts
 // and monuments), the best known first. Sites on a pilgrimage circuit wear a gold ring; picking a circuit in the search
 // box shows only its sites, named (Escape shows all again). Data: heritage.json, loaded after the first frame.
@@ -44,6 +44,12 @@ export function drawSite(ctx, x, y, size, kind, group, ring = false) {
     ctx.arc(x, y + r * 0.1, r, Math.PI, 0);
     ctx.lineTo(x + r, y + r);
     ctx.closePath();
+  } else if (kind === "place") { // a sacred town, confluence or hill: a pennant on a staff
+    ctx.moveTo(x - r * 0.7, y + r);
+    ctx.lineTo(x - r * 0.7, y - r);
+    ctx.lineTo(x + r, y - r * 0.45);
+    ctx.lineTo(x - r * 0.7, y + r * 0.1);
+    ctx.closePath();
   } else if (kind === "monument") {
     ctx.moveTo(x, y - r * 1.1);
     ctx.lineTo(x + r, y);
@@ -55,7 +61,7 @@ export function drawSite(ctx, x, y, size, kind, group, ring = false) {
   }
   ctx.fill();
   ctx.stroke();
-  if (group !== "heritage") { // a light dot: a lamp, a place of worship
+  if (group !== "heritage" && kind !== "place") { // a light dot: a lamp, a place of worship
     ctx.beginPath();
     ctx.arc(x, y, Math.max(1, r * 0.32), 0, Math.PI * 2);
     ctx.fillStyle = "rgba(255,248,232,.95)";
@@ -167,7 +173,7 @@ function searchEntries(model, names, pick) {
     const xs = c.sites.map((s) => s.x), ys = c.sites.map((s) => s.y), pad = 40;
     out.push({
       name: c.name, icon: "l-faith", size: 1000,
-      sub: `Pilgrimage circuit · ${c.sites.length} sites · Esc shows all sites again`,
+      sub: `Pilgrimage circuit · ${c.sites.length} sites on the map${c.unmapped.length ? ` (${c.unmapped.length} not)` : ""} · Esc shows all again`,
       pick: (a) => {
         pick(c.id);
         a.ui.setMapToggle("heritage", true);

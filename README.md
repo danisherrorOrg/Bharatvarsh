@@ -62,10 +62,12 @@ the same way.
   reserves and 305 named forests (191 reserved or protected) from OpenStreetMap; which of 22 animals (tiger, Asiatic lion, rhino,
   elephant, gaur and others) have been seen in each park, from open GBIF records; and 194 zoos, safari parks and botanical gardens
   and 606 city parks. Search an animal to see where it has been seen. Four switches in the **Map** menu.
-- **Pilgrimage and heritage.** 7,918 temples, mosques, dargahs, gurdwaras, churches, Jain and Buddhist sites, ashrams, forts,
-  palaces and monuments from Wikidata: every one with an English Wikipedia article, and the 4,611 the Archaeological Survey of
-  India catalogues. They are coloured by faith (forts and monuments in stone), and the best known show first. Search a pilgrimage
-  circuit (the twelve Jyotirlingas, Char Dham, Chota Char Dham, Panj Takht, the Buddhist holy sites) to see only its sites.
+- **Pilgrimage and heritage.** 7,963 sacred places, temples, mosques, dargahs, gurdwaras, churches, Jain and Buddhist sites,
+  ashrams, forts, palaces and monuments from Wikidata: every one with an English Wikipedia article, the 4,611 the Archaeological
+  Survey of India catalogues, and 242 places of a pilgrimage list. They are coloured by faith (forts and monuments in stone), and
+  the best known show first. Search one of 15 pilgrimage circuits (Char Dham, the Jyotirlingas, Shakti shrines, Sapta Puri, Panch
+  Kedar, Panch Badri, Panch Prayag, Braj, Ashtavinayak, Pancha Bhoota Sthalams, Arupadai Veedu, the 108 Divya Desams, Chota Char
+  Dham, Panj Takht, the Buddhist holy sites) to see only its sites.
 - **City View.** Click a city:
   - Its **citizens** appear as rows of little figures by industry, age and education.
   - Its **districts** come from what its workers specialise in: Campus, Commercial hub, Industrial zone, Government plaza and

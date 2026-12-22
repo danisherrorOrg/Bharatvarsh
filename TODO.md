@@ -867,18 +867,27 @@ and does not hide it. Extracts by `data/manual/nature/make_nature.py`.
 - [x] **Pilgrimage and heritage sites:** more temples, mosques, gurdwaras, forts and UNESCO sites; there are 37 landmarks now.
       Done 2026-12-22 in heritage.json (`pipeline/build/heritage.py`, `web/js/ext/heritage/`, switch "Heritage", Almanac page
       "Heritage"). Source `wikidata_heritage` (CC0), extracted once by `data/manual/heritage/make_heritage.py` from
-      https://query.wikidata.org/: 7,918 sites inside India's official boundary, being every temple, mosque, dargah, gurdwara,
+      https://query.wikidata.org/: 7,963 sites inside India's official boundary, being every temple, mosque, dargah, gurdwara,
       church, synagogue, Jain and Buddhist site, fort and palace with an English Wikipedia article, plus every item with an ASI
-      monument ID (P1371, https://www.wikidata.org/wiki/Property:P1371; 4,611 sites). Ordered by how many Wikipedias have an article. Pilgrimage
-      circuits, by hand from Wikipedia's lists (`circuits.csv`, URLs in `data/manual/README.md`): the 12 Jyotirlingas, Char Dham,
-      Chota Char Dham, Panj Takht and the 3 Buddhist holy sites in India. Searching a circuit shows only its sites. Left out by hand
-      (`LEAVE_OUT`): Babri Masjid and Fort Church, Bangalore (demolished), and the Line of Control (filed under fortifications). Wikidata's P576
-      is not used for this, because it is also set on buildings that stand. Wikidata's church class takes in Hindu ashrams, which are
-      therefore told apart by name (20 ashrams).
+      monument ID (P1371, https://www.wikidata.org/wiki/Property:P1371; 4,611 sites). Ordered by how many Wikipedias have an article.
+      Left out by hand (`LEAVE_OUT`): Babri Masjid and Fort Church, Bangalore (demolished), and the Line of Control (filed under
+      fortifications). Wikidata's P576 is not used for this, because it is also set on buildings that stand. Wikidata's church
+      class takes in Hindu ashrams, which are therefore told apart by name (20 ashrams).
+      **Pilgrimage list** (2026-12-22, from a Hindu pilgrimage bucket list the user supplied; every place checked): 15 circuits
+      by hand from their Wikipedia articles (`circuits.csv`, `pilgrimage.csv`, URLs in `data/manual/README.md`): Char Dham, 12
+      Jyotirlingas, Chota Char Dham, 11 major Shakti shrines, Sapta Puri, Panch Kedar, Panch Badri, Panch Prayag, Braj, Ashtavinayak,
+      Pancha Bhoota Sthalams, Arupadai Veedu, the 108 Divya Desams (read from the table of https://en.wikipedia.org/wiki/Divya_Desam;
+      103 sites, as several share a temple), Panj Takht and the 3 Buddhist holy sites; plus 70 other places of the list (temples of
+      every region, sacred towns, Triveni Sangam, Arunachala, Gangasagar). All 242 are `listed` and show from a middle zoom.
+      Searching a circuit shows only its sites. Not on the map: Bhavishya and Vriddha Badri (no published position), the two
+      celestial Divya Desams, and Muktinath, Mount Kailash, Lake Mansarovar and Hinglaj (outside India's official boundary). The
+      sacred rivers on the list were already drawn with the water.
       **Not done:** UNESCO's Tentative List: UNESCO's open-data portal (https://data.unesco.org/) has only the inscribed sites
       (`whc001`), and whc.unesco.org refuses scripts.
-      - [ ] Later: Shakti Peethas and Divya Desams (their lists differ between traditions and are long to place by hand); the
-        Kumbh Mela's four sites (they are riverbanks in cities, not single sites with articles).
+      - [ ] Later: all 51 Shakti Peethas (their lists differ between traditions; the map has the 11 major shrines), and positions
+        for Bhavishya and Vriddha Badri.
+      - [ ] Later: three temples without articles of their own sit at their town's point (Jwala Ji, Bahuchara Mata, Kanyakumari's
+        Bhagavathy Amman).
       - [ ] Later: many ASI monuments carry the ASI's own generic names ("Ancient Mound", "Kos Minar"), and the kind of 1,823 of
         them is only "monument". The Lotus Temple (Bahá'í) is coloured as a Hindu temple.
 - [ ] **Festivals, food and crafts:** for example products with a GI tag (Darjeeling tea, Banarasi sarees).

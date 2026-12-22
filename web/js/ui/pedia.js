@@ -74,7 +74,7 @@ function heritagePage(m) {
   for (const s of m.sites) count.set(s.kind, (count.get(s.kind) || 0) + 1);
   const kinds = Object.entries(m.kinds).filter(([k]) => count.get(k)).sort((a, b) => count.get(b[0]) - count.get(a[0]));
   const asi = m.sites.filter((s) => s.asi).length;
-  return `<p>The map marks ${int(m.sites.length)} temples, mosques, dargahs, gurdwaras, churches, Jain and Buddhist sites, forts,
+  return `<p>The map marks ${int(m.sites.length)} sacred places, temples, mosques, dargahs, gurdwaras, churches, Jain and Buddhist sites, forts,
       palaces and monuments: every one inside India's official boundary that has an article in the English Wikipedia, and the
       ${int(asi)} that carry the Archaeological Survey of India's monument number in Wikidata. Places of worship are coloured by
       faith; forts, palaces, tombs and other monuments are drawn in stone. The best known (with articles in the most Wikipedias)
@@ -84,8 +84,17 @@ function heritagePage(m) {
       ${list("Sites by kind", kinds.map(([k, v]) => [v.label, int(count.get(k))]))}
       <h4>Pilgrimage circuits</h4>
       <p>Sites on a circuit wear a gold ring. Search a circuit's name to see only its sites; Esc shows all again.</p>
-      ${m.circuits.map((c) => list(`${esc(c.name)} <span class="muted">(${esc(c.faith)}; <a href="${esc(c.source)}" target="_blank" rel="noopener">Wikipedia</a>)</span>`,
-        c.sites.map((s) => [s.name, esc(s.label)]))).join("")}
+      ${m.circuits.map((c) => {
+        const head = `${esc(c.name)} <span class="muted">(${esc(c.faith)}; <a href="${esc(c.source)}" target="_blank" rel="noopener">Wikipedia</a>)</span>`;
+        const off = c.unmapped.map((u) => [u.name, `<span class="muted">not on the map: ${esc(u.why)}</span>`]);
+        if (c.sites.length > 15) { // the Divya Desams: names only
+          return `${list(head, [[`${int(c.sites.length)} on the map`, c.sites.map((s) => esc(s.name)).join(", ")]])}${off.length ? list("", off) : ""}`;
+        }
+        return list(head, [...c.sites.map((s) => [s.name, esc(s.label)]), ...off]);
+      }).join("")}
+      <p>Places of the pilgrimage list that are not drawn: Mount Kailash, Lake Mansarovar (Tibet), Muktinath (Nepal) and Hinglaj
+      (Pakistan's Balochistan) lie outside India's official boundary. The sacred rivers (Ganga, Yamuna, Narmada, Saraswati,
+      Godavari, Kaveri) are drawn with the water.</p>
       ${list("Best-known sites", m.sites.slice(0, 15).map((s) => [s.name, `${esc(s.label)} · ${int(s.sitelinks)} Wikipedias`]))}`;
 }
 

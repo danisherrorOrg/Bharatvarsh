@@ -13,12 +13,13 @@ SCRIPT = Path(__file__).parent / "js" / "heritage_cases.mjs"
 class HeritageJs(unittest.TestCase):
     def test_model(self):
         got = json.loads(subprocess.run(["node", str(SCRIPT)], capture_output=True, text=True, check=True).stdout)
-        self.assertEqual(got["minRpx"], [0, 12, 6, 56])  # a circuit member shows from no closer than 6
+        self.assertEqual(got["minRpx"], [0, 12, 6, 56, 12])  # a circuit member from 6 at most; another listed place from 12
         self.assertEqual(got["far"], ["Q1"])  # only the best known from far out
-        self.assertEqual(got["mid"], ["Q3", "Q1"])  # circuit members are placed first; the temple stands on the fort
-        self.assertEqual(got["close"], ["Q3", "Q1", "Q2", "Q4"])
+        self.assertEqual(got["mid"], ["Q3", "Q5", "Q1"])  # circuit and list places first; the temple stands on the fort
+        self.assertEqual(got["close"], ["Q3", "Q5", "Q1", "Q2", "Q4"])  # circuits, then the rest of the list, then the rest
         self.assertEqual(got["circuit"], ["Q3"])  # a picked circuit shows its sites at any zoom, and nothing else
         self.assertEqual(got["members"], ["Q3"])
+        self.assertEqual(got["unmapped"], [])  # a file without the list reads as none
         self.assertEqual(got["unknownKind"], ["stupa", "heritage"])
         self.assertEqual(got["nearest"], "Shrine")
 

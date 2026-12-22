@@ -1,29 +1,16 @@
-circuit,title,name,kind
-jyotirlinga,Somnath Temple,,
-jyotirlinga,"Mallikarjuna Temple, Srisailam",,
-jyotirlinga,Mahakaleshwar Jyotirlinga,,
-jyotirlinga,Omkareshwar Temple,,
-jyotirlinga,Kedarnath Temple,,
-jyotirlinga,Bhimashankar Temple,,
-jyotirlinga,Kashi Vishwanath Temple,,
-jyotirlinga,Trimbakeshwar Temple,,
-jyotirlinga,Baidyanath Temple,,
-jyotirlinga,Nageshwar Jyotirlinga,,
-jyotirlinga,Ramanathaswamy Temple,,
-jyotirlinga,Ghrishneshwar Temple,,
-char_dham,Badrinath Temple,,
-char_dham,Dwarkadhish Temple,,
-char_dham,"Jagannath Temple, Puri",,
-char_dham,Ramanathaswamy Temple,,
-chota_char_dham,Yamunotri Temple,,
-chota_char_dham,Gangotri,Gangotri Temple,
-chota_char_dham,Kedarnath Temple,,
-chota_char_dham,Badrinath Temple,,
-panj_takht,Akal Takht,,
-panj_takht,Takht Kesgarh Sahib,Takht Sri Kesgarh Sahib,gurdwara
-panj_takht,Takht Sri Damdama Sahib,,
-panj_takht,Takht Sri Patna Sahib,,
-panj_takht,Hazur Sahib,,
-buddhist,Mahabodhi Temple,,
-buddhist,Dhamek Stupa,,
-buddhist,Parinirvana Stupa,,
+id,name,faith,source
+char_dham,Char Dham,Hindu,https://en.wikipedia.org/wiki/Char_Dham
+jyotirlinga,The twelve Jyotirlingas,Hindu,https://en.wikipedia.org/wiki/Jyotirlinga
+chota_char_dham,Chota Char Dham,Hindu,https://en.wikipedia.org/wiki/Chota_Char_Dham
+shakti,Major Shakti shrines,Hindu,https://en.wikipedia.org/wiki/Shakti_Peetha
+sapta_puri,Sapta Puri (seven sacred cities),Hindu,https://en.wikipedia.org/wiki/Sapta_Puri
+panch_kedar,Panch Kedar,Hindu,https://en.wikipedia.org/wiki/Panch_Kedar
+panch_badri,Panch Badri,Hindu,https://en.wikipedia.org/wiki/Sapta_Badri
+panch_prayag,Panch Prayag,Hindu,https://en.wikipedia.org/wiki/Panch_Prayag
+braj,Braj (84 Kos Parikrama),Hindu,https://en.wikipedia.org/wiki/Braj
+ashtavinayak,Ashtavinayak,Hindu,https://en.wikipedia.org/wiki/Ashtavinayaka
+pancha_bhoota,Pancha Bhoota Sthalams,Hindu,https://en.wikipedia.org/wiki/Pancha_Bhoota_Sthalam
+arupadai_veedu,Arupadai Veedu (six abodes of Murugan),Hindu,https://en.wikipedia.org/wiki/Six_Abodes_of_Murugan
+divya_desam,Divya Desams,Hindu,https://en.wikipedia.org/wiki/Divya_Desam
+panj_takht,Panj Takht,Sikh,https://en.wikipedia.org/wiki/Takht
+buddhist,Buddhist holy sites,Buddhist,https://en.wikipedia.org/wiki/Buddhist_pilgrimage_sites

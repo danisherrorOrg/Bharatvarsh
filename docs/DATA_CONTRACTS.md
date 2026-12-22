@@ -863,30 +863,36 @@ Towns of 15,000 people or more that are not one of cities.json's census cities, 
 ### heritage.json (after the first frame)
 
 Pilgrimage and heritage sites, built by `pipeline/build/heritage.py` from `wikidata_heritage` (the extract and hand-made
-circuit list in `data/manual/heritage/`) and drawn by `web/js/ext/heritage/` (switch `heritage`). About 0.7 MB (220 kB gzipped).
+circuit list in `data/manual/heritage/`) and drawn by `web/js/ext/heritage/` (switch `heritage`). About 0.76 MB (240 kB gzipped).
 
 ```jsonc
 {
-  "version": 1, "vintage": "Wikidata, December 2026", "sources": ["wikidata_heritage"],
-  "columns": ["id", "name", "kind", "sitelinks", "state", "x", "y", "asi", "whs", "circuits"],
+  "version": 1, "vintage": "Wikidata and Wikipedia, December 2026", "sources": ["wikidata_heritage"],
+  "columns": ["id", "name", "kind", "sitelinks", "state", "x", "y", "asi", "whs", "circuits", "listed"],
   "kinds": {"temple": {"label": "Temple", "group": "hindu"}, …},   // group: hindu, muslim, sikh, christian, buddhist,
                                                                    // jain, jewish, or heritage (fort, palace, tomb, monument)
   "circuits": [{"id": "jyotirlinga", "name": "The twelve Jyotirlingas", "faith": "Hindu",
-                "source": "https://en.wikipedia.org/wiki/Jyotirlinga"}, …],
+                "source": "https://en.wikipedia.org/wiki/Jyotirlinga",
+                "unmapped": [{"name": "Bhavishya Badri", "why": "no published position"}]}, …],   // 15 circuits
   "rules": {"sites": "…", "circuits": "…"},
-  "sites": [["Q9141", "Taj Mahal", "tomb", 180, "UP", 1419.7, 1256.3, "N-UP-A12", true, []], …]  // most Wikipedias first
+  "sites": [["Q9141", "Taj Mahal", "tomb", 180, "UP", 1419.7, 1256.3, "N-UP-A12", true, [], false], …]  // most Wikipedias first
 }
 ```
 
 * `id` is the Wikidata item. `kind` is one of `kinds`: from the item's class (temple, mosque, dargah, gurdwara, church,
-  synagogue, jain, buddhist, palace, fort; a "church" named as an ashram is an `ashram`), else, for a monument the ASI catalogues, from the words of its class (`tomb`),
+  synagogue, jain, buddhist, palace, fort; a "church" named as an ashram is an `ashram`; a sacred town, confluence or hill
+  of the pilgrimage list is a `place`), else, for a monument the ASI catalogues, from the words of its class (`tomb`),
   else `monument`. `sitelinks` is how many Wikipedias have an article on it: the order the map draws them in.
 * `asi` is the ASI monument number (Wikidata P1371) or **null**; `whs` is true when Wikidata lists the item as a World Heritage
-  Site or a part of one (the sites themselves are wonders.json's); `circuits` lists the circuit ids it belongs to (`[]`: none).
+  Site or a part of one (the sites themselves are wonders.json's); `circuits` lists the circuit ids it belongs to (`[]`: none);
+  `listed` is true for a circuit member or another place of the pilgrimage list (`data/manual/heritage/pilgrimage.csv`), which
+  the map shows from a middle zoom. An id starting `h-` is a hand-placed site with no Wikidata item.
+* A circuit's `unmapped` names its members that have no point: no published position, not on Earth, or outside India's
+  official boundary.
 * `state` is the state/UT of India's official outline at the point; a point just off the outline takes the state of the
   nearest Indian land hex within two hexes, and one with none is left out.
 * `check` fails on an unknown kind, state or circuit, a point off the map, a repeated id, an order that is not most
-  Wikipedias first, or a circuit with no site.
+  Wikipedias first, a circuit member that is not `listed`, a malformed `unmapped`, or a circuit with no site.
 
 ## Live data (fetched by the browser; never in web/data)
 

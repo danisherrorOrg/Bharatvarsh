@@ -134,20 +134,30 @@ https://query.wikidata.org/. Kept: what lies inside India's official boundary an
   https://en.wikipedia.org/wiki/Anamudi (Wikidata gave 2,236 m).
 * `passes.csv`: mountain passes and ghats; `elev_m` is empty where Wikidata has none.
 
-## `heritage/`: places of worship, forts, palaces and protected monuments (Wikidata, CC0)
+## `heritage/`: places of worship, forts, palaces, protected monuments and pilgrimage places (Wikidata, CC0)
 
 Made on 2026-12-22 by `make_heritage.py` (in the folder; its docstring gives the rules) from the Wikidata Query Service,
-https://query.wikidata.org/, and the English Wikipedia's API (to turn the circuits' article titles into Wikidata items).
+https://query.wikidata.org/, and the English Wikipedia's API (article titles to Wikidata items, and coordinates).
 
-* `circuits.csv`: by hand, the members of five pilgrimage circuits as the English Wikipedia lists them, by article title
-  (`name` overrides the article's name: the Gangotri temple has no article of its own, so the town's is used):
-  the twelve Jyotirlingas (https://en.wikipedia.org/wiki/Jyotirlinga; Vaidyanath at Deoghar and Nageshvara at Dwarka,
-  where tradition names other places too), the Char Dham (https://en.wikipedia.org/wiki/Char_Dham), the Chota Char Dham
-  (https://en.wikipedia.org/wiki/Chota_Char_Dham), the Panj Takht (https://en.wikipedia.org/wiki/Takht) and the three
-  Buddhist holy sites in India (https://en.wikipedia.org/wiki/Buddhist_pilgrimage_sites; Lumbini is in Nepal).
+* `circuits.csv`: by hand, the fifteen pilgrimage circuits, each with the English Wikipedia article its members are taken
+  from: Char Dham, the twelve Jyotirlingas (Vaidyanath at Deoghar and Nageshvara at Dwarka, where tradition names other
+  places too), Chota Char Dham, major Shakti shrines (Shakti Peethas and other great goddess temples; Dakshineswar is not a
+  Peetha), Sapta Puri, Panch Kedar, Panch Badri (https://en.wikipedia.org/wiki/Sapta_Badri), Panch Prayag, Braj, Ashtavinayak,
+  Pancha Bhoota Sthalams, Arupadai Veedu, the Divya Desams, Panj Takht and the Buddhist holy sites in India (Lumbini is in Nepal).
+* `pilgrimage.csv`: by hand, the members of those circuits (not the Divya Desams) by English Wikipedia title, and with an
+  empty `circuit` the other major pilgrimage places that must be on the map. `name` and `kind` replace Wikidata's where given
+  (`place`: a sacred town, confluence or hill; a temple without its own article is placed by its town's article, as for
+  Jwala Ji at Jawalamukhi, Bahuchara Mata at Becharaji and the Bhagavathy Amman temple at Kanyakumari). `lon`/`lat` with
+  `position_source` place a member that has no article or no coordinates (Yogadhyan Badri; Triveni Sangam, at the Kumbh
+  Mela's coordinates).
+* `divya_desams.csv`: what the script read from the table of https://en.wikipedia.org/wiki/Divya_Desam: the number, the
+  temple's article, its name and the table's coordinates (several shrines can share a number or an article).
+* `unmapped.csv`: the members with no place on the map and why: Bhavishya and Vriddha Badri (no published position), Kshir
+  Sagar and Vaikuntha (celestial), Muktinath (in Nepal).
 * `sites.csv`: what the script wrote, most Wikipedias first: `kind`, `sitelinks` (Wikipedias with an article), `en` (1 if
-  the English Wikipedia has one), `asi` (the ASI monument number, P1371), `whs` (1 if Wikidata lists it as a World Heritage
-  Site or part of one) and `circuits` (space-separated circuit ids).
+  the English Wikipedia has one, or the place is on the pilgrimage list), `asi` (the ASI monument number, P1371), `whs` (1 if
+  Wikidata lists it as a World Heritage Site or part of one), `circuits` (space-separated circuit ids) and `listed` (1 if on
+  the pilgrimage list or a circuit).
 
 ## `national_parks/`: positions of the largest national parks
 

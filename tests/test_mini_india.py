@@ -200,6 +200,8 @@ class MiniIndiaTest(unittest.TestCase):
                          [("Vizag Mosque", "AP", []), ("Khammam Temple", "TS", ["jyotirlinga"]), ("Sea Fort", "AP", [])])
         self.assertEqual((rows[0]["whs"], rows[2]["asi"]), (True, "N-AP-1"))
         self.assertEqual([c["id"] for c in doc["circuits"]], ["jyotirlinga"])
+        self.assertEqual(doc["circuits"][0]["unmapped"], [{"name": "Lost Shrine", "why": "no published position"}])
+        self.assertEqual([r["listed"] for r in rows], [False, True, False])
 
     def test_terrain3d(self):
         doc = self.doc["terrain3d"]
