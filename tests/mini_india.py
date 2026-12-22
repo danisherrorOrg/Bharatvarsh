@@ -27,6 +27,11 @@ GROUPS = ["plantation", "mining", "manufacturing_hhi", "manufacturing", "utiliti
           "education_health", "other_services_hhi", "other_services"]
 
 
+# A climate year (mm of rain and °C, January to December): 880 mm, 800 of it in June–September.
+CRU_RAIN = [10, 10, 10, 10, 10, 200, 200, 200, 200, 10, 10, 10]
+CRU_TEMP = [20.0, 22.0, 26.0, 30.0, 32.0, 30.0, 28.0, 28.0, 28.0, 26.0, 22.0, 20.0]
+
+
 def rect(west, east, south=SOUTH, north=NORTH):
     return [[[west, south], [east, south], [east, north], [west, north], [west, south]]]
 
@@ -73,6 +78,16 @@ def interims() -> dict[str, dict]:
         k: round(n * 0.25 * s) for k, s in {"hh": 1, "tap": 0.5, "electricity": 0.9, "latrine": 0.4, "banking": 0.6,
                                             "tv": 0.5, "computer": 0.05, "phone": 0.7, "two_wheeler": 0.2, "car": 0.02,
                                             "no_assets": 0.15}.items()})
+    # Mother tongues: Telugu, with Koya (a language outside the Eighth Schedule) spoken by a third of rural Khammam.
+    def mother_tongues(d, n, kind):
+        koya = round(n * 0.34) if d == "541" and kind == "rural" else 0
+        urdu = round(n * 0.05)
+        out = {"021000": n - koya - urdu, "021046": n - koya - urdu, "022000": urdu, "022001": urdu}
+        return {**out, "069000": koya, "069001": koya} if koya else out
+    tongues = {}
+    for d, (r, u) in PEOPLE.items():  # not parts(): urban Khammam has no Koya speakers
+        rural, urban = mother_tongues(d, r, "rural"), mother_tongues(d, u, "urban")
+        tongues[d] = {"rural": rural, "urban": urban, "total": {c: rural.get(c, 0) + urban.get(c, 0) for c in {*rural, *urban}}}
     names = {"541": "Khammam", "544": "Visakhapatnam"}
     meta = lambda recs: {d: {"state": "28", "name": names[d], **r} for d, r in recs.items()}  # noqa: E731
     total = lambda recs, kind="total": add(*(r[kind] for r in recs.values()))  # noqa: E731
@@ -144,6 +159,15 @@ def interims() -> dict[str, dict]:
                            "states": {"28": {k: total(work, k) for k in ("total", "rural", "urban")}}},
         "census2011_c01": {"districts": meta(faith)},
         "census2011_hl": {"districts": meta(homes)},
+        "census2011_c16": {"names": {"021000": "Telugu", "021046": "Telugu", "022000": "Urdu", "022001": "Urdu",
+                                     "069000": "Koya", "069001": "Koya"},
+                           "districts": {d: {"state": "28", **r} for d, r in tongues.items()}},
+        # Crops: Khammam (its 2011 name) grows rice, cotton and chillies; Bhadradri, carved out of it in 2016, has no
+        # row and takes Khammam's shares; Visakhapatnam's district is missing from the table.
+        "des_apy": {"crops": {"rice": {"name": "Rice", "group": "cereal"}, "cotton": {"name": "Cotton", "group": "fibre"},
+                              "chillies": {"name": "Chillies", "group": "spice"}},
+                    "districts": [{"state": "IN-TS", "name": "Khammam", "lgd": 1, "year": "2022-2023",
+                                   "area_ha": {"cotton": 90_000, "rice": 80_000, "chillies": 30_000}}]},
         "census2011_a02": {"districts": {"541": {"p2001": 2_500_000, "p2011": 2_600_000},
                                          "544": {"p2001": 3_500_000, "p2011": 4_200_000}}},
         # Class I city tables: the UA of Khammam has none, so its age and education rows must be null.
@@ -201,6 +225,19 @@ def interims() -> dict[str, dict]:
                                   "countries": ["India"], "points": [[79.96, 18.24]]}]},
         "national_parks": {"parks": [{"name": "Papikonda", "state": "Andhra Pradesh", "year": 2008, "area_km2": 1012.9}],
                            "positions": {"Papikonda": {"name": "Papikonda National Park", "lon": 81.6, "lat": 17.483}}},
+        # Climate: the same year everywhere, twice as wet east of 81.4° (Visakhapatnam) as west of it.
+        "cru_cl2": {"res": 1 / 6, "window": [79, 16, 84, 19], "months": 12, "cells": [
+            [round(79.5 + (i + 0.5) / 6, 4), round(16.5 + (j + 0.5) / 6, 4), [p * (2 if 79.5 + (i + 0.5) / 6 > 81.4 else 1) for p in CRU_RAIN],
+             CRU_TEMP, [10.0] * 12] for i in range(27) for j in range(12)]},
+        # Mountains: a hill in Khammam, a summit a little off Visakhapatnam's coast (the nearest land hex's state), a
+        # pass with no height; a range in India and one in Sri Lanka, which is not named.
+        "wikidata_mountains": {"peaks": [{"id": "Q10", "name": "Papikonda Peak", "lon": 81.5, "lat": 17.5, "elev_m": 1000},
+                                         {"id": "Q11", "name": "Khammam Hill", "lon": 80.2, "lat": 17.3, "elev_m": 400},
+                                         {"id": "Q12", "name": "Off the Coast", "lon": 83.42, "lat": 17.6, "elev_m": 300}],
+                               "passes": [{"id": "Q20", "name": "Araku Ghat", "lon": 82.9, "lat": 18.1, "elev_m": None}]},
+        "natural_earth_regions": {"regions": [
+            {"name": "Papi Hills", "kind": "range", "wikidata": None, "scalerank": 4, "rings": rect(80.6, 82.0, 17.4, 17.6)},
+            {"name": "Lanka Hills", "kind": "range", "wikidata": None, "scalerank": 4, "rings": rect(80.4, 81.2, 6.8, 8.0)}]},
         "nirf": {"year": 2025, "institutions": [{"id": "IR-1", "name": "Andhra University", "city": "Visakhapatnam",
                                                  "state": "Andhra Pradesh", "score": 60.0, "rank": 1}]},
     }

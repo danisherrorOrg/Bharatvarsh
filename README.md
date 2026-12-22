@@ -42,7 +42,9 @@ the same way.
 - **Wonders.** 81 wonders, each chosen by a published rule: all 45 World Heritage Sites, the largest national parks and the top 20
   institutions of the NIRF ranking.
 - **Lenses.** Colour every district by literacy, poverty, density, growth, religion, health, household amenities, land cover,
-  floods, cyclones, earthquakes and more: 31 in all. The legend is a histogram you can brush, and it states the caveats.
+  floods, cyclones, earthquakes, main language, main crop, rainfall, the monsoon, heat and cold and more: 46 in all. The legend is a histogram you can brush, and it states the caveats.
+- **Mountains.** 391 named peaks and 102 passes (Khardung La, Nathu La, the ghats of the Western Ghats) with their heights, and
+  the names of the ranges and plateaus written along them. Turn them on and off from the **Map** menu.
 - **City View.** Click a city:
   - Its **citizens** appear as rows of little figures by industry, age and education.
   - Its **districts** come from what its workers specialise in: Campus, Commercial hub, Industrial zone, Government plaza and
@@ -72,7 +74,7 @@ installing.
 uv run python -m pipeline serve        # http://127.0.0.1:8765
 ```
 
-The built data (`web/data/`, about 12 MB) is included, so that is all it takes to run it. `web/` is a self-contained
+The built data (`web/data/`, about 13 MB) is included, so that is all it takes to run it. `web/` is a self-contained
 static site that you can upload to any static host (Netlify, S3, GitHub Pages…).
 
 To make a deploy package:
@@ -99,7 +101,7 @@ To rebuild the data from the original publishers:
 uv run python -m pipeline all          # download (cached) → process → build web/data/*.json → check
 ```
 
-The first full run downloads about 330 MB into `data/raw/` (not included in the source zip). Later runs reuse the cache. A few tables that their
+The first full run downloads about 470 MB into `data/raw/` (not included in the source zip). Later runs reuse the cache. A few tables that their
 publishers serve only as PDF, or that block scripts, are transcribed in `data/manual/`; its README says how each was made.
 
 ## How it works
@@ -173,7 +175,7 @@ uv run python -m unittest discover -s tests           # tests
 
 ## Data sources
 
-All are public and none needs an API key: 30 sources in all. The Almanac (open it from the top bar) lists the exact
+All are public and none needs an API key: 38 sources in all. The Almanac (open it from the top bar) lists the exact
 files, URLs, checksums and caveats.
 
 | Source | Publisher | Used for |
@@ -191,6 +193,7 @@ files, URLs, checksums and caveats.
 | Census 2011: B-04, workers by industry | Registrar General & Census Commissioner, India | Production, Science and Culture yields, city districts |
 | Census 2011: A-02, population since 1901 | Registrar General & Census Commissioner, India | Growth 2001–2011 lens |
 | Census 2011: C-01, religious communities | Registrar General & Census Commissioner, India | Religion lenses |
+| Census 2011: C-16, mother tongue | Registrar General & Census Commissioner, India | Language lenses, languages of each district |
 | Census 2011: HL-06, 07, 08, 12, houselisting | Registrar General & Census Commissioner, India | Household amenities lenses |
 | Census 2011: C-14 City, C-08 City | Registrar General & Census Commissioner, India | Citizens by age and education |
 | Census 2011 district map | DataMeet India community | Matching 2011 districts to today's (not drawn) |
@@ -201,6 +204,10 @@ files, URLs, checksums and caveats.
 | District Flood Severity Index (1967–2023) | IIT Delhi, from IMD records | Flood lens |
 | IBTrACS v04r01, North Indian Ocean | NOAA NCEI, from IMD best tracks | Cyclone lens |
 | Earthquake catalogue (ComCat), M5+ | U.S. Geological Survey | Earthquake lens |
+| Crop area, production and yield (APY), 2017-18 to 2022-23 | Directorate of Economics & Statistics, MoA&FW, via India Data Portal (ODC-By 1.0) | Crop lenses, biggest crops of each district |
+| CRU CL 2.0, 1961–1990 climate means | Climatic Research Unit, University of East Anglia (ODbL) | Rainfall, monsoon and temperature lenses |
+| Peaks and mountain passes | Wikidata (CC0) | Peaks and passes |
+| Geography regions, 1:10m | Natural Earth | Names of mountain ranges and plateaus |
 | Global Power Plant Database v1.3 | World Resources Institute | Power plants |
 | Coal Directory of India 2024-25 | Coal Controller's Organisation | Coalfields |
 | Ready Reckoner FY 2025-26 | Petroleum Planning & Analysis Cell | Oil and gas fields |

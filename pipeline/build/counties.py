@@ -20,12 +20,14 @@ from ..core.paths import WEB_DATA
 from ..core.store import load_interim, load_interim_payload, write_web
 from .cities import nearest_land
 from . import district_names
+from .farming import KINDS, SHARE_COLUMNS, district_crops
 from .health import match_nfhs
+from .languages import district_languages
 from .economy import census_state_pop, jobs_from_b04, latest_gsdp, profile, share_gold
 from .states import projected
 
 REQUIRES = ["_world", "_census_districts", "india_boundaries", "rbi_gsdp", "population_projections", "cities.json",
-            "census2011_pca", "nfhs5_districts", "niti_mpi"]
+            "census2011_pca", "nfhs5_districts", "niti_mpi", "des_apy", "census2011_c16"]
 PRODUCES = ["counties.json"]
 
 CENSUS = "census2011_pca"
@@ -84,6 +86,14 @@ NFHS_NOTE = (", NFHS-5 district fact sheet (survey of 2019–21; sample estimate
              "parent's figure, ≈ (nfhs_match).")
 
 BY_NAME = " A district the source does not list has the figure of the district it was carved from, ≈."
+C16 = "census2011_c16"
+LANG_NOTE = (" Mother tongue as stated to the census enumerator on 1 March 2011 (C-16), grouped into the Census's "
+             "languages: Hindi holds Bhojpuri, Rajasthani, Chhattisgarhi and some fifty more.")
+CROPS = "des_apy"
+CROP_NOTE = (" Of the area the district reports for the crops in DES's district crop statistics, summed over the year's "
+             "seasons, in its newest full year from 2017-18 to 2022-23 (crops_year). Tea, coffee and rubber are not in "
+             "those statistics, and most fruit and vegetables only for some states. A district the statistics do not "
+             "list has the shares of the district it was carved from, ≈ (crops_match).")
 APPROX = (" For a district whose borders changed since 2011 (method \"estimate\") this is the census count of its "
           "2011 district(s) apportioned to today's borders (≈).")
 
@@ -128,6 +138,20 @@ def fields() -> list[dict]:
         _field("religion", "Largest religion", "text", None, "neutral", C01,
                "The religion with the most people in the district in 2011 (one of " + ", ".join(RELIGION_IDS)
                + "; religion not stated is never the largest)." + SELF_REPORTED),
+        _field("language", "Main language", "text", None, "neutral", C16,
+               "Id of the language with the most speakers in 2011 (the language's name in lower case, e.g. hindi, "
+               "bengali, other_languages)." + LANG_NOTE),
+        _field("language_share", "Main language share", "pct", "of people", "neutral", C16,
+               "Share of people whose mother tongue is in the main language, 2011." + LANG_NOTE
+               + APPROX.replace("this is the census count", "the shares are of the counts")),
+        _field("other_language", "Other languages", "pct", "of people", "neutral", C16,
+               "Share of people whose mother tongue is in another language than the district's main one, 2011."
+               + LANG_NOTE + APPROX.replace("this is the census count", "the shares are of the counts")),
+        _field("top_languages", "Biggest languages", "text", None, "neutral", C16,
+               "The three languages with the most speakers and their share of people, ';'-separated." + LANG_NOTE),
+        _field("mother_tongue", "Main mother tongue", "text", None, "neutral", C16,
+               "The single mother tongue with the most speakers and its share of people (\"Other Hindi\": the "
+               "Census's rest of Hindi, mother tongues too small to list)." + LANG_NOTE),
         *[_field(key, label, "pct", "of households", "good" if key != "no_assets" else "bad", HL,
                  desc + HOUSELISTING + APPROX.replace("this is the census count", "the shares are of the counts"))
           for key, (_, label, desc) in AMENITIES.items()],
@@ -161,6 +185,27 @@ def fields() -> list[dict]:
                "Lakshadweep)."),
         *[_field(key, label, "pct", "share of land", "neutral", "worldcover", desc + LAND_NOTE)
           for key, (_, label, desc) in LAND.items()],
+        _field("main_crop", "Main crop", "text", None, "neutral", CROPS,
+               "The kind of crop with the most hectares (one of " + ", ".join(KINDS) + ")." + CROP_NOTE),
+        _field("top_crops", "Biggest crops", "text", None, "neutral", CROPS,
+               "The three single crops with the most hectares and their share of the reported area, ';'-separated."
+               + CROP_NOTE),
+        *[_field(col, KINDS[k][0], "pct", "of reported crop area", "neutral", CROPS,
+                 f"Share of the reported crop area sown to {KINDS[k][0].lower()}"
+                 + {"millets": " (pearl millet, sorghum, finger millet and the small millets)",
+                    "pulses": " (chickpea, pigeon pea, lentil, the grams and other pulses)",
+                    "oilseeds": " (groundnut, soybean, rapeseed and mustard, sesame, sunflower, castor and others; "
+                                "coconut is counted with the plantation crops)"}.get(k, "") + "." + CROP_NOTE)
+          for k, col in SHARE_COLUMNS.items()],
+        _field("crops_area", "Reported crop area", "int", "hectares", "neutral", CROPS,
+               "Hectares sown to the crops in the statistics, summed over seasons and crops (land sown twice counts "
+               "twice). Null for a district with its parent's shares." + CROP_NOTE),
+        _field("crops_year", "Crop year", "text", None, "neutral", CROPS,
+               "The agricultural year (July to June) of the crop figures."),
+        _field("crops_match", "Crop figures", "text", None, "neutral", CROPS,
+               "How the crop row was found: \"district\" (its own), \"merged\" (Bhiwani with Charkhi Dadri), "
+               "\"parent\" (the district it was carved from, ≈) or null (none: Delhi, Lakshadweep, Gilgit-Baltistan "
+               "and PoK, and districts the statistics leave out)."),
         _field("method", "Census figures", "text", None, "neutral", "census_districts",
                "\"exact\": the district is one 2011 district, the numbers are the census's own. \"estimate\": its "
                "borders changed since 2011; counts are apportioned from the 2011 districts (rural people by area, "
@@ -220,6 +265,9 @@ def build() -> None:
         m = district_names.match(load_interim(src)["districts"], [bounds[c] for c in world["counties"]], parent_name)
         by_name[col] = district_names.values(m, field)
         print(f"    {src} match: {dict(Counter(kind for _, kind in m.values()))}")
+
+    names16 = load_interim(C16)["names"]
+    crops = district_crops(load_interim(CROPS), [bounds[c] for c in world["counties"]], parent_name)
 
     city_of: dict[str, str] = {}
     # A district most of whose people (in its main 2011 parent district) live in one city belongs to that city, even
@@ -292,6 +340,7 @@ def build() -> None:
             "sc": econ["sc_share"], "st": econ["st_share"],
             "decadal_growth": a02["p2011"] / a02["p2001"] - 1 if a02 and a02.get("p2001") else None,
             **rel, "religion": biggest if biggest and rel[biggest] else None,
+            **district_languages(cen.get("c16"), names16),
             **{key: _share((hl or {}).get(k), (hl or {}).get("hh")) for key, (k, _, _) in AMENITIES.items()},
             **{key: (v / 100 if v is not None else None) for key, v in hm["values"].items()},
             "nfhs_match": hm["match"], "nfhs_district": hm["nfhs"],
@@ -299,6 +348,7 @@ def build() -> None:
             "employed": econ["employed"],
             **{y: econ["yields"][y] for y in ("food", "production", "science", "culture", "gold")},
             **{key: (land_sum[k][key] / land_n[k] / 100 if land_n[k] else None) for key in LAND},
+            **crops[code],
             "method": cen["method"],
             "census_2011": ";".join(p[0] for p in cen["parents"]) or None,
             "city": city_of.get(code),

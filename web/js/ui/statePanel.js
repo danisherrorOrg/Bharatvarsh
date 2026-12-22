@@ -35,6 +35,9 @@ function districtSection(d, fields, nation, names2011) {
     ${row("urban", "Urban share", pct(d.urban))}
     ${row("employed", "Main workers", ap + int(d.employed))}
     ${row("mpi_poor", "Multidimensionally poor (2019–21)", pct(d.mpi_poor))}
+    ${d.top_languages ? row("top_languages", "Languages (mother tongue, 2011)", esc(d.top_languages.replaceAll("; ", ", "))) : ""}
+    ${d.mother_tongue && !d.top_languages?.startsWith(d.mother_tongue.replace(/ (<1|\d+)%$/, "") + " ") ? row("mother_tongue", "Main mother tongue", esc(d.mother_tongue)) : ""}
+    ${d.top_crops ? row("top_crops", `Biggest crops (${d.crops_year}${d.crops_match === "parent" ? ", parent district ≈" : ""})`, esc(d.top_crops.replaceAll("; ", ", "))) : ""}
     <p class="muted" title="${tip("method")}">${how}</p>`;
 }
 
@@ -93,7 +96,7 @@ export function openStatePanel(idx, ctx) {
       !hasEcon && { title: "Data", html: `<p class="muted">State statistics are not in this data build (states.json is missing).</p>` },
     ],
     foot: `Source: ${esc(nation.vintage)} (on today's borders)${nation.gdp_vintage ? `; GSDP: ${esc(nation.gdp_vintage)}` : ""}${
-      nation.projection_vintage ? `; projections: ${esc(nation.projection_vintage)}` : ""}. Production, Science and Culture: Census 2011 table B-04. Poverty: NITI Aayog, MPI 2023. Ranks are among the ${count} states and union territories (GSDP: the ${gdpCount} that report it; 1 = largest); – = not published.`,
+      nation.projection_vintage ? `; projections: ${esc(nation.projection_vintage)}` : ""}. Production, Science and Culture: Census 2011 table B-04. Poverty: NITI Aayog, MPI 2023. Languages: Census 2011 table C-16. Crops: DES district crop statistics. Ranks are among the ${count} states and union territories (GSDP: the ${gdpCount} that report it; 1 = largest); – = not published.`,
     onClose: ctx.onClose,
     onPedia: ctx.onPedia,
     wire(panel) {

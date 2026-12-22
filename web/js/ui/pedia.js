@@ -27,6 +27,18 @@ function watersPage(m) {
       ${list("Tallest dams, of those with a known height", tall.map((d) => [d.name, `${int(d.height_m)} m${d.building ? " (under construction)" : ""}`]))}`;
 }
 
+// The Almanac's list of peaks and passes, from mountains.json (ext/mountains model).
+function mountainsPage(m) {
+  const list = (title, rows) => `<table><tr><th colspan="2">${title}</th></tr>${rows.map(([a, b]) => `<tr><td><b>${esc(a)}</b></td><td>${esc(b)}</td></tr>`).join("")}</table>`;
+  const states = new Set(m.peaks.map((p) => p.state));
+  return `<p>The map marks ${int(m.peaks.length)} named peaks and hills in ${states.size} states and territories, and ${int(m.passes.length)}
+      mountain passes: those with a Wikipedia article, from Wikidata, where volunteers keep them. Their heights can differ by a few
+      metres from the Survey of India's, and many passes have none. The names of ${m.ranges.length} ranges and plateaus are written
+      along them, where Natural Earth's cartographers placed them.</p>
+      ${list("Highest peaks", m.peaks.slice(0, 12).map((p) => [p.name, `${int(p.elev_m)} m`]))}
+      ${list("Highest passes", m.passes.filter((p) => p.elev_m != null).slice(0, 8).map((p) => [p.name, `${int(p.elev_m)} m`]))}`;
+}
+
 export function initPedia(data) {
   const modal = document.getElementById("pedia");
   const card = modal.querySelector(".modal-card");
@@ -103,6 +115,7 @@ export function initPedia(data) {
       <h4>${icon("r-hydro", "💧", { size: 16 })} Water</h4>
       <table>${t.water.filter((x) => x.id > 0).map(row).join("")}</table>
       ${data.waters?.() ? watersPage(data.waters()) : ""}
+      ${data.mountains?.() ? `<h4>${icon("terrain", "⛰", { size: 16 })} Mountains</h4>${mountainsPage(data.mountains())}` : ""}
       <h4>Beyond the borders</h4>
       <p class="muted">Foreign land (Pakistan, China, Nepal, Bhutan, Bangladesh, Myanmar, Sri Lanka and beyond) is drawn under a light fog:
       it is shown for context and not mapped in detail.</p>`;

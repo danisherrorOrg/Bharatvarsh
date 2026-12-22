@@ -698,10 +698,31 @@ where an item says so.** For each item, first find a source and confirm its lice
 
 **First batch:** these make the regions look and feel different from each other. Do them in this order.
 
-- [ ] **Crops:** rice, wheat, cotton, sugarcane, tea, spices and others by district. The map counts farm workers but not what they grow.
-- [ ] **Languages:** the main mother tongue of each district, next to the religion lens.
-- [ ] **Climate:** yearly rainfall, the monsoon, hot and cold regions. These are long-term averages; today's weather is under "Live".
-- [ ] **Mountains and passes:** named peaks, ranges (Himalaya, Western Ghats, Aravalli) and passes (Khardung La).
+- [x] **Crops:** rice, wheat, cotton, sugarcane, tea, spices and others by district. The map counts farm workers but not what they grow.
+      Done 2026-12-22. Source `des_apy`: Directorate of Economics & Statistics (MoA&FW) crop area, production and yield, via India
+      Data Portal, https://ckan.indiadataportal.com/dataset/area-production-yield-apy (ODC-By 1.0). Each district's newest year
+      with at least 80% of the crops reported (2017-18 to 2022-23; Andhra Pradesh up to 2021-22, before its 26 districts). In the
+      district panel ("Biggest crops") and as lenses: `main_crop` (13 kinds) and the shares of rice, wheat, millets, pulses, oilseeds,
+      cotton and sugarcane. **Not covered:** tea, coffee and rubber, which DES leaves to the commodity boards (so Darjiling shows
+      rice and Kodagu black pepper); the lens descriptions say so. 19 districts have no row (Delhi, city districts, PoK, G-B).
+- [x] **Languages:** the main mother tongue of each district, next to the religion lens.
+      Done 2026-12-22. Source `census2011_c16`: Census 2011 table C-16 (GODL-India), https://censusindia.gov.in/nada/index.php/catalog/10191,
+      carried onto today's districts like the other 2011 tables. Lenses `language` (the largest language; Eighth Schedule
+      languages always have their own colour) and `other_language`; the district panel lists the languages and the largest
+      mother tongue within them (Bhojpuri under Hindi in Saran).
+- [x] **Climate:** yearly rainfall, the monsoon, hot and cold regions. These are long-term averages; today's weather is under "Live".
+      Done 2026-12-22. Source `cru_cl2`: CRU CL 2.0 (New et al. 2002), 10′ grid of 1961–1990 means,
+      https://crudata.uea.ac.uk/cru/data/hrg/ (ODbL: the lens values are listed as derived in DATA-LICENCES.txt). Lenses `rainfall`,
+      `monsoon` (June–September share), `temperature`, `hottest` and `coldest`. WorldClim was not used: its licence does not allow
+      the data to be handed on (https://www.worldclim.org/about.html).
+- [x] **Mountains and passes:** named peaks, ranges (Himalaya, Western Ghats, Aravalli) and passes (Khardung La).
+      Done 2026-12-22. Peaks and passes (`wikidata_mountains`, CC0): 391 peaks and 102 passes inside India's official boundary with
+      an English Wikipedia article, extracted once by `data/manual/mountains/make_mountains.py` from https://query.wikidata.org/.
+      Range and plateau names (`natural_earth_regions`, public domain): Natural Earth 1:10m geography regions,
+      https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-physical-labels/. Drawn by `web/js/ext/mountains/` with a
+      "Mountains" switch, search and an Almanac list (`mountains.json`). Natural Earth's "Salt Range" area is left out: it lies
+      north-east of the real range, which is in Pakistan's Punjab. Later: Wikidata's heights differ from the Survey of India's by
+      a few metres in places, and many passes (most ghats) have no height.
 
 **Live: temperature and air of each place**
 

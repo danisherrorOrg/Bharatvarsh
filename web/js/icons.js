@@ -863,6 +863,34 @@ const RAW = {
       F(circle(12, 15.4, 6.8) + star(12, 15.6, 4, 0.42)),
     ],
   },
+  'l-rain': {
+    bg: '#2f5a8a',
+    paths: [
+      // a cloud with three drops
+      F('M6.4 12.6a4.4 4.4 0 0 1 .6-8.7 5.6 5.6 0 0 1 10.6 1.4 3.7 3.7 0 0 1-.4 7.3Z'),
+      S('M8 15.4l-1.2 3M12.4 15.4l-1.2 3M16.8 15.4l-1.2 3', 2),
+      TS('M10.2 19.4l-.9 2.2M14.6 19.4l-.9 2.2', 1.6),
+    ],
+  },
+  'l-temperature': {
+    bg: '#8a3a2a',
+    paths: [
+      // a thermometer
+      T(rrect(9.6, 1.6, 4.8, 13.6, 2.4)),
+      F(circle(12, 17.6, 4.4)),
+      S('M12 5v11', 2.2),
+      D('M15.6 5.4h2.6M15.6 8.4h2.6M15.6 11.4h2.6', 1.2),
+    ],
+  },
+  'l-language': {
+    bg: '#2f5a7a',
+    paths: [
+      // two speech bubbles, one behind the other
+      T('M9.6 2.4h10.8a2 2 0 0 1 2 2v6.4a2 2 0 0 1-2 2h-1.2v3l-3.4-3h-6.2a2 2 0 0 1-2-2V4.4a2 2 0 0 1 2-2Z'),
+      F('M3.6 8.6h10.8a2 2 0 0 1 2 2v6.4a2 2 0 0 1-2 2H8.2l-3.4 3v-3H3.6a2 2 0 0 1-2-2v-6.4a2 2 0 0 1 2-2Z'),
+      D('M4.8 12.6h8.4M4.8 15.4h5.6', 1.2),
+    ],
+  },
   // lens groups (ui/lenses.js and ui/pedia.js look up `g-<group id>`)
   'g-faith': {
     bg: '#5a3a7a',
@@ -930,6 +958,10 @@ export const ALIASES = {
   'w-natural': 'w-park',
   'l-faith_tradition': 'l-faith-tradition',
   // India lenses reusing a glyph (the others fall back to their emoji)
+  'g-language': 'l-language',
+  'g-farming': 'y-food',
+  'g-climate': 'l-rain',
+  'l-crop': 'y-food',
   'l-literacy': 'l-degrees',
   'l-growth': 'pop',
   'l-cyclones': 'l-disasters',

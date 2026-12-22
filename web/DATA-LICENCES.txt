@@ -18,6 +18,9 @@ None of these publishers endorses Bharatvarsh.
                        https://www.openstreetmap.org/copyright
    [osm_rivers]        Rivers, some lakes, and the names of many lakes: (c) OpenStreetMap contributors (Geofabrik's India extract).
                        https://www.openstreetmap.org/copyright
+   [cru_cl2]           Climate: CRU CL 2.0, Climatic Research Unit, University of East Anglia; New, M., Lister, D., Hulme, M.
+                       and Makin, I. (2002), A high-resolution data set of surface climate over global land areas, Climate
+                       Research 21: 1-25. https://crudata.uea.ac.uk/cru/data/hrg/ (ODbL, contents under the DbCL 1.0)
 
    What is derived from them is made available under the ODbL 1.0 as well:
      * world.json           the district of each hex ("county", "counties")
@@ -25,14 +28,15 @@ None of these publishers endorses Bharatvarsh.
      * districts.json       the district codes in "counties"
      * cities.json          the districts of each city ("counties")
      * states.json          which districts each state's figures are summed from
-     * lenses.json          which districts each hex value is averaged from
+     * lenses.json          which districts each hex value is averaged from, and the climate lenses (rainfall, monsoon,
+                            temperature, hottest, coldest)
      * resources.json, wonders.json
                             the district of each site ("county")
      * infrastructure.json  the district of each port and airport ("county"), and the National Highway numbers of road links
      * waters.json          the rivers, the lakes with a negative id, the names of lakes, and the dams whose id starts with "osm"
-   This covers the boundary, highway and river data, not the other figures in those files, which keep the terms below.
+   This covers the boundary, highway, river and climate data, not the other figures in those files, which keep the terms below.
    The method is in the source code (pipeline/build/), offered with the site as bharatvarsh-source.zip.
-   If you publish a changed version of this boundary, highway or river data, share it under the ODbL and keep these credits.
+   If you publish a changed version of this boundary, highway, river or climate data, share it under the ODbL and keep these credits.
 
 
 2. NON-COMMERCIAL USE ONLY: CC BY-NC 4.0
@@ -45,8 +49,9 @@ None of these publishers endorses Bharatvarsh.
    All of it is in floods.json, and in no other file. Delete that file before any commercial use: the map works without it.
 
 
-3. CREATIVE COMMONS ATTRIBUTION
-   https://creativecommons.org/licenses/by/4.0/  and  https://creativecommons.org/licenses/by/2.5/in/
+3. ATTRIBUTION: CREATIVE COMMONS AND OPEN DATA COMMONS
+   https://creativecommons.org/licenses/by/4.0/,  https://creativecommons.org/licenses/by/2.5/in/  and
+   https://opendatacommons.org/licenses/by/1-0/
 
    [india_boundaries]         States and union territories: geoBoundaries gbOpen IND ADM1, from DataMeet India.
                               CC BY 2.5 India.
@@ -65,6 +70,11 @@ None of these publishers endorses Bharatvarsh.
    [nfhs5_districts]          CSV conversion of the NFHS-5 fact sheets: phase 1 by Pratap Vardhan, CC BY 4.0
                               (https://github.com/pratapvardhan/NFHS-5); phase 2 and the joined file by Sai Siddhardha
                               Kalla (https://github.com/SaiSiddhardhaKalla/NFHS), who states no licence.
+   [des_apy]                  Crop areas by district: Directorate of Economics & Statistics, Ministry of Agriculture &
+                              Farmers Welfare, as republished by India Data Portal
+                              (https://ckan.indiadataportal.com/dataset/area-production-yield-apy) under the Open Data
+                              Commons Attribution License 1.0, https://opendatacommons.org/licenses/by/1-0/.
+                              Changed: seasons summed, crops grouped, one year per district, matched to the map's districts.
 
 
 4. CREATIVE COMMONS ATTRIBUTION-SHAREALIKE 4.0
@@ -85,7 +95,8 @@ None of these publishers endorses Bharatvarsh.
    Used on the terms of the Government Open Data License - India (GODL-India), https://www.data.gov.in/Godl, with credit.
    Some of these publications do not name a licence themselves; check with the publisher before relying on that.
 
-   [census2011_pca], [census2011_a02], [census2011_b04], [census2011_c01], [census2011_hl], [census2011_cities]
+   [census2011_pca], [census2011_a02], [census2011_b04], [census2011_c01], [census2011_c16], [census2011_hl],
+   [census2011_cities]
                              Census of India 2011, Office of the Registrar General & Census Commissioner, India.
                              https://censusindia.gov.in/
    [nfhs5_districts]         National Family Health Survey (NFHS-5), 2019-21, IIPS and Ministry of Health and Family Welfare.
@@ -109,7 +120,8 @@ None of these publishers endorses Bharatvarsh.
 
 6. PUBLIC DOMAIN (credit given as a courtesy)
 
-   [natural_earth], [natural_earth_roads]  Made with Natural Earth, https://www.naturalearthdata.com/. The country outlines
+   [natural_earth], [natural_earth_roads], [natural_earth_regions]
+                                           Made with Natural Earth, https://www.naturalearthdata.com/. The country outlines
                                            are from its India point-of-view file.
    [etopo]             ETOPO1 Global Relief Model, NOAA National Centers for Environmental Information.
    [ibtracs_ni]        IBTrACS v04r01, NOAA NCEI (Knapp et al. 2010; Gahtan et al. 2024).
@@ -117,4 +129,5 @@ None of these publishers endorses Bharatvarsh.
    [aai_airports]      Airport positions: OurAirports, https://ourairports.com/data/
    [metal_mines]       Some mine positions: Mineral Resources Data System, U.S. Geological Survey.
    [dams]              Most dams, with their heights: Wikidata (CC0). The rest are OpenStreetMap's (ODbL, section 1).
+   [wikidata_mountains] Peaks and mountain passes, with their heights: Wikidata (CC0).
    Most positions of coalfields, and some of parks, ports and institutions, are from Wikidata (CC0).

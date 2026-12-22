@@ -61,17 +61,23 @@ INDIA = {
     "cities_astray": {"34-500100000"},  # Puducherry, whose hex is drawn as Tamil Nadu
     "districts_astray": {"Diu", "Mahe", "Puducherry", "Yanam"},  # enclaves with no hex of their own state near
     "column_nulls": 20,  # floods.json has 14, for names two states share
+    # crops: 17 districts report no crops (Delhi, Lakshadweep, city districts, PoK, G-B), 7 take their parent's shares
+    # and so no hectares of their own
+    "column_nulls_by_key": {"crops_area": 30},
     "cities_with_age": 400,
     # (file, key): the least entries (a little under what the sources give, so an update does not trip it)
     "at_least": {("resources.json", "items"): 200, ("infrastructure.json", "roads"): 1200, ("infrastructure.json", "rail"): 1200,
                  ("infrastructure.json", "ports"): 13, ("infrastructure.json", "airports"): 75, ("wonders.json", "wonders"): 75,
                  ("districts.json", "cities"): 460, ("districts.json", "counties"): 730, ("citizens.json", "cities"): 460,
                  ("world.json", "rivers"): 40, ("waters.json", "lakes"): 10_000, ("waters.json", "rivers"): 1_000,
-                 ("waters.json", "dams"): 800},
+                 ("waters.json", "dams"): 800, ("mountains.json", "peaks"): 300, ("mountains.json", "passes"): 80,
+                 ("mountains.json", "ranges"): 10},
     "lenses": ["density", "decadal_growth", "urban", "sex_ratio", "sc", "st", "literacy", "religion", "hindu", "muslim",
                "christian", "sikh", "buddhist", "stunting", "institutional_births", "mpi_poor", "clean_fuel", "sanitation",
                "electricity", "tap_water", "latrine", "banking", "phone", "two_wheeler", "no_assets", "forest", "farmland",
-               "developed", "cyclones", "earthquakes"],
+               "developed", "cyclones", "earthquakes", "language", "other_language", "main_crop", "crop_rice",
+               "crop_wheat", "crop_millets", "crop_pulses", "crop_oilseeds", "crop_cotton", "crop_sugarcane", "rainfall",
+               "monsoon", "temperature", "hottest", "coldest"],
     "area_km2": 3_287_263,  # https://www.indexmundi.com/india/geography_profile.html (CIA World Factbook)
 }
 PEOPLE_TOLERANCE = 1_000  # people: districts are apportioned and rounded (the sums are 25 off at most)
@@ -943,8 +949,9 @@ def check_india(r: Report, docs: dict, ctx: dict | None, want: dict) -> None:
     for k in co.get("columns") or []:
         vals = [x.get(k) for x in counted]
         gaps = sum(v is None for v in vals)
-        if k != "city" and gaps > want["column_nulls"]:
-            r.fail(f"India: district column {k} is null for {gaps} districts (at most {want['column_nulls']} expected)")
+        most = want.get("column_nulls_by_key", {}).get(k, want["column_nulls"])
+        if k != "city" and gaps > most:
+            r.fail(f"India: district column {k} is null for {gaps} districts (at most {most} expected)")
         if vals and all(v in (0, None) for v in vals):
             r.fail(f"India: district column {k} is 0 or null everywhere")
 

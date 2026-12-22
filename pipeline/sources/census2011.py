@@ -443,6 +443,91 @@ class CensusA02(Source):
                 "_files": files, "states": states, "districts": districts}
 
 
+C16_CATALOG = range(10192, 10227)  # C-16 population by mother tongue, one .xlsx per 2011 state/UT (10191 is India)
+# Language names shown, where the table's capitals and slashes read badly.
+LANGUAGE_NAMES = {"AFGHANI/KABULI/PASHTO": "Pashto", "ARABIC/ARBI": "Arabic", "BHILI/BHILODI": "Bhili",
+                  "COORGI/KODAGU": "Kodava", "KARBI/MIKIR": "Karbi", "KURUKH/ORAON": "Kurukh", "LUSHAI/MIZO": "Mizo",
+                  "MIRI/MISHING": "Mising", "NISSI/DAFLA": "Nyishi", "OTHERS": "Other languages"}
+
+
+def c16_name(code: str, raw: str) -> str:
+    """ "006000", "6 HINDI" → "Hindi"; "006999", "6 Others" → "Other Hindi" is left to the caller; "006102",
+    "Bhojpuri" → "Bhojpuri"."""
+    name = re.sub(r"^\d+\s+", "", raw.strip())
+    if code.endswith("000"):
+        return LANGUAGE_NAMES.get(name, name.title())
+    return name
+
+
+class CensusC16(Source):
+    info = SourceInfo(
+        id="census2011_c16",
+        title="Census of India 2011: C-16, population by mother tongue",
+        publisher=ORGI,
+        homepage=f"{NADA}/10191",
+        license=LICENSE,
+        description="People of every 2011 district by the mother tongue they gave to the census enumerator, rural and "
+        "urban, and by the language the Census groups each mother tongue under: the 22 languages of the Eighth "
+        "Schedule and 99 others with 10,000 speakers or more in India. A language can hold many mother tongues: Hindi "
+        "holds Bhojpuri, Rajasthani, Chhattisgarhi and some fifty more. Mother tongue is the language spoken to the "
+        "person in childhood by the mother (or, if she died in infancy, mainly spoken in the household), as stated on "
+        "1 March 2011.",
+        used_for=["Language lenses", "District languages and mother tongues"],
+    )
+
+    def fetch(self, force=False):
+        for catalog in C16_CATALOG:
+            _catalog_file(self, catalog, force)
+
+    def process(self):
+        """districts: {2011 code: {"state", "rural": {code: people}, "urban": {…}, "total": {…}}}, sparse (a code that is
+        not there has no speakers). Codes ending in 000 are languages, the others mother tongues within the language of
+        their first three digits."""
+        files, districts, names, seen = [], {}, {}, set()
+        for catalog in C16_CATALOG:  # alphabetical by state name, not in state-code order
+            path = _cached_file(self, catalog)
+            files.append(path.name)
+            file_state = None
+            for r in sheet_rows(path):
+                r = [str(x).strip() for x in r] + [""] * 16
+                st, dt, sub, code = r[1], r[2], r[3], r[5]
+                if not (st.isdigit() and dt.isdigit() and re.fullmatch(r"\d{6}", code)) or sub.strip("0"):
+                    continue
+                file_state = file_state or st
+                if st != file_state:
+                    raise ValueError(f"{path.name}: state code {st} in the file of state {file_state}")
+                if code not in names:
+                    names[code] = c16_name(code, r[6])
+                if dt == "000":
+                    continue
+                d = districts.setdefault(dt.zfill(3), {"state": st.zfill(2), "rural": {}, "urban": {}, "total": {}})
+                for tru, col in (("total", 7), ("rural", 10), ("urban", 13)):
+                    n = _int(r[col])
+                    if n:
+                        d[tru][code] = n
+            if file_state in seen:
+                raise ValueError(f"{path.name}: state {file_state} has two files")
+            seen.add(file_state)
+        for dt, d in districts.items():  # a language is the sum of its mother tongues, where it lists any
+            for tru in ("total", "rural", "urban"):
+                under: dict[str, int] = {}
+                for c, n in d[tru].items():
+                    if not c.endswith("000"):
+                        under[c[:3]] = under.get(c[:3], 0) + n
+                bad = [c for c, n in d[tru].items() if c.endswith("000") and c[:3] in under and under[c[:3]] != n]
+                if bad or set(under) - {c[:3] for c in d[tru] if c.endswith("000")}:
+                    raise ValueError(f"C-16 district {dt} {tru}: mother tongues do not add up to languages {bad}")
+        for c in names:
+            if c.endswith("999") and c[:3] + "000" in names:  # "6 Others" under Hindi
+                names[c] = f"Other {names[c[:3] + '000']}"
+        print(f"    C-16: {len(districts)} districts, {sum(1 for c in names if c.endswith('000'))} languages, "
+              f"{sum(1 for c in names if not c.endswith('000'))} mother tongues")
+        if len(districts) != 640:
+            raise ValueError(f"expected the 640 districts of 2011, got {len(districts)}")
+        return {"vintage": "Census of India 2011, table C-16 (population by mother tongue)", "_files": files,
+                "names": dict(sorted(names.items())), "districts": districts}
+
+
 # Kept columns of each houselisting table (0-based, after the 7 identifying columns), summed into one count each.
 HL_COLUMNS = {
     "hl06": {"hh_water": [8], "tap": [9, 10]},

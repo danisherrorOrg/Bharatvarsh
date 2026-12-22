@@ -40,7 +40,7 @@ from ..core.geo import MapProjection, Shape, ShapeIndex
 from ..core.store import load_interim, save_interim
 
 REQUIRES = ["_world", "india_boundaries", "datameet_districts_2011", "census2011_pca", "census2011_b04", "census2011_c01",
-            "census2011_hl", "census2011_a02", "worldcover"]
+            "census2011_hl", "census2011_a02", "census2011_c16", "worldcover"]
 PRODUCES = ["_census_districts"]
 
 MIN_SHARE = 0.02    # smaller pieces of a 2011 district are outline slivers, not real transfers
@@ -190,7 +190,7 @@ def crosswalk(old: list[dict], new_shapes: list[Shape], new_states: list[str], a
     return shares, from_parent
 
 
-TABLES = ("pca", "b04", "c01", "hl", "a02")
+TABLES = ("pca", "b04", "c01", "hl", "a02", "c16")
 
 
 def carry_a02(a02: dict, pca: dict, parents: dict[str, dict[str, float]], exact: str | None) -> dict | None:
@@ -229,6 +229,18 @@ def _mix(parts: list[tuple[dict | None, float]]) -> dict | None:
     return out
 
 
+def _mix_sparse(parts: list[tuple[dict | None, float]]) -> dict | None:
+    """Σ weight × record over records whose missing keys are zeros (C-16: a mother tongue nobody speaks is not
+    listed); None if any part is missing."""
+    if not parts or any(p is None for p, _ in parts):
+        return None
+    out: dict[str, float] = {}
+    for p, w in parts:
+        for k, v in p.items():
+            out[k] = out.get(k, 0) + v * w
+    return {k: round(v) for k, v in out.items() if round(v)}
+
+
 def build() -> None:
     world = load_interim("_world")
     bounds = load_interim("india_boundaries")
@@ -238,6 +250,7 @@ def build() -> None:
     c01 = load_interim("census2011_c01")["districts"]
     hl = load_interim("census2011_hl")["districts"]
     a02 = load_interim("census2011_a02")["districts"]
+    c16 = load_interim("census2011_c16")["districts"]
     proj = MapProjection(**world["projection"])
 
     def shape(rings):
@@ -312,7 +325,7 @@ def build() -> None:
         rec = {"code": code, "area_km2": area, "method": method,
                "parents": sorted(([oc, round(w["rural"], 4), round(w["urban"], 4)] for oc, w in ps.items()),
                                  key=lambda p: -p[1] - p[2]),
-               **{t: {} for t in TABLES if t != "a02"}}
+               **{t: {} for t in TABLES if t not in ("a02", "c16")}}
         for src, table in (("pca", pca), ("b04", b04), ("c01", c01), ("hl", hl)):
             for tru in ("rural", "urban"):
                 rec[src][tru] = _mix([(table.get(oc, {}).get(tru), 1.0 if exact else w[tru]) for oc, w in ps.items()])
@@ -323,6 +336,12 @@ def build() -> None:
                 rec[src]["total"] = None if r is None or u is None else {
                     key: None if r[key] is None or u[key] is None else r[key] + u[key] for key in r}
         rec["a02"] = carry_a02(a02, pca, ps, top if exact else None)
+        if exact:
+            rec["c16"] = (c16.get(top) or {}).get("total")
+        else:  # rural and urban speakers follow rural and urban people, like every other count
+            r = _mix_sparse([((c16.get(oc) or {}).get("rural"), w["rural"]) for oc, w in ps.items()])
+            u = _mix_sparse([((c16.get(oc) or {}).get("urban"), w["urban"]) for oc, w in ps.items()])
+            rec["c16"] = None if r is None or u is None else {k: r.get(k, 0) + u.get(k, 0) for k in {*r, *u}}
         rows.append(rec)
 
     lost = sorted(oc for oc, sh in shares.items() if not sh["rural"])

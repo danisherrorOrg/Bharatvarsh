@@ -231,13 +231,15 @@ domestic work included (B-04 R–U, one group in the Census). Main workers worke
 ## lenses.json
 
 Produced by `pipeline/build/lenses.py` from the district columns of counties.json (so it runs after `counties`),
-the hex land-cover shares of `_world`, and two hazard interims (`ibtracs_ni`, `usgs_earthquakes`).
+the speakers of each language in `_census_districts` (`c16`, with names from `census2011_c16`), the hex land-cover
+shares of `_world`, the CRU CL 2.0 climate grid (`cru_cl2`), and two hazard interims (`ibtracs_ni`, `usgs_earthquakes`).
 
 ```jsonc
 {
   "vintage": "Census of India 2011 (houselisting 2010); NFHS-5 and MPI 2019–21; ESA WorldCover 2021; IBTrACS 1990–2025; USGS ComCat",
   "groups": [{"id": "people", "name": "People"}, {"id": "knowledge", "name": "Knowledge"}, {"id": "faith", "name": "Religion"},
-             {"id": "health", "name": "Health"}, {"id": "homes", "name": "Homes"}, {"id": "land", "name": "Land"},
+             {"id": "language", "name": "Language"}, {"id": "health", "name": "Health"}, {"id": "homes", "name": "Homes"},
+             {"id": "farming", "name": "Farming"}, {"id": "climate", "name": "Climate"}, {"id": "land", "name": "Land"},
              {"id": "hazards", "name": "Hazards"}],
   "lenses": [{
     "id": "density", "group": "people", "name": "Population", "icon": "l-people", "emoji": "👥",
@@ -260,11 +262,13 @@ of this.
 **How a hex gets its value.** Each Indian hex has 7 sample points (world.py). A district's 2011 population is spread
 over its hexes by its share of sample points; a district no point hits is placed whole on its counties.json `cell`, so
 the density lens conserves the census total exactly (`check`: "density conservation"). A district lens is the mean of
-the districts in the hex weighted by those people. Land lenses are the hex's own WorldCover shares; hazard lenses count
+the districts in the hex weighted by those people. Crop lenses weigh the districts by land instead (how many of the
+hex's sample points fall in each), since crops grow on land, not where people live. Climate lenses are the mean of the CRU grid cells (10′) under the
+hex's 7 sample points. Land lenses are the hex's own WorldCover shares; hazard lenses count
 events within 100 km of the hex centre (0 is a real zero on land).
 
 **The lenses** (ids are a contract with the frontend: URLs, the lens dock's defaults `density, literacy, religion`,
-the yield reports and the advisors' `COUNTY_LENS`). Each comes from the counties.json column of the same key unless said:
+the yield reports and the advisors' `DISTRICT_LENS`). Each comes from the counties.json column of the same key unless said:
 
 | id | group | format | source | values |
 |---|---|---|---|---|
@@ -275,6 +279,14 @@ the yield reports and the advisors' `COUNTY_LENS`). Each comes from the counties
 | `literacy` | knowledge | `pct` | `census2011_pca` | literates among people aged 7+ |
 | `religion` | faith | `category`: `hindu, muslim, christian, sikh, buddhist, jain, other_religions` | `census2011_c01` | the religion with most people summed over the hex's district parts ("not stated" never wins) |
 | `hindu`, `muslim`, `christian`, `sikh`, `buddhist` | faith | `pct` | `census2011_c01` | share of people |
+| `language` | language | `category`: the languages largest in ≥ 15 hexes or of the Eighth Schedule, then `other_languages` (always last) | `census2011_c16` | the language with most speakers summed over the hex's district parts |
+| `other_language` | language | `pct` | `census2011_c16` | share of people whose language is not their district's main one |
+| `main_crop` | farming | `category`: the `KINDS` of `farming.py` | `des_apy` | the main crop kind of the district(s) covering most of the hex's land |
+| `crop_rice`, `crop_wheat`, `crop_millets`, `crop_pulses`, `crop_oilseeds`, `crop_cotton`, `crop_sugarcane` | farming | `pct` | `des_apy` | share of the reported crop area, mean of the hex's districts weighted by land |
+| `rainfall` | climate | `int`, log | `cru_cl2` | mean yearly rainfall, mm, 1961–1990 |
+| `monsoon` | climate | `pct` | `cru_cl2` | share of the year's rain falling in June–September |
+| `temperature` | climate | `float` | `cru_cl2` | mean temperature of the year, °C |
+| `hottest`, `coldest` | climate | `float` | `cru_cl2` | mean daily maximum of the hottest month, mean daily minimum of the coldest month, °C |
 | `stunting`, `institutional_births` | health | `pct` | `nfhs5_districts` | NFHS-5 (2019–21) |
 | `clean_fuel`, `sanitation` | homes | `pct` | `nfhs5_districts` | NFHS-5 (2019–21) |
 | `mpi_poor` | homes | `pct` | `niti_mpi` | people who are multidimensionally poor (NITI Aayog, NFHS-5 2019–21) |
@@ -370,10 +382,13 @@ needs no renaming, and `districts.json` already means City-view districts), **co
   "columns": ["code", "name", "state", "population", "population_2026", "households", "land_km2", "density",
               "literacy", "sex_ratio", "urban", "sc", "st", "decadal_growth",
               "hindu", "muslim", "christian", "sikh", "buddhist", "jain", "other_religions", "religion_not_stated",
-              "religion", "electricity", "tap_water", "latrine", "banking", "tv", "phone", "computer", "two_wheeler",
+              "religion", "language", "language_share", "other_language", "top_languages", "mother_tongue",
+              "electricity", "tap_water", "latrine", "banking", "tv", "phone", "computer", "two_wheeler",
               "car", "no_assets", "stunting", "institutional_births", "clean_fuel", "sanitation", "nfhs_match",
               "nfhs_district", "mpi_poor", "employed", "food", "production", "science", "culture",
-              "gold", "forest", "crop", "grass", "developed", "method", "census_2011", "city", "cell"],
+              "gold", "forest", "crop", "grass", "developed", "main_crop", "top_crops", "crop_rice", "crop_wheat",
+              "crop_millets", "crop_pulses", "crop_oilseeds", "crop_cotton", "crop_sugarcane", "crops_area",
+              "crops_year", "crops_match", "method", "census_2011", "city", "cell"],
   "rows": [["76128533B87833640460819", "Hardwar", "UK", 1890422, 2247901, 338104, 2306, 820.0, 0.7343, 880, ...]]
 }
 ```
@@ -402,6 +417,19 @@ needs no renaming, and `districts.json` already means City-view districts), **co
   `clean_fuel`, `sanitation` are NFHS-5 (2019–21) percentages ÷ 100, matched by name (`pipeline/build/health.py`);
   `nfhs_match` is `"district"` (own fact sheet), `"merged"` (mean of the fact sheets it covers: Bhiwani with Charkhi Dadri),
   `"parent"` (the district it was carved from, ≈) or null; `nfhs_district` names the fact sheet(s).
+* **Languages** (`census2011_c16`, Census 2011 table C-16, carried through the crosswalk like the PCA: rural speakers
+  follow rural people, urban speakers urban people). `language` is the id of the Census language with the most
+  speakers (its name in lower case with `_` for other characters: `hindi`, `other_languages`); `language_share` its share
+  of people and `other_language` = 1 − `language_share`; `top_languages` names the three biggest languages with their
+  shares (`"Hindi 93%; Urdu 5%; Maithili 1%"`) and `mother_tongue` the single biggest mother tongue
+  (`"Bhojpuri 91%"`; `"Other Hindi"` is the Census's rest of a language).
+* **Crops** (`des_apy`, DES district crop statistics via India Data Portal), matched by name like `mpi_poor`
+  (`crops_match`: `"district"`, `"merged"`, `"parent"` or null). Areas are summed over the year's seasons, in the
+  district's newest full year from 2017-18 to 2022-23 (`crops_year`, `"2022-23"`). `main_crop` is the kind with the
+  most hectares (`pipeline/build/farming.py` `KINDS`: `rice, wheat, maize, millets, pulses, oilseeds, cotton,
+  sugarcane, jute, plantation, spices, horticulture, other`); `crop_*` are kinds' shares of the reported crop area;
+  `top_crops` names the three biggest single crops (`"Cotton 41%; Soybean 25%; Chickpea (gram) 12%"`); `crops_area` is
+  the reported hectares, null for a `"parent"` match. Tea, coffee and rubber are not in the source.
 * `mpi_poor` (`niti_mpi`, headcount ÷ 100) is matched to today's districts by name (`pipeline/build/district_names.py`:
   own name or spelling, else merged, else the parent district).
 * `city` is the cities.json id of the city holding more than half the people of the district's main 2011 parent
@@ -427,7 +455,7 @@ a `check(web_dir)` (see Pipeline conventions). Shared rules:
   and the Almanac can quote them.
 * **Loading** (browser): `infrastructure`, `wonders` load eagerly right after the first frame (keep
   each **under ~300 kB**); `ext/waters` asks for `waters` when it installs, also after the first frame; `citizens`,
-  `districts` load on demand with `app.loadData(name)`.
+  `districts` load on demand with `app.loadData(name)`; `ext/mountains` asks for `mountains` after the first frame.
 
 ### citizens.json (lazy)
 
@@ -674,6 +702,30 @@ change them: `world.json` `water` alone says which hexes are water.
   has one. `building` true = under construction. Heights, lengths and opening years are null where no source gives them.
   Their switch is `dams`.
 * The browser draws `rivers` **instead of** world.json `rivers` while the "Water bodies" switch (`waters`) is on.
+
+### mountains.json (after the first frame)
+
+Peaks, passes and the names of ranges, built by `pipeline/build/mountains.py` and drawn by `web/js/ext/mountains/`. They
+change no hex: a hex's height and relief are world.json's.
+
+```jsonc
+{
+  "version": 1, "vintage": {"peaks": "Wikidata, December 2026", "ranges": "Natural Earth v5.1.2"},
+  "sources": ["wikidata_mountains", "natural_earth_regions"],
+  "rules": {"peaks": "…", "passes": "…", "ranges": "…"},
+  "peaks": [{"id": "Q43512", "name": "K2", "elev_m": 8611, "x": 1299.84, "y": 296.61, "state": "LA"}],   // highest first
+  "passes": [{"id": "Q866388", "name": "Khardung La", "elev_m": 5359, "x": …, "y": …, "state": "LA"}],    // highest first, then those with no height
+  "ranges": [{"name": "Western Ghats", "kind": "range|plateau", "x": …, "y": …, "angle": 1.28, "length_km": 1185,
+              "width_km": 228, "share_in_india": 1.0}]                                                    // longest first
+}
+```
+
+* **`peaks`, `passes`**: `id` the Wikidata id; `x`, `y` the true position; `state` the state/UT of India's official outline the
+  point lies in (or of the nearest Indian land hex, for a summit on the border line). `elev_m` metres; never null for a peak.
+* **`ranges`**: where the label goes (`x`, `y`, a point inside India), its `angle` (radians, −π/2..π/2, clockwise from east as
+  the map's y runs down; 0 for an area nearly as wide as it is long) and `length_km` / `width_km` (the extent in India along and across that axis). `share_in_india` is
+  the part of Natural Earth's area for it inside India's official outline. A range's name may appear twice (Natural Earth
+  draws the Western Ghats as two areas). The switch is `mountains`.
 
 ## sources.json
 

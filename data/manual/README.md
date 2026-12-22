@@ -99,6 +99,15 @@ PDF: https://www.niti.gov.in/sites/default/files/2023-08/India-National-Multidim
   or USGS MRDS); `evidence` is a page that says what is mined there. Barbil-Joda and Panchpatmali are placed at the towns
   of Barbil and Damanjodi. Rampura Agucha (zinc) has no reliable published position, so it is left out.
 
+## `mountains/`: peaks and passes of India (Wikidata, CC0)
+
+Made on 2026-12-22 by `make_mountains.py` (in the folder; its docstring gives the rules) from the Wikidata Query Service,
+https://query.wikidata.org/. Kept: what lies inside India's official boundary and has an article in the English Wikipedia.
+
+* `peaks.csv`: mountains, hills and volcanoes with a height, highest first. Anamudi's height is from
+  https://en.wikipedia.org/wiki/Anamudi (Wikidata gave 2,236 m).
+* `passes.csv`: mountain passes and ghats; `elev_m` is empty where Wikidata has none.
+
 ## `national_parks/`: positions of the largest national parks
 
 * `positions.csv`: one point per park, Wikipedia or Wikidata (URL on each row), for the 20 largest parks that are not

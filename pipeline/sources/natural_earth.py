@@ -130,3 +130,41 @@ class NaturalEarthRoads(Source):
             "roads": roads,
             "rail": rail,
         }
+
+
+class NaturalEarthRegions(Source):
+    """Natural Earth 1:10m physical regions: the areas of mountain ranges and plateaus, for their names on the map."""
+
+    info = SourceInfo(
+        id="natural_earth_regions",
+        title="Natural Earth 1:10m geography regions (mountain ranges and plateaus)",
+        publisher="Natural Earth",
+        homepage="https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-physical-labels/",
+        license="Public domain",
+        description="The rough area of each named mountain range and plateau, drawn by Natural Earth's cartographers to "
+        "place a label, not a surveyed outline: the Himalayas, Karakoram, Siwalik Hills, Aravalli, Vindhya and Satpura "
+        "ranges, Western and Eastern Ghats, the Khasi and Naga Hills, and the Deccan and Chota Nagpur plateaus. "
+        f"Files are pinned to the natural-earth-vector release {TAG}.",
+        used_for=["Names of mountain ranges and plateaus"],
+    )
+
+    FILE = "ne_10m_geography_regions_polys"
+    CLASSES = {"Range/mtn": "range", "Plateau": "plateau"}
+
+    def _path(self):
+        return f"{TAG}/{self.FILE}.geojson"
+
+    def fetch(self, force=False):
+        self.download(f"{BASE}/{self.FILE}.geojson", self._path(), force=force)
+
+    def process(self):
+        regions = []
+        for f in load_geojson(self.raw_dir / self._path()):
+            p = f["properties"]
+            kind = self.CLASSES.get(p.get("FEATURECLA"))
+            rings = [r for r in geojson_rings(f["geometry"]) if bbox_intersects(r, BBOX)]
+            if kind and rings:
+                regions.append({"name": p.get("NAME_EN") or p.get("NAME"), "kind": kind, "wikidata": p.get("WIKIDATAID"),
+                                "scalerank": p.get("SCALERANK"), "rings": rings})
+        print(f"    {len(regions)} ranges and plateaus in the map window")
+        return {"vintage": f"Natural Earth {TAG} (1:10m geography regions)", "_files": [self._path()], "regions": regions}

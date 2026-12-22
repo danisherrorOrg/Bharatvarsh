@@ -118,7 +118,7 @@ async function main() {
     requestDraw();
     url.schedule();
   });
-  const pedia = initPedia({ world, nation, lenses: lensFile, sources: sources || [], w, resources, states, waters: () => app.waters });
+  const pedia = initPedia({ world, nation, lenses: lensFile, sources: sources || [], w, resources, states, waters: () => app.waters, mountains: () => app.mountains });
   const help = initHelp();
 
   // --- static layer cache ----------------------------------------------------------------------------------------

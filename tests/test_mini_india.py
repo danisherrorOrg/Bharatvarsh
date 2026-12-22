@@ -71,10 +71,11 @@ class MiniIndiaTest(unittest.TestCase):
         checks = [(n, fn) for n, fn in check.builder_checks() if n != "world"]  # the boundary rule needs all of India
         rep = check.run(self.web, self.interim, quiet=True, builder_checks_=checks, india=None)
         self.assertEqual([m for lv, m in rep.lines if lv == "FAIL"], [])
-        # Two things are odd on purpose: no Delhi, and no survey or MPI row for Visakhapatnam (over half of this India's land).
+        # Three things are odd on purpose: no Delhi, and no survey, MPI or crop row for Visakhapatnam (over half of this India's land).
         warns = [m for lv, m in rep.lines if lv == "WARN"]
+        crops = ["lens main_crop", *(f"lens crop_{k}" for k in ("rice", "wheat", "millets", "pulses", "oilseeds", "cotton", "sugarcane"))]
         self.assertEqual([m.split(":")[0] for m in warns], ["cities.json", "lens stunting", "lens institutional_births", "lens mpi_poor",
-                                                            "lens clean_fuel", "lens sanitation"], warns)
+                                                            "lens clean_fuel", "lens sanitation", *crops], warns)
         self.assertTrue(any("density conservation" in m and "100.00%" in m for lv, m in rep.lines if lv == "PASS"))
 
     def test_this_is_not_all_of_india(self):
@@ -128,11 +129,16 @@ class MiniIndiaTest(unittest.TestCase):
             "code": mini.VIZAG, "name": "Visakhapatnam", "state": "AP", "population": 4_200_000, "population_2026": 4_830_000,
             "households": 1_050_000, "literacy": 0.7, "sex_ratio": 923, "urban": 0.4762, "sc": 0.15, "st": 0.05,
             "decadal_growth": 0.2, "hindu": 0.3, "muslim": 0.1, "christian": 0.52, "sikh": 0.005, "buddhist": 0.01, "jain": 0.015,
-            "other_religions": 0.02, "religion_not_stated": 0.03, "religion": "christian", "electricity": 0.9, "tap_water": 0.5,
+            "other_religions": 0.02, "religion_not_stated": 0.03, "religion": "christian", "language": "telugu",
+            "language_share": 0.95, "other_language": 0.05, "top_languages": "Telugu 95%; Urdu 5%", "mother_tongue": "Telugu 95%",
+            "electricity": 0.9, "tap_water": 0.5,
             "latrine": 0.4, "banking": 0.6, "tv": 0.5, "phone": 0.7, "computer": 0.05, "two_wheeler": 0.2, "car": 0.02,
             "no_assets": 0.15, "stunting": None, "institutional_births": None, "clean_fuel": None, "sanitation": None,
             "nfhs_match": None, "nfhs_district": None, "mpi_poor": None, "employed": 1_680_000,
-            "food": 700_000, "gold": 15_000_000_000_000, "method": "exact", "census_2011": "544", "city": "28-802947"})
+            "food": 700_000, "gold": 15_000_000_000_000, "main_crop": None, "top_crops": None, "crop_rice": None,
+            "crop_wheat": None, "crop_millets": None, "crop_pulses": None, "crop_oilseeds": None, "crop_cotton": None,
+            "crop_sugarcane": None, "crops_area": None, "crops_year": None, "crops_match": None,
+            "method": "exact", "census_2011": "544", "city": "28-802947"})
 
     def test_lenses_show_their_own_column(self):
         from pipeline.build import lenses
@@ -142,6 +148,50 @@ class MiniIndiaTest(unittest.TestCase):
         for lid in lenses.DISTRICT_LENSES:
             with self.subTest(lid):  # the column of the same name (docs/DATA_CONTRACTS.md)
                 self.assertEqual(self.lens(lid)[inland], row[lid])
+
+    def test_crops_by_name_or_from_the_parent_district(self):
+        kh, bh = self.districts[mini.KHAMMAM], self.districts[mini.BHADRADRI]
+        self.assertEqual({k: kh[k] for k in ("main_crop", "top_crops", "crops_area", "crops_year", "crops_match",
+                                              "crop_cotton", "crop_rice", "crop_wheat")},
+                         {"main_crop": "cotton", "top_crops": "Cotton 45%; Rice 40%; Chillies 15%", "crops_area": 200_000,
+                          "crops_year": "2022-23", "crops_match": "district", "crop_cotton": 0.45, "crop_rice": 0.4,
+                          "crop_wheat": 0.0})
+        # Bhadradri was carved out of Khammam: Khammam's shares (≈), but no hectares of its own
+        self.assertEqual((bh["crops_match"], bh["main_crop"], bh["crop_cotton"], bh["crops_area"]), ("parent", "cotton", 0.45, None))
+        lens = next(l for l in self.doc["lenses"]["lenses"] if l["id"] == "main_crop")
+        cotton = [c["id"] for c in lens["categories"]].index("cotton")
+        self.assertEqual(lens["values"][self.cell(80.4, 17.4)], cotton)
+        self.assertIsNone(lens["values"][self.cell(82.4, 17.6)])  # Visakhapatnam has no crop row: null, not 0
+
+    def test_languages(self):
+        kh, bh = self.districts[mini.KHAMMAM], self.districts[mini.BHADRADRI]
+        for d in (kh, bh):
+            self.assertEqual((d["language"], d["top_languages"].split()[0], d["top_languages"].split("; ")[1].split()[0]),
+                             ("telugu", "Telugu", "Koya"))
+            self.assertAlmostEqual(d["language_share"] + d["other_language"], 1)
+        # Koya and Urdu speakers (680,000 + 130,000 of 2.6 million in 2011 Khammam) are counted once over its two parts
+        others = sum(d["other_language"] * d["population"] for d in (kh, bh))
+        self.assertAlmostEqual(others / 2_600_000, 810_000 / 2_600_000, delta=0.001)
+        lens = next(l for l in self.doc["lenses"]["lenses"] if l["id"] == "language")
+        self.assertEqual([c["id"] for c in lens["categories"]], ["telugu", "other_languages"])
+        self.assertEqual({v for v in lens["values"] if v is not None}, {0})
+
+    def test_climate(self):
+        west, east = self.cell(80.2, 17.6), self.cell(82.8, 17.6)
+        self.assertEqual((self.lens("rainfall")[west], self.lens("rainfall")[east]), (880, 1760))
+        self.assertEqual(self.lens("monsoon")[west], round(800 / 880, 4))
+        # the mean of the months; the hottest month's mean maximum (32 + 10 / 2); the coldest month's mean minimum (20 − 5)
+        self.assertEqual((self.lens("temperature")[west], self.lens("hottest")[west], self.lens("coldest")[west]), (26.0, 37.0, 15.0))
+
+    def test_mountains(self):
+        doc = self.doc["mountains"]
+        self.assertEqual([(p["name"], p["state"]) for p in doc["peaks"]],
+                         [("Papikonda Peak", "AP"), ("Khammam Hill", "TS"), ("Off the Coast", "AP")])
+        self.assertEqual([(p["name"], p["elev_m"]) for p in doc["passes"]], [("Araku Ghat", None)])
+        self.assertEqual([r["name"] for r in doc["ranges"]], ["Papi Hills"])  # not the one in Sri Lanka
+        r = doc["ranges"][0]
+        self.assertLess(abs(r["angle"]), 0.1)  # it runs west to east
+        self.assertAlmostEqual(r["length_km"], 140, delta=15)
 
     def test_floods_have_their_own_file(self):
         doc = self.doc["floods"]

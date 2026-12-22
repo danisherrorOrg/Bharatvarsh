@@ -16,7 +16,9 @@ const DISTRICT_LENS = {
   buddhist: "buddhist", stunting: "stunting", institutional_births: "institutional_births", clean_fuel: "clean_fuel",
   sanitation: "sanitation", electricity: "electricity", tap_water: "tap_water", latrine: "latrine", banking: "banking",
   phone: "phone", two_wheeler: "two_wheeler", no_assets: "no_assets", mpi_poor: "mpi_poor", flood_severity: "floods",
-  forest: "forest", crop: "farmland", developed: "developed",
+  forest: "forest", crop: "farmland", developed: "developed", language: "language", other_language: "other_language", main_crop: "main_crop", crop_rice: "crop_rice",
+  crop_wheat: "crop_wheat", crop_millets: "crop_millets", crop_pulses: "crop_pulses", crop_oilseeds: "crop_oilseeds",
+  crop_cotton: "crop_cotton", crop_sugarcane: "crop_sugarcane",
 };
 // District shares rolled up to states: Σ share × weight ÷ Σ weight. Census shares are weighted by the very count they
 // are a share of (2011 households or people), so the state's figure is exact. The surveys' shares (NFHS-5, MPI) are
@@ -214,17 +216,21 @@ export function buildData(app) {
     const cityName = new Map(cities.map((c) => [c.id, c.name]));
     // counties.json carries the religion's category id; tables and filters read better with its name.
     const religionName = new Map((app.lensById?.get("religion")?.categories || []).map((c) => [c.id, c.name]));
+    const cropName = new Map((app.lensById?.get("main_crop")?.categories || []).map((c) => [c.id, c.name]));
     // counties.json rows follow world.json counties; map by code anyway in case they ever diverge.
     const worldIdx = new Map((w.raw.counties || []).map((c, k) => [c.code, k]));
     const rows = dRows.map(({ v, i }) => {
       const o = { ...v, city: v.city ? cityName.get(v.city) || null : null, religion_id: v.religion ?? null };
       if (o.religion != null) o.religion = religionName.get(o.religion) || o.religion;
+      // the main language's name is the first of top_languages ("Hindi 93%; Urdu 5%; …")
+      if (o.language != null) o.language = (o.top_languages || "").split("; ")[0].replace(/ (<1|\d+)%$/, "") || o.language;
+      if (o.main_crop != null) o.main_crop = cropName.get(o.main_crop) || o.main_crop;
       return { key: v.code, name: v.name, sub: v.state, level: "districts", ref: worldIdx.get(v.code) ?? i, v: o };
     });
     const rowByWorld = new Map(rows.map((r) => [r.ref, r]));
     // Districts smaller than a hex own no cell: counties.json `cell` (the hex nearest the district's centre) stands in.
     const cellsOf = (r) => districtCells.get(r.ref) || (Number.isInteger(r.v.cell) ? [r.v.cell] : []);
-    const skip = new Set(["code", "cell", "census_2011", "nfhs_match", "nfhs_district"]);
+    const skip = new Set(["code", "cell", "census_2011", "nfhs_match", "nfhs_district", "crops_match"]);
     const relabel = { city: "City", crop: "Cropland", food: "Food workers", production: "Production workers", science: "Science workers", culture: "Culture workers" };
     const fields = districtFile.fields.filter((f) => !skip.has(f.key)).map((f) => F(f.key, relabel[f.key] || f.label, f.format, {
       unit: f.unit, higher_is: f.higher_is, source: f.source, lens: DISTRICT_LENS[f.key], group: groupOf(f.key),
@@ -279,6 +285,8 @@ function groupOf(k) {
   if (["stunting", "institutional_births"].includes(k)) return "Health";
   if (k === "mpi_poor") return "Prosperity";
   if (k === "flood_severity") return "Hazards";
+  if (["language", "language_share", "other_language", "top_languages", "mother_tongue"].includes(k)) return "Language";
+  if (k === "main_crop" || k === "top_crops" || k.startsWith("crop_") || k === "crops_area" || k === "crops_year") return "Farming";
   if (["employed", "food", "production", "science", "culture", "gold"].includes(k)) return "Economy";
   if (["forest", "crop", "grass", "developed", "land_km2"].includes(k)) return "Land";
   return "Other";

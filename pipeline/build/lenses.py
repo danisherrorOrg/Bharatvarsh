@@ -21,16 +21,21 @@ from ..core.hexgrid import HexGrid
 from ..core.paths import WEB_DATA
 from ..core.store import load_interim, write_web
 from .counties import RELIGION_IDS, RELIGIONS
+from .farming import KIND_IDS, KINDS, SHARE_COLUMNS
+from .languages import COLORS as LANGUAGE_COLORS, SPARE as SPARE_COLORS, language_people, slug
 
-REQUIRES = ["_world", "counties.json", "ibtracs_ni", "usgs_earthquakes"]
+REQUIRES = ["_world", "_census_districts", "census2011_c16", "counties.json", "cru_cl2", "ibtracs_ni", "usgs_earthquakes"]  # des_apy: through counties.json
 PRODUCES = ["lenses.json"]
 
 GROUPS = [
     {"id": "people", "name": "People"},
     {"id": "knowledge", "name": "Knowledge"},
     {"id": "faith", "name": "Religion"},
+    {"id": "language", "name": "Language"},
     {"id": "health", "name": "Health"},
     {"id": "homes", "name": "Homes"},
+    {"id": "farming", "name": "Farming"},
+    {"id": "climate", "name": "Climate"},
     {"id": "land", "name": "Land"},
     {"id": "hazards", "name": "Hazards"},
 ]
@@ -200,6 +205,27 @@ DISTRICT_LENSES: dict[str, tuple[str, dict]] = {
         "and broader measure." + SPREAD + APPROX}),
 }
 
+CROP_NOTE = ("DES district crop statistics, newest full year 2017-18 to 2022-23 (mostly 2022-23): the area of the "
+             "crops the district reports, not its sown area. Tea, coffee and rubber are not in them.")
+CROP_SPREAD = (" A hex covering several districts shows the mean of their shares, weighted by how much of each "
+               "district's land the hex covers. Delhi, Lakshadweep and a few city districts report no crops; a "
+               "district the statistics do not list (made since) shows the district it was carved from.")
+CROP_LENSES = {col: (kid, {
+    "name": KINDS[kid][0], "emoji": emoji,
+    "description": f"Share of the district's reported crop area sown to {KINDS[kid][0].lower()}{what}, summed over "
+    "the kharif, rabi and other seasons of the year (land sown twice counts twice). Source: Directorate of Economics "
+    "& Statistics, Ministry of Agriculture, district-wise crop statistics, as republished by India Data Portal."
+    + CROP_SPREAD}) for col, (kid, emoji, what) in {
+        SHARE_COLUMNS["rice"]: ("rice", "🌾", ""),
+        SHARE_COLUMNS["wheat"]: ("wheat", "🌾", ""),
+        SHARE_COLUMNS["millets"]: ("millets", "🌾", " (pearl millet, sorghum, finger millet and the small millets)"),
+        SHARE_COLUMNS["pulses"]: ("pulses", "🫘", " (chickpea, pigeon pea, lentil, green and black gram and others)"),
+        SHARE_COLUMNS["oilseeds"]: ("oilseeds", "🌻", " (groundnut, soybean, mustard, sesame, sunflower, castor and "
+                                    "others; not coconut)"),
+        SHARE_COLUMNS["cotton"]: ("cotton", "☁️", ""),
+        SHARE_COLUMNS["sugarcane"]: ("sugarcane", "🎋", ""),
+    }.items()}
+
 RELIGION_COLORS = {"hindu": "#e3a23c", "muslim": "#3f9e6e", "christian": "#4f7cc0", "sikh": "#c8643b",
                    "buddhist": "#8a5bb5", "jain": "#d6c35b", "other_religions": "#9a9aa8"}
 
@@ -270,6 +296,142 @@ def largest_religion(weights, shares: dict[str, list], pops: list) -> list:
         best = max(RELIGION_IDS, key=lambda r: tot[r]) if tot else None
         out.append(RELIGION_IDS.index(best) if best and tot[best] > 0 else None)
     return out
+
+
+MIN_LANGUAGE_HEXES = 15  # a language not of the Eighth Schedule that is the largest in fewer hexes is "Other languages"
+LANG_NOTE = ("Mother tongue stated to the census enumerator on 1 March 2011 (C-16), grouped into the Census's "
+             "languages: Hindi holds Bhojpuri, Rajasthani, Chhattisgarhi and some fifty more.")
+
+
+def largest_language(weights, people: list[dict], names: dict) -> tuple[list, list[dict]]:
+    """(values, categories) of the main-language lens: per hex, the language with the most speakers summed over its
+    district parts (each part's people × the district's language shares). Languages that win fewer than
+    MIN_LANGUAGE_HEXES hexes are shown as "other_languages", which is always the last category."""
+    win = []
+    for parts in weights:
+        tot = Counter()
+        for k, p in parts:
+            langs = people[k]
+            n = sum(langs.values())
+            for c, v in langs.items():
+                tot[c] += p * v / n
+        win.append(max(tot, key=lambda c: (tot[c], c)) if tot else None)
+    hexes = Counter(slug(names[c]) for c in win if c)
+    scheduled = {slug(names[c]) for c in win if c and int(c[:3]) <= 22}  # the Eighth Schedule's 22: codes 001-022
+    own = [lid for lid, n in hexes.most_common()
+           if (n >= MIN_LANGUAGE_HEXES or lid in scheduled) and lid != "other_languages"]
+    spare = iter(SPARE_COLORS)
+    cats = [{"id": lid, "name": next(names[c] for c in names if c.endswith("000") and slug(names[c]) == lid),
+             "color": LANGUAGE_COLORS.get(lid) or next(spare)} for lid in own]
+    rest = sorted({lid for lid in hexes if lid not in own and lid != "other_languages"})
+    cats.append({"id": "other_languages", "name": "Other languages", "color": LANGUAGE_COLORS["other_languages"],
+                 "description": "The Census's 'other languages', and these languages outside the Eighth Schedule, "
+                 f"each the largest in fewer than {MIN_LANGUAGE_HEXES} hexes: " + ", ".join(next(names[c] for c in names if c.endswith("000")
+                                                                   and slug(names[c]) == lid) for lid in rest) + "."})
+    index = {c["id"]: i for i, c in enumerate(cats)}
+    return [None if c is None else index.get(slug(names[c]), len(cats) - 1) for c in win], cats
+
+
+def land_weights(world: dict) -> list[list[tuple[int, int]]]:
+    """[(district index, sample points of the hex in it)] per hex: how much of each district's land the hex covers."""
+    return [sorted(Counter(k for k in s if k >= 0).items()) for s in world["county_samples"]]
+
+
+def area_mean(weights, vals: list, digits: int = 4) -> list:
+    """Mean of the district values over each hex's district parts, weighted by land (None where none has a value)."""
+    out = [None] * len(weights)
+    for i, parts in enumerate(weights):
+        have = [(vals[k], n) for k, n in parts if vals[k] is not None]
+        n = sum(w for _, w in have)
+        if n:
+            out[i] = round(sum(v * w for v, w in have) / n, digits)
+    return out
+
+
+def main_kind(weights, kinds: list) -> list:
+    """Index into KIND_IDS of the main crop of the district(s) covering most of the hex's land; None if none has one.
+    A tie goes to the kind first in KIND_IDS."""
+    out = []
+    for parts in weights:
+        tot = Counter()
+        for k, n in parts:
+            if kinds[k] is not None:
+                tot[kinds[k]] += n
+        out.append(min((KIND_IDS.index(c) for c in tot if tot[c] == max(tot.values())), default=None))
+    return out
+
+
+CLIMATE_NOTE = ("Averages of 1961–1990 (CRU CL 2.0), not today's weather or any one year's; the decades of warming "
+                "since are not in them.")
+CLIMATE_SPREAD = (" Each hex is the mean of the 10-arc-minute (about 18 km) grid cells under its centre and six points "
+                  "around it. Source: CRU CL 2.0 (New et al. 2002), interpolated from weather-station means; least "
+                  "certain in the Himalaya and the far north-east, where stations are few.")
+MONSOON_MONTHS = range(5, 9)  # June to September (0 = January)
+
+
+def climate_values(grid: HexGrid, proj: MapProjection, owner: list, cru: dict) -> dict[str, list]:
+    """Per land hex: rainfall (mm a year), monsoon (share of it in June–September), temperature (mean of the year),
+    hottest (mean daily maximum of the hottest month), coldest (mean daily minimum of the coldest month); None where
+    no grid cell is under the hex's 7 points (small islands the 10' land grid leaves out)."""
+    res = cru["res"]
+    cells = {(math.floor(lon / res), math.floor(lat / res)): (pre, tmp, dtr) for lon, lat, pre, tmp, dtr in cru["cells"]}
+    ring = [(0.0, 0.0)] + [(0.5 * grid.radius * math.cos(math.pi / 3 * k), 0.5 * grid.radius * math.sin(math.pi / 3 * k))
+                           for k in range(6)]
+    out = {k: [None] * grid.size for k in ("rainfall", "monsoon", "temperature", "hottest", "coldest")}
+    for i, o in enumerate(owner):
+        if o < 0:
+            continue
+        cx, cy = grid.center(*grid.col_row(i))
+        hits = []
+        for dx, dy in ring:
+            lon, lat = proj.inverse(cx + dx, cy + dy)
+            c = cells.get((math.floor(lon / res), math.floor(lat / res)))
+            if c:
+                hits.append(c)
+        if not hits:
+            continue
+        n = len(hits)
+        rain = sum(sum(pre) for pre, _, _ in hits) / n
+        out["rainfall"][i] = round(rain)
+        out["monsoon"][i] = round(sum(sum(pre[m] for m in MONSOON_MONTHS) for pre, _, _ in hits) / n / rain, 4) if rain else None
+        out["temperature"][i] = round(sum(sum(tmp) / 12 for _, tmp, _ in hits) / n, 1)
+        out["hottest"][i] = round(sum(max(t + d / 2 for t, d in zip(tmp, dtr)) for _, tmp, dtr in hits) / n, 1)
+        out["coldest"][i] = round(sum(min(t - d / 2 for t, d in zip(tmp, dtr)) for _, tmp, dtr in hits) / n, 1)
+    return out
+
+
+CLIMATE_LENSES = {
+    "rainfall": {
+        "name": "Rainfall", "icon": "l-rain", "emoji": "🌧️", "unit": "mm a year", "format": "int", "scale": "log",
+        "higher_is": "neutral", "ramp": ["#4a2a10", "#8a5a24", "#c9a35a", "#8fc2a0", "#3f8fbf", "#1a3f8f"],
+        "description": "Mean yearly rainfall (and snow, as water), 1961–1990: under 200 mm in the cold desert of "
+        "Ladakh and the far west of the Thar, 3,000–5,000 mm on the crest of the Western Ghats, and over 7,000 mm in the "
+        "Khasi Hills of Meghalaya. Years vary a lot around it."},
+    "monsoon": {
+        "name": "Monsoon share", "icon": "l-rain", "emoji": "☔", "unit": "of the year's rain in June–September",
+        "format": "pct", "scale": "linear", "higher_is": "neutral",
+        "ramp": ["#2a1a3a", "#4f3c86", "#5f7fbf", "#5fb0bf", "#9fdfaf", "#efffd0"],
+        "description": "Share of the year's rainfall that falls from June to September, the south-west monsoon, "
+        "1961–1990. Lowest where the rain comes in other seasons: Tamil Nadu (the north-east monsoon of October to "
+        "December) and Kashmir and the western Himalaya (winter storms)."},
+    "temperature": {
+        "name": "Mean temperature", "icon": "l-temperature", "emoji": "🌡️", "unit": "°C", "format": "float",
+        "scale": "linear", "higher_is": "neutral",
+        "ramp": ["#2c3e8f", "#4f8fcf", "#a8d8e0", "#f4e3a0", "#f08a3c", "#b0281e"],
+        "description": "Mean air temperature of the year, day and night, 1961–1990."},
+    "hottest": {
+        "name": "Hot season", "icon": "l-temperature", "emoji": "🥵", "unit": "°C", "format": "float",
+        "scale": "linear", "higher_is": "neutral",
+        "ramp": ["#2c3e8f", "#4f8fcf", "#a8d8e0", "#f4e3a0", "#f08a3c", "#b0281e"],
+        "description": "Mean daily maximum temperature of the hottest month (mostly May, or June in the north-west), "
+        "1961–1990: the usual afternoon heat of the hot season, not its record. Heat waves go some degrees higher."},
+    "coldest": {
+        "name": "Cold season", "icon": "l-temperature", "emoji": "🥶", "unit": "°C", "format": "float",
+        "scale": "linear", "higher_is": "neutral",
+        "ramp": ["#2c3e8f", "#4f8fcf", "#a8d8e0", "#f4e3a0", "#f08a3c", "#b0281e"],
+        "description": "Mean daily minimum temperature of the coldest month (mostly January), 1961–1990: the usual "
+        "night cold of the cold season. Below 0 °C there is frost most nights."},
+}
 
 
 def _seg_dist(px, py, ax, ay, bx, by) -> float:
@@ -369,6 +531,59 @@ def build() -> None:
                 "values": largest_religion(weights, shares, pops),
             })
 
+    census = {r["code"]: r for r in load_interim("_census_districts")["districts"]}
+    names16 = load_interim("census2011_c16")["names"]
+    speakers = [language_people(census[r["code"]].get("c16")) for r in rows]
+    values, cats = largest_language(weights, speakers, names16)
+    at = next(i for i, l in enumerate(lenses) if l["group"] == "health")  # after the religion lenses
+    lenses[at:at] = [{
+        "id": "language", "group": "language", "name": "Main language", "icon": "l-language", "emoji": "🗣️",
+        "unit": "language with the most speakers", "format": "category", "scale": "linear", "higher_is": "neutral",
+        "source": "census2011_c16", "note": LANG_NOTE, "categories": cats, "ramp": [c["color"] for c in cats],
+        "domain": [0, len(cats) - 1],
+        "description": "The language most people of the hex speak as their mother tongue, 2011 (Census table C-16), "
+        "summing each language's speakers over the districts in the hex in proportion to how much of each district "
+        "the hex covers. 'Language' is the Census's grouping of mother tongues: the 22 languages of the Eighth "
+        "Schedule and 99 others. The district panel names the main single mother tongue too (Bhojpuri, Marwari, "
+        "Chhattisgarhi …). 'Largest' can be a plurality, not a majority." + APPROX,
+        "values": values,
+    }, {
+        "id": "other_language", "group": "language", "name": "Language mix", "icon": "l-language", "emoji": "💬",
+        "unit": "of people speak another language", **_PCT, "higher_is": "neutral", "source": "census2011_c16",
+        "note": LANG_NOTE, "ramp": ["#10142a", "#23315c", "#3d5a8f", "#6a8fbf", "#a8c4e0", "#eef4fb"],
+        "description": "Share of people whose mother tongue is in another language than their district's main one, "
+        "2011 (Census table C-16): low where nearly everyone shares a language, high in cities, on language borders "
+        "and where many tribal languages are spoken." + SPREAD + APPROX,
+        "values": spread_mean(weights, [r["other_language"] for r in rows], 4),
+    }]
+
+    land = land_weights(world)
+    cats = [{"id": k, "name": KINDS[k][0], "color": KINDS[k][1]} for k in KIND_IDS]
+    lenses.append({
+        "id": "main_crop", "group": "farming", "name": "Main crop", "icon": "l-crop", "emoji": "🌾",
+        "unit": "kind of crop with the most hectares", "format": "category", "scale": "linear", "higher_is": "neutral",
+        "source": "des_apy", "note": CROP_NOTE, "categories": cats, "ramp": [c["color"] for c in cats],
+        "domain": [0, len(cats) - 1],
+        "description": "The kind of crop sown on the most hectares in the district, summed over the year's seasons: "
+        "rice, wheat and maize on their own, the rest in groups (millets, pulses, oilseeds, fibres, plantation crops, "
+        "spices, fruit and vegetables). The district panel names its three biggest single crops. Tea, coffee and rubber "
+        "are not in the statistics, so the tea districts of Assam and Darjeeling show rice and Kodagu black pepper. "
+        "Source: Directorate of Economics & Statistics, Ministry of Agriculture, district-wise crop statistics, as "
+        "republished by India Data Portal. A hex covering several districts shows the main crop of the district(s) "
+        "covering most of its land.",
+        "values": main_kind(land, [r["main_crop"] for r in rows]),
+    })
+    for col, (kid, meta) in CROP_LENSES.items():
+        lenses.append({"id": col, "group": "farming", **meta, "icon": "l-crop", "unit": "of reported crop area",
+                       **_PCT, "higher_is": "neutral", "source": "des_apy", "note": CROP_NOTE,
+                       "ramp": ["#14170a", "#323b12", "#5a6a1c", "#8c9a2c", "#c4c95a", "#f2f0b8"],
+                       "values": area_mean(land, [r[col] for r in rows])})
+
+    climate = climate_values(grid, proj, owner, load_interim("cru_cl2"))
+    for lid, meta in CLIMATE_LENSES.items():
+        lenses.append({"id": lid, "group": "climate", **meta, "source": "cru_cl2", "note": CLIMATE_NOTE,
+                       "description": meta["description"] + CLIMATE_SPREAD, "values": climate[lid]})
+
     pct, cover = world.get("pct"), world.get("cover") or [1] * grid.size
     for lid, (keys, meta) in LAND_LENSES.items():
         values = [round(sum(pct[k][i] for k in keys if k in pct) / 100, 2) if owner[i] >= 0 and cover[i] else None
@@ -417,11 +632,11 @@ def build() -> None:
             lens["description"] += DOMAIN_NOTE
 
     groups = [g for g in GROUPS if any(l["group"] == g["id"] for l in lenses)]
-    write_web("lenses.json", {"vintage": "Census of India 2011 (houselisting 2010); NFHS-5 and MPI 2019–21; ESA WorldCover "
-                                         f"2021; IBTrACS {span}; USGS ComCat", "groups": groups, "lenses": lenses})
+    write_web("lenses.json", {"vintage": "Census of India 2011 (houselisting 2010, C-16 mother tongues); NFHS-5 and MPI 2019–21; DES crop "
+                                         f"statistics 2017-18…2022-23; CRU CL 2.0 1961–1990; ESA WorldCover 2021; IBTrACS {span}; USGS ComCat", "groups": groups, "lenses": lenses})
 
 
-EXPECTED = ["density", *DISTRICT_LENSES, "religion", *LAND_LENSES, "cyclones", "earthquakes"]
+EXPECTED = ["density", *DISTRICT_LENSES, "religion", "language", "other_language", "main_crop", *CROP_LENSES, *CLIMATE_LENSES, *LAND_LENSES, "cyclones", "earthquakes"]
 
 
 def check(web_dir) -> list[tuple[str, str]]:
@@ -451,7 +666,24 @@ def check(web_dir) -> list[tuple[str, str]]:
         counts = Counter(v for v in rel.get("values") or [] if v is not None)
         out.append(("PASS", "lens religion: " + ", ".join(f"{cats[i]['id']} {c}" for i, c in counts.most_common()
                                                           if i < len(cats))))
-    for lid in ("literacy", "decadal_growth", "stunting", "mpi_poor", "cyclones", "earthquakes"):
+    lang = by_id.get("language")
+    if lang:
+        cats = lang.get("categories") or []
+        if not cats or cats[-1].get("id") != "other_languages":
+            out.append(("FAIL", "lens language: the last category must be other_languages"))
+        counts = Counter(v for v in lang.get("values") or [] if v is not None)
+        out.append(("PASS", "lens language: " + ", ".join(f"{cats[i]['id']} {c}" for i, c in counts.most_common()
+                                                          if i < len(cats))))
+    crop = by_id.get("main_crop")
+    if crop:
+        cats = crop.get("categories") or []
+        if [c.get("id") for c in cats] != KIND_IDS:
+            out.append(("FAIL", f"lens main_crop: categories must be {KIND_IDS}"))
+        counts = Counter(v for v in crop.get("values") or [] if v is not None)
+        out.append(("PASS", "lens main_crop: " + ", ".join(f"{cats[i]['id']} {c}" for i, c in counts.most_common()
+                                                           if i < len(cats))))
+    for lid in ("literacy", "decadal_growth", "stunting", "mpi_poor", "crop_rice", *CLIMATE_LENSES, "cyclones",
+                "earthquakes"):
         nums = sorted(v for v in (by_id.get(lid) or {}).get("values") or [] if v is not None)
         if nums:
             out.append(("PASS", f"lens {lid}: {len(nums)} hexes, median {nums[len(nums) // 2]}, "
