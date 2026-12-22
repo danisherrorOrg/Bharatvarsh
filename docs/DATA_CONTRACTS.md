@@ -750,6 +750,28 @@ change no hex: a hex's height and relief are world.json's.
   the part of Natural Earth's area for it inside India's official outline. A range's name may appear twice (Natural Earth
   draws the Western Ghats as two areas). The switch is `mountains`.
 
+### terrain3d.json (when the map's peaks load) and terrain3d/&lt;id&gt;.json (when a peak's 3D view opens)
+
+The ground around each peak of mountains.json, for the 3D view that opens when a peak is clicked. Built by
+`pipeline/build/terrain3d.py` from the `terrain_tiles` source; drawn by `web/js/ext/mountains/view3d.js`. They change no hex.
+
+```jsonc
+// terrain3d.json: the index
+{
+  "version": 1, "vintage": "Terrain Tiles, zoom 9", "sources": ["terrain_tiles"], "rule": "…",
+  "grid": 73, "step_km": 0.5, "half_km": 18.0,
+  "peaks": {"Q43512": 8512}          // every peak id of mountains.json → its model summit (m)
+}
+// terrain3d/Q43512.json: one peak
+{"version": 1, "id": "Q43512", "grid": 73, "step_km": 0.5, "summit_m": 8512, "h": [4890, 4911, …]}   // grid × grid
+```
+
+* **`h`**: whole metres on a square of side 2 × `half_km` centred on the summit's position in mountains.json, rows north to
+  south and columns west to east, `step_km` apart (bilinear between the tiles' ~250 m pixels). Below 0 is the sea floor
+  (the view draws sea there). Never null.
+* **`summit_m`**: the highest tile pixel within 1 km of the summit's position (or the centre sample, if higher). A pixel
+  averages its ground, so it is usually a little below the surveyed `elev_m`; the view says so when it is 400 m or more lower.
+
 ### nature.json (after the first frame)
 
 Protected areas, named forests, where wild animals have been seen, and zoos and gardens, built by `pipeline/build/nature.py`

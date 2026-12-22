@@ -731,6 +731,14 @@ where an item says so.** For each item, first find a source and confirm its lice
       "Mountains" switch, search and an Almanac list (`mountains.json`). Natural Earth's "Salt Range" area is left out: it lies
       north-east of the real range, which is in Pakistan's Punjab. Later: Wikidata's heights differ from the Survey of India's by
       a few metres in places, and many passes (most ghats) have no height.
+- [x] **3D view of each peak:** click a peak to see the ground within 18 km of it as a block you can turn, at true scale or
+      with heights ×2/×3, with a height ruler and the surveyed height. Done 2026-12-22. ETOPO1 (the hexes' source) is too coarse
+      (~1.8 km at best on ERDDAP, ~5.5 km as sampled), so the `terrain_tiles` source fetches Terrain Tiles (Terrarium PNG, zoom 9,
+      ~250 m pixels, SRTM in India) from https://registry.opendata.aws/terrain-tiles/: 178 tiles, ~15 MB raw, decoded with zlib.
+      `pipeline/build/terrain3d.py` writes `terrain3d.json` and one 73×73 grid per peak in `web/data/terrain3d/` (391 files,
+      ~10 MB; ~11 kB each gzipped), fetched only when a view opens. Model summits are a median 107 m below Wikidata's heights; a few
+      are 1–2 km below where Wikidata's position is off the summit (Naga Hills is a range, Dunagiri, Lohar Deo); the view says so.
+      Later: passes in 3D; a peak's 3D view from the search box and the Almanac list.
 
 **Live: temperature and air of each place**
 

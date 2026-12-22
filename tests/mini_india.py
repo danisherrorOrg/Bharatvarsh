@@ -249,6 +249,10 @@ def interims() -> dict[str, dict]:
                                          {"id": "Q11", "name": "Khammam Hill", "lon": 80.2, "lat": 17.3, "elev_m": 400},
                                          {"id": "Q12", "name": "Off the Coast", "lon": 83.42, "lat": 17.6, "elev_m": 300}],
                                "passes": [{"id": "Q20", "name": "Araku Ghat", "lon": 82.9, "lat": 18.1, "elev_m": None}]},
+        # The ground around each peak for its 3D view: a 3 x 3 grid, 1 km apart, highest in the middle (one dip below sea).
+        "terrain_tiles": {"zoom": 9, "grid": 3, "step_km": 1.0, "half_km": 1.0, "peaks": {
+            q: {"summit_m": top, "h": [top - 300, top - 200, top - 300, top - 100, top, top - 100, -20, top - 200, top - 300]}
+            for q, top in (("Q10", 990), ("Q11", 395), ("Q12", 280))}},
         "natural_earth_regions": {"regions": [
             {"name": "Papi Hills", "kind": "range", "wikidata": None, "scalerank": 4, "rings": rect(80.6, 82.0, 17.4, 17.6)},
             {"name": "Lanka Hills", "kind": "range", "wikidata": None, "scalerank": 4, "rings": rect(80.4, 81.2, 6.8, 8.0)}]},

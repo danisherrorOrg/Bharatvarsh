@@ -137,6 +137,26 @@ kbd {
 .welcome .wl-note { margin-top: 8px; font-size: 11.5px; color: var(--ink-dim); }
 body.dock-open .welcome { display: none; }
 
+/* 3D view of a peak (ext/mountains/view3d.js): centred over the map, under the toasts and search */
+.peak3d {
+  position: fixed; z-index: 30; left: 50%; top: calc(var(--topbar-h) + 12px); transform: translateX(-50%);
+  width: min(920px, calc(100vw - 24px)); height: min(680px, calc(100vh - var(--topbar-h) - 24px)); height: min(680px, calc(100dvh - var(--topbar-h) - 24px));
+  display: flex; flex-direction: column; gap: 6px; padding: 12px 14px 10px; font-size: 13px; line-height: 1.4;
+}
+.p3-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.p3-head h2 { margin: 0; font: normal 21px/1.2 var(--serif); color: var(--gold-bright); }
+.p3-facts { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+.p3-facts b { color: var(--gold-bright); font-weight: 600; }
+.p3-stage { position: relative; flex: 1; min-height: 160px; border-radius: 4px; overflow: hidden; border: 1px solid rgba(201,164,92,.3); }
+.p3-stage canvas { position: absolute; inset: 0; display: block; cursor: grab; touch-action: none; }
+.p3-stage canvas:active { cursor: grabbing; }
+.p3-bar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; }
+.p3-group { display: inline-flex; align-items: center; gap: 4px; }
+.p3-group .chip { margin: 0; font-size: 12px; padding: 2px 9px; }
+.p3-group .chip[aria-pressed="true"] { background: rgba(201,164,92,.35); color: #fff3d6; border-color: var(--gold-bright); }
+.p3-note, .p3-credit { margin: 0; font-size: 11.5px; }
+.p3-credit { font-size: 10.5px; opacity: .8; }
+
 /* ---------- top-bar reports (ui/yieldReport.js) ---------- */
 .yield-report {
   --yc: var(--gold-bright);

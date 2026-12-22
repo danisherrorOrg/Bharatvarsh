@@ -193,6 +193,13 @@ class MiniIndiaTest(unittest.TestCase):
         self.assertLess(abs(r["angle"]), 0.1)  # it runs west to east
         self.assertAlmostEqual(r["length_km"], 140, delta=15)
 
+    def test_terrain3d(self):
+        doc = self.doc["terrain3d"]
+        self.assertEqual(doc["peaks"], {"Q10": 990, "Q11": 395, "Q12": 280})
+        self.assertEqual((doc["grid"], doc["step_km"]), (3, 1.0))
+        g = json.loads((self.web / "terrain3d" / "Q10.json").read_text())
+        self.assertEqual((g["id"], g["grid"], g["summit_m"], g["h"][4], g["h"][6]), ("Q10", 3, 990, 990, -20))
+
     def test_nature(self):
         doc = self.doc["nature"]
         col = {c: k for k, c in enumerate(doc["area_columns"])}

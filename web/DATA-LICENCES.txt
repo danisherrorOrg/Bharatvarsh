@@ -194,6 +194,11 @@ None of these publishers endorses Bharatvarsh.
                                            Made with Natural Earth, https://www.naturalearthdata.com/. The country outlines
                                            are from its India point-of-view file.
    [etopo]             ETOPO1 Global Relief Model, NOAA National Centers for Environmental Information.
+   [terrain_tiles]     The ground around each peak in its 3D view (data/terrain3d/): Terrain Tiles on the Registry of
+                       Open Data on AWS, https://registry.opendata.aws/terrain-tiles/. SRTM and GMTED2010 terrain data
+                       courtesy of the U.S. Geological Survey; global ETOPO1 terrain data U.S. National Oceanic and
+                       Atmospheric Administration (attribution as asked in
+                       https://github.com/tilezen/joerd/blob/master/docs/attribution.md).
    [ibtracs_ni]        IBTrACS v04r01, NOAA NCEI (Knapp et al. 2010; Gahtan et al. 2024).
    [usgs_earthquakes]  ANSS Comprehensive Earthquake Catalog, U.S. Geological Survey.
    [aai_airports]      Airport positions: OurAirports, https://ourairports.com/data/
