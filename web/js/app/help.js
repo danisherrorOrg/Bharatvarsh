@@ -43,7 +43,7 @@ export function initHelp() {
     <p class="help-foot"><button type="button" class="btn" data-welcome>Show the welcome card</button></p>
     <p class="help-foot">Every number traces back to public data: open the <b>Almanac</b> for sources.
       The link in the address bar always reopens this exact view.
-      Source code: <a href="bharatvarsh-source.zip" download>bharatvarsh-source.zip</a> (MIT; run it with uv, see its README).
+      Source code: <a href="https://github.com/danisherrorOrg/Bharatvarsh" target="_blank" rel="noopener">github.com/danisherrorOrg/Bharatvarsh</a> (MIT; run it with uv, see its README).
       Data licences: <a href="DATA-LICENCES.txt" target="_blank" rel="noopener">DATA-LICENCES.txt</a>.</p>
     <p class="help-foot"><b>Live weather and air.</b> A city's tooltip and panel, and the <b>Live now</b> lenses, show its
       weather and air now. Your browser fetches these straight from

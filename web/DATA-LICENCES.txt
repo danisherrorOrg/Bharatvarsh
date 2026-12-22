@@ -47,7 +47,7 @@ None of these publishers endorses Bharatvarsh.
      * nature.json          the protected areas, forests, zoos, gardens and parks, and which animals each protected area lists
      * transport.json       the metro lines and stations, and the ports and harbours whose id starts with "w", "n" or "r"
    This covers the boundary, highway, river, nature and climate data, not the other figures in those files, which keep the terms below.
-   The method is in the source code (pipeline/build/), offered with the site as bharatvarsh-source.zip.
+   The method is in the source code (pipeline/build/), published at https://github.com/danisherrorOrg/Bharatvarsh.
    If you publish a changed version of this boundary, highway, river, nature or climate data, share it under the ODbL and keep these credits.
 
 

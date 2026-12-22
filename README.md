@@ -106,8 +106,8 @@ To make a deploy package:
 uv run python -m pipeline package      # → bharatvarsh.zip: one file to upload
 ```
 
-`bharatvarsh.zip` unzips to a `bharatvarsh/` folder: `web/` without the dev pages, plus the code's licence and
-`bharatvarsh-source.zip`: this whole project, minus downloads and caches, which the in-app help links to. If you host it at another address,
+`bharatvarsh.zip` unzips to a `bharatvarsh/` folder: `web/` without the dev pages, plus the code's licence. The in-app help
+links to the source code on GitHub, https://github.com/danisherrorOrg/Bharatvarsh. If you host it at another address,
 put that address in `web/index.html` (the social-card tags), in `SITE_URL` in `web/js/app/share.js` (printed on share images) and in
 `web/dev/trailer/storyboard.js`, and package again. The live site is on Vercel, deployed by hand
 from the package (Vercel keeps its own files there, so link again after each `package`):
@@ -124,7 +124,7 @@ To rebuild the data from the original publishers:
 uv run python -m pipeline all          # download (cached) → process → build web/data/*.json → check
 ```
 
-The first full run downloads about 470 MB into `data/raw/` (not included in the source zip). Later runs reuse the cache. A few tables that their
+The first full run downloads about 470 MB into `data/raw/` (not in the repository). Later runs reuse the cache. A few tables that their
 publishers serve only as PDF, or that block scripts, are transcribed in `data/manual/`; its README says how each was made.
 
 ## How it works

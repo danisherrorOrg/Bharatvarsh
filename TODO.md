@@ -554,6 +554,8 @@ in `world.py`, `terrain.js`, `share.js` and `_resource_util.py`. The rest was fi
       Calcutta, Bangalore, Gurgaon, Vizag, Trichy…).
 - [x] **Almanac (`ui/pedia.js`)** and **Help (`app/help.js`)**: texts rewritten; the source-zip link is `bharatvarsh-source.zip`,
       which exists only in the package made by `pipeline package`, not under `serve`.
+      (Changed 2026-12-22: the repository is public, so the Help links to https://github.com/danisherrorOrg/Bharatvarsh
+      instead, and `pipeline package` no longer puts a source zip on the site.)
 - [x] **Branding:** new `og-image.png` with India's official outline, drawn by the new `web/dev/og.html`. The trailer
       (`web/dev/trailer/`) is rebuilt for India: Himalaya, Mumbai, three lenses, Chennai's map layers, Bengaluru's City
       View, the road and rail network. The `m-*` icons are deleted.

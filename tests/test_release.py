@@ -122,8 +122,9 @@ class Package(unittest.TestCase):
                 package.cmd_package()
             with zipfile.ZipFile(Path(tmp) / f"{package.NAME}.zip") as z:
                 names = set(z.namelist())
-        for f in ("index.html", "LICENSE.txt", "DATA-LICENCES.txt", package.SOURCE_ZIP, "data/world.json"):
+        for f in ("index.html", "LICENSE.txt", "DATA-LICENCES.txt", "data/world.json"):
             self.assertIn(f"{package.NAME}/{f}", names)
+        self.assertEqual([n for n in names if n.endswith("-source.zip")], [])  # the help links to GitHub instead
         self.assertEqual([n for n in names if "/dev/" in n], [])
 
     def test_source_zip_has_the_code_licences_and_no_downloads(self):

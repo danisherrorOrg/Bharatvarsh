@@ -1,9 +1,8 @@
 """Build the deploy package: one file, bharatvarsh.zip in the project root. It unzips to a bharatvarsh/ folder holding the static
 site, ready to upload as /bharatvarsh/. (dist/bharatvarsh/ is the same folder unzipped, kept for local testing.)
 
-The site gets a copy of the source code as bharatvarsh-source.zip, linked from the in-app help, so anyone can download,
-run and remix it. Both zips are deterministic (sorted entries, fixed timestamps), so rebuilding from unchanged files
-gives byte-identical archives.
+The source code is not copied onto the site: the in-app help links to its repository, https://github.com/danisherrorOrg/Bharatvarsh.
+The zip is deterministic (sorted entries, fixed timestamps), so rebuilding from unchanged files gives a byte-identical archive.
 """
 
 from __future__ import annotations
@@ -17,14 +16,14 @@ from .core.paths import ROOT, WEB
 NAME = "bharatvarsh"
 DIST = ROOT / "dist"
 SITE = DIST / NAME
-SOURCE_ZIP = f"{NAME}-source.zip"
 
-# What goes into the source zip (relative to ROOT). Downloads, caches and build output are left out: anyone can
-# recreate them with `uv run python -m pipeline all`, which also needs the hand-transcribed tables in data/manual/.
+# What the source code is (relative to ROOT), as the repository must hold it (tests/test_release.py). Downloads, caches
+# and build output are left out: anyone can recreate them with `uv run python -m pipeline all`, which also needs the
+# hand-transcribed tables in data/manual/.
 SOURCE_ITEMS = ["README.md", "TODO.md", "LICENSE", "pyproject.toml", "uv.lock", ".gitignore", "data/manual", "docs", "pipeline", "tests", "web"]
 SKIP_NAMES = {"__pycache__", ".DS_Store"}
 SKIP_SUFFIXES = {".pyc", ".part"}
-# Dev-only pages (art gallery, trailer maker) ship in the source zip but not on the public site.
+# Dev-only pages (art gallery, trailer maker) are in the repository but not on the public site.
 SITE_SKIP_DIRS = {"dev"}
 
 ZIP_TIME = (2026, 1, 1, 0, 0, 0)
@@ -76,15 +75,10 @@ def cmd_package() -> None:
     shutil.copy2(ROOT / "LICENSE", SITE / "LICENSE.txt")
     n_site += 1
 
-    # 2. The source code, served next to the site.
-    src_files = list(_files(ROOT, SOURCE_ITEMS))
-    src_size = _zip(SITE / SOURCE_ZIP, src_files, ROOT, NAME)
-
-    # 3. The whole site as one zip, for uploading.
+    # 2. The whole site as one zip, for uploading.
     bundle = DIST.parent / f"{NAME}.zip"
     site_size = _zip(bundle, _files(SITE, ["."]), SITE, NAME)
     (DIST / f"{NAME}-site.zip").unlink(missing_ok=True)  # older layout
 
     mb = lambda b: f"{b / 1e6:.1f} MB"
-    print(f"{bundle.name}  ({mb(site_size)})  ← upload this: it unzips to {NAME}/ ({n_site} site files + {SOURCE_ZIP})")
-    print(f"  {SOURCE_ZIP}: {len(src_files)} files, {mb(src_size)}")
+    print(f"{bundle.name}  ({mb(site_size)})  ← upload this: it unzips to {NAME}/ ({n_site} site files)")
