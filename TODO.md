@@ -1011,6 +1011,135 @@ the reason, and all tests and `pipeline check` pass.
 
 ---
 
+## Phase 15: Feedback from 13 test users
+
+Collected 2026-12-22 on the live site (the key files matched commit 7bbe646). **The testers were 13 AI agents, each playing one person;
+no real person was asked.** Good for finding faults and unclear words; weak evidence of what real people want, so show the site to a few real
+users (a teacher and a Hindi reader first) before building the bigger wishes. The phone testers used a 390×800 frame, not a real phone.
+
+**[C]** = checked again afterwards in the browser, the data or the code. Everything else is one tester's report: repeat it before fixing it.
+
+| Tester | Score | In short |
+|---|---|---|
+| Teacher, Class 9–10, Lucknow | 7 | The monsoon story and crop map teach well; text too small for a projector |
+| Class 12 student, Patna (phone) | 6.5 | Loves the quiz and Compare; mines and steel plants are hard to find |
+| Master's student, development economics | 7 | Good for exploring and for sources; no way to take the data out |
+| Research engineer, geospatial | 7.5 | Well documented; no standard district codes, no export |
+| Climate scientist | 7 | Honest notes; would not show the drought lens |
+| Historian | 6 | Impressive list of monuments; wrong districts and faiths |
+| State minister (invented) | 6 | Would prepare with it, not quote from it: years are missing beside numbers |
+| Farmer, Vidisha (Hindi, phone) | 4 | "It does not know the word विदिशा" |
+| Bank clerk, Indore (phone) | 6.5 | Fun to compare cities; no help for planning a trip |
+| Nurse with a colour-blind daughter | 6.5 | Loved the animals and 3D; colours and medical words are hard |
+| Textile shop owner, Surat | 6 | Half-empty advisor pages; cannot rank the districts of one state |
+| Senior software engineer | 7.5 | Careful work; failed downloads are silent, zooming stutters |
+| Principal engineer | 7 | Not ready for a big audience: hosting limits, no CI; stop adding layers |
+
+Average 6.5. **Liked most:** Compare, the quiz's feedback ("That was Nagaland, about 48 km away"), the guided stories, the notes that say what a
+number does not mean, live weather with its time and source, and old city names in search.
+
+**Wrong or broken: fix first**
+
+- [ ] **Wrong district on place cards [C]** (historian, bank clerk, shop owner, nurse). The card and the search list take the district of the 32 km hex
+      (`openDistrict.at` and `districtAt` in `web/js/main.js`), not of the place. Measured against the geoBoundaries outlines: about 1,455 of
+      7,625 heritage sites (19%) name the wrong district, 299 of them one in another state. Fatehpur Sikri → Bharatpur, Lotus Temple → Gautam Buddha
+      Nagar, Raigad Fort → Pune. Stations, ports and peaks use the same lookup (Hazira Port → Navsari, Anamudi → Coimbatore). Work out the district in the
+      pipeline from the coordinates and store it with the place; add a `check` for some known places.
+- [ ] **Advisor lists are blank in some browsers [C]** (minister, shop owner). In Chrome on this Mac `.adv-bar` and `.adv-link` are `display: none`, so "What India
+      does", "What a home has", "Income by state" and others are only headings. A test element named `adv-banner` is hidden too and one named
+      `zzz-banner` is not, so it is almost surely an ad blocker's rule. Rename the `adv-` classes, and test with a blocker on.
+- [ ] **Hindi search [C for सूखा]** (farmer). विदिशा, बेतवा, सोयाबीन and बारिश find nothing, nor do गेहूं, सूखा and वर्षा, which are names of lenses in the Hindi menu.
+      `app/search.js` looks only in `names.hi.js`. Add the Hindi lens names, crops and all districts, and turn the "Nothing here matches" text into Hindi.
+- [ ] **Drought lens [C]** (scientist). It shows 1 dry year in 1976–2025 at Latur and Nanded, but 7 at Pune and Raigad. The CRU grid has Latur only 8% and 13% below
+      normal in 2014 and 2015, while the 2015 Marathwada drought is well documented (https://eprints.iisc.ac.in/55334), with the region 47% short of
+      rain by mid-August (https://indiaenvironmentportal.org.in/news-clippings/rains-elusive-marathwada-stares-at-grave-farm-crisis).
+      Compare with IMD's gridded rainfall (check its licence); until then hide the lens or say this in its note. Also check whether
+      IMD's 25% line is meant for the season and not the whole year.
+- [ ] **Built lens file is older than the code [C].** The drought note about Goa is in `pipeline/build/lenses.py` but not in `web/data/lenses.json`, so it is not on the
+      site either. A rebuild adds it, and also changes values in the four rainfall and temperature lenses: look at why. Make `check` fail on a stale file.
+- [ ] **Faith and kind of heritage sites [C]** (historian). Ajanta is a Hindu "Temple", Badami is "Jain temple" (mostly Hindu caves), and 56 sites with "Jain" in
+      their name count as Hindu. Sanchi, Karla, Bhaja and Kanheri are plain "Monument". Correct the best known by hand, and use the name as a hint.
+- [ ] **Old card stays after a new search [C in the code]** (farmer, scientist, bank clerk, nurse). Picking a river or a power plant moves the map, but the last place's card
+      stays open; with a city panel open, a station's card does not show. `onPick` in `main.js` should close what is open first.
+- [ ] **Downloaded image of a category lens [C in the code]** (teacher). Main crop gets a blended colour bar, "≤ Rice … ≥ Other crops". Draw the named swatches (`app/share.js`).
+- [ ] **Downloaded image names the wrong sources [C in the code]** (teacher). `CREDIT` in `app/share.js` is one fixed line, so rainfall does not credit CRU nor crops
+      the Ministry of Agriculture. Take it from the lens's own source.
+- [ ] **A failed download is silent [C in the code]** (both software engineers). `loadJSON(…, optional)` turns every error into `null` and the layer stays empty until a reload.
+      Show "Could not load, retry"; treat only a 404 as missing.
+- [ ] **Invisible sites react to the mouse [C in the code]** (senior engineer). Under a lens `heritage` draws nothing, but `hit()` still answers. Check capitals, mountains and transport too.
+- [ ] **Second live lens can fail [C in the code]** (principal engineer). One lens asks for 468 cities and the limit is 500 calls a minute, so opening the other within
+      a minute marks its cities as failed for 10 minutes. Wait and go on instead (`ext/live`).
+- [ ] **Quiz:** it stays zoomed in after an answer, so the next place can be off screen (teacher, student). It also opens behind an open advisor on a
+      phone, and stays up when a shared link is opened. Go back to all of India for each question.
+- [ ] **State filters** (master's student, minister, shop owner). In the Explorer "Bihar" finds nothing, only "BR" does. In Prosperity "Rajasthan" finds nothing, and "RJ" also finds
+      Darjiling. Accept names, or offer a list.
+- [ ] **Smaller faults:**
+      - [ ] Wiki markup in a station's name: "Godavari railway station ([[Rajamahendravaram]]) Rajahmundry)" [C].
+      - [ ] West Jaintia Hills is 0% urban and East Jaintia Hills 12.4% [C]; Jowai town should be in the west.
+      - [ ] Density legend: the last two labels overlap at 1414 px.
+      - [ ] Explorer's column chooser: Escape closes the whole advisor, and a click elsewhere does not close the chooser.
+      - [ ] In a peak's 3D view, Escape closes the card behind it first.
+      - [ ] The PIB link in Prosperity is dark blue on dark blue, and long source lines are cut off.
+      - [ ] Phones: an open site card covers the Map menu; "Population" overlaps "Literacy" in City View > Compare.
+      - [ ] README: the Almanac does not list checksums; it says 46 sources, `sources.json` has 49; the package does not have "the source inside".
+
+**Make clearer**
+
+- [ ] **Year and ≈ beside the number** (minister, master's student). Compare shows "Tap water 40.7%" with no year; it is from 2010. The Explorer's rows and chart do not mark
+      estimates or figures copied from a parent district.
+- [ ] **District card first** (farmer, student, shop owner). A district opens under its state's name and figures. Give it its own heading, show the value of
+      the lens that is on, and list what is there (sites, stations, dams). Add tap water, sanitation and two-wheelers.
+- [ ] **State panel** (minister). Add poverty, water and sanitation. Use NITI Aayog's own state poverty figures instead of recomputing them from districts
+      (reported as 15.31% against our ≈15.2% for Rajasthan: check).
+- [ ] **"On today's borders"** (minister). The districts are those of 2021; Rajasthan has 41 since December 2024, not our 33 (reported, check). Say "2021 borders".
+- [ ] **Layers that need zooming in [C for roads and railways]** (student, shop owner). Roads, railways, iron ore and steel plants draw nothing at a wide zoom. Say "zoom in to see them".
+- [ ] **Hindi still in English** (farmer): crop and language names, weather labels, lens notes and units, station cards. Wording: "प्रति 1,000 पुरुषों पर महिलाएं"; "माउस रखें"
+      makes no sense on a phone; soybean is hidden inside "तिलहन".
+- [ ] **Colours** (nurse, scientist, teacher). With simulated red-green colour blindness the air quality, religion, language and crop categories run together: add patterns
+      or a safer palette. The temperature scale leaves the plains one orange. Dark means worse for floods but bright does for droughts, cyclones and
+      earthquakes. Rice and wheat share colours on different scales.
+- [ ] **Plain words** (nurse, bank clerk). Say what stunting is in one sentence, what an AQI number means for going outside (CPCB's own wording), and what
+      the five numbers on a city banner are.
+- [ ] **"Forest" in Compare** (student). Kerala's 94.5% is tree cover seen by satellite, plantations probably included. Call it "tree cover".
+- [ ] **Search order and missing names** (historian, scientist, bank clerk, nurse). Not found: Golden Temple (Amritsar), Vijayanagara (Hampi), Devagiri, Cherrapunji, Sohra, Mahabaleshwar town,
+      "NH 48". "omkareshwar" lists the power plant before the temple, and "elephant" the Elephanta Caves before the animal. Rank "waterfall" by distance from the map.
+- [ ] **Heritage, said fairly** (historian). Say where a site is disputed or has rivals (Vaidyanath, Nageshvara). 13 of 15 circuits are Hindu; add Jain, Sufi and
+      Christian ones; Haji Ali and Nizamuddin dargahs are missing [C]. The "twelve Jyotirlingas" story visits four. Explain the name Bharatvarsh in About.
+- [ ] **Easier to read and tap:** bigger text for a projector, bigger buttons on phones, a close button that does not scroll away, a "whole India" button.
+- [ ] **Keyboard** (senior engineer). Focus is lost after picking a search result and after opening the two lenses; the map cannot be used without a mouse.
+
+**Before promoting it widely** (principal, senior and research engineers)
+
+- [ ] **Hosting:** a visit is about 108 requests and 1.26 MB, and nothing is cached between visits (`max-age=0`). Vercel's free plan has 1 million requests a month
+      (https://vercel.com/docs/plans/hobby), so about 9,000 first visits. Check the plan, use versioned file names with long caching, set usage alerts.
+- [ ] **Open-Meteo:** the free limit is per IP address, so people behind one shared address use it up together, and there is also a monthly limit
+      (300,000 calls, https://open-meteo.com/en/terms) that the README leaves out. One shared, cached fetch would solve both; check the terms first.
+- [ ] **CI and releases [C: no `.github`]:** run the tests and `check` on every push, tag releases, write down how to roll back. `package` should refuse to run when they fail.
+- [ ] **Browser tests:** nothing tests `main.js` (1,537 lines). Start with five smoke tests, then split the file.
+- [ ] **Speed:** a full redraw takes 120–175 ms while zooming (measured with other tabs busy, so repeat it).
+- [ ] **Security headers and error reports:** none today.
+- [ ] **Reuse:** LGD and Census codes for districts, compare downloads with the recorded checksums, a worked example of adding a district lens, and a second look at
+      the licences (`search.json` is not on the ODbL list; RBI's "without modification" against our shared-out GSDP).
+
+**New features asked for**, most asked first. None is decided.
+
+- [ ] **Download the table as CSV**, with year, source and an "estimate" column: master's student, research engineer, shop owner.
+- [ ] **"Near this place"** with distances (temples, waterfalls, parks, station, dam), and a link to a maps app: bank clerk, farmer.
+- [ ] **One-page state or district brief** to print, with the year and source on each line; in Hindi as "मेरा ज़िला": minister, farmer.
+- [ ] **Classroom pack:** big-text mode, a white printable map and a blank one, quiz sets for ports, steel plants, rivers and parks: teacher, student.
+- [ ] **"Cite this"** on a lens or number: master's student, minister.
+- [ ] **Rank the districts of one state** by several measures: shop owner, minister.
+- [ ] **Climate and farming:** 1991–2020 averages and the change since 1961–1990, a soil lens, a 5–7 day rain forecast: scientist, teacher, farmer.
+- [ ] **Share a picture** from the phone's own share menu ("Indore beats Bhopal"): bank clerk.
+- [ ] **Period and dynasty** on heritage cards, and a children's animal page: historian, nurse.
+
+**Suggested order:** the wrong districts, the blank advisor lists, Hindi search and the drought lens; then the rest of "Wrong or broken"; then CI and hosting;
+then CSV and "Near this place". The principal engineer's advice is to add no new layers until then.
+
+**Done when:** every item under "Wrong or broken" is fixed or dropped here with the reason, the fixes are seen working in the browser, and all tests and `pipeline check` pass.
+
+---
+
 ## Milestones at a glance
 
 1. **Map only** (Phases 1–3): terrain, states, districts and rivers for India. *Estimate: 2–4 days.*
