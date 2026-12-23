@@ -6,7 +6,7 @@ export const HI_NAMES = {
   "Andaman and Nicobar Islands": "अंडमान और निकोबार द्वीपसमूह", "Andhra Pradesh": "आंध्र प्रदेश", "Arunachal Pradesh": "अरुणाचल प्रदेश", Assam: "असम",
   Bihar: "बिहार", Chandigarh: "चंडीगढ़", Chhattisgarh: "छत्तीसगढ़", "Dadra and Nagar Haveli and Daman and Diu": "दादरा और नगर हवेली और दमन और दीव",
   Delhi: "दिल्ली", Goa: "गोवा", Gujarat: "गुजरात", Haryana: "हरियाणा", "Himachal Pradesh": "हिमाचल प्रदेश", "Jammu and Kashmir": "जम्मू और कश्मीर",
-  Jharkhand: "झारखंड", Karnataka: "कर्नाटक", Kerala: "केरल", Ladakh: "लद्दाख", Lakshadweep: "लक्षद्वीप", "Madhya Pradesh": "मध्य प्रदेश",
+  Jharkhand: "झारखंड", Karnataka: "कर्नाटक", Keralam: "केरलम", Ladakh: "लद्दाख", Lakshadweep: "लक्षद्वीप", "Madhya Pradesh": "मध्य प्रदेश",
   Maharashtra: "महाराष्ट्र", Manipur: "मणिपुर", Meghalaya: "मेघालय", Mizoram: "मिज़ोरम", Nagaland: "नागालैंड", Odisha: "ओडिशा", Puducherry: "पुदुचेरी",
   Punjab: "पंजाब", Rajasthan: "राजस्थान", Sikkim: "सिक्किम", "Tamil Nadu": "तमिलनाडु", Telangana: "तेलंगाना", Tripura: "त्रिपुरा",
   "Uttar Pradesh": "उत्तर प्रदेश", Uttarakhand: "उत्तराखंड", "West Bengal": "पश्चिम बंगाल",
@@ -38,7 +38,7 @@ export const HI_NAMES = {
   Katihar: "कटिहार", Roorkee: "रुड़की", Rewa: "रीवा", Bulandshahr: "बुलंदशहर",
 
   "New Delhi": "नई दिल्ली", Gandhinagar: "गांधीनगर", Shimla: "शिमला", Gangtok: "गंगटोक", Kohima: "कोहिमा", Itanagar: "ईटानगर", Dispur: "दिसपुर",
-  Panaji: "पणजी", Leh: "लेह", Kargil: "कारगिल", Dharamshala: "धर्मशाला", Amaravati: "अमरावती", "Port Blair": "पोर्ट ब्लेयर", Kavaratti: "कवरत्ती",
+  Panaji: "पणजी", Leh: "लेह", Kargil: "कारगिल", Dharamshala: "धर्मशाला", Amaravati: "अमरावती", "Sri Vijaya Puram": "श्री विजयपुरम", Kavaratti: "कवरत्ती",
   Daman: "दमन", Gairsain: "गैरसैंण",
 
   "Taj Mahal": "ताजमहल", "Harmandir Sahib": "स्वर्ण मंदिर", "Red Fort": "लाल किला", "Qutb Minar and its Monuments, Delhi": "कुतुब मीनार",

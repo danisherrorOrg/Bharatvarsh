@@ -247,6 +247,16 @@ export function unproject(p, x, y) {
   return { lon: lon0 + Math.atan2(X, dy) / n / RAD, lat: Math.asin(Math.max(-1, Math.min(1, s))) / RAD };
 }
 
+/** The other way: a longitude and latitude → {x, y} in map km. */
+export function project(p, lon, lat) {
+  const { lat1, lat2, lat0, lon0 } = p.albers;
+  const n = (Math.sin(lat1 * RAD) + Math.sin(lat2 * RAD)) / 2;
+  const c = Math.cos(lat1 * RAD) ** 2 + 2 * n * Math.sin(lat1 * RAD);
+  const rho = (RE * Math.sqrt(c - 2 * n * Math.sin(lat * RAD))) / n, rho0 = (RE * Math.sqrt(c - 2 * n * Math.sin(lat0 * RAD))) / n;
+  const a = n * (lon - lon0) * RAD;
+  return { x: rho * Math.sin(a) - p.min_x + p.margin, y: p.max_y + p.margin - (rho0 - rho * Math.cos(a)) };
+}
+
 /**
  * For each of `count` cells (centre at center(i) → [x, y] km, `land(i)` true), the index in `points` ({x, y} km) of the
  * nearest one within `radius` km, else -1.

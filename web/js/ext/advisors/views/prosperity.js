@@ -7,6 +7,8 @@ import { createTable } from "../core/table.js";
 import { createScatter } from "../core/scatter.js";
 import { section, tiles, selectBox, lensButton, sourcesHtml, topBy, selectionInfo } from "../core/view.js";
 import { rowsHighlight, weightedMean } from "../core/data.js";
+import { otherYear } from "../core/provenance.js";
+import { pick } from "../../../i18n/index.js";
 
 // District columns about homes: [key, what its share is weighted by to give India's figure].
 const HOME = [
@@ -128,14 +130,14 @@ export function mount(ctx) {
   const withInc = [...states.rows].filter((r) => fin(r.v.pc_nsdp)).sort((a, b) => b.v.pc_nsdp - a.v.pc_nsdp);
   const incBars = barList(iBody, {
     rank: true, compact: true, ariaLabel: "Income per person by state",
-    rows: withInc.map((r) => ({ key: r.key, label: r.name, value: r.v.pc_nsdp, text: money(r.v.pc_nsdp), color: "#c9a45c", row: r })),
+    rows: withInc.map((r) => ({ key: r.key, label: r.name, sub: otherYear(states.field("pc_nsdp"), r, year).trim(), value: r.v.pc_nsdp, text: money(r.v.pc_nsdp), color: "#c9a45c", row: r })),
     onHover: (r) => link.hover(r ? rowsHighlight(states, [r.row]) : null),
     onClick: (r) => states.focus(r.row),
   });
 
   el.insertAdjacentHTML("beforeend", sourcesHtml(data, ["niti_mpi", "nfhs5_districts", "census2011_hl", "census2011_pca", "rbi_gsdp"], [
     "Poverty here is not about money: it counts what homes lack. NITI Aayog's index comes from the NFHS-5 sample survey (2019–21).",
-    "The figures for India and the states are NITI Aayog's own (India 14.96%, <a href=\"https://www.pib.gov.in/PressReleasePage.aspx?PRID=1940125\" target=\"_blank\" rel=\"noopener\">PIB, 17 July 2023</a>).",
+    pick("The figures for India and the states are NITI Aayog's own (India 14.96%, ", "भारत और राज्यों के आंकड़े नीति आयोग के अपने हैं (भारत 14.96%, ") + `<a href="https://www.pib.gov.in/PressReleasePage.aspx?PRID=1940125" target="_blank" rel="noopener">${pick("PIB, 17 July 2023", "PIB, 17 जुलाई 2023")}</a>)${pick(".", "।")}`,
     "Most of the home figures are from the 2010 houselisting census. Electricity, phones, toilets and bank accounts have spread a long way since.",
     "India publishes no household income, rent or house price by district or city, so there is none here.",
     ...data.districtNotes,

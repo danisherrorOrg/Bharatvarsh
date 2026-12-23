@@ -77,8 +77,10 @@ const TESTS = {
     x.quiz.open();
     p.$('.quiz [data-kind="ports"]').click();
     await until("a question", () => /Find .+/.test(p.text(".quiz h2")) && p.$(".quiz [data-skip]"));
+    assert(p.$("#search-input").disabled, "the search box gives the answer away");
     await x.animals.open();
     assert(x.quiz.isOpen === false, "the quiz stayed open under the animals");
+    assert(!p.$("#search-input").disabled, "the search box stayed off after the quiz");
     assert(p.win.document.querySelectorAll(".kids [data-animal]").length > 15, "no animals");
     x.print.open();
     assert(p.win.document.querySelectorAll("#brief svg text").length > 30, "no names on the map to print");
@@ -101,6 +103,26 @@ const TESTS = {
   async "a broken place in a link does not lose the map"() {
     const p = await open("", "#at=1e99,-1e99,900"), { cam, w } = p.app;
     assert([cam.x, cam.y, cam.scale].every(Number.isFinite) && cam.x >= 0 && cam.x <= w.raw.width && cam.y >= 0 && cam.y <= w.raw.height, `the view is ${cam.x}, ${cam.y}, ${cam.scale}`);
+    return p;
+  },
+  async "a link with an unknown lens or city says so"() {
+    const p = await open("?lang=en", "#lens=nosuchlens&city=99-1");
+    await until("the message", () => /nosuchlens.*99-1/.test(p.text("#toast")));
+    return p;
+  },
+  async "a story from a link has the keyboard in its card"() {
+    const p = await open("?lang=en", "#story=ganga.2");
+    await until("the focus on Next", () => p.win.document.activeElement?.closest(".guide [data-go='1']"));
+    return p;
+  },
+  async "a wrong answer in the quiz names both places and the way"() {
+    const p = await open("?lang=en");
+    p.app.explore.quiz.open();
+    p.$('.quiz [data-kind="minerals"]').click();
+    await until("a question", () => p.$(".quiz [data-skip]"));
+    const g = p.app.w.grid, leh = p.app.w.raw.counties.findIndex((c) => /Leh/.test(c.name)), cell = p.app.w.raw.county.indexOf(leh);
+    p.app.state.onClick({ cell });
+    assert(/That was .+ km from there, to the .+(mine|coalfield|field): .+, .+/i.test(p.text(".quiz").replace(/\n/g, " ")), `it says: ${p.text(".quiz")} (${g.cx(cell)})`);
     return p;
   },
   async "a steel plant opens its card, from its number in the list"() {
@@ -140,6 +162,41 @@ const TESTS = {
     const before = asked;
     again().click();
     await until("a new request", () => asked > before);
+    return p;
+  },
+  async "Compare shows the figures of a place that was just picked"() {
+    const p = await open(), x = p.app.explore;
+    x.compare.open();
+    await until("the figures", () => p.$(".cmp-body td"));
+    const box = p.$('.cmp-panel input[data-k="0"]');
+    box.focus();
+    box.value = "Pune";
+    box.dispatchEvent(new p.win.Event("input", { bubbles: true }));
+    box.dispatchEvent(new p.win.KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    await until("Pune in the box", () => /^Pune/.test(p.$('.cmp-panel input[data-k="0"]').value) && !p.$(".cmp-typing"));
+    assert(p.win.getComputedStyle(p.$(".cmp-body")).opacity === "1", "the figures are faded");
+    p.$(".cmp-panel [data-add]").click();
+    assert(p.win.document.querySelectorAll(".cmp-panel input[data-k]").length === 3, "no box for a third place");
+    return p;
+  },
+  async "a comparison link with an unknown place says so"() {
+    const p = await open("", "#compare=s:XX,s:KL");
+    await until("the message", () => /does not know/.test(p.text(".cmp-lost")));
+    assert(!p.$(".cmp-body td"), "figures of places nobody asked for");
+    return p;
+  },
+  async "Back closes the Almanac, and the map stays"() {
+    const p = await open(), at = () => p.win.history.state?.panel;
+    p.$("#btn-pedia").click();
+    await until("the Almanac on an entry of its own", () => p.app.pedia.isOpen && at() === 1);
+    p.win.history.back();
+    await until("the Almanac closed", () => !p.app.pedia.isOpen && at() !== 1);
+    return p;
+  },
+  async "on a phone a lens with many categories leaves the map in sight"() {
+    const p = await open("", "#lens=language", 375);
+    await until("the legend", () => p.$("#legend .lg-cat"));
+    assert(p.$("#legend").offsetHeight < 170, `the legend is ${p.$("#legend").offsetHeight} px high`);
     return p;
   },
   async "the page opens in Hindi, on a phone"() {

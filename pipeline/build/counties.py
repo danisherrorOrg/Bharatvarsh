@@ -19,7 +19,7 @@ from ..core.hexgrid import HexGrid
 from ..core.paths import WEB_DATA
 from ..core.store import load_interim, load_interim_payload, write_web
 from .cities import nearest_land
-from . import district_names
+from . import district_names, official_names
 from .farming import KINDS, SHARE_COLUMNS, district_crops
 from .health import match_nfhs
 from .languages import district_languages
@@ -85,7 +85,7 @@ HEALTH = {
                    "composting toilet)"),
 }
 NFHS_NOTE = (", NFHS-5 district fact sheet (survey of 2019–21; sample estimate). A district made after 2017 has its "
-             "parent's figure, ≈ (nfhs_match).")
+             "parent's figure, ≈.")
 
 BY_NAME = " A district the source does not list has the figure of the district it was carved from, ≈."
 C16 = "census2011_c16"
@@ -93,12 +93,12 @@ LANG_NOTE = (" Mother tongue as stated to the census enumerator on 1 March 2011 
              "languages: Hindi holds Bhojpuri, Rajasthani, Chhattisgarhi and some fifty more.")
 CROPS = "des_apy"
 CROP_NOTE = (" Of the area the district reports for the crops in DES's district crop statistics, summed over the year's "
-             "seasons, in its newest full year from 2017-18 to 2022-23 (crops_year). Tea, coffee and rubber are not in "
+             "seasons, in its newest full year from 2017-18 to 2022-23. Tea, coffee and rubber are not in "
              "those statistics, and most fruit and vegetables only for some states. A district the statistics do not "
-             "list has the shares of the district it was carved from, ≈ (crops_match).")
+             "list has the shares of the district it was carved from, ≈.")
 PEOPLE = (" For a district made or changed since 2011 it is the sum of the census's sub-districts that went into it; ≈ where "
-          "one of those was divided (people_match \"estimate\").")
-APPROX = (" For a district whose borders changed since 2011 (method \"estimate\") this is the census count of its "
+          "one of those was divided.")
+APPROX = (" For a district whose borders changed since 2011 this is the census count of its "
           "2011 district(s) apportioned to the borders of 2021 (≈).")
 
 
@@ -350,7 +350,7 @@ def build() -> None:
         biggest = max(RELIGION_IDS, key=lambda k: rel[k] or 0) if c01 else None
         hm = health[code]
         row = {
-            "code": code, "name": b["name"], "state": st.removeprefix("IN-"),
+            "code": code, "name": official_names.district_name(st, b["name"]), "state": st.removeprefix("IN-"),
             "population": pop,
             "population_2026": pop * (1 + growth) if pop is not None and growth is not None else None,
             "households": econ["households"],

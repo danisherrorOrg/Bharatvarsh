@@ -14,16 +14,17 @@ export function createMountains(data) {
   const passes = (data.passes || []).map((p, k) => ({ ...p, kind: "pass", minRpx: passMinRpx(k, p.elev_m) }));
   const all = [...peaks, ...passes].sort((a, b) => a.minRpx - b.minRpx); // stable: highest first within a step
   let cache = { key: null, list: [] };
+  let onlyPasses = false; // the Passes switch without the Mountains one
 
   /** The marks drawn at this zoom: a lesser one that would sit on a greater one waits until there is room. */
   function shownAt(Rpx, R, size) {
-    const key = Math.round(Rpx * 4);
+    const key = `${Math.round(Rpx * 4)}${onlyPasses ? "p" : ""}`;
     if (cache.key === key) return cache.list;
     const gap = (size * 0.9 * R) / Rpx; // km
     const taken = new Map(), list = [];
     const at = (x, y) => Math.floor(x / gap) * 100000 + Math.floor(y / gap);
-    next: for (const p of all) {
-      if (Rpx < p.minRpx) continue;
+    next: for (const p of onlyPasses ? passes : all) {
+      if (Rpx < (onlyPasses ? Math.min(p.minRpx, p.elev_m != null ? 0 : 6) : p.minRpx)) continue; // asked for by themselves: from farther out
       for (const i of [-gap, 0, gap]) for (const j of [-gap, 0, gap])
         for (const o of taken.get(at(p.x + i, p.y + j)) || []) if (Math.hypot(o.x - p.x, o.y - p.y) < gap) continue next;
       const k = at(p.x, p.y);
@@ -37,6 +38,8 @@ export function createMountains(data) {
   return {
     peaks, passes, ranges: data.ranges || [],
     shownAt,
+    /** Draw the passes alone (true) or with the peaks. */
+    only(v) { onlyPasses = !!v; },
     /** The drawn peak or pass nearest a point (map km), within half a mark, or null. */
     at(x, y, Rpx, R, size) {
       let best = null, bestD = (size * 0.5 * R) / Rpx;

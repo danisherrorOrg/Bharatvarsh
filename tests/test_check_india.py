@@ -127,7 +127,7 @@ class CheckIndiaTest(unittest.TestCase):
         self.assertEqual({k: (rows[k]["population"], rows[k]["census_2011"]) for k in [("LA", "Leh(Ladakh)"), ("LA", "Kargil")]},
                          {("LA", "Leh(Ladakh)"): (133_487, "003"), ("LA", "Kargil"): (140_802, "004")})
         for key, people in {("WB", "North Twenty Four Parganas"): 10_009_781, ("RJ", "Kota"): 1_951_014, ("BR", "Patna"): 5_838_465,
-                            ("KA", "Bangalore Rural"): 990_923, ("AR", "Dibang Valley"): 8_004, ("ML", "East Jaintia Hills"): 122_939,
+                            ("KA", "Bengaluru Rural"): 990_923, ("AR", "Dibang Valley"): 8_004, ("ML", "East Jaintia Hills"): 122_939,
                             ("MN", "Jiribam"): 43_838, ("MN", "Imphal West"): 517_992, ("MN", "Imphal East"): 456_113 - 43_838}.items():
             self.assertEqual(rows[key]["population"], people, key)
 

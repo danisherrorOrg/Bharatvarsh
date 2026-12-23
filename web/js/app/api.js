@@ -12,6 +12,7 @@ import { parseHash, formatHash } from "./urlstate.js";
 import { icon } from "../ui/icon.js";
 import { hasIcon } from "../icons.js";
 import { esc } from "../format.js";
+import { pick } from "../i18n/index.js";
 
 // --- events ------------------------------------------------------------------------------------------------------
 
@@ -54,14 +55,26 @@ export function createEmitter() {
 const CORE_KEYS = new Set(["lens", "city", "state", "district", "at"]);
 const DEBOUNCE_MS = 350;
 
+/** What an address names and the map did not open, [English, Hindi], or null. asked: parseHash(); got: what is open now, opts.read(). */
+export function notFound(asked, got) {
+  const out = [], miss = (key, en, hi) => { if (asked[key] && !got[key]) out.push([`${en} “${asked[key].slice(0, 30)}”`, `${hi} “${asked[key].slice(0, 30)}”`]); };
+  if (!/^droughts?$/.test(asked.lens || "")) miss("lens", "the lens", "लेंस"); // main.js says why that one is gone
+  if (asked.city) miss("city", "the city", "शहर"); // a city stands before a state
+  else if (asked.state && !got.state) miss("state", "the state", "राज्य");
+  else if (asked.state) miss("district", "the district", "ज़िला");
+  return out.length ? [0, 1].map((k) => out.map((m) => m[k]).join(k ? " और " : " and ")) : null;
+}
+
 /**
  * Shareable URL state:  #lens=literacy&city=27-501300000&at=x,y,zoom&<extension keys>
  * Lens, selection and extension-key changes push a history entry (so Back undoes them); camera moves replace it.
  *
  * opts: {read() → {lens, city, state, at}, apply(core, {initial}), busy() → true while the camera animates}
+ *       say?(text) → a message when the address names a lens or a place the map does not have
  * Returns {schedule(), soon(), flush(), applyCurrent(initial), register(key, {get, set}) → unregister, value(key)}.
  *   get() → string | null   the key's current value (null = leave it out of the hash)
  *   set(value | null)       apply a value from the URL (on load, Back/Forward, a pasted link); null = absent.
+ *   panels() after a panel without a key opened or closed (opts.panels() → [{isOpen, close()}]); mapFirst(keys) once, at the start.
  *   A key registered after the page loaded gets set(value) once, right away (in a microtask), if the current
  *   hash has it.
  */
@@ -98,6 +111,11 @@ export function createHashState(opts) {
     return sig(parseHash(hash), ex);
   };
   let entrySig = hashSig(location.hash);
+  // Panels without a key of their own (the Almanac, the quiz …) stand on an entry marked {panel: 1}, so that Back closes them.
+  const PANEL = { panel: 1 };
+  const loose = () => (opts.panels?.() || []).filter((p) => p?.isOpen);
+  const onPanel = () => history.state?.panel === 1;
+  let leaving = null; // the address to keep while a panel's entry, no longer needed, is dropped
 
   function write(force = false) {
     timer = 0;
@@ -105,7 +123,9 @@ export function createHashState(opts) {
     if (!force && opts.busy?.()) return schedule(); // wait for the camera to settle
     const core = opts.read();
     const ex = readExtras();
-    const hash = format(core, ex);
+    // A key whose extension has not loaded yet stays in the address: a reload must not lose the comparison it names.
+    const waiting = [...params(location.hash)].filter(([k, v]) => v && !CORE_KEYS.has(k) && !extras.has(k));
+    const hash = format(core, [...ex, ...waiting]);
     if (hash === location.hash || (!hash && !location.hash)) {
       lastWritten = location.hash;
       return;
@@ -113,8 +133,10 @@ export function createHashState(opts) {
     const url = location.pathname + location.search + (hash || "");
     const s = sig(core, ex);
     try {
-      if (s !== entrySig) history.pushState(null, "", url);
-      else history.replaceState(null, "", url);
+      const inStory = ex.some(([k]) => k === "story") && params(location.hash).has("story"); // its steps, cards and layers are one entry: Back closes the story
+      if (s === entrySig || inStory) history.replaceState(history.state, "", url);
+      else if (onPanel() && !loose().length) history.replaceState(null, "", url); // what was opened from the panel takes its entry
+      else history.pushState(null, "", url);
     } catch {
       /* some sandboxes forbid history writes: the app still works, the link just doesn't update */
     }
@@ -139,7 +161,10 @@ export function createHashState(opts) {
     const p = params(location.hash);
     applying = true;
     try {
-      opts.apply(parseHash(location.hash), { initial });
+      const asked = parseHash(location.hash);
+      opts.apply(asked, { initial });
+      const gone = notFound(asked, opts.read());
+      if (gone) opts.say?.(pick(`This link names ${gone[0]}, which this map does not have. Try the search box.`, `इस लिंक का ${gone[1]} इस नक्शे में नहीं है। खोज में देखें।`));
       for (const [key, h] of extras) setExtra(key, h, p.get(key));
     } finally {
       applying = false;
@@ -148,7 +173,46 @@ export function createHashState(opts) {
     lastWritten = location.hash;
   }
 
-  const onNav = () => {
+  const settle = () => {
+    try {
+      const open = loose().length > 0;
+      if (open && !onPanel()) history.pushState(PANEL, "", location.href);
+      else if (!open && onPanel() && !leaving) { // closed by hand: its entry goes, and the map stays where it is
+        leaving = location.pathname + location.search + location.hash;
+        history.back();
+      }
+    } catch { /* no history here: Back leaves the page, as it did */ }
+  };
+  let settling = 0;
+  /** A panel without a key has opened or closed. */
+  function panels() {
+    clearTimeout(settling);
+    settling = setTimeout(settle, 60); // one panel closing as another opens is one change
+  }
+  /** A page opened from a link to a panel: Back shows the map first, before it leaves the site. */
+  function mapFirst(keys) {
+    const p = params(location.hash), named = keys.filter((k) => p.get(k));
+    if (!named.length || history.state?.linked) return;
+    for (const k of named) p.delete(k);
+    try {
+      const all = location.pathname + location.search + location.hash, rest = p.toString();
+      history.replaceState({ linked: 1 }, "", location.pathname + location.search + (rest ? `#${rest}` : ""));
+      history.pushState({ linked: 1 }, "", all);
+    } catch { /* as above */ }
+  }
+
+  const onNav = (e) => {
+    if (e.type === "popstate") {
+      if (leaving) {
+        try { history.replaceState(history.state, "", leaving); } catch { /* as above */ }
+        leaving = null;
+        lastWritten = location.hash;
+        entrySig = hashSig(location.hash);
+        return;
+      }
+      for (const p of loose()) p.close();
+      panels(); // Back may have landed on the entry of a panel that is closed
+    }
     if (location.hash === lastWritten) return;
     clearTimeout(timer);
     applyCurrent(false);
@@ -187,6 +251,8 @@ export function createHashState(opts) {
     },
     applyCurrent,
     register,
+    panels,
+    mapFirst,
     flush() {
       clearTimeout(timer);
       write(true);
@@ -265,6 +331,13 @@ export function createModes(app) {
     get modeParams() { return params; },
     hasMode: (name) => modes.has(name),
   };
+}
+
+// The word under an icon of the top bar or the toolbar on a phone, which has no room for the whole label (style.css, [data-short]).
+const SHORT = { "btn-advisors": ["Advisors", "सलाह"], "btn-states": ["States", "राज्य"], "btn-explore": ["Explore", "खोजबीन"], "btn-share": ["Share", "साझा"], "btn-help": ["Help", "मदद"], "btn-pedia": ["Almanac", "कोश"],
+  "btn-res": ["Resources", "संसाधन"], "btn-clean": ["Clean", "साफ़"], "btn-lenses": ["Lenses", "लेंस"], "btn-maplayers": ["Map", "परतें"] };
+export function shortLabel(b) {
+  if (b && SHORT[b.id]) b.dataset.short = pick(...SHORT[b.id]);
 }
 
 // --- UI hosts ----------------------------------------------------------------------------------------------------
@@ -353,6 +426,7 @@ export function createUi(app, { toast, onLayout }) {
     // Extension buttons go before the built-in ones (Share, Help, Almanac), in the order they were added.
     const firstBuiltIn = host.querySelector("#btn-lang") || host.firstChild;
     host.insertBefore(b, firstBuiltIn);
+    shortLabel(b);
     return b;
   }
 
@@ -375,7 +449,8 @@ const SECTIONS = [
   ["Places", ["capitals", "towns", "heritage", "wonders"]],
   ["Transport", ["roads", "rail", "stations", "metro", "airports", "ports", "harbours"]],
   ["Water", ["waters", "dams"]],
-  ["Nature", ["mountains", "forests", "protected", "wildlife", "zoos"]],
+  ["Nature", ["mountains", "passes", "forests", "protected", "ramsar", "wildlife", "zoos"]],
+  ["Show only these mines", ["mine-iron", "mine-coal", "mine-bauxite", "mine-manganese", "mine-metals", "mine-oil"]],
   ["Energy", ["plants"]],
 ];
 // One click for a set of layers. A preset is on when exactly its switches are on.
@@ -446,6 +521,7 @@ export function createMapToggles({ dock, after, area, hash, onChange }) {
     btn.id = "btn-maplayers";
     btn.type = "button";
     btn.className = "lens-btn res-toggle map-layers-btn";
+    shortLabel(btn);
     btn.setAttribute("aria-haspopup", "true");
     btn.setAttribute("aria-expanded", "false");
     btn.setAttribute("aria-controls", "map-layers-pop");
@@ -498,6 +574,7 @@ export function createMapToggles({ dock, after, area, hash, onChange }) {
     if (pop.hidden) return;
     const at = document.activeElement?.closest?.("#map-layers-pop [data-toggle], #map-layers-pop [data-preset]");
     const back = at && (at.dataset.toggle ? `[data-toggle="${at.dataset.toggle}"]` : `[data-preset="${at.dataset.preset}"]`);
+    const hadOff = !!document.activeElement?.closest?.("#map-layers-pop [data-off]");
     const row = (t) => {
       const on = isOn(t);
       return `<button type="button" class="ml-row${on ? " on" : ""}" role="menuitemcheckbox" aria-checked="${on}" data-toggle="${esc(t.id)}"
@@ -513,6 +590,7 @@ export function createMapToggles({ dock, after, area, hash, onChange }) {
       }).join("")}</div>
       <div class="ml-body">${sections.map(([name, ts]) => `<section role="group" aria-label="${esc(name)}"><h4>${esc(name)}</h4>${ts.map(row).join("")}</section>`).join("")}</div>`;
     if (back) pop.querySelector(back)?.focus();
+    else if (hadOff) pop.querySelector("[data-off]:not([disabled]), [data-preset], [data-toggle]")?.focus(); // "Turn all off" is spent
   }
   const isPreset = (ids) => [...toggles.values()].every((t) => isOn(t) === ids.includes(t.id));
   function only(ids) {
@@ -539,7 +617,7 @@ export function createMapToggles({ dock, after, area, hash, onChange }) {
     pop.hidden = true;
     legend(false);
     btn.setAttribute("aria-expanded", "false");
-    if (restore) (restoreFocus && document.contains(restoreFocus) ? restoreFocus : btn).focus();
+    if (restore) (restoreFocus && restoreFocus !== document.body && document.contains(restoreFocus) ? restoreFocus : btn).focus();
     return true;
   }
 

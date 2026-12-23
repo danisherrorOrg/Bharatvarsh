@@ -63,7 +63,7 @@ function naturePage(m) {
       under open licences (observations only; most of iNaturalist's records carry a non-commercial licence and are left out). A protected
       area lists the animals with at least one record inside it, so an animal missing from a park may still live there. Search an
       animal's name to see where it has been seen.</p>
-      ${list("Animals", m.animals.map((a) => [`${a.sign} ${a.name}`, `${int(a.records)} records · ${int(a.areas)} protected areas`]))}
+      ${list("Animals", m.animals.map((a) => [`${a.sign} ${a.name}`, a.areas ? `${int(a.records)} records · ${int(a.areas)} protected areas` : `${int(a.records)} records, none inside a mapped park`]))}
       <p>${int(zoos)} zoos, safari parks and botanical gardens and ${int(m.zoos.length - zoos)} city parks of 5 hectares or more are
       marked from OpenStreetMap.</p>`;
 }
@@ -152,7 +152,7 @@ export function initPedia(data) {
       <p>In 32 districts even the number of people is an estimate (≈), because a sub-district was divided between two of them. Where a count is published they are within 9% of it, except Noney (36,671 here, given as 52,509). Manipur: Noney, Tamenglong; Mizoram: Aizawl, Champhai, Hnahthial, Khawzawl, Lunglei, Saitual; Tamil Nadu: Tenkasi,
       Tirunelveli; Telangana: Adilabad, Bhadradri, Jangaon, Jayashankar, Karimnagar, Khammam, Komaram Bheem, Mahabubabad,
       Mahabubnagar, Mancherial, Medak, Mulugu, Nagarkurnool, Narayanpet, Peddapalli, Rajanna Sircilla, Rangareddy, Sangareddy,
-      Siddipet, Vikarabad, Warangal (R), Warangal (U).</p>
+      Siddipet, Vikarabad, Hanumakonda, Warangal.</p>
       <p>Cities that cross state lines (Delhi, Chandigarh…) are listed under every state they touch, with their whole numbers.</p>
       ${data.states ? "" : `<p class="muted">This data build has no states.json, so state panels show names and cities only.</p>`}`,
     Terrain: () => {

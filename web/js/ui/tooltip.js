@@ -9,8 +9,9 @@ const nameOf = (table, id) => table.find((t) => t.id === id)?.name;
 
 // `cityExtra(city) → html` adds lines under a city's name (app.registerCityInfo: the live weather and air).
 // cellExtra(i) → html: lines that extensions add about the place under the pointer (app.registerCellInfo), after the
-// district line.
-export function showCellTooltip(mx, my, w, i, lens, showResources = true, cityExtra = null, cellExtra = null) {
+// district line. lensValue: what the lens says of the district (main.js lensOfDistrict), the figure its card shows; without
+// it the hex's own value.
+export function showCellTooltip(mx, my, w, i, lens, showResources = true, cityExtra = null, cellExtra = null, lensValue = null) {
   const raw = w.raw;
   const lines = [];
   const city = w.cityByCell.get(i);
@@ -32,7 +33,7 @@ export function showCellTooltip(mx, my, w, i, lens, showResources = true, cityEx
   if (o >= 0) {
     const district = raw.county[i] >= 0 ? raw.counties[raw.county[i]].name + ", " : "";
     lines.push(`${esc(district)}${esc(raw.states[o].name)}`);
-    if (lens) lines.push(`${glyph(lens, 13)} ${esc(lens.name)}: <b>${formatLensValue(lens, lens.values[i])}</b>`);
+    if (lens) lines.push(`${glyph(lens, 13)} ${esc(lens.name)}: <b>${formatLensValue(lens, lensValue ? lensValue.value : lens.values[i])}</b>`);
     const nh = [...(w.highways?.get(i) || [])];
     if (nh.length) {
       const list = nh.slice(0, 4).map((n) => n.replace(/^NH/, "")).join(", ") + (nh.length > 4 ? ` +${nh.length - 4}` : "");
@@ -55,7 +56,10 @@ export function showCellTooltip(mx, my, w, i, lens, showResources = true, cityEx
     if (res.length > 4) lines.push(`<span class="muted">+${res.length - 4} more</span>`);
   }
   if (city) lines.push(`<span class="muted">Click to open the city</span>`);
-  else if (o >= 0) lines.push(`<span class="muted">Click to open ${esc(raw.states[o].name)}</span>`);
+  else if (o >= 0) { // as a click does it: a hex of another state's district opens the state
+    const d = raw.counties[raw.county[i]], name = d && d.state === raw.states[o].code ? d.name : raw.states[o].name;
+    lines.push(`<span class="muted">Click to open ${esc(name)}</span>`);
+  }
   show(mx, my, lines.join("<br>"));
 }
 

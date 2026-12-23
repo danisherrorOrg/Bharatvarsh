@@ -99,6 +99,8 @@ Per-cell arrays have length `grid.cols * grid.rows`, with index `row * cols + co
 * **`states`**: the 36 states and union territories, sorted by name. `code` is the ISO 3166-2:IN code, `abbr` its part
   after `IN-`, `type` is `"state"` or `"ut"`. Every state/UT owns at least one hex (small UTs and island groups are forced
   onto the map, see `tables.notes.water`).
+* **Names** of `states` and `counties` (and of the rows of states.json and counties.json) are today's official ones
+  (`pipeline/build/official_names.py`): Keralam, Prayagraj. Inside the pipeline the boundary file's own names are used.
 * **`counties`**: the 735 districts (geoBoundaries ADM2, 2021) as 736 records, sorted by state code then name. The
   source's one polygon over Gilgit-Baltistan and Pakistan-occupied Kashmir is two records with the same outline,
   "Gilgit-Baltistan (no district data)" in Ladakh (code = its shapeID) and "Pakistan-occupied Kashmir (no district
@@ -183,7 +185,8 @@ fields as a city plus `code`, `abbr`, `name`, `type` (`"state"` | `"ut"`), `pc_n
 Product, ₹, current prices, same year as `gdp_year`; RBI table 19), `population_2026` (≈ projection),
 `growth`/`growth_years` (as above), `ranks: {yieldKey: 1..36}` (1 = largest; null where the yield is null) and
 `label: {x, y, angle, size}`. Census figures are the sums of the state's current districts (counties.json), i.e.
-Census 2011 on the borders of 2021. `mpi_poor` is NITI Aayog's own state headcount (not a mean of districts); `tap_water` and
+Census 2011 on the borders of 2021. Only `population` of Telangana and Andhra Pradesh is the published count on today's borders: the
+map's outlines still have in Telangana the mandals (1,90,304 people) that went to Andhra Pradesh in 2014. `mpi_poor` is NITI Aayog's own state headcount (not a mean of districts); `tap_water` and
 `latrine` are shares of the state's households, from the houselisting tables of 2010. These three are 0..1, and nation.json `nation`
 has them too. `stunting`, `institutional_births`, `clean_fuel` and `sanitation` (0..1, null where missing) are the state's own NFHS-5 fact sheet's
 (`nfhs5_districts`), not means of its districts. `gdp` is the state's GSDP (RBI Handbook of Statistics on Indian States, table 21) for
@@ -346,10 +349,10 @@ Built by `pipeline/build/resources.py` from `wri_gppd` (power plants), `coal_dir
 ```jsonc
 {
   "types": [{"id": "nuclear", "name": "Nuclear plant", "category": "energy|mineral|agri|industry",
-             "emoji": "☢️", "icon": "r-nuclear", "color": "#e8d44d",
+             "emoji": "☢️", "icon": "r-nuclear", "color": "#c77dff",
              "unit": "MW", "description": "...", "source": "wri_gppd"}],
   "items": [{"type": "nuclear", "name": "Kudankulam", "x": 1330.2, "y": 3360.0, "cell": 19088,
-             "value": 2000, "detail": "commissioned 2015; ...", "state": "TN", "county": "<district code>",
+             "value": 2000, "detail": "started 2015 (average year of its units); ...", "state": "TN", "county": "<district code>",
              "cbsa": null}]
 }
 ```
@@ -711,13 +714,16 @@ change them: `world.json` `water` alone says which hexes are water.
   "rules": {"lakes": "…", "rivers": "…", "dams": "…", "canals": "…", "falls": "…", "seas": "…"},
   "lake_columns": ["id", "name", "kind", "area_km2", "volume_mcm", "depth_m", "elev_m", "state", "x", "y", "district", "rings"],
   "lakes": [[<one value per column>], …],                      // largest first (the browser stops at the first too small to see)
-  "rivers": [{"name": "Godavari", "length_km": 1400, "rank": 3, "source": "osm_rivers", "parts": [[…], …]}],
+  "rivers": [{"name": "Godavari", "length_km": 1400, "full_km": 1465, "rank": 3, "source": "osm_rivers", "parts": [[…], …]}],
   "dams": [{"id": "Q1815211", "name": "Indirasagar Dam", "x": 1246.5, "y": 1817.9, "state": "MP", "height_m": 91.4, "length_m": null,
             "opened": null, "river": "Narmada", "building": false, "lake": -2810519}],     // most prominent first
   "canals": [{"name": "Indira Gandhi Canal", "length_km": 836, "parts": [[…], …]}],          // longest first
   "falls": [{"id": "n459795464", "name": "Jog Falls", "x": 1039.42, "y": 2694.87, "state": "KA", "height_m": 253,
              "wikidata": "Q672241"}],                                         // tallest first, then those with a Wikidata item
-  "seas": [{"name": "Bay of Bengal", "x": 2380.1, "y": 2540.7, "size": 150}]   // size: letter height in map km
+  "seas": [{"name": "Bay of Bengal", "x": 2380.1, "y": 2540.7, "size": 150}],  // size: letter height in map km
+  "lake_figures": {"15304": {"area_km2": 42, "note": null, "source": "https://…"}},           // by lake id; note: [English, Hindi] or null
+  "river_facts": {"Ganga": {"source": ["Devprayag, …", "देवप्रयाग, …"], "ends": ["the Bay of Bengal", "बंगाल की खाड़ी"], "states": ["UK", …],
+                            "tributaries": [["Yamuna", "यमुना"], …], "url": "https://…"}}       // texts are [English, Hindi]
 }
 ```
 
@@ -725,11 +731,16 @@ change them: `world.json` `water` alone says which hexes are water.
   × `unit` = map km. `rings` follow the even-odd rule: inner rings are islands. They are not closed (first ≠ last point needed).
 * **`lakes`**: `id` = the HydroLAKES id, or minus the OpenStreetMap id for a lake HydroLAKES lacks (then no volume or depth). `kind` is `"reservoir"`, `"lake"`, `"lagoon"` or `"unknown"` (HydroLAKES tells only
   large dams' reservoirs from lakes, so the rest count as one or the other only when a named source says which).
-  `name` null = no source names it. `volume_mcm` million m³, `depth_m` mean depth: mostly modelled, null when not given.
+  `name` null = no source names it. `volume_mcm` million m³, `depth_m` mean depth: mostly modelled, null when not given,
+  when the mean depth would be over 100 m (HydroLAKES has the full volume of a lake whose outline is a part of it), or when the lake is in `lake_figures`.
   `state` = the state/UT abbr at `x`, `y`, a point on the water.
 * **`rivers`**: `rank` as in world.json (3 the greatest … 10), from the mapped length for `osm_rivers`. `length_km` is the
   mapped course from end to end, null for unnamed rivers and for `natural_earth` (the pieces of world.json `rivers` that no
-  OpenStreetMap river follows). OpenStreetMap parts run downstream.
+  OpenStreetMap river follows). OpenStreetMap parts run downstream. `full_km` (only on the 29 rivers of `data/manual/river_lengths/`): the
+  published length from source to mouth, the same on every piece of that river; pieces of a namesake far away have none.
+* **`lake_figures`** (`data/manual/water_bodies/figures.csv`): the published area of a lake whose outline here shows only a part of it, or its dry season size. The
+  card gives this area, not `area_km2`. **`river_facts`** (`data/manual/river_lengths/about.csv`): where each of the 38 rivers starts and
+  ends, the states and UTs of India it crosses, from source to mouth, and its main tributaries.
 * **`dams`**: `x`, `y` the true position; `lake` = the `id` of the lake it holds back, or null; a dam without a name (null) always
   has one. `building` true = under construction. Heights, lengths and opening years are null where no source gives them.
   Their switch is `dams`.
@@ -803,7 +814,9 @@ and drawn by `web/js/ext/nature/`. They change no hex: a hex's land cover (and t
   "animals": [{"id": "tiger", "name": "Tiger", "scientific": "Panthera tigris", "sign": "🐅", "records": 2400, "areas": 90,
                "cells": [[x, y, records], …]}],                               // in order of importance; cells most records first
   "zoos": [{"id": "w91", "name": "Nehru Zoological Park", "kind": "zoo", "zoo": null, "area_km2": 1.4, "x": …, "y": …,
-            "state": "TG", "wikidata": null}]                                 // zoos, safaris and gardens largest first, then parks
+            "state": "TG", "wikidata": null}],                                // zoos, safaris and gardens largest first, then parks
+  "ramsar": [{"id": "ramsar33", "name": "Sundarban Wetland", "hi": "सुंदरबन आर्द्रभूमि", "state": "WB", "x": 2497.1, "y": 1851.6,
+              "year": 2019, "area_km2": 4230, "district": 734}]               // largest first
 }
 ```
 
@@ -813,6 +826,8 @@ and drawn by `web/js/ext/nature/`. They change no hex: a hex's land cover (and t
   like waters.json's (even-odd: inner rings are holes). `x`, `y` is a point inside, and `state` the state/UT it lies in.
   `area_km2` is the mapped area. A reserve contains parks and sanctuaries; each is its own row. `animals` lists the `animals` ids
   with at least one sighting inside the outline, in the `animals` order.
+* **`ramsar`**: the Ramsar wetlands with a published position (`data/manual/ramsar/`): `year` of listing, `area_km2` of the listed site
+  (null when not known), one point. `rules.ramsar` says which are left out.
 * **`forests`**: `reserved` is true for a reserved or protected forest (by its name or tags).
 * **`animals`**: `cells` pool the sightings into 10 km squares: the records' mean position and how many there are. `records` is
   their sum; `areas` the number of `areas` that list the animal; `sign` an emoji the map draws it with.
@@ -878,18 +893,19 @@ browser need not load those files to find a name. `check` fails when it no longe
 ```
 
 * `kind`: `river`, `canal`, `reservoir`, `lake`, `lagoon`, `water` (kind not known), `dam`, `waterfall`; `peak`, `pass`, `range`, `plateau`; the
-  nature.json area kinds, `forest`, `reserved_forest`, `zoo`, `safari`, `botanical_garden`, `city_park`, `animal`; `station`, `metro`,
+  nature.json area kinds, `ramsar`, `forest`, `reserved_forest`, `zoo`, `safari`, `botanical_garden`, `city_park`, `animal`; `station`, `metro`,
   `small_port`, `harbour`, `fishing_harbour`; `town`; the heritage.json site kinds and `circuit`; `major_port`, `airport`;
   `world_heritage`, `wonder_park`, `university`; `r:<resources.json type>`. `web/js/app/searchIndex.js` says how each reads.
-* `id`: the thing's id in its own file (for `r:` its index in resources.json `items`; for a river `river:<name>`, and `river:<name>:<n>` for
+* `id`: the thing's id in its own file (for `r:` its index in resources.json `items`; for a river `river:<name>`; a river with a `full_km` is one row, at its longest piece; and `river:<name>:<n>` for
   the n-th of a name in waters.json), null where that file has none.
 * `size`: its measure, null when not known: km (river, canal, range, metro), km² (lakes, areas, forests, zoos), m (dam, waterfall, peak,
   pass), people (town), tonnes (major_port), passengers (airport), Wikipedias with an article (station, heritage sites), protected areas
   it was seen in (animal), sites (circuit), the type's unit (`r:`).
 * `x`, `y`: map km; with `w`, `h` the centre and size of its box. `also`: other words that find it (a station's code, an airport's city);
-  for a town, a port or a heritage site its other names, with commas between them ("Golden Temple, Swarna Mandir").
+  for a river the states it runs through, by abbreviation ("MP MH GJ"; as published for the great rivers, else from the hexes its line crosses);
+  for a Ramsar wetland its Hindi name; for a town, a port or a heritage site its other names, with commas between them ("Golden Temple, Swarna Mandir").
 * Left out: things with no name, river pieces under a tenth of the longest river of that name, and a wonder within 5 km of a
-  heritage site of the same name.
+  heritage site of the same name. A mountain range drawn in several pieces is one row.
 
 ### towns.json (after the first frame)
 

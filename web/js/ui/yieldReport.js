@@ -181,11 +181,11 @@ function reportLiteracy(rep, n, st, ct) {
   if (cRows.length) groups.push({ title: `Cities of ${compact(CITY_MIN)}+`, rows: cRows });
   if (groups.length) rep.breakdown = { title: "Spread", groups };
 
-  const hint = `Cities of ${compact(CITY_MIN)}+ people.`;
+  const cityHint = `Cities of ${compact(CITY_MIN)}+ people.`;
   const o = { fmt: pct, exact: (v) => pct(v, 2) };
   rep.boards.modes = [
-    { id: "abs", label: "Highest", hint, states: rank(st, f, o), cities: rank(ct, f, { ...o, min: CITY_MIN }) },
-    { id: "rel", label: "Lowest", hint, states: rank(st, f, { ...o, asc: true }), cities: rank(ct, f, { ...o, asc: true, min: CITY_MIN }) },
+    { id: "abs", label: "Highest", hint: "", cityHint, states: rank(st, f, o), cities: rank(ct, f, { ...o, min: CITY_MIN }) },
+    { id: "rel", label: "Lowest", hint: "", cityHint, states: rank(st, f, { ...o, asc: true }), cities: rank(ct, f, { ...o, asc: true, min: CITY_MIN }) },
   ];
 }
 
@@ -213,15 +213,15 @@ function reportGold(rep, nation, n, st, ct) {
   if (rows.length) rep.breakdown = { title: "GSDP by industry", groups: [{ rows }], collapseAfter: GDP_ROWS };
 
   // A city's Gold is its state's GSDP shared out by population (see the yield's description), so a city has no
-  // per-person figure of its own: that ranking covers states only, by RBI's per-capita NSDP.
-  const cityNote = "A city's GSDP is an estimate: its state's GSDP times the city's share of the state's people.";
+  // figure of its own to rank: both rankings cover states only.
+  const noCities = "no GDP is published for cities. A share of the state's figure by people would only rank them by size and by state";
   rep.boards.modes = [
     {
-      id: "abs", label: "Largest GSDP", hint: cityNote,
-      states: rank(st, gdp, { fmt: money, exact: rupees }), cities: rank(ct, gdp, { fmt: (v) => `≈${money(v)}`, exact: (v) => `≈ ${rupees(v)}` }),
+      id: "abs", label: "Largest GSDP", hint: "", noCities,
+      states: rank(st, gdp, { fmt: money, exact: rupees }), cities: [],
     },
     {
-      id: "rel", label: "Per person", hint: `Per capita Net State Domestic Product, current prices (RBI).`,
+      id: "rel", label: "Per person", hint: `Per capita Net State Domestic Product, current prices (RBI).`, noCities,
       states: rank(st, (o) => o.pc_nsdp ?? null, { fmt: money, exact: rupees }), cities: [],
     },
   ];
@@ -260,7 +260,8 @@ function reportJobs(rep, def, nation, n, st, ct) {
     { id: "abs", label: "Most workers", states: rank(st, y), cities: rank(ct, y) },
     {
       id: "rel", label: "Specialisation",
-      hint: `Share of the area's main workers in ${def.label} jobs ÷ India's share (${pct(nShare)}); cities (≈) of ${compact(CITY_MIN)}+ people.`,
+      hint: `Share of the area's main workers in ${def.label} jobs ÷ India's share (${pct(nShare)}).`,
+      cityHint: `Share of the area's main workers in ${def.label} jobs ÷ India's share (${pct(nShare)}); cities (≈) of ${compact(CITY_MIN)}+ people.`,
       states: rank(st, lq, { fmt: fmtLq, exact: exactLq, subOf: shareSub }), cities: rank(ct, lq, { fmt: fmtLq, exact: exactLq, subOf: shareSub, min: CITY_MIN }),
     },
   ];
@@ -363,7 +364,7 @@ export function initYieldReports(opts) {
     const def = rep.def;
     const modes = rep.boards.modes;
     if (!modes.some((m) => m.id === mode)) mode = modes[0]?.id || "abs";
-    const hasStates = modes.some((x) => x.states.length), hasCities = modes.some((x) => x.cities.length);
+    const hasStates = modes.some((x) => x.states.length), hasCities = modes.some((x) => x.cities.length || x.noCities);
     if (tab === "states" && !hasStates && hasCities) tab = "cities";
     fitMode(modes);
     const m = modes.find((x) => x.id === mode);
@@ -418,7 +419,7 @@ export function initYieldReports(opts) {
 
   // The ranking's hint.
   function hintText(m) {
-    return m?.hint || "";
+    return (tab === "cities" && m?.cityHint) || m?.hint || "";
   }
 
   // Re-render the leaderboard only (keeps focus on the control that changed it).

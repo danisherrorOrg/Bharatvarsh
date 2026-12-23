@@ -10,7 +10,8 @@ import { buildData } from "./core/data.js";
 import { createLinker, createBubbles, createMapTip } from "./core/link.js";
 import { emblem } from "./core/emblems.js";
 import { frameNation } from "./core/frame.js";
-import { esc, el } from "./core/util.js";
+import { esc, el, setHindiNames } from "./core/util.js";
+import { pick } from "../../i18n/index.js";
 import { icon } from "../../ui/icon.js";
 
 export const ADVISORS = [
@@ -63,7 +64,13 @@ export function install(app) {
   const tip = createMapTip();
   const canvas = document.getElementById("map");
 
-  const ensureData = () => (dataP ??= app.loadCounties().catch(() => null).then(() => (data = buildData(app))));
+  const ensureData = () => (dataP ??= app.loadCounties().catch(() => null).then(() => {
+    setHindiNames(async () => {
+      const n = await app.loadData("names_hi"), at = new Map((app.w.raw.counties || []).map((c, i) => [c.code, i])); // in world.json's order
+      return (r) => (r.level === "districts" ? n?.districts[at.get(r.key)] : r.level === "cities" ? n?.cities[r.key] : null) || "";
+    });
+    return (data = buildData(app));
+  }));
 
   // --- top-bar button ---------------------------------------------------------------------------------------------
   const btn = app.ui.addTopButton({
@@ -162,7 +169,7 @@ export function install(app) {
       main.querySelectorAll(".cn-card").forEach((c) => c.addEventListener("click", () => switchTo(c.dataset.advisor)));
       return;
     }
-    main.innerHTML = `${titleHtml(adv)}<div class="cn-body"><div class="cn-loading">The ${esc(adv.role.toLowerCase())} is gathering the figures…</div></div>`;
+    main.innerHTML = `${titleHtml(adv)}<div class="cn-body"><div class="cn-loading">${pick(`The ${esc(adv.role.toLowerCase())} is gathering the figures…`, "आंकड़े आ रहे हैं…")}</div></div>`;
     let mod;
     try {
       [mod] = await Promise.all([adv.load(), ensureData()]);
@@ -180,7 +187,7 @@ export function install(app) {
     const a = { adv, api: null, cleanup: [], bubbles: [], token: my };
     active = a;
     const ctx = {
-      app, data, el: body, link, tip, params: { ...(adv.id === "explorer" && setup ? { setup } : {}), ...params }, advisor: adv,
+      app, data, el: body, link, tip, params: { ...(adv.id === "explorer" && setup ? { setup } : adv.id === "energy" && sites ? { setup: sites } : {}), ...params }, advisor: adv,
       on(name, fn) { const off = app.on(name, fn); a.cleanup.push(off); return off; },
       bubbles(id, opts = {}) {
         const b = createBubbles(app, `cn-${adv.id}-${id}`, opts);
@@ -221,6 +228,7 @@ export function install(app) {
       a.api = {};
     }
     loading?.remove();
+    if (adv.id === "energy") { sites = null; app.hash.update(); }
     if (adv.id === "explorer") { setup = null; app.hash.update(); }
     // The view may have been switched away while it awaited its files: undo what it registered.
     if (active !== a) {
@@ -343,7 +351,15 @@ export function install(app) {
   app.hash.register("table", {
     get: () => (current === "explorer" && app.mode === "advisor" ? active?.api?.setup?.() ?? setup : null),
     set(v) {
-      if (active?.api?.applySetup) { if (v) active.api.applySetup(v); } else setup = v;
+      if (current === "explorer" && active?.api?.applySetup) { if (v) active.api.applySetup(v); } else setup = v;
+    },
+  });
+  // The Energy advisor's filter: fuels, least size and state.
+  let sites = null;
+  app.hash.register("sites", {
+    get: () => (current === "energy" && app.mode === "advisor" ? (active?.api?.setup?.() ?? sites) || null : null),
+    set(v) {
+      if (current === "energy" && active?.api?.applySetup) active.api.applySetup(v || ""); else sites = v;
     },
   });
   /** For "Cite this view": what the open advisor shows, and its sources; null when none is open. */

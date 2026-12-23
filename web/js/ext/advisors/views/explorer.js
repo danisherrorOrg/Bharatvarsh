@@ -7,7 +7,7 @@ import { createTable } from "../core/table.js";
 import { createScatter } from "../core/scatter.js";
 import { section, segmented, selectBox, sourcesHtml, frameBtn } from "../core/view.js";
 import { rowsHighlight, extendData } from "../core/data.js";
-import { approxOf, yearOf, toCsv } from "../core/provenance.js";
+import { approxOf, otherYear, yearOf, toCsv } from "../core/provenance.js";
 import { saveFile } from "../../../app/share.js";
 
 const DEFAULT_COLS = {
@@ -24,6 +24,7 @@ const DEFAULT_XY = {
 const SHORT = {
   population: "People", population_2026: "People 2026 ≈", households: "House&shy;holds", pc_nsdp: "Income per person", growth: "Growth 2011–26 ≈",
   decadal_growth: "Growth 2001–11", work_rate: "Workers ÷ people", sc_share: "SC share", st_share: "ST share", sc: "SC share", st: "ST share",
+  cea_total: "All power, MW", cea_coal: "Coal, MW", cea_gas: "Gas, MW", cea_nuclear: "Nuclear, MW", cea_hydro: "Large hydro, MW", cea_renewable: "Solar, wind, other, MW",
   energy_mw: "Mapped power", institutional_births: "Births in hospital", clean_fuel: "Clean fuel", sanitation: "Sani&shy;tation",
   electricity: "Electri&shy;city", mpi_poor: "Poor (MPI)", flood_severity: "Flood severity", religion: "Largest religion", no_assets: "No assets",
   // industry districts, citizens
@@ -83,13 +84,14 @@ export async function mount(ctx) {
     Object.assign(st, { filters: x.filters, sort: x.sort, query: x.query, sel: null });
     return true;
   };
+  const marked = ctx.params.mark ? new Set([ctx.params.mark]) : null;
   if (ctx.params.setup) fromLink(ctx.params.setup);
   if (ctx.params.cols) st.cols = { ...st.cols, [st.level]: ctx.params.cols };
   const persist = () => save({ level: st.level, cols: st.cols, xy: st.xy });
   const L = () => data.levels[st.level];
 
   // --- controls -------------------------------------------------------------------------------------------------
-  const top = section(el, { title: "Explore the data", note: "Choose what to compare, filter it, sort the table, and plot any two columns. Hover a row or a point to see it on the map; drag across the chart to select a group." });
+  const top = section(el, { title: "Explore the data", note: "Choose what to compare, filter it, sort the table, and plot any two columns. Point at or tap a row or a dot to see it on the map; draw a box on the chart to select a group." });
   const lvRow = document.createElement("div");
   lvRow.className = "cn-row";
   top.appendChild(lvRow);
@@ -231,6 +233,14 @@ export async function mount(ctx) {
     colsBox.open = false;
     colsBox.querySelector("summary").focus();
   });
+  // Opened near the right edge, the list moves left until it is whole inside the panel.
+  colsBox.addEventListener("toggle", () => {
+    const pop = colsBox.querySelector(".cn-cols-pop");
+    if (!colsBox.open || !pop) return;
+    pop.style.left = "0px";
+    const r = pop.getBoundingClientRect(), box = el.getBoundingClientRect(), k = r.width / pop.offsetWidth || 1; // k: the zoom of "Bigger text"
+    pop.style.left = `${Math.min(0, Math.max(box.left + 8 - r.left, box.right - 10 - r.right) / k)}px`;
+  });
   const outside = (e) => { if (colsBox.open && !colsBox.contains(e.target)) colsBox.open = false; };
   document.addEventListener("pointerdown", outside);
   ctx.cleanup(() => document.removeEventListener("pointerdown", outside));
@@ -313,7 +323,7 @@ export async function mount(ctx) {
     const sortKey = sort ? sort.key : keys.includes("population") ? "population" : keys[0] || "name";
     const maxOf = (k) => { const e = extent(lv.rows.map((r) => val(r, k))); return e ? Math.max(Math.abs(e[0]), Math.abs(e[1])) : 1; };
     // A column is as wide as its longest figure: a population cut off after five digits reads as another number.
-    const wide = (f, k) => Math.max(56, ...lv.rows.map((r) => 7.2 * (rowMark(f, r) + fmtCell(f.format, val(r, k), f.unit)).length + 6));
+    const wide = (f, k) => Math.max(56, ...lv.rows.map((r) => 7.2 * (rowMark(f, r) + fmtCell(f.format, val(r, k), f.unit) + otherYear(f, r, data.nat.gdp_year)).length + 6));
     const cols = [
       { key: "name", label: lv.field("name")?.label || "Name", align: "l", width: "minmax(92px,1.7fr)", value: (r) => r.name, html: (r) => `${esc(r.name)}${st.level !== "states" && r.sub ? ` <span class="sub">${esc(r.sub)}</span>` : ""}` },
       ...keys.map((k) => {
@@ -322,7 +332,7 @@ export async function mount(ctx) {
         const short = SHORT[k] || (k.startsWith("y_") ? esc(f.label.replace(/ workers$/, "")) : null);
         // The name column already carries the state as a suffix, so a state column goes first when space is short.
         return numeric(f)
-          ? { key: k, label: f.label, short, title, width: `minmax(${Math.ceil(wide(f, k))}px,1fr)`, value: (r) => val(r, k), text: (r) => rowMark(f, r) + fmtCell(f.format, val(r, k), f.unit), tip: (r) => tipF(f, r), bar: k === sortKey ? { max: maxOf(k), color: "rgba(154,123,201,.32)" } : null }
+          ? { key: k, label: f.label, short, title, width: `minmax(${Math.ceil(wide(f, k))}px,1fr)`, value: (r) => val(r, k), text: (r) => rowMark(f, r) + fmtCell(f.format, val(r, k), f.unit) + otherYear(f, r, data.nat.gdp_year), tip: (r) => tipF(f, r), bar: k === sortKey ? { max: maxOf(k), color: "rgba(154,123,201,.32)" } : null }
           : { key: k, label: f.label, short, title, align: "l", width: isState(k) ? "minmax(0,.55fr)" : "minmax(0,.8fr)", hideBelow: isState(k) ? 480 : 0, value: (r) => val(r, k), text: (r) => val(r, k) ?? "–", tip: isState(k) ? (r) => String(val(r, k) ?? "–").split("–").map(stateName).join(", ") : null };
       }),
     ];
@@ -431,7 +441,7 @@ export async function mount(ctx) {
       b.addEventListener("click", () => { app.setLens(app.state.lens?.id === lens.id ? null : lens.id); drawScatter(); });
       lensRow.appendChild(b);
     }
-    if (!lensFields.length) lensRow.innerHTML = `<span class="cn-note">No map lens for these columns: hover and brush to see places on the map.</span>`;
+    if (!lensFields.length) lensRow.innerHTML = `<span class="cn-note">No map lens for these columns: point at a dot, or draw a box round several, to see them on the map.</span>`;
     fieldInfo.innerHTML = [fx, fy, fs, fc].filter((f, i, a) => f && a.indexOf(f) === i).map((f) => `<p><b>${esc(withYear(f))}</b>${f.unit ? ` <span class="sub">${esc(f.unit)}</span>` : ""}: ${esc(f.description || "")}</p>`).join("");
     const srcIds = [fx, fy, fs, fc].filter(Boolean).map((f) => f.source).filter(Boolean);
     srcEl.innerHTML = sourcesHtml(data, srcIds, [
@@ -445,9 +455,9 @@ export async function mount(ctx) {
     const lv = L();
     const sel = st.sel ? lv.rows.filter((r) => st.sel.has(r.key)) : [];
     link.base(sel.length ? rowsHighlight(lv, sel, { dim: true }) : filterHighlight(), { frame: sel.length > 1 || (!sel.length && st.filters.length > 0) });
-    table?.setSelected(st.sel);
+    table?.setSelected(st.sel || marked);
     selRow.innerHTML = st.sel ? `<span class="cn-fchip">${int(st.sel.size)} selected on the chart<button type="button" data-clear-sel aria-label="Clear the selection">✕</button></span>${frameBtn()}
-      <label class="cn-check"><input type="checkbox" data-only${st.onlySel ? " checked" : ""}> Only show the selection</label>` : `<span class="cn-note">Tip: drag across the chart below to select a group.</span>`;
+      <label class="cn-check"><input type="checkbox" data-only${st.onlySel ? " checked" : ""}> Only show the selection</label>` : `<span class="cn-note">Tip: draw a box on the chart below, with the mouse or a finger, to select a group of places.</span>`;
     refreshRows();
     updateSummary();
   }
@@ -491,6 +501,8 @@ export async function mount(ctx) {
     refresh();
   }
   rebuild();
+  // "Rank the districts" of a district's card: its own row is marked, and the table comes to it.
+  if (marked) requestAnimationFrame(() => { tableHost.scrollIntoView({ block: "center" }); table?.reveal(ctx.params.mark); });
 
   const hostRowAt = (cell) => (cell >= 0 ? L().rowAtCell(cell) : null);
   const setup = () => writeSetup({ level: st.level, cols: st.cols[st.level].filter((k) => L().field(k)), filters: st.filters, sort: table?.sort, query: st.query });

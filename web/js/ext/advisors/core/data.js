@@ -9,6 +9,7 @@
 import { fin, ratio, setStates } from "./util.js";
 import { frameBox } from "./frame.js";
 import { DISTRICT_LENS } from "./provenance.js";
+import { CEA, FUELS, installedIn } from "./installed.js";
 import { aliasOf } from "../../../app/aliases.js";
 import { yieldCounts } from "../../../format.js";
 
@@ -159,6 +160,8 @@ export function buildData(app) {
     mwByCity.set(it.cbsa, (mwByCity.get(it.cbsa) || 0) + it.value);
   });
 
+  const ceaValues = (abbr) => { const c = installedIn(abbr); return Object.fromEntries([["cea_total", c?.total ?? null], ...FUELS.map((f) => [`cea_${f.key}`, c?.parts[f.key] ?? null])]); };
+
   // --- states ---------------------------------------------------------------------------------------------------
   const stateRows = (Array.isArray(states) ? states : []).map((s, idx) => ({
     key: s.abbr, name: s.name, also: aliasOf(s.name), sub: s.abbr, level: "states", ref: idx, o: s,
@@ -167,10 +170,15 @@ export function buildData(app) {
       growth: s.growth ?? null, urban_share: s.urban_share ?? null, pc_nsdp: s.pc_nsdp ?? null, mpi_poor: s.mpi_poor ?? null, ...rolled(s.abbr), ...Object.fromEntries(OWN.filter((k) => s[k] != null).map((k) => [k, s[k]])),
       ...Object.fromEntries(LAND_KEYS.map((k) => [`land_${k}`, s.land?.[k] ?? null])),
       energy_mw: s.energy ? s.energy.total : null,
+      ...ceaValues(s.abbr),
     },
   }));
   const landFields = LAND_KEYS.map((k) => F(`land_${k}`, LAND_LABEL[k], "pct", { unit: "share of land", source: "worldcover", group: "Land", description: `Share of the land ${k === "forest" ? "under trees as seen by satellite: forest, and also plantations, orchards and gardens" : `in ${LAND_LABEL[k].toLowerCase()}`} (ESA WorldCover 2021, mean over the state's hexes).`, lens: k === "forest" ? "forest" : k === "crop" ? "farmland" : k === "developed" ? "developed" : null }));
   const energyField = F("energy_mw", "Mapped power", "mw", { unit: "MW of mapped sites", source: "wri_gppd", group: "Energy", description: "Capacity of the power sites mapped as resources (each type above its size threshold, as of 2019): not the total generating capacity." });
+  // The installed capacity of all plants, beside the mapped sites (core/installed.js).
+  const CEA_SAYS = "What the state can draw on: its own and private plants and its share of the central ones, wherever they stand (Central Electricity Authority). Jammu and Kashmir includes Ladakh.";
+  const ceaFields = [["total", "Installed capacity"], ...FUELS.map((f) => [f.key, f.label])].map(([k, label]) =>
+    F(`cea_${k}`, k === "total" ? label : `Capacity: ${label[0].toLowerCase()}${label.slice(1)}`, "int", { unit: "MW", source: CEA.id, group: "Energy", description: CEA_SAYS }));
   const states_ = makeLevel({
     id: "states", label: "States & UTs", noun: "state",
     rows: stateRows,
@@ -178,7 +186,7 @@ export function buildData(app) {
       ...(districtFile ? [F("density", "Density", "float", { unit: "people / km²", source: PCA, group: "People", description: "2011 residents ÷ area, over the districts where the Census counted people.", lens: "density", derived: true })] : []),
       ...rollupFields,
       ...(districtFile ? [F("land_km2", "Area", "km2", { unit: "km²", source: "india_boundaries", group: "Land", description: "Sum of the districts' areas (geoBoundaries outlines).", derived: true })] : []),
-      ...landFields, energyField],
+      ...landFields, energyField, ...ceaFields],
     highlight: (rows) => ({ states: new Set(rows.map((r) => r.ref)) }),
     rowAtCell: (cell) => (owner[cell] >= 0 ? stateRows[owner[cell]] || null : null),
     focus: (row) => app.selectState(row.ref, { fly: true }),
@@ -246,7 +254,9 @@ export function buildData(app) {
       rowAtCell: (cell) => (districtOf[cell] >= 0 ? rowByWorld.get(districtOf[cell]) || null : null),
       focus: (row) => {
         const cells = cellsOf(row);
-        if (!cells.length) return app.selectState(row.v.state, { fly: true });
+        // The card of the district opens beside the table; the map goes to the district itself.
+        app.selectState(row.v.state, { fly: !cells.length, district: row.ref });
+        if (!cells.length) return;
         let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
         for (const c of cells) {
           const x = grid.cx(c), y = grid.cy(c);
@@ -270,7 +280,7 @@ export function buildData(app) {
     levels: { states: states_, cities: cities_, districts: districts_ },
     stateCells, districtCells, cellCity, rowByCity,
     items, typeById,
-    source: (id) => srcTitle.get(id) || null,
+    source: (id) => srcTitle.get(id) || (id === CEA.id ? CEA : null),
   };
 }
 
@@ -374,10 +384,11 @@ function extendDistricts(data, d) {
 
 // Citizens: a few telling shares of each Census row (the City View draws the whole mix as person icons).
 const CZ = [
-  ["workforce", "maker", "Industry workers"], ["workforce", "trader", "Trade workers"], ["workforce", "office", "IT & finance workers"],
-  ["workforce", "official", "Government workers"], ["workforce", "teacher", "Education & health workers"], ["workforce", "farmer", "Farm workers"],
+  // "share of workers": the counts of the same workers are columns of their own (y_production, y_science …)
+  ["workforce", "maker", "Industry, share of workers"], ["workforce", "trader", "Trade, share of workers"], ["workforce", "office", "IT & finance, share of workers"],
+  ["workforce", "official", "Government, share of workers"], ["workforce", "teacher", "Education & health, share of workers"], ["workforce", "farmer", "Farming, share of workers"],
   ["age", "child", "Children (under 15)"], ["age", "young", "Young adults (15–29)"], ["age", "elder", "60 and older"],
-  ["education", "no_schooling", "Cannot read and write (25+)"], ["education", "graduate", "Graduates (25+)"],
+  ["education", "no_schooling", "Cannot read and write (25+)"], // graduates: cz_degree below
 ];
 function extendCitizens(data, cz) {
   const { cities } = data.levels;

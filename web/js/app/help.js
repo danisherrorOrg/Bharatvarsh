@@ -1,5 +1,6 @@
 // Keyboard & mouse cheat-sheet.
 import { icon } from "../ui/icon.js";
+import { bigTextButton } from "../ui/bigText.js";
 
 const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || "");
 const MOD = isMac ? "⌘" : "Ctrl";
@@ -21,7 +22,7 @@ const ROWS = [
     [["Click a site"], "Open its card, with links to read more"],
     [["/", `${MOD} K`], "Search every place on the map and the lenses, by old or Hindi names too"],
     [["L", "Shift L"], "Next / previous lens"],
-    [["Legend"], "Hover or drag the scale to show only that range"],
+    [["Legend"], "Point at the scale, drag along it or use the arrow keys, to show only that range"],
     [["R"], "Show or hide resources"],
     [["C"], "Clean map: hide every marking, or show them again"],
     [["Compass"], "Stories, a quiz, two places or two lenses side by side"],
@@ -42,6 +43,7 @@ export function initHelp() {
   card.innerHTML = `
     <button class="icon-btn help-close" data-close aria-label="Close help">${icon("close", "✕", { size: 13 })}</button>
     <h2 id="help-title">${icon("help", "?", { size: 22 })}<span>Controls</span></h2>
+    <p class="help-big">${bigTextButton()}</p>
     <div class="help-cols">${ROWS.map(([title, rows]) => `
       <section><h3>${title}</h3>${rows.map(([keys, what]) => `
         <div class="help-row"><span class="keys">${keys.map((k) => `<kbd>${k}</kbd>`).join("")}</span><span>${what}</span></div>`).join("")}

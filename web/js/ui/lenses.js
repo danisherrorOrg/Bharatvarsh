@@ -1,5 +1,6 @@
 // Lens dock: a quick row (Terrain + the 3 most recent lenses), a grouped lens picker, and a rich legend with a
 // histogram of hex values whose ramp can be hovered or dragged to highlight a band of values on the map.
+import { drawn, pick as said } from "../i18n/index.js";
 import { patternsOn, setPatterns, swatch } from "./patterns.js";
 import { compact, esc } from "../format.js";
 import { lensScale, NO_DATA_CSS } from "../world.js";
@@ -56,6 +57,9 @@ const TERRAIN = { id: null, icon: "hills", emoji: "🗺️", name: "Terrain" };
 const RECENT_KEY = "bharatvarsh.recentLenses";
 const DEFAULT_RECENT = ["density", "literacy", "religion"];
 const BINS = 40;
+// How to use the legend's scale, for a finger, or for a mouse and a keyboard.
+const SCALE_HINT = () => (globalThis.matchMedia?.("(hover: none)").matches ? said("Drag along the scale to show only that range", "केवल वह दायरा देखने के लिए पैमाने पर उंगली फेरें")
+  : said("Point at the scale, or use the arrow keys on it, to show only that range", "केवल वह दायरा देखने के लिए पैमाने पर माउस ले जाएं, या उस पर तीर वाली कुंजियां दबाएं"));
 const HOVER_HALF = 0.08; // half-width of the hover band, in ramp units
 const QUANT = 80; // band edges snap to 1/80 of the ramp so tiny mouse moves don't re-render the map
 
@@ -97,13 +101,18 @@ export function initLensDock(opts) {
     ? l.ramp.map((c, k, a) => `${esc(c)} ${(k / a.length) * 100}% ${((k + 1) / a.length) * 100}%`).join(",")
     : l.ramp.map(esc).join(","));
   const isActive = (l) => (l.id ?? null) === (active?.id ?? null);
+  // The word under the icon on a phone (style.css, [data-short]): one word of the name.
+  const SHORT = { density: ["People", "आबादी"], religion: ["Religion", "धर्म"], language: ["Language", "भाषा"], main_crop: ["Crops", "फ़सल"] };
+  const short = (l) => (SHORT[l.id] ? said(...SHORT[l.id]) : drawn(l.name).split(" ")[0]);
   const quickBtn = (l) =>
-    `<button class="lens-btn ${isActive(l) ? "active" : ""}" data-id="${esc(l.id ?? "")}" aria-pressed="${isActive(l)}"
+    `<button class="lens-btn ${isActive(l) ? "active" : ""}" data-short="${esc(short(l))}" data-id="${esc(l.id ?? "")}" aria-pressed="${isActive(l)}"
       title="${esc(l.name)}${l.id ? " lens" : " (no lens)"}">${glyph(l, 15)}<span>${esc(l.name)}</span></button>`;
 
   function renderQuick() {
     const row = [TERRAIN, ...recent.map((id) => byId.get(id)).filter(Boolean)];
+    const at = quick.contains(document.activeElement) ? document.activeElement.dataset.id : null;
     quick.innerHTML = row.map(quickBtn).join("");
+    if (at != null) (quick.querySelector(`[data-id="${CSS.escape(at)}"]`) || moreBtn).focus(); // the pressed button was drawn anew
     const inRow = !active || recent.includes(active.id);
     moreBtn.classList.toggle("active", !inRow);
     moreBtn.innerHTML = `${icon("layers", "▤", { size: 15 })}<span>${inRow ? "Lenses" : esc(active.name)}</span><span class="caret" aria-hidden="true">▾</span>`;
@@ -177,8 +186,7 @@ export function initLensDock(opts) {
     picker.hidden = true;
     legend.classList.remove("behind");
     moreBtn.setAttribute("aria-expanded", "false");
-    if (restore && restoreFocus && document.contains(restoreFocus)) restoreFocus.focus();
-    else if (restore) moreBtn.focus();
+    if (restore) (restoreFocus && restoreFocus !== document.body && document.contains(restoreFocus) ? restoreFocus : moreBtn).focus();
   }
 
   // ---- legend ---------------------------------------------------------------------------------------------------
@@ -257,11 +265,13 @@ export function initLensDock(opts) {
       ${noDataHtml(l)}
       <div class="lg-meta"><span class="src">${sourceLine(l)}</span></div>
       <div class="lg-hint" aria-live="polite">Click a category to show only it</div>`;
-    legend.querySelector(".lg-close").onclick = () => opts.onPick(null);
+    legend.querySelector(".lg-close").onclick = () => { opts.onPick(null); moreBtn.focus(); };
     legend.classList.toggle("expanded", legendExpanded);
     legend.querySelector(".lg-more").onclick = () => {
       legendExpanded = !legendExpanded;
       renderLegend();
+      showBand();
+      legend.querySelector(".lg-more").focus();
     };
     legend.querySelector(".lg-pat").onclick = () => {
       setPatterns(!patternsOn());
@@ -316,7 +326,7 @@ export function initLensDock(opts) {
         <button class="icon-btn lg-close" aria-label="Turn the lens off (back to terrain)" title="Back to terrain">${icon("close", "✕", { size: 11 })}</button></div>
       <div class="desc">${esc(l.description || l.unit || "")}</div>
       ${noteHtml(l)}
-      <div class="lg-scale" role="slider" tabindex="0" aria-label="Highlight a range of ${esc(l.name)} values. Hover or drag; arrow keys move the highlight, Escape clears it."
+      <div class="lg-scale" role="slider" tabindex="0" aria-label="Highlight a range of ${esc(l.name)} values. Point or drag; arrow keys move the highlight, Escape clears it."
         aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
         <canvas class="lg-hist" aria-hidden="true"></canvas>
         <div class="ramp" style="background:linear-gradient(90deg, ${l.ramp.map(esc).join(",")})"><div class="band-mark" hidden></div></div>
@@ -325,13 +335,15 @@ export function initLensDock(opts) {
       ${noDataHtml(l)}
       ${l.unit ? `<div class="lg-unit">${esc(l.unit)}</div>` : ""}
       <div class="lg-meta">${hib}<span class="src">${l.unit ? `<span>${esc(l.unit)}</span> · ` : ""}${sourceLine(l)}</span></div>
-      <div class="lg-hint" aria-live="polite">Hover or drag the scale to show only that range</div>`;
-    legend.querySelector(".lg-close").onclick = () => opts.onPick(null);
+      <div class="lg-hint" aria-live="polite">${esc(SCALE_HINT())}</div>`;
+    legend.querySelector(".lg-close").onclick = () => { opts.onPick(null); moreBtn.focus(); };
     legend.classList.toggle("expanded", legendExpanded);
     legend.querySelector(".lg-more").onclick = () => {
       // Beside a docked dashboard the legend is a compact strip; this expands it (and remembers it for the session).
       legendExpanded = !legendExpanded;
       renderLegend();
+      showBand();
+      legend.querySelector(".lg-more").focus();
     };
     wireScale(legend.querySelector(".lg-scale"));
     drawHist();
@@ -386,7 +398,7 @@ export function initLensDock(opts) {
     if (!mark || !active) return;
     if (!band) {
       mark.hidden = true;
-      hint.textContent = "Hover or drag the scale to show only that range";
+      hint.textContent = SCALE_HINT();
       hint.classList.remove("on");
     } else {
       const a = Math.max(0, band[0]), b = Math.min(1, band[1]);

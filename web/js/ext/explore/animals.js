@@ -1,9 +1,13 @@
 // "Find the animals": a page for children. Big pictures to press; the map then shows where that animal has been seen,
 // and the parks where it has been seen can be visited. Everything on it is counted from nature.json (GBIF records).
 import { esc, int } from "../../format.js";
-import { icon } from "../../ui/icon.js";
 import { refocus } from "../../ui/infoPanel.js";
-import { pick, placeName } from "../../i18n/index.js";
+import { pick, placeName, placeOf } from "../../i18n/index.js";
+import { HOMES } from "../nature/homes.js";
+import { FACTS, STATUS } from "./animalFacts.js";
+import { closeButton, frameBox, frameIndia } from "./touch.js";
+
+const CORNER_KM = 700; // sightings within so small a part of India are shown close up
 
 export function setup(app, { opened }) {
   const el = document.createElement("section");
@@ -13,37 +17,78 @@ export function setup(app, { opened }) {
   el.setAttribute("aria-label", "Find the animals");
   el.setAttribute("aria-live", "polite");
   document.body.appendChild(el);
-  let isOpen = false, animals = [], parks = new Map();
-  const head = `<button type="button" class="icon-btn sc-close" data-close aria-label="Close (Esc)">${icon("close", "✕", { size: 12 })}</button>`;
+  let isOpen = false, animals = [], parks = new Map(), homes = new Map(), shown = [], animal = null; // animal: the one whose dots are on the map
+  const head = closeButton(["Close", "बंद करें"]);
 
   function menu() {
     app.pickers?.animal?.(null);
+    if (animal) frameIndia(app, el);
+    animal = app.state.onClick = null;
+    el.classList.remove("one");
+    delete el.dataset.animal;
     el.innerHTML = `${head}<h2>${pick("Find the animals", "जानवर खोजें")}</h2><p>${pick("Press an animal. The map shows where people have seen it.", "कोई जानवर चुनें। नक्शा दिखाएगा कि लोगों ने उसे कहां देखा है।")}</p>
       <div class="kd-grid">${animals.map((a) => `<button type="button" data-animal="${esc(a.id)}"><span aria-hidden="true">${a.sign}</span>${esc(placeName(a.name))}</button>`).join("")}</div>`;
     el.querySelector("[data-animal]")?.focus({ preventScroll: true });
   }
   async function show(id) {
-    const a = animals.find((x) => x.id === id), list = parks.get(id) || [];
-    app.home();
+    const a = animals.find((x) => x.id === id), list = parks.get(id) || [], home = homes.get(id) || [];
     await app.pickers?.animal?.(id);
     if (!isOpen) return;
-    const n = list.length, name = esc(placeName(a.name));
+    animal = a;
+    app.state.onClick = onClick; // the dots stay while the card speaks of them, whatever is tapped
+    const known = home.filter((p) => !list.some((q) => q.name === p.name));
+    const n = list.length, seen = list.slice(0, Math.max(3, 6 - known.length)), name = esc(placeName(a.name));
+    shown = [...seen, ...known];
+    const chips = (l) => `<div class="kd-parks">${l.map((p) => `<button type="button" class="chip" data-park="${shown.indexOf(p)}">${esc(placeOf(p.id, p.name))}</button>`).join("")}</div>`;
+    const f = FACTS[id], say = (pair) => pick(...pair);
+    // On a phone the panel takes a small part of the screen from here on (.one): the map is what is looked at.
+    el.classList.add("one");
     el.innerHTML = `${head}<h2><span aria-hidden="true">${a.sign}</span> ${name}</h2>
-      <p>${n ? pick(`People have seen it in ${int(n)} parks and sanctuaries of India. The dots on the map are the places.`, `लोगों ने इसे भारत के ${int(n)} उद्यानों और अभयारण्यों में देखा है। नक्शे के बिंदु वही जगहें हैं।`)
-        : pick("No park on this map has a record of it, but the dots show where people have seen it.", "इस नक्शे के किसी उद्यान में इसका रिकॉर्ड नहीं है, पर बिंदु दिखाते हैं कि लोगों ने इसे कहां देखा।")}</p>
-      ${n ? `<p><b>${pick("Fly to a park:", "किसी उद्यान पर चलें:")}</b></p>${list.slice(0, 6).map((p, i) => `<button type="button" class="wl-step" data-park="${i}"><span><b>${esc(placeName(p.name))}</b></span></button>`).join("")}` : ""}
+      ${f ? `<p>${say(f.fact)}</p><p class="kd-iucn ${f.iucn}">${say(STATUS[f.iucn])}. <span class="muted">(${pick("IUCN Red List", "IUCN लाल सूची")})</span></p>` : ""}
+      <div class="kd-spot" role="status"></div>
       <div class="sc-row"><button type="button" class="btn" data-menu>${pick("Another animal", "दूसरा जानवर")}</button></div>
-      <p class="muted">${pick("From sightings people reported since 2000 (GBIF). An animal can live where nobody has reported it.", "2000 से लोगों की दी गई सूचनाओं से (GBIF)। जहां किसी ने सूचना नहीं दी, वहां भी जानवर हो सकता है।")}</p>`;
+      ${n ? `<p><b>${pick("Fly to a park:", "किसी उद्यान पर चलें:")}</b></p>${chips(seen)}` : ""}
+      ${known.length ? `<p><b>${pick("Parks known for it:", "इसके लिए जाने जाने वाले उद्यान:")}</b></p>${chips(known)}` : ""}
+      <p>${n ? pick(`People have seen it in ${int(n)} ${n === 1 ? "park or sanctuary" : "parks and sanctuaries"} of India. The dots on the map are the places.`, `लोगों ने इसे भारत के ${int(n)} उद्यानों और अभयारण्यों में देखा है। नक्शे के बिंदु वही जगहें हैं।`)
+        : pick(`It is hard to see: only ${int(a.records)} sighting${a.records === 1 ? " is" : "s are"} on record here, outside the parks. The dots show where.`, `यह मुश्किल से दिखता है: यहां इसके केवल ${int(a.records)} रिकॉर्ड हैं, उद्यानों के बाहर। बिंदु वही जगहें दिखाते हैं।`)}</p>
+      <p class="muted">${pick("From sightings people reported since 2000 (GBIF). An animal can live where nobody has reported it.", "2000 से लोगों की दी गई सूचनाओं से (GBIF)। जहां किसी ने सूचना नहीं दी, वहां भी जानवर हो सकता है।")}${
+        f ? ` ${pick("The facts are from", "जानकारी यहां से:")} <a href="https://en.wikipedia.org/wiki/${f.wiki}" target="_blank" rel="noopener">${pick("Wikipedia", "विकिपीडिया")}</a>.` : ""}</p>`;
+    el.scrollTop = 0;
+    // An animal of one corner of India (the lion of Gir): go there, or a city's name covers its few dots.
+    const xs = a.cells.map((c) => c[0]), ys = a.cells.map((c) => c[1]), box = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+    if (a.cells.length && Math.max(box[2] - box[0], box[3] - box[1]) < CORNER_KM) frameBox(app, el, [box[0] - 120, box[1] - 120, box[2] + 120, box[3] + 120], app.isMobile() ? {} : { padLeft: el.offsetWidth + 24 });
+    else frameIndia(app, el);
     el.dataset.animal = id;
     el.querySelector("[data-menu]").focus({ preventScroll: true });
+  }
+  /** A tap on the map while an animal is shown: a dot tells its park (or its district), a park its name; anything else changes nothing. */
+  function onClick({ x, y, pointerType }) {
+    const near = (pointerType === "mouse" ? 14 : 24) / app.cam.scale, [mx, my] = app.cam.toWorld(x, y);
+    const [dot] = animal.cells.map((c) => [Math.hypot(c[0] - mx, c[1] - my), c]).filter(([km]) => km <= near).sort((a, b) => a[0] - b[0]);
+    const at = (px, py) => app.nature?.areasAt(px, py) || [];
+    const inside = at(mx, my), here = dot ? at(dot[1][0], dot[1][1]) : [];
+    // A dot stands for a square of about 20 km: the park of its middle, else the one tapped, else the nearest that has the animal.
+    const close = dot ? (parks.get(animal.id) || []).map((p) => [Math.hypot(p.x - dot[1][0], p.y - dot[1][1]), p]).filter(([km]) => km <= 30).sort((a, b) => a[0] - b[0])[0]?.[1] : null;
+    const park = [...here, ...inside].find((p) => p.animals.some((a) => a.id === animal.id)) || (dot ? close : inside[0]);
+    if (!dot && !park) return;
+    const c = app.w.grid.cellAt(...(dot ? dot[1] : [mx, my])), k = app.w.raw.county[c], o = app.w.raw.owner[c];
+    const where = [app.w.raw.counties[k]?.name, app.w.raw.states[o]?.name].filter(Boolean).map((n) => esc(placeName(n))).join(", ");
+    const seen = dot ? pick(`${int(dot[1][2])} sighting${dot[1][2] === 1 ? "" : "s"} at this dot.`, `इस बिंदु पर ${int(dot[1][2])} बार देखा गया।`) : "";
+    const spot = el.querySelector(".kd-spot");
+    spot.innerHTML = park ? `<p><b>${esc(placeOf(park.id, park.name))}</b>${where ? `<br>${where}` : ""}</p><p>${seen} <button type="button" class="chip" data-card="${esc(park.id)}">${pick("Open the park's card", "उद्यान का कार्ड खोलें")}</button></p>`
+      : `<p><b>${where}</b><br>${seen} ${pick("Outside the parks.", "उद्यानों के बाहर।")}</p>`;
+    el.scrollTop = Math.max(0, spot.offsetTop - 60);
+    // On a wide screen the card has room beside this one.
+    if (park && innerWidth > 1000) app.openSite("wildlife", park.id);
   }
   el.addEventListener("click", (e) => {
     const b = e.target.closest("button");
     if (!b) return;
     if ("close" in b.dataset) close();
     else if ("menu" in b.dataset) menu();
+    else if (b.dataset.card) { const id = b.dataset.card; if (innerWidth <= 1000) close(); app.openSite("wildlife", id, { fly: true, focus: true }); }
     else if (b.dataset.animal) show(b.dataset.animal);
-    else if (b.dataset.park) { const p = parks.get(el.dataset.animal)[+b.dataset.park]; app.fitBounds(p.x - 130, p.y - 130, p.x + 130, p.y + 130); }
+    else if (b.dataset.park) { const p = shown[+b.dataset.park]; frameBox(app, el, [p.x - 130, p.y - 130, p.x + 130, p.y + 130]); }
   });
   async function open() {
     opened();
@@ -60,7 +105,8 @@ export function setup(app, { opened }) {
     if (!d) { el.innerHTML = `${head}<p>${pick("The animals could not be loaded. Try again.", "जानवर लोड नहीं हुए। फिर कोशिश करें।")}</p>`; return; }
     animals = d.animals;
     const at = Object.fromEntries(d.area_columns.map((c, i) => [c, i]));
-    parks = new Map(animals.map((a) => [a.id, d.areas.filter((r) => r[at.animals].includes(a.id)).map((r) => ({ name: r[at.name], x: r[at.x], y: r[at.y] }))])); // largest first
+    parks = new Map(animals.map((a) => [a.id, d.areas.filter((r) => r[at.animals].includes(a.id)).map((r) => ({ id: r[at.id], name: r[at.name], x: r[at.x], y: r[at.y] }))])); // largest first
+    homes = new Map(animals.map((a) => [a.id, (HOMES[a.id] || []).map((n) => d.areas.find((r) => r[at.name] === n)).filter(Boolean).map((r) => ({ id: r[at.id], name: r[at.name], x: r[at.x], y: r[at.y] }))]));
     menu();
   }
   function close() {
@@ -68,8 +114,14 @@ export function setup(app, { opened }) {
     isOpen = false;
     if (el.contains(document.activeElement)) refocus(document.getElementById("btn-explore"));
     el.hidden = true;
+    animal = app.state.onClick = null;
     app.pickers?.animal?.(null);
     document.body.classList.remove("guide-on");
   }
-  return { open, close, get isOpen() { return isOpen; } };
+  /** Open it at one animal (the search box). */
+  async function showOne(id) {
+    await open();
+    if (isOpen && animals.some((a) => a.id === id)) await show(id);
+  }
+  return { open, close, show: showOne, get isOpen() { return isOpen; } };
 }

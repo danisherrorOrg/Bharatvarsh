@@ -29,6 +29,7 @@ import re
 from collections import Counter, defaultdict
 from pathlib import Path
 
+from .build.states import MOVED_2014
 from .core.paths import INTERIM, WEB_DATA
 
 # Density lens total vs the district population total. Tight because lenses.py uses the same
@@ -49,7 +50,7 @@ INDIA = {
     "state_names": [
         "Andaman and Nicobar Islands", "Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chandigarh", "Chhattisgarh",
         "Dadra and Nagar Haveli and Daman and Diu", "Delhi", "Goa", "Gujarat", "Haryana", "Himachal Pradesh",
-        "Jammu and Kashmir", "Jharkhand", "Karnataka", "Kerala", "Ladakh", "Lakshadweep", "Madhya Pradesh", "Maharashtra",
+        "Jammu and Kashmir", "Jharkhand", "Karnataka", "Keralam", "Ladakh", "Lakshadweep", "Madhya Pradesh", "Maharashtra",
         "Manipur", "Meghalaya", "Mizoram", "Nagaland", "Odisha", "Puducherry", "Punjab", "Rajasthan", "Sikkim", "Tamil Nadu",
         "Telangana", "Tripura", "Uttar Pradesh", "Uttarakhand", "West Bengal"],
     "no_gsdp": {"DH", "LD"},  # RBI has no GSDP for these two
@@ -836,7 +837,7 @@ def quality_district_people(r: Report, counties, pca: dict | None, published: li
     by_name = {(f"IN-{x[at['state']]}", x[at["name"]]): x for x in rows}
     gaps = []
     for p in published:
-        x = by_name.get((p["state"], p["district"]))
+        x = by_name.get((p["state"], official_names.district_name(p["state"], p["district"])))
         if x is None:
             wrong.append(f"no district {p['district']}")
         elif p["people"]:
@@ -970,7 +971,10 @@ def check_india(r: Report, docs: dict, ctx: dict | None, want: dict) -> None:
     by_state = Counter()
     for x in counted:
         by_state[x.get("state")] += x["population"] if is_num(x.get("population")) else 0
-    off = [s.get("abbr") for s in states if by_state[s.get("abbr")] != s.get("population")]
+    # The map's outline of Telangana still has the mandals that went to Andhra Pradesh in 2014 (build/states.py, PEOPLE_2011).
+    moved = {"TS": MOVED_2014, "AP": -MOVED_2014}
+    off = [s.get("abbr") for s in states if is_num(s.get("population"))
+           and by_state[s.get("abbr")] - s["population"] not in (0, moved.get(s.get("abbr"), 0))]
     if off:
         r.fail(f"India: a state's population is not the sum of its districts' for {_sample(off)}")
     people = total(counted, "population") or 1

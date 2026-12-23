@@ -1339,19 +1339,85 @@ it now paints itself again when Chrome drops its canvases (`web/js/render/recove
 - [ ] Noney's 2011 people: 36,671 here, 52,509 on Wikipedia without a source. Saitual and Khawzawl have no published count. Needs the District Census Handbook
       of Tamenglong or a state publication.
 - [ ] Soil lens: ISRIC SoilGrids did not answer on 2026-12-23 (Phase 15, "Climate and farming"). Try again before looking for another source.
-- [ ] README says to run `vercel link` after each `package`. That is no longer needed: `package` keeps the link now.
+- [x] README says to run `vercel link` after each `package`. That is no longer needed: `package` keeps the link now. (done 2026-12-23; `package` also writes
+      the `.vercelignore` that keeps `.env.local` out of a deploy)
 - [ ] Try "Send a picture" and the cards on a real phone.
 
-**Wishes**, not started and not decided
+**Wishes**, not decided
 
 - [ ] Browse heritage by period or dynasty
 - [ ] A list of stops for each circuit
 - [ ] More nearby places on a card
 - [ ] Mandi prices
 - [ ] Anaemia lens
-- [ ] A list of missed answers after the quiz
+- [x] A list of missed answers after the quiz (done 2026-12-23, Phase 17)
 
 **Done when:** the new version is live and looked at, and every item under "Still open" is done or dropped here with the reason.
+
+---
+
+## Phase 17: Twelve more simulated visitors
+
+The testers' reports: `docs/feedback/2026-12-23-round-1-findings.md` and `docs/feedback/2026-12-23-four-rounds.md`.
+
+Tested 2026-12-23 on the newest code in a cloud browser, not on the live site: 6.4/10 on average.
+
+- [x] Compare: the figures stayed faded after a place was picked. Two cities now also compare age, degrees, work and airport.
+- [x] Phones: the legend of a lens with categories covered two thirds of the screen. It is one row that scrolls; + shows the rest.
+- [x] Search: Ganges, GDP, UNESCO, Siachen, beaches, regions, the Tropic of Cancer, "literacy rate Bihar"; Hindi कुपोषण and गया जिला. What the map has
+      no data on (elections, crime, rents) is said, with the nearest thing (`web/js/app/topics.js`).
+- [x] Hindi names on the map for the cities that had none (297 of 468).
+- [x] Today's names of 26 districts, and Keralam (`pipeline/build/official_names.py`); the old names still find them.
+- [x] Rivers: the full length beside the mapped one, and one search result instead of three pieces (`pipeline/build/river_lengths.py`).
+- [x] Two waterfalls with a Russian and a Chinese name are left out.
+- [x] Animals: no more "seen in 0 protected areas"; the parks known for an animal are named apart from the records (`web/js/ext/nature/homes.js`).
+- [x] Energy: the country's installed capacity of 2026 beside the mapped sites of about 2019.
+- [x] Screen reader: a change of lens and the steps of a story are read out. "Near this place" scrolls into sight.
+- [x] Wishes: three trips in Guided stories, a quiz of the day, the missed answers after a quiz, an icon for the map to print.
+
+**Second test, twelve fresh simulated visitors, 2026-12-23: 6.8/10.** Fixed since:
+
+- [x] Hindi: all advisors, cards, City View, Compare and the print brief (`advisors.hi.js`, `cityview.hi.js`). Source names and many small temples, forts and
+      lakes have no Hindi yet.
+- [x] Compare takes two to four places, with CSV and sources. District cards show the state, India and the rank in the state.
+- [x] Keyboard and screen reader: focus follows what opens and closes, skip links, a heading, and every pick is announced.
+- [x] Facts: Vishnupad, Shipki La, Panchpatmali, the Tehri and Sardar Sarovar reservoirs, Vindhyachal and others (sources in `data/manual`).
+- [x] Energy: installed capacity by state and fuel of August 2026 (CEA).
+- [x] Cards for beaches, mountain ranges, regions, peoples, soils and 87 Ramsar wetlands; fuller river cards; district names on the map.
+- [x] Quiz: easy level, peaks and passes. Print one state. Animal facts with IUCN status.
+- [ ] 16 Ramsar wetlands and Khambatki Ghat have no sourced position. The rings of peoples and soils are placed roughly.
+
+**Third test, twelve new simulated visitors, 2026-12-23: 6.8/10 again,** with other problems than before. Fixed since:
+
+- [x] Search: both Hindi spellings of every district, 50 hill stations and small towns (Manali, McLeod Ganj), peoples, passes and islands; famous places
+      first, Enter does not open a weak guess, and two places give the straight-line distance.
+- [x] Facts: published lengths of mountain ranges, what 29 passes join, nine more rivers, Idukki Dam, the two areas of Wular and Chilika. A chariot in
+      Bangladesh that was listed under Meghalaya is gone.
+- [x] Compare: no rows lost when a state joins districts; languages and state income for cities; CEA power; a printed table.
+- [x] State cards: sights, beaches, parks, rivers, wetlands, passes and peoples. District cards: crops, rain and rivers first.
+- [x] Advisors: the coal column, CSV of the power tables, Explorer rows by keyboard, short CSV headers, no ranking of cities by a shared-out GSDP.
+- [x] Brief: date, notes, neighbours, state and India figures. Map to print: smaller rivers of a state, always one page.
+- [x] Animal and mines quizzes, quiz of one state's districts; animal dots open their park; Back closes what is open.
+- [x] Bengaluru on the first view, names under all icons, spoken lens values, the pin clear of the card.
+- [ ] No source found for the best months of each state, nor for the positions of Kufri, Mawlynnong, Guptkashi, Chopta and Yelagiri.
+- [ ] A soil map (Phase 15, item 42), route planning, and Hindi names of many small rivers and monuments.
+
+**Fourth test, twelve new simulated visitors, 2026-12-23: 7.3/10.** Fixed since (not yet tested by new visitors):
+
+- [x] Telangana and Andhra Pradesh have the people of their borders since 2014 (3,50,03,674 and 4,95,77,103). Districts and shares stay on the map's
+      outline, and the cards say so. The growth to 2026 is worded as a projection.
+- [x] Energy: the site search knows states, so no power plant is lost from the list or its CSV; coal and gas totals from the CEA.
+- [x] The tooltip shows the district's own figure, as its panel does. Density says it is by the map's area.
+- [x] Search: Amer Fort, Kalka Shimla, hill stations, crops in Hindi, animals open their card, Char Dham lists its temples; 12 more peoples; tiger reserves.
+- [x] Vizag's airport: the traffic of 2024-25 was at the old airport. Dam cards agree with their reservoirs.
+- [x] Bigger text no longer pushes the menu off the screen, and reaches City View. The site's name is on the page.
+- [x] Lists on the cards have "Show all"; map switches for mines, passes and Ramsar wetlands; the brief lists every neighbour and the district's mines.
+- [x] Stories and map moves by keyboard; quiz answers name the mine or animal and show both places; short citations have the year of the data.
+- [ ] Smooth outlines on the map to print: needs a simplified geoBoundaries file (states and districts, perhaps 250 KB) built where `data/raw` exists.
+- [ ] District figures on Andhra Pradesh's and Telangana's borders of today: needs the census table of the mandals moved in 2014.
+- [ ] The Census's own density of each district: no source found with all of them.
+
+**Done when:** a new round of simulated visitors has tried it and what they find is fixed or written down here.
 
 ---
 

@@ -127,11 +127,11 @@ uv run python -m pipeline package      # → bharatvarsh.zip: one file to upload
 links to the source code on GitHub, https://github.com/danisherrorOrg/Bharatvarsh. If you host it at another address,
 put that address in `web/index.html` (the social-card tags), in `SITE_URL` in `web/js/app/share.js` (printed on share images) and in
 `web/dev/trailer/storyboard.js`, and package again. The live site is on Vercel, deployed by hand
-from the package (Vercel keeps its own files there, so link again after each `package`):
+from the package (Vercel keeps its own files there; `package` leaves them, and writes a `.vercelignore` so that its login token is not uploaded):
 
 ```bash
 cd dist/bharatvarsh
-vercel link --yes --project bharatvarsh
+vercel link --yes --project bharatvarsh   # only the first time: `package` keeps the link
 vercel deploy --prod
 ```
 
@@ -343,7 +343,7 @@ The map is drawn to be fun, but the numbers are real, so it is worth knowing whe
   count but not exact (within 9% where a count is published, but Noney's is given as 52,509 and is 36,671 here): Manipur: Noney, Tamenglong; Mizoram: Aizawl, Champhai, Hnahthial, Khawzawl, Lunglei, Saitual; Tamil Nadu: Tenkasi,
   Tirunelveli; Telangana: Adilabad, Bhadradri, Jangaon, Jayashankar, Karimnagar, Khammam, Komaram Bheem, Mahabubabad,
   Mahabubnagar, Mancherial, Medak, Mulugu, Nagarkurnool, Narayanpet, Peddapalli, Rajanna Sircilla, Rangareddy,
-  Sangareddy, Siddipet, Vikarabad, Warangal (R), Warangal (U).
+  Sangareddy, Siddipet, Vikarabad, Hanumakonda, Warangal.
 - **A district's or city's Gold says nothing about how rich it is.** GSDP is published by state. Below that, it is the state's figure
   shared out by population, so every place in a state has the same GSDP per person.
 - **A city's industries are its districts' industries.** The census tabulates them by district, so a city gets the urban mix

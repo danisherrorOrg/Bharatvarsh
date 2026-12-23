@@ -1,7 +1,7 @@
 // Transport: railway stations (Wikidata), metro systems (OpenStreetMap) and the smaller ports and fishing harbours
 // (OpenStreetMap, Wikidata), drawn over the hexes. Data: transport.json, loaded after the first frame. The rail links, the
 // twelve Major Ports and the airports are ext/layers' (infrastructure.json).
-import { pick } from "../../i18n/index.js";
+import { pick, placeOf } from "../../i18n/index.js";
 import { esc, int } from "../../format.js";
 import { LABEL_FONT } from "../../world.js";
 import { PRIO, weight } from "../../render/labels.js";
@@ -43,7 +43,7 @@ function drawSign(ctx, text, x, y, size) {
 }
 
 function stationTip(s, stateName) {
-  return [`<b>${esc(s.name)}</b> ${muted(`Railway station · ${esc(s.code)}`)}`, esc(stateName || ""),
+  return [`<b>${esc(placeOf(s.id, s.name))}</b> ${muted(`${pick("Railway station", "रेलवे स्टेशन")} · ${esc(s.code)}`)}`, esc(stateName || ""),
     `<span class="muted">${pick(`Has an article in ${int(s.sitelinks)} Wikipedia${s.sitelinks === 1 ? "" : "s"} · Wikidata`, `${int(s.sitelinks)} विकिपीडिया में लेख · विकिडेटा`)}</span>`].filter(Boolean).join("<br>");
 }
 
@@ -55,7 +55,7 @@ function lineTip(l) {
 }
 
 function harbourTip(h, stateName) {
-  return [`<b>${esc(h.name)}</b> ${muted(HARBOUR_KIND[h.kind] || "Harbour")}`, esc(stateName || ""),
+  return [`<b>${esc(placeOf(h.id, h.name))}</b> ${muted(HARBOUR_KIND[h.kind] || "Harbour")}`, esc(stateName || ""),
     muted(h.id.startsWith("Q") ? "Wikidata" : "© OpenStreetMap contributors")].filter(Boolean).join("<br>");
 }
 
@@ -136,7 +136,7 @@ export function makeTransportLayers(m, on, stateName = () => "") {
       if (o.Rpx < 10 || o.lens) return;
       for (const [s, x, y] of shown) {
         if (o.Rpx < 20 && s.sitelinks < 5) continue; // far out, only the best known are named
-        o.labels.add({ text: s.name, x: x + size * 0.8, y, align: "left", size: 10, font: `${s.sitelinks >= 8 ? "700" : "600"} 10px ${LABEL_FONT}`,
+        o.labels.add({ text: s.name, said: placeOf(s.id, s.name), x: x + size * 0.8, y, align: "left", size: 10, font: `${s.sitelinks >= 8 ? "700" : "600"} 10px ${LABEL_FONT}`,
           fill: "#e6eeff", stroke: "rgba(14,24,48,.75)", prio: PRIO.STATION + weight(s.sitelinks, 40) });
       }
     },
@@ -168,7 +168,7 @@ export function makeTransportLayers(m, on, stateName = () => "") {
       }
       if (o.Rpx < 24) return;
       for (const [h, x, y] of shown) {
-        o.labels.add({ text: h.name, x, y: y + size * 0.7 + 6, size: 10, font: `600 10px ${LABEL_FONT}`,
+        o.labels.add({ text: h.name, said: placeOf(h.id, h.name), x, y: y + size * 0.7 + 6, size: 10, font: `600 10px ${LABEL_FONT}`,
           fill: "#e4f1ff", stroke: "rgba(10,28,48,.8)", prio: PRIO.HARBOUR });
       }
     },

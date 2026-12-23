@@ -1,7 +1,7 @@
 // "Explore": ways into the map beside looking around it. A menu in the top bar opens
 //   stories.js  short guided tours, step by step              #story=ganga.2
 //   quiz.js     find the state, district or city              (no link: every game is new)
-//   compare.js  two places side by side                       #compare=s:JK,s:KL
+//   compare.js  two to four places side by side               #compare=s:MH,s:TN,s:KL
 //   split.js    two lenses with a divider to drag             #lens=literacy&lens2=mpi_poor
 //   animals.js  for children: where each animal has been seen   (no link; #animal=tiger shows one)
 //   printMap.js a white outline map, with names or blank      (no link)
@@ -18,12 +18,12 @@ import * as animals from "./animals.js";
 import * as printMap from "./printMap.js";
 
 const ITEMS = [
-  { id: "stories", icon: "pedia", name: "Guided stories", text: "Follow the Ganga, chase the monsoon, climb the peaks.", mod: stories },
-  { id: "quiz", icon: "help", name: "Quiz: find the place", text: "Ten questions on states, cities, rivers, parks and more.", mod: quiz },
-  { id: "compare", icon: "l-sex-ratio", name: "Compare two places", text: "Any two states, districts or cities, side by side.", mod: compare },
+  { id: "stories", icon: "pedia", name: "Guided stories", text: "Trips and tales: the Ganga, the Golden Triangle, the monsoon.", mod: stories },
+  { id: "quiz", icon: "help", name: "Quiz: find the place", text: "Ten questions on states, cities, rivers, peaks and more.", mod: quiz },
+  { id: "compare", icon: "l-sex-ratio", name: "Compare places", text: "Two to four states, districts or cities, side by side.", mod: compare },
   { id: "split", icon: "layers", name: "Two lenses side by side", text: "Drag a line between, say, literacy and poverty.", mod: split },
   { id: "animals", icon: "l-forest", name: "Find the animals", text: "For children: press an animal, see where it has been seen.", mod: animals },
-  { id: "print", icon: "copy", name: "Map to print", text: "A white outline map for a class, with names or blank.", mod: printMap },
+  { id: "print", icon: "print", name: "Map to print", text: "A white outline map of India or a state, with names or blank.", mod: printMap },
 ];
 
 export function install(app) {
@@ -87,4 +87,14 @@ export function install(app) {
   window.addEventListener("hashchange", () => { if (parts.get("quiz").isOpen) parts.get("quiz").close(); });
   app.on("mode", ({ name }) => { if (name) closeOthers(null); }); // the City View and the advisors take the screen
   app.explore = Object.fromEntries(parts);
+  /** Something else was picked in the search box: what speaks of the last place closes. */
+  app.explore.leave = () => { for (const id of ["stories", "animals"]) if (parts.get(id).isOpen) parts.get(id).close(); };
+  /** The open panels that the address does not name: Back closes them (app/api.js). */
+  const page = { get isOpen() { return Boolean(document.getElementById("brief")); }, close: () => document.querySelector("#brief [data-close]")?.click() }; // a page to print, any
+  app.explore.loose = () => (page.isOpen ? [page] : ["quiz", "animals", "stories"].map((id) => parts.get(id)).filter((p) => p.isOpen && !p.inStory));
+  // They and the Almanac show by a class of the page or by coming and going in it.
+  const seen = new MutationObserver(() => app.hash.panels());
+  seen.observe(document.body, { attributes: true, attributeFilter: ["class"], childList: true });
+  const almanac = document.getElementById("pedia");
+  if (almanac) seen.observe(almanac, { attributes: true, attributeFilter: ["hidden", "class"] });
 }

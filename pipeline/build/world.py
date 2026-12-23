@@ -18,6 +18,7 @@ from pathlib import Path
 from ..core.geo import ALBERS_INDIA, MAP_BBOX, MapProjection, Shape, ShapeIndex
 from ..core.hexgrid import SQRT3, HexGrid
 from ..core.store import load_interim, save_interim, write_web
+from . import official_names
 
 REQUIRES = ["india_boundaries", "natural_earth", "etopo", "worldcover"]
 PRODUCES = ["_world", "world.json"]
@@ -665,7 +666,7 @@ def build() -> None:
         "cover": cover_table,
         "notes": {"water": WATER_NOTE, "relief": RELIEF_NOTE, "cover": COVER_NOTE.replace("{points}", str(len(lattice)))},
     }
-    states_out = [{"code": s["code"], "abbr": s["abbr"], "name": s["name"], "type": s["type"]} for s in states]
+    states_out = [{"code": s["code"], "abbr": s["abbr"], "name": official_names.state_name(s["code"], s["name"]), "type": s["type"]} for s in states]
     write_web(
         "world.json",
         {
@@ -685,7 +686,7 @@ def build() -> None:
             "pct": pct,
             "tables": tables,
             "states": states_out,
-            "counties": [{"code": c["code"], "name": c["name"], "state": c["state_code"]} for c in counties],
+            "counties": [{"code": c["code"], "name": official_names.district_name(c["state_code"], c["name"]), "state": c["state_code"]} for c in counties],
             "rivers": rivers,
         },
     )

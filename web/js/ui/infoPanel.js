@@ -1,5 +1,6 @@
 // Shared building blocks for the city and state panels (both render into #city-panel).
 import { compact, esc, int, money, pct, yieldCounts, yieldValue } from "../format.js";
+import { pick } from "../i18n/index.js";
 import { icon, glyph } from "./icon.js";
 
 // Industry → a "district" glyph: SVG icons i-<key> from icons.js; these emoji are only the fallback.
@@ -36,9 +37,10 @@ export function statRow(ic, fallback, label, v, nv, fmt, higherIsGood) {
   if (v != null && nv != null && nv !== 0) {
     const ratio = v / nv;
     const cls = Math.abs(ratio - 1) < 0.03 || higherIsGood == null ? "" : (higherIsGood ? ratio >= 1 : ratio <= 1) ? "good" : "bad";
-    // Within 3% of the India value reads as level: no arrow, no colour (the colour uses the same band).
-    const arrow = Math.abs(ratio - 1) < 0.03 ? "≈" : ratio > 1 ? "▲" : "▼";
-    cmp = `<span class="cmp ${cls}">${arrow} India ${fmt(nv)}</span>`;
+    // Within 3% of the India value reads as level: words, no arrow and no colour (the colour uses the same band).
+    const arrow = ratio > 1 ? "▲" : "▼";
+    // ("≈" is kept for estimates, so a level value is said in words)
+    cmp = `<span class="cmp ${cls}">${Math.abs(ratio - 1) < 0.03 ? `about the same as India (${fmt(nv)})` : `${arrow} India ${fmt(nv)}`}</span>`;
   }
   return `<div class="stat-row"><span class="sl">${icon(ic, fallback, { size: 14 })}${esc(label)}</span><span><b>${fmt(v)}</b>${cmp}</span></div>`;
 }
@@ -47,11 +49,11 @@ export function statRow(ic, fallback, label, v, nv, fmt, higherIsGood) {
 export function people(o, n) {
   const ratio = (x) => (x == null ? "–" : Math.round(x).toLocaleString("en-IN"));
   const rows = [
-    statRow("l-degrees", "📖", "Literacy (age 7+)", o.literacy, n.literacy, (x) => pct(x), true),
-    statRow(null, "⚖️", "Females per 1,000 males", o.sex_ratio, n.sex_ratio, ratio, null),
-    o.urban_share != null ? statRow(null, "🏙️", "Urban share", o.urban_share, n.urban_share, (x) => pct(x), null) : "",
-    statRow(null, "🪪", "Scheduled Castes", o.sc_share, n.sc_share, (x) => pct(x), null),
-    statRow(null, "🪪", "Scheduled Tribes", o.st_share, n.st_share, (x) => pct(x), null),
+    statRow("l-literacy", "📖", "Literacy (age 7+)", o.literacy, n.literacy, (x) => pct(x), true),
+    statRow("l-sex-ratio", "⚖️", "Females per 1,000 males", o.sex_ratio, n.sex_ratio, ratio, null),
+    o.urban_share != null ? statRow("l-developed", "🏙️", "Urban share", o.urban_share, n.urban_share, (x) => pct(x), null) : "",
+    statRow("l-sc", "🪪", "Scheduled Castes", o.sc_share, n.sc_share, (x) => pct(x), null),
+    statRow("l-st", "🪪", "Scheduled Tribes", o.st_share, n.st_share, (x) => pct(x), null),
   ];
   if (o.population_2026 != null) {
     rows.push(statRow("pop", "👥", "Population 2026 ≈ (projected)", o.population_2026, null, int, null));
@@ -80,8 +82,8 @@ export function industries(o, nation, limit = 0) {
       const lq = nShare > 0 ? share / nShare : 1;
       const lqs = lq < 0.1 ? "<0.1" : lq.toFixed(1); // "×0.0" would read as "none"
       const tip = `Share of jobs is ${lqs}× India's share`;
-      const badge = lq >= 1.3 ? `<span class="lq hi" title="${esc(tip)}">×${esc(lqs)}</span>`
-        : lq <= 0.6 ? `<span class="lq lo" title="${esc(tip)}">×${esc(lqs)}</span>` : "";
+      const badge = lq >= 1.3 ? `<span class="lq hi" title="${esc(tip)}">×${esc(lqs)} <small>all India</small></span>`
+        : lq <= 0.6 ? `<span class="lq lo" title="${esc(tip)}">×${esc(lqs)} <small>all India</small></span>` : "";
       return `<div class="ind"><span aria-hidden="true">${icon(`i-${k}`, DISTRICT_ICON[k] || "•")}</span>
         <span>${esc(nation.industries?.[k] || k)}${badge}</span><span class="n">${compact(v)} · ${pct(share, 0)}</span>
         <div class="bar"><i style="width:${(share / maxShare) * 100}%;background:${lq >= 1.3 ? "#9fd76a" : "#c9a45c"}"></i></div></div>`;
@@ -96,7 +98,7 @@ export const gdpRow = (o) =>
         o.gdp_year ? ` (${o.gdp_year})` : ""}</span><span><b>${o.gdp_estimated ? "≈ " : ""}${money(o.gdp)}</b></span></div>`
     : "";
 
-// " · ▲ 17.6% since 2011" from growth / growth_years (states and the nation; projections), compared with India.
+// " · ≈ +17.6% by 2026, projected" from growth / growth_years (states and the nation; projections), compared with India.
 // Empty when growth is missing (null means "not measured", never zero).
 export function growthSpan(o, n = null) {
   if (!Number.isFinite(o?.growth)) return "";
@@ -106,8 +108,8 @@ export function growthSpan(o, n = null) {
   const india = Number.isFinite(n?.growth) ? ` (India ${p(n.growth)})` : "";
   const tip = `≈ Projected population change ${period} (NCP/MoHFW projections): ${p(o.growth)}${india}`;
   const cls = o.growth >= 0 ? "good" : "bad";
-  return ` · <span class="growth ${cls}" title="${esc(tip)}">${o.growth >= 0 ? "▲" : "▼"} ${Math.abs(o.growth * 100).toFixed(1)}%${
-    yrs ? ` <span class="since">since ${yrs[0]}</span>` : ""}</span>`;
+  return ` · <span class="growth ${cls}" title="${esc(tip)}">≈ ${p(o.growth)} <span class="since">${
+    yrs ? pick(`by ${yrs[1]}, projected`, `${yrs[1]} तक, अनुमानित`) : pick("projected", "अनुमानित")}</span></span>`;
 }
 
 export const popLine = (o, extra = "") =>
@@ -120,7 +122,8 @@ export const popLine = (o, extra = "") =>
 export function showPanel(spec) {
   const panel = panelEl();
   panel.dataset.kind = spec.kind;
-  panel.setAttribute("aria-label", `${spec.kind === "state" ? "State" : "City"}: ${spec.title}`);
+  const had = !panel.hidden && panel !== document.activeElement && panel.contains(document.activeElement); // its button goes with the old contents
+  panel.setAttribute("aria-label", `${spec.kindLabel || (spec.kind === "state" ? "State" : "City")}: ${spec.title}`);
   panel.innerHTML = `
     <div class="sheet-grip" aria-hidden="true"></div>
     <div class="cp-bar"><span class="cp-bar-name" aria-hidden="true">${esc(spec.title)}</span><button class="icon-btn cp-close" aria-label="Close panel (Esc)">${icon("close", "✕", { size: 13 })}</button></div>
@@ -148,6 +151,10 @@ export function showPanel(spec) {
     spec.onPedia?.();
   };
   spec.wire?.(panel);
+  if (had) {
+    panel.tabIndex = -1;
+    panel.focus({ preventScroll: true });
+  }
 }
 
 let opener = null; // what had the focus when the panel opened

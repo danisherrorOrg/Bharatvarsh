@@ -11,10 +11,32 @@ export const UI_HI = {
   "28 states": "28 राज्य", "8 union territories": "8 केंद्र शासित प्रदेश", "Link copied to the clipboard": "लिंक कॉपी हो गया",
 
   // explore menu
-  "Guided stories": "कहानियां", "Follow the Ganga, chase the monsoon, climb the peaks.": "गंगा के साथ चलें, मानसून का पीछा करें, चोटियां चढ़ें।",
+  "Guided stories": "कहानियां", "Trips and tales: the Ganga, the Golden Triangle, the monsoon.": "यात्राएं और कहानियां: गंगा, स्वर्णिम त्रिकोण, मानसून।",
   "Quiz: find the place": "प्रश्नोत्तरी: जगह खोजें", "Ten questions on states, districts or cities.": "राज्यों, ज़िलों या शहरों पर दस प्रश्न।",
-  "Compare two places": "दो जगहों की तुलना", "Any two states, districts or cities, side by side.": "कोई भी दो राज्य, ज़िले या शहर, साथ-साथ।",
+  "Compare places": "जगहों की तुलना", "Two to four states, districts or cities, side by side.": "दो से चार राज्य, ज़िले या शहर, साथ-साथ।", "The figures": "आंकड़े",
+  "Ten questions on states, cities, rivers, peaks and more.": "राज्यों, शहरों, नदियों, चोटियों और दूसरी जगहों पर दस सवाल।", "A white outline map of India or a state, with names or blank.": "भारत या किसी राज्य का सफ़ेद रेखा मानचित्र, नामों के साथ या खाली।",
+  Peaks: "चोटियां", "Easy: the great rivers": "आसान: बड़ी नदियां", "Ganga, Yamuna, Narmada and more; anywhere along the river counts": "गंगा, यमुना, नर्मदा और दूसरी; नदी के साथ कहीं भी सही है",
+  "Easy: the famous cities": "आसान: मशहूर शहर", "Delhi, Mumbai, Kolkata and more; within 120 km counts": "दिल्ली, मुंबई, कोलकाता और दूसरे; 120 किमी के भीतर सही है",
+  "Mountain passes": "दर्रे", "The best-known ones; within 75 km counts": "सबसे जाने-माने; 75 किमी के भीतर सही है",
+  "Compare two places": "दो जगहों की तुलना","Any two states, districts or cities, side by side.": "कोई भी दो राज्य, ज़िले या शहर, साथ-साथ।",
   "Two lenses side by side": "दो लेंस साथ-साथ", "Drag a line between, say, literacy and poverty.": "साक्षरता और ग़रीबी जैसे दो नक्शों के बीच रेखा खींचें।",
+  "Find a place where people have seen the lion, the rhino and more": "वह जगह खोजें जहां लोगों ने शेर, गैंडा और दूसरे जानवर देखे हैं", "Mines and oil": "खदानें और तेल", "Coal, iron, gold and more; within 75 km of any of them counts": "कोयला, लोहा, सोना और दूसरे; किसी एक के 75 किमी के भीतर सही",
+  "At a glance": "एक नज़र में", "IT and communication (share of workers)": "IT और संचार (कामगारों में हिस्सा)", "Finance, property and professional work (share of workers)": "वित्त, संपत्ति और पेशेवर काम (कामगारों में हिस्सा)",
+  "Factories, workshops and mines (share of workers)": "कारख़ाने, कार्यशालाएं और खदानें (कामगारों में हिस्सा)", "Trade (share of workers)": "व्यापार (कामगारों में हिस्सा)", "State income per person": "राज्य की प्रति व्यक्ति आय",
+  "Power plants on the map": "नक्शे पर दिखाए गए बिजलीघर", "Power capacity the state can draw on": "राज्य को मिलने वाली बिजली क्षमता",
+  "… of it coal and lignite": "… इसमें कोयला और लिग्नाइट", "… of it gas and diesel": "… इसमें गैस और डीज़ल", "… of it nuclear": "… इसमें परमाणु", "… of it large hydro": "… इसमें बड़ी पनबिजली", "… of it solar, wind and other renewables": "… इसमें सौर, पवन और दूसरी अक्षय ऊर्जा",
+  "Median age": "मध्य आयु", "Aged 15 to 29": "आयु 15 से 29", "Work in offices, IT and finance": "दफ़्तर, IT और वित्त में काम", "Work in factories and workshops": "कारख़ानों और कार्यशालाओं में काम",
+  "Work in trade": "व्यापार में काम", "Airport passengers a year": "हवाई अड्डे के सालाना यात्री", "Half of the people are younger than this": "आधे लोग इससे कम उम्र के हैं", "Share of the people": "लोगों में हिस्सा",
+  "Share of the people of 25 and over with a degree": "25 साल और उससे बड़े लोगों में डिग्री वालों का हिस्सा", "Share of the workers": "काम करने वालों में हिस्सा", "The busiest airport within 60 km of the city": "शहर से 60 किमी के भीतर का सबसे व्यस्त हवाई अड्डा",
+  "Industry workers, with construction": "उद्योग के कामगार, निर्माण सहित", "the mix of work of the district the city is in": "शहर जिस ज़िले में है, उसके काम का मेल", "added up from its districts": "इसके ज़िलों को जोड़कर", "its district's": "इसके ज़िले का", "The busiest airport within 60 km of the city; the distance is a straight line from the city's centre": "शहर से 60 किमी के भीतर का सबसे व्यस्त हवाई अड्डा; दूरी शहर के केंद्र से सीधी रेखा में है",
+  "≈ the mix of work of the district the city is in": "≈ शहर जिस ज़िले में है, उसके काम का मेल",
+  "Known home of:": "इनका जाना-माना घर:", "Animals seen or known here:": "यहां देखे या जाने गए जानवर:", "few sightings on record": "कम रिकॉर्ड",
+  "© OpenStreetMap contributors; length from Wikipedia": "© OpenStreetMap योगदानकर्ता; लंबाई विकिपीडिया से",
+  "Installed capacity today": "आज की स्थापित क्षमता", "The whole country, 2026": "पूरा देश, 2026", "Coal and lignite": "कोयला और लिग्नाइट", "Hydro, large and small": "जलविद्युत, बड़ी और छोटी", "Biomass and waste": "बायोमास और कचरा",
+  "Every power plant, small ones and rooftop solar too. The sites on the map below come from an older list (about 2019), so solar and wind there are far smaller.": "हर बिजलीघर, छोटे और छतों के सौर पैनल भी। नीचे नक्शे के बिजलीघर एक पुरानी सूची (लगभग 2019) के हैं, इसलिए वहां सौर और पवन बहुत कम हैं।",
+  "Sources: Ministry of New and Renewable Energy, 30 November 2026; coal and gas: Central Electricity Authority, 31 August 2026. The table by state below is all of August, so its total is a little smaller.": "स्रोत: नवीन और नवीकरणीय ऊर्जा मंत्रालय, 30 नवंबर 2026; कोयला और गैस: केंद्रीय विद्युत प्राधिकरण, 31 अगस्त 2026। नीचे राज्यों की तालिका पूरी अगस्त की है, इसलिए उसका जोड़ थोड़ा कम है।",
+  "People per km², by the map's area": "प्रति वर्ग किमी लोग, नक्शे के क्षेत्रफल से", "Power stations": "बिजलीघर", "Big industry": "बड़े उद्योग",
+  "Power sites on the map": "नक्शे के बिजलीघर", "Mapped sites above thresholds, about 2019": "सीमा से ऊपर के बिजलीघर, लगभग 2019",
   States: "राज्य", Cities: "शहर", Districts: "ज़िले", "All 28 states and the larger territories": "सभी 28 राज्य और बड़े केंद्र शासित प्रदेश",
   "The 60 biggest; within 75 km counts": "60 सबसे बड़े; 75 किमी के भीतर सही", "The hard one: its state is given": "कठिन: राज्य बताया जाता है",
   "Bars compare the two values of a row with each other. ≈ marks an estimate: a city's or district's GSDP is its state's, shared out by people. The small year is when it was measured. Hover a row for what it measures.":
@@ -28,7 +50,7 @@ export const UI_HI = {
   Capitals: "राजधानियां", Towns: "कस्बे", Heritage: "धरोहर", Wonders: "अजूबे", Roads: "सड़कें", Railways: "रेलमार्ग", Stations: "स्टेशन", Metro: "मेट्रो", Airports: "हवाई अड्डे",
   Ports: "बंदरगाह", Harbours: "छोटे बंदरगाह", "Water bodies": "जलाशय और नदियां", Dams: "बांध", Mountains: "पहाड़", Forests: "वन", "Protected areas": "संरक्षित क्षेत्र",
   Wildlife: "वन्यजीव", "Zoos and gardens": "चिड़ियाघर और उद्यान", "Power plants": "बिजलीघर",
-  "Hover or drag the scale to show only that range": "केवल वह सीमा दिखाने के लिए पैमाने को छुएं या खींचें", "Click a category to show only it": "केवल वही दिखाने के लिए श्रेणी पर क्लिक करें",
+  "Point at the scale, drag along it or use the arrow keys, to show only that range": "केवल वह सीमा दिखाने के लिए पैमाने पर जाएं, उस पर खींचें या तीर वाली कुंजियां दबाएं", "Click a category to show only it": "केवल वही दिखाने के लिए श्रेणी पर क्लिक करें",
   "Census 2011, the newest census: these are 2011 figures.": "2011 की जनगणना, जो सबसे नई है: ये 2011 के आंकड़े हैं।",
   "The census's own figures.": "जनगणना के अपने आंकड़े।", "Read the full description": "पूरा विवरण पढ़ें", "Show less": "कम दिखाएं",
   "▲ Higher is better": "▲ ज़्यादा बेहतर", "▲ Higher is worse": "▲ ज़्यादा बुरा",
@@ -80,7 +102,9 @@ export const UI_HI = {
   "Start here": "यहां से शुरू करें", "Open a city": "एक शहर खोलें", "See Mumbai's people, work and industries. Or click any city or place.": "मुंबई के लोग, काम और उद्योग देखें। या किसी भी शहर या जगह पर क्लिक करें।",
   "Colour the map": "नक्शे को रंगें", "Show literacy by district. More maps are under Lenses.": "ज़िलों की साक्षरता देखें। और नक्शे लेंस में हैं।", "Follow a story": "एक कहानी देखें",
   "Travel down the Ganga, step by step. More under Explore.": "कदम-कदम गंगा के साथ चलें। और कहानियां खोजबीन में।",
-  "Compare states and cities": "राज्यों और शहरों की तुलना करें", "The Advisors have charts, rankings and tables.": "सलाहकारों के पास चार्ट, क्रम और तालिकाएं हैं।",
+  "Compare states and cities": "राज्यों और शहरों की तुलना करें", "Two to four, side by side. Charts and rankings are under Advisors.": "दो से चार, साथ-साथ। चार्ट और क्रम सलाहकारों के पास हैं।",
+  "Skip to the map": "सीधे नक्शे पर जाएं", "Skip to the search": "सीधे खोज पर जाएं", "Bharatvarsh: a map of India": "भारतवर्ष: भारत का नक्शा", "all India": "पूरा भारत", "urban India": "शहरी भारत", "×urban India": "×शहरी भारत", "×N all India": "×N पूरा भारत",
+  "Languages (census groups)": "भाषाएं (जनगणना के समूह)", "Biggest single mother tongue": "सबसे बड़ी एक मातृभाषा",
   "1 lakh = 1,00,000 and 1 crore (cr) = 1,00,00,000. People and workers are from the 2011 census, the newest. ≈ marks an estimate.": "लोगों और कामगारों के आंकड़े 2011 की जनगणना के हैं, जो सबसे नई है। ≈ अनुमान का चिह्न है।",
   Controls: "नियंत्रण", Move: "चलें", Panels: "पैनल", "Pan the map": "नक्शा खिसकाएं", "Zoom in and out": "पास और दूर", "Zoom in on a spot": "एक जगह को पास से देखें", "Show the welcome card": "स्वागत कार्ड दिखाएं",
   Compass: "कंपास", "Stories, a quiz, two places or two lenses side by side": "कहानियां, प्रश्नोत्तरी, दो जगहें या दो लेंस साथ-साथ",
@@ -214,7 +238,7 @@ export const UI_HI = {
   "Flood severity index": "बाढ़ गंभीरता सूचकांक",
   "Industry workers": "उद्योग के कामगार",
   "Arts & service workers": "कला और सेवा के कामगार",
-  "Industry districts": "औद्योगिक ज़िले",
+  "Industry districts": "औद्योगिक इलाक़े",
   "Main workers (B-04)": "मुख्य कामगार (B-04)",
   "Main workers ÷ people": "मुख्य कामगार ÷ लोग",
   "Mapped power": "नक्शे पर बिजली क्षमता",
@@ -243,8 +267,8 @@ export const UI_HI = {
   "Explorer": "आंकड़ा खोजी",
   "Cartographer": "नक्शानवीस",
   "Slice and dice every number: any level, any columns, any chart.": "हर आंकड़ा अपने ढंग से देखें: कोई भी स्तर, कॉलम या चार्ट।",
-  "Tip: drag across the chart below to select a group.": "सुझाव: समूह चुनने के लिए नीचे चार्ट पर खींचें।",
-  "Choose what to compare, filter it, sort the table, and plot any two columns. Hover a row or a point to see it on the map; drag across the chart to select a group.": "चुनें कि क्या मिलाना है, छांटें, तालिका क्रम से लगाएं और किन्हीं दो कॉलम का चार्ट बनाएं। नक्शे पर देखने के लिए पंक्ति या बिंदु पर जाएं; समूह चुनने के लिए चार्ट पर खींचें।",
+  "Tip: draw a box on the chart below, with the mouse or a finger, to select a group of places.": "सुझाव: कई जगहें एक साथ चुनने के लिए नीचे चार्ट पर माउस या उंगली से चौकोर घेरा बनाएं।",
+  "Choose what to compare, filter it, sort the table, and plot any two columns. Point at or tap a row or a dot to see it on the map; draw a box on the chart to select a group.": "चुनें कि क्या मिलाना है, छांटें, तालिका क्रम से लगाएं और किन्हीं दो कॉलम का चार्ट बनाएं। किसी पंक्ति या बिंदु पर जाएं या उसे छुएं तो वह नक्शे पर दिखेगा; कई एक साथ चुनने के लिए चार्ट पर चौकोर घेरा बनाएं।",
   "○ An open ring is an estimate: borders changed since 2011, or the figure is the parent district's.": "○ खाली घेरा अनुमान है: 2011 के बाद सीमाएं बदलीं, या आंकड़ा मूल ज़िले का है।",
   "Columns marked ≈ are estimates or projections; pick one to read how it is made.": "≈ वाले कॉलम अनुमान हैं; कैसे बने, यह पढ़ने के लिए कॉलम चुनें।",
   "Columns are of different years: point at a column's heading or a value to see its year. Workers are counted where they live.": "कॉलम अलग-अलग वर्षों के हैं: वर्ष देखने के लिए शीर्षक या मान पर जाएं। कामगार वहां गिने गए हैं जहां वे रहते हैं।",
@@ -274,6 +298,8 @@ export const UI_HI = {
   "Slowest-growing states": "सबसे धीमे बढ़ते राज्य",
   "Shrinking states": "घटते राज्य",
   "People counted in 2011.": "2011 में गिने गए लोग।",
+  "no GDP is published for cities. A share of the state's figure by people would only rank them by size and by state": "शहरों का GDP प्रकाशित नहीं होता। राज्य का आंकड़ा लोगों के हिसाब से बांटने पर क्रम बस आबादी और राज्य का होगा",
+  "Power stations it can draw on": "जिन बिजलीघरों से इसे बिजली मिल सकती है", "All fuels, with Ladakh": "सभी ईंधन, लद्दाख़ सहित",
   "there are no official projections for cities": "शहरों के लिए कोई सरकारी अनुमान नहीं है",
   "Related map: Population lens": "संबंधित नक्शा: जनसंख्या लेंस",
   "Open advisor: People": "सलाहकार खोलें: लोग",
@@ -283,6 +309,31 @@ export const UI_HI = {
   "Averages of 1961–1990 (CRU CL 2.0), not today's weather or any one year's; the decades of warming since are not in them. Do not subtract the 1991–2020 lens from this one, or this one from it: they are two datasets on different grids. Warming compares like with like.": "1961–1990 के औसत (CRU CL 2.0), आज का मौसम नहीं; उसके बाद की गर्मी इनमें नहीं है। 1991–2020 वाले लेंस को इससे न घटाएं: दोनों अलग जाल के अलग आंकड़े हैं। सही तुलना “तापमान में बढ़त” में है।",
   "From a coarse grid (about 55 km) interpolated between weather stations. Where stations are few (the Himalaya, the north-east) it leans on the long-term average and shows too little change; mountains and valleys are blurred. Do not subtract the 1961–1990 lens from this one, or this one from it: they are two datasets on different grids. Rain change compares like with like.": "मौसम केंद्रों के बीच अनुमान से बने मोटे ग्रिड (लगभग 55 किमी) से। जहां केंद्र कम हैं (हिमालय, पूर्वोत्तर), वहां आंकड़े लंबे समय के औसत की ओर झुकते हैं और बदलाव कम दिखता है; पहाड़ और घाटियां अलग नहीं दिखतीं। 1961–1990 वाले लेंस को इससे न घटाएं: दोनों अलग जाल के अलग आंकड़े हैं। सही तुलना “वर्षा में बदलाव” में है।",
   "From a coarse grid (about 55 km) interpolated between weather stations. Where stations are few (the Himalaya, the north-east) it leans on the long-term average and shows too little change; mountains and valleys are blurred. Do not subtract the 1961–1990 lens from this one, or this one from it: they are two datasets on different grids. Warming compares like with like.": "मौसम केंद्रों के बीच अनुमान से बने मोटे ग्रिड (लगभग 55 किमी) से। जहां केंद्र कम हैं (हिमालय, पूर्वोत्तर), वहां आंकड़े लंबे समय के औसत की ओर झुकते हैं और बदलाव कम दिखता है; पहाड़ और घाटियां अलग नहीं दिखतीं। 1961–1990 वाले लेंस को इससे न घटाएं: दोनों अलग जाल के अलग आंकड़े हैं। सही तुलना “तापमान में बढ़त” में है।",
+  // what a search result or a card says a place is (app/searchIndex.js, app/regionList.js)
+  "Glacier": "हिमनद", "Desert": "मरुस्थल", "Salt desert": "नमक का मरुस्थल", "Salt marsh": "नमकीन दलदल", "Cold desert": "शीत मरुस्थल", "Valley": "घाटी", "Coast": "तट",
+  "Mangrove delta": "मैंग्रोव डेल्टा", "Plain": "मैदान", "Punjab to West Bengal": "पंजाब से पश्चिम बंगाल तक", "Wet plain below the Himalaya": "हिमालय के नीचे का नम मैदान",
+  "Land between the Ganga and the Yamuna": "गंगा और यमुना के बीच की ज़मीन", "Region": "अंचल", "Peninsula": "प्रायद्वीप", "Plateau": "पठार", "The north-eastern states": "पूर्वोत्तर के राज्य",
+  "Soil": "मिट्टी", "Coral islands": "मूंगे के द्वीप", "Shoals between India and Sri Lanka": "भारत और श्रीलंका के बीच के उथले टीले", "Hills": "पहाड़ियां",
+  "Southernmost point of India": "भारत का सबसे दक्षिणी बिंदु", "Sea channel": "समुद्री जलमार्ग", "IT suburb of Pune": "पुणे का आईटी उपनगर", "Island": "द्वीप", "Village": "गांव",
+  "Hill station": "हिल स्टेशन", "Trekking spot": "पैदल यात्रा की जगह", "Ski resort": "स्कीइंग की जगह", "Fort town": "क़िला-नगर", "Pilgrimage town": "तीर्थ नगर", "Holiday resort": "छुट्टियों की जगह",
+  "Beach town": "समुद्र तट का कस्बा", "Tourist town": "पर्यटन नगर", "Village on the backwaters": "बैकवाटर का गांव", "Mountain town": "पहाड़ी कस्बा", "Hill town": "पहाड़ी कस्बा", "Border town": "सीमा का कस्बा",
+  "Volcano and island": "ज्वालामुखी और द्वीप", "Diamond mine": "हीरे की खान", Rivers: "नदियां", "Cities and towns": "शहर और कस्बे",
+  "Pass and town": "दर्रा और कस्बा", "A people": "एक जनजाति", "A group of peoples": "जनजातियों का समूह", "Northern plains and the river deltas of the east coast": "उत्तरी मैदान और पूर्वी तट के डेल्टा",
+  "East and south of the Deccan": "दक्कन का पूर्व और दक्षिण", "Beach": "समुद्र तट", "Railway line": "रेल लाइन", "Mountain railway": "पर्वतीय रेल", "Seen here:": "यहां देखे गए:", "Guided story": "कहानी", "10 million+ passengers a year": "साल में 1 करोड़ से ज़्यादा यात्री", "1–10 million passengers a year": "साल में 10 लाख से 1 करोड़ यात्री", "100,000–1 million passengers a year": "साल में 1 से 10 लाख यात्री",
+  "Airports Authority of India traffic: domestic + international, arriving and departing.": "भारतीय विमानपत्तन प्राधिकरण के आंकड़े: घरेलू + अंतरराष्ट्रीय, आने और जाने वाले।", "Road tunnel": "सड़क सुरंग", "Ghat on the Ganga": "गंगा का घाट", "Line at 23.4° N": "23.4° उत्तर की रेखा",
+  "Biosphere reserve": "जैवमंडल आरक्षित क्षेत्र", "Conservation reserve": "संरक्षण आरक्षित क्षेत्र", "Community reserve": "सामुदायिक आरक्षित क्षेत्र", "Forest": "वन",
+  "Reserved forest": "आरक्षित वन", "Safari park": "सफ़ारी पार्क", "Botanical garden": "वनस्पति उद्यान", "City park": "शहर का पार्क", "Ramsar wetland": "रामसर आर्द्रभूमि", "Port": "बंदरगाह",
+  "Harbour": "छोटा बंदरगाह", "Fishing harbour": "मछली बंदरगाह", "Close the card": "कार्ड बंद करें",
+  "© OpenStreetMap contributors; facts from Wikipedia": "© OpenStreetMap योगदानकर्ता; तथ्य विकिपीडिया से",
+  "Shown at its town: its own position is not published reliably.": "अपने शहर पर दिखाया गया है: इसकी सही जगह भरोसे के साथ प्रकाशित नहीं है।",
+  // The state and the district card: what to see, and the land first.
+  "The workers are the census's own count.": "कामगारों की संख्या जनगणना की अपनी गिनती है।",
+  "Visit": "घूमने की जगहें", "Famous sights": "मशहूर जगहें", "Hill stations": "हिल स्टेशन", "Beaches": "समुद्र तट",
+  "Parks and tiger reserves": "राष्ट्रीय उद्यान और बाघ अभयारण्य", "Biggest station and airport": "सबसे बड़ा स्टेशन और हवाई अड्डा", "Ramsar wetlands": "रामसर आर्द्रभूमियां", "Passes": "दर्रे",
+  "Peoples": "जन समुदाय", "Rivers, wetlands, passes and peoples": "नदियां, आर्द्रभूमियां, दर्रे और जन समुदाय", "Crops, rain and rivers": "फ़सलें, बारिश और नदियां", "Rain in a year": "साल भर की बारिश",
+  "Scheduled Castes and Tribes": "अनुसूचित जातियां और जनजातियां", "State income": "राज्य की आय", "GSDP of the whole state": "पूरे राज्य का GSDP", "Income per person in the state": "राज्य में प्रति व्यक्ति आय",
+  "These are the state's own figures. None is published for a district.": "ये पूरे राज्य के आंकड़े हैं। ज़िले का ऐसा कोई आंकड़ा नहीं छपता।", "None on the map's lists.": "नक्शे की सूचियों में कोई नहीं।", "Work": "काम", "CRU CL 2.0, 1961–1990: the mean of the district's hexes": "CRU CL 2.0, 1961–1990: ज़िले के षट्भुजों का औसत",
+  "Sources: Census of India 2011 (houses: 2010), NFHS-5, NITI Aayog MPI 2023, DES crop statistics, CRU CL 2.0 (rain). Districts as they were in 2021: states have made new ones since.": "स्रोत: भारत की जनगणना 2011 (घर: 2010), NFHS-5, नीति आयोग MPI 2023, DES फ़सल आंकड़े, CRU CL 2.0 (बारिश)। ज़िले 2021 के हैं: राज्यों ने उसके बाद नए बनाए हैं।",
 };
 
 // Texts with a name or a number in them: [pattern, (match, name) → Hindi]; name(s) gives a place's Hindi name if there is one.
@@ -305,6 +356,14 @@ const PLANTS_HI = {
 const AREAS_HI = { "tiger reserves": "बाघ अभयारण्य", "national parks": "राष्ट्रीय उद्यान", "wildlife sanctuaries": "वन्यजीव अभयारण्य", "biosphere reserves": "जैवमंडल अभयारण्य", "elephant reserves": "हाथी अभयारण्य",
   "conservation reserves": "संरक्षण रिज़र्व", "community reserves": "सामुदायिक रिज़र्व" };
 export const gsdpYear = (s) => { const y = /GSDP (\d{4}-\d\d)/.exec(s); return y ? `, ${y[1]}` : ""; };
+// The mines, passes and wetlands of the Map menu
+Object.assign(UI_HI, {
+  "Show only these mines": "केवल ये खदानें दिखाएं", "Iron ore": "लौह अयस्क", Coal: "कोयला", "Bauxite (aluminium ore)": "बॉक्साइट (एल्युमिनियम अयस्क)", "Manganese and chromite": "मैंगनीज़ और क्रोमाइट",
+  "Copper, lead, zinc, gold and uranium": "तांबा, सीसा, जस्ता, सोना और यूरेनियम", "Oil and gas fields": "तेल और गैस क्षेत्र",
+  "The mountain passes alone (Wikidata); with Mountains on, the peaks too": "केवल पहाड़ी दर्रे (विकिडेटा); पहाड़ भी चालू हों तो चोटियां भी",
+  "Ramsar wetlands": "रामसर आर्द्रभूमियां", "Wetlands of international importance (the Ramsar list)": "अंतरराष्ट्रीय महत्व की आर्द्रभूमियां (रामसर सूची)",
+});
+
 export const PATTERNS_HI = [
   [/^(.+) district$/, (m, name) => `${name(m[1])} ज़िला`],
   [/^Click to open (.+)$/, (m, name) => `${name(m[1])} खोलने के लिए क्लिक करें`],
@@ -315,6 +374,8 @@ export const PATTERNS_HI = [
   [/^([\d,.]+) km$/, (m) => `${m[1]} किमी`],
   [/^people \((\d{4})\)$/, (m) => `लोग (${m[1]})`],
   [/^main pollutant (.+)$/, (m) => `मुख्य प्रदूषक ${m[1]}`],
+  [/^passengers in ([\d-]+)(?: \(([+−±][\d.]+%) on the year before\))?$/, (m) => `यात्री, ${m[1]}${m[2] ? ` (पिछले साल से ${m[2]})` : ""}`],
+  [/^Animal · (?:seen in (\d+) protected areas?|few sightings on record) · (.+)$/, (m) => `जानवर · ${m[1] ? `${m[1]} संरक्षित क्षेत्रों में देखा गया` : "बहुत कम बार देखा गया"} · ${m[2]}`],
   [/^Rain, last (\d+) min$/, (m) => `बारिश, पिछले ${m[1]} मिनट`],
   [/^Showing only (.+)$/, (m) => `केवल ${UI_HI[m[1]] || m[1]}`],
   [/^#(\d+) of (\d+)$/, (m) => `${m[2]} में #${m[1]}`],
@@ -329,7 +390,7 @@ export const PATTERNS_HI = [
     if (x.startsWith("founded by ")) return `संस्थापक: ${x.slice(11).split(" and ").map(name).join(", ")}`;
     return x.split(", ").map((k) => STYLES_HI[k] || k).join(", ");
   }).join(" · ")],
-  [/^(?:commissioned (\d+))?(?:; )?(?:generated ([\d,.]+) GWh in (\d+))?$/, (m) => [m[1] && `${m[1]} में चालू`, m[2] && `${m[3]} में ${m[2]} GWh बिजली बनाई`].filter(Boolean).join("; ")],
+  [/^(?:started (\d+) \(average year of its units\))?(?:(?:; )?with (.+?)(?=;|$))?(?:; )?(?:generated ([\d,.]+) GWh in (\d+))?$/, (m) => [m[1] && `${m[1]} में चालू (इकाइयों का औसत साल)`, m[2] && `साथ में ${m[2]}`, m[3] && `${m[4]} में ${m[3]} GWh बिजली बनाई`].filter(Boolean).join("; ")],
   [/^([\d,]+) Wikipedias have an article$/, (m) => `${m[1]} विकिपीडिया में लेख`],
   [/^([▲▼]) India ([\d.,%]+)$/, (m) => `${m[1]} भारत ${m[2]}`],
   [/^About ([\d,]+) km as mapped$/, (m) => `नक्शे पर लगभग ${m[1]} किमी`],
@@ -338,6 +399,8 @@ export const PATTERNS_HI = [
   [/^(\d+) points · drag to select$/, (m) => `${m[1]} बिंदु · चुनने के लिए खींचें`],
   [/^Show (.+) on the map as a lens$/, (m) => `${UI_HI[m[1]] || m[1]} को नक्शे पर लेंस की तरह दिखाएं`],
   [/^≈ (.+) in 2026, projected \((.+) since 2011\)$/, (m) => `≈ 2026 में ${m[1]}, अनुमानित (2011 से ${m[2]})`],
+  [/^Cities of (.+)\+ people\.$/, (m) => `${m[1]}+ लोगों के शहर।`],
+  [/^Share of the area's main workers in (.+) jobs ÷ India's share \((.+?)\)(?:; cities \(≈\) of (.+)\+ people)?\.$/, (m) => `जगह के मुख्य कामगारों में ${UI_HI[m[1]] || m[1]} का हिस्सा ÷ भारत का हिस्सा (${m[2]})${m[3] ? `; शहर (≈) ${m[3]}+ लोगों के` : ""}।`],
   [/^([\d.]+%) live in towns$/, (m) => `${m[1]} शहरों में रहते हैं`],
   [/^(.+) main workers, ([\d.]+%) of residents$/, (m) => `${m[1]} मुख्य कामगार, निवासियों का ${m[2]}`],
   [/^(\S+) people$/, (m) => `${m[1]} लोग`],
@@ -363,7 +426,8 @@ export const PATTERNS_HI = [
   [/^Sort by (.+)$/, (m, name, hi) => hi(m[1]) && `क्रम: ${hi(m[1])}`],
   [/^(.+), ((?:19|20)\d\d(?:[-–]\d+)?)$/, (m, name, hi) => hi(m[1]) && `${hi(m[1])}, ${m[2]}`],
   [/^(.+?) \(([^()]+(?:\([^()]*\)[^()]*)*)\)\.$/, (m, name, hi) => hi(m[1]) && hi(m[2]) && `${hi(m[1])} (${hi(m[2])})।`], // a column's heading and its unit
-  [/^(.+)\. ≈ (.+)$/, (m, name, hi) => hi(m[2]) && `${m[1]}। ≈ ${hi(m[2])}`],
+  // a row's note and why its figure is an estimate: both in Hindi, or neither
+  [/^(.+)\. ≈ (.+)$/, (m, name, hi) => { const a = /[A-Za-z]/.test(m[1]) ? hi(`${m[1]}.`) : m[1]; return a && hi(m[2]) && `${a.replace(/।$/, "")}। ≈ ${hi(m[2])}`; }],
   [/^Scatter plot of ([\d,]+) points: (.+) against (.+)$/, (m, name, hi) => hi(m[2]) && hi(m[3]) && `${m[1]} बिंदुओं का चार्ट: ${hi(m[2])} और ${hi(m[3])}`],
   [/^(.+) and (\d+) more$/, (m, name) => {
     const towns = m[1].split(", ").map((t) => (name(t) === t ? null : name(t)));
@@ -425,6 +489,13 @@ export const PATTERNS_HI = [
     (m) => `नक्शा OpenStreetMap के स्वयंसेवकों की दर्ज की हुई इन क्षेत्रों की रूपरेखा दिखाता है: ${m[1].split(", ").map((x) => x.replace(/^([\d,]+) (.+)$/, (_, n, k) => `${n} ${AREAS_HI[k.replace(/y$/, "ies").replace(/([^s])$/, "$1s")] || k}`)).join(", ")}; और ${m[2]} नामी वन (उनमें से ${m[3]} आरक्षित या संरक्षित वन)।`],
   [/^Animals: where (\d+) of India's best-known wild animals have been seen since 2000, .+$/, (m) => `जानवर: भारत के ${m[1]} सबसे जाने-माने वन्यजीव 2000 के बाद कहां दिखे, GBIF पर खुले लाइसेंस के रिकॉर्ड से (केवल देखे जाने के रिकॉर्ड; iNaturalist के ज़्यादातर रिकॉर्ड ग़ैर-व्यावसायिक लाइसेंस पर हैं और छोड़े गए हैं)।`],
   [/^(\p{Extended_Pictographic}\S*) (.+)$/u, (m, name, hi) => hi(m[2]) && `${m[1]} ${hi(m[2])}`],
+  [/^([\d,]+) records?, none inside a mapped park$/, (m) => `${m[1]} रिकॉर्ड, नक्शे के किसी उद्यान के भीतर नहीं`],
+  [/^([\d,]+) sites, about 2019$/, (m) => `${m[1]} जगहें, लगभग 2019`],
+  [/^([\d.]+)% · (.+)$/, (m) => `${m[1]}% · ${m[2].replace("Nov", "नवंबर")}`],
+  [/^Beach · (.+)$/, (m, name) => `समुद्र तट · ${name(m[1])}`],
+  [/^(Region|Valley|Coast|Plateau|Peninsula|Plain|Glacier|Desert) · (.+)$/, (m, name) => `${{ Region: "अंचल", Valley: "घाटी", Coast: "तट", Plateau: "पठार", Peninsula: "प्रायद्वीप", Plain: "मैदान", Glacier: "हिमनद", Desert: "मरुस्थल" }[m[1]]} · ${m[2].split(/, | and /).map(name).join(", ")}`],
+  [/^About ([\d,]+) km long$/, (m) => `लगभग ${m[1]} किमी लंबी`],
+  [/^([\d,]+) km of it are mapped here$/, (m) => `इसमें से ${m[1]} किमी यहां नक्शे पर हैं`],
   [/^([\d,]+) records · ([\d,]+) protected areas$/, (m) => `${m[1]} रिकॉर्ड · ${m[2]} संरक्षित क्षेत्र`],
   [/^([\d,]+) zoos, safari parks and botanical gardens and ([\d,]+) city parks of 5 hectares or more are marked from OpenStreetMap\.$/, (m) => `OpenStreetMap से ${m[1]} चिड़ियाघर, सफ़ारी पार्क और वनस्पति उद्यान और 5 हेक्टेयर या बड़े ${m[2]} शहरी पार्क दिखाए गए हैं।`],
   [/^The map marks ([\d,]+) sacred places, .+ and the ([\d,]+) that carry the Archaeological Survey of India's monument number in Wikidata\.$/,
@@ -434,4 +505,15 @@ export const PATTERNS_HI = [
   [/^not on the map: (.+)$/, (m, name, hi) => hi(m[1]) && `नक्शे पर नहीं: ${hi(m[1])}`],
   [/^([\d,]+) on the map$/, (m) => `नक्शे पर ${m[1]}`],
   [/^([\d,]+) Wikipedias$/, (m) => `${m[1]} विकिपीडिया`],
+  // the changing parts of a search result
+  [/^([\d,.]+) m high$/, (m) => `${m[1]} मी ऊंचा`],
+  [/^(about [\d,]+ km) in India$/, (m, name, hi) => `भारत में ${hi(m[1])}`],
+  [/^([\d,]+) sites$/, (m) => `${m[1]} स्थल`],
+  [/^seen in ([\d,]+) protected areas?$/, (m) => `${m[1]} संरक्षित क्षेत्रों में देखा गया`],
+  [/^(\S+(?: (?:लाख|करोड़))?) tonnes a year$/, (m) => `साल में ${m[1]} टन`],
+  // "Jharkhand, West Bengal and Odisha": when each is a name we know
+  [/^[A-Z][\w ]+(?:, [A-Z][\w ]+)* and [A-Z][\w ]+$/, (m, name) => {
+    const parts = m[0].split(/, | and /), hi = parts.map(name);
+    return hi.every((h, k) => h !== parts[k]) ? `${hi.slice(0, -1).join(", ")} और ${hi.at(-1)}` : null;
+  }],
 ];

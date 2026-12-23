@@ -41,7 +41,7 @@ function lqBadge(lq) {
   if (lq == null) return "";
   const tip = `Location quotient: this share is ${lq.toFixed(2)}× India's share`;
   const cls = lq >= 1.25 ? "hi" : lq <= 0.75 ? "lo" : "mid";
-  return `<span class="cv-lq ${cls}" title="${esc(tip)}">×${lq.toFixed(1)}</span>`;
+  return `<span class="cv-lq ${cls}" title="${esc(tip)}">×${lq.toFixed(1)} <small>all India</small></span>`;
 }
 
 function medallion(id, fallback, bg, size = 18) {
@@ -209,9 +209,9 @@ function workforce(m) {
   return `
   <section class="cv-sec" id="cv-workforce" data-sec="workforce" aria-labelledby="cv-h-workforce">
     <h3 id="cv-h-workforce">${icon("y-production", "⚙️", { size: 15 })}Workforce</h3>
-    <p class="cv-lead">What the city's ${int(m.city.employed)} main workers do, by industry. <span class="cv-lq hi">×N</span> compares an industry's share of workers with its share in all India, villages included.</p>
+    <p class="cv-lead">What the city's ${int(m.city.employed)} main workers do, by industry. <span class="cv-lq hi">×N all India</span> compares an industry's share of workers with its share in all India, villages included.</p>
     <div class="cv-blds">${cards || `<p class="muted cv-note">No industry data.</p>`}</div>
-    <p class="cv-note">Farmers and farm labour: ${esc(m.nation.vintage)}. The other industries (≈) split the city's remaining main workers like its district's urban workers (Census 2011 table B-04). Workers are counted where they live. The industry districts compare with urban India instead, so their ×N differ.</p>
+    <p class="cv-note">Farmers and farm labour: ${esc(m.nation.vintage)}. The other industries (≈) split the city's remaining main workers like its district's urban workers (Census 2011 table B-04). Workers are counted where they live. The industry districts compare with urban India only, so their ×N are smaller for city trades.</p>
   </section>`;
 }
 

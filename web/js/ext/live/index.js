@@ -266,7 +266,7 @@ export async function install(app) {
         box = document.createElement("section");
         box.className = "cp-section live-box";
         box.dataset.liveBox = "";
-        head.after(box);
+        (panel.querySelector("[data-weather]")?.closest(".cp-section") || head).after(box); // after the people, the work and the sights
       }
       if (box) box.innerHTML = boxHtml(city);
     }

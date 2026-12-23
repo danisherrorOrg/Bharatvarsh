@@ -59,7 +59,7 @@ def _t(id, name, category, emoji, color, unit, description, source):
 
 
 TYPES = [
-    _t("nuclear", "Nuclear plant", "energy", "☢️", "#e8d44d", "MW",
+    _t("nuclear", "Nuclear plant", "energy", "☢️", "#c77dff", "MW",
        f"Every nuclear power station in the database. Value is the station's capacity. {AS_OF}", GPPD),
     _t("uranium", "Uranium mine", "mineral", "☢️", "#7fae4a", None, MINES.format("uranium-mining"), "metal_mines"),
     _t("gold", "Gold mine", "mineral", "🥇", "#d9a92e", None, MINES.format("gold-mining"), "metal_mines"),
@@ -78,7 +78,7 @@ TYPES = [
        "Rajmahal, Singrauli, Sohagpur, Godavari Valley) is one site, filed under the state with most of it. Shown at "
        "one point per field (Wikidata or Wikipedia); resources are not production.",
        "coal_directory"),
-    _t("coal_plant", "Coal power plant", "energy", "🏭", "#5a5a5a", "MW",
+    _t("coal_plant", "Coal power plant", "energy", "🏭", "#d3cabd", "MW",
        f"Coal-fired stations of at least {PLANT_MIN['coal']:,} MW. {AS_OF}", GPPD),
     _t("gas_plant", "Gas power plant", "energy", "⚡", "#f08a24", "MW",
        f"Gas-fired stations of at least {PLANT_MIN['gas']:,} MW. Many run far below capacity for want of gas. "
@@ -240,7 +240,9 @@ def power_plants(sites: Sites) -> list[dict]:
         lead = group[0]
         mw = sum(p["mw"] for p in group)
         x, y = _wmean(group, lambda p: p["mw"])
-        bits = [f"commissioned {lead['year']}" if lead["year"] else None, lead["owner"]]
+        # One year stands for a plant of many units, so it reads as an average of theirs: Vindhyachal's
+        # 13 units started between 1987 and 2015 (https://en.wikipedia.org/wiki/Vindhyachal_Thermal_Power_Station) and it says 2002.
+        bits = [f"started {lead['year']} (average year of its units)" if lead["year"] else None, lead["owner"]]
         if len(group) > 1:
             bits.append("with " + ", ".join(f"{_tidy(p['name'])} ({_fmt(p['mw'])} MW)" for p in group[1:]))
         if lead["other_fuels"]:

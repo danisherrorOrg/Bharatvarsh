@@ -11,6 +11,10 @@ Also land-cover shares over the state's hexes and the MW of the power plants map
 `capitals` lists each state's capitals (source `capitals`): the main one first, then any summer, winter, joint or
 legislature seat, each placed on the hex map like any site (sites.py) and tied to the census city on its hex, if any.
 
+Telangana and Andhra Pradesh: the map's outlines (geoBoundaries) still have in Telangana the mandals of old Khammam that went
+to Andhra Pradesh in 2014. Their `population` is the published count on today's borders (PEOPLE_2011); every other census figure,
+and the districts, are on the map's outlines, so there the districts add up to MOVED_2014 more (or fewer) people than the state.
+
 Ranks are among the 36 states and UTs (1 = largest). The label anchor is the state's
 "pole of inaccessibility" on the hex map (the hex farthest from the border, by hex
 steps, or one nearly as deep that fits a bigger name), turned along the state's long axis
@@ -28,6 +32,7 @@ from collections import deque
 from ..core.hexgrid import HexGrid
 from ..core.paths import WEB_DATA
 from ..core.store import load_interim, write_web
+from . import official_names
 from .economy import YIELDS, homes, jobs_from_b04, latest_gsdp, newest_common_year, profile
 from .sites import Sites
 
@@ -189,6 +194,12 @@ def capitals_by_state(world: dict) -> dict[str, list[dict]]:
     return out
 
 
+# Telangana's 2011 people without the mandals that went to Andhra Pradesh in 2014: 3,50,03,674, the state's own Directorate of
+# Economics and Statistics (https://ecostat.telangana.gov.in/telangana_glance.html). Andhra Pradesh has the rest of the 8,45,80,777
+# people of the undivided state (Census 2011 PCA). It is also the base of the official projections, 35,004 thousand.
+PEOPLE_2011 = {"IN-TS": 35_003_674, "IN-AP": 84_580_777 - 35_003_674}
+MOVED_2014 = 190_304  # people of those mandals: the map's ten old districts of Telangana have 3,51,93,978
+
 GROWTH_FROM, GROWTH_TO = "2011", "2026"
 
 
@@ -243,7 +254,11 @@ def build() -> None:
     if energy is None:
         print("    resources.json not built yet: energy left null")
     states = []
-    for i, (code, cen) in enumerate(zip(world["states"], state_census(world["states"], state_of, census))):
+    counted = state_census(world["states"], state_of, census)
+    # Only when the two states' districts add up to the undivided state: then the difference is the border of 2014.
+    undivided = sum(c["pca"]["TOT_P"] for code, c in zip(world["states"], counted)
+                    if code in PEOPLE_2011 and c["pca"]) == sum(PEOPLE_2011.values())
+    for i, (code, cen) in enumerate(zip(world["states"], counted)):
         m = names[code]
         gold, year = latest_gsdp(rbi, code)
         pop26, growth, years = projected(proj["states"].get(code))
@@ -251,9 +266,10 @@ def build() -> None:
         states.append({
             "code": code,
             "abbr": m["abbr"],
-            "name": m["name"],
+            "name": official_names.state_name(code, m["name"]),
             "type": m["type"],
             **profile(cen["pca"], jobs_from_b04(cen["b04"]), urban=cen["urban"], gold=gold, gold_year=year),
+            **({"population": PEOPLE_2011[code]} if undivided and code in PEOPLE_2011 else {}),
             **homes([r["hl"] for r in census["districts"] if state_of[r["code"]] == code], mpi.get(code)),
             **{k: None if (v := nfhs.get(code, {}).get(k)) is None else round(v / 100, 4)
                for k in ("stunting", "institutional_births", "clean_fuel", "sanitation")},

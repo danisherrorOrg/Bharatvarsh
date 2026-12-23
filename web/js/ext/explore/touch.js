@@ -1,0 +1,32 @@
+// What the Explore panels share: the words for a finger or a mouse, and framing the map above a panel at the foot of a phone.
+import { pick } from "../../i18n/index.js";
+import { icon } from "../../ui/icon.js";
+
+/** Is the screen worked with a finger? Then "click" is "tap", and there is no Esc key to name. */
+export const isTouch = () => Boolean(globalThis.matchMedia?.("(pointer: coarse)").matches);
+
+/** A round close button; `label` is [English, Hindi], with "(Esc)" where there is a keyboard. */
+export const closeButton = (label, cls = "sc-close", attr = "data-close") =>
+  `<button type="button" class="icon-btn ${cls}" ${attr} aria-label="${pick(...label)}${isTouch() ? "" : " (Esc)"}">${icon("close", "✕", { size: 12 })}</button>`;
+
+/** The room the panel `el` takes from the foot of the map: nothing beside it on a desktop, its height on a phone. */
+export const under = (app, el) => (app.isMobile() && !el.hidden ? Math.max(24, innerHeight - el.getBoundingClientRect().top - 56 + 12) : 24);
+
+/** Fly to a box of the map (km), clear of the panel. */
+export function frameBox(app, el, [x0, y0, x1, y1], opts = {}) {
+  app.fitBounds(x0, y0, x1, y1, { padBottom: under(app, el), ...opts });
+}
+
+let land = null;
+/** The whole of India, clear of the panel. */
+export function frameIndia(app, el) {
+  if (!app.isMobile()) return app.home();
+  if (!land) {
+    const g = app.w.grid;
+    land = [Infinity, Infinity, -Infinity, -Infinity];
+    app.w.raw.owner.forEach((o, i) => {
+      if (o >= 0) land = [Math.min(land[0], g.cx(i)), Math.min(land[1], g.cy(i)), Math.max(land[2], g.cx(i)), Math.max(land[3], g.cy(i))];
+    });
+  }
+  frameBox(app, el, land, { padLeft: 6, padRight: 6, padTop: 6 });
+}

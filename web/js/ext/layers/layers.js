@@ -85,6 +85,12 @@ export function makeLayers(model, on, { tips = {}, app = null } = {}) {
     find: (id) => { const it = [...m.ports, ...m.airports].find((x) => x.data.id === id); return it ? { ...it } : null; },
     card: (it) => ({ id: it.data.id, x: it.x, y: it.y, district: it.data.district }),
   };
+  // A World Heritage park (Kaziranga) has the animals of the protected areas of its name.
+  const animalsOf = (x) => {
+    if (x.rule !== "world_heritage" || x.metrics?.category === "Cultural") return [];
+    const key = (s) => s.toLowerCase().replace(/ (national park|wildlife sanctuary|wls).*$/, "").trim();
+    return [...new Set((app?.nature?.areas || []).filter((a) => a.name && key(a.name) === key(x.name)).flatMap((a) => [...a.animals, ...a.home]))];
+  };
   const wonders = {
     id: "wonders", z: 67, minRpx: 2.4,
     visible: () => !!on.wonders && m.wonders.length > 0,
@@ -97,7 +103,7 @@ export function makeLayers(model, on, { tips = {}, app = null } = {}) {
     },
     warm(ctx, vp, w, o) { wonders.draw(ctx, vp, w, o); },
     hit: (x, y, Rpx) => hitSites(wonders.list(Rpx), x, y, Rpx, grid()),
-    tooltip: (it) => moved(it, tips.wonder?.(it.data, m) ?? null),
+    tooltip: (it) => moved(it, tips.wonder?.(it.data, m, animalsOf(it.data)) ?? null),
     find: (id) => { const it = m.wonders.find((x) => x.data.id === id); return it ? { ...it } : null; },
     card: (it) => ({ id: it.data.id, x: it.x, y: it.y, district: it.data.district, links: /^whc-\d+$/.test(it.data.id)
       ? [{ label: "UNESCO page", url: `https://whc.unesco.org/en/list/${it.data.id.slice(4)}` }] : [] }),

@@ -2,11 +2,13 @@
 // statistics in the text are worked out from the map's own data when the step opens, so they cannot drift from what the map
 // shows; a height is written out, and tests/test_explore_js.py checks it against the map's.
 // A step: {t, text: [English, Hindi] or (h) => [English, Hindi], and what the map does:
+//   (a trip also has `when`: the best months, shown on its first step)
 //   site: [layer, id], at: [x, y, css px per km] | home: true | state: "TN", lens, lens2, layers: [switches], circuit}
 import { esc, int } from "../../format.js";
 import { icon } from "../../ui/icon.js";
 import { refocus } from "../../ui/infoPanel.js";
 import { lang, pick, placeName } from "../../i18n/index.js";
+import { closeButton, frameBox, frameIndia } from "./touch.js";
 
 const p = (en, hi) => [en, hi];
 export const STORIES = [
@@ -28,6 +30,59 @@ export const STORIES = [
       { t: p("Gangasagar", "गंगासागर"), site: ["heritage", "Q60626335"], at: [2433, 1867, 3], layers: ["heritage", "waters"],
         text: p("The Hooghly, the Ganga's western arm, reaches the Bay of Bengal at Sagar Island. The dark green hexes to the east are the mangroves of the Sundarbans.",
           "गंगा की पश्चिमी शाखा हुगली सागर द्वीप पर बंगाल की खाड़ी में मिलती है। पूर्व के गहरे हरे षट्भुज सुंदरबन के मैंग्रोव हैं।") },
+    ],
+  },
+  {
+    id: "triangle", icon: "w-landmark", t: p("A trip: the Golden Triangle", "एक यात्रा: स्वर्णिम त्रिकोण"), about: p("Delhi, Agra and Jaipur, in five stops.", "दिल्ली, आगरा और जयपुर, पांच पड़ाव।"),
+    // October to March for Delhi: https://delhitourism.gov.in/delhitourism/aboutus/best_time_to_visit.jsp ; for the triangle:
+    // https://www.tourism-of-india.com/best-time-to-visit-india-golden-triangle.html ; Fridays: https://en.wikipedia.org/wiki/Taj_Mahal
+    when: p("October to March, when the weather is pleasant. The Taj Mahal is closed on Fridays.", "अक्टूबर से मार्च, जब मौसम सुहावना होता है। ताजमहल शुक्रवार को बंद रहता है।"),
+    steps: [
+      { t: p("Red Fort, Delhi", "लाल क़िला, दिल्ली"), site: ["heritage", "Q45957"], at: [1345, 1089, 6], layers: ["heritage", "wonders"],
+        text: p("Start in Old Delhi. Shah Jahan built the Red Fort as his palace; each year on 15 August the prime minister raises the flag here.", "शुरुआत पुरानी दिल्ली से। शाहजहां ने लाल क़िला अपने महल के रूप में बनवाया; हर साल 15 अगस्त को प्रधानमंत्री यहां झंडा फहराते हैं।") },
+      { t: p("Taj Mahal, Agra", "ताजमहल, आगरा"), site: ["heritage", "Q9141"], at: [1420, 1256, 5], layers: ["heritage", "wonders", "waters"],
+        text: p("About 180 km to the south, in a straight line. Shah Jahan built the Taj on the bank of the Yamuna as the tomb of his wife, Mumtaz Mahal.", "सीधी रेखा में लगभग 180 किमी दक्षिण। शाहजहां ने यमुना के तट पर ताज अपनी पत्नी मुमताज़ महल के मक़बरे के रूप में बनवाया।") },
+      { t: p("Fatehpur Sikri", "फ़तेहपुर सीकरी"), site: ["heritage", "Q179046"], at: [1382, 1264, 5], layers: ["heritage", "wonders"],
+        text: p("On the way to Jaipur: the city Akbar built as his capital, and left after only some years. Its red sandstone palaces still stand.", "जयपुर के रास्ते में: वह नगर जिसे अकबर ने राजधानी बनाया और कुछ ही साल में छोड़ दिया। लाल पत्थर के महल आज भी खड़े हैं।") },
+      { t: p("Amber Fort, Jaipur", "आमेर क़िला, जयपुर"), site: ["heritage", "Q456817"], at: [1203, 1271, 6], layers: ["heritage", "mountains"],
+        text: p("The palace-fort of the Kachwaha Rajputs, on a hill of the Aravalli just north of Jaipur.", "कछवाहा राजपूतों का महल-क़िला, जयपुर के ठीक उत्तर में अरावली की एक पहाड़ी पर।") },
+      { t: p("Hawa Mahal, Jaipur", "हवा महल, जयपुर"), site: ["heritage", "Q836531"], at: [1200, 1277, 7], layers: ["heritage", "roads", "stations"],
+        text: p("The palace of winds, with its wall of small windows on the old city's street. Delhi is about 230 km away in a straight line, and the triangle is closed. A card's “Near this place” lists what else is close by.", "पुराने शहर की सड़क पर छोटी खिड़कियों की दीवार वाला हवाओं का महल। सीधी रेखा में दिल्ली लगभग 230 किमी दूर है, और त्रिकोण पूरा हुआ। किसी कार्ड का “इस जगह के पास” आसपास की और जगहें बताता है।") },
+    ],
+  },
+  {
+    id: "buddha", icon: "l-faith", t: p("A trip: in the Buddha's footsteps", "एक यात्रा: बुद्ध के पदचिह्नों पर"), about: p("Five places, from Bodh Gaya to Sanchi.", "बोधगया से सांची तक, पांच जगहें।"),
+    // The cool, dry season of the north (it names Varanasi): https://roughguides.com/india/when-to-go ; Gaya reaches 43 to 45 °C
+    // from April to June: https://www.incredibleindia.gov.in/en/bihar/gaya
+    when: p("November to March, the cool and dry season. From April to June the plain is very hot.", "नवंबर से मार्च, ठंडा और सूखा मौसम। अप्रैल से जून तक मैदान बहुत गर्म रहता है।"),
+    steps: [
+      { t: p("Bodh Gaya", "बोधगया"), site: ["heritage", "Q4513"], at: [2111, 1535, 5], layers: ["heritage", "wonders"],
+        text: p("The Mahabodhi Temple stands where Siddhartha Gautama is held to have become the Buddha, under a fig tree.", "महाबोधि मंदिर वहां है जहां माना जाता है कि पीपल के नीचे सिद्धार्थ गौतम बुद्ध बने।") },
+      { t: p("Sarnath", "सारनाथ"), site: ["heritage", "Q1985137"], at: [1913, 1461, 5], layers: ["heritage", "waters"],
+        text: p("Near Varanasi. The Dhamek Stupa marks the deer park where he is said to have taught for the first time.", "वाराणसी के पास। धमेक स्तूप उस मृगदाव की निशानी है जहां कहा जाता है कि उन्होंने पहला उपदेश दिया।") },
+      { t: p("Nalanda", "नालंदा"), site: ["heritage", "Q216243"], at: [2155, 1485, 5], layers: ["heritage", "wonders"],
+        text: p("The great monastery and place of learning of Magadha, which drew scholars from as far as China.", "मगध का महान विहार और विद्या का केंद्र, जहां चीन तक से विद्वान आते थे।") },
+      { t: p("Kushinagar", "कुशीनगर"), site: ["heritage", "Q24908179"], at: [1997, 1308, 5], layers: ["heritage"],
+        text: p("Where the Buddha is held to have died. The Parinirvana Stupa stands on the place.", "माना जाता है कि बुद्ध का निधन यहीं हुआ। उस जगह परिनिर्वाण स्तूप है।") },
+      { t: p("Sanchi", "सांची"), site: ["heritage", "Q181123"], at: [1380, 1668, 5], layers: ["heritage", "wonders"],
+        text: p("Far to the south-west. The Buddha never came here, but the emperor Ashoka began its great stupa, one of the oldest stone buildings of India.", "दूर दक्षिण-पश्चिम में। बुद्ध यहां कभी नहीं आए, पर सम्राट अशोक ने इसका महान स्तूप शुरू कराया, जो भारत की सबसे पुरानी पत्थर की इमारतों में से है।") },
+    ],
+  },
+  {
+    id: "konkan", icon: "t-port", t: p("A trip: down the Konkan coast", "एक यात्रा: कोंकण तट के साथ"), about: p("From Mumbai to Goa, forts and a beach.", "मुंबई से गोवा तक, क़िले और एक समुद्र तट।"),
+    // Goa's season, and the resorts that close in July: https://roughguides.com/india/when-to-go
+    when: p("November to March, Goa's season. In the monsoon, about July, most of its beach resorts close.", "नवंबर से मार्च, गोवा का मौसम। मानसून में, जुलाई के आसपास, उसके ज़्यादातर बीच रिसॉर्ट बंद रहते हैं।"),
+    steps: [
+      { t: p("Gateway of India, Mumbai", "गेटवे ऑफ़ इंडिया, मुंबई"), site: ["heritage", "Q864862"], at: [856, 2160, 7], layers: ["heritage", "wonders"],
+        text: p("The arch on Mumbai's harbour. Boats to the Elephanta Caves leave from here.", "मुंबई के बंदरगाह का द्वार। एलिफ़ेंटा गुफाओं की नावें यहीं से चलती हैं।") },
+      { t: p("Elephanta Caves", "एलिफ़ेंटा गुफाएं"), site: ["heritage", "Q649384"], at: [866, 2155, 8], layers: ["heritage", "wonders"],
+        text: p("Temples of Shiva cut into the rock of an island in the harbour.", "बंदरगाह के एक द्वीप की चट्टान में काटे गए शिव के मंदिर।") },
+      { t: p("Raigad Fort", "रायगढ़ क़िला"), site: ["heritage", "Q3626515"], at: [916, 2240, 5], layers: ["heritage", "mountains"],
+        text: p("Shivaji was crowned here in 1674 and made this hill in the Western Ghats his capital.", "1674 में शिवाजी का राज्याभिषेक यहीं हुआ और पश्चिमी घाट की इस पहाड़ी को उन्होंने राजधानी बनाया।") },
+      { t: p("Fort Aguada, Goa", "अगुआड़ा क़िला, गोवा"), site: ["heritage", "Q4991900"], at: [935, 2549, 7], layers: ["heritage"],
+        text: p("A Portuguese fort of the 17th century, above the mouth of the Mandovi. The beaches of Calangute and Baga are just to the north: search for them by name.", "मांडवी के मुहाने के ऊपर 17वीं सदी का पुर्तगाली क़िला। कलंगुट और बागा के समुद्र तट ठीक उत्तर में हैं: उन्हें नाम से खोजें।") },
+      { t: p("Old Goa", "पुराना गोवा"), site: ["heritage", "Q391123"], at: [950, 2548, 7], layers: ["heritage", "wonders"],
+        text: p("The Basilica of Bom Jesus holds the body of the saint Francis Xavier.", "बॉम जीज़स बेसिलिका में संत फ़्रांसिस ज़ेवियर का शरीर रखा है।") },
     ],
   },
   {
@@ -59,11 +114,13 @@ export const STORIES = [
       { t: p("Kanchenjunga", "कंचनजंगा"), site: ["peaks", "Q82019"], at: [2415, 1191, 3.6], layers: ["mountains"],
         text: p("Far to the east, on Sikkim's border with Nepal, is Kanchenjunga, 8,586 m: the third-highest mountain in the world.", "दूर पूर्व में, नेपाल से लगी सिक्किम की सीमा पर कंचनजंगा है, 8,586 मी: दुनिया का तीसरा सबसे ऊंचा पर्वत।") },
       { t: p("Anamudi", "अनामुडी"), site: ["peaks", "Q485550"], at: [1268, 3155, 3.6], layers: ["mountains", "protected"],
-        text: p("The south has heights too. Anamudi in Kerala, 2,695 m, is the highest point of the Western Ghats.", "दक्षिण में भी ऊंचाइयां हैं। केरल की अनामुडी, 2,695 मी, पश्चिमी घाट की सबसे ऊंची चोटी है।") },
+        text: p("The south has heights too. Anamudi in Keralam, 2,695 m, is the highest point of the Western Ghats.", "दक्षिण में भी ऊंचाइयां हैं। केरलम की अनामुडी, 2,695 मी, पश्चिमी घाट की सबसे ऊंची चोटी है।") },
     ],
   },
   {
     id: "jyotirlingas", icon: "l-faith", t: p("The twelve Jyotirlingas", "बारह ज्योतिर्लिंग"), about: p("One pilgrimage across the whole country.", "पूरे देश में फैली एक तीर्थयात्रा।"),
+    // https://en.wikipedia.org/wiki/Kedarnath_Temple
+    when: p("Kedarnath sets the date: it is open only from about April to November.", "तारीख़ केदारनाथ तय करता है: वह लगभग अप्रैल से नवंबर तक ही खुला रहता है।"),
     steps: [
       { t: p("Twelve shrines", "बारह मंदिर"), circuit: "jyotirlinga", layers: ["heritage", "waters"],
         text: p("Twelve temples of Shiva, spread from the Himalaya to the southern tip. Only they are shown now, each with a gold ring.", "शिव के बारह मंदिर, हिमालय से दक्षिणी छोर तक फैले हुए। अभी केवल वही दिखाए गए हैं, हर एक सुनहरे घेरे के साथ।") },
@@ -138,10 +195,11 @@ export function setup(app, { opened }) {
   el.hidden = true;
   el.setAttribute("role", "region");
   el.setAttribute("aria-label", "Guided story");
+  el.setAttribute("aria-live", "polite");
   document.body.appendChild(el);
   const h = helpers(app), say = (pair) => pair[lang() === "hi" ? 1 : 0];
   let isOpen = false, story = null, k = 0, before = null, token = 0;
-  const shut = `<button type="button" class="icon-btn sc-close" data-close aria-label="Leave the story (Esc)">${icon("close", "✕", { size: 12 })}</button>`;
+  const shut = closeButton(["Leave the story", "कहानी छोड़ें"]);
 
   function list() {
     story = null;
@@ -154,7 +212,7 @@ export function setup(app, { opened }) {
     k = Math.max(0, Math.min(story.steps.length - 1, i));
     const s = story.steps[k], me = ++token, n = story.steps.length;
     const text = typeof s.text === "function" ? s.text(h) : s.text;
-    el.innerHTML = `${shut}<div class="gd-kind">${esc(say(story.t))} · ${k + 1} / ${n}</div><h2>${esc(say(s.t))}</h2><p>${say(text)}</p>
+    el.innerHTML = `${shut}<div class="gd-kind">${esc(say(story.t))} · ${k + 1} / ${n}</div><h2>${esc(say(s.t))}</h2><p>${say(text)}</p>${story.when && k === 0 ? `<p class="gd-when"><b>${pick("Best months:", "सबसे अच्छे महीने:")}</b> ${esc(say(story.when))}</p>` : ""}
       <div class="gd-dots" aria-hidden="true">${story.steps.map((_, j) => `<i class="${j === k ? "on" : ""}"></i>`).join("")}</div>
       <div class="sc-row"><button type="button" class="btn" data-go="-1" ${k ? "" : "disabled"}>${pick("Back", "पीछे")}</button>
       ${k + 1 < n ? `<button type="button" class="btn" data-go="1">${pick("Next", "आगे")}</button>` : `<button type="button" class="btn" data-list>${pick("More stories", "और कहानियां")}</button>`}</div>`;
@@ -167,9 +225,15 @@ export function setup(app, { opened }) {
     app.ui.setMapLayers(s.layers || []);
     app.hash.update();
     if (s.lens2) app.explore.split.show(s.lens, s.lens2);
-    if (s.home) app.home();
-    if (s.at) app.flyTo(...s.at, 1400);
-    if (s.circuit) await app.pickers.circuit(s.circuit);
+    if (s.home) frameIndia(app, el);
+    if (s.at) { // to the middle of what the card leaves free
+      const [x, y, scale] = s.at;
+      app.isMobile() ? frameBox(app, el, [x, y, x, y], { maxScale: scale, ms: 1400 }) : app.flyTo(x, y, scale, 1400);
+    }
+    if (s.circuit) {
+      await app.pickers.circuit(s.circuit);
+      if (me === token && isOpen) frameIndia(app, el); // its own frame would put the southern temples under the card on a phone
+    }
     // The pin and the card come when the flight has landed (the card itself waits for its layer's file).
     if (s.site) { await new Promise((r) => setTimeout(r, 1500)); if (me === token && isOpen) app.openSite(...s.site); }
   }
@@ -192,7 +256,7 @@ export function setup(app, { opened }) {
     el.hidden = false;
     document.body.classList.add("guide-on");
   }
-  function open() { show(); app.clearSelection(); list(); } // an open card would cover the list on a phone
+  function open(id) { show(); app.clearSelection(); story = STORIES.find((s) => s.id === id) || null; story ? step(0) : list(); } // an open card would cover the list on a phone
   function close() {
     if (!isOpen) return;
     isOpen = false;
@@ -212,9 +276,9 @@ export function setup(app, { opened }) {
     get: () => (isOpen && story ? `${story.id}.${k + 1}` : null),
     set: (v) => {
       const [id, n] = String(v || "").split("."), s = STORIES.find((x) => x.id === id);
-      if (!s) { if (!v) close(); return; }
+      if (!s) { if (!v) close(); else app.ui.toast?.(pick("This link names a story that is not here. Explore has the list.", "इस लिंक की कहानी यहां नहीं है। सूची खोजबीन में है।")); return; }
       if (isOpen && story === s && k === (+n || 1) - 1) return;
-      const go = () => { show(); story = s; step((+n || 1) - 1, { focus: false }); };
+      const go = () => { show(); story = s; step((+n || 1) - 1, { focus: !document.activeElement || /^(BODY|CANVAS)$/.test(document.activeElement.tagName) }); }; // from a link, too, the keys go on from the card, unless they are busy elsewhere
       app.extensions ? go() : app.on("extensions", () => { go(); });
     },
   });

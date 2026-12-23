@@ -14,25 +14,28 @@ import json
 import math
 from pathlib import Path
 
+from ..core.hexgrid import HexGrid
 from ..core.paths import WEB_DATA
 from ..core.store import write_web
 
 REQUIRES = ["waters.json", "nature.json", "transport.json", "towns.json", "heritage.json", "mountains.json",
-            "infrastructure.json", "wonders.json", "resources.json"]
+            "infrastructure.json", "wonders.json", "resources.json", "world.json"]
 PRODUCES = ["search.json"]
 
 COLUMNS = ["kind", "id", "name", "state", "size", "x", "y", "district", "w", "h", "also"]
 SAME_KM = 5.0  # a wonder this close to a heritage site of the same name is that site
+THROUGH = 0.08  # a river runs through a state that holds this share of the points of its line (or three hexes' worth of them)
 STRAY = 0.1  # a river piece shorter than this share of the longest river of its name is a stray side channel
 # Places whose district is well known and is not the district of the hex they lie on: (kind, name, state, district). `check`
 # fails if one is wrong. "Raigarh" is how geoBoundaries spells Raigad.
 KNOWN_DISTRICTS = [
     ("mosque", "Jama Masjid, Fatehpur Sikri", "UP", "Agra"), ("temple", "Lotus Temple", "DL", "South East"),
     ("fort", "Raigad Fort", "MH", "Raigarh"), ("small_port", "Hazira Port", "GJ", "Surat"), ("peak", "Anamudi", "KL", "Idukki"),
-    ("tomb", "Taj Mahal", "UP", "Agra"), ("temple", "Ajanta Caves", "MH", "Aurangabad"),
+    ("tomb", "Taj Mahal", "UP", "Agra"), ("temple", "Ajanta Caves", "MH", "Chhatrapati Sambhajinagar"),
 ]
 # Other names people know a place by: heritage site, town or port id → names (column `also`), from the places' own Wikipedia articles.
 OTHER_NAMES = {
+    "Q4513": "Bodh Gaya, Bodhgaya, Buddha Gaya, Mahabodhi Mahavihara, बोधगया, बोध गया, महाबोधि मंदिर",
     "Q180422": "Golden Temple, Swarna Mandir, Darbar Sahib", "Q26732": "Vijayanagara, Vijayanagar", "Q88667786": "Devagiri, Deogiri",
     1274406: "Sohra, Cherrapunjee",
     "Q22330289": "Shravanabelagola, Sravanabelagola, Shravanabelagola Bahubali, Gomateshwara, श्रवणबेलगोला, गोमटेश्वर",
@@ -52,6 +55,24 @@ def boxes(parts, unit):
             x, y = x + p[k], y + p[k + 1]
             b = [min(b[0], x), min(b[1], y), max(b[2], x), max(b[3], y)]
     return [v * unit for v in b]
+
+
+def states_through(parts, unit, world) -> str | None:
+    """The states a river's line runs through, "MP MH GJ", by the hexes its points lie on: near a border it is rough."""
+    g = world["grid"]
+    grid, count, hexes = HexGrid(g["radius"], g["cols"], g["rows"]), {}, {}
+    for p in parts:
+        x = y = 0
+        for k in range(0, len(p) - 1, 2):
+            x, y = x + p[k], y + p[k + 1]
+            cell = grid.cell_at(x * unit, y * unit)
+            owner = world["owner"][cell] if 0 <= cell < len(world["owner"]) else -1
+            if owner >= 0:
+                count[owner] = count.get(owner, 0) + 1
+                hexes.setdefault(owner, set()).add(cell)
+    total = sum(count.values())
+    own = [o for o in sorted(count, key=lambda o: -count[o]) if count[o] >= THROUGH * total or len(hexes[o]) >= 3]
+    return " ".join(world["states"][o]["abbr"] for o in own) or None
 
 
 def row(kind, id_, name, state, size, x, y, box=None, also=None, district=None):
@@ -74,20 +95,36 @@ def rows_of(files: dict) -> list[list]:
     """Every row, from the web files by name (without .json)."""
     out = []
     waters, nature, transport = files["waters"], files["nature"], files["transport"]
-    u = waters["unit"]
+    u, figures = waters["unit"], waters.get("lake_figures") or {}
     longest: dict[str, float] = {}
     for r in waters["rivers"]:
         if r["name"]:
             longest[r["name"]] = max(longest.get(r["name"], 0), r["length_km"] or 0)
+    facts = waters.get("river_facts") or {}
+
+    def states(name, parts):  # as published for the great rivers, else from the line
+        return " ".join(facts[name]["states"]) if facts.get(name, {}).get("states") else states_through(parts, u, files["world"]) if "world" in files else None
     nth: dict[str, int] = {}
+    whole: dict[str, list] = {}  # a river whose pieces are known to be one (`full_km`) is one row, at its longest piece
     for r in waters["rivers"]:
         if r["name"]:  # the id web/js/ext/waters/model.js gives it too: river:<name>, river:<name>:2 …
             nth[r["name"]] = n = nth.get(r["name"], 0) + 1
-        if r["name"] and (r["length_km"] or 0) >= longest[r["name"]] * STRAY:
-            out.append(row("river", f"river:{r['name']}" + (f":{n}" if n > 1 else ""), r["name"], None, r["length_km"], 0, 0, boxes(r["parts"], u)))
+        if r.get("full_km"):
+            whole.setdefault(r["name"], []).append((r, n))
+        elif r["name"] and (r["length_km"] or 0) >= longest[r["name"]] * STRAY:
+            out.append(row("river", f"river:{r['name']}" + (f":{n}" if n > 1 else ""), r["name"], None, r["length_km"], 0, 0, boxes(r["parts"], u), states(r["name"], r["parts"])))
+    for name, pieces in whole.items():
+        r, n = max(pieces, key=lambda p: p[0]["length_km"] or 0)
+        out.append(row("river", f"river:{name}" + (f":{n}" if n > 1 else ""), name, None, r["full_km"], 0, 0,
+                       boxes([p for q, _ in pieces for p in q["parts"]], u), states(name, [p for q, _ in pieces for p in q["parts"]])))
+    arms = set()  # a lake drawn as several outlines that share one published figure (Vembanad) is one row, its largest
     for lk in table(waters["lakes"], waters["lake_columns"]):
         if lk["name"]:
-            out.append(row(LAKE_KINDS.get(lk["kind"], "water"), lk["id"], lk["name"], lk["state"], lk["area_km2"], 0, 0, boxes(lk["rings"], u), district=lk["district"]))
+            if str(lk["id"]) in figures:
+                if (lk["name"], lk["state"]) in arms:
+                    continue
+                arms.add((lk["name"], lk["state"]))
+            out.append(row(LAKE_KINDS.get(lk["kind"], "water"), lk["id"], lk["name"], lk["state"], (figures.get(str(lk["id"])) or lk)["area_km2"], 0, 0, boxes(lk["rings"], u), district=lk["district"]))
     for d in waters["dams"]:
         if d["name"]:
             out.append(row("dam", d["id"], d["name"], d["state"], d["height_m"], d["x"], d["y"], district=d["district"]))
@@ -103,7 +140,11 @@ def rows_of(files: dict) -> list[list]:
         out.append(row("peak", p["id"], p["name"], p["state"], p["elev_m"], p["x"], p["y"], district=p["district"]))
     for p in files["mountains"]["passes"]:
         out.append(row("pass", p["id"], p["name"], p["state"], p["elev_m"], p["x"], p["y"], district=p["district"]))
-    for r in files["mountains"]["ranges"]:
+    named = set()
+    for r in files["mountains"]["ranges"]:  # longest first: a range in two pieces is one row
+        if r["name"] in named:
+            continue
+        named.add(r["name"])
         half = r["length_km"] / 2
         out.append(row(r["kind"], None, r["name"], None, r["length_km"], 0, 0,
                        [r["x"] - half, r["y"] - half, r["x"] + half, r["y"] + half]))
@@ -115,6 +156,8 @@ def rows_of(files: dict) -> list[list]:
         out.append(row("reserved_forest" if f["reserved"] else "forest", f["id"], f["name"], f["state"], f["area_km2"], 0, 0, boxes(f["rings"], u), district=f["district"]))
     for z in nature["zoos"]:
         out.append(row("city_park" if z["kind"] == "park" else z["kind"], z["id"], z["name"], z["state"], z["area_km2"], z["x"], z["y"], district=z["district"]))
+    for r in nature.get("ramsar") or []:
+        out.append(row("ramsar", r["id"], r["name"], r["state"], r["area_km2"], r["x"], r["y"], None, r["hi"], district=r["district"]))
     for a in nature["animals"]:
         xs, ys = [c[0] for c in a["cells"]], [c[1] for c in a["cells"]]
         out.append(row("animal", a["id"], a["name"], None, a["areas"], 0, 0, [min(xs), min(ys), max(xs), max(ys)], f"{a['sign']} {a['scientific']}"))

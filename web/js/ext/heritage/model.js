@@ -11,7 +11,7 @@ import { thin } from "../nature/model.js";
  *  middle zoom. */
 export const siteMinRpx = (s) => {
   // Most of the ASI's monuments have no article in any Wikipedia (0): they wait until the map is close in.
-  const by = s.sitelinks >= 25 ? 0 : s.sitelinks >= 12 ? 6 : s.sitelinks >= 6 ? 12 : s.sitelinks >= 3 ? 22 : s.sitelinks >= 1 ? 36 : 56;
+  const by = s.sitelinks >= 25 ? 0 : s.sitelinks >= 12 ? 6 : s.sitelinks >= 6 ? 12 : s.sitelinks >= 3 ? 22 : s.sitelinks >= 1 ? 56 : 80; // 80: closer than a card flies to (64), so they do not bury the place looked for
   return s.circuits?.length ? Math.min(by, 6) : s.listed ? Math.min(by, 12) : by;
 };
 
@@ -31,8 +31,8 @@ export function createHeritage(data) {
     const kind = kinds[s.kind] || { label: s.kind, group: "heritage" };
     return { ...s, built: data.built?.[s.id] || null, label: kind.label, group: kind.group, circuits: s.circuits || [], minRpx: siteMinRpx(s) };
   });
-  // Drawn first: circuit members, then the rest of the pilgrimage list, then the rest, most Wikipedias first (stable).
-  const rank = (s) => (s.circuits.length ? 2 : s.listed ? 1 : 0);
+  // Drawn first: circuit members and the best known of all, then the rest of the pilgrimage list, then the rest, most Wikipedias first (stable).
+  const rank = (s) => (s.circuits.length || s.sitelinks >= 25 ? 2 : s.listed ? 1 : 0);
   const order = [...sites].sort((a, b) => rank(b) - rank(a));
   const circuits = (data.circuits || []).map((c) => ({ unmapped: [], ...c, sites: sites.filter((s) => s.circuits.includes(c.id)) }));
   const byCircuit = new Map(circuits.map((c) => [c.id, c]));

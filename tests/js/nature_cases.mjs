@@ -17,7 +17,15 @@ const m = createNature({
 });
 const ids = (list) => list.map((x) => x.id);
 const R = 16, size = 16;
+const { TIGER_RESERVES, RESERVES_HI } = await import("../../web/js/ext/nature/tigerReserves.js");
+const { HOMES, seenText } = await import("../../web/js/ext/nature/homes.js");
+const { readFileSync } = await import("node:fs");
+const real = JSON.parse(readFileSync(new URL("../../web/data/nature.json", import.meta.url)));
+const areaNames = new Set(real.areas.map((a) => a[1])), animalIds = new Set(real.animals.map((a) => a.id));
 console.log(JSON.stringify({
+  reservesMissing: Object.entries(TIGER_RESERVES).flatMap(([n, [r]]) => [...(areaNames.has(n) ? [] : [n]), ...(RESERVES_HI[r] ? [] : [r])]),
+  homesMissing: Object.entries(HOMES).flatMap(([id, l]) => [...(animalIds.has(id) ? [] : [id]), ...l.filter((n) => !areaNames.has(n))]),
+  seen: [0, 1, 3].map(seenText),
   areasAtPark: ids(m.areasAt(50, 50)),
   areasAtEdge: ids(m.areasAt(5, 5)),
   areasOutside: ids(m.areasAt(150, 50)),

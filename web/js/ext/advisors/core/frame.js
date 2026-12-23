@@ -71,7 +71,7 @@ export function focusPoint(app, x, y, scale = app.cam.scale) {
 }
 
 export function frameNation(app, ms = 750) {
-  return frameBox(app, landBox(app), { pad: 16, maxScale: Infinity, ms });
+  return frameBox(app, landBox(app), { pad: isPhone() ? 4 : 16, maxScale: Infinity, ms });
 }
 
 /** Where the camera is heading (its flight's end), or where it is. */

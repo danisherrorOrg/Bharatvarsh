@@ -6,16 +6,26 @@
 //   id, x, y        its id in the layer and its place (map km)
 //   district        the district the place itself lies in (index into world.json counties), worked out by the pipeline
 //   wikidata        its Wikidata item (Q…); wikipedia: true when the English Wikipedia has an article on it
+//   ring            its ring or line on the map (app/regionCards.js draws it): no pin then
+//   list            [{label, run()}]: its members, as buttons (a pilgrimage circuit); more: how many are left out
 //   links           [{label, url}]; actions [{label, icon, run()}]; city: the id of a census city it stands for
 // The text is the layer's own tooltip.
 import { esc } from "../format.js";
 import { icon } from "./icon.js";
 import { refocus } from "./infoPanel.js";
+import { pick } from "../i18n/index.js";
 import { pickPlace } from "../app/searchIndex.js";
 import { fillNear } from "./nearHtml.js";
+import { textScale } from "./bigText.js";
+import { LABEL_FONT } from "../world.js";
+import { installRegions } from "../app/regionCards.js";
 
 // Wikidata's own redirect from an item to its article: https://www.wikidata.org/wiki/Special:GoToLinkedPage
-const wikipediaUrl = (q) => `https://www.wikidata.org/wiki/Special:GoToLinkedPage/enwiki/${q}`;
+// It takes several wikis and opens the first that has an article (getArguments in SpecialGoToLinkedPage.php of
+// https://github.com/wikimedia/mediawiki-extensions-Wikibase): in Hindi the Hindi article, else the English one.
+const wikipediaUrl = (q) => `https://www.wikidata.org/wiki/Special:GoToLinkedPage/${pick("enwiki", "hiwiki,enwiki")}/${q}`;
+let ruler = null;
+const nameWidth = (name) => { ruler ??= document.createElement("canvas").getContext("2d"); ruler.font = `600 15px ${LABEL_FONT}`; return ruler.measureText(name).width; };
 const isQ = (q) => /^Q\d+$/.test(q || "");
 
 export function initSiteCard(app, { visibleArea, flyTo, openDistrict, near, mapsUrl, cite }) {
@@ -26,13 +36,14 @@ export function initSiteCard(app, { visibleArea, flyTo, openDistrict, near, maps
   el.setAttribute("role", "region");
   document.body.appendChild(el);
   el.addEventListener("scroll", () => el.classList.toggle("scrolled", el.scrollTop > 24), { passive: true });
-  let open = null; // {layer, item, info}
+  let open = null; // {layer, item, info, name, src: the layer itself}
+  const regions = installRegions(app);
   let restore = null;
 
   app.registerOverlay({
     id: "site-ring", z: 60, space: "screen",
     draw(ctx, cam) {
-      if (!open) return;
+      if (!open || open.info.ring) return;
       const [x, y] = cam.toScreen(open.info.x, open.info.y);
       // A pin with its tip on the place: the place's own mark and name stay readable beside and under it.
       ctx.translate(x, y - 5);
@@ -55,10 +66,22 @@ export function initSiteCard(app, { visibleArea, flyTo, openDistrict, near, maps
       ctx.arc(0, -22, 4.2, 0, Math.PI * 2);
       ctx.fillStyle = "#3a2508";
       ctx.fill();
+      // Its name beside it, on the left where the right edge of the map is near.
+      const z = textScale(), left = x + 20 + open.labelW * z > cam.w;
+      ctx.font = `600 ${15 * z}px ${LABEL_FONT}`;
+      ctx.textAlign = left ? "right" : "left";
+      ctx.textBaseline = "middle";
+      ctx.lineJoin = "round";
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = "rgba(10,10,14,.85)";
+      ctx.strokeText(open.name, left ? -16 : 16, -21);
+      ctx.fillStyle = "#ffe9b0";
+      ctx.fillText(open.name, left ? -16 : 16, -21);
     },
   });
 
-  const link = (l) => `<a class="btn sc-btn" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} <span aria-hidden="true">↗</span></a>`;
+  const inEnglish = (l) => /^https:\/\/en\.wikipedia\.org/.test(l.url) && pick("", " (अंग्रेज़ी)");
+  const link = (l) => `<a class="btn sc-btn" href="${esc(l.url)}"${l.title ? ` title="${esc(l.title)}"` : ""} target="_blank" rel="noopener">${esc(inEnglish(l) ? `विकिपीडिया${inEnglish(l)}` : l.label)} <span aria-hidden="true">↗</span></a>`;
 
   function show(layer, item, { focus = false } = {}) {
     let info = null, html = null;
@@ -71,46 +94,58 @@ export function initSiteCard(app, { visibleArea, flyTo, openDistrict, near, maps
     if (!info || !html) return false;
     const links = [...(info.links || [])];
     if (isQ(info.wikidata)) {
-      if (info.wikipedia) links.unshift({ label: "Wikipedia", url: wikipediaUrl(info.wikidata) });
+      if (info.wikipedia) links.unshift({ label: "Wikipedia", url: wikipediaUrl(info.wikidata), title: pick("", "हिंदी लेख; जहां वह नहीं है, वहां अंग्रेज़ी") });
       links.push({ label: "Wikidata", url: `https://www.wikidata.org/wiki/${info.wikidata}` });
     }
-    if (mapsUrl) links.push({ label: "Google Maps", url: mapsUrl(info.x, info.y) });
+    if (mapsUrl && !info.list) links.push({ label: "Google Maps", url: mapsUrl(info.x, info.y) });
     const actions = [...(info.actions || [])];
-    if (near) actions.push({ label: "Near this place", icon: "explore", run: async (b) => {
+    if (near && !info.list) actions.push({ label: "Near this place", icon: "explore", run: async (b) => {
       const box = el.querySelector(".sc-near"), was = open;
       if (!box.hidden) { box.hidden = true; b.setAttribute("aria-expanded", "false"); return; }
       box.hidden = false;
       b.setAttribute("aria-expanded", "true");
       box.innerHTML = `<p class="muted">Looking through the places on the map…</p>`;
       const groups = await near(info.x, info.y, info.id);
-      if (open === was) fillNear(box, groups, (e) => { close(); pickPlace(app, e); });
+      if (open !== was) return;
+      fillNear(box, groups, (e) => { close(); pickPlace(app, e); });
+      // On a phone the list opens below the edge of the card, where nobody would see it.
+      el.scrollTo({ top: el.scrollTop + box.getBoundingClientRect().top - el.getBoundingClientRect().top - 44, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     } });
     if (cite) actions.push({ label: "Cite this", icon: "pedia", run: () => cite() });
-    const place = openDistrict.at(info.x, info.y, info.district);
-    if (place) actions.push({ label: place.label, icon: "hills", run: place.open });
+    const place = !info.list && openDistrict.at(info.x, info.y, info.district);
+    if (place) actions.push({ label: place.label.replace(/ District district$/, " District"), icon: "hills", run: place.open });
     // The tooltip's hint to click says nothing once the card is open.
     const text = html.replace(/<br>\s*<span class="muted">Click [^<]*<\/span>/g, "");
     if (!open) restore = document.activeElement;
-    open = { layer: layer.id, item, info, name: "" };
-    el.innerHTML = `<div class="cp-bar"><span class="cp-bar-name" aria-hidden="true"></span><button type="button" class="icon-btn sc-close" aria-label="Close the card (Esc)">${icon("close", "✕", { size: 12 })}</button></div>
-      <div class="sc-text">${text}</div>
+    open = { layer: layer.id, item, info, name: "", labelW: 0, src: layer };
+    el.innerHTML = `<div class="cp-bar"><span class="cp-bar-name" aria-hidden="true"></span><button type="button" class="icon-btn sc-close" aria-label="${matchMedia("(pointer: coarse)").matches ? "Close the card" : "Close the card (Esc)"}">${icon("close", "✕", { size: 12 })}</button></div>
+      <div class="sc-text">${text}</div>${info.list?.length ? `<div class="here sc-list">${info.list.map((m, k) => `<button type="button" class="chip" data-m="${k}">${esc(m.label)}</button>`).join("")}${info.more ? ` <span class="muted">${pick(`and ${info.more} more on the map`, `और ${info.more} नक्शे पर`)}</span>` : ""}</div>` : ""}
       <div class="sc-row">${actions.map((a, k) => `<button type="button" class="btn sc-btn" data-a="${k}">${icon(a.icon, "•", { size: 14 })}${esc(a.label)}</button>`).join("")}
         ${links.map(link).join("")}</div><div class="sc-near" hidden></div>`;
     el.querySelectorAll("[data-a]").forEach((b) => (b.onclick = () => actions[+b.dataset.a].run(b)));
+    el.querySelectorAll("[data-m]").forEach((b) => (b.onclick = () => info.list[+b.dataset.m].run()));
     el.querySelector(".sc-close").onclick = () => close();
     const name = el.querySelector(".sc-text b")?.textContent || "Place";
     open.name = name;
+    open.labelW = nameWidth(name);
     el.querySelector(".cp-bar-name").textContent = name;
     el.scrollTop = 0;
     el.classList.remove("scrolled");
     el.setAttribute("aria-label", name);
     el.hidden = false;
     document.body.classList.add("site-open");
-    if (focus) el.querySelector(".sc-close").focus({ preventScroll: true });
+    if (focus) { // the name, so that a screen reader says what opened, not "Close"
+      const head = el.querySelector(".sc-text b") || el.querySelector(".sc-text");
+      head.tabIndex = -1;
+      head.focus({ preventScroll: true });
+    }
+    app.emit("site", name); // read out by name (main.js)
     // Keep the place clear of the card and of the panels.
-    const [sx, sy] = app.cam.toScreen(info.x, info.y), a = visibleArea(), r = el.getBoundingClientRect();
+    // (while the map is still flying there: where it will stand when the map lands)
+    const { cam } = app, f = cam.flight;
+    const [sx, sy] = f ? [(info.x - f.x1) * f.s1 + cam.w / 2, (info.y - f.y1) * f.s1 + cam.h / 2] : cam.toScreen(info.x, info.y), a = visibleArea(), r = el.getBoundingClientRect();
     const under = sx > r.left - 24 && sx < r.right + 24 && sy > r.top - 24 && sy < r.bottom + 24;
-    if (!app.cam.flight && (under || sx < a.x0 + 20 || sx > a.x1 - 20 || sy < a.y0 + 20 || sy > a.y1 - 20)) flyTo(info.x, info.y);
+    if (!info.ring && (under || sx < a.x0 + 20 || sx > a.x1 - 20 || sy < a.y0 + 20 || sy > a.y1 - 20)) flyTo(info.x, info.y, f?.s1);
     app.hash.update();
     app.requestDraw();
     return true;
@@ -146,7 +181,7 @@ export function initSiteCard(app, { visibleArea, flyTo, openDistrict, near, maps
     tooltip(it) {
       const t = types.get(it.type) || {}, state = app.w.raw.states.find((s) => s.abbr === it.state)?.name;
       return [`<b>${esc(it.name || t.name)}</b>`, `<span class="muted">${esc(t.name || "")}</span>`,
-        it.value != null ? `${it.value.toLocaleString("en-IN")} ${esc(t.unit || "")}` : "", it.detail ? esc(it.detail) : "", state ? esc(state) : ""].filter(Boolean).join("<br>");
+        it.value != null ? `${it.value.toLocaleString("en-IN")} ${esc(t.unit || "")}${t.source === "wri_gppd" ? ` <span class="muted">${pick("in 2019", "2019 में")}</span>` : ""}` : "", it.detail ? esc(it.detail) : "", state ? esc(state) : ""].filter(Boolean).join("<br>");
     },
   };
 
@@ -160,12 +195,22 @@ export function initSiteCard(app, { visibleArea, flyTo, openDistrict, near, maps
       if (fly) flyTo(item.x, item.y);
       return show(resourceLayer, item, { focus });
     }
+    if (regions[layerId]) {
+      const [file, sw] = { ranges: ["mountains", "mountains"], ramsar: ["nature", "ramsar"], circuits: ["heritage", "heritage"] }[layerId] || [];
+      if (file) await (app.lazy?.has(file) ? app.ensure(file) : app.loadData(file));
+      const item = regions[layerId].find(id), info = item && regions[layerId].card(item);
+      if (!item) return false;
+      if (sw) app.ui.setMapToggle(sw, true);
+      if (fly) app.fitBounds(...grown(info.box), { maxScale: 5 });
+      return show(regions[layerId], item, { focus });
+    }
     const home = HOME[layerId];
     if (!home) return false;
     if (home[1]) await (app.lazy?.has(home[1]) ? app.ensure(home[1]) : app.loadData(home[1]));
     const layer = app.staticLayers().find((l) => l.id === layerId);
     const item = layer?.find?.(id);
     if (!item) return false;
+    if (layerId === "wonders" && /Natural|Mixed/.test(item.data?.metrics?.category)) app.ensure?.("nature");
     const sw = layerId === "hubs" ? (item.kind === "port" ? "ports" : "airports") : home[0];
     if (sw) app.ui.setMapToggle(sw, true);
     const info = layer.card?.(item);
@@ -175,6 +220,9 @@ export function initSiteCard(app, { visibleArea, flyTo, openDistrict, near, maps
     }
     return show(layer, item, { focus });
   }
+
+  // A box with some room round it, and never the whole sea beside it.
+  const grown = ([x0, y0, x1, y1]) => { const p = Math.max(8, (x1 - x0) * 0.17, (y1 - y0) * 0.17); return [x0 - p, y0 - p, x1 + p, y1 + p]; };
 
   let pending = null;
   app.hash.register("site", {
@@ -188,7 +236,9 @@ export function initSiteCard(app, { visibleArea, flyTo, openDistrict, near, maps
     },
   });
   app.on("layer", (name) => { // the list of peaks with a 3D view arrives after the peaks
+    if (name === "names" && open) return show(open.src, open.item); // in Hindi: the names came after the card
     if (name === "terrain3d" && open?.layer === "peaks") show(app.staticLayers().find((l) => l.id === "peaks"), open.item);
+    if (name === "nature" && open?.layer === "wonders") show(app.staticLayers().find((l) => l.id === "wonders"), open.item); // now with its animals
   });
   app.on("mode", ({ name }) => { if (name) close(); });
   return { show, showResource: (item) => show(resourceLayer, item), close, openSite, get isOpen() { return !!open; }, get current() { return open; } };
