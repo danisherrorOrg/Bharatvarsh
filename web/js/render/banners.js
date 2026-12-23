@@ -614,11 +614,12 @@ export function drawBanners(ctx, cam, w, state, yields, nation = state.nation, {
   const blocked = (r) => placed.some((p) => r.x < p.x + p.w && p.x < r.x + r.w && r.y < p.y + p.h && p.y < r.y + r.h);
   let shown = 0, tiers = 0;
 
-  for (let k = sel ? -1 : 0; k < cities.length; k++) {
-    const pinned = k < 0; // the selected city goes first, whatever its size
-    const city = pinned ? sel : cities[k];
-    if (!pinned) {
-      if (city === sel) continue; // already placed
+  // The selected city goes first, then the capitals of the selected state, whatever their size.
+  const first = [...new Set([sel, ...(state.capitals || [])])].filter(Boolean);
+  for (let k = -first.length; k < cities.length; k++) {
+    const early = k < 0, city = early ? first[k + first.length] : cities[k], pinned = city === sel;
+    if (!early) {
+      if (first.includes(city)) continue; // already placed
       if (city.population < minPop || shown >= budget) break; // cities are sorted by population
     }
     if (city.cell == null) continue;
@@ -674,7 +675,7 @@ export function drawBanners(ctx, cam, w, state, yields, nation = state.nation, {
     if (blocked(rect)) continue;
     placed.push(rect);
     const onScreen = x + width > 0 && x < cam.w && y + height > 0 && y < cam.h;
-    if (!pinned && onScreen) {
+    if (!early && onScreen) {
       shown++;
       if (tiered && city !== hov) tiers++;
     }

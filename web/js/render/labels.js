@@ -33,6 +33,7 @@ export function createLabels() {
      * x, y: css px on this canvas. align "center" | "left"; angle in radians (about x, y); size: the font's px, for the box.
      * soft: true gives way to the boxes of soften() as well. "Bigger text" makes every name bigger here.
      * said: what is written when it is not placeName(text) (i18n placeOf); `text` still tells the same place.
+     * spots: [[x, y, angle], …] places to try in turn, for a name that may stand anywhere along its river.
      * once: false lets the same name stand near itself (a long river).
      */
     add(l) { if (l.text) queue.push(l); },
@@ -60,9 +61,9 @@ export function createLabels() {
       ctx.textBaseline = "middle";
       queue.forEach((l, i) => (l.i = i));
       queue.sort((a, b) => (b.prio || 0) - (a.prio || 0) || a.i - b.i);
-      for (const l of queue) {
+      const place = (l) => {
         const n = key(l.text);
-        if (l.once !== false && names.get(n)?.some(([x, y]) => Math.hypot(x - l.x, y - l.y) < TWICE)) continue;
+        if (l.once !== false && names.get(n)?.some(([x, y]) => Math.hypot(x - l.x, y - l.y) < TWICE)) return false;
         ctx.font = big === 1 ? l.font : l.font.replace(/([\d.]+)px/, (_, px) => `${(px * big).toFixed(1)}px`);
         const said = l.said || placeName(l.text), w = ctx.measureText(said).width, h = (l.size || 11) * 1.15 * big;
         let b;
@@ -73,7 +74,7 @@ export function createLabels() {
           const x0 = l.align === "left" ? l.x : l.x - w / 2;
           b = [x0 - GAP, l.y - h / 2, x0 + w + GAP, l.y + h / 2];
         }
-        if (hit(b) || (l.soft && softBoxes.some((q) => b[0] < q[2] && q[0] < b[2] && b[1] < q[3] && q[1] < b[3]))) continue;
+        if (hit(b) || (l.soft && softBoxes.some((q) => b[0] < q[2] && q[0] < b[2] && b[1] < q[3] && q[1] < b[3]))) return false;
         put(b, l.text, l.x, l.y);
         ctx.textAlign = l.align || "center";
         ctx.strokeStyle = l.stroke;
@@ -91,7 +92,9 @@ export function createLabels() {
           ctx.fillText(said, l.x, l.y);
         }
         drawn.push({ text: l.text, box: b, prio: l.prio });
-      }
+        return true;
+      };
+      for (const l of queue) l.spots ? l.spots.some(([x, y, angle]) => place({ ...l, x, y, angle })) : place(l);
       ctx.restore();
       queue.length = 0;
       return drawn;

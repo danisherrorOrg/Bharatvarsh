@@ -62,6 +62,7 @@ const PLACES = {
   Q456817: "Amer Fort, Amer Palace, Amber Palace, Amer, आमेर, आमेर किला, आमेर का किला, आमेर महल", Q866014: "Kedarnath, Kedarnath Dham, केदारनाथ, केदारनाथ धाम, केदारनाथ मंदिर",
   1259602: "Pipariya, Pipariya Madhya Pradesh, पिपरिया", // the reservoir: the map's data has no separate dam (https://en.wikipedia.org/wiki/Tawa_Dam)
   1498: "Tawa Dam, Tawa, तवा बांध, तवा जलाशय",
+  Q82019: "Kangchenjunga, Kanchendzonga, Khangchendzonga, कंचनजंघा, कंचनजुंगा", // Wikidata's other Hindi spelling
   // Children's words for the animals of the map: the nearest one it has.
   tiger: "tigers, बाघ, व्याघ्र", lion: "lions, lion, शेर, सिंह", elephant: "elephants, elephant, हाथी", lion_tailed_macaque: "monkey, monkeys, macaque, बंदर, वानर", king_cobra: "snake, snakes, cobra, सांप, नाग, कोबरा",
   gharial: "crocodile, crocodiles, मगरमच्छ, मगर, घड़ियाल", rhino: "rhino, rhinos, गैंडा", barasingha: "deer, हिरण, बारहसिंगा", sloth_bear: "bear, bears, भालू", dolphin: "dolphin, dolphins, डॉल्फिन", dhole: "wild dog, जंगली कुत्ता", gaur: "bison, गौर",

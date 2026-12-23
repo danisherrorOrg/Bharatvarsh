@@ -6,6 +6,8 @@ import { bars, beside, compareCsv, findPlaces, known as knownRefs, neighbour, ro
 import { citySources, shortCitation, districtSources, stateSources } from "../../web/js/app/cite.js";
 import { MARK, outlineMap, printable, riverMap } from "../../web/js/ext/explore/printModel.js";
 import { article, bigRivers, dailyQuestions, EASY, judge, NEEDS, questions, spotsNear, way } from "../../web/js/ext/explore/quizModel.js";
+import { again, CHOICES, clue, filesFor, LOGGED, logKind, round } from "../../web/js/ext/explore/choiceModel.js";
+import { mergeParks } from "../../web/js/ext/explore/animalParks.js";
 import { toHindi } from "../../web/js/i18n/index.js";
 import { HI_NAMES } from "../../web/js/i18n/names.hi.js";
 import { UI_HI } from "../../web/js/i18n/ui.hi.js";
@@ -94,7 +96,22 @@ const drow = (counties.counties || counties.districts || counties.rows || []).fi
 const patna = Array.isArray(drow) ? Object.fromEntries(Object.entries(at).map(([k, i]) => [k, drow[i]])) : drow;
 const cited = { state: stateSources(states.find((s) => s.name === "Bihar")), district: patna ? districtSources(patna, counties.fields) : null, city: citySources(cities.find((c) => c.name === "Patna")), empty: citySources({}) };
 const sourceIds = new Set(read("sources").map((s) => s.id));
+// The questions with answers to choose from: four (or two) different ones, one of them right, and the same question again from the log.
+const files = Object.fromEntries(["waters", "mountains", "nature", "counties", "resources", "infrastructure"].map((f) => [f, read(f)])), env = { w, cities, states, files };
+const choices = Object.fromEntries(Object.keys(CHOICES).map((kind) => {
+  const used = new Set(), a = round(kind, env, 10, { used }), b = round(kind, env, 10, { used }), all = [...a, ...b];
+  return [kind, { n: [a.length, b.length], options: [...new Set(all.map((q) => new Set(q.options.map((o) => o.name)).size))],
+    right: all.every((q) => (q.type === "more" ? q.options[q.right].value > q.options[1 - q.right].value : q.options[q.right].name === q.name)),
+    repeats: kind === "name_rivers" ? 0 : a.filter((q) => b.some((x) => x.ref === q.ref)).length, lost: all.filter((q) => again({ kind, key: q.ref }, env)?.ref !== q.ref).length }];
+}));
+const lostFinds = LOGGED.filter((k) => !CHOICES[k]).flatMap((kind) => round(kind, env, 10).filter((q) => logKind(q.kind) !== kind || again({ kind, key: q.ref }, env)?.name !== q.name).map((q) => `${kind}: ${q.name}`));
+const telltale = Object.keys(FACTS).filter((id) => { const a = files.nature.animals.find((x) => x.id === id); return clue(id).some((t) => !t) || new RegExp(`\\b${a.name.replace(/ *\(.*/, "").split(" ").at(-1)}`, "i").test(clue(id)[0]); });
+const near = round("name_states", env, 99).find((q) => q.name === "Keralam").options.map((o) => o.name);
+const park = (id, name, kind, x = 0, state = "AS") => ({ id, name, kind, state, x, y: 0 });
+const parks = mergeParks([park(1, "Manas Tiger Reserve", "tiger_reserve", 10), park(2, "Lawkhowa WLS", "wildlife_sanctuary"), park(3, "Manas National Park", "national_park"), park(4, "Kaziranga National Park", "national_park"),
+  park(5, "Pench National Park", "national_park", 0, "MH"), park(6, "Pench WLS", "wildlife_sanctuary", 5, "MP"), park(7, "Corbett Tiger Reserve", "tiger_reserve", 0, "UK"), park(8, "Jim Corbett National Park", "national_park", 9, "UK")], [park(4, "Kaziranga National Park")]).map((p) => p.id);
 console.log(JSON.stringify({
+  choices, lostFinds, telltale, near, parks, files: [filesFor("area_states"), filesFor("name_rivers"), filesFor("states")],
   print: { names: outline.places.length, numbered: outline.places.filter((p) => p.number != null).length, closed: (outline.outline.match(/M/g) || []).length > 300,
     onLand: outline.places.every((p) => outline.inside(...(p.at ?? [p.x, p.y]))) && !outline.inside(...outline.box), noNaN: !/NaN|undefined/.test(outline.outline + outline.borders + outline.box) },
   statePage: { districts: page.places.length, apart: [page, delhi].every((m) => m.places.every((p, i) => m.places.slice(i + 1).every((q) => Math.hypot(p.x - q.x, p.y - q.y) > 2 * MARK * m.k))), delhi: Math.round(Math.max(...delhi.box.slice(2))), all: raw.counties.filter((c) => c.state === raw.states[rj].code).length, numbered: page.places.every((p, i) => p.number === i + 1),

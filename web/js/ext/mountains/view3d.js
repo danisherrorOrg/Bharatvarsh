@@ -3,11 +3,13 @@
 // Tiles' (pipeline/sources/terrain_tiles.py), fetched from data/terrain3d/<Wikidata id>.json when the view opens.
 import { esc, int } from "../../format.js";
 import { icon } from "../../ui/icon.js";
+import { pick, placeName, placeOf } from "../../i18n/index.js";
 import { createTerrain } from "./terrain3d.js";
 
 const EXAGS = [1, 2, 3];
 const OFF_M = 400; // a model summit this much below the surveyed height gets a note
 const TILT0 = 0.5, AZ0 = 0.35;
+const metres = (v) => pick(`${int(v)} m`, `${int(v)} मी`);
 const CREDIT = "Terrain: Terrain Tiles (AWS Open Data); SRTM and GMTED2010 courtesy of the U.S. Geological Survey, ETOPO1 of NOAA.";
 
 let exagPref = 1; // kept between peaks while the page is open
@@ -32,30 +34,32 @@ export const close = () => current?.close();
 /** Opens the 3D view of a peak ({id, name, elev_m, state}); stateName is its state's name. */
 export function open(peak, stateName = "") {
   current?.close();
+  const name = placeOf(peak.id, peak.name), state = placeName(stateName);
   const el = document.createElement("section");
   el.className = "panel peak3d";
   el.setAttribute("role", "dialog");
   el.setAttribute("aria-modal", "true");
-  el.setAttribute("aria-label", `${peak.name} in 3D`);
+  el.setAttribute("aria-label", pick(`${name} in 3D`, `${name} 3D में`));
+  el.dataset.en = ""; // every text here is in both languages already
   el.innerHTML = `
     <header class="p3-head">
-      <div><h2>${esc(peak.name)}</h2><div class="muted">Peak${stateName ? ` · ${esc(stateName)}` : ""}</div></div>
-      <button type="button" class="icon-btn p3-close" aria-label="Close the 3D view">${icon("close", "✕", { size: 12 })}</button>
+      <div><h2>${esc(name)}</h2><div class="muted">${pick("Peak", "चोटी")}${state ? ` · ${esc(state)}` : ""}</div></div>
+      <button type="button" class="icon-btn p3-close" aria-label="${pick("Close the 3D view", "3D दृश्य बंद करें")}">${icon("close", "✕", { size: 12 })}</button>
     </header>
-    <div class="p3-facts" aria-live="polite"><span class="muted">Loading the terrain…</span></div>
-    <div class="p3-stage"><canvas aria-label="3D model of the ground around ${esc(peak.name)}. Drag to turn it."></canvas></div>
+    <div class="p3-facts" aria-live="polite"><span class="muted">${pick("Loading the terrain…", "भू-आकृति लोड हो रही है…")}</span></div>
+    <div class="p3-stage"><canvas aria-label="${esc(pick(`3D model of the ground around ${name}. Drag to turn it.`, `${name} के आसपास की ज़मीन का 3D मॉडल। घुमाने के लिए खींचें।`))}"></canvas></div>
     <div class="p3-bar">
-      <span class="p3-group" role="group" aria-label="Height scale">
-        <span class="muted">Heights</span>
-        ${EXAGS.map((x) => `<button type="button" class="chip" data-exag="${x}" aria-pressed="false">${x === 1 ? "True scale" : `×${x}`}</button>`).join("")}
+      <span class="p3-group" role="group" aria-label="${pick("Height scale", "ऊंचाई का पैमाना")}">
+        <span class="muted">${pick("Heights", "ऊंचाई")}</span>
+        ${EXAGS.map((x) => `<button type="button" class="chip" data-exag="${x}" aria-pressed="false">${x === 1 ? pick("True scale", "असली अनुपात") : `×${x}`}</button>`).join("")}
       </span>
       <span class="p3-group">
-        <button type="button" class="chip" data-act="spin" aria-pressed="false">Turn</button>
-        <button type="button" class="chip" data-act="reset">Reset view</button>
+        <button type="button" class="chip" data-act="spin" aria-pressed="false">${pick("Turn", "घुमाएं")}</button>
+        <button type="button" class="chip" data-act="reset">${pick("Reset view", "शुरुआती दृश्य")}</button>
       </span>
     </div>
     <p class="p3-note muted"></p>
-    <p class="p3-credit muted">${esc(CREDIT)}</p>`;
+    <p class="p3-credit muted">${esc(pick(CREDIT, `भू-आकृति: ${CREDIT.slice(9)}`))}</p>`;
   document.body.appendChild(el);
   const canvas = el.querySelector("canvas"), ctx = canvas.getContext("2d");
   const stage = el.querySelector(".p3-stage"), facts = el.querySelector(".p3-facts"), note = el.querySelector(".p3-note");
@@ -95,7 +99,8 @@ export function open(peak, stateName = "") {
           x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]);
         }
     }
-    const s = Math.min((W * 0.86) / (x1 - x0), (H * 0.86) / (y1 - y0));
+    const s = Math.min(Math.min(W * 0.86, W - 116) / (x1 - x0), // the ruler's figures need 58 px beside the block
+      (H * 0.86) / (y1 - y0));
     cam.scale = s * cam.zoom;
     cam.cx = W / 2 - ((x0 + x1) / 2) * cam.scale;
     cam.cy = H / 2 - ((y0 + y1) / 2) * cam.scale;
@@ -213,9 +218,10 @@ export function open(peak, stateName = "") {
       ctx.stroke();
       ctx.lineWidth = 3;
       ctx.strokeStyle = "rgba(10,16,24,.75)";
-      ctx.strokeText(`${int(t)} m`, p[0] - 8, p[1]);
+      const x = Math.max(p[0] - 8, ctx.measureText(metres(t)).width + 4); // zoomed in, the ruler can leave the canvas
+      ctx.strokeText(metres(t), x, p[1]);
       ctx.fillStyle = "#ecd08e";
-      ctx.fillText(`${int(t)} m`, p[0] - 8, p[1]);
+      ctx.fillText(metres(t), x, p[1]);
       ctx.lineWidth = 1.5;
       ctx.strokeStyle = "rgba(236,208,142,.85)";
     }
@@ -240,7 +246,7 @@ export function open(peak, stateName = "") {
     ctx.beginPath();
     ctx.arc(x, y, 2.5, 0, Math.PI * 2);
     ctx.fill();
-    const label = peak.elev_m != null ? `${peak.name} · ${int(peak.elev_m)} m` : peak.name;
+    const label = peak.elev_m != null ? `${name} · ${metres(peak.elev_m)}` : name;
     ctx.font = "600 12px -apple-system, 'Segoe UI', system-ui, sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "bottom";
@@ -356,21 +362,22 @@ export function open(peak, stateName = "") {
     mesh = terrain.mesh(exag);
     const s = terrain.stats, km = Math.round(2 * s.half);
     const rows = [];
-    if (peak.elev_m != null) rows.push(`<span><b>${int(peak.elev_m)} m</b> <span class="muted">surveyed height (Wikidata)</span></span>`);
-    rows.push(`<span><b>${int(s.relief)} m</b> <span class="muted">from the lowest ground in view (${int(s.low)} m) to the highest</span></span>`);
-    rows.push(`<span><b>${km} × ${km} km</b> <span class="muted">of ground</span></span>`);
+    if (peak.elev_m != null) rows.push(`<span><b>${metres(peak.elev_m)}</b> <span class="muted">${pick("surveyed height (Wikidata)", "मापी गई ऊंचाई (Wikidata)")}</span></span>`);
+    rows.push(`<span><b>${metres(s.relief)}</b> <span class="muted">${pick(`from the lowest ground in view (${int(s.low)} m) to the highest`, `यहां की सबसे नीची ज़मीन (${int(s.low)} मी) से सबसे ऊंची तक`)}</span></span>`);
+    rows.push(`<span><b>${km} × ${km} ${pick("km", "किमी")}</b> <span class="muted">${pick("of ground", "ज़मीन")}</span></span>`);
     facts.innerHTML = rows.join("");
     const notes = [];
     if (peak.elev_m != null && peak.elev_m - s.summit > OFF_M)
-      notes.push(`The model's summit here is ${int(s.summit)} m, ${int(peak.elev_m - s.summit)} m below the surveyed height: the peak is sharper than the model's 250 m pixels, or Wikidata's position is off the summit.`);
-    if (s.max > s.summit + OFF_M) notes.push(`Higher ground in view: ${int(s.max)} m.`);
+      notes.push(pick(`The model's summit here is ${int(s.summit)} m, ${int(peak.elev_m - s.summit)} m below the surveyed height: the peak is sharper than the model's 250 m pixels, or Wikidata's position is off the summit.`,
+        `मॉडल में यहां चोटी ${int(s.summit)} मी की है, मापी गई ऊंचाई से ${int(peak.elev_m - s.summit)} मी कम: चोटी मॉडल के 250 मी के पिक्सेल से ज़्यादा नुकीली है, या Wikidata में इसकी जगह शिखर से हटकर है।`));
+    if (s.max > s.summit + OFF_M) notes.push(pick(`Higher ground in view: ${int(s.max)} m.`, `यहां इससे ऊंची ज़मीन भी है: ${int(s.max)} मी।`));
     note.textContent = notes.join(" ");
     note.hidden = !notes.length;
     request();
   }).catch((err) => {
     if (!alive) return;
     console.warn("3D peak failed to load", err);
-    facts.innerHTML = `<span class="muted">The terrain for this peak could not be loaded.</span>`;
+    facts.innerHTML = `<span class="muted">${pick("The terrain for this peak could not be loaded.", "इस चोटी की भू-आकृति लोड नहीं हो सकी।")}</span>`;
   });
   return view;
 }

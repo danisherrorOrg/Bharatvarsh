@@ -137,6 +137,30 @@ const TESTS = {
     assert(/That was .+ km from there, to the .+(mine|coalfield|field): .+, .+/i.test(p.text(".quiz").replace(/\n/g, " ")), `it says: ${p.text(".quiz")} (${g.cx(cell)})`);
     return p;
   },
+  async "the quiz keeps the address and gives back what was open"() {
+    const link = "#lens=literacy&lens2=mpi_poor&split=0.40", p = await open("?lang=en", link), quiz = p.app.explore.quiz;
+    await until("the two lenses", () => p.app.explore.split.isOpen && p.app.state.split === 0.4);
+    await quiz.open("name_states");
+    assert(p.app.state.clean && p.win.document.querySelectorAll(".quiz [data-opt]").length === 4, "no question with four names");
+    p.app.hash.flush();
+    assert(!/clean/.test(p.win.location.hash) && /lens2=mpi_poor/.test(p.win.location.hash), `the address became ${p.win.location.hash}`);
+    p.$(".quiz [data-opt]").click();
+    assert(/Did you know/.test(p.text(".quiz")), "no fact after the answer");
+    quiz.close();
+    await until("the two lenses again", () => p.app.explore.split.isOpen && !p.app.state.clean && p.app.state.lens?.id === "literacy" && p.app.state.split === 0.4);
+    return p;
+  },
+  async "Back closes the 3D view of a peak and leaves its card"() {
+    const p = await open("?lang=en");
+    await p.app.openSite("peaks", "Q1141272", { fly: true });
+    const button = await until("the 3D button", () => [...p.win.document.querySelectorAll("#site-card button")].find((b) => /3D/.test(b.innerText)));
+    button.click();
+    await until("the view's own entry", () => p.$(".peak3d") && p.win.history.state?.panel);
+    p.win.history.back();
+    await until("the view gone", () => !p.$(".peak3d"));
+    assert(p.app.siteCard.isOpen, "the card closed with it");
+    return p;
+  },
   async "a steel plant opens its card, from its number in the list"() {
     const p = await open(), items = (await p.app.loadData("resources")).items;
     const k = items.findIndex((r) => (r.type ?? r[0]) === "steel");
@@ -203,6 +227,19 @@ const TESTS = {
     await until("the Almanac on an entry of its own", () => p.app.pedia.isOpen && at() === 1);
     p.win.history.back();
     await until("the Almanac closed", () => !p.app.pedia.isOpen && at() !== 1);
+    return p;
+  },
+  async "India in 3D opens from its button, and Back closes it"() {
+    const p = await open(), at = () => p.win.location.hash;
+    p.$(".i3-on-map").click();
+    await until("the model or a word about WebGL", () => p.app.india3d.view?.ready || p.$("#india3d .i3-wait.stay"));
+    await until("its address", () => /view3d=land/.test(at()));
+    if (p.app.india3d.view.ready) {
+      p.$('#india3d [data-mode="figures"]').click();
+      await until("the figures", () => /view3d=figures\.density/.test(at()) && /2011/.test(p.text("#india3d [data-about]")));
+    }
+    p.win.history.back();
+    await until("the map again", () => !p.app.india3d.isOpen && !p.$("#india3d") && !p.$("#map").inert);
     return p;
   },
   async "on a phone a lens with many categories leaves the map in sight"() {

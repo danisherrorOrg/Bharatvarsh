@@ -1,15 +1,16 @@
 // "Explore": ways into the map beside looking around it. A menu in the top bar opens
 //   stories.js  short guided tours, step by step              #story=ganga.2
-//   quiz.js     find the state, district or city              (no link: every game is new)
+//   quiz.js     find, name and compare places                 (no link: every game is new)
 //   compare.js  two to four places side by side               #compare=s:MH,s:TN,s:KL
 //   split.js    two lenses with a divider to drag             #lens=literacy&lens2=mpi_poor
 //   animals.js  for children: where each animal has been seen   (no link; #animal=tiger shows one)
 //   printMap.js a white outline map, with names or blank      (no link)
-// Each exports setup(app, ui) → {open(), close(), isOpen}; only one is open at a time.
+// Each exports setup(app, ui) → {open(), close(), isOpen}; only one is open at a time. close(true): another one takes its place.
+// app.explore has them by name (app.explore.quiz.open("states") starts a round) and addLoose(), below.
 import { icon } from "../../ui/icon.js";
 import { esc } from "../../format.js";
 import { bigText, setBigText } from "../../ui/bigText.js";
-import { lang } from "../../i18n/index.js";
+import { lang, pick } from "../../i18n/index.js";
 import * as stories from "./stories.js";
 import * as quiz from "./quiz.js";
 import * as compare from "./compare.js";
@@ -21,6 +22,7 @@ const ITEMS = [
   { id: "stories", icon: "pedia", name: "Guided stories", text: "Trips and tales: the Ganga, the Golden Triangle, the monsoon.", mod: stories },
   { id: "quiz", icon: "help", name: "Quiz: find the place", text: "Ten questions on states, cities, rivers, peaks and more.", mod: quiz },
   { id: "compare", icon: "l-sex-ratio", name: "Compare places", text: "Two to four states, districts or cities, side by side.", mod: compare },
+  { id: "3d", icon: "hills", name: pick("India in 3D", "3D में भारत"), text: pick("The land as a model to turn, figures as heights, and cuts across the country.", "घुमाकर देखने का मॉडल, ऊंचाई में आंकड़े, और देश की काट।"), mod: { setup: (app) => ({ open: () => app.india3d?.open(), close() {}, isOpen: false }) } }, // ext/india3d: its address closes it
   { id: "split", icon: "layers", name: "Two lenses side by side", text: "Drag a line between, say, literacy and poverty.", mod: split },
   { id: "animals", icon: "l-forest", name: "Find the animals", text: "For children: press an animal, see where it has been seen.", mod: animals },
   { id: "print", icon: "print", name: "Map to print", text: "A white outline map of India or a state, with names or blank.", mod: printMap },
@@ -35,7 +37,7 @@ export function install(app) {
     document.head.appendChild(l);
   }
   const parts = new Map();
-  const closeOthers = (id) => { for (const [k, p] of parts) if (k !== id && p.isOpen) p.close(); };
+  const closeOthers = (id) => { for (const [k, p] of parts) if (k !== id && p.isOpen) p.close(true); };
   for (const it of ITEMS) parts.set(it.id, it.mod.setup(app, { opened: () => { hide(); closeOthers(it.id); } }));
 
   const pop = document.createElement("div");
@@ -91,9 +93,18 @@ export function install(app) {
   app.explore.leave = () => { for (const id of ["stories", "animals"]) if (parts.get(id).isOpen) parts.get(id).close(); };
   /** The open panels that the address does not name: Back closes them (app/api.js). */
   const page = { get isOpen() { return Boolean(document.getElementById("brief")); }, close: () => document.querySelector("#brief [data-close]")?.click() }; // a page to print, any
-  app.explore.loose = () => (page.isOpen ? [page] : ["quiz", "animals", "stories"].map((id) => parts.get(id)).filter((p) => p.isOpen && !p.inStory));
+  // Full-screen views of other modules (the 3D view of a peak): the last one opened is on top, and Back closes it alone.
+  const views = new Set(), order = [];
+  const onTop = () => {
+    for (const v of views) if (v.isOpen !== order.includes(v)) v.isOpen ? order.push(v) : order.splice(order.indexOf(v), 1);
+    return order.at(-1);
+  };
+  /** Have Back close a view that the address does not name: addLoose({get isOpen(), close()}) → remove(). Coming and going as a child of
+   *  <body>, or by a class of <body>, is noticed; a view that shows in another way calls app.hash.panels() when it opens and closes. */
+  app.explore.addLoose = (view) => { views.add(view); return () => { views.delete(view); if (order.includes(view)) order.splice(order.indexOf(view), 1); }; };
+  app.explore.loose = () => { const v = onTop(); return page.isOpen ? [page] : v ? [v] : ["quiz", "animals", "stories"].map((id) => parts.get(id)).filter((p) => p.isOpen && !p.inStory); };
   // They and the Almanac show by a class of the page or by coming and going in it.
-  const seen = new MutationObserver(() => app.hash.panels());
+  const seen = new MutationObserver(() => { onTop(); app.hash.panels(); });
   seen.observe(document.body, { attributes: true, attributeFilter: ["class"], childList: true });
   const almanac = document.getElementById("pedia");
   if (almanac) seen.observe(almanac, { attributes: true, attributeFilter: ["hidden", "class"] });

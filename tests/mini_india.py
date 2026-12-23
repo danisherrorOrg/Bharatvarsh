@@ -65,6 +65,17 @@ def parts(make):
     return out
 
 
+def _relief(step=40.0):
+    """The relief_tiles interim on squares of 40 km."""
+    import math
+
+    from pipeline.core.geo import MAP_BBOX, MapProjection
+
+    _, width, height = MapProjection.fit(MAP_BBOX)
+    cols, rows = math.ceil(width / step), math.ceil(height / step)
+    return {"step_km": step, "cols": cols, "rows": rows, "h": [[None if i == rows - 1 else 100 * j for j in range(cols)] for i in range(rows)]}
+
+
 def interims() -> dict[str, dict]:
     """{interim name: {"vintage", "data"}}, fresh on every call."""
     census = parts(lambda d, n, kind: pca(n, 0.3 if kind == "rural" else 0.02))
@@ -269,6 +280,8 @@ def interims() -> dict[str, dict]:
         "terrain_tiles": {"zoom": 9, "grid": 3, "step_km": 1.0, "half_km": 1.0, "peaks": {
             q: {"summit_m": top, "h": [top - 300, top - 200, top - 300, top - 100, top, top - 100, -20, top - 200, top - 300]}
             for q, top in (("Q10", 990), ("Q11", 395), ("Q12", 280))}},
+        # The ground of the whole map for the 3D model, on a coarse grid: 100 m by the column, the last row sea.
+        "relief_tiles": _relief(),
         # Heritage: a temple on a circuit in Khammam, a fort a little off Visakhapatnam's coast (the nearest land hex's
         # state), a better-known mosque, and a stupa in Sri Lanka, with no Indian land near (left out).
         "wikidata_heritage": {"circuits": [{"id": "jyotirlinga", "name": "The twelve Jyotirlingas", "faith": "Hindu",

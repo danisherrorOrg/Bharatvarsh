@@ -30,6 +30,12 @@ body.quiz-on .guide { max-height: calc(100vh - var(--topbar-h) - 24px); } /* the
 .split-line::before { content: ""; position: absolute; left: 10.5px; top: 0; bottom: 0; width: 3px; background: var(--gold-bright); box-shadow: 0 0 6px rgba(0,0,0,.8); }
 .split-line span { position: absolute; top: 45%; left: -6px; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; font-size: 18px; color: #1a1208; background: var(--gold-bright); box-shadow: 0 2px 8px rgba(0,0,0,.6); }
 .split-key { position: fixed; z-index: 9; top: calc(var(--topbar-h) + 64px); width: 190px; padding: 7px 9px; font-size: 12px; pointer-events: none; }
+.split-key.left { right: calc(100% - var(--split) + 14px); }
+.split-key.right { left: calc(var(--split) + 14px); }
+.big-text .split-key > * { zoom: 1.2; }
+.split-cats { display: flex; flex-wrap: wrap; gap: 2px 8px; margin-top: 4px; font-size: 11px; }
+.split-cats u { display: inline-block; width: 9px; height: 9px; margin-right: 4px; border-radius: 2px; }
+body.split-on #legend { display: none; } /* each half has its own key beside the line */
 .split-key b { font: normal 14px var(--serif); color: var(--gold-bright); }
 .split-key i { display: block; height: 9px; margin-top: 5px; border-radius: 2px; }
 .split-ends { display: flex; justify-content: space-between; margin-top: 2px; font-size: 11px; color: var(--ink-dim); }
@@ -69,7 +75,7 @@ body.quiz-on .guide { max-height: calc(100vh - var(--topbar-h) - 24px); } /* the
 .cmp-print small { color: #555; }
 .cmp-print tr { break-inside: avoid; }
 .cmp-print .g { break-after: avoid; }
-body.cmp-on #lens-area { right: 546px; }
+body.cmp-on #lens-area { right: calc(min(280px + var(--cmp-n, 2) * 120px, 100vw - 24px) + 26px); }
 body.cmp-on :is(.welcome, #legend) { display: none; }
 
 @media (max-width: 1000px) { body.guide-on .site-card { display: none; } }
@@ -81,8 +87,8 @@ body.cmp-on :is(.welcome, #legend) { display: none; }
   body.guide-on :is(#legend, .minimap-toggle) { display: none; }
   .split-bar { left: 8px; right: 8px; transform: none; justify-content: center; }
   .split-bar select { min-width: 0; flex: 1; }
-  .split-key { width: 132px; }
-  body.split-on :is(#legend, .minimap-toggle) { display: none; }
+  .split-key { top: calc(var(--topbar-h) + 72px); width: 132px; }
+  body.split-on .minimap-toggle { display: none; }
   .cmp-panel { top: auto; left: 0; right: 0; bottom: 0; width: auto; height: 62dvh; padding: 12px 12px 0; border-radius: 14px 14px 0 0; z-index: 25; }
   .cmp-panel .cmp-l { width: 112px; }
   .cmp-panel h2 { min-height: 34px; padding-top: 4px; } /* the round close button is larger here, and must not reach the boxes */
@@ -124,6 +130,40 @@ html[lang="hi"] * { letter-spacing: 0 !important; }
 .kd-grid span { font-size: 34px; line-height: 1.1; }
 .qz-state { display: block; margin: 10px 0 4px; }
 .qz-state select { width: 100%; margin-top: 4px; padding: 6px 8px; font: 14px var(--sans); color: var(--ink); background: #1b2838; border: 1px solid var(--line); border-radius: 4px; }
+/* The quiz's menu: groups that open one at a time. */
+.qz-group { margin-bottom: 5px; border: 1px solid rgba(201,164,92,.35); border-radius: 5px; background: rgba(0,0,0,.18); }
+.qz-group summary { padding: 7px 9px; cursor: pointer; list-style: none; position: relative; }
+.qz-group summary::-webkit-details-marker { display: none; }
+.qz-group summary::after { content: ""; position: absolute; right: 12px; top: 14px; width: 7px; height: 7px; border: solid var(--gold); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.qz-group[open] summary::after { top: 18px; transform: rotate(225deg); }
+.qz-group summary:is(:hover, :focus-visible) { background: rgba(201,164,92,.12); }
+.qz-group summary b { display: block; font: normal 15px var(--serif); color: var(--gold-bright); }
+.qz-group summary small { display: block; padding-right: 22px; font-size: 11.5px; line-height: 1.35; color: var(--ink-dim); }
+.qz-kinds { padding: 0 4px 4px; }
+.qz-kind { display: grid; grid-template-columns: 1fr auto; column-gap: 8px; width: 100%; padding: 5px 7px; text-align: left; font: 13px/1.35 var(--sans); color: var(--ink); background: none; border: 0; border-top: 1px solid rgba(201,164,92,.18); cursor: pointer; }
+.qz-kind:is(:hover, :focus-visible) { background: rgba(201,164,92,.16); }
+.qz-kind b { font-weight: 600; }
+.qz-kind small { grid-column: 1 / -1; font-size: 11.5px; color: var(--ink-dim); }
+.qz-group .qz-state { margin: 4px 11px 9px; font-size: 13px; }
+.qz-again { border-color: #ff9a5a; }
+.qz-log { margin: 8px 0 0 !important; font-size: 12px; }
+.qz-forget { padding: 0; font: inherit; color: var(--gold-bright); background: none; border: 0; text-decoration: underline; cursor: pointer; }
+/* A question with answers to choose from. */
+.qz-opts { display: grid; gap: 6px; margin: 0 0 10px; }
+.qz-opt { padding: 9px 11px; min-height: 40px; font: 600 14px/1.3 var(--sans); text-align: left; color: var(--ink); background: rgba(0,0,0,.28); border: 1px solid rgba(201,164,92,.5); border-left: 5px solid var(--c, rgba(201,164,92,.5)); border-radius: 5px; cursor: pointer; }
+.qz-opt:is(:hover, :focus-visible) { border-color: var(--gold-bright); background: rgba(201,164,92,.18); }
+.qz-opts.pics { grid-template-columns: 1fr 1fr; }
+.qz-opts.pics .qz-opt { padding: 7px 4px; border-left-width: 1px; text-align: center; }
+.qz-opts.pics span { display: block; font-size: 32px; line-height: 1.15; }
+.qz-clue { margin: 0 0 10px; padding: 8px 11px; font: normal 15.5px/1.45 var(--serif); background: rgba(201,164,92,.14); border-left: 4px solid var(--gold); }
+.qz-fact { margin: 0 0 10px; padding: 7px 10px; font-size: 13px; background: rgba(127,212,255,.1); border-left: 4px solid #7fd4ff; }
+.qz-fact b { color: #a9e0ff; }
+.qz-two { width: 100%; margin: 0 0 6px; border-collapse: collapse; }
+.qz-two :is(th, td) { padding: 4px 0; font-weight: 400; text-align: left; border-bottom: 1px solid rgba(201,164,92,.25); }
+.qz-two td { text-align: right; white-space: nowrap; }
+.guide.quiz .sc-row { flex-wrap: wrap; }
+.kd-parks .chip[hidden] { display: none; }
+.kd-more { border-style: dashed; }
 .qz-missed { display: flex; flex-wrap: wrap; gap: 5px; margin: 0 0 8px; }
 .qz-missed .chip[aria-pressed="true"] { border-color: var(--gold-bright); color: var(--gold-bright); }
 /* The map to print (ext/explore/printMap.js); --k: how many km a mark takes, less on the page of one state. */

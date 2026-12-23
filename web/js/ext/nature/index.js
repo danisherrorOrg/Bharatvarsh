@@ -287,12 +287,12 @@ export function install(app) {
     set: (v) => { on[key] = !!v; if (v) load(); app.requestDraw(); },
   });
   toggle("forests", "forests", "Forests", "l-forest", "Named forests, and reserved and protected forests, in their OpenStreetMap outlines");
-  toggle("protected", "areas", "Protected areas", "l-forest",
+  toggle("protected", "areas", "Protected areas", "w-park",
     "National parks, wildlife sanctuaries, tiger, elephant and biosphere reserves (OpenStreetMap outlines)");
   app.ui.addMapToggle({ id: "ramsar", label: "Ramsar wetlands", icon: "r-hydro", title: "Wetlands of international importance (the Ramsar list)",
     get: () => wetlands, set: (v) => { wetlands = !!v; if (v) load(); app.requestDraw(); } });
-  toggle("wildlife", "wildlife", "Wildlife", "l-forest", "Animals seen in each protected area (GBIF records); search an animal to see where it has been seen");
-  toggle("zoos", "zoos", "Zoos and gardens", "l-forest", "Zoos, safari parks, botanical gardens and large city parks (OpenStreetMap)");
+  toggle("wildlife", "wildlife", "Wildlife", "paw", "Animals seen in each protected area (GBIF records); search an animal to see where it has been seen");
+  toggle("zoos", "zoos", "Zoos and gardens", "gate", "Zoos, safari parks, botanical gardens and large city parks (OpenStreetMap)");
 
   const pick = (id, { fly = true } = {}) => {
     const a = (id && model?.animalById.get(id)) || null;
@@ -303,8 +303,9 @@ export function install(app) {
     if (!a) return;
     app.ui.setMapToggle("protected", true);
     const touch = matchMedia("(pointer: coarse)").matches;
-    const end = app.explore?.animals.isOpen ? "" : lang() === "hi" ? (touch ? " हटाने के लिए नक्शे पर टैप करें।" : " Esc से हटाएं।") : touch ? " Tap the map to clear it." : " Esc clears it.";
-    app.ui.toast?.(lang() === "hi" ? `${a.sign} ${placeName(a.name)}: ${int(a.records)} रिकॉर्ड, ${a.areas ? `${int(a.areas)} संरक्षित क्षेत्रों में देखा गया` : "किसी संरक्षित क्षेत्र के भीतर नहीं"}।${end}`
+    const end = lang() === "hi" ? (touch ? " हटाने के लिए नक्शे पर टैप करें।" : " Esc से हटाएं।") : touch ? " Tap the map to clear it." : " Esc clears it.";
+    // "Find the animals" (ext/explore/animals.js) says it on its own page, where a park and the reserve around it count as one.
+    if (!app.explore?.animals.isOpen) app.ui.toast?.(lang() === "hi" ? `${a.sign} ${placeName(a.name)}: ${int(a.records)} रिकॉर्ड, ${a.areas ? `${int(a.areas)} संरक्षित क्षेत्रों में देखा गया` : "किसी संरक्षित क्षेत्र के भीतर नहीं"}।${end}`
       : `${a.sign} ${a.name}: ${int(a.records)} record${a.records === 1 ? "" : "s"}, ${a.areas ? seenText(a.areas) : "none inside a mapped park"}.${a.areas ? "" : ` It is best known from ${HOMES[a.id]?.slice(0, 2).join(" and ") || "other places"}.`}${end}`);
     if (fly) {
       const xs = a.cells.map((c) => c[0]), ys = a.cells.map((c) => c[1]), pad = 30;

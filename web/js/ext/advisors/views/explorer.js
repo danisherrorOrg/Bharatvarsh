@@ -38,6 +38,9 @@ const STORE = "bharatvarsh.explorer.v2";
 const load = () => { try { return JSON.parse(localStorage.getItem(STORE) || "null"); } catch { return null; } };
 const save = (s) => { try { localStorage.setItem(STORE, JSON.stringify(s)); } catch { /* private mode */ } };
 
+// The table as it was left, while the page is open: another advisor, or the map, and back again finds the same rows.
+let left = null; // {level, filters, sort, query}
+
 // The table's setup as text, for the link: level | columns | filters (key~op~value) | sort (key~dir) | search.
 const OP_CODE = { ">": "gt", "≥": "ge", "<": "lt", "≤": "le", "=": "eq", contains: "has", "≠": "ne" }, OP_OF = Object.fromEntries(Object.entries(OP_CODE).map(([a, b]) => [b, a]));
 const safe = (s) => encodeURIComponent(s).replaceAll("~", "%7E");
@@ -86,6 +89,8 @@ export async function mount(ctx) {
   };
   const marked = ctx.params.mark ? new Set([ctx.params.mark]) : null;
   if (ctx.params.setup) fromLink(ctx.params.setup);
+  else if (left && avail.includes(left.level) && !ctx.params.state && !marked && !ctx.params.cols && (!ctx.params.level || ctx.params.level === left.level)) Object.assign(st, left, { filters: left.filters.map((f) => ({ ...f })) });
+  ctx.cleanup(() => { if (table) left = { level: st.level, filters: st.filters, sort: table.sort, query: st.query }; });
   if (ctx.params.cols) st.cols = { ...st.cols, [st.level]: ctx.params.cols };
   const persist = () => save({ level: st.level, cols: st.cols, xy: st.xy });
   const L = () => data.levels[st.level];

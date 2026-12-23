@@ -71,9 +71,12 @@ export function notFound(asked, got) {
  *
  * opts: {read() → {lens, city, state, at}, apply(core, {initial}), busy() → true while the camera animates}
  *       say?(text) → a message when the address names a lens or a place the map does not have
- * Returns {schedule(), soon(), flush(), applyCurrent(initial), register(key, {get, set}) → unregister, value(key)}.
+ * Returns {schedule(), soon(), flush(), applyCurrent(initial), register(key, {get, set, quiet}) → unregister, value(key), hold(), release()}.
  *   get() → string | null   the key's current value (null = leave it out of the hash)
  *   set(value | null)       apply a value from the URL (on load, Back/Forward, a pasted link); null = absent.
+ *   quiet: true             a change of it alone makes no history entry, like the camera (where a divider stands).
+ *   hold(); release(apply)  while held the address stays as it is, whatever changes on the map (the quiz: a map without names is not a view
+ *                           to keep or to reload). release(true) puts the map back to the address, release(false) the address to the map.
  *   panels() after a panel without a key opened or closed (opts.panels() → [{isOpen, close()}]); mapFirst(keys) once, at the start.
  *   A key registered after the page loaded gets set(value) once, right away (in a microtask), if the current
  *   hash has it.
@@ -83,6 +86,7 @@ export function createHashState(opts) {
   let timer = 0;
   let lastWritten = location.hash;
   let applying = false;
+  let held = false;
 
   const params = (hash) => new URLSearchParams(String(hash || "").replace(/^#/, ""));
   const readExtras = () => {
@@ -104,7 +108,7 @@ export function createHashState(opts) {
     if (!tail) return base;
     return base ? `${base}&${tail}` : `#${tail}`;
   };
-  const sig = (core, ex) => `${core.lens || ""}|${core.city || ""}|${core.state || ""}|${core.district || ""}|${ex.map((e) => e.join("=")).join("&")}`;
+  const sig = (core, ex) => `${core.lens || ""}|${core.city || ""}|${core.state || ""}|${core.district || ""}|${ex.filter(([k]) => !extras.get(k)?.quiet).map((e) => e.join("=")).join("&")}`;
   const hashSig = (hash) => {
     const p = params(hash);
     const ex = [...extras.keys()].filter((k) => p.get(k)).map((k) => [k, p.get(k)]);
@@ -119,7 +123,7 @@ export function createHashState(opts) {
 
   function write(force = false) {
     timer = 0;
-    if (applying) return;
+    if (applying || held) return;
     if (!force && opts.busy?.()) return schedule(); // wait for the camera to settle
     const core = opts.read();
     const ex = readExtras();
@@ -133,7 +137,7 @@ export function createHashState(opts) {
     const url = location.pathname + location.search + (hash || "");
     const s = sig(core, ex);
     try {
-      const inStory = ex.some(([k]) => k === "story") && params(location.hash).has("story"); // its steps, cards and layers are one entry: Back closes the story
+      const inStory = ["story", "view3d"].some((key) => ex.some(([k]) => k === key) && params(location.hash).has(key)); // the steps, cards and layers of a story, or the lenses and looks of the 3D view, are one entry: Back closes it
       if (s === entrySig || inStory) history.replaceState(history.state, "", url);
       else if (onPanel() && !loose().length) history.replaceState(null, "", url); // what was opened from the panel takes its entry
       else history.pushState(null, "", url);
@@ -250,6 +254,18 @@ export function createHashState(opts) {
       timer = setTimeout(() => write(), 0);
     },
     applyCurrent,
+    hold() {
+      if (held) return;
+      clearTimeout(timer);
+      write(true); // the last change before it
+      held = true;
+    },
+    release(apply = false) {
+      if (!held) return;
+      held = false;
+      clearTimeout(timer);
+      apply ? applyCurrent(false) : schedule();
+    },
     register,
     panels,
     mapFirst,

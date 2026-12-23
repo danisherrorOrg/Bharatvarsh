@@ -3,7 +3,7 @@
 //
 // The first half is pure data (statDefs, buildReport): plain objects from nation.json, states.json, cities.json and
 // lenses.json, no DOM, so it is easy to check from the console (`window.__app.reports`). The second half renders.
-import { compact, count3, esc, int, money, moneyCell, pct, rupees, setUsdShown, usd, usdShown, USD_RATE } from "../format.js";
+import { compact, count3, esc, int, money, moneyCell, pct, rupees, setUsdShown, usd, usdShown, USD_RATE, yieldCounts } from "../format.js";
 import { hasIcon } from "../icons.js";
 import { icon, glyph } from "./icon.js";
 import { DISTRICT_ICON } from "./infoPanel.js";
@@ -270,6 +270,8 @@ function reportJobs(rep, def, nation, n, st, ct) {
 // ---------------------------------------------------------------------------------------------------------------
 // DOM
 
+// A yield's report is titled by what its number counts, as under the button that opens it ("Farm workers", not "Food").
+const titleOf = (def) => (!def.yield ? def.name : def.key === "gold" ? "GDP of the states" : yieldCounts(def.key).replace(/^./, (c) => c.toUpperCase()) || def.name);
 const defIcon = (def, size) => (def.yield ? glyph(def.yield, size) : icon(def.iconId, def.emoji, { size }));
 
 function barsHtml(bd, expanded) {
@@ -372,7 +374,7 @@ export function initYieldReports(opts) {
     pop.innerHTML = `
       <div class="yr-head">
         <span class="yr-ic" style="color:${esc(def.color)}">${defIcon(def, 26)}</span>
-        <div class="yr-titles"><div class="yr-kind">National report</div><h2 id="yr-title">${esc(def.name)}</h2></div>
+        <div class="yr-titles"><div class="yr-kind">${def.yield ? `National report · ${esc(def.name)}` : "National report"}</div><h2 id="yr-title">${esc(titleOf(def))}</h2></div>
         <button class="icon-btn yr-close" aria-label="Close report (Esc)" title="Close (Esc)">${icon("close", "✕", { size: 12 })}</button>
       </div>
       <div class="yr-total"><b style="color:${esc(def.color)}">${esc(rep.totalText)}${isMoney(def) && usdShown() && fin(rep.total) ? `<small>${esc(usd(rep.total))}</small>` : ""}</b>

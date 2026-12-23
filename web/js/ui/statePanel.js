@@ -7,7 +7,7 @@ import { formatLensValue } from "./lenses.js";
 import { borderNote, districtFacts, projectionNote } from "./facts.js";
 import { AS_ON, FUELS, installedIn } from "../ext/advisors/core/installed.js";
 import { mw } from "../ext/advisors/core/fmt.js";
-import { fillPlaces, landAndPeople, toVisit } from "./placesHere.js";
+import { fillPlaces, hasMines, landAndPeople, minedIn, minerals, toVisit } from "./placesHere.js";
 import { whenSeen } from "./lazySection.js";
 import { yieldGrid, people, industries, gdpRow, popLine, growthSpan, showPanel, statRow } from "./infoPanel.js";
 
@@ -18,7 +18,7 @@ const factRow = (r, state = "") => `<div class="stat-row" title="${esc([r.about,
 
 /**
  * Opens the card of a district (d: a counties.json row object): the lens that is on, its figures, what is there.
- * ctx, beside openStatePanel's: {stateIdx, lens, lensValue ({value, own, hexes} or null), places (() → promise of [{group, total, items}]),
+ * ctx, beside openStatePanel's: {stateIdx, lens, lensValue ({value, own, hexes} or null), lens2 and lensValue2 (the second of two side by side), places (() → promise of [{group, total, items}]),
  *       onState(idx), rain(el) (fills it with the forecast) or null, onPlaceEntry(entry), onRank(), onBrief(), cite()}
  */
 export function openDistrictPanel(d, ctx) {
@@ -47,7 +47,9 @@ export function openDistrictPanel(d, ctx) {
   const section = (title, html) => html && { title, html };
   const stateMoney = [own?.gdp != null && `<div class="stat-row"><span class="sl">GSDP of the whole state <small class="yr">${esc(own.gdp_year || "")}</small></span><span><b>${money(own.gdp)}</b></span></div>`,
     own?.pc_nsdp != null && `<div class="stat-row"><span class="sl">Income per person in the state <small class="yr">${esc(own.gdp_year || "")}</small></span><span><b>${money(own.pc_nsdp)}</b></span></div>`].filter(Boolean).join("");
-  const lv = ctx.lens && ctx.lensValue;
+  // The lens's figure; with two lenses side by side (ext/explore/split.js) the second one's under it.
+  const lensRow = (lens, lv) => (lens && lv ? `<div class="cp-lens" title="${esc(lens.description || "")}">${glyph(lens, 16)}<span>${esc(lens.name)}</span><b>${esc(formatLensValue(lens, lv.value))}</b>${
+    lv.own ? "" : `<small>${lens.format === "category" ? "most of its hexes" : "mean of its hexes"}</small>`}</div>` : "");
   const small = smallHtml(ctx.smallDistricts);
   showPanel({
     kind: "state",
@@ -56,8 +58,7 @@ export function openDistrictPanel(d, ctx) {
     title: d.name,
     sub: `<button type="button" class="chip" data-state title="Open ${esc(state.name)}">${esc(state.name)}</button>`,
     headExtra: `${known ? `<div class="cp-pop">${icon("pop", "👥", { size: 16 })} <b>${d.people_match === "estimate" ? "≈ " : ""}${int(d.population)}</b> people (2011)</div>` : ""}
-      ${lv ? `<div class="cp-lens" title="${esc(ctx.lens.description || "")}">${glyph(ctx.lens, 16)}<span>${esc(ctx.lens.name)}</span><b>${esc(formatLensValue(ctx.lens, lv.value))}</b>${
-        lv.own ? "" : `<small>${ctx.lens.format === "category" ? "most of its hexes" : "mean of its hexes"}</small>`}</div>` : ""}`,
+      ${lensRow(ctx.lens, ctx.lensValue)}${lensRow(ctx.lens2, ctx.lensValue2)}`,
     sections: known ? [
       section("Crops, rain and rivers", land),
       ctx.rain && { title: "Rain, next 7 days", html: `<div class="live-box" data-rain></div>` },
@@ -119,9 +120,9 @@ function statePower(abbr) {
 // How each capital's role reads (states.json capitals[].role).
 const ROLE = { capital: "Capital", summer: "Summer capital", winter: "Winter capital", joint: "Joint capital", legislature: "Legislature" };
 
-/** "Capital: Mumbai · Winter capital: Nagpur", for the panel's head. */
+/** "Capital: Mumbai", "Winter capital: Nagpur", a line each, for the panel's head. */
 export function capitalLine(caps) {
-  return (caps || []).map((c) => `${ROLE[c.role] || "Capital"}: <b>${esc(c.name)}</b>`).join(" · ");
+  return (caps || []).map((c) => `<span class="cp-cap">${ROLE[c.role] || "Capital"}: <b>${esc(c.name)}</b></span>`).join("");
 }
 
 // The capitals section: one row each, to the census city when there is one, else to the place on the map.
@@ -163,6 +164,7 @@ export function openStatePanel(idx, ctx) {
 
   const small = smallHtml(ctx.smallDistricts);
   const caps = st.capitals || [];
+  const mines = hasMines(ctx.resources, (it) => minedIn(it, abbr, name));
   const hasEcon = st.population != null || st.yields;
   showPanel({
     kind: "state",
@@ -177,6 +179,7 @@ export function openStatePanel(idx, ctx) {
       small && { title: "Small districts", html: small },
       st.yields && { title: `Yields · rank among ${count} states &amp; UTs`, html: `<div class="yield-grid">${yieldGrid(nation, st.yields, st.ranks, count, gdpCount)}</div>` },
       ctx.entries && { title: "Rivers, wetlands, passes and peoples", html: `<div data-land><p class="muted">Looking through the places on the map…</p></div>` },
+      ctx.entries && mines && { title: "Minerals and mines", html: `<div data-mines></div>` },
       hasEcon && { title: "People &amp; income", html: people(st, n) + gdpRow(st) + [projectionNote(abbr), borderNote(abbr)].filter(Boolean).map((t) => `<p class="muted">${t}</p>`).join("") },
       stateHomes(st, n) && { title: "Poverty and homes", html: stateHomes(st, n) },
       installedIn(abbr) && { title: "Power", html: statePower(abbr) },
@@ -203,6 +206,8 @@ export function openStatePanel(idx, ctx) {
         const groups = [rivers.length && { group: "Rivers", total: rivers.length, items: rivers.slice(0, 12), all: rivers }, ...landAndPeople(list, ctx.regions(), name)].filter(Boolean);
         groups.length ? fillPlaces(land, groups, ctx.onRegion) : (land.innerHTML = none);
       }));
+      const dug = panel.querySelector("[data-mines]");
+      whenSeen(dug, () => ctx.entries().then((list) => dug.isConnected && fillPlaces(dug, minerals(list, ctx.resources, (it) => minedIn(it, abbr, name)), ctx.onRegion)));
       const run = { rank: ctx.onRank, brief: ctx.onBrief, cite: ctx.onCite };
       panel.querySelectorAll("[data-more]").forEach((b) => { b.onclick = () => run[b.dataset.more]?.(); });
       panel.querySelectorAll("[data-capital]").forEach((b) => {

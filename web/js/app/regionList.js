@@ -108,7 +108,7 @@ export const REGIONS = [
   ["ISKCON Temple, Bengaluru", "इस्कॉन मंदिर, बेंगलुरु", "Temple · Karnataka", "iskcon bengaluru, iskcon bangalore, iskcon temple bangalore, iskcon temple bengaluru, iskcon mandir bangalore, इस्कॉन बेंगलुरु, इस्कॉन मंदिर बेंगलुरु, इस्कॉन मंदिर बैंगलोर", 77.5511344, 13.0096643, 0.3, "A temple of Radha and Krishna in Rajajinagar, opened in 1997.", "राजाजीनगर में राधा-कृष्ण का मंदिर, 1997 में खुला।", "ISKCON_Temple,_Bangalore"],
 ];
 /** The peoples above that are among the 75 Particularly Vulnerable Tribal Groups: https://en.wikipedia.org/wiki/Particularly_vulnerable_tribal_group */
-export const PVTG = new Set(["Baiga", "Chenchu", "Birhor", "Irula", "Saharia", "Great Andamanese", "Toda", "Jarawa"]);
+export const PVTG = new Set(["Baiga", "Chenchu", "Birhor", "Irula", "Saharia", "Great Andamanese", "Toda", "Jarawa", "Onge", "Sentinelese", "Shompen"]);
 
 /**
  * Hill stations and small towns people look for that the lists of towns do not have (they are below 15,000 people, or a part of

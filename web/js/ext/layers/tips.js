@@ -1,7 +1,7 @@
 // Hover tooltips for the map-art layers (HTML strings; every data value is escaped). Each says where the number comes
 // from and the caveat that matters for it.
 import { esc, compact, int, pct } from "../../format.js";
-import { pick } from "../../i18n/index.js";
+import { pick, placeOf } from "../../i18n/index.js";
 import { WONDER_KINDS } from "../../render/art/sites.js";
 
 const muted = (s) => `<span class="muted">${s}</span>`;
@@ -30,7 +30,7 @@ export const tips = {
     return lines.join("<br>");
   },
   airport(a, m) {
-    const lines = [`<b>${esc(a.id)} · ${esc(a.name)}</b> ${muted(esc([a.city, stateOf(m, a.state)].filter(Boolean).join(", ")))}`];
+    const lines = [`<b>${esc(a.id)} · ${esc(placeOf(a.id, a.name))}</b> ${muted(esc([a.city, stateOf(m, a.state)].filter(Boolean).join(", ")))}`];
     if (a.hub) lines.push(esc(HUB_NAME[a.hub] || a.hub));
     if (a.passengers != null) {
       let ch = "";

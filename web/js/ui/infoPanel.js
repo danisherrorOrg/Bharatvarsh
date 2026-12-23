@@ -98,7 +98,7 @@ export const gdpRow = (o) =>
         o.gdp_year ? ` (${o.gdp_year})` : ""}</span><span><b>${o.gdp_estimated ? "≈ " : ""}${money(o.gdp)}</b></span></div>`
     : "";
 
-// " · ≈ +17.6% by 2026, projected" from growth / growth_years (states and the nation; projections), compared with India.
+// "≈ +17.6% by 2026, projected" from growth / growth_years (states and the nation; projections), compared with India.
 // Empty when growth is missing (null means "not measured", never zero).
 export function growthSpan(o, n = null) {
   if (!Number.isFinite(o?.growth)) return "";
@@ -108,12 +108,12 @@ export function growthSpan(o, n = null) {
   const india = Number.isFinite(n?.growth) ? ` (India ${p(n.growth)})` : "";
   const tip = `≈ Projected population change ${period} (NCP/MoHFW projections): ${p(o.growth)}${india}`;
   const cls = o.growth >= 0 ? "good" : "bad";
-  return ` · <span class="growth ${cls}" title="${esc(tip)}">≈ ${p(o.growth)} <span class="since">${
+  return `<span class="growth ${cls}" title="${esc(tip)}">≈ ${p(o.growth)} <span class="since">${
     yrs ? pick(`by ${yrs[1]}, projected`, `${yrs[1]} तक, अनुमानित`) : pick("projected", "अनुमानित")}</span></span>`;
 }
 
 export const popLine = (o, extra = "") =>
-  `<div class="cp-pop">${icon("pop", "👥", { size: 16 })} <b>${int(o.population)}</b> people${o.census_year ? ` (${o.census_year})` : ""} · ${int(o.employed)} main workers${extra}</div>`;
+  `<div class="cp-pop">${icon("pop", "👥", { size: 16 })} <b>${int(o.population)}</b> <span>people${o.census_year ? ` (${o.census_year})` : ""}</span><span>${int(o.employed)} main workers</span>${extra}</div>`; // no dots between: one would be left at the end of a line
 
 /**
  * Fill and show the panel.

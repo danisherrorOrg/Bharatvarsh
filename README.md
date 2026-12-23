@@ -253,7 +253,7 @@ since the published data was built.
 
 ## Data sources
 
-All are public and none needs an API key: 52 sources in all. The Almanac (open it from the top bar) lists the exact
+All are public and none needs an API key: 53 sources in all. The Almanac (open it from the top bar) lists the exact
 files, URLs, checksums and caveats.
 
 | Source | Publisher | Used for |

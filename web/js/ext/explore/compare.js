@@ -189,6 +189,7 @@ export function setup(app, { opened }) {
     const list = shown();
     el.classList.remove("cmp-typing"); // the figures are these places' now
     el.style.setProperty("--n", Math.max(2, list.length));
+    document.body.style.setProperty("--cmp-n", Math.max(2, list.length)); // the toolbar keeps clear of the panel, whatever its width
     const box = (k, p) => `<div class="cmp-side" style="--c:${COLORS[k]}"><input type="search" data-k="${k}" value="${p ? esc(label(p)) : ""}" autocomplete="off" spellcheck="false"
       role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="cmp-list-${k}" aria-label="${pick(...NTH[k])}"${p ? "" : ` placeholder="${pick("State, district or city", "राज्य, ज़िला या शहर")}"`}>
       ${k > 1 ? `<button type="button" class="icon-btn cmp-x" data-remove="${k}" aria-label="${p ? pick(`Remove ${esc(nameOf(p))}`, `${esc(nameOf(p))} हटाएं`) : pick("Remove the empty box", "खाली खाना हटाएं")}">×</button>` : ""}
@@ -337,7 +338,16 @@ export function setup(app, { opened }) {
       const x = grid.cx(c), y = grid.cy(c);
       b = b ? [Math.min(b[0], x), Math.min(b[1], y), Math.max(b[2], x), Math.max(b[3], y)] : [x, y, x, y];
     }
-    if (b) frameBox(app, el, [b[0] - 60, b[1] - 60, b[2] + 60, b[3] + 60], { padRight: app.isMobile() ? 24 : el.offsetWidth + 40, maxScale: 1.6 });
+    if (!b) return;
+    const box = [b[0] - 60, b[1] - 60, b[2] + 60, b[3] + 60];
+    if (app.isMobile()) return frameBox(app, el, box, { maxScale: 1.6 });
+    // Clear of the panel, and of the minimap in the other corner: right of it or above it, whichever shows the places larger.
+    const a = app.visibleArea(), mini = document.getElementById("minimap-wrap")?.getBoundingClientRect(), padRight = Math.max(24, a.x1 - el.getBoundingClientRect().left + 24);
+    const pads = [mini?.width ? { padLeft: mini.right + 16 - a.x0, padBottom: 24 } : { padLeft: 24, padBottom: 24 }];
+    if (mini?.width) pads.push({ padLeft: 24, padBottom: a.y1 - mini.top + 16 });
+    const scale = (p) => Math.min((a.x1 - padRight - a.x0 - p.padLeft) / (box[2] - box[0]), (a.y1 - p.padBottom - a.y0 - 24) / (box[3] - box[1]));
+    pads.sort((p, q) => scale(q) - scale(p));
+    frameBox(app, el, box, { ...pads[0], padRight, maxScale: 1.6 });
   }
   function set(next) {
     refs = next;

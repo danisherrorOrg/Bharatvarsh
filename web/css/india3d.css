@@ -1,0 +1,122 @@
+/* "India in 3D" (js/ext/india3d): the way in, and the full-screen view. */
+
+/* The way in: a tab on the small map; where that is not shown (js/ext/explore, phones, narrow windows), a button of its own. */
+.i3-enter { font: 700 13px/1 var(--serif); letter-spacing: .06em; color: var(--gold-bright); cursor: pointer; }
+.i3-on-map { position: absolute; right: 9px; top: 9px; padding: 6px 9px; border: 1px solid var(--gold); border-radius: 5px; background: rgba(20, 14, 9, .86); box-shadow: 0 1px 5px rgba(0, 0, 0, .5); }
+.i3-enter:is(:hover, :focus-visible) { background: #4a3419; color: #fff2cf; }
+.i3-alone { display: none; position: fixed; z-index: 11; left: 8px; bottom: 106px; width: 38px; height: 38px; padding: 0; border-radius: 50%; }
+@media (max-width: 700px) {
+  .i3-alone { display: block; }
+  .i3-on-map { display: none; }
+}
+@media (max-width: 1000px) and (min-width: 701px) and (orientation: portrait) { .i3-alone { display: block; left: 12px; bottom: 78px; width: 44px; height: 44px; } } /* no small map here */
+body:is(.cv-on, .quiz-on, .guide-on, .split-on, .panel-open, .site-open, .minimap-on) .i3-alone { display: none; }
+
+.i3 { position: fixed; inset: 0; z-index: 90; overflow: hidden; background: #0d141c; color: var(--ink); font-family: var(--sans); font-size: 13px; user-select: none; -webkit-user-select: none; }
+body.i3-on { overflow: hidden; }
+body.i3-on #toast { z-index: 95; }
+.i3 [hidden] { display: none !important; }
+.i3 > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.i3-gl { touch-action: none; cursor: grab; outline: none; }
+.i3-gl:active { cursor: grabbing; }
+.i3-gl:focus-visible ~ .i3-names { box-shadow: inset 0 0 0 2px var(--gold-bright); }
+.i3-names { pointer-events: none; opacity: 0; transition: opacity .5s; }
+.i3-ready .i3-names { opacity: 1; }
+.i3-none-gl .i3-modes { visibility: hidden; }
+.i3:not(.i3-ready) :is(.i3-side, .i3-looks, .i3-tools, .i3-hint, .i3-credit) { visibility: hidden; }
+
+.i3-head { position: absolute; left: 0; right: 0; top: 0; display: flex; align-items: center; gap: 18px; padding: 10px 14px; pointer-events: none; background: linear-gradient(rgba(8, 12, 17, .72), rgba(8, 12, 17, 0)); }
+.i3-head > * { pointer-events: auto; }
+.i3-head h2 { margin: 0; font: 600 21px/1.2 var(--serif); letter-spacing: .02em; color: var(--gold-bright); outline: none; text-shadow: 0 1px 4px #000; }
+.i3-modes { display: flex; border: 1px solid var(--gold); border-radius: 7px; overflow: hidden; background: rgba(20, 14, 9, .86); }
+.i3-modes button { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 5px 15px; border: 0; background: none; color: var(--ink); font: 600 13.5px/1.2 var(--sans); cursor: pointer; }
+.i3-modes button[aria-pressed="true"] { background: var(--gold-bright); color: #22160a; }
+.i3-close { margin-left: auto; width: 36px; height: 36px; }
+
+.i3-side { position: absolute; left: 12px; top: 62px; width: 250px; padding: 11px 13px; }
+.i3-side b { font-weight: 600; color: var(--gold-bright); }
+.i3-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 9px; margin: 0; }
+.i3-row + .i3-row { margin-top: 9px; }
+.i3-chips { display: inline-flex; flex-wrap: wrap; gap: 5px; }
+.i3 .chip { cursor: pointer; }
+.i3 .chip[aria-pressed="true"] { background: var(--gold-bright); border-color: var(--gold-bright); color: #22160a; font-weight: 600; }
+.i3-small { margin: 7px 0 10px; font-size: 12px; line-height: 1.42; color: #d3c6a6; }
+.i3-legend { margin: 10px 0; }
+.i3-legend i { display: block; height: 11px; border-radius: 3px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .35); }
+.i3-ticks { position: relative; height: 17px; margin-top: 3px; font-size: 11px; color: #d3c6a6; font-variant-numeric: tabular-nums; }
+.i3-ticks span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.i3-ticks :is(.t0, span:first-child) { transform: none; }
+.i3-ticks .t2 { transform: translateX(-100%); }
+
+.i3-lens { width: 100%; min-height: 32px; padding: 4px 7px; border: 1px solid var(--line); border-radius: 6px; background: #1b130c; color: var(--ink); font: inherit; }
+.i3-none { display: inline-block; width: 11px; height: 11px; margin-right: 4px; border-radius: 2px; background: #8b8f94; vertical-align: -1px; }
+
+.i3-looks { position: absolute; left: 0; right: 0; bottom: 30px; display: flex; justify-content: center; gap: 7px; padding: 0 70px; pointer-events: none; }
+.i3-looks .chip { pointer-events: auto; flex: none; padding: 7px 13px; background: rgba(26, 18, 11, .9); white-space: nowrap; }
+.i3-tools { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 6px; }
+.i3-tools button { display: grid; place-items: center; min-width: 42px; min-height: 40px; padding: 0 6px; border: 1px solid var(--line); border-radius: 8px; background: rgba(26, 18, 11, .9); color: var(--ink); font: 600 12px/1 var(--sans); cursor: pointer; }
+.i3-tools [data-do="in"], .i3-tools [data-do="out"] { font-size: 20px; }
+.i3 :is(.i3-tools button, .i3-looks .chip, .i3-side .chip):hover { border-color: var(--gold-bright); }
+.i3-tools [aria-pressed="true"] { background: var(--gold-bright); color: #22160a; }
+.i3-note { position: absolute; right: 68px; top: 62px; width: 300px; padding: 11px 36px 12px 14px; line-height: 1.5; user-select: text; -webkit-user-select: text; }
+.i3-note p { margin: 0; }
+.i3-note b { color: var(--gold-bright); font-size: 15px; }
+.i3-note .btn { margin-top: 9px; }
+.i3 .icon-btn.i3-x { position: absolute; right: 7px; top: 7px; }
+.i3-tip { position: absolute; max-width: 280px; pointer-events: none; z-index: 3; }
+.i3-hint, .i3-credit { position: absolute; margin: 0; font-size: 11px; color: #b8b09a; text-shadow: 0 1px 2px #000; }
+.i3-hint { left: 50%; bottom: 74px; transform: translateX(-50%); padding: 5px 13px; border-radius: 20px; background: rgba(12, 16, 21, .72); font-size: 12px; color: #e8dfc8; pointer-events: none; }
+.i3-credit { left: 0; right: 0; bottom: 0; padding: 14px 12px 7px; text-align: center; background: linear-gradient(rgba(8, 12, 17, 0), rgba(8, 12, 17, .74)); }
+.i3-credit a { color: inherit; }
+.i3-wait { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); width: max-content; max-width: min(84vw, 460px); margin: 0; padding: 14px 20px; border-radius: 9px; background: rgba(12, 16, 21, .82); font: 16px/1.5 var(--serif); text-align: center; color: #f3e7c8; }
+
+.i3-cut { position: absolute; left: 12px; right: 12px; bottom: 26px; padding: 9px 13px 10px; }
+.i3-cut:not([hidden]) ~ :is(.i3-looks, .i3-hint) { display: none; }
+.i3-cut:not([hidden]) ~ .i3-tools { top: 62px; transform: none; }
+.i3[data-mode="figures"] .i3-looks { display: none; } /* what they say is about the land */
+.i3-cut-head { display: flex; align-items: center; gap: 14px; }
+.i3-cut-head b { color: var(--gold-bright); font: 600 15px/1.3 var(--serif); }
+.i3-read { margin-left: auto; color: #ffd98a; font-variant-numeric: tabular-nums; }
+.i3-cut canvas { display: block; width: 100%; height: 178px; margin: 5px 0 6px; touch-action: none; cursor: ew-resize; }
+.i3-cut-text { margin: 0; max-width: 108ch; line-height: 1.45; font-size: 12.5px; }
+
+.big-text .i3 { font-size: 16px; }
+.big-text .i3 :is(.i3-small, .i3-cut-text, .i3-hint, .i3-ticks, .i3-tools button, .chip) { font-size: 15px; }
+.big-text .i3 .i3-credit { font-size: 13px; }
+.big-text .i3-side { width: 290px; }
+
+@media (max-height: 620px) and (min-width: 701px) {
+  .i3-cut canvas { height: 118px; }
+  .i3-side { max-height: calc(100% - 130px); overflow: auto; }
+  .i3-tools { top: 55%; }
+}
+@media (max-width: 1000px) and (min-width: 701px) { .i3-looks { justify-content: flex-start; overflow-x: auto; padding: 0 12px; pointer-events: auto; } }
+@media (max-width: 700px) {
+  .i3-head { gap: 10px; padding: 8px 8px 8px 12px; }
+  .i3-head h2 { font-size: 17px; white-space: nowrap; }
+  .i3-modes { margin-left: auto; }
+  .i3-modes svg { display: none; }
+  .i3-modes button { min-height: 38px; padding: 5px 13px; }
+  .i3-close { margin-left: 0; width: 40px; height: 40px; }
+  .i3[data-mode="figures"] .i3-side { bottom: 22px; }
+  .i3-side { left: 8px; right: 8px; top: auto; bottom: 64px; width: auto; padding: 8px 11px; }
+  .big-text .i3-side { width: auto; }
+  .i3-side .i3-small { margin: 5px 0; }
+  .i3-legend { margin: 7px 0 3px; }
+  .i3-row { flex-wrap: nowrap; }
+  .i3-row > b { flex: none; font-size: 12px; }
+  .i3-row .i3-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .i3 .chip { flex: none; padding: 8px 11px; white-space: nowrap; }
+  .i3-looks { bottom: 22px; justify-content: flex-start; gap: 6px; padding: 0 8px; overflow-x: auto; scrollbar-width: none; pointer-events: auto; }
+  .i3-looks .chip { padding: 9px 12px; }
+  .i3-credit { padding: 4px 8px 3px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 10px; }
+  .big-text .i3 .i3-credit { font-size: 11px; }
+  .i3-tools { right: 8px; top: 62px; transform: none; }
+  .i3-tools [data-do="in"], .i3-tools [data-do="out"] { display: none; } /* two fingers do it */
+  .i3-hint { top: 60px; bottom: auto; left: 8px; right: 60px; transform: none; border-radius: 9px; }
+  .i3-note { left: 8px; right: 60px; top: 60px; width: auto; }
+  .i3-cut { left: 8px; right: 8px; bottom: 20px; padding: 8px 10px; }
+  .i3-cut canvas { height: 148px; }
+  .i3-cut-text { max-height: 5.8em; overflow: auto; }
+}
+@media (prefers-reduced-motion: reduce) { .i3-names { transition: none; } }

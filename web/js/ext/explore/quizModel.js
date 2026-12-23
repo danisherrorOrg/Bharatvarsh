@@ -7,7 +7,7 @@ const EASY_KM = 120; // … in the easy round
 const RIVER_KM = 45; // … and this near any stretch of a river
 const MIN_CELLS = 3; // a state or district of fewer hexes is too small to click fairly
 
-function shuffled(list, rnd) {
+export function shuffled(list, rnd) {
   const a = [...list];
   for (let i = a.length - 1; i > 0; i--) {
     const j = Math.floor(rnd() * (i + 1));
@@ -33,22 +33,22 @@ const MINERALS = ["coal_mine", "iron", "manganese", "copper", "gold", "uranium",
 
 /** [{name, x, y} or {name, points}] of a kind that has a file of its own. */
 function placesOf(kind, file) {
-  if (kind === "peaks" || kind === "passes") return EASY[kind].map((n) => file[kind].find((p) => p.name === n)).filter(Boolean).map((p) => ({ name: p.name, x: p.x, y: p.y }));
-  if (kind === "ports") return file.ports.map((p) => ({ name: p.name, x: p.x, y: p.y }));
-  if (kind === "steel") return file.items.filter((r) => r.type === "steel").map((r) => ({ name: r.name, x: r.x, y: r.y }));
+  if (kind === "peaks" || kind === "passes") return EASY[kind].map((n) => file[kind].find((p) => p.name === n)).filter(Boolean).map((p) => ({ name: p.name, x: p.x, y: p.y, site: ["peaks", p.id] }));
+  if (kind === "ports") return file.ports.map((p) => ({ name: p.name, x: p.x, y: p.y, site: ["hubs", p.id] }));
+  if (kind === "steel") return file.items.filter((r) => r.type === "steel").map((r) => ({ name: r.name, x: r.x, y: r.y, site: ["resources", file.items.indexOf(r)] }));
   if (kind === "minerals") {
-    return file.types.filter((t) => MINERALS.includes(t.id)).map((t) => ({ name: t.name, points: file.items.filter((r) => r.type === t.id).map((r) => [r.x, r.y]), spots: file.items.filter((r) => r.type === t.id).map((r) => ({ name: r.name, state: r.state, value: r.value || 0, x: r.x, y: r.y })) })).filter((p) => p.points.length);
+    return file.types.filter((t) => MINERALS.includes(t.id)).map((t) => ({ name: t.name, points: file.items.filter((r) => r.type === t.id).map((r) => [r.x, r.y]), spots: file.items.filter((r) => r.type === t.id).map((r) => ({ name: r.name, state: r.state, value: r.value || 0, x: r.x, y: r.y, id: file.items.indexOf(r) })) })).filter((p) => p.points.length);
   }
   if (kind === "animals") { // where people have reported it, and the parks known for it
     const at = Object.fromEntries(file.area_columns.map((c, i) => [c, i]));
-    return file.animals.filter((a) => a.cells.length <= WIDE).map((a) => ({ name: a.name, id: a.id, sign: a.sign,
+    return file.animals.filter((a) => a.cells.length <= (file.wide ?? WIDE)).map((a) => ({ name: a.name, id: a.id, sign: a.sign,
       points: [...a.cells.map((c) => [c[0], c[1]]), ...file.areas.filter((r) => HOMES[a.id]?.includes(r[at.name])).map((r) => [r[at.x], r[at.y]])] }));
   }
   if (kind === "parks") {
     const at = Object.fromEntries(file.area_columns.map((c, i) => [c, i]));
-    return file.areas.filter((a) => a[at.kind] === "national_park" && a[at.area_km2] >= PARK_MIN).map((a) => ({ name: a[at.name], x: a[at.x], y: a[at.y] }));
+    return file.areas.filter((a) => a[at.kind] === "national_park" && a[at.area_km2] >= PARK_MIN).map((a) => ({ name: a[at.name], x: a[at.x], y: a[at.y], site: ["wildlife", a[at.id]] }));
   }
-  return bigRivers(file).filter((r) => kind !== "rivers_easy" || EASY.rivers_easy.includes(r.name)).map(({ name, parts }) => ({ name, points: parts.flat(), lines: parts }));
+  return bigRivers(file, file.min ?? RIVER_MIN).filter((r) => kind !== "rivers_easy" || EASY.rivers_easy.includes(r.name)).map(({ name, parts }) => ({ name, points: parts.flat(), lines: parts, site: ["lakes", `river:${name}`] }));
 }
 
 const JOIN_KM = 70; // the pieces of one river are at most a long reservoir apart; a namesake is much farther away
@@ -80,25 +80,26 @@ export function districtRounds(w) {
   return n.map((_, k) => k).filter((k) => n[k] >= 5);
 }
 
-/** n different questions of a kind ("districts:7": of state 7 alone; many: any of several places is right): [{kind, name, cells, state (the state a district is asked in, or null), lines (a river's course, else null)}]. `file`: the data NEEDS names. */
+/** n different questions of a kind ("districts:7": of state 7 alone; many: any of several places is right): [{kind, name, cells, state (the state a district is asked in, or null), lines (a river's course, else null), ref (its lasting name in the study log),
+ * site ([layer, id] of its card, null for a state, a city or a district)}]. `file`: the data NEEDS names. */
 export function questions(w, cities, kind, n, rnd = Math.random, file = null) {
   const { owner, county, counties, states } = w.raw;
   if (NEEDS[kind]) {
     return shuffled(placesOf(kind, file), rnd).map((p) => {
       const cells = [...new Set((p.points || [[p.x, p.y]]).map(([x, y]) => w.grid.cellAt(x, y)))].filter((c) => c >= 0 && (!p.points || owner[c] >= 0));
-      return { kind, name: p.name, cells, cell: cells[0], state: null, lines: p.lines || null, id: p.id, sign: p.sign, spots: p.spots || null, many: Boolean(p.points && !p.lines) };
+      return { kind, name: p.name, cells, cell: cells[0], state: null, lines: p.lines || null, id: p.id, ref: p.id || p.name, site: p.site || null, sign: p.sign, spots: p.spots || null, many: Boolean(p.points && !p.lines) };
     }).filter((q) => q.cells.length).slice(0, n);
   }
   if (kind === "cities" || kind === "cities_easy") {
     const list = kind === "cities" ? cities.slice(0, 60) : cities.slice(0, 200).filter((c) => EASY.cities_easy.includes(c.name));
-    return shuffled(list, rnd).slice(0, n).map((c) => ({ kind, name: c.name, cells: c.footprint?.length ? c.footprint : [c.cell], cell: c.cell, state: null }));
+    return shuffled(list, rnd).slice(0, n).map((c) => ({ kind, name: c.name, cells: c.footprint?.length ? c.footprint : [c.cell], cell: c.cell, state: null, ref: c.id, site: null }));
   }
   const [level, only] = kind.split(":");
   const cells = new Map(), of = kind === "states" ? owner : county;
   of.forEach((k, i) => { if (k >= 0 && owner[i] >= 0) cells.has(k) ? cells.get(k).push(i) : cells.set(k, [i]); });
   const all = [...cells].filter(([, c]) => c.length >= MIN_CELLS).map(([k, c]) => {
-    if (kind === "states") return { kind, key: k, name: states[k].name, cells: c, state: null };
-    return { kind: level, key: k, name: counties[k].name, cells: c, state: states.findIndex((s) => s.code === counties[k].state) };
+    if (kind === "states") return { kind, key: k, name: states[k].name, cells: c, state: null, ref: states[k].code, site: null };
+    return { kind: level, key: k, ref: counties[k].code, site: null, name: counties[k].name, cells: c, state: states.findIndex((s) => s.code === counties[k].state) };
   }).filter((q) => (only == null || q.state === +only) && !/no district data/.test(q.name));
   return shuffled(all, rnd).slice(0, n);
 }

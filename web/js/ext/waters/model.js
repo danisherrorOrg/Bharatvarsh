@@ -54,6 +54,7 @@ function segDist2(x, y, ax, ay, bx, by) {
 export const riverMinRpx = (rank) => (rank <= 6 ? 0 : rank === 7 ? 5 : rank === 8 ? 9 : rank === 9 ? 15 : 22);
 
 const BUCKET = 24; // km
+const ARM = { Ganga: "Hooghly" }; // a river and its arm that has a name of its own
 
 export function createWaters(data) {
   const unit = data.unit, col = Object.fromEntries(data.lake_columns.map((c, k) => [c, k]));
@@ -71,17 +72,21 @@ export function createWaters(data) {
     const m = Math.floor(main.length / 4) * 2;
     const nth = (seen.get(r.name) || 0) + 1;
     if (r.name) seen.set(r.name, nth);
-    return { id: r.name ? `river:${r.name}${nth > 1 ? `:${nth}` : ""}` : null, name: r.name, length: r.length_km, full: r.full_km ?? null, facts: r.full_km ? facts[r.name] || null : null, rank: r.rank, minRpx: riverMinRpx(r.rank), parts, bbox: boxOf(parts), x: main[m], y: main[m + 1] };
+    return { source: r.source, id: r.name ? `river:${r.name}${nth > 1 ? `:${nth}` : ""}` : null, name: r.name, length: r.length_km, full: r.full_km ?? null, facts: r.full_km ? facts[r.name] || null : null, rank: r.rank, minRpx: riverMinRpx(r.rank), parts, bbox: boxOf(parts), x: main[m], y: main[m + 1] };
   });
 
   // A river whose pieces are known to be one: its whole course, for its card. Any of its pieces finds it.
   const pieces = new Map();
   for (const r of rivers) if (r.full) pieces.has(r.name) ? pieces.get(r.name).push(r) : pieces.set(r.name, [r]);
   const wholeOf = (r) => {
-    const all = r.full ? pieces.get(r.name) : [r];
+    let all = r.full ? pieces.get(r.name) : [r];
+    // The Ganga's other pieces are channels of the delta that Natural Earth calls by its name, none joined to its course: left out of the highlight.
+    const arm = ARM[r.name] && r.full ? rivers.filter((x) => x.name === ARM[r.name]).flatMap((x) => x.parts) : null;
+    if (arm) all = all.filter((p) => p.source !== "natural_earth");
+    if (arm && all.length < 2) return { ...(all[0] || r), arm };
     if (all.length < 2) return r;
     const main = all.reduce((a, b) => ((b.length || 0) > (a.length || 0) ? b : a)), parts = all.flatMap((p) => p.parts);
-    return { ...main, parts, bbox: boxOf(parts), length: all.every((p) => p.length != null) ? all.reduce((n, p) => n + p.length, 0) : null };
+    return { ...main, ...(arm && { arm }), parts, bbox: boxOf(parts), length: all.every((p) => p.length != null) ? all.reduce((n, p) => n + p.length, 0) : null };
   };
 
   const lakeGrid = new Map(), riverGrid = new Map();
