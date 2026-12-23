@@ -1413,7 +1413,8 @@ Tested 2026-12-23 on the newest code in a cloud browser, not on the live site: 6
 - [x] Bigger text no longer pushes the menu off the screen, and reaches City View. The site's name is on the page.
 - [x] Lists on the cards have "Show all"; map switches for mines, passes and Ramsar wetlands; the brief lists every neighbour and the district's mines.
 - [x] Stories and map moves by keyboard; quiz answers name the mine or animal and show both places; short citations have the year of the data.
-- [ ] Smooth outlines on the map to print: needs a simplified geoBoundaries file (states and districts, perhaps 250 KB) built where `data/raw` exists.
+- [x] Smooth outlines on the map to print, from geoBoundaries' own borders (`pipeline/build/outlines.py`, `web/data/outlines.json`, 0.5 MB, loaded only for
+      this page). Every district has its number at its true place, also the small ones that have no hex. Done 2026-12-23.
 - [ ] District figures on Andhra Pradesh's and Telangana's borders of today: needs the census table of the mandals moved in 2014.
 - [ ] The Census's own density of each district: no source found with all of them.
 

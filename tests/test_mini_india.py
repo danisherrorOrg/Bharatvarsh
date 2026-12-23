@@ -67,7 +67,7 @@ class MiniIndiaTest(unittest.TestCase):
 
     def test_every_web_file_is_built_and_check_passes(self):
         self.assertEqual(sorted(f"{n}.json" for n in self.doc), check.web_outputs({}))
-        checks = [(n, fn) for n, fn in check.builder_checks() if n != "world"]  # the boundary rule needs all of India
+        checks = [(n, fn) for n, fn in check.builder_checks() if n not in ("world", "outlines")]  # the boundary rule needs all of India
         rep = check.run(self.web, self.interim, quiet=True, builder_checks_=checks, india=None)
         self.assertEqual([m for lv, m in rep.lines if lv == "FAIL"], [])
         # Three things are odd on purpose: no Delhi, and no survey, MPI or crop row for Visakhapatnam (over half of this India's land).

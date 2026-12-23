@@ -368,7 +368,8 @@ The map is drawn to be fun, but the numbers are real, so it is worth knowing whe
 
 Every map here shows India's official boundary, including all of Jammu and Kashmir, Ladakh and Arunachal Pradesh. The outlines come from
 geoBoundaries IND and Natural Earth's India point-of-view file, and `pipeline check` fails if any of 14 test points along the
-northern border is not on Indian land. Hexes are 32 km from corner to corner, so the drawn line is approximate everywhere.
+northern border is not on Indian land. Hexes are 32 km from corner to corner, so the drawn line is approximate everywhere;
+the map to print uses the outlines themselves, simplified (`web/data/outlines.json`).
 
 ### Credits and terms
 
