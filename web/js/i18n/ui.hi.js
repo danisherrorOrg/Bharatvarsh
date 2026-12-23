@@ -93,7 +93,7 @@ export const UI_HI = {
   Reservoir: "जलाशय", Lagoon: "लैगून", River: "नदी", Canal: "नहर", Waterfall: "झरना", "Railway station": "रेलवे स्टेशन", Airport: "हवाई अड्डा", "Major port": "बड़ा बंदरगाह", University: "विश्वविद्यालय",
   "National park": "राष्ट्रीय उद्यान", "Wildlife sanctuary": "वन्यजीव अभयारण्य", "Tiger reserve": "बाघ अभयारण्य", "World Heritage Site": "विश्व धरोहर स्थल", Zoo: "चिड़ियाघर", Animal: "जानवर",
   "Mountain range": "पर्वतमाला", "Pilgrimage circuit": "तीर्थ परिपथ", "Oil refinery": "तेल रिफ़ाइनरी",
-  "See it in 3D": "3D में देखें", "Protected monument (Archaeological Survey of India)": "संरक्षित स्मारक (भारतीय पुरातत्व सर्वेक्षण)", "World Heritage Site, or part of one": "विश्व धरोहर स्थल, या उसका भाग",
+  "See it in 3D": "3D में देखें", "Click for its facts and a 3D view": "तथ्य और 3D दृश्य के लिए क्लिक करें", "Protected monument (Archaeological Survey of India)": "संरक्षित स्मारक (भारतीय पुरातत्व सर्वेक्षण)", "World Heritage Site, or part of one": "विश्व धरोहर स्थल, या उसका भाग",
   Wikipedia: "विकिपीडिया", Wikidata: "विकिडेटा", "UNESCO page": "यूनेस्को पृष्ठ", "Click to open the city": "शहर खोलने के लिए क्लिक करें", "Beyond the borders (not mapped)": "सीमा के पार (नक्शे में नहीं)",
   "Lens: colours the map": "लेंस: नक्शे को रंगता है", "Looking through the places on the map…": "नक्शे की जगहें देखी जा रही हैं…",
 

@@ -60,6 +60,10 @@ const TESTS = {
     await until("the facts", () => /Did you know/.test(p.text(".sc-facts")) && /highest of the/.test(p.text(".sc-facts")));
     await p.app.openSite("lakes", "river:Narmada", { fly: true });
     await until("the river's", () => /longest of the/.test(p.text(".sc-facts")));
+    await p.app.openSite("lakes", "river:Indus", { fly: true }); // drawn in pieces
+    await until("the written facts of the Indus", () => /Indus/.test(p.text("#site-card")) && /Did you know/.test(p.text(".sc-facts")));
+    const peaks = p.app.staticLayers().find((l) => l.id === "peaks");
+    assert(!peaks.click, "a click on a peak should open its card, not the 3D view");
     return p;
   },
   async "every lens draws, with its legend"() {

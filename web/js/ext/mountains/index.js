@@ -1,6 +1,6 @@
 // Mountains: named peaks and passes (Wikidata) and the names of the mountain ranges and plateaus (Natural Earth),
 // drawn over the hexes. Data: mountains.json, loaded after the first frame. The hexes' own height and relief do not
-// change: they are ETOPO's, in world.json. Clicking a peak opens its 3D view (view3d.js; terrain3d.json lists them).
+// change: they are ETOPO's, in world.json. A peak's card opens its 3D view (view3d.js; terrain3d.json lists them).
 import { esc, int } from "../../format.js";
 import { LABEL_FONT } from "../../world.js";
 import { PRIO, weight } from "../../render/labels.js";
@@ -23,7 +23,7 @@ function tip(p, stateName, has3d) {
   if (joins) lines.push(esc(pick(...joins)));
   if (stateName) lines.push(esc(stateName));
   lines.push(muted("Wikidata"));
-  if (has3d) lines.push(muted("Click to see it in 3D"));
+  if (has3d) lines.push(muted("Click for its facts and a 3D view"));
   return lines.join("<br>");
 }
 
@@ -67,7 +67,7 @@ export function drawPass(ctx, x, y, size) {
   }
 }
 
-/** has3d(peak) → true if the peak has a 3D view; open3d(peak) opens it (a click on the mark). */
+/** has3d(peak) → true if the peak has a 3D view; open3d(peak) opens it (a button on the card). */
 export function makeMountainLayers(m, on, stateName = () => "", has3d = () => false, open3d = null) {
   const visible = () => on() && !!m();
   const sig = () => (m() ? "m1" : "");
@@ -138,11 +138,6 @@ export function makeMountainLayers(m, on, stateName = () => "", has3d = () => fa
     find: (id) => { const p = m() && [...m().peaks, ...m().passes].find((x) => x.id === id); return p ? { kind: p.kind, data: p } : null; },
     card: (it) => ({ id: it.data.id, x: it.data.x, y: it.data.y, district: it.data.district, wikidata: it.data.id, wikipedia: true, // rules in mountains.json
       actions: it.kind === "peak" && open3d && has3d(it.data) ? [{ label: "See it in 3D", icon: "hills", run: () => open3d(it.data) }] : [] }),
-    click(it) {
-      if (it?.kind !== "peak" || !open3d || !has3d(it.data)) return false;
-      open3d(it.data);
-      return true;
-    },
     R: 16,
   };
   return [ranges, marks];
