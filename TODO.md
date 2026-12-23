@@ -1317,9 +1317,12 @@ it now paints itself again when Chrome drops its canvases (`web/js/render/recove
 
 **Release what is done** (each step is the owner's)
 
-- [ ] Bring `phase-15` into `main` and push it. The repository is public. Pushing deploys nothing.
-- [ ] See the tests pass on GitHub: this will be their first run there.
-- [ ] Deploy `dist/bharatvarsh/` (README, "To make a deploy package") and tag the version. The security headers and the year-long caching start with this deploy.
+- [x] Bring `phase-15` into `main` and push it. The repository is public. Pushing deploys nothing. (done 2026-12-23)
+- [x] See the tests pass on GitHub: this will be their first run there. (passed 2026-12-23, run 51221902500)
+- [x] Deploy `dist/bharatvarsh/` (README, "To make a deploy package") and tag the version. The security headers and the year-long caching start with this deploy.
+      (deployed and tagged `v15` 2026-12-23; the live site sends the CSP and HSTS headers, and files under `v/` are served with
+      `max-age=31536000, immutable`. `vercel link` leaves a `.env.local` with an OIDC token in the package; a `.vercelignore`
+      (`.env*`, `.vercel`) was added by hand so it is not uploaded, and `/.env.local` answers 404. `package` should write that file itself.)
 - [ ] Look at the live site afterwards: India's boundary, the district populations, a second visit that loads from the cache.
 
 **Still open**
