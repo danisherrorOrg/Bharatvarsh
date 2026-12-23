@@ -339,7 +339,7 @@ its panel with numbers and sources. ✅ (`check`: 0 fail, 0 warn.)
 
 ---
 
-## Phase 5: Lenses (`lenses.py` → `lenses.json`) ✅ (open: droughts, see below)
+## Phase 5: Lenses (`lenses.py` → `lenses.json`) ✅ (droughts: built in Phase 12, hidden since Phase 15)
 
 Replace the US lenses with Indian ones at **district** level. Each lens needs its source, year and caveat text.
 → 29 lenses in 7 groups. Each district value is a counties.json column (so the district panel and Explorer get it
@@ -838,6 +838,7 @@ and does not hide it. Extracts by `data/manual/nature/make_nature.py`.
       (ODbL). Heights from OpenStreetMap, else Wikidata (CC0; P2048): only 33 falls have one, so most show without.
       - [ ] Later: heights of the best-known falls from their Wikipedia articles.
 - [x] **Droughts and landslides**, next to cyclones, floods and earthquakes (droughts are also open in Phase 5).
+      Hidden since 2026-12-23, because its rainfall grid misses most dry years (Phase 15, "Drought lens").
       Droughts done 2026-12-22: the `droughts` hazard lens, from CRU TS 4.10 monthly precipitation 1901–2025
       (https://crudata.uea.ac.uk/cru/data/hrg/, ODbL; Harris et al. 2020, https://doi.org/10.1038/s41597-020-0453-3),
       kept as yearly totals for India's 1,311 half-degree cells (`data/manual/cru_ts/`). A dry year is one with rainfall
@@ -1234,7 +1235,8 @@ number does not mean, live weather with its time and source, and old city names 
       Retest 2026-12-23: a tester saw 167-267 ms hitches while panning at `#at=1884,1727,1.75`. Not reproduced: the longest frame was 60-78 ms on a 2x
       screen and 138 ms with the processor slowed four times. The cause of what is left: when a pan runs past the prepared 160 px margin the whole
       view is drawn again (about 7,500 small terrain pictures). Moving the finished part over instead would need a second canvas of the full size,
-      about 34 MB on a 2x screen, to save about 20 ms; too much memory loss is what blanked the map, so it stays as it is.
+      about 34 MB on a 2x screen, to save about 20 ms; running short of memory is a likely cause of the blank map, so it
+      stays as it is.
 - [ ] **Security headers and error reports:** none today.
       Open 2026-12-23: the headers are done: a content security policy, nosniff, a referrer and a permissions policy, sent by the preview server and
       written into the package's `vercel.json` (live at the next deploy). Error reports need a service that receives them, which would be a second
@@ -1287,16 +1289,31 @@ then CSV and "Near this place". The principal engineer's advice is to add no new
 **Done when:** every item under "Wrong or broken" is fixed or dropped here with the reason, the fixes are seen working in the browser, and all tests and `pipeline check` pass. (done 2026-12-23,
 in commit `376cb5e` on the branch `phase-15`: 350 tests, 117 checks. 38 of the 44 items are ticked; the 6 open ones are not under "Wrong or broken".)
 
-**Open from this phase:** three wait for the owner: hosting (the next deploy, usage alerts, the plan), Open-Meteo (a shared fetch needs a server) and error reports
-(they need an outside service). Three are work: the rest of the Hindi, splitting `main.js`, and the soil lens. The first two are in Phase 16.
+**Status 2026-12-23:** the retest by 13 simulated testers gave 7.0/10 on average (first round 6.5). Not deployed: the live site is still the version before this phase.
+
+**Open, and what remains of each:**
+
+- Hindi still in English: the list in Phase 16.
+- Browser tests: only the splitting of `main.js`.
+- Climate and farming: only the soil lens.
+- Hosting: the next deploy, usage alerts and a look at the plan. The owner's.
+- Open-Meteo: whether to add a server function for one shared, cached fetch. The owner's decision.
+- Security headers and error reports: the headers go live with the next deploy; whether to use an outside service for error reports is the owner's decision.
 
 ---
 
 ## Phase 16: After the retest by 13 simulated test users
 
 Retest scores: average 7.0/10 (first round 6.5/10). The single scores were not passed on, so only the averages are here. The faults it found are noted
-at their Phase 15 items ("Retest 2026-12-23"). Two faults had no item there: district populations (see "District card first") and a map that went blank
-when Chrome dropped its canvases; it now paints itself again (`web/js/render/recover.js`), and a broken `#at=` link no longer loses the map.
+at their Phase 15 items ("Retest 2026-12-23"). Two faults had no item there: district populations (see "District card first") and a map that went blank;
+it now paints itself again when Chrome drops its canvases (`web/js/render/recover.js`), and a broken `#at=` link no longer loses the map.
+
+**Known limits**
+
+- The drought lens is hidden. IMD's own rainfall would do, but needs its permission.
+- The people of 32 districts are estimates (≈), named in the README and the Almanac.
+- The blank map was reproduced only by stopping Chrome's graphics process. What the testers met may have had another cause.
+- The panning hitch of 167-267 ms was not reproduced (Phase 15, "Speed").
 
 **Release what is done** (each step is the owner's)
 
