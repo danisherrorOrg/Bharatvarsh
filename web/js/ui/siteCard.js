@@ -161,7 +161,9 @@ export function initSiteCard(app, { visibleArea, flyTo, openDistrict, near, maps
       asked = true;
       app.loadData("place_facts").then((d) => { written = d?.facts || {}; if (open) showFacts(); }, () => { asked = false; });
     }
-    const raw = app.w.raw, w = written?.[`${layer}:${info.id}`];
+    const raw = app.w.raw;
+    // A river known to be one is drawn in pieces ("river:Indus:4"); its written facts are under the first ("river:Indus").
+    const id = item.kind === "river" && item.data.full ? String(info.id).replace(/:\d+$/, "") : info.id, w = written?.[`${layer}:${id}`];
     const worked = placeFacts(layer, item, { state: (abbr) => raw.states.find((s) => s.abbr === abbr)?.name || "", cities: app.data.cities, projection: raw.projection, year: new Date().getFullYear(),
       data: app.data, waters: app.waters, canals: app.canals, mountains: app.mountains, heritage: app.heritage, transport: app.transport, nature: app.nature, towns: app.towns,
       infrastructure: app.data.infrastructure, resources: app.data.resources, wonders: app.data.wonders });

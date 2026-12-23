@@ -775,7 +775,7 @@ change no hex: a hex's height and relief are world.json's.
 
 ### terrain3d.json (when the map's peaks load) and terrain3d/&lt;id&gt;.json (when a peak's 3D view opens)
 
-The ground around each peak of mountains.json, for the 3D view that opens when a peak is clicked. Built by
+The ground around each peak of mountains.json, for the 3D view that opens from a peak's card. Built by
 `pipeline/build/terrain3d.py` from the `terrain_tiles` source; drawn by `web/js/ext/mountains/view3d.js`. They change no hex.
 
 ```jsonc
@@ -887,7 +887,7 @@ a card (ranks, comparisons, the nearest city) are worked out in the browser from
 
 ```jsonc
 {"version": 1, "vintage": "December 2026",
- "facts": {"dams:Q69091": {                // map layer and id, as in a #site= link
+ "facts": {"dams:Q69091": {                // map layer and id, as in a #site= link; a river in pieces under its first
    "en": ["…"], "hi": ["…"],               // the same facts, as many in each language
    "url": "https://en.wikipedia.org/wiki/Tehri_Dam"}}}  // the page they were read from
 ```

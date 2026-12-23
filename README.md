@@ -58,11 +58,11 @@ the same way.
 - **Lenses.** Colour every district by literacy, poverty, density, growth, religion, health, household amenities, land cover,
   floods, cyclones, earthquakes, main language, main crop, rainfall, the monsoon, heat and cold, how rain and temperature have changed since 1961–1990 and more: 50 in all. The legend is a histogram you can brush, and it states the caveats.
 - **Mountains.** 391 named peaks and 102 passes (Khardung La, Nathu La, the ghats of the Western Ghats) with their heights, and
-  the names of the ranges and plateaus written along them. Turn them on and off from the **Map** menu. Click a peak's triangle to
-  see the ground within 18 km of it in **3D**: a block you can turn and tilt, at true scale or with the heights stretched ×2 or ×3,
+  the names of the ranges and plateaus written along them. Turn them on and off from the **Map** menu. Click a peak's triangle for
+  its facts, and "See it in 3D" there for the ground within 18 km of it: a block you can turn and tilt, at true scale or with the heights stretched ×2 or ×3,
   with a height ruler. The heights are the Terrain Tiles' (NASA's SRTM in India, about 250 m apart).
 
-  ![The 3D view of K2: clicking the peak on the map opens its ground as a snowy block that turns, then grows taller at ×3](docs/images/peak-3d.gif)
+  ![The 3D view of K2: "See it in 3D" on the card of the peak opens its ground as a snowy block that turns, then grows taller at ×3](docs/images/peak-3d.gif)
 - **Forests, protected areas and wildlife.** The outlines of 526 national parks, wildlife sanctuaries and tiger, biosphere and other
   reserves and 305 named forests (191 reserved or protected) from OpenStreetMap; which of 22 animals (tiger, Asiatic lion, rhino,
   elephant, gaur and others) have been seen in each park, from open GBIF records; and 194 zoos, safari parks and botanical gardens
