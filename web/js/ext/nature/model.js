@@ -19,6 +19,7 @@ export const ZOO_KIND = { zoo: "Zoo", safari: "Safari park", botanical_garden: "
 // Smallest hex radius (css px) at which a zoo, garden or park is drawn.
 export const zooMinRpx = (z, k) => (z.kind === "park" ? 26 : k < 30 ? 9 : 16);
 const BUCKET = 24; // km
+export const FAR = 7; // css px of hex radius: below it the map shows most of India
 
 function boxOf(lines) {
   const b = [Infinity, Infinity, -Infinity, -Infinity];
@@ -102,7 +103,9 @@ export function createNature(data) {
       if (signCache.key !== key) {
         // an area is worth its signs once it is about two signs wide on screen (Rpx / R is css px per km)
         const tooSmall = (a) => Math.sqrt(a.area) * (Rpx / R) < 2 * size;
-        const list = thin(signed, Rpx, R, size * 2.4, (a) => (tooSmall(a) ? Infinity : 0));
+        // With the whole of India on screen every park is too small: the national parks and tiger reserves stand for them, spread out.
+        const list = Rpx >= 2 && Rpx < FAR ? thin(signed.filter((a) => a.kind === "national_park" || a.kind === "tiger_reserve"), Rpx, R, size * 2.4)
+          : thin(signed, Rpx, R, size * 2.4, (a) => (tooSmall(a) ? Infinity : 0));
         signCache = { key, list };
       }
       return signCache.list;

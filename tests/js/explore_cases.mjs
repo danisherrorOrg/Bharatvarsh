@@ -2,8 +2,8 @@
 import { readFileSync } from "node:fs";
 import { STORIES, helpers } from "../../web/js/ext/explore/stories.js";
 import { FACTS, STATUS } from "../../web/js/ext/explore/animalFacts.js";
-import { bars, compareCsv, findPlaces, known as knownRefs } from "../../web/js/ext/explore/compareModel.js";
-import { citySources, districtSources, stateSources } from "../../web/js/app/cite.js";
+import { bars, compareCsv, findPlaces, known as knownRefs, rowsOf, startFrom, stateFromDistricts } from "../../web/js/ext/explore/compareModel.js";
+import { citySources, shortCitation, districtSources, stateSources } from "../../web/js/app/cite.js";
 import { outlineMap, printable, riverMap } from "../../web/js/ext/explore/printModel.js";
 import { bigRivers, dailyQuestions, EASY, judge, NEEDS, questions } from "../../web/js/ext/explore/quizModel.js";
 import { toHindi } from "../../web/js/i18n/index.js";
@@ -36,7 +36,7 @@ for (const s of STORIES) for (const st of s.steps) {
 
 // Every question of a kind can be answered right by clicking the place, and wrong by clicking the sea.
 const sea = raw.owner.findIndex((o) => o < 0), quiz = {};
-for (const kind of ["rivers_easy", "cities_easy", "states", "districts", "cities", "rivers", "peaks", "passes", "parks", "ports", "steel"]) {
+for (const kind of ["rivers_easy", "cities_easy", "states", "districts", "cities", "rivers", "peaks", "passes", "parks", "ports", "steel", "animals", "minerals", `districts:${raw.states.findIndex((s) => s.abbr === "MP")}`]) {
   const file = NEEDS[kind] ? read(NEEDS[kind]) : null;
   const all = questions(w, cities, kind, 1e4, () => 0.5, file);
   quiz[kind] = {
@@ -72,6 +72,12 @@ const compare = {
   refs: knownRefs(["a", "b", "a", "x", "c", "d", "e"], (r) => r !== "x"),
   csv: compareCsv([{ group: "People", label: "Growth, total", unit: "%", source: "Census", cells: [{ value: 0, year: "2011", why: "" }, { value: null, year: "2011", why: "" }] }], ["Delhi", "Pune"]),
 };
+// A district beside a state: every figure of either, the same one in one row; and what the districts of a state add up to.
+const lvl = (...keys) => ({ fields: keys.map((key) => ({ key, group: key === "name" ? "Name" : "People" })), value: (r, k) => r[k] ?? null });
+compare.rows = rowsOf([{ level: lvl("name", "st", "crop_rice"), row: { name: "Dhar", st: 0, crop_rice: 0.1 } }, { level: lvl("name", "st_share", "gdp"), row: { st_share: 0.2, gdp: 5 }, more: { crop_rice: 0.3 } }])
+  .map((r) => [r.key, ...r.values]);
+compare.added = stateFromDistricts([{ population: 110, decadal_growth: 0.1, crops_area: 10, crop_rice: 0.5, crops_year: "2022-23" }, { population: 200, decadal_growth: 0, crops_area: 30, crop_rice: 0.1, crops_year: "2019-20" }]);
+compare.start = [startFrom("d:1", ["d:1", "c:9", "d:2", "d:3"]), startFrom(null, ["c:1", "s:2", "c:3"]), startFrom("s:1", ["c:1"]), startFrom(null, [])];
 const counties = read("counties"), at = Object.fromEntries((counties.columns || []).map((c, i) => [c, i]));
 const drow = (counties.counties || counties.districts || counties.rows || []).find((d) => (Array.isArray(d) ? d[at.name] : d.name) === "Patna");
 const patna = Array.isArray(drow) ? Object.fromEntries(Object.entries(at).map(([k, i]) => [k, drow[i]])) : drow;
@@ -82,7 +88,7 @@ console.log(JSON.stringify({
     onLand: outline.places.every((p) => raw.owner[w.grid.cellAt(p.x, p.y)] >= 0), noNaN: !/NaN|undefined/.test(outline.outline + outline.borders + outline.box) },
   statePage: { districts: page.places.length, left: page.left, all: raw.counties.filter((c) => c.state === raw.states[rj].code).length, numbered: page.places.every((p, i) => p.number === i + 1),
     rivers: water.marks.map((m) => m.name), onLand: water.marks.every((m) => raw.owner[w.grid.cellAt(m.x, m.y)] === rj), printable: printable(w).length },
-  compare, cited, notASource: Object.values(cited).flat().filter((id) => !sourceIds.has(id)),
+  compare, cited, short: shortCitation({ what: "Pune", url: "u", date: new Date(2026, 11, 23) }), notASource: Object.values(cited).flat().filter((id) => id !== "cea_installed" && !sourceIds.has(id)) /* the CEA is a source of its own, core/installed.js */,
   easyMissing: [["rivers_easy", bigRivers(read("waters"))], ["cities_easy", cities], ["peaks", read("mountains").peaks], ["passes", read("mountains").passes]]
     .flatMap(([k, list]) => EASY[k].filter((n) => !list.some((x) => x.name === n))),
   animals: { noFacts: read("nature").animals.map((a) => a.id).filter((id) => !FACTS[id]), bad: Object.entries(FACTS).filter(([, f]) => !f.wiki || !STATUS[f.iucn] || f.fact.length !== 2 || !/[\u0900-\u097F]/.test(f.fact[1])).map(([id]) => id) },

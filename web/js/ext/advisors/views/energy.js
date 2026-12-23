@@ -5,7 +5,8 @@ import { barList, shareBar, stackedBars, sizeLegend } from "../core/charts.js";
 import { createTable } from "../core/table.js";
 import { section, tiles, chips, sourcesHtml } from "../core/view.js";
 import { frameBox, focusPoint } from "../core/frame.js";
-import { FUELS, AS_ON, installedIn } from "../core/installed.js";
+import { CEA, FUELS, AS_ON, INDIA, installedIn } from "../core/installed.js";
+import { csvOf } from "../core/provenance.js";
 import { pick } from "../../../i18n/index.js";
 import { glyph } from "../../../ui/icon.js";
 
@@ -26,6 +27,20 @@ export const INSTALLED = [
   { id: "gas_plant", label: "Gas", gw: 20.1, when: "2025–26" }, { id: null, label: "Biomass and waste", gw: 10.87, when: "Nov 2026", color: "#9bbf5a" },
   { id: "nuclear", label: "Nuclear", gw: 8.78, when: "Nov 2026" },
 ];
+
+// The Type column is narrow: the short word there, the whole name in its tooltip and in the filter.
+const TYPE = { coal_plant: "Coal", gas_plant: "Gas plant", hydro: "Hydro", nuclear: "Nuclear", solar: "Solar", wind: "Wind" };
+
+/** The filter as text for the link: types (none: all) | least MW | state. "" when nothing is filtered. */
+export function writeFilter({ on, min, state }, all) {
+  const types = on.size === all.length ? "" : all.filter((t) => on.has(t)).join(",") || "none";
+  return [types, min || "", state || ""].join("|").replace(/\|+$/, "");
+}
+/** Its reverse; what this version does not know is left out. */
+export function readFilter(text, all, states) {
+  const [types = "", min = "", state = ""] = String(text || "").split("|"), list = types.split(",").filter((t) => all.includes(t)), least = Number(min);
+  return { on: new Set(types === "none" ? [] : list.length ? list : all), min: least > 0 && least <= 3000 ? least : 0, state: states.includes(state) ? state : null };
+}
 
 export function mount(ctx) {
   const { app, data, el, link } = ctx;
@@ -48,7 +63,15 @@ export function mount(ctx) {
   const extra = types.filter((t) => !listed.has(t.id)).map((t) => t.id);
   if (extra.length) groups.push({ id: "other", label: "Other", types: extra });
 
-  const st = { on: new Set(types.map((t) => t.id)), min: 0, state: null };
+  const typeIds = types.map((t) => t.id), abbrs = states.map((s) => s.abbr);
+  const st = readFilter(ctx.params.setup, typeIds, abbrs);
+  const phone = matchMedia("(max-width: 700px)").matches;
+  const R_MAX = phone ? 9 : 24;
+  if (phone && app.state.cities) { // the map is a small strip above the sheet: the circles alone fill it
+    const cities = app.state.cities;
+    app.state.cities = [];
+    ctx.cleanup(() => { app.state.cities = cities; app.requestDraw(); });
+  }
   ctx.setShowResources(true);
 
   // --- headline -------------------------------------------------------------------------------------------------
@@ -71,14 +94,18 @@ export function mount(ctx) {
   nowBody.insertAdjacentHTML("beforeend", `<p class="cn-note">Sources: Ministry of New and Renewable Energy, 30 November 2026; coal and gas from Wikipedia, 2025–26.</p>`);
 
   // --- the states today -------------------------------------------------------------------------------------------
-  const capBody = section(el, { title: "Installed capacity by state", kicker: AS_ON, note: "What each state can draw on, in MW, by fuel: its own and private plants, and its share of the central ones, wherever they stand. Click a heading to sort, a state to fly there." });
+  const capBody = section(el, { title: "Installed capacity by state", kicker: AS_ON, note: "What each state can draw on, in MW, by fuel: its own and private plants, and its share of the central ones, wherever they stand. Click a heading to sort, a state to go there." });
   const capRows = states.map((s) => ({ key: s.abbr, name: s.name, sub: s.abbr, level: "states", cap: installedIn(s.abbr) })).filter((r) => r.cap);
   createTable(capBody, {
-    caption: "Installed capacity by state and fuel", search: "Search states", rank: true, maxHeight: 300, rows: capRows, sort: { key: "total", dir: "desc" },
+    caption: "Installed capacity by state and fuel", search: "Search states", rank: true, maxHeight: 300, rows: capRows,
+    total: { name: "All India", text: (c) => int(c.key === "total" ? INDIA.total : INDIA.parts[c.key]) },
+    csv: (rows) => ({ name: "bharatvarsh-power-by-state.csv", text: csvOf(["State or union territory", "All fuels", ...FUELS.map((f) => f.label)],
+      [...rows.map((r) => [r.name, r.cap.total, ...FUELS.map((f) => r.cap.parts[f.key])]), ["All India", INDIA.total, ...FUELS.map((f) => INDIA.parts[f.key])]],
+      [["Unit", "MW"], ["Date", CEA.vintage], ["Source", `${CEA.publisher}: ${CEA.homepage}`], ["Note", "Own and private plants and the share of the central ones. Jammu and Kashmir includes Ladakh. All India also has 14,463 MW that is in no state's share."]]) }), sort: { key: "total", dir: "desc" },
     columns: [
       { key: "name", label: "State/UT", align: "l", width: "minmax(104px,1.5fr)", value: (r) => r.name, text: (r) => r.name },
       { key: "total", label: "All fuels", width: "62px", value: (r) => r.cap.total, text: (r) => int(r.cap.total) },
-      ...[FUELS.at(-1), ...FUELS.slice(0, -1)].map((f) => ({ key: f.key, label: f.label, width: "76px", value: (r) => r.cap.parts[f.key], text: (r) => int(r.cap.parts[f.key]),
+      ...[FUELS.at(-1), ...FUELS.slice(0, -1)].map((f) => ({ key: f.key, label: f.label, short: f.key === "renewable" ? "Solar, wind, other" : null, width: "76px", value: (r) => r.cap.parts[f.key], text: (r) => int(r.cap.parts[f.key]),
         bar: { max: Math.max(...capRows.map((r) => r.cap.parts[f.key])), color: `${typeById.get(f.type)?.color || "#c9a45c"}40` } })),
     ],
     onHover: (r) => link.hover(r ? { states: new Set([stateIdx.get(r.key)]), dimOthers: true, label: r.name } : null),
@@ -133,16 +160,18 @@ export function mount(ctx) {
   });
   const slider = document.createElement("div");
   slider.className = "cn-slider";
-  slider.innerHTML = `<label><span>Minimum size</span><input type="range" min="0" max="3000" step="100" value="0" aria-label="Minimum power-site capacity in MW"><b>Any size</b></label>
+  slider.innerHTML = `<label><span>Minimum size</span><input type="range" min="0" max="3000" step="100" value="${st.min}" aria-label="Minimum power-site capacity in MW"><b>Any size</b></label>
     <p class="cn-note cn-min-note" hidden>Mines and oil &amp; gas fields are hidden while a minimum is set: they are not measured in MW.</p>`;
   fBody.appendChild(slider);
   const range = slider.querySelector("input");
-  range.addEventListener("input", () => {
-    st.min = +range.value;
+  const showMin = () => {
+    range.value = st.min;
     slider.querySelector("b").textContent = st.min ? `≥ ${int(st.min)} MW` : "Any size";
     slider.querySelector(".cn-min-note").hidden = !st.min;
-    apply();
-  });
+  };
+  range.addEventListener("input", () => { st.min = +range.value; showMin(); apply(); });
+  typeChips.set(st.on);
+  showMin();
   const stateChip = document.createElement("div");
   stateChip.className = "cn-row cn-filterbar";
   fBody.appendChild(stateChip);
@@ -151,7 +180,7 @@ export function mount(ctx) {
   fBody.appendChild(legendBox);
 
   // --- top sites ------------------------------------------------------------------------------------------------
-  const tBody = section(el, { title: "Sites", note: "Every mapped site that passes the filters. Hover to find it on the map; click to fly there." });
+  const tBody = section(el, { title: "Sites", note: "Every mapped site that passes the filters. Click one to go there and open its card." });
   const sizeSort = (r) => (isMW(r.type) && fin(r.value) ? r.value : null);
   const table = createTable(tBody, {
     caption: "Mapped resource sites",
@@ -160,25 +189,33 @@ export function mount(ctx) {
     rank: true,
     columns: [
       { key: "name", label: "Site", align: "l", width: "minmax(0,1.7fr)", value: (r) => r.name, html: (r) => `<span class="ic">${glyph(typeById.get(r.type), 13)}</span>${esc(r.name)}` },
-      { key: "type", label: "Type", align: "l", width: "minmax(0,1fr)", value: (r) => typeById.get(r.type)?.name, text: (r) => typeById.get(r.type)?.name || r.type },
+      { key: "type", label: "Type", align: "l", width: "minmax(64px,.75fr)", value: (r) => typeById.get(r.type)?.name, text: (r) => TYPE[r.type] || typeById.get(r.type)?.name || r.type, tip: (r) => typeById.get(r.type)?.name },
       { key: "state", label: "State", align: "l", width: "46px", value: (r) => r.state, text: (r) => r.state || "–" },
       { key: "value", label: "Size", width: "minmax(0,.95fr)", value: sizeSort, text: (r) => sizeText(r), title: "Sort by capacity (MW; other units sort last)" },
     ],
     rows: [],
     sort: { key: "value", dir: "desc" },
     maxHeight: 300,
+    csv: (rows) => ({ name: "bharatvarsh-sites.csv", text: csvOf(["Site", "Type", "State", "Size", "Unit", "Details", "Source"],
+      rows.map((r) => { const t = typeById.get(r.type) || {}; return [r.name, t.name, states[stateIdx.get(r.state)]?.name, r.value, fin(r.value) ? t.unit : null, r.detail, data.source(t.source)?.title || t.source]; }),
+      [["Note", "Only sites above each type's threshold. Power plants are as of 2019."]]) }),
     onHover: (r) => {
       link.hover(r ? { resources: new Set([r.idx]), dimOthers: true, label: r.name } : null);
       bubbles.setHot(r ? r.key : null);
     },
-    onClick: (r) => flyTo(r),
+    onClick: (r) => openCard(r),
   });
   function sizeText(r) {
     const t = typeById.get(r.type);
     if (!fin(r.value)) return "–";
-    if (t?.unit === "MW") return mw(r.value);
+    if (t?.unit === "MW") return `${int(r.value)} MW`; // one unit all down the column
     if (r.type === "coal_mine") return `${count3(r.value)} Mt`; // resources in the ground, million tonnes
     return t?.unit ? `${count3(r.value)} ${t.unit}` : fmtValue("float", r.value);
+  }
+  function openCard(r) {
+    link.hover({ resources: new Set([r.idx]), dimOthers: true, noBeacon: true }); // the card's own pin marks it
+    flyTo(r);
+    app.openSite?.("resources", String(r.idx));
   }
   function flyTo(r) {
     focusPoint(app, r.x, r.y, Math.min(app.cam.maxScale, Math.max(app.cam.scale, (app.cam.fitScale || 1) * 3.2)));
@@ -241,13 +278,13 @@ export function mount(ctx) {
 
   // --- map ------------------------------------------------------------------------------------------------------
   const bubbles = ctx.bubbles("sites", {
-    rMax: 24,
+    rMax: R_MAX, minR: phone ? 1.6 : 2.5,
     tip: (b) => {
       const it = b.it, t = typeById.get(it.type);
       return `<b>${esc(it.name)}</b><br>${esc(t.name)} · <b>${esc(mw(it.value))}</b>${it.state ? ` · ${esc(it.state)}` : ""}${it.detail ? `<br><span class="sub">${esc(it.detail)}</span>` : ""}`;
     },
     onHover: (b) => table.setHot(b ? b.key : null),
-    onClick: (b) => { table.setHot(b.key); flyTo(b.it); },
+    onClick: (b) => { table.setHot(b.key); openCard(b.it); },
   });
 
   function visible() {
@@ -264,6 +301,7 @@ export function mount(ctx) {
   }
 
   function apply() {
+    app.hash.update();
     const typesOn = st.min ? new Set([...st.on].filter(isMW)) : st.on;
     const all = typesOn.size === types.length && !st.min;
     ctx.setResourceFilter(all ? null : { types: new Set(typesOn), minValue: st.min || undefined });
@@ -278,13 +316,22 @@ export function mount(ctx) {
     stateChip.innerHTML = st.state
       ? `<span class="cn-fchip"><span>State</span>: <b>${esc(states[sIdx]?.name || st.state)}</b> · ${int(vis.length)} sites<button type="button" data-clear-state aria-label="Clear the state filter">✕</button></span>`
       : "";
-    const r = (v) => 24 * Math.sqrt(v / vMax);
+    const r = (v) => R_MAX * Math.sqrt(v / vMax);
     legendBox.innerHTML = sizeLegend([250, 1000, 4000].filter((v) => v <= vMax * 1.2), r, (v) => `${int(v)} MW`, "Circle area = capacity");
     mixBars.setSelected(st.on.size === 1 ? [...st.on][0] : null);
   }
   apply();
 
+  const setup = () => writeFilter(st, typeIds);
   return {
+    setup,
+    applySetup(text) {
+      if (text === setup()) return;
+      Object.assign(st, readFilter(text, typeIds, abbrs));
+      typeChips.set(st.on);
+      showMin();
+      apply();
+    },
     onMapHover(h) {
       if (h.resource) {
         const it = items[res.items.indexOf(h.resource)];

@@ -3,10 +3,11 @@ import { readFileSync } from "node:fs";
 import { entriesFrom } from "../../web/js/app/searchIndex.js";
 import { GROUPS, inDistrict, kmText, mapsUrl, nearby } from "../../web/js/app/around.js";
 import { citation } from "../../web/js/app/cite.js";
-import { districtFacts, lensInDistrict, peersOf, rankIn, stateFacts } from "../../web/js/ui/facts.js";
+import { districtFacts, lensInDistrict, peersOf, projectionNote, rankIn, stateFacts } from "../../web/js/ui/facts.js";
 import { approxOf, otherYear, toCsv, yearOf } from "../../web/js/ext/advisors/core/provenance.js";
 import { setStates, statesMatching } from "../../web/js/ext/advisors/core/util.js";
-import { FUELS, installedIn } from "../../web/js/ext/advisors/core/installed.js";
+import { readFilter, writeFilter } from "../../web/js/ext/advisors/views/energy.js";
+import { FUELS, INDIA, installedIn } from "../../web/js/ext/advisors/core/installed.js";
 import { toHindi, addNames, addPatterns, addTexts } from "../../web/js/i18n/index.js";
 import { LENS_TEXTS_HI } from "../../web/js/i18n/lenses.hi.js";
 import { ADVISORS_HI, ADVISORS_PATTERNS_HI } from "../../web/js/i18n/advisors.hi.js";
@@ -56,7 +57,18 @@ const noHindi = [
 ];
 
 const beside = districtFacts(row("Vidisha"), counties.fields, { state: states.find((s) => s.abbr === "MP"), india: nation.nation, peers: peersOf(counties, "MP") }).flatMap((g) => g.rows);
+const T = ["wind", "solar"], S = ["RJ"], back = readFilter("solar|500|RJ", T, S), bad = readFilter("xyz|-4|ZZ", T, S);
+const site = (name, weight) => ({ name, weight, kind: "monument", district: "D", state: "S", x: 1 });
+const all736 = districtFacts(row("Vidisha"), counties.fields, { state: states.find((s) => s.abbr === "MP"), india: nation.nation, peers: peersOf(counties, "MP"), all: peersOf(counties, null) }).flatMap((g) => g.rows);
+const blank = toCsv({ id: "states", field: () => ({ label: "Main crop", source: "des_apy" }), value: () => null }, [{ v: { crops_year: "2021" } }, { v: { crops_year: "2022" } }], ["x"]).split("\r\n");
 console.log(JSON.stringify({
+  csvBlank: [blank[0].split(",").slice(2).join(","), blank[1].split(",").slice(2).join(",")],
+  besideAll: Object.fromEntries(all736.map((r) => [r.key, [r.value, r.state, r.india]])),
+  power: flat(stateFacts(states.find((s) => s.abbr === "RJ"), nation.nation)), ceaSum: [Object.values(INDIA.parts).reduce((a, b) => a + b, 0), INDIA.total],
+  noted: ["DH", "GJ"].map((a) => !!projectionNote(a)),
+  filter: [writeFilter({ on: new Set(T), min: 0, state: null }, T), writeFilter(back, T), writeFilter({ on: new Set(), min: 0, state: null }, T)],
+  filterBack: [[...bad.on], [...back.on], back.min, back.state, bad.min, bad.state, [...readFilter("none", T, S).on]],
+  nameless: (([g], [h]) => [g.total, g.items.map((e) => e.name), h.items.map((e) => e.name)])(inDistrict([site("Ancient site remains", 0.9), site("Red Fort", 0.1), site("Ancient Mound", 0.8)], "D", "S"), inDistrict([site("Ancient Mound", 0.8)], "D", "S")),
   beside: Object.fromEntries(beside.map((r) => [r.key, [r.value, r.state, r.india, r.rank && `${r.rank.n}/${r.rank.of}`]])),
   rank: [rankIn([{ a: 3 }, { a: 5 }, { a: null }, { a: 3 }], "a", 3), rankIn([{ a: 3 }], "a", 3), rankIn([{ a: 3 }, { a: 5 }], "a", null)],
   gdpYear: ["2023-24", "2024-25", null].map((y) => otherYear({ key: "gdp", source: "rbi_gsdp" }, { v: { gdp: 1 }, o: { gdp_year: y } }, "2024-25")),
@@ -64,7 +76,7 @@ console.log(JSON.stringify({
   find: ["मध्य", "MP", "kera", "म"].map(statesMatching),
   colours: resources.types.filter((t) => t.unit === "MW").map((t) => t.color),
   cityHindi: ["1 in 7 workers in Mumbai works in trade or repair (urban India: 1 in 6)", "Literacy: 5 of 10 Unknown", "about the same as India (943)", "rank 3 of 52 districts", "of people. An unknown note."].map(toHindi),
-  unknownKinds: GROUPS.flatMap(([, ks]) => ks).filter((k) => !kinds.has(k)),
+  unknownKinds: GROUPS.flatMap(([, ks]) => ks).filter((k) => k !== "city" && !kinds.has(k)),
   near: near.map((g) => [g.group, g.items.map((e) => [e.name, Math.round(e.km)])]), sorted: near.every((g) => g.items.every((e, i, a) => !i || a[i - 1].km <= e.km)),
   agra: agra.map((g) => [g.group, g.total, g.items.map((e) => e.name)]),
   km: [kmText(0.4), kmText(3.14159), kmText(41.6)], maps: mapsUrl(world.projection, taj.x, taj.y),

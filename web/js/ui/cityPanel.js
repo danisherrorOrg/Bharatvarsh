@@ -32,11 +32,11 @@ export function openCityPanel(city, ctx) {
     sub: `${esc(city.full || "")}${states ? `<div class="chips">${states}</div>` : ""}`,
     headExtra: popLine(city, growth),
     sections: [
-      { title: "Yields", html: `<div class="yield-grid">${yieldGrid(nation, city.yields, null, 0, 0, city.gdp_estimated)}</div>` },
       { title: "People", html: people(city, n) + gdpRow(city) },
-      { title: `Industries · main workers, 2011${city.jobs_estimated ? " ≈" : ""}`, html: industries(city, nation) },
-      city.towns?.length > 1 && { title: "Member towns", html: `<p class="muted">${esc(city.towns.slice(0, 12).join(", "))}${city.towns.length > 12 ? ` and ${city.towns.length - 12} more` : ""}</p>` },
       ctx.near && { title: "Near this place", html: `<div data-near><p class="muted">Looking through the places on the map…</p></div>` },
+      { title: `Industries · main workers, 2011${city.jobs_estimated ? " ≈" : ""}`, html: industries(city, nation) + `<i data-weather hidden></i>` }, // the live weather goes under this (ext/live)
+      { title: "Yields", html: `<div class="yield-grid">${yieldGrid(nation, city.yields, null, 0, 0, city.gdp_estimated)}</div>` },
+      city.towns?.length > 1 && { title: "Member towns", html: `<p class="muted">${esc(city.towns.slice(0, 12).join(", "))}${city.towns.length > 12 ? ` and ${city.towns.length - 12} more` : ""}</p>` },
       ctx.onCite && { title: "More", html: `<div class="city-list"><button type="button" class="city-row" data-more="cite"><span class="cr-name">Cite these figures</span><span class="cr-go" aria-hidden="true">›</span></button></div>` },
     ],
     foot: `Source: ${esc(nation.vintage)}, urban agglomerations and towns of 1 lakh+${nation.gdp_vintage ? `; GDP ≈ its state's GSDP × the city's share of the state's people (${esc(nation.gdp_vintage)})` : ""}.

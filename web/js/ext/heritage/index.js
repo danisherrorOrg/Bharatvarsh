@@ -8,6 +8,7 @@ import { LABEL_FONT } from "../../world.js";
 import { PRIO, weight } from "../../render/labels.js";
 import { lang, pick, placeOf } from "../../i18n/index.js";
 import { lazyData } from "../lazy.js";
+import { SITE_FACTS } from "./siteFacts.js";
 import { builtText, createHeritage } from "./model.js";
 
 const muted = (s) => `<span class="muted">${s}</span>`;
@@ -83,6 +84,7 @@ export function drawSite(ctx, x, y, size, kind, group, ring = false) {
 function tip(s, stateName, circuitName) {
   const lines = [`<b>${esc(placeOf(s.id, s.name))}</b> ${muted(esc(s.label))}`];
   if (stateName) lines.push(esc(stateName));
+  if (SITE_FACTS[s.id]) lines.push(esc(pick(...SITE_FACTS[s.id])));
   for (const c of s.circuits) lines.push(`<b>${esc(circuitName(c))}</b>`);
   if (s.built) lines.push(`${esc(builtText(s.built))} ${muted("(Wikidata)")}`);
   if (s.note) lines.push(esc(s.note));

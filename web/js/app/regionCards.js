@@ -4,7 +4,7 @@
 import { project } from "../ext/live/model.js";
 import { esc, int } from "../format.js";
 import { lang, pick, placeOf, toHindi } from "../i18n/index.js";
-import { BEACHES, REGIONS } from "./regionList.js";
+import { BEACHES, REGIONS, TOWNS } from "./regionList.js";
 
 const muted = (s) => `<span class="muted">${s}</span>`;
 const wikiUrl = (title) => `https://en.wikipedia.org/wiki/${encodeURI(title).replace(/'/g, "%27")}`;
@@ -15,11 +15,12 @@ const TROPIC = 23.4364; // °N, https://en.wikipedia.org/wiki/Tropic_of_Cancer
 const KONKAN = [[883.2, 2214.5], [897.9, 2237.7], [908.8, 2298.4], [919.8, 2318], [899.3, 2377.5], [925.6, 2420.1], [933.4, 2462.7], [927.7, 2489.5], [938.2, 2506.9], [954.7, 2574.8], [975, 2625.8],
   [998.5, 2669.9], [999.2, 2683.3], [1011.8, 2720.5], [1027.5, 2763.2], [1030.8, 2794.2], [1032.9, 2833.1], [1035.2, 2836]];
 
-// The ranges and plateaus of mountains.json: Hindi name, English Wikipedia article.
+// The ranges and plateaus of mountains.json: Hindi name, English Wikipedia article, the whole range's length (km) as that article has it.
+// The outlines on the map cover only a part of a range, so without a published length the card gives none.
 export const RANGES = {
-  Himalayas: ["हिमालय", "Himalayas"], "Eastern Ghats": ["पूर्वी घाट", "Eastern_Ghats"], "Western Ghats": ["पश्चिमी घाट", "Western_Ghats"], "Deccan Plateau": ["दक्कन का पठार", "Deccan_Plateau"],
-  "Chota Nagpur Plateau": ["छोटा नागपुर का पठार", "Chota_Nagpur_Plateau"], "Vindhya Range": ["विंध्य पर्वतमाला", "Vindhya_Range"], "Satpura Range": ["सतपुड़ा पर्वतमाला", "Satpura_Range"],
-  Karakoram: ["काराकोरम", "Karakoram"], "Naga hills": ["नागा पहाड़ियां", "Naga_Hills"], "Khasi Hills": ["खासी पहाड़ियां", "Khasi_Hills"], "Aravalli Range": ["अरावली पर्वतमाला", "Aravalli_Range"], "Chin Hills": ["चिन पहाड़ियां", "Chin_Hills"],
+  Himalayas: ["हिमालय", "Himalayas", 2400], "Eastern Ghats": ["पूर्वी घाट", "Eastern_Ghats", 1750], "Western Ghats": ["पश्चिमी घाट", "Western_Ghats", 1600], "Deccan Plateau": ["दक्कन का पठार", "Deccan_Plateau"],
+  "Chota Nagpur Plateau": ["छोटा नागपुर का पठार", "Chota_Nagpur_Plateau"], "Vindhya Range": ["विंध्य पर्वतमाला", "Vindhya_Range", 1200], "Satpura Range": ["सतपुड़ा पर्वतमाला", "Satpura_Range"],
+  Karakoram: ["काराकोरम", "Karakoram", 500], "Naga hills": ["नागा पहाड़ियां", "Naga_Hills"], "Khasi Hills": ["खासी पहाड़ियां", "Khasi_Hills"], "Aravalli Range": ["अरावली पर्वतमाला", "Aravalli_Range", 670], "Chin Hills": ["चिन पहाड़ियां", "Chin_Hills"],
 };
 
 // One sentence for a beach: which water it is on. The islands lie between two seas, so there it is the islands.
@@ -32,6 +33,8 @@ export function regionItems(projection) {
   const line = Array.from({ length: 60 }, (_, k) => { const p = at(68.5 + k * 0.43, TROPIC); return [p.x, p.y]; });
   return [
     ...REGIONS.map(([name, hi, sub, also, lon, lat, r, en, inHindi, wiki]) => ({ id: slug(name), name, hi, sub, also, ...at(lon, lat), r, text: [en, inHindi], wiki })),
+    ...TOWNS.map(([name, hi, what, state, also, lon, lat, m, en, inHindi, wiki]) => ({ id: slug(name), name, hi, sub: `${what} · ${state}`, also, ...at(lon, lat), r: 3, town: true,
+      text: m ? [`${en} It lies about ${int(m)} m above the sea.`, `${inHindi} यह समुद्र तल से लगभग ${int(m)} मी ऊपर है।`] : [en, inHindi], wiki })),
     ...BEACHES.map(([name, hi, state, lon, lat, also, wiki]) => ({ id: slug(name), name, hi, sub: `Beach · ${state}`, also: [also, `${hi.replace(" बीच", "")} समुद्र तट`, "समुद्र तट"].filter(Boolean).join(", "),
       ...at(lon, lat), r: 4, beach: true, text: shore(state, lon), wiki })),
     // Length and ends: https://konkanrailway.com/salient_features
@@ -47,13 +50,13 @@ export function rangeItems(mountains) {
   const by = new Map();
   for (const r of mountains?.ranges || []) by.has(r.name) ? by.get(r.name).push(r) : by.set(r.name, [r]);
   return [...by.values()].map((pieces) => {
-    const main = pieces.reduce((a, b) => (b.length_km > a.length_km ? b : a)), [hi, wiki] = RANGES[main.name] || [null, null];
+    const main = pieces.reduce((a, b) => (b.length_km > a.length_km ? b : a)), [hi, wiki, whole] = RANGES[main.name] || [];
     const inside = (p) => pieces.some((r) => {
       const c = Math.cos(r.angle), s = Math.sin(r.angle), dx = p.x - r.x, dy = p.y - r.y;
       return ((dx * c + dy * s) / (r.length_km / 2)) ** 2 + ((-dx * s + dy * c) / (r.width_km / 2)) ** 2 <= 1;
     });
     return { id: slug(main.name), name: main.name, hi, sub: main.kind === "plateau" ? "Plateau" : "Mountain range", x: main.x, y: main.y, r: main.length_km / 2, pieces, wiki, text: null,
-      length: main.length_km, peak: main.kind === "plateau" ? null : (mountains.peaks || []).find(inside) || null }; // the peaks are highest first
+      length: whole || null, peak: main.kind === "plateau" ? null : (mountains.peaks || []).find(inside) || null }; // the peaks are highest first
   });
 }
 
@@ -79,7 +82,7 @@ const rough = () => muted(pick("The ring shows roughly where it is.", "घेर
 export function regionTip(it) {
   const hi = lang() === "hi", lines = [`<b>${esc(hi && it.hi ? it.hi : it.name)}</b> ${muted(esc((hi && toHindi(it.sub)) || it.sub))}`];
   if (it.text) lines.push(esc(pick(...it.text)));
-  if (it.length) lines.push(esc(pick(`About ${int(it.length)} km long in India`, `भारत में लगभग ${int(it.length)} किमी लंबी`)));
+  if (it.length) lines.push(esc(pick(`The whole range is about ${int(it.length)} km long.`, `पूरी पर्वतमाला लगभग ${int(it.length)} किमी लंबी है।`)));
   if (it.area) lines.push(esc(pick(`${it.area < 10 ? it.area.toFixed(1) : int(it.area)} km²`, `${it.area < 10 ? it.area.toFixed(1) : int(it.area)} वर्ग किमी`)));
   if (it.peak) lines.push(esc(pick(`Highest peak on this map: ${it.peak.name}, ${int(it.peak.elev_m)} m`, `इस नक्शे पर सबसे ऊंची चोटी: ${placeOf(it.peak.id, it.peak.name)}, ${int(it.peak.elev_m)} मी`)));
   if (!it.line) lines.push(rough());

@@ -51,13 +51,12 @@ export function printable(w) {
 /**
  * The stretches of long rivers inside the page's land, and where each river's number stands: on its line, away from the other
  * numbers and names. rivers: [{name, parts}] (quizModel.js bigRivers); inside(x, y) → bool; taken: [{x, y}]; gap: km that count as
- * far enough; min: km of river that a page must show for it to be numbered. → {path (SVG), marks: [{name, x, y, number}]}, longest first.
+ * far enough; min: km of river that a page must show for it to be drawn; max: how many at most, the longest here. → {path (SVG), marks: [{name, x, y, number}]}, longest first.
  */
-export function riverMap(rivers, inside, { taken = [], gap = 120, min = 60 } = {}) {
-  let path = "";
+export function riverMap(rivers, inside, { taken = [], gap = 120, min = 60, max = Infinity } = {}) {
   const found = [];
   for (const r of rivers) {
-    let km = 0;
+    let km = 0, path = "";
     const points = [];
     for (const line of r.parts) {
       let last = null;
@@ -72,15 +71,15 @@ export function riverMap(rivers, inside, { taken = [], gap = 120, min = 60 } = {
         last = now;
       });
     }
-    if (km >= min) found.push({ name: r.name, km, points });
+    if (km >= min) found.push({ name: r.name, km, points, path });
   }
-  const marks = [];
-  for (const r of found.sort((a, b) => b.km - a.km)) {
+  const marks = [], shown = found.sort((a, b) => b.km - a.km).slice(0, max);
+  for (const r of shown) {
     const others = [...taken, ...marks], n = r.points.length;
     // Far from the others first (as far as `gap`), then near the middle of its course.
     const worth = ([x, y], i) => Math.min(gap, ...others.map((o) => Math.hypot(o.x - x, o.y - y))) - gap * 0.2 * Math.abs(i / n - 0.5);
     const at = r.points.reduce((m, p, i) => { const v = worth(p, i); return v > m.v ? { v, p } : m; }, { v: -Infinity, p: null }).p;
     marks.push({ name: r.name, x: at[0], y: at[1], number: marks.length + 1 });
   }
-  return { path, marks };
+  return { path: shown.map((r) => r.path).join(""), marks };
 }

@@ -52,7 +52,7 @@ class SearchJs(unittest.TestCase):
             # a district with its word, an everyday word, regions, topics, old names, and words that no single thing has
             "गया जिला": "district:Gaya", "कुपोषण": "lens:Stunting", "थार": "region:Thar Desert", "siachen": "region:Siachen Glacier", "baga beach": "beach:Baga Beach",
             "ganges": "river:Ganga", "cauvery": "river:Kaveri", "gdp": "topic:GDP and income", "unesco": "topic:World Heritage Sites", "bharat": "topic:India",
-            "kerala": "state:Keralam", "gurgaon": "city:Gurugram", "literacy rate bihar": "lens:Literacy", "train from delhi to agra": "state:Delhi",
+            "kerala": "state:Keralam", "gurgaon": "city:Gurugram", "literacy rate bihar": "lens:Literacy", "train from delhi to agra": "city:Delhi",
             # places, peoples and soils without borders, circuits in Hindi, and the great river before the district named after it
             "beach": "beach:Mandarmani Beach", "समुद्र तट": "beach:Mandarmani Beach", "bodh gaya": "buddhist:Mahabodhi Temple", "बोधगया": "buddhist:Mahabodhi Temple", "gaya": "city:Gaya",
             "चार धाम": "circuit:Char Dham", "kshipra": "river:Shipra", "longest river": "river:Ganga", "narmada": "river:Narmada", "haora": "district:Haora",
@@ -61,6 +61,11 @@ class SearchJs(unittest.TestCase):
             "ten degree channel": "region:Ten Degree Channel", "konkan railway": "region:Konkan Railway", "darjeeling himalayan railway": "world_heritage:Mountain Railways of India",
             "hinjewadi": "region:Hinjawadi", "khavda": "region:Khavda", "startups": "topic:Jobs and work", "santhal": "region:Santhal", "gond": "region:Gond", "bhil": "region:Bhil",
             "toda": "region:Toda", "munda": "region:Munda", "oraon": "region:Oraon", "khasi": "region:Khasi", "naga": "region:Naga", "jarawa": "region:Jarawa", "laterite": "region:Laterite soil", "ramsar": "ramsar:Deepor Beel", "phumdis": "ramsar:Loktak Lake", "chilika": "lagoon:Chilika Lake",
+            # small towns by their old and new names; two spellings; the famous thing before one that only starts alike
+            "manali": "town:Manali", "mcleodganj": "town:McLeod Ganj", "akrani": "town:Dhadgaon", "bhairunda": "town:Nasrullāhganj", "सिहोर": "city:Sehore", "सीहोर जिला": "district:Sehore",
+            "नंदुरबार": "city:Nandurbar", "नंदूरबार": "city:Nandurbar", "महाकाल मंदिर": "temple:Mahakaleshwar Jyotirlinga", "kashi": "city:Varanasi", "tigr": "animal:Tiger", "tigra": "dam:Tigra Dam",
+            "konyak": "region:Konyak", "english speakers": "lens:Main language", "best beaches": "beach:Baga Beach", "Ramsar sites in Kerala": "ramsar:Vembanad-Kol Wetland", "केरल के मंदिर": "temple:Sabarimala temple complex",
+            "Kochi to Goa": "city:Kochi", "उज्जैन से पुणे": "city:Ujjain", "jammu and kashmir": "state:Jammu and Kashmir", "sangai": "national_park:Keibul Lamjao National Park", "best time to visit": "lens:Rainfall",
             # a crop or an everyday word before a place that only starts like it, but not before one of that very name
             "चना": "lens:Pulses", "पेयजल": "lens:Tap water", "bajra": "lens:Millets", "dal": "lake:Dal Lake", "jungle": "lake:Jungle Safari Lake", "rain": "lens:Rainfall",
             # other names, and the better-known thing first

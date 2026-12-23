@@ -126,7 +126,8 @@ function topTable(row, ddata) {
         <span role="cell"><b>${t.lq != null ? `${ge(lb)}${t.lq.toFixed(1)}` : "–"}</b></span>
 </div>`;
     }).join("")}
-  </div>`;
+  </div>
+  <p class="muted cv-note">Work done at home (household industry) is left out here. The other tabs count it, so their number for an industry can be a little higher.</p>`;
 }
 
 /** The Districts section body. ddata: districts.json (undefined while loading, null when missing). */

@@ -49,6 +49,8 @@ const NO_DATA = [
   [/\b(yields?|crop production|productivity)\b|उपज|पैदावार/, "crop yields", "The crop lenses show how much of the land each crop takes.", "उपज", "फसल के लेंस दिखाते हैं कि कितनी ज़मीन पर कौन सी फसल है।"],
   [/\bjute\b|जूट|पटसन/, "jute", "The other crops are lenses, and Main crop shows what grows most.", "जूट", "दूसरी फसलों के लेंस हैं, और मुख्य फसल दिखाता है कि सबसे ज़्यादा क्या उगता है।"],
   [/\b(peacocks?|peafowl|birds?(?! (sanctuary|park))|sparrows?|parrots?)\b|(^| )मोर($| )|^पक्षी$|^चिड़िया$/, "peacocks and most other birds", "Find the animals lists the animals that are here, and parks and wetlands are on the map.", "मोर और ज़्यादातर पक्षियों", "जो जानवर यहां हैं, वे जानवर खोजें में हैं। उद्यान और आर्द्रभूमि नक्शे पर हैं।"],
+  [/\b(trek(king|s)?|hik(e|es|ing))\b|ट्रेक(िंग)?/, "treks and walking routes", "The peaks, passes and hill stations are on the map.", "ट्रेकिंग के रास्तों", "चोटियां, दर्रे और हिल स्टेशन नक्शे पर हैं।"],
+  [/\b(best time to visit|when to visit)\b|घूमने का सही समय/, "the best time to visit", "These lenses show how wet, hot and cold each place gets.", "घूमने के सबसे अच्छे समय", "ये लेंस दिखाते हैं कि हर जगह कितनी बारिश, गर्मी और सर्दी होती है।"],
   [/\b(caste census|obc|brahmin|jati|gotra)\b|जाति/, "single castes", "The census counts Scheduled Castes and Scheduled Tribes: both are lenses.", "अलग-अलग जातियां", "जनगणना अनुसूचित जाति और जनजाति गिनती है: दोनों लेंस हैं।"],
 ];
 /** [English, Hindi] on a thing the map has no data on, or null. `q`: what was typed, in lower case. */
@@ -64,7 +66,7 @@ export const withoutNoData = (q) => NO_DATA.reduce((s, [re]) => s.replace(new Re
 export function topicEntries(projection) {
   return [
     ...TOPICS.map(([name, hi, sub, also, pick]) => ({ kind: "topic", name, hiName: hi, sub, otherNames: also, icon: "pedia", size: 0.9, pick })),
-    ...regionItems(projection).map((r) => ({ kind: r.beach ? "beach" : "region", name: r.name, hiName: r.hi, sub: r.sub, otherNames: r.also, icon: r.beach ? "r-hydro" : "terrain", size: 0.5, x: r.x, y: r.y,
+    ...regionItems(projection).map((r) => ({ kind: r.beach ? "beach" : r.town ? "town" : "region", name: r.name, hiName: r.hi, sub: r.sub, otherNames: r.also, icon: r.beach ? "r-hydro" : "terrain", size: r.town ? 0.9 : 0.5, x: r.x, y: r.y,
       label: r.beach ? "Beach" : null, asks: r.beach ? "बीच, समुद्र तट, समुद्र तट बीच, seaside, sea beach" : "", pick: (app) => app.openSite("regions", r.id, { fly: true, focus: true }) })),
   ];
 }

@@ -215,7 +215,7 @@ downloads. Coordinates are whole 1/10,000 degrees: each line starts with a posit
   `name_source` says where the name is from: `osm`, `wikidata` (CC0), `hydrolakes`, or `hand` (`NAMES` in the script).
   A `volume_mcm` or `depth_m` that is not given is empty.
 * `figures.csv`: by hand (2026-12-23): the published area of lakes whose outline above is only a part of them (Tehri, Sardar Sarovar,
-  Gobind Sagar, Vembanad, Loktak), from the Wikipedia page in `source`. `pipeline/build/water_facts.py` reads it.
+  Gobind Sagar, Vembanad, Loktak), or show it at its dry season size (Wular, Chilika), from the Wikipedia page in `source`. `pipeline/build/water_facts.py` reads it.
 * `rivers.csv`: OpenStreetMap ways of class "river" (ODbL, © OpenStreetMap contributors), from Geofabrik's snapshot of
   1 January 2021, https://download.geofabrik.de/asia/india/india-210101-free.shp.zip, joined by name.
 
@@ -223,7 +223,8 @@ HydroRIVERS was not used: its licence does not allow the data to be handed on as
 * `dams.csv`: dams and barrages in India: Wikidata's (CC0; ids `Q…`), and OpenStreetMap's that Wikidata lacks (ODbL; ids `osm…`).
   `lake` is the `id` in `lakes.csv` of the water at the dam, `river` the river crossed (Wikidata's, else the longest one in
   `rivers.csv` within 500 m). Heights over 261 m were altitudes and are left empty; Tehri's is from
-  https://en.wikipedia.org/wiki/Tehri_Dam. `building` 1 = under construction according to Wikidata.
+  https://en.wikipedia.org/wiki/Tehri_Dam. Idukki Dam is on the Periyar (https://en.wikipedia.org/wiki/Idukki_Dam), not the
+  Cheruthony as in Wikidata: changed by hand on 2026-12-23. `building` 1 = under construction according to Wikidata.
 
 Canals and waterfalls, made on 2026-12-22 by `make_canals.py` (in the folder; its docstring gives the rules) from Geofabrik's
 India snapshot of 21 December 2026 (ODbL, © OpenStreetMap contributors), with a few waterfall heights from Wikidata (CC0):
@@ -234,9 +235,9 @@ India snapshot of 21 December 2026 (ODbL, © OpenStreetMap contributors), with a
 
 ## `river_lengths/`: how long the great rivers are
 
-`lengths.csv`: the full length of 29 rivers, source to mouth, from the Wikipedia page in `url` (read on 23 December 2026). Sources
+`lengths.csv`: the full length of 38 rivers, source to mouth, from the Wikipedia page in `url` (read on 23 December 2026). Sources
 differ by some percent on most rivers. `pipeline/build/river_lengths.py` puts them on the map's rivers, whose own lengths are only
-those of the mapped pieces.
+those of the mapped pieces. The Barak's is the length to its split into the Surma and the Kushiyara.
 
 `about.csv`: for the same rivers, where each starts and ends, the Indian states and union territories it crosses from source to mouth,
 and its main tributaries, from the Wikipedia page in `url` (read on 23 December 2026). The Hindi is ours. Read by `pipeline/build/water_facts.py`.

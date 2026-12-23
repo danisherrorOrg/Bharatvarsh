@@ -29,6 +29,11 @@ class MapTextJs(unittest.TestCase):
         self.assertIn("Dohad", self.got["nearTerrain"])
         self.assertFalse(self.got["quiz"])
 
+    def test_a_metropolis_is_never_left_unnamed(self):
+        """Bengaluru's plate moves aside from Chennai's; a smaller city in the way has none, and no plate covers the open pin."""
+        run = subprocess.run(["node", str(SCRIPT.with_name("banners_cases.mjs"))], capture_output=True, text=True, check=True)
+        self.assertEqual(json.loads(run.stdout), {"big": ["Chennai", "Bengaluru"], "apart": True, "small": ["Chennai"], "pin": 0})
+
     def test_toolbar_steps(self):
         self.assertEqual(self.got["steps"], [0, 2])
 

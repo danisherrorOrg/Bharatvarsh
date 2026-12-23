@@ -1,11 +1,13 @@
-// Two to four places side by side: any states, districts or cities, over every figure all of them have. The figures and their
+// Two to four places side by side: any states, districts or cities, over every figure one of them has. The figures and their
 // notes are the advisors' (ext/advisors/core/data.js), so a number here is the same number there.
 import { esc } from "../../format.js";
 import { refocus } from "../../ui/infoPanel.js";
 import { lang, pick, placeName, toHindi } from "../../i18n/index.js";
 import { norm } from "../../app/search.js";
 import { saveFile } from "../../app/share.js";
-import { bars, compareCsv, findPlaces, known, MAX, sharedOut } from "./compareModel.js";
+import { bars, compareCsv, findPlaces, known, MAX, rowsOf, sharedOut, startFrom, stateFromDistricts } from "./compareModel.js";
+import { printPage } from "../../ui/brief.js";
+import { AS_ON, CEA, FUELS, installedIn } from "../advisors/core/installed.js";
 import { closeButton, frameBox, isTouch } from "./touch.js";
 
 const LEVEL = { s: "states", d: "districts", c: "cities" };
@@ -14,8 +16,10 @@ const NTH = [["First place", "पहली जगह"], ["Second place", "दू
 // What a first visit compares: the two biggest cities; and what stands beside a state that was open.
 const CITIES = ["Delhi", "Mumbai"], STATES = ["s:MH", "s:TN"];
 const DISTRICT = "the mix of work of the district the city is in";
-const SHARED = "the state's, shared out by people";
-const GROUPS = ["People", "Economy", "Prosperity", "Knowledge", "Homes", "Health", "Farming", "Land", "Energy", "Hazards", "Religion", "Language", "Other"];
+const ITS_STATE = "its state's figure", ADDED = "added up from its districts";
+// What people ask of a city first, above the rest of its figures.
+const CITY_FIRST = ["population", "top_languages", "pc_nsdp", "it", "finance", "maker", "trader", "graduates", "literacy", "airport"];
+const GROUPS = ["At a glance", "People", "Economy", "Prosperity", "Knowledge", "Homes", "Health", "Farming", "Land", "Energy", "Hazards", "Religion", "Language", "Other"];
 
 const listed = (a) => `${a.slice(0, -1).join(", ")} and ${a.at(-1)}`;
 
@@ -32,6 +36,9 @@ export function setup(app, { opened }) {
   const head = el.querySelector(".cmp-head"), body = el.querySelector(".cmp-body"), status = el.querySelector("[role=status]");
   let isOpen = false, data = null, prov = null, kit = null, places = null, refs = [], restore = null;
   let wanted = null; // what a link or the menu asked for, until the figures are here
+  let byCode = new Map(); // the districts of counties.json by their code
+  let recent = [], fresh = false; // the places looked at, newest first; fresh: one was since the panel was last used
+  let lost = []; // what a link names and the map does not have
   let adding = false; // an empty box for one more place is open
 
   async function load() {
@@ -43,10 +50,13 @@ export function setup(app, { opened }) {
     prov = p;
     places = [];
     const model = m.buildData(app);
+    const file = app.data.counties, districts = (file?.rows || []).map((x) => Object.fromEntries(file.columns.map((c, i) => [c, x[i]])));
+    byCode = new Map(districts.map((d) => [d.code, d]));
     for (const [kind, id] of Object.entries(LEVEL)) {
       for (const r of model.levels[id]?.rows || []) {
         const names = [r.name, placeName(r.name)].map(norm);
-        places.push({ ref: `${kind}:${r.key}`, kind, level: model.levels[id], row: r, names, n: ` ${norm(`${r.name} ${placeName(r.name)} ${r.also || ""}`)}`, pop: r.v.population || 0, rank: "scd".indexOf(kind) });
+        const more = kind === "s" ? stateFromDistricts(districts.filter((d) => d.state === r.key)) : { values: kind === "d" && r.v.population > 0 && r.v.employed != null ? { work_rate: r.v.employed / r.v.population } : {} };
+        places.push({ more: more.values, cropYears: more.cropYears, ref: `${kind}:${r.key}`, kind, level: model.levels[id], row: r, names, n: ` ${norm(`${r.name} ${placeName(r.name)} ${r.also || ""}`)}`, pop: r.v.population || 0, rank: "scd".indexOf(kind) });
       }
     }
     data = model;
@@ -72,52 +82,88 @@ export function setup(app, { opened }) {
     return [ref, (near.length ? near : same).reduce((m, x) => (x.pop > m.pop ? x : m)).ref];
   }
 
-  const yearOf = (f, row) => (f.own ? f.year : prov.yearOf(f, row, data.nat.gdp_year));
-  const whyOf = (f, row) => (f.own ? f.why : sharedOut(f, row) ? SHARED : prov.approxOf(f, row));
-  /** What only cities have: the age, schooling and work of their people (citizens.json), and the airport near them. */
-  function cityRows(list) {
-    const people = app.data.citizens?.cities || {}, one = (p) => people[p.ref.slice(2)] || {};
+  /** The state whose figure stands in for a city's or a district's. */
+  const stateOf = (p) => places.find((x) => x.kind === "s" && x.ref === `s:${p.kind === "c" ? p.row.o.states?.[0] : p.row.v.state}`);
+  const jobs = (p) => (p.kind === "d" ? null : p.row.o?.jobs), working = (p) => p.row.v.employed;
+  /** Rows made here, of what the levels do not hold. */
+  function moreRows(list) {
+    const people = app.data.citizens?.cities || {}, one = (p) => (p.kind === "c" ? people[p.ref.slice(2)] : null) || {};
     const port = (p) => {
-      const c = app.data.cities.find((x) => x.id === p.ref.slice(2));
+      if (p.kind !== "c") return null;
+      const c = p.row.o;
       return (app.data.infrastructure?.airports || []).filter((x) => x.passengers != null && Math.hypot(x.x - c.x, x.y - c.y) <= 60).sort((x, y) => y.passengers - x.passengers)[0]?.passengers ?? null;
     };
-    const own = (key, label, group, format, source, get, description, year = "2011", why = null) => ({ f: { own: true, why, key, label, group, format, source, unit: null, description, year }, values: list.map((p) => get(p) ?? null) });
-    const job = (k) => (p) => one(p).workforce?.shares?.[k];
+    // cell(place) → the value, or {value, year, why, note: words that stand by it, lent: it is not the place's own}
+    const own = (key, label, group, format, source, cell, description, year = "2011", unit = null) => {
+      const cells = list.map((p) => { const c = cell(p); return c && typeof c === "object" ? c : { value: c ?? null }; });
+      return { key, f: { own: true, key, label, group, format, source, unit, description }, cells: cells.map((c) => ({ year, why: null, ...c })), values: cells.map((c) => c.value ?? null) };
+    };
+    const share = (...keys) => (p) => {
+      const j = jobs(p), sum = keys.reduce((a, k) => a + (j?.[k] || 0), 0);
+      return j && working(p) > 0 && sum > 0 ? { value: sum / working(p), why: p.kind === "c" ? DISTRICT : null } : null;
+    };
+    const income = (p) => {
+      const s = p.kind === "s" ? p : stateOf(p), value = s?.row.v.pc_nsdp ?? null;
+      return { value, year: s?.row.o.gdp_year || "", ...(p.kind === "s" || value == null ? {} : { why: ITS_STATE, lent: true, note: pick(`all of ${nameOf(s)}`, `पूरा ${nameOf(s)}`) }) };
+    };
+    const spoken = (p) => {
+      const d = p.kind === "d" ? p.row.v : p.kind === "c" ? byCode.get(p.row.o.counties?.[0]) : null;
+      return d?.top_languages ? { value: d.top_languages, ...(p.kind === "c" ? { why: "its district's", note: pick(`${placeName(d.name)} district`, `${placeName(d.name)} ज़िला`) } : {}) } : null;
+    };
+    const cea = (part) => (p) => {
+      const c = p.kind === "s" ? installedIn(p.row.key) : null;
+      return c ? { value: part ? c.parts[part] : c.total, note: c.withLadakh ? pick("with Ladakh", "लद्दाख सहित") : "" } : null;
+    };
     return [
+      own("top_languages", "Biggest languages", "Language", "text", "census2011_c16", spoken, "The languages with the most speakers, by mother tongue"),
+      own("pc_nsdp", "State income per person", "Prosperity", "money", "rbi_gsdp", income, "Net State Domestic Product per person, current prices. An average of output, not what a typical person earns. A city or district has no figure of its own"),
       own("median_age", "Median age", "People", "float", "census2011_cities", (p) => one(p).age?.median, "Half of the people are younger than this"),
       own("young", "Aged 15 to 29", "People", "pct", "census2011_cities", (p) => one(p).age?.shares?.young, "Share of the people"),
-      own("graduates", "Graduates", "Knowledge", "pct", "census2011_cities", (p) => one(p).education?.graduates, "Share of the people of 25 and over with a degree"),
-      own("office", "Work in offices, IT and finance", "Economy", "pct", "census2011_b04", job("office"), "Share of the workers", "2011", DISTRICT),
-      own("maker", "Work in factories and workshops", "Economy", "pct", "census2011_b04", job("maker"), "Share of the workers", "2011", DISTRICT),
-      own("trader", "Work in trade", "Economy", "pct", "census2011_b04", job("trader"), "Share of the workers", "2011", DISTRICT),
+      own("graduates", "Graduates (25+)", "Knowledge", "pct", "census2011_cities", (p) => one(p).education?.graduates, "Share of the people of 25 and over with a degree"),
+      own("it", "IT and communication (share of workers)", "Economy", "pct", "census2011_b04", share("information"), "Software, IT services, telecoms, publishing and broadcasting"),
+      own("finance", "Finance, property and professional work (share of workers)", "Economy", "pct", "census2011_b04", share("finance_professional"), "Banks, insurance, property, law, accounts, engineering and science"),
+      own("maker", "Factories, workshops and mines (share of workers)", "Economy", "pct", "census2011_b04", share("manufacturing", "mining"), "Household industry counts, too"),
+      own("trader", "Trade (share of workers)", "Economy", "pct", "census2011_b04", share("trade"), "Shops, wholesale and repair"),
       own("airport", "Airport passengers a year", "Economy", "int", "aai_airports", port, "The busiest airport within 60 km of the city", app.data.infrastructure?.airports?.[0]?.year || ""),
-    ].filter((r) => r.values.some((v) => v != null));
+      own("cea_total", "Power capacity the state can draw on", "Energy", "mw", CEA.id, cea(null), "All plants in it, and its share of the central ones elsewhere", AS_ON, "MW"),
+      ...FUELS.map((f) => own(`cea_${f.key}`, `… of it ${f.label.toLowerCase()}`, "Energy", "mw", CEA.id, cea(f.key), "Part of the capacity above", AS_ON, "MW")),
+    ];
   }
-  /** The figures all the places have, in the order of the table: [{f, values}]. */
+  /** Every figure one of the places has, in the order of the table: [{key, f, values, cells: [{value, year, why, note, lent}]}]. */
   function figures(list) {
-    const has = (v) => v != null && v !== "";
-    const rows = list[0].level.fields.filter((f) => f.group !== "Name" && list.every((p) => p.level.field(f.key)))
-      .map((f) => ({ f, values: list.map((p) => p.level.value(p.row, f.key)) }))
-      .filter((r) => r.values.some(has) && (r.f.group !== "Energy" || r.values.some(Boolean))); // no power plant in any place says nothing
-    if (list.every((p) => p.kind === "c")) rows.push(...cityRows(list));
-    const order = (g) => { const k = GROUPS.indexOf(g); return k < 0 ? GROUPS.length : k; };
-    return rows.sort((x, y) => order(x.f.group) - order(y.f.group)); // stable: the fields keep their order in a group
+    const made = moreRows(list), keys = new Set(made.map((r) => r.key));
+    // GSDP is published for states: for a city or a district it would only be the state's, shared out by people. The years stand by the crops.
+    const rows = rowsOf(list).filter((r) => !keys.has(r.key) && r.key !== "crops_year" && !/^cea/.test(r.key)).map((r) => {
+      const cells = r.values.map((value, k) => {
+        const p = list[k], f = r.fields[k];
+        if (value == null || (r.key === "gdp" && p.kind !== "s")) return { value: null, year: "", why: null };
+        return f ? { value, year: prov.yearOf(f, p.row, data.nat.gdp_year), why: prov.approxOf(f, p.row) }
+          : { value, year: r.f.source === "des_apy" ? p.cropYears : prov.yearOf(r.f, null, null), why: p.kind === "s" ? ADDED : null };
+      });
+      const f = r.key === "energy_mw" ? { ...r.f, label: "Power plants on the map" } : r.f.group === "Yields" ? { ...r.f, group: "Economy" } : r.f;
+      return { key: r.key, f, cells, values: cells.map((c) => c.value) };
+    });
+    const all = [...rows, ...made].filter((r) => r.values.some((v) => v != null) && (r.f.group !== "Energy" || r.values.some(Boolean))); // no power plant in any place says nothing
+    const first = list.every((p) => p.kind === "c") ? CITY_FIRST : [];
+    for (const r of all) if (first.includes(r.key)) r.f = { ...r.f, group: GROUPS[0] };
+    const order = (r) => { const k = GROUPS.indexOf(r.f.group); return (k < 0 ? GROUPS.length : k) * 100 + first.indexOf(r.key) + 1; };
+    return all.sort((x, y) => order(x) - order(y)); // stable: the fields keep their order in a group
   }
   const sourcesOf = (rows) => [...new Set(rows.map((r) => r.f.source).filter(Boolean))];
-  const sourceTitle = (id) => (app.data.sources || []).find((s) => s.id === id)?.title || id;
+  const sourceTitle = (id) => (app.data.sources || []).find((s) => s.id === id)?.title || (id === CEA.id ? `${CEA.publisher}: ${CEA.title.replace(/^./, (c) => c.toLowerCase())}, ${CEA.vintage}` : id);
   const shown = () => refs.map(at).filter(Boolean);
 
+  /** A value in words; each language or crop of a list is a text of its own, so that it is translated. */
+  const text = (f, v) => (f.format === "text" ? String(v).split("; ").map((t) => `<span>${esc(t)}</span>`).join("; ") : esc(kit.fmtValue(f.format, v, f.unit)));
   function table(list, rows) {
-    const line = ({ f, values }) => {
-      const years = list.map((p) => yearOf(f, p.row)), one = years.every((y) => y === years[0]) ? years[0] : ""; // years that differ stand by each value
+    const line = ({ f, values, cells }) => {
+      const years = cells.filter((c) => c.value != null).map((c) => c.year), one = years.every((y) => y === years[0]) ? years[0] : ""; // years that differ stand by each value
       const width = bars(f, values, list.map((p) => p.row));
       return `<tr title="${esc([f.unit, f.description].filter(Boolean).join(". "))}"><th scope="row" class="cmp-l"><span>${esc(f.label.replace(/ ≈$/, ""))}</span>${one && !f.label.includes(one) ? ` <small>${esc(one)}</small>` : ""}</th>${
-        values.map((v, k) => {
-          const why = v == null ? null : whyOf(f, list[k].row);
-          return `<td class="cmp-v${v == null ? " none" : ""}" style="--c:${COLORS[k]}"${why ? ` title="≈ ${esc(why)}"` : ""}><span>${why ? "≈ " : ""}${esc(kit.fmtValue(f.format, v, f.unit))}</span>${
-            !one && years[k] && v != null ? ` <small>${esc(years[k])}</small>` : ""}${v != null && sharedOut(f, list[k].row) ? `<small class="cmp-share">${pick("state's, shared out", "राज्य का, बांटा हुआ")}</small>` : ""}${
-            width[k] == null ? "" : `<i style="width:${(width[k] * 100).toFixed(1)}%"></i>`}</td>`;
-        }).join("")}</tr>`;
+        cells.map((c, k) => (c.value == null ? `<td class="cmp-v none"><span aria-label="${pick("no figure", "आंकड़ा नहीं")}">–</span></td>`
+          : `<td class="cmp-v" style="--c:${COLORS[k]}"${c.why ? ` title="≈ ${esc(c.why)}"` : ""}><span>${c.why && !c.lent ? "≈ " : ""}${text(f, c.value)}</span>${
+            !one && c.year ? ` <small>${esc(c.year)}</small>` : ""}${c.note ? `<small class="cmp-share">${esc(c.note)}</small>` : ""}${
+            width[k] == null ? "" : `<i style="width:${(width[k] * 100).toFixed(1)}%"></i>`}</td>`)).join("")}</tr>`;
     };
     const groups = [...new Set(rows.map((r) => r.f.group))];
     return `<table style="--n:${list.length}"><caption class="sr-only">${esc(list.map(nameOf).join(", "))}</caption><thead><tr><td class="cmp-l"></td>${list.map((p, k) => `<th scope="col" style="--c:${COLORS[k]}">${esc(nameOf(p))}</th>`).join("")}</tr></thead>${
@@ -126,22 +172,29 @@ export function setup(app, { opened }) {
 
   function render() {
     const list = shown();
-    if (list.length < 2) return;
     el.classList.remove("cmp-typing"); // the figures are these places' now
-    el.style.setProperty("--n", list.length);
+    el.style.setProperty("--n", Math.max(2, list.length));
     const box = (k, p) => `<div class="cmp-side" style="--c:${COLORS[k]}"><input type="search" data-k="${k}" value="${p ? esc(label(p)) : ""}" autocomplete="off" spellcheck="false"
       role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="cmp-list-${k}" aria-label="${pick(...NTH[k])}"${p ? "" : ` placeholder="${pick("State, district or city", "राज्य, ज़िला या शहर")}"`}>
       ${k > 1 ? `<button type="button" class="icon-btn cmp-x" data-remove="${k}" aria-label="${p ? pick(`Remove ${esc(nameOf(p))}`, `${esc(nameOf(p))} हटाएं`) : pick("Remove the empty box", "खाली खाना हटाएं")}">×</button>` : ""}
       <div class="cmp-list panel" id="cmp-list-${k}" role="listbox" hidden></div></div>`;
-    head.innerHTML = list.map((p, k) => box(k, p)).join("") + (adding && list.length < MAX ? box(list.length, null) : "")
+    const boxes = list.map((p, k) => box(k, p)).join(""), more = lost.length ? pick(`This link names ${lost.length === 1 ? "a place" : `${lost.length} places`} the map does not know (${lost.join(", ")}).`, `इस लिंक की ${lost.length} जगह नक्शे पर नहीं मिली (${lost.join(", ")})।`) : "";
+    const warn = more ? `<p class="cmp-lost" role="alert">${esc(more)} ${list.length < 2 ? pick("Type a state, district or city in the empty box.", "खाली खाने में राज्य, ज़िला या शहर लिखें।") : ""}</p>` : "";
+    if (list.length < 2) { // nothing to compare yet: a link with a wrong name, or an emptied panel
+      head.innerHTML = warn + boxes + (list.length ? box(1, null) : box(0, null) + box(1, null));
+      body.innerHTML = "";
+      head.querySelectorAll("input").forEach((i) => wire(i));
+      return;
+    }
+    head.innerHTML = warn + boxes + (adding && list.length < MAX ? box(list.length, null) : "")
       + (list.length < MAX && !adding ? `<button type="button" class="btn cmp-add" data-add>+ ${pick("Add a place", "एक जगह जोड़ें")}</button>` : "");
     const rows = figures(list), top = body.scrollTop;
     const shared = rows.some((r) => list.some((p, k) => r.values[k] != null && sharedOut(r.f, p.row)));
     body.innerHTML = `${table(list, rows)}
       <p class="muted">${pick("Bars compare the values of a row with each other. ≈ marks an estimate. The small year is when it was measured.", "पट्टियां एक पंक्ति के मानों की आपस में तुलना करती हैं। ≈ अनुमान है। छोटा साल बताता है कि माप कब का है।")} ${
         isTouch() ? pick("Tap a row for what it measures.", "क्या मापा गया, यह जानने के लिए पंक्ति पर टैप करें।") : pick("Point at a row for what it measures.", "क्या मापा गया, यह जानने के लिए माउस पंक्ति पर ले जाएं।")}${
-        shared ? pick(" A city's or district's GSDP is its state's, shared out by people: it says nothing about the place, so it has no bar.", " शहर या ज़िले का GSDP उसके राज्य का है, लोगों के हिसाब से बांटा हुआ: यह उस जगह के बारे में कुछ नहीं बताता, इसलिए इसकी पट्टी नहीं है।") : ""}</p>
-      <p><button type="button" class="btn" data-csv>${pick("Download CSV", "CSV डाउनलोड करें")}</button></p>
+        shared ? pick(" No income is published for a city or a district: the figure is its whole state's, so it has no bar.", " शहर या ज़िले की आय प्रकाशित नहीं होती: यह पूरे राज्य का आंकड़ा है, इसलिए इसकी पट्टी नहीं है।") : ""}</p>
+      <p class="sc-row"><button type="button" class="btn" data-print>${pick("Print the table", "तालिका छापें")}</button><button type="button" class="btn" data-csv>${pick("Download CSV", "CSV डाउनलोड करें")}</button></p>
       <p class="muted cmp-src"><b>${pick("Sources", "स्रोत")}:</b> ${sourcesOf(rows).map((id) => `<span>${esc(sourceTitle(id))}</span>`).join("; ")}.</p>`;
     body.scrollTop = top;
     head.querySelectorAll("input").forEach((i) => wire(i));
@@ -151,6 +204,7 @@ export function setup(app, { opened }) {
     if (!b) return;
     if ("close" in b.dataset) return close();
     if ("csv" in b.dataset) return download();
+    if ("print" in b.dataset) return print();
     if ("add" in b.dataset) { adding = true; render(); head.querySelector(`input[data-k="${refs.length}"]`).focus(); }
     if (b.dataset.remove) {
       const k = +b.dataset.remove, gone = at(refs[k]);
@@ -170,12 +224,23 @@ export function setup(app, { opened }) {
   }
   function download() {
     const list = shown(), rows = figures(list);
-    const csv = compareCsv(rows.map(({ f, values }) => ({
+    const csv = compareCsv(rows.map(({ f, cells }) => ({
       group: f.group, label: f.label.replace(/ ≈$/, ""), unit: f.format === "pct" || f.format === "signed" ? `share 0 to 1${f.unit ? `, ${f.unit}` : ""}` : f.unit, source: sourceTitle(f.source),
-      cells: values.map((value, k) => ({ value, year: yearOf(f, list[k].row), why: whyOf(f, list[k].row) })),
+      cells: cells.map((c) => ({ ...c, why: c.why || c.note || null })),
     })), list.map((p) => `${p.row.name} (${p.kind === "s" ? p.row.v.type : `${p.kind === "c" ? "City" : "District"}, ${p.row.sub}`})`));
     saveFile(new Blob([csv], { type: "text/csv" }), "bharatvarsh-compare.csv");
     app.ui.toast?.(pick("CSV saved", "CSV सहेजी गई"));
+  }
+
+  /** The table alone on a page (ui/brief.js): all rows, up to four places. */
+  function print() {
+    const list = shown(), rows = figures(list), groups = [...new Set(rows.map((r) => r.f.group))];
+    const cell = (f, c) => (c.value == null ? "<td>–</td>" : `<td><b>${c.why && !c.lent ? "≈ " : ""}${text(f, c.value)}</b>${[c.year, c.note].filter(Boolean).map((t) => ` <small>${esc(t)}</small>`).join("")}</td>`);
+    printPage(pick("Comparison", "तुलना"), `<article class="br-page cmp-print"><header><h1>${esc(list.map(nameOf).join(pick(" and ", " और ")))}</h1></header>
+      <table><thead><tr><td></td>${list.map((p) => `<th scope="col">${esc(label(p))}</th>`).join("")}</tr></thead>${groups.map((g) => `<tbody><tr><th class="g" scope="colgroup" colspan="${list.length + 1}">${esc(g)}</th></tr>${
+        rows.filter((r) => r.f.group === g).map((r) => `<tr><th scope="row">${esc(r.f.label.replace(/ ≈$/, ""))}</th>${r.cells.map((c) => cell(r.f, c)).join("")}</tr>`).join("")}</tbody>`).join("")}</table>
+      <footer><p>${pick("≈ marks an estimate; – means no figure. The small year is when it was measured.", "≈ अनुमान है; – यानी आंकड़ा नहीं। छोटा साल बताता है कि माप कब का है।")}</p>
+      <p>${pick("Sources", "स्रोत")}: ${sourcesOf(rows).map((id) => esc(sourceTitle(id))).join("; ")}.</p><p data-en>Bharatvarsh, ${esc(location.href)}</p></footer></article>`);
   }
 
   function wire(input) {
@@ -201,7 +266,8 @@ export function setup(app, { opened }) {
       }
       next[k] = p.ref;
       adding = false;
-      set(next);
+      lost = [];
+      set(next.filter(Boolean));
       // The keyboard goes back to the box; on a phone its own keyboard would cover the table, so there the panel takes the focus.
       (isTouch() ? el : head.querySelector(`input[data-k="${k}"]`)).focus({ preventScroll: true });
       say();
@@ -258,7 +324,7 @@ export function setup(app, { opened }) {
     app.hash.update();
     app.requestDraw();
   }
-  async function open(next = refs, { focus = true } = {}) {
+  async function open(next = refs, { focus = true, link: linked = false } = {}) {
     opened();
     if (!isOpen) {
       const from = document.activeElement;
@@ -276,7 +342,9 @@ export function setup(app, { opened }) {
     await load();
     if (!isOpen || wanted !== next) return; // closed, or asked for other places, while the figures came
     wanted = null;
-    set(complete(next));
+    lost = linked ? next.filter((x) => x && !at(x)).map((x) => x.slice(0, 30)) : [];
+    fresh = false;
+    set(lost.length ? known(next, at) : complete(next));
     if (document.activeElement === el && focus && !isTouch()) head.querySelector("input").focus({ preventScroll: true });
     say();
   }
@@ -291,17 +359,27 @@ export function setup(app, { opened }) {
     app.hash.update();
     app.requestDraw();
   }
+  /** The open state, district or city as a ref, or null. */
+  function viewing() {
+    const s = app.state;
+    return s.selectedCity ? `c:${s.selectedCity.id}` : s.selectedDistrict != null ? `d:${app.w.raw.counties[s.selectedDistrict].code}` : s.selectedState != null ? `s:${app.w.raw.states[s.selectedState].abbr}` : null;
+  }
+  app.on("viewed", () => {
+    const r = viewing();
+    if (!r) return;
+    if (r !== recent[0]) recent = [r, ...recent.filter((x) => x !== r)].slice(0, 12);
+    fresh = true;
+  });
   const link = () => (wanted || refs).join(",");
   app.hash.register("compare", {
     get: () => (isOpen ? link() || null : null),
-    set: (v) => { if (!v) close(); else if (!isOpen || link() !== v) open(v.split(","), { focus: false }); },
+    set: (v) => { if (!v) close(); else if (!isOpen || link() !== v) open(v.split(","), { focus: false, link: true }); },
   });
   return {
+    /** Start from what is open, else from the places looked at since the last time, else from the last comparison. */
     open: () => {
-      // Start from what is open: a state, district or city beside others of its kind.
-      const s = app.state, r = s.selectedCity ? `c:${s.selectedCity.id}` : s.selectedDistrict != null ? `d:${app.w.raw.counties[s.selectedDistrict].code}`
-        : s.selectedState != null ? `s:${app.w.raw.states[s.selectedState].abbr}` : null;
-      return open(!r || refs.includes(r) ? refs : [r, ...refs.slice(1).filter((x) => x[0] === r[0])]); // the last partners stay only if they are of the same kind
+      const r = viewing();
+      return open(!r && !fresh ? refs : refs.length > 1 && refs.includes(r) ? refs : startFrom(r, recent));
     },
     close,
     /** For "Cite this view": the places and the sources of every figure in the table; null when the panel is closed. */

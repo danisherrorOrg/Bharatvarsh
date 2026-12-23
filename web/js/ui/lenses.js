@@ -1,5 +1,6 @@
 // Lens dock: a quick row (Terrain + the 3 most recent lenses), a grouped lens picker, and a rich legend with a
 // histogram of hex values whose ramp can be hovered or dragged to highlight a band of values on the map.
+import { drawn, pick as said } from "../i18n/index.js";
 import { patternsOn, setPatterns, swatch } from "./patterns.js";
 import { compact, esc } from "../format.js";
 import { lensScale, NO_DATA_CSS } from "../world.js";
@@ -97,8 +98,11 @@ export function initLensDock(opts) {
     ? l.ramp.map((c, k, a) => `${esc(c)} ${(k / a.length) * 100}% ${((k + 1) / a.length) * 100}%`).join(",")
     : l.ramp.map(esc).join(","));
   const isActive = (l) => (l.id ?? null) === (active?.id ?? null);
+  // The word under the icon on a phone (style.css, [data-short]): one word of the name.
+  const SHORT = { density: ["People", "आबादी"], religion: ["Religion", "धर्म"], language: ["Language", "भाषा"], main_crop: ["Crops", "फ़सल"] };
+  const short = (l) => (SHORT[l.id] ? said(...SHORT[l.id]) : drawn(l.name).split(" ")[0]);
   const quickBtn = (l) =>
-    `<button class="lens-btn ${isActive(l) ? "active" : ""}" data-id="${esc(l.id ?? "")}" aria-pressed="${isActive(l)}"
+    `<button class="lens-btn ${isActive(l) ? "active" : ""}" data-short="${esc(short(l))}" data-id="${esc(l.id ?? "")}" aria-pressed="${isActive(l)}"
       title="${esc(l.name)}${l.id ? " lens" : " (no lens)"}">${glyph(l, 15)}<span>${esc(l.name)}</span></button>`;
 
   function renderQuick() {

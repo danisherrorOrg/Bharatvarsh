@@ -157,6 +157,17 @@ export function createWaters(data) {
       damCache = { key, list };
       return list;
     },
+    /** The named rivers within padKm of a point, each once: [{river, km}], the nearest first. */
+    riversNear(x, y, padKm) {
+      if (!riversReady) indexRivers();
+      const best = new Map();
+      for (const [rv, p, k] of near(riverGrid, x, y, padKm)) {
+        if (!rv.name) continue;
+        const km = Math.sqrt(segDist2(x, y, p[k], p[k + 1], p[k + 2], p[k + 3]));
+        if (km <= padKm && !(best.get(rv.name)?.km <= km)) best.set(rv.name, { river: rv, km });
+      }
+      return [...best.values()].sort((a, b) => a.km - b.km);
+    },
     /** The nearest named river drawn at this zoom within padKm of a point, or null. */
     riverAt(x, y, padKm, Rpx) {
       if (!riversReady) indexRivers();

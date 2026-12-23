@@ -87,4 +87,14 @@ export function install(app) {
   window.addEventListener("hashchange", () => { if (parts.get("quiz").isOpen) parts.get("quiz").close(); });
   app.on("mode", ({ name }) => { if (name) closeOthers(null); }); // the City View and the advisors take the screen
   app.explore = Object.fromEntries(parts);
+  /** Something else was picked in the search box: what speaks of the last place closes. */
+  app.explore.leave = () => { for (const id of ["stories", "animals"]) if (parts.get(id).isOpen) parts.get(id).close(); };
+  /** The open panels that the address does not name: Back closes them (app/api.js). */
+  const page = { get isOpen() { return Boolean(document.getElementById("brief")); }, close: () => document.querySelector("#brief [data-close]")?.click() }; // a page to print, any
+  app.explore.loose = () => (page.isOpen ? [page] : ["quiz", "animals", "stories"].map((id) => parts.get(id)).filter((p) => p.isOpen && !p.inStory));
+  // They and the Almanac show by a class of the page or by coming and going in it.
+  const seen = new MutationObserver(() => app.hash.panels());
+  seen.observe(document.body, { attributes: true, attributeFilter: ["class"], childList: true });
+  const almanac = document.getElementById("pedia");
+  if (almanac) seen.observe(almanac, { attributes: true, attributeFilter: ["hidden", "class"] });
 }

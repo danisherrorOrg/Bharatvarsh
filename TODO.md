@@ -1385,6 +1385,21 @@ Tested 2026-12-23 on the newest code in a cloud browser, not on the live site: 6
 - [x] Quiz: easy level, peaks and passes. Print one state. Animal facts with IUCN status.
 - [ ] 16 Ramsar wetlands and Khambatki Ghat have no sourced position. The rings of peoples and soils are placed roughly.
 
+**Third test, twelve new simulated visitors, 2026-12-23: 6.8/10 again,** with other problems than before. Fixed since:
+
+- [x] Search: both Hindi spellings of every district, 50 hill stations and small towns (Manali, McLeod Ganj), peoples, passes and islands; famous places
+      first, Enter does not open a weak guess, and two places give the straight-line distance.
+- [x] Facts: published lengths of mountain ranges, what 29 passes join, nine more rivers, Idukki Dam, the two areas of Wular and Chilika. A chariot in
+      Bangladesh that was listed under Meghalaya is gone.
+- [x] Compare: no rows lost when a state joins districts; languages and state income for cities; CEA power; a printed table.
+- [x] State cards: sights, beaches, parks, rivers, wetlands, passes and peoples. District cards: crops, rain and rivers first.
+- [x] Advisors: the coal column, CSV of the power tables, Explorer rows by keyboard, short CSV headers, no ranking of cities by a shared-out GSDP.
+- [x] Brief: date, notes, neighbours, state and India figures. Map to print: smaller rivers of a state, always one page.
+- [x] Animal and mines quizzes, quiz of one state's districts; animal dots open their park; Back closes what is open.
+- [x] Bengaluru on the first view, names under all icons, spoken lens values, the pin clear of the card.
+- [ ] No source found for the best months of each state, nor for the positions of Kufri, Mawlynnong, Guptkashi, Chopta and Yelagiri.
+- [ ] A soil map (Phase 15, item 42), route planning, and Hindi names of many small rivers and monuments.
+
 **Done when:** a new round of simulated visitors has tried it and what they find is fixed or written down here.
 
 ---

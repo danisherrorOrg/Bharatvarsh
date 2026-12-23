@@ -71,14 +71,34 @@ class PanelsJs(unittest.TestCase):
         self.assertIsNone(none)
 
     def test_csv(self):
-        head, jaipur, palghar, odd, end = self.got["csv"]
+        head, jaipur, palghar, odd, gap, about, literacy, *_, end = self.got["csv"]
         self.assertTrue(head.startswith("\ufeffCode,District,State,"))
-        self.assertIn("2011", head)
+        self.assertIn(",Literacy,", head)  # short: the unit, year and source stand under the table
+        self.assertEqual((gap, about), ("", "Column,Unit,Year,Source"))
+        self.assertRegex(literacy, r"^Literacy,.*7\+.*,2011,census2011_pca$")
+        self.assertEqual(self.got["csvBlank"], ["Main crop,Main crop: year", ","])  # no year without a figure
         self.assertIn("Literacy: estimate", head)
         self.assertIn("apportioned", palghar)
         self.assertNotIn("apportioned", jaipur)
         self.assertIn('"\'=SUM(A1), ""x"""', odd)  # never run as a formula
         self.assertEqual(end, "")
+
+    def test_india_and_the_state_beside_a_district(self):
+        b = self.got["besideAll"]
+        self.assertRegex(b["electricity"][1], r"^≈ \d+\.\d%$")
+        self.assertEqual(b["electricity"][2], "67%")
+        self.assertTrue(b["density"][1] and b["density"][2])
+        power = self.got["power"]
+        self.assertEqual(power["cea_total"], ["67,792 MW", "31 Aug 2026", False, "5,54,544 MW"])
+        self.assertEqual(self.got["ceaSum"], [554545, 554544])  # the fuels, rounded one by one, and the whole
+        self.assertEqual(self.got["noted"], [True, False])
+
+    def test_the_energy_filter_in_the_address(self):
+        self.assertEqual(self.got["filter"], ["", "solar|500|RJ", "none"])
+        self.assertEqual(self.got["filterBack"], [["wind", "solar"], ["solar"], 500, "RJ", 0, None, []])
+
+    def test_nameless_sites_come_last(self):
+        self.assertEqual(self.got["nameless"], [3, ["Red Fort"], ["Ancient Mound"]])
 
     def test_cite(self):
         self.assertEqual(self.got["cite"], "Literacy. Data: P, T, 2011. Shown by Bharatvarsh, https://x.example/#lens=literacy (seen 23 December 2026).")

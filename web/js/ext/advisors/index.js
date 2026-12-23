@@ -187,7 +187,7 @@ export function install(app) {
     const a = { adv, api: null, cleanup: [], bubbles: [], token: my };
     active = a;
     const ctx = {
-      app, data, el: body, link, tip, params: { ...(adv.id === "explorer" && setup ? { setup } : {}), ...params }, advisor: adv,
+      app, data, el: body, link, tip, params: { ...(adv.id === "explorer" && setup ? { setup } : adv.id === "energy" && sites ? { setup: sites } : {}), ...params }, advisor: adv,
       on(name, fn) { const off = app.on(name, fn); a.cleanup.push(off); return off; },
       bubbles(id, opts = {}) {
         const b = createBubbles(app, `cn-${adv.id}-${id}`, opts);
@@ -228,6 +228,7 @@ export function install(app) {
       a.api = {};
     }
     loading?.remove();
+    if (adv.id === "energy") { sites = null; app.hash.update(); }
     if (adv.id === "explorer") { setup = null; app.hash.update(); }
     // The view may have been switched away while it awaited its files: undo what it registered.
     if (active !== a) {
@@ -350,7 +351,15 @@ export function install(app) {
   app.hash.register("table", {
     get: () => (current === "explorer" && app.mode === "advisor" ? active?.api?.setup?.() ?? setup : null),
     set(v) {
-      if (active?.api?.applySetup) { if (v) active.api.applySetup(v); } else setup = v;
+      if (current === "explorer" && active?.api?.applySetup) { if (v) active.api.applySetup(v); } else setup = v;
+    },
+  });
+  // The Energy advisor's filter: fuels, least size and state.
+  let sites = null;
+  app.hash.register("sites", {
+    get: () => (current === "energy" && app.mode === "advisor" ? (active?.api?.setup?.() ?? sites) || null : null),
+    set(v) {
+      if (current === "energy" && active?.api?.applySetup) active.api.applySetup(v || ""); else sites = v;
     },
   });
   /** For "Cite this view": what the open advisor shows, and its sources; null when none is open. */

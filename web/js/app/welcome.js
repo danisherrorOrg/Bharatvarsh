@@ -1,11 +1,12 @@
 // The first-visit card: what this map is, how to read its numbers, and a few places to start.
 import { icon } from "../ui/icon.js";
 import { bigTextButton } from "../ui/bigText.js";
+import { pick } from "../i18n/index.js";
 import { refocus } from "../ui/infoPanel.js";
 
 const SEEN_KEY = "bharatvarsh.welcomed";
 
-/** opts: {city(), lens(), story(), compare()}: what the buttons do. */
+/** opts: {city(), lens(), story(), compare(), animals(), quiz()}: what the buttons do. */
 export function initWelcome(opts) {
   const el = document.getElementById("welcome");
   if (!el) return { open() {}, openOnce() {}, close() {}, get isOpen() { return false; } };
@@ -20,6 +21,8 @@ export function initWelcome(opts) {
     ${step("lens", "l-literacy", "Colour the map", "Show literacy by district. More maps are under Lenses.")}
     ${step("story", "pedia", "Follow a story", "Travel down the Ganga, step by step. More under Explore.")}
     ${step("compare", "l-sex-ratio", "Compare states and cities", "Two to four, side by side. Charts and rankings are under Advisors.")}
+    <div class="wl-pair">${[["animals", "l-forest", pick("Find the animals", "जानवर खोजें")], ["quiz", "help", pick("Play a quiz", "प्रश्नोत्तरी खेलें")]]
+      .map(([id, sign, text]) => `<button type="button" class="wl-step" data-go="${id}"><span class="wl-ic">${icon(sign, "•", { size: 18 })}</span><b>${text}</b></button>`).join("")}</div>
     <p class="wl-note">1 lakh = 1,00,000 and 1 crore (cr) = 1,00,00,000. People and workers are from the 2011 census, the newest. ≈ marks an estimate.</p>
     <p>${bigTextButton()}</p>`;
 

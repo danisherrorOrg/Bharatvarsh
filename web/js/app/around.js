@@ -5,11 +5,11 @@ import { unproject } from "../ext/live/model.js";
 
 const FAITH = ["temple", "mosque", "dargah", "gurdwara", "church", "buddhist", "ashram", "shared", "jain", "synagogue", "place"];
 const PARKS = ["national_park", "wonder_park", "tiger_reserve", "wildlife_sanctuary"];
-// [name of the group, its kinds, how many are named]
+// [name of the group, its kinds, how many are named in a district, and near a place when that is not two]
 export const GROUPS = [
-  ["World Heritage Sites", ["world_heritage"], 3], ["Temples and other sacred places", FAITH, 4], ["Forts, palaces and monuments", ["fort", "palace", "tomb", "monument"], 4],
-  ["Parks and sanctuaries", PARKS, 3], ["Waterfalls", ["waterfall"], 3], ["Lakes and reservoirs", ["lake", "lagoon", "reservoir"], 3], ["Dams", ["dam"], 3],
-  ["Railway stations", ["station"], 3], ["Airports", ["airport"], 2], ["Towns", ["town"], 3],
+  ["World Heritage Sites", ["world_heritage"], 3], ["Temples and other sacred places", FAITH, 4, 4], ["Forts, palaces and monuments", ["fort", "palace", "tomb", "monument"], 4],
+  ["Parks and sanctuaries", PARKS, 3], ["Waterfalls", ["waterfall"], 3], ["Rivers", ["river"], 3, 3], ["Lakes and reservoirs", ["lake", "lagoon", "reservoir"], 3], ["Dams", ["dam"], 3],
+  ["Railway stations", ["station"], 3], ["Airports", ["airport"], 2], ["Cities and towns", ["city", "town"], 3, 3],
 ];
 
 // The name to show: in Hindi where names_hi.json has one. A station's code stays: "नई दिल्ली (NDLS)".
@@ -19,25 +19,38 @@ const named = (e) => {
   return said === plain ? e : { ...e, name: said + tail };
 };
 const byWeight = (a, b) => b.weight - a.weight;
+// What the Survey lists by what it is, not by a name ("Ancient Mound", "Ancient site remains"): never named as a place to see while others are there.
+const NAMELESS = /^(an? )?(ancient|old|ruined|excavated)( (site|sites|mounds?|ruins|remains|structural|buddhist|and|temples?|mosque|caves?|fort|buildings?|tank|well))+\.?$/i;
 /** [{group, total, items}] of the entries whose own place is in district `name` of `state` (its best known first). */
 export function inDistrict(entries, name, state) {
   const here = entries.filter((e) => e.district === name && e.state === state && e.x != null);
   return GROUPS.map(([group, kinds, n]) => {
-    const all = here.filter((e) => kinds.includes(e.kind)).sort(byWeight);
-    return { group, total: all.length, items: all.slice(0, n).map(named) };
+    const all = here.filter((e) => kinds.includes(e.kind)).sort((a, b) => NAMELESS.test(a.name) - NAMELESS.test(b.name) || byWeight(a, b));
+    const known = all.filter((e) => !NAMELESS.test(e.name));
+    return { group, total: all.length, items: (known.length ? known : all).slice(0, n).map(named) };
   }).filter((g) => g.total);
 }
 
-/** [{group, items: [entry + km]}]: the nearest few of each group within `max` km of (x, y); `self` (an id) is left out. */
+const far = (e) => (e.km + 2) / Math.max(0.25, e.weight || 0) ** 2;
+/** [{group, items: [entry + km]}]: the nearest few of each group, well-known ones first in line, within `max` km of (x, y); `self` (an id) is left out. */
 export function nearby(entries, x, y, { max = 100, self = null, each = 2 } = {}) {
   const near = entries.filter((e) => e.x != null && Math.abs(e.x - x) <= max && Math.abs(e.y - y) <= max && String(e.id) !== String(self))
-    .map((e) => ({ ...e, km: Math.hypot(e.x - x, e.y - y) })).filter((e) => e.km <= max);
-  return GROUPS.map(([group, kinds]) => {
+    .map((e) => ({ ...e, km: e.km ?? Math.hypot(e.x - x, e.y - y) })).filter((e) => e.km <= max);
+  return GROUPS.map(([group, kinds, , more]) => {
     const seen = new Set();
-    const items = near.filter((e) => kinds.includes(e.kind)).sort((a, b) => a.km - b.km)
-      .filter((e) => !seen.has(e.name) && seen.add(e.name)).slice(0, each).map(named);
+    // The famous before the merely nearest: Mahakaleshwar, not the shrine round the corner from it. What everybody knows counts as up to sixteen times as near.
+    const items = near.filter((e) => kinds.includes(e.kind)).sort((a, b) => far(a) - far(b)).filter((e) => !seen.has(e.name) && seen.add(e.name)).slice(0, more || each).map(named)
+      .sort((a, b) => a.km - b.km);
     return { group, items };
   }).filter((g) => g.items.length);
+}
+
+/** The middle of a state or district (index into world.json): the mean of its hexes, {x, y} in map km, or null when it has none. */
+export function middleOf(w, kind, index) {
+  const own = kind === "state" ? w.raw.owner : w.raw.county;
+  let x = 0, y = 0, n = 0;
+  for (let i = 0; i < own.length; i++) if (own[i] === index) { x += w.grid.cx(i); y += w.grid.cy(i); n++; }
+  return n ? { x: x / n, y: y / n } : null;
 }
 
 export const kmText = (km) => (km < 1 ? "under 1 km" : km < 10 ? `${km.toFixed(1)} km` : `${Math.round(km)} km`);

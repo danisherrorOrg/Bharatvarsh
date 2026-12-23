@@ -16,7 +16,7 @@ export const DISTRICT_LENS = {
 const YEAR = {
   census2011_pca: "2011", census2011_b04: "2011", census2011_c01: "2011", census2011_c16: "2011", census2011_cities: "2011",
   census2011_hl: "2010", census2011_a02: "2001–11", nfhs5_districts: "2019–21", niti_mpi: "2019–21", worldcover: "2021",
-  india_boundaries: "2021", wri_gppd: "2019", flood_severity: "1967–2023",
+  india_boundaries: "2021", wri_gppd: "2019", flood_severity: "1967–2023", cea_installed: "2026",
 };
 
 /** The year(s) a field describes, "" when it has none (names). `row` gives the year of figures that differ by district. */
@@ -57,12 +57,17 @@ const cell = (v) => {
   return /[",\n]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s;
 };
 
+/** A CSV of plain rows (arrays) under short headings. notes: rows that explain the columns, below the table and an empty line, where
+ *  a spreadsheet's filter and sort do not reach. */
+export const csvOf = (heads, rows, notes = []) => `\ufeff${[heads, ...rows, ...(notes.length ? [[], ...notes] : [])].map((r) => r.map(cell).join(",")).join("\r\n")}\r\n`;
+
 /**
- * Rows of a level as CSV: code, name, state; then for each field its value, and a column that says which values are
- * estimates and why (left out when none is). The header of a column holds the unit, the year and the source.
+ * Rows of a level as CSV: code, name, state; then for each field its value, its year where the years differ, and a column that
+ * says which values are estimates and why (left out when none is). The unit, year and source of each column stand below the table.
  * opts: {gdpYear, stateName(code), sourceTitle(id)}
  */
 export function toCsv(level, rows, keys, { gdpYear = null, stateName = (s) => s, sourceTitle = (s) => s } = {}) {
+  const about = [];
   const cols = [
     { head: "Code", of: (r) => r.key },
     { head: level.id === "states" ? "State or union territory" : level.id === "cities" ? "City" : "District", of: (r) => r.name },
@@ -75,9 +80,11 @@ export function toCsv(level, rows, keys, { gdpYear = null, stateName = (s) => s,
     const unit = f.format === "pct" || f.format === "signed" ? `share 0 to 1${f.unit ? `, ${f.unit}` : ""}` : f.unit;
     const years = new Set(rows.map((r) => yearOf(f, r, gdpYear)).filter(Boolean));
     const one = years.size <= 1 ? [...years][0] : null;
-    cols.push({ head: [f.label, unit, one, sourceTitle(f.source)].filter(Boolean).join("; "), of: (r) => level.value(r, k) });
-    if (!one && years.size) cols.push({ head: `${f.label}: year`, of: (r) => yearOf(f, r, gdpYear) });
+    cols.push({ head: f.label, of: (r) => level.value(r, k) });
+    about.push([f.label, unit || "", one || (years.size ? "see the year column" : ""), f.source ? sourceTitle(f.source) : ""]);
+    // No year where there is no figure: it would read as a year without data.
+    if (!one && years.size) cols.push({ head: `${f.label}: year`, of: (r) => (level.value(r, k) == null ? null : yearOf(f, r, gdpYear)) });
     if (rows.some((r) => approxOf(f, r))) cols.push({ head: `${f.label}: estimate`, of: (r) => approxOf(f, r) });
   }
-  return `\ufeff${[cols.map((c) => cell(c.head)).join(","), ...rows.map((r) => cols.map((c) => cell(c.of(r))).join(","))].join("\r\n")}\r\n`;
+  return csvOf(cols.map((c) => c.head), rows.map((r) => cols.map((c) => c.of(r))), about.length ? [["Column", "Unit", "Year", "Source"], ...about] : []);
 }

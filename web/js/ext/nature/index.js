@@ -11,9 +11,9 @@ import { LABEL_FONT } from "../../world.js";
 import { PRIO, weight } from "../../render/labels.js";
 import { lazyData } from "../lazy.js";
 import { areaText } from "../waters/index.js";
-import { lang, placeName, placeOf } from "../../i18n/index.js";
-import { HOMES, seenText } from "./homes.js";
-import { createNature, AREA_KIND, ZOO_KIND } from "./model.js";
+import { lang, pick, placeName, placeOf, toHindi } from "../../i18n/index.js";
+import { FLAGSHIPS, HOMES, seenText } from "./homes.js";
+import { createNature, FAR, AREA_KIND, ZOO_KIND } from "./model.js";
 
 const muted = (s) => `<span class="muted">${s}</span>`;
 const EMOJI_FONT = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
@@ -67,14 +67,18 @@ function drawSign(ctx, text, x, y, size) {
 
 function areaTip(a, stateName) {
   const lines = [`<b>${esc(placeOf(a.id, a.name))}</b> ${muted(esc(AREA_KIND[a.kind] || "Protected area"))}`];
-  lines.push(`${areaText(a.area)} as mapped${stateName ? ` · ${esc(stateName)}` : ""}`);
+  lines.push(pick(`${areaText(a.area)} as mapped${stateName ? ` · ${esc(stateName)}` : ""}`, `नक्शे के अनुसार ${toHindi(areaText(a.area)) || areaText(a.area)}${stateName ? ` · ${esc(placeName(stateName))}` : ""}`));
   if (a.animals.length) {
     lines.push(muted("Seen here:"));
     lines.push(a.animals.map((s) => `${s.sign} ${esc(s.name)}`).join("<br>"));
-  } else if (!a.home.length) lines.push(muted("None of the map's animals has a record here"));
-  const home = a.home.filter((s) => !a.animals.includes(s));
-  if (home.length) lines.push(muted("Known home of:"), home.map((s) => `${s.sign} ${esc(s.name)}`).join("<br>"));
-  lines.push(muted("Outline: © OpenStreetMap contributors · Animals: GBIF.org"));
+  }
+  const home = a.home.filter((s) => !a.animals.includes(s)).map((s) => `${s.sign} ${esc(s.name)}`), flagship = FLAGSHIPS[a.name];
+  if (flagship) home.unshift(`🦌 ${esc(pick(...flagship))}`);
+  if (home.length) lines.push(muted("Known home of:"), home.join("<br>"));
+  // The records are open sightings since 2000, never a list of what lives here.
+  lines.push(muted(a.animals.length ? pick("Sightings on record, not a full list.", "दर्ज हुए दर्शन, पूरी सूची नहीं।")
+    : pick("No open sightings of the map's animals are on record here. The records are incomplete: animals may well live here.", "नक्शे के जानवरों के खुले रिकॉर्ड यहां के नहीं हैं। रिकॉर्ड अधूरे हैं: जानवर यहां हो सकते हैं।")));
+  lines.push(muted(pick("Outline: © OpenStreetMap contributors · Animals: GBIF.org", "आकृति: © OpenStreetMap योगदानकर्ता · जानवर: GBIF.org")));
   return lines.join("<br>");
 }
 
@@ -190,7 +194,7 @@ export function makeNatureLayers(m, on, animal = () => null, stateName = () => "
   };
 
   const wildlife = {
-    id: "wildlife", z: 66, minRpx: 5, noLens: true, // over ports and airports, under the wonders
+    id: "wildlife", z: 66, minRpx: 2, noLens: true, // over ports and airports, under the wonders
     visible: () => !!on.wildlife && !!m(), sig,
     draw(ctx, vp, w, o) {
       if (o.lens) return;
@@ -202,7 +206,7 @@ export function makeNatureLayers(m, on, animal = () => null, stateName = () => "
       for (const a of m().signsAt(o.Rpx, w.grid.R, size)) {
         const [x, y] = o.toScreen(a.x, a.y);
         if (x < -80 || y < -40 || x > W + 80 || y > H + 40) continue;
-        drawSign(ctx, signs(a.animals), x, y, size);
+        drawSign(ctx, o.Rpx < FAR ? (a.home[0] || a.animals[0]).sign : signs(a.animals), x, y, size); // from afar the one it is known for
       }
     },
     hit(x, y, Rpx) {
@@ -286,7 +290,7 @@ export function install(app) {
     if (!a) return;
     app.ui.setMapToggle("protected", true);
     const touch = matchMedia("(pointer: coarse)").matches;
-    const end = lang() === "hi" ? (touch ? " हटाने के लिए नक्शे पर टैप करें।" : " Esc से हटाएं।") : touch ? " Tap the map to clear it." : " Esc clears it.";
+    const end = app.explore?.animals.isOpen ? "" : lang() === "hi" ? (touch ? " हटाने के लिए नक्शे पर टैप करें।" : " Esc से हटाएं।") : touch ? " Tap the map to clear it." : " Esc clears it.";
     app.ui.toast?.(lang() === "hi" ? `${a.sign} ${placeName(a.name)}: ${int(a.records)} रिकॉर्ड, ${a.areas ? `${int(a.areas)} संरक्षित क्षेत्रों में देखा गया` : "किसी संरक्षित क्षेत्र के भीतर नहीं"}।${end}`
       : `${a.sign} ${a.name}: ${int(a.records)} record${a.records === 1 ? "" : "s"}, ${a.areas ? seenText(a.areas) : "none inside a mapped park"}.${a.areas ? "" : ` It is best known from ${HOMES[a.id]?.slice(0, 2).join(" and ") || "other places"}.`}${end}`);
     if (fly) {

@@ -4,7 +4,45 @@ import { csvCell } from "../advisors/core/provenance.js";
 
 export const MAX = 4;
 
-/** Is this figure the state's, only shared out by people (the GSDP of a city or a district)? Its length says nothing about the place. */
+// The same figure under the key each level gives it (ext/advisors/core/data.js): a district's and a state's stand in one row.
+const SAME = { urban: "urban_share", sc: "sc_share", st: "st_share", gold: "gdp", food: "y_food", production: "y_production", science: "y_science", culture: "y_culture",
+  forest: "land_forest", crop: "land_crop", grass: "land_grass", developed: "land_developed" };
+export const rowKey = (key) => SAME[key] || key;
+
+/**
+ * Every figure that at least one of the places has, a row each: [{key, f (the field of the first place that has it), fields (each place's own
+ * field, or null), values (null: this place has none)}]. list: [{level: {fields, value(row, key)}, row, more: {rowKey: value}}]: `more`
+ * are figures worked out beside the level's own, by the row's key.
+ */
+export function rowsOf(list) {
+  const rows = new Map();
+  for (const f of list.flatMap((p) => p.level.fields)) if (f.group !== "Name" && !rows.has(rowKey(f.key))) rows.set(rowKey(f.key), f);
+  return [...rows].map(([key, f]) => {
+    const fields = list.map((p) => p.level.fields.find((x) => rowKey(x.key) === key) || null);
+    const values = list.map((p, k) => { const v = fields[k] ? p.level.value(p.row, fields[k].key) : p.more?.[key]; return v === "" ? null : v ?? null; });
+    return { key, f, fields, values };
+  }).filter((r) => r.values.some((v) => v != null));
+}
+
+const mean = (rows, key, weight) => {
+  const of = rows.filter((d) => d[key] != null && d[weight] > 0), sum = of.reduce((a, d) => a + d[weight], 0);
+  return sum ? of.reduce((a, d) => a + d[key] * d[weight], 0) / sum : null;
+};
+/** What a state's own file lacks, added up from its districts' rows: {values by rowKey, years of the crops}. rows: [counties.json rows as objects]. */
+export function stateFromDistricts(rows) {
+  const out = {}, crops = rows.filter((d) => d.crops_area > 0);
+  for (const k of ["rice", "wheat", "millets", "pulses", "oilseeds", "cotton", "sugarcane"]) out[`crop_${k}`] = mean(crops, `crop_${k}`, "crops_area");
+  out.crops_area = crops.reduce((a, d) => a + d.crops_area, 0) || null;
+  for (const k of ["other_religions", "religion_not_stated"]) out[k] = mean(rows, k, "population");
+  const counted = rows.filter((d) => d.population > 0);
+  if (counted.length && counted.every((d) => d.decadal_growth != null)) {
+    out.decadal_growth = counted.reduce((a, d) => a + d.population, 0) / counted.reduce((a, d) => a + d.population / (1 + d.decadal_growth), 0) - 1;
+  }
+  const years = [...new Set(crops.map((d) => d.crops_year).filter(Boolean))].sort();
+  return { values: out, cropYears: years.length > 1 ? `${years[0]} – ${years.at(-1)}` : years[0] || "" };
+}
+
+/** Is this figure its state's, standing in for a city or a district? The length of a bar would say nothing about the place. */
 export const sharedOut = (field, row) => row.level !== "states" && field.source === "rbi_gsdp";
 
 /** The length of each place's bar, 0..1, or null: a bar needs another to be compared with, and a figure of the place's own. */
@@ -27,6 +65,13 @@ export function findPlaces(places, t, prefer = null, max = 7) {
 
 /** The links' refs ("c:27-501400000") that name a place, each once, at most four. */
 export const known = (refs, has) => [...new Set(refs)].filter(has).slice(0, MAX);
+
+/** What the panel starts with: the open place (or null), beside those looked at last (newest first), of the same kind. refs → at most two. */
+export function startFrom(open, recent) {
+  const first = open || recent[0];
+  if (!first) return [];
+  return [first, ...recent.filter((r) => r !== first && r[0] === first[0])].slice(0, 2);
+}
 
 /** rows: [{group, label, unit, source, cells: [{value, year, why (it is an estimate), shared}]}]; places: their names. A row a figure. */
 export function compareCsv(rows, places) {

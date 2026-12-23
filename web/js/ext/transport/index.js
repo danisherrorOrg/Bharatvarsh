@@ -43,7 +43,7 @@ function drawSign(ctx, text, x, y, size) {
 }
 
 function stationTip(s, stateName) {
-  return [`<b>${esc(placeOf(s.id, s.name))}</b> ${muted(`Railway station · ${esc(s.code)}`)}`, esc(stateName || ""),
+  return [`<b>${esc(placeOf(s.id, s.name))}</b> ${muted(`${pick("Railway station", "रेलवे स्टेशन")} · ${esc(s.code)}`)}`, esc(stateName || ""),
     `<span class="muted">${pick(`Has an article in ${int(s.sitelinks)} Wikipedia${s.sitelinks === 1 ? "" : "s"} · Wikidata`, `${int(s.sitelinks)} विकिपीडिया में लेख · विकिडेटा`)}</span>`].filter(Boolean).join("<br>");
 }
 

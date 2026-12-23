@@ -737,8 +737,8 @@ change them: `world.json` `water` alone says which hexes are water.
   mapped course from end to end, null for unnamed rivers and for `natural_earth` (the pieces of world.json `rivers` that no
   OpenStreetMap river follows). OpenStreetMap parts run downstream. `full_km` (only on the 29 rivers of `data/manual/river_lengths/`): the
   published length from source to mouth, the same on every piece of that river; pieces of a namesake far away have none.
-* **`lake_figures`** (`data/manual/water_bodies/figures.csv`): the published area of a lake whose outline here shows only a part of it. The
-  card gives this area, not `area_km2`. **`river_facts`** (`data/manual/river_lengths/about.csv`): where each of the 29 rivers starts and
+* **`lake_figures`** (`data/manual/water_bodies/figures.csv`): the published area of a lake whose outline here shows only a part of it, or its dry season size. The
+  card gives this area, not `area_km2`. **`river_facts`** (`data/manual/river_lengths/about.csv`): where each of the 38 rivers starts and
   ends, the states and UTs of India it crosses, from source to mouth, and its main tributaries.
 * **`dams`**: `x`, `y` the true position; `lake` = the `id` of the lake it holds back, or null; a dam without a name (null) always
   has one. `building` true = under construction. Heights, lengths and opening years are null where no source gives them.

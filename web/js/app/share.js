@@ -1,4 +1,6 @@
 // Share popover: copy a link to the current view, or download a 1600×900 PNG of it with a caption strip.
+import { yearOf } from "../ext/advisors/core/provenance.js";
+import { NO_DATA_CSS } from "../world.js";
 import { drawIcon, hasIcon } from "../icons.js";
 import { icon } from "../ui/icon.js";
 
@@ -43,9 +45,15 @@ const SOURCE_CREDIT = {
 export const creditFor = (lens) => !lens ? CREDIT : LENS_CREDIT[lens.id]
   || (SOURCE_CREDIT[lens.source] ? `Data: ${SOURCE_CREDIT[lens.source]}; ${MAP_CREDIT}` : CREDIT);
 
+/** What a lens measures and when, for the picture: "of people aged 7+ · 2011". A lens whose unit names its years says them once. */
+export function lensSays(lens) {
+  const year = yearOf({ source: lens.source, key: lens.id }) || { cru_cl2: "1961–90" }[lens.source] || "", unit = lens.unit || "";
+  return [unit, /\d{4}/.test(`${lens.name} ${unit}`) ? "" : year].filter(Boolean).join(" · ");
+}
+
 /** The named colours of a category lens, in a box on the map's left edge above the caption. */
 function drawCategories(ctx, lens, bottom, pattern) {
-  const used = new Set(lens.values), list = lens.categories.map((c, k) => ({ ...c, k })).filter((c) => used.has(c.k));
+  const used = new Set(lens.values), list = [...lens.categories.map((c, k) => ({ ...c, k })).filter((c) => used.has(c.k)), { name: "No data", color: NO_DATA_CSS, k: -1 }];
   const cols = list.length > 16 ? 2 : 1, rows = Math.ceil(list.length / cols), row = 25;
   ctx.font = `16px ${SANS}`;
   const colW = Math.max(...list.map((c) => ctx.measureText(c.name).width)) + 56, w = cols * colW + 14, h = rows * row + 20, x0 = 24, y0 = bottom - h - 22;
@@ -58,7 +66,7 @@ function drawCategories(ctx, lens, bottom, pattern) {
     const x = x0 + 14 + Math.floor(i / rows) * colW, y = y0 + 10 + (i % rows) * row;
     ctx.fillStyle = c.color;
     ctx.fillRect(x, y + 3, 24, 19);
-    const tile = pattern?.(c.k);
+    const tile = c.k >= 0 ? pattern?.(c.k) : null;
     if (tile) {
       const pat = ctx.createPattern(tile, "repeat");
       pat.setTransform(new DOMMatrix().translate(x, y + 3));
@@ -190,9 +198,12 @@ export function composeImage(info, { height = IMG_H } = {}) {
     drawCategories(ctx, lens, mapH, info.pattern);
     ctx.font = `15px ${SANS}`;
     ctx.fillStyle = "#b9ab88";
-    ctx.fillText(fit(ctx, lens.unit || "", 420), mx + 50, cy + 16);
+    ctx.fillText(fit(ctx, lensSays(lens), 420), mx + 50, cy + 16);
   } else if (lens?.ramp?.length) {
-    const rx = mx + 50, ry = cy + 4, rw = 330, rh = 12;
+    ctx.font = `15px ${SANS}`;
+    ctx.fillStyle = "#d8cba8";
+    ctx.fillText(fit(ctx, lensSays(lens), 420), mx + 50, cy + 11);
+    const rx = mx + 50, ry = cy + 19, rw = 270, rh = 11;
     const rg = ctx.createLinearGradient(rx, 0, rx + rw, 0);
     lens.ramp.forEach((c, i) => rg.addColorStop(i / (lens.ramp.length - 1), c));
     ctx.fillStyle = "rgba(0,0,0,.6)";
@@ -206,6 +217,12 @@ export function composeImage(info, { height = IMG_H } = {}) {
     ctx.textAlign = "right";
     ctx.fillText("≥ " + info.formatValue(lens, 1), rx + rw, ry + rh + 18);
     ctx.textAlign = "left";
+    ctx.fillStyle = "rgba(255,255,255,.35)";
+    ctx.fillRect(rx + rw + 17, ry - 2, 17, 15);
+    ctx.fillStyle = NO_DATA_CSS;
+    ctx.fillRect(rx + rw + 18, ry - 1, 15, 13);
+    ctx.fillStyle = "#d8cba8";
+    ctx.fillText("No data", rx + rw + 40, ry + 11);
   } else {
     ctx.font = `15px ${SANS}`;
     ctx.fillStyle = "#b9ab88";

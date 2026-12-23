@@ -7,7 +7,7 @@
 import { esc, int } from "../../format.js";
 import { LABEL_FONT } from "../../world.js";
 import { PRIO, weight } from "../../render/labels.js";
-import { lang, pick, placeName, placeOf } from "../../i18n/index.js";
+import { lang, pick, placeName, placeOf, toHindi } from "../../i18n/index.js";
 import { lazyData } from "../lazy.js";
 import { LAKE_RGB } from "../../render/art/water.js";
 import { drawDam } from "../../render/art/sites.js";
@@ -22,8 +22,8 @@ export const areaText = (a) => (a >= 10 ? `${int(a)} km²` : a >= 1 ? `${a.toFix
 function lakeTip(l, stateName) {
   const kind = KIND[l.kind] || KIND.unknown, f = l.figures;
   const lines = [l.name ? `<b>${esc(placeOf(l.id, l.name))}</b> ${muted(esc(kind))}` : `<b>${esc(kind)}</b> ${muted("no name in the data")}`];
-  // The outline was drawn when the lake was smaller, or is one part of it: the published area leads, and the line below says so.
-  if (f) lines.push(`${areaText(f.area_km2)}`, muted(pick(`Only a part is drawn here: ${areaText(l.area)}.`, `यहां इसका एक हिस्सा ही बना है: ${int(l.area)} वर्ग किमी।`)));
+  // The outline was drawn when the lake was smaller (in the dry season, or before a dam filled), or is one part of it: the published area leads, and the line below says so.
+  if (f) lines.push(`${areaText(f.area_km2)}`, muted(pick(`The outline on this map is smaller: ${areaText(l.area)}.`, `इस नक्शे पर इसकी आकृति छोटी है: ${int(l.area)} वर्ग किमी।`)));
   else lines.push(`${areaText(l.area)}${l.depth != null ? ` · about ${esc(l.depth)} m deep on average` : ""}`);
   if (l.volume != null) {
     const big = l.volume >= 1000, v = big ? (l.volume / 1000).toFixed(1) : int(Math.max(1, l.volume));
@@ -54,11 +54,11 @@ function riverTip(r, stateName) {
 
 function damTip(d, stateName) {
   const lines = [`<b>${esc(d.name ? placeOf(d.id, d.name) : "Dam")}</b> ${muted(d.building ? "under construction" : d.name ? "Dam" : "no name in the data")}`];
-  const size = [d.height_m != null ? `<b>${int(d.height_m)} m</b> high` : null, d.length_m != null ? `${int(d.length_m)} m long` : null].filter(Boolean);
+  const size = [d.height_m != null ? pick(`<b>${int(d.height_m)} m</b> high`, `<b>${int(d.height_m)} मी</b> ऊंचा`) : null, d.length_m != null ? pick(`${int(d.length_m)} m long`, `${int(d.length_m)} मी लंबा`) : null].filter(Boolean);
   if (size.length) lines.push(size.join(" · "));
-  if (d.river) lines.push(`On the ${esc(d.river)}`);
-  if (d.water) lines.push(`Holds back ${d.water.name ? esc(d.water.name) : "a reservoir"} (${areaText(d.water.area)})`);
-  if (d.opened) lines.push(`Opened in ${esc(d.opened)}`);
+  if (d.river) lines.push(pick(`On the ${esc(d.river)}`, `${esc(placeName(d.river))} नदी पर`));
+  if (d.water) lines.push(pick(`Holds back ${d.water.name ? esc(d.water.name) : "a reservoir"} (${areaText(d.water.area)})`, `${d.water.name ? esc(d.water.name === `${d.name} Reservoir` && placeOf(d.id, d.name) !== d.name ? `${placeOf(d.id, d.name)} जलाशय` : placeOf(d.water.id, d.water.name)) : "एक जलाशय"} का पानी रोकता है (${toHindi(areaText(d.water.area)) || areaText(d.water.area)})`));
+  if (d.opened) lines.push(pick(`Opened in ${esc(d.opened)}`, `${esc(d.opened)} में बना`));
   if (stateName) lines.push(esc(stateName));
   lines.push(muted(d.id.startsWith("osm") ? "© OpenStreetMap contributors" : "Wikidata"));
   return lines.join("<br>");

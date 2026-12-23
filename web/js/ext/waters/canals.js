@@ -11,7 +11,10 @@ import { decodeLine } from "./model.js";
 
 // The longest canals from far out, the rest as one zooms in (css px of hex radius).
 export const canalMinRpx = (km) => (km >= 300 ? 0 : km >= 120 ? 6 : km >= 60 ? 10 : 16);
-export const fallMinRpx = (f, k) => (k < 12 ? 8 : f.height_m != null || f.wikidata ? 14 : 24);
+// The well-known falls (a Wikidata item, or one of these names) from far out; the rest, many of them only "Falls 100m" in
+// OpenStreetMap, only close up, so opening a river does not cover its valley with signs.
+const FAMOUS = /^(Nohsngithiang|Hogenakkal|Chitrakot|Gokak) /;
+export const fallMinRpx = (f, k) => (f.wikidata || FAMOUS.test(f.name) ? (k < 12 ? 8 : 14) : /^Falls\b/.test(f.name) ? 48 : 30);
 const EMOJI_FONT = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
 const muted = (s) => `<span class="muted">${s}</span>`;
 

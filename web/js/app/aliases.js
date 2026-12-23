@@ -3,7 +3,7 @@
 const ALIASES = {
   Mumbai: "Bombay", Kolkata: "Calcutta", Chennai: "Madras", Bengaluru: "Bangalore", "Bengaluru Urban": "Bangalore",
   "Bengaluru Rural": "Bangalore Rural", "Bengaluru South": "Ramanagara Ramanagaram", Gurugram: "Gurgaon", Nuh: "Mewat", Sribhumi: "Karimganj", Keralam: "Kerala", Prayagraj: "Allahabad",
-  Varanasi: "Banaras Benares Kashi", Vadodara: "Baroda", Pune: "Poona", Kochi: "Cochin Ernakulam", Thiruvananthapuram: "Trivandrum",
+  Ujjain: "Simhastha Singhast Avantika", Amethi: "Chhatrapati Shahuji Maharaj Nagar", Varanasi: "Banaras Benares Kashi", Vadodara: "Baroda", Pune: "Poona", Kochi: "Cochin Ernakulam", Thiruvananthapuram: "Trivandrum",
   Kozhikode: "Calicut", Kollam: "Quilon", Alappuzha: "Alleppey", Thrissur: "Trichur", Palakkad: "Palghat", Kannur: "Cannanore",
   Changanassery: "Changanacherry", Mysuru: "Mysore", Mangaluru: "Mangalore", "Dakshina Kannada": "Mangalore Mangaluru South Canara",
   Belagavi: "Belgaum", Ballari: "Bellary", Kalaburagi: "Gulbarga",
@@ -38,7 +38,7 @@ export const aliasOf = (name, state = null) => (state && ALIASES[`${name}, ${sta
 
 // The same in Hindi: former names, and spellings the Hindi names of the data (Wikidata's) do not have.
 const HINDI = {
-  Prayagraj: "इलाहाबाद", Narmadapuram: "होशंगाबाद", Varanasi: "बनारस काशी", Ahilyanagar: "अहमदनगर",
+  Prayagraj: "इलाहाबाद", Narmadapuram: "होशंगाबाद", Ujjain: "सिंहस्थ सिंहस्थ कुंभ अवंतिका", Amethi: "छत्रपति शाहूजी महाराज नगर", "Dima Hasao": "उत्तर कछर", Kabeerdham: "कवर्धा", Bathinda: "भटिंडा", Dhule: "धूलिया", Varanasi: "बनारस काशी", Ahilyanagar: "अहमदनगर",
   "Chhatrapati Sambhajinagar": "औरंगाबाद संभाजीनगर", Dharashiv: "उस्मानाबाद", Mumbai: "बंबई बॉम्बे मुंबई", Kolkata: "कलकत्ता",
   Chennai: "मद्रास", Bengaluru: "बैंगलोर बंगलौर बेंगलूर", "Bengaluru Urban": "बैंगलोर बंगलौर बेंगलूर", Keralam: "केरल", Sribhumi: "करीमगंज", "Bengaluru South": "रामनगर रामनगरम", Gurugram: "गुड़गांव गुडगांव", Nuh: "मेवात", Vadodara: "बड़ौदा", Pune: "पूना",
   Kochi: "कोचीन", Thiruvananthapuram: "त्रिवेंद्रम", Kozhikode: "कालीकट", Mysuru: "मैसूर मैसुरु", Mangaluru: "मंगलौर", Belagavi: "बेलगाम", Ballari: "बेल्लारी",
@@ -55,6 +55,9 @@ const PLACES = {
   Q867075: "Zoji La, Zojila, ज़ोजि ला, ज़ोजिला", Q3245982: "Palghat Gap, Palakkad Gap, पालघाट दर्रा, पालक्काड दर्रा", Q6374022: "Thal Ghat, Thul Ghat, थाल घाट, कसारा घाट", Q4902044: "Bor Ghat, Borghat, Khandala Ghat, बोर घाट, भोर घाट",
   Q547332: "Shipkila, शिपकी ला", Q499714: "Nathula, नाथू ला, नाथुला", Q866388: "Khardungla, खारदुंग ला", Q633415: "Rohtang La, रोहतांग",
   ramsar15: "phumdis, Loktak wetlands, लोकटक की आर्द्रभूमि, फुमदी",
+  Q2721992: "Mahakal, Mahakal Temple, Mahakal Mandir, Mahakaleshwar, Mahakaleshwar Temple, Mahakaleshwar Mandir, महाकाल, महाकाल मंदिर, महाकालेश्वर मंदिर, महाकालेश्वर, उज्जैन महाकाल",
+  1261721: "Bhairunda, Bherunda, Nasrullaganj, भैरूंदा, भैरुंदा, नसरुल्लागंज", // renamed in 2023: https://en.wikipedia.org/wiki/Nasrullaganj
+  "w666320344": "sangai, brow-antlered deer, dancing deer, floating national park, संगाई, सांगाई", "w126704884": "hangul, kashmir stag, हंगुल, कश्मीरी हिरण",
   IXZ: "Port Blair airport",
   "whc-944": "Darjeeling Himalayan Railway, Toy train, Nilgiri Mountain Railway, Kalka Shimla Railway, दार्जिलिंग हिमालयी रेल, टॉय ट्रेन", "whc-1056": "Bodh Gaya, बोधगया",
 };

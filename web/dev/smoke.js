@@ -159,6 +159,20 @@ const TESTS = {
     assert(p.win.document.querySelectorAll(".cmp-panel input[data-k]").length === 3, "no box for a third place");
     return p;
   },
+  async "a comparison link with an unknown place says so"() {
+    const p = await open("", "#compare=s:XX,s:KL");
+    await until("the message", () => /does not know/.test(p.text(".cmp-lost")));
+    assert(!p.$(".cmp-body td"), "figures of places nobody asked for");
+    return p;
+  },
+  async "Back closes the Almanac, and the map stays"() {
+    const p = await open(), at = () => p.win.history.state?.panel;
+    p.$("#btn-pedia").click();
+    await until("the Almanac on an entry of its own", () => p.app.pedia.isOpen && at() === 1);
+    p.win.history.back();
+    await until("the Almanac closed", () => !p.app.pedia.isOpen && at() !== 1);
+    return p;
+  },
   async "on a phone a lens with many categories leaves the map in sight"() {
     const p = await open("", "#lens=language", 375);
     await until("the legend", () => p.$("#legend .lg-cat"));

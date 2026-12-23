@@ -213,15 +213,15 @@ function reportGold(rep, nation, n, st, ct) {
   if (rows.length) rep.breakdown = { title: "GSDP by industry", groups: [{ rows }], collapseAfter: GDP_ROWS };
 
   // A city's Gold is its state's GSDP shared out by population (see the yield's description), so a city has no
-  // per-person figure of its own: that ranking covers states only, by RBI's per-capita NSDP.
-  const cityNote = "A city's GSDP is an estimate: its state's GSDP times the city's share of the state's people.";
+  // figure of its own to rank: both rankings cover states only.
+  const noCities = "no GDP is published for cities. A share of the state's figure by people would only rank them by size and by state";
   rep.boards.modes = [
     {
-      id: "abs", label: "Largest GSDP", hint: cityNote,
-      states: rank(st, gdp, { fmt: money, exact: rupees }), cities: rank(ct, gdp, { fmt: (v) => `≈${money(v)}`, exact: (v) => `≈ ${rupees(v)}` }),
+      id: "abs", label: "Largest GSDP", hint: "", noCities,
+      states: rank(st, gdp, { fmt: money, exact: rupees }), cities: [],
     },
     {
-      id: "rel", label: "Per person", hint: `Per capita Net State Domestic Product, current prices (RBI).`,
+      id: "rel", label: "Per person", hint: `Per capita Net State Domestic Product, current prices (RBI).`, noCities,
       states: rank(st, (o) => o.pc_nsdp ?? null, { fmt: money, exact: rupees }), cities: [],
     },
   ];
@@ -363,7 +363,7 @@ export function initYieldReports(opts) {
     const def = rep.def;
     const modes = rep.boards.modes;
     if (!modes.some((m) => m.id === mode)) mode = modes[0]?.id || "abs";
-    const hasStates = modes.some((x) => x.states.length), hasCities = modes.some((x) => x.cities.length);
+    const hasStates = modes.some((x) => x.states.length), hasCities = modes.some((x) => x.cities.length || x.noCities);
     if (tab === "states" && !hasStates && hasCities) tab = "cities";
     fitMode(modes);
     const m = modes.find((x) => x.id === mode);

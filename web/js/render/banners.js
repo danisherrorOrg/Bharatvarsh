@@ -52,6 +52,7 @@ const TIER_MAX = 7; // yield tiers for at most this many cities in view (plus th
 const TIER_AREA = 250000; // ...and one per this many square px of screen, so a laptop gets about five
 const GAP_X = 5, GAP_Y = 4; // collision margin on each side, so placed plates stay 10px / 8px apart
 const EDGE = 8; // plates of on-screen cities stay this far inside the screen edges
+const METRO = 5e6; // people: a plate this big moves aside when its place is taken
 const FOCUS_FADE = 0.35; // alpha of the other banners while state.bannerFocus is set
 
 // Frame metals: [top, middle, bottom]
@@ -584,7 +585,7 @@ function popFloor(Rpx) {
  * above the plate (the hit rect includes it).
  * bannerBounds (optional {x0, x1} css px): plates of cities near or just past those edges (default: the screen) are
  * slid inside them, with the pointer still aimed at the city.
- * pin (optional [x, y] css px): the open card's place; no plate stands on its pin or its name.
+ * pin (optional [x, y, width of its name] css px): the open card's place; no plate stands on its pin or its name.
  * With "Bigger text" the plates are laid out as ever and painted textScale() times as large.
  * layoutOnly: work out where the plates stand and return them, without drawing.
  */
@@ -600,9 +601,9 @@ export function drawBanners(ctx, cam, w, state, yields, nation = state.nation, {
   const tierMax = Math.max(3, Math.min(TIER_MAX, Math.round((cam.w * cam.h) / TIER_AREA)));
   const t = typeof ctx.getTransform === "function" ? ctx.getTransform() : null;
   const scale = t ? Math.max(0.5, Math.round(Math.hypot(t.a, t.b) * 4) / 4) : 1;
-  const [px, py] = state.pin || [];
-  const placed = state.pin ? [{ x: px - 14, y: py - 42, w: 28, h: 46 }, { x: px, y: py - 9 * z, w: 80 * z, h: 18 * z }] : []; // the pin, and the name beside its foot
-  const hits = [];
+  const [px, py, pinW = 0] = state.pin || [];
+  const placed = state.pin ? [{ x: px - 14, y: py - 42, w: 28, h: 46 }, { x: px, y: py - 26 - 11 * z, w: pinW + 22, h: 22 * z }] : []; // the pin, and its name (ui/siteCard.js)
+  const hits = [], stems = [], plates = [];
   const sel = state.selectedCity || null;
   const hov = state.hoverCell >= 0 ? w.cityByCell?.get(state.hoverCell) ?? null : null;
   const focus = state.bannerFocus || null;
@@ -654,6 +655,22 @@ export function drawBanners(ctx, cam, w, state, yields, nation = state.nation, {
       tiered = false; // no room for the yield row: try the one-line plate
       layout();
     }
+    // A metropolis goes beside the plate in its way rather than unnamed while smaller cities have theirs (Bengaluru, 85 lakh, by
+    // Chennai): sideways with its pointer still on the city, or else a row up or down with a line to it.
+    let stem = false;
+    if (blocked(rect) && city.population >= METRO) {
+      const x0 = x, room = width / 2 - 9 * z, row = rect.h + 1;
+      seek: for (const dy of [0, -row, row * 1.35]) for (const f of dy ? [0, -0.35, 0.35, -0.7, 0.7, -1, 1, -1.5, 1.5] : [-0.35, 0.35, -0.7, 0.7, -1, 1]) {
+        const dx = Math.round(f * room), at = { ...rect, x: rect.x + dx, y: rect.y + Math.round(dy) };
+        if (blocked(at)) continue;
+        x = x0 + dx;
+        y += Math.round(dy);
+        rect = at;
+        ptr = Math.round(Math.max(9, Math.min(plate[0] - 9, (sx - x) / z)));
+        stem = dy !== 0;
+        break seek;
+      }
+    }
     if (blocked(rect)) continue;
     placed.push(rect);
     const onScreen = x + width > 0 && x < cam.w && y + height > 0 && y < cam.h;
@@ -674,24 +691,35 @@ export function drawBanners(ctx, cam, w, state, yields, nation = state.nation, {
     const flags = { selected, showYields: tiered, ptr, badge };
     const key = `${city.id}|${L.name}|${tiered ? 1 : 0}|${selected ? 1 : 0}|${scale}|${col.join(",")}|${width}|${ptr ?? ""}|${badge ? `${badge.label}|${badge.color}` : ""}`;
     const sp = bannerSprite(key, m, L, col, plate[0], plate[1], scale * z, flags);
-    if (alpha < 1) ctx.globalAlpha = alpha;
-    if (sp) {
-      let dx = x - PAD * z, dy = y - PAD * z - tab;
-      if (t && t.b === 0 && t.c === 0 && t.a > 0 && t.d > 0) {
-        dx = (Math.round(t.a * dx + t.e) - t.e) / t.a;
-        dy = (Math.round(t.d * dy + t.f) - t.f) / t.d;
+    if (stem) stems.push([sx, sy, x + ptr * z, y + height / 2]);
+    plates.push(() => {
+      if (alpha < 1) ctx.globalAlpha = alpha;
+      if (sp) {
+        let dx = x - PAD * z, dy = y - PAD * z - tab;
+        if (t && t.b === 0 && t.c === 0 && t.a > 0 && t.d > 0) {
+          dx = (Math.round(t.a * dx + t.e) - t.e) / t.a;
+          dy = (Math.round(t.d * dy + t.f) - t.f) / t.d;
+        }
+        ctx.drawImage(sp.canvas, dx, dy, sp.cssW * z, sp.cssH * z);
+      } else {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(z, z);
+        paintBanner(ctx, 0, 0, plate[0], m, L, col, flags);
+        ctx.restore();
       }
-      ctx.drawImage(sp.canvas, dx, dy, sp.cssW * z, sp.cssH * z);
-    } else {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.scale(z, z);
-      paintBanner(ctx, 0, 0, plate[0], m, L, col, flags);
-      ctx.restore();
-    }
-    ctx.globalAlpha = 1;
+      ctx.globalAlpha = 1;
+    });
 
     hits.push({ x, y: y - tab, w: width, h: height + tab, city, specialty: m.spec?.key ?? null });
   }
+  // The lines from moved plates to their cities go under every plate.
+  for (const [x0, y0, x1, y1] of stems) {
+    ctx.beginPath();
+    ctx.moveTo(x0, y0);
+    ctx.lineTo(x1, y1);
+    for (const [lw, c] of [[3.4, INK], [1.6, BRONZE[0]]]) { ctx.lineWidth = lw; ctx.strokeStyle = c; ctx.stroke(); }
+  }
+  for (const paint of plates) paint();
   return hits;
 }

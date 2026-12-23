@@ -58,6 +58,15 @@ body.quiz-on :is(#lens-area, #minimap-wrap, .minimap-toggle) { display: none; }
 .cmp-v i { display: block; height: 4px; margin-top: 3px; border-radius: 2px; background: var(--c); }
 .cmp-v .cmp-share { display: block; white-space: normal; }
 .cmp-src { font-size: 11.5px; }
+.cmp-lost { grid-column: 1 / -1; margin: 0; padding: 7px 9px; color: #ffd9a8; background: rgba(255,154,90,.14); border-left: 4px solid #ff9a5a; border-radius: 5px; }
+/* The same table on paper (ui/brief.js): the figures under their places' names. */
+.br-page.cmp-print table { table-layout: fixed; }
+.cmp-print th, .cmp-print td { padding: 3px 6px 3px 0; text-align: left; vertical-align: top; overflow-wrap: break-word; }
+.cmp-print thead th { padding: 3px 6px 3px 0; text-align: left; font-weight: 700; color: #111; }
+.cmp-print .g { padding-top: 9px; font-weight: 700; border-bottom: 1px solid #111; }
+.cmp-print small { color: #555; }
+.cmp-print tr { break-inside: avoid; }
+.cmp-print .g { break-after: avoid; }
 body.cmp-on #lens-area { right: 546px; }
 body.cmp-on :is(.welcome, #legend) { display: none; }
 
@@ -74,6 +83,10 @@ body.cmp-on :is(.welcome, #legend) { display: none; }
   body.split-on :is(#legend, .minimap-toggle) { display: none; }
   .cmp-panel { top: auto; left: 0; right: 0; bottom: 0; width: auto; height: 62dvh; padding: 12px 12px 0; border-radius: 14px 14px 0 0; z-index: 25; }
   .cmp-panel .cmp-l { width: 112px; }
+  .cmp-panel h2 { min-height: 34px; padding-top: 4px; } /* the round close button is larger here, and must not reach the boxes */
+  .cmp-panel .cmp-close { top: 6px; right: 8px; }
+  .big-text .cmp-panel table { min-width: calc(84px + var(--n) * 92px); font-size: 12px; }
+  .big-text .cmp-panel .cmp-l { width: 84px; font-size: 11px; overflow-wrap: break-word; }
   body.cmp-on #lens-area { right: 0; }
 }
 
@@ -83,8 +96,10 @@ html[lang="hi"] * { letter-spacing: 0 !important; }
 
 /* "Find the animals": big pictures to press. */
 .kids { max-height: calc(100vh - 90px); overflow: auto; }
-.animals a, .cmp a, .quiz a { color: var(--gold-bright); }
+.guide a, .cmp-panel a { color: var(--gold-bright); }
 .kd-parks { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
+.kd-spot p { margin: 0 0 4px; padding: 6px 9px 0; background: rgba(201,164,92,.14); }
+.kd-spot p + p { margin: -4px 0 8px; padding: 2px 9px 7px; }
 .kd-iucn { padding-left: 9px; border-left: 4px solid #8fe388; }
 .kd-iucn.VU { border-color: #ffcf4d; }
 .kd-iucn.EN { border-color: #ff9a5a; }
@@ -102,11 +117,19 @@ html[lang="hi"] * { letter-spacing: 0 !important; }
 .kd-grid button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 2px; font: inherit; font-size: 12px; color: inherit; background: rgba(0,0,0,.25); border: 1px solid rgba(201,164,92,.35); border-radius: 6px; cursor: pointer; }
 .kd-grid button:is(:hover, :focus-visible) { background: rgba(201,164,92,.25); }
 .kd-grid span { font-size: 34px; line-height: 1.1; }
+.qz-state { display: block; margin: 10px 0 4px; }
+.qz-state select { width: 100%; margin-top: 4px; padding: 6px 8px; font: 14px var(--sans); color: var(--ink); background: #1b2838; border: 1px solid var(--line); border-radius: 4px; }
 .qz-missed { display: flex; flex-wrap: wrap; gap: 5px; margin: 0 0 8px; }
 .qz-missed .chip[aria-pressed="true"] { border-color: var(--gold-bright); color: var(--gold-bright); }
 /* The map to print (ext/explore/printMap.js); --k: how many km a mark takes, less on the page of one state. */
 .br-bar { flex-wrap: wrap; }
 .br-bar select { max-width: 190px; padding: 5px 8px; font: 14px var(--sans); color: var(--ink); background: #1b2838; border: 1px solid var(--line); border-radius: 4px; }
+/* One sheet of paper, always: the map takes what the keys leave free. */
+@media print {
+  .pm-page { display: flex; flex-direction: column; height: 270mm; max-height: 99vh; }
+  .pm-page svg { flex: 1 1 0; min-height: 0; max-height: none; }
+}
+.pm-none { font-size: 13px; }
 .pm-page .pm-outline { stroke-width: calc(7 * var(--k, 1)); }
 .pm-page .pm-borders { stroke-width: calc(3 * var(--k, 1)); }
 .pm-page .pm-rivers { stroke-width: calc(4 * var(--k, 1)); }
@@ -122,3 +145,10 @@ html[lang="hi"] * { letter-spacing: 0 !important; }
   .pm-page { padding: 12px 10px; }
   .pm-page h1 { font-size: 21px; }
 }
+/* "Cite this": a short and a full version (app/cite.js). */
+.cite-box { width: min(520px, calc(100vw - 24px)); max-height: calc(100dvh - 40px); padding: 14px 18px 16px; overflow-y: auto; font-size: 13.5px; line-height: 1.45; color: var(--ink); }
+.cite-box::backdrop { background: rgba(0,0,0,.5); }
+.cite-box h2 { margin: 0; font: normal 21px/1.2 var(--serif); color: var(--gold-bright); }
+.cite-box h3 { margin: 14px 0 4px; font: 600 13px var(--sans); }
+.cite-box section p { margin: 0 0 7px; padding: 7px 9px; background: rgba(0,0,0,.3); border-radius: 5px; overflow-wrap: anywhere; user-select: text; }
+.cite-box > .btn { margin-top: 16px; }

@@ -82,6 +82,7 @@ CELESTIAL = {"Kshir Sagar", "Vaikunta"}
 # Left out by hand (checked 2026-12-22): id → why. Wikidata's "dissolved, abolished or demolished date" (P576) is not
 # used for this, because it is also set on buildings that stand (Immaculate Conception Cathedral, Puducherry; Vishalgad).
 LEAVE_OUT = {
+    "Q1398404": "the chariot of Dhamrai, near Dhaka in Bangladesh (https://en.wikipedia.org/wiki/Dhamrai_Rathayatra)",
     "Q656765": "Babri Masjid, demolished in 1992 (https://en.wikipedia.org/wiki/Babri_Masjid)",
     "Q19873319": "Fort Church, Bangalore, demolished (https://en.wikipedia.org/wiki/Fort_Church,_Bangalore)",
     "Q1366583": "the Line of Control, a border, which Wikidata files under fortifications",

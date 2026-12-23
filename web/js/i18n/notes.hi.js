@@ -190,7 +190,7 @@ export const NOTES_HI = {
   "Columns are of different years: point at a column's heading or a value to see its year.": "कॉलम अलग-अलग सालों के हैं: साल देखने के लिए कॉलम के शीर्षक या मान पर जाएं।",
   "Workers are counted where they live.": "कामगार जहां रहते हैं वहां गिने गए हैं।",
   "○ An open ring is an estimate: borders changed since 2011, or the figure is the parent district's.": "○ ख़ाली घेरा अनुमान है: 2011 के बाद सीमाएं बदलीं, या आंकड़ा मूल ज़िले का है।",
-  "No map lens for these columns: hover and brush to see places on the map.": "इन कॉलमों का नक्शे पर लेंस नहीं है: जगहें नक्शे पर देखने के लिए उन पर जाएं या खींचकर चुनें।",
+  "No map lens for these columns: point at a dot, or draw a box round several, to see them on the map.": "इन कॉलमों का नक्शे पर लेंस नहीं है: जगह नक्शे पर देखने के लिए किसी बिंदु पर जाएं, या कई के चारों ओर घेरा बनाएं।",
   "Click a point to open the place.": "जगह खोलने के लिए बिंदु पर क्लिक करें।",
 
   // Commerce

@@ -63,6 +63,7 @@ const DEBOUNCE_MS = 350;
  * Returns {schedule(), soon(), flush(), applyCurrent(initial), register(key, {get, set}) → unregister, value(key)}.
  *   get() → string | null   the key's current value (null = leave it out of the hash)
  *   set(value | null)       apply a value from the URL (on load, Back/Forward, a pasted link); null = absent.
+ *   panels() after a panel without a key opened or closed (opts.panels() → [{isOpen, close()}]); mapFirst(keys) once, at the start.
  *   A key registered after the page loaded gets set(value) once, right away (in a microtask), if the current
  *   hash has it.
  */
@@ -99,6 +100,11 @@ export function createHashState(opts) {
     return sig(parseHash(hash), ex);
   };
   let entrySig = hashSig(location.hash);
+  // Panels without a key of their own (the Almanac, the quiz …) stand on an entry marked {panel: 1}, so that Back closes them.
+  const PANEL = { panel: 1 };
+  const loose = () => (opts.panels?.() || []).filter((p) => p?.isOpen);
+  const onPanel = () => history.state?.panel === 1;
+  let leaving = null; // the address to keep while a panel's entry, no longer needed, is dropped
 
   function write(force = false) {
     timer = 0;
@@ -116,8 +122,10 @@ export function createHashState(opts) {
     const url = location.pathname + location.search + (hash || "");
     const s = sig(core, ex);
     try {
-      if (s !== entrySig) history.pushState(null, "", url);
-      else history.replaceState(null, "", url);
+      const inStory = ex.some(([k]) => k === "story") && params(location.hash).has("story"); // its steps, cards and layers are one entry: Back closes the story
+      if (s === entrySig || inStory) history.replaceState(history.state, "", url);
+      else if (onPanel() && !loose().length) history.replaceState(null, "", url); // what was opened from the panel takes its entry
+      else history.pushState(null, "", url);
     } catch {
       /* some sandboxes forbid history writes: the app still works, the link just doesn't update */
     }
@@ -151,7 +159,46 @@ export function createHashState(opts) {
     lastWritten = location.hash;
   }
 
-  const onNav = () => {
+  const settle = () => {
+    try {
+      const open = loose().length > 0;
+      if (open && !onPanel()) history.pushState(PANEL, "", location.href);
+      else if (!open && onPanel() && !leaving) { // closed by hand: its entry goes, and the map stays where it is
+        leaving = location.pathname + location.search + location.hash;
+        history.back();
+      }
+    } catch { /* no history here: Back leaves the page, as it did */ }
+  };
+  let settling = 0;
+  /** A panel without a key has opened or closed. */
+  function panels() {
+    clearTimeout(settling);
+    settling = setTimeout(settle, 60); // one panel closing as another opens is one change
+  }
+  /** A page opened from a link to a panel: Back shows the map first, before it leaves the site. */
+  function mapFirst(keys) {
+    const p = params(location.hash), named = keys.filter((k) => p.get(k));
+    if (!named.length || history.state?.linked) return;
+    for (const k of named) p.delete(k);
+    try {
+      const all = location.pathname + location.search + location.hash, rest = p.toString();
+      history.replaceState({ linked: 1 }, "", location.pathname + location.search + (rest ? `#${rest}` : ""));
+      history.pushState({ linked: 1 }, "", all);
+    } catch { /* as above */ }
+  }
+
+  const onNav = (e) => {
+    if (e.type === "popstate") {
+      if (leaving) {
+        try { history.replaceState(history.state, "", leaving); } catch { /* as above */ }
+        leaving = null;
+        lastWritten = location.hash;
+        entrySig = hashSig(location.hash);
+        return;
+      }
+      for (const p of loose()) p.close();
+      panels(); // Back may have landed on the entry of a panel that is closed
+    }
     if (location.hash === lastWritten) return;
     clearTimeout(timer);
     applyCurrent(false);
@@ -190,6 +237,8 @@ export function createHashState(opts) {
     },
     applyCurrent,
     register,
+    panels,
+    mapFirst,
     flush() {
       clearTimeout(timer);
       write(true);
@@ -270,8 +319,9 @@ export function createModes(app) {
   };
 }
 
-// The word under a top-bar icon on a phone, which has no room for the whole label (style.css, [data-short]).
-const SHORT = { "btn-advisors": ["Advisors", "सलाह"], "btn-states": ["States", "राज्य"], "btn-explore": ["Explore", "खोजबीन"], "btn-share": ["Share", "साझा"], "btn-help": ["Help", "मदद"], "btn-pedia": ["Almanac", "कोश"] };
+// The word under an icon of the top bar or the toolbar on a phone, which has no room for the whole label (style.css, [data-short]).
+const SHORT = { "btn-advisors": ["Advisors", "सलाह"], "btn-states": ["States", "राज्य"], "btn-explore": ["Explore", "खोजबीन"], "btn-share": ["Share", "साझा"], "btn-help": ["Help", "मदद"], "btn-pedia": ["Almanac", "कोश"],
+  "btn-res": ["Resources", "संसाधन"], "btn-clean": ["Clean", "साफ़"], "btn-lenses": ["Lenses", "लेंस"], "btn-maplayers": ["Map", "परतें"] };
 export function shortLabel(b) {
   if (b && SHORT[b.id]) b.dataset.short = pick(...SHORT[b.id]);
 }
@@ -456,6 +506,7 @@ export function createMapToggles({ dock, after, area, hash, onChange }) {
     btn.id = "btn-maplayers";
     btn.type = "button";
     btn.className = "lens-btn res-toggle map-layers-btn";
+    shortLabel(btn);
     btn.setAttribute("aria-haspopup", "true");
     btn.setAttribute("aria-expanded", "false");
     btn.setAttribute("aria-controls", "map-layers-pop");

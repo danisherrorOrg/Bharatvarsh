@@ -48,11 +48,11 @@ export function statRow(ic, fallback, label, v, nv, fmt, higherIsGood) {
 export function people(o, n) {
   const ratio = (x) => (x == null ? "–" : Math.round(x).toLocaleString("en-IN"));
   const rows = [
-    statRow("l-degrees", "📖", "Literacy (age 7+)", o.literacy, n.literacy, (x) => pct(x), true),
-    statRow(null, "⚖️", "Females per 1,000 males", o.sex_ratio, n.sex_ratio, ratio, null),
-    o.urban_share != null ? statRow(null, "🏙️", "Urban share", o.urban_share, n.urban_share, (x) => pct(x), null) : "",
-    statRow(null, "🪪", "Scheduled Castes", o.sc_share, n.sc_share, (x) => pct(x), null),
-    statRow(null, "🪪", "Scheduled Tribes", o.st_share, n.st_share, (x) => pct(x), null),
+    statRow("l-literacy", "📖", "Literacy (age 7+)", o.literacy, n.literacy, (x) => pct(x), true),
+    statRow("l-sex-ratio", "⚖️", "Females per 1,000 males", o.sex_ratio, n.sex_ratio, ratio, null),
+    o.urban_share != null ? statRow("l-developed", "🏙️", "Urban share", o.urban_share, n.urban_share, (x) => pct(x), null) : "",
+    statRow("l-sc", "🪪", "Scheduled Castes", o.sc_share, n.sc_share, (x) => pct(x), null),
+    statRow("l-st", "🪪", "Scheduled Tribes", o.st_share, n.st_share, (x) => pct(x), null),
   ];
   if (o.population_2026 != null) {
     rows.push(statRow("pop", "👥", "Population 2026 ≈ (projected)", o.population_2026, null, int, null));

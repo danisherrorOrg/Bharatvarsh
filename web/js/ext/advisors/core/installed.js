@@ -10,6 +10,11 @@ export const FUELS = [
   { key: "renewable", type: "solar", also: "wind", label: "Solar, wind and other renewables" },
 ];
 export const AS_ON = "31 Aug 2026";
+/** The CEA as a source, shaped like a row of sources.json: its figures are kept here, not in a file of the pipeline. */
+export const CEA = { id: "cea_installed", title: "Installed capacity by state and fuel, with shares in central and joint plants", publisher: "Central Electricity Authority", vintage: "31 August 2026",
+  homepage: "https://cea.nic.in/wp-content/uploads/installed/2026/08/IC_Aug_2026.pdf" };
+/** All of India in the same report, MW (its last page): more than the states added up, by what is in no state's share. */
+export const INDIA = { parts: { coal: 230778, gas: 19432, nuclear: 8780, hydro: 52065, renewable: 243490 }, total: 554544 };
 // state → [coal, gas, nuclear, hydro, renewable]
 const MW = {
   DL: [3664, 1917, 153, 1178, 551], HR: [8683, 582, 123, 2441, 3304], HP: [145, 0, 42, 3947, 1409], JK: [577, 129, 95, 2346, 449],

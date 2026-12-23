@@ -241,7 +241,7 @@
 
 /* ---------- table ---------- */
 /* --minw (table.js): below it the table scrolls sideways instead of cutting numbers off */
-.cn-table { --cols: 1fr; --minw: 0px; margin: 4px 0; font-size: 12px; overflow-x: auto; scrollbar-width: thin; }
+.cn-table { position: relative; --cols: 1fr; --minw: 0px; margin: 4px 0; font-size: 12px; overflow-x: auto; scrollbar-width: thin; }
 .cn-thead, .cn-tbody { min-width: var(--minw); box-sizing: border-box; }
 .cn-tsearch { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
 .cn-tsearch input { flex: 1; }
@@ -279,6 +279,9 @@
 .cn-tr .td { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; position: relative; }
 .cn-tr .td.l .sub { margin-left: 1px; }
 .cn-tr .td.r { text-align: right; }
+.cn-tr:focus-visible { outline: 1px solid var(--gold-bright); outline-offset: -1px; }
+.cn-table .cn-total { position: static; min-width: var(--minw); box-sizing: border-box; height: 28px; cursor: default; font-weight: 600; background: rgba(201,164,92,.1); border-bottom: 1px solid rgba(201,164,92,.35); }
+.cn-table.scrolled .cn-total .stay { background: #28291f; }
 .cn-tr .rk { color: var(--ink-dim); font-size: 10.5px; }
 .cn-tr .td .ic { display: inline-flex; vertical-align: -3px; margin-right: 4px; }
 .cn-tr .td.hasbar .tbar { position: absolute; right: 0; top: 4px; bottom: 4px; border-radius: 2px; background: rgba(201,164,92,.25); }
@@ -417,3 +420,5 @@ body.cn-tip-on #tooltip { display: none !important; }
 .cn-olist li { margin: 2px 0; }
 .cn-olist b { font-weight: 600; color: var(--ink); }
 .cn-cols-chart svg { height: 110px; }
+/* On a phone the card of a site picked in a list stands over the sheet that holds the list (its z-index is 24). */
+@media (max-width: 700px) { body:has(.cn-dock) .site-card { z-index: 26; bottom: 12px; } }

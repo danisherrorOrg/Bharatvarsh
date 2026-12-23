@@ -14,8 +14,15 @@ export const HOMES = {
   wild_ass: ["Wild Ass WLS"],
   bustard: ["Desert National Park (Thar)"],
   lion: ["Gir National Park"],
-  nilgiri_tahr: ["Eravikulam National Park"],
+  nilgiri_tahr: ["Eravikulam National Park", "Silent Valley National Park"],
+  lion_tailed_macaque: ["Silent Valley National Park"],
   rhino: ["Kaziranga National Park", "Manas National Park", "Jaldapara National Park"],
+};
+// Flagship animals that are not among the map's animals (they have no records of their own here): [English, Hindi], from
+// https://en.wikipedia.org/wiki/Keibul_Lamjao_National_Park and https://en.wikipedia.org/wiki/Dachigam_National_Park.
+export const FLAGSHIPS = {
+  "Keibul Lamjao National Park": ["Sangai (brow-antlered deer), the state animal of Manipur", "संगाई (हिरण), मणिपुर का राज्य पशु"],
+  "Dachigam National Park": ["Hangul (Kashmir stag)", "हंगुल (कश्मीरी हिरण)"],
 };
 /** The ids of the animals an area is known for. */
 export const knownFor = (name) => Object.keys(HOMES).filter((id) => HOMES[id].includes(name));

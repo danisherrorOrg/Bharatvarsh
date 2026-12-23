@@ -21,8 +21,8 @@ export const KINDS = {
   waterfall: { label: "Waterfall", icon: "r-hydro", layer: "falls", toggle: "waters", text: m, top: 300 },
   peak: { label: "Peak", icon: "hills", layer: "peaks", toggle: "mountains", text: m, top: 8600, scale: 3.2 },
   pass: { label: "Pass", icon: "hills", layer: "peaks", toggle: "mountains", text: m, top: 8600, scale: 3.2 },
-  range: { label: "Mountain range", icon: "hills", layer: "ranges", toggle: "mountains", text: (v) => `${km(v)} in India`, top: 2000, base: 0.5 },
-  plateau: { label: "Plateau", icon: "hills", layer: "ranges", toggle: "mountains", text: (v) => `${km(v)} in India`, top: 2000, base: 0.5 },
+  range: { label: "Mountain range", icon: "hills", layer: "ranges", toggle: "mountains", top: 2000, base: 0.5 },
+  plateau: { label: "Plateau", icon: "hills", layer: "ranges", toggle: "mountains", top: 2000, base: 0.5 },
   tiger_reserve: nature("Tiger reserve"), national_park: nature("National park"), wildlife_sanctuary: nature("Wildlife sanctuary"),
   biosphere_reserve: nature("Biosphere reserve"), elephant_reserve: nature("Elephant reserve"),
   conservation_reserve: nature("Conservation reserve"), community_reserve: nature("Community reserve"),
@@ -78,7 +78,7 @@ export function entriesFrom(index, { stateName = (a) => a, resourceType = () => 
       code: kind === "station" ? also : kind === "airport" ? get("id") : null, district: get("district") == null ? "" : districtName(get("district")),
       hiName: kind === "circuit" ? CIRCUITS_HI[get("id")] : range ? RANGES[get("name")]?.[0] : kind === "ramsar" ? String(also).split(", ")[0] : null,
       label: k.label, words: k.words || "", state: get("state") ? stateName(get("state")) : "",
-      sub: [k.label, get("state") ? stateName(get("state")) : null, size != null && k.text ? k.text(size) : null,
+      sub: [k.label, get("state") ? stateName(get("state")) : null, size != null && k.text ? k.text(size) : range && RANGES[get("name")]?.[2] ? km(RANGES[get("name")][2]) : null,
         kind === "animal" ? also : null].filter(Boolean).join(" · "),
     });
   }
@@ -87,6 +87,7 @@ export function entriesFrom(index, { stateName = (a) => a, resourceType = () => 
 
 /** What picking an entry does: go there, switch its layer on, and open its card. */
 export function pickPlace(app, e) {
+  if (e.pick) return e.pick(app); // a city: its own card
   app.circuit?.clear?.();
   if (e.toggle) app.ui.setMapToggle(e.toggle, true);
   if (e.resource) app.setShowResources(true);

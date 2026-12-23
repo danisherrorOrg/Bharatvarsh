@@ -1,8 +1,11 @@
 // What a panel can do with its place: what is there and near it, rank its districts, a page to print, a citation.
 import { openBrief } from "../ui/brief.js";
-import { districtFacts, peersOf, stateFacts } from "../ui/facts.js";
+import { districtFacts, peersOf, projectionNote, stateFacts } from "../ui/facts.js";
 import { inDistrict, nearby } from "./around.js";
-import { citation, citySources, districtSources, stateSources } from "./cite.js";
+import { int, pct } from "../format.js";
+import { pick } from "../i18n/index.js";
+import { CEA } from "../ext/advisors/core/installed.js";
+import { citation, citySources, districtSources, shortCitation, showCitation, stateSources } from "./cite.js";
 import { entriesFrom } from "./searchIndex.js";
 import { copyText } from "./share.js";
 
@@ -33,10 +36,29 @@ export function createPlaceActions({ app, w, state, states, nation, resources, f
       return entriesFrom(index, { stateName: (a) => names.get(a) || a, resourceType: (id) => types.get(id) || null, districtName: (k) => w.raw.counties[k]?.name || "" });
     })());
   }
-  const nearPlaces = (x, y, self) => allPlaces().then((list) => nearby(list, x, y, { self }));
+  // The lists have neither the cities (they are drawn by the map itself) nor how near a river's line comes.
+  const nearPlaces = (x, y, self) => allPlaces().then(async (list) => {
+    if (self != null && !app().waters) await Promise.resolve(app().ensure?.("waters")).catch(() => {}); // somebody pressed the button; a city's card that is only scrolled past does not load 5 MB
+    const cities = (app().data.cities || []).filter((c) => c.x !== x || c.y !== y).map((c) => ({ kind: "city", id: c.id, name: c.name, sub: "City", x: c.x, y: c.y, weight: 1 + Math.max(0, Math.log10((c.population || 1e5) / 1e5) / 3), pick: (a) => a.selectCity(c, { fly: true }) }));
+    const rivers = (app().waters?.riversNear(x, y, 40) || []).filter((r) => r.river.id !== self)
+      .map(({ river: r, km }) => ({ kind: "river", id: r.id, name: r.name, sub: "River", x, y, km, box: r.bbox, layer: "lakes", toggle: "waters", weight: Math.min(1, Math.log1p(r.full || r.length || 1) / Math.log1p(1500)) }));
+    return nearby([...list.filter((e) => e.kind !== "river"), ...cities, ...rivers], x, y, { self });
+  });
   function rankDistricts() {
     const abbr = w.raw.states[state.selectedState]?.abbr;
     if (abbr) app().setMode("advisor", { id: "explorer", level: "districts", state: abbr, cols: ["population", "literacy", "mpi_poor", "tap_water", "sanitation"] });
+  }
+  // The districts that share the longest borders with district k, on the hex map, and their main figures beside its own.
+  function neighboursOf(k) {
+    const own = w.raw.county, touch = new Map();
+    for (let i = 0; i < own.length; i++) {
+      if (own[i] !== k) continue;
+      for (let e = 0; e < 6; e++) { const j = w.grid.neighbour(i, e); if (j >= 0 && own[j] >= 0 && own[j] !== k) touch.set(own[j], (touch.get(own[j]) || 0) + 1); }
+    }
+    const near = [...touch].sort((a, b) => b[1] - a[1]).map(([j]) => j).filter((j) => districtRow(j)?.population != null).slice(0, 6);
+    const cols = [["population", pick("People", "लोग"), int], ["literacy", pick("Literacy", "साक्षरता"), pct], ["mpi_poor", pick("Poor (MPI)", "ग़रीब (MPI)"), pct], ["tap_water", pick("Tap water", "नल का पानी"), pct],
+      ["latrine", pick("Latrine", "शौचालय"), pct], ["stunting", pick("Stunting", "नाटे बच्चे"), pct]];
+    return { heads: cols.map((c) => c[1]), rows: [k, ...near].map((j) => { const d = districtRow(j); return { name: w.raw.counties[j].name, cells: cols.map(([key, , f]) => (d[key] == null ? "–" : f(d[key]))) }; }) };
   }
   async function showBrief() {
     const k = state.selectedDistrict, idx = state.selectedState;
@@ -47,9 +69,11 @@ export function createPlaceActions({ app, w, state, states, nation, resources, f
     if (k != null) {
       const d = districtRow(k), c = w.raw.counties[k];
       const [places] = await Promise.all([allPlaces()]);
+      const all = peersOf(app().data.counties, null);
+      if (projectionNote(w.raw.states[idx].abbr)) notes.push(projectionNote(w.raw.states[idx].abbr));
       if (d.method === "estimate") notes.unshift(ESTIMATED(d));
-      openBrief({ ...base, kind: "district", name: c.name, state: stateName(idx), facts: districtFacts(d, app().data.counties.fields, { state: states[idx], india: nation.nation, peers: peersOf(app().data.counties, w.raw.states[idx].abbr) }), places: inDistrict(places, c.name, w.raw.states[idx].name), notes });
-    } else openBrief({ ...base, kind: "state", name: stateName(idx), facts: stateFacts(states[idx], nation.nation), places: [], notes });
+      openBrief({ ...base, kind: "district", name: c.name, state: stateName(idx), facts: districtFacts(d, app().data.counties.fields, { state: states[idx], india: nation.nation, peers: peersOf(app().data.counties, w.raw.states[idx].abbr), all }), neighbours: neighboursOf(k), places: inDistrict(places, c.name, w.raw.states[idx].name), notes });
+    } else openBrief({ ...base, kind: "state", name: stateName(idx), facts: stateFacts(states[idx], nation.nation), places: [], notes: [...notes, projectionNote(w.raw.states[idx].abbr)].filter(Boolean) });
   }
   /** The sources of every figure on the card of the selected place (sources.json ids). */
   function cardSources() {
@@ -63,7 +87,7 @@ export function createPlaceActions({ app, w, state, states, nation, resources, f
     return [];
   }
   async function citeView() {
-    const sources = app().data.sources || [], by = (id) => sources.find((s) => s.id === id);
+    const sources = app().data.sources || [], by = (id) => sources.find((s) => s.id === id) || (id === CEA.id ? CEA : undefined);
     const parts = [], ids = new Set(), site = app().siteCard?.current, table = app().advisors?.cite?.() || app().explore?.compare?.cite?.();
     if (site) {
       parts.push(site.name);
@@ -82,8 +106,8 @@ export function createPlaceActions({ app, w, state, states, nation, resources, f
     for (const l of lenses) { parts.push(`${l.name}, ${l.unit || "map"}`); ids.add(l.source); }
     flushUrl();
     const live = lenses.filter((l) => l.source_label).map((l) => ({ title: l.source_label }));
-    const text = citation({ what: parts.join("; ") || "Map of India", sources: [...[...ids].map(by).filter(Boolean), ...live], url: location.href });
-    toast(await copyText(text) ? "Citation copied" : text);
+    const view = { what: parts.join("; ") || "Map of India", sources: [...[...ids].map(by).filter(Boolean), ...live], url: location.href };
+    showCitation(citation(view), shortCitation(view), { copy: copyText, toast });
   }
   return { allPlaces, nearPlaces, rankDistricts, showBrief, citeView };
 }

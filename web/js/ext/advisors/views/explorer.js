@@ -24,6 +24,7 @@ const DEFAULT_XY = {
 const SHORT = {
   population: "People", population_2026: "People 2026 ≈", households: "House&shy;holds", pc_nsdp: "Income per person", growth: "Growth 2011–26 ≈",
   decadal_growth: "Growth 2001–11", work_rate: "Workers ÷ people", sc_share: "SC share", st_share: "ST share", sc: "SC share", st: "ST share",
+  cea_total: "All power, MW", cea_coal: "Coal, MW", cea_gas: "Gas, MW", cea_nuclear: "Nuclear, MW", cea_hydro: "Large hydro, MW", cea_renewable: "Solar, wind, other, MW",
   energy_mw: "Mapped power", institutional_births: "Births in hospital", clean_fuel: "Clean fuel", sanitation: "Sani&shy;tation",
   electricity: "Electri&shy;city", mpi_poor: "Poor (MPI)", flood_severity: "Flood severity", religion: "Largest religion", no_assets: "No assets",
   // industry districts, citizens
@@ -89,7 +90,7 @@ export async function mount(ctx) {
   const L = () => data.levels[st.level];
 
   // --- controls -------------------------------------------------------------------------------------------------
-  const top = section(el, { title: "Explore the data", note: "Choose what to compare, filter it, sort the table, and plot any two columns. Hover a row or a point to see it on the map; drag across the chart to select a group." });
+  const top = section(el, { title: "Explore the data", note: "Choose what to compare, filter it, sort the table, and plot any two columns. Point at or tap a row or a dot to see it on the map; draw a box on the chart to select a group." });
   const lvRow = document.createElement("div");
   lvRow.className = "cn-row";
   top.appendChild(lvRow);
@@ -431,7 +432,7 @@ export async function mount(ctx) {
       b.addEventListener("click", () => { app.setLens(app.state.lens?.id === lens.id ? null : lens.id); drawScatter(); });
       lensRow.appendChild(b);
     }
-    if (!lensFields.length) lensRow.innerHTML = `<span class="cn-note">No map lens for these columns: hover and brush to see places on the map.</span>`;
+    if (!lensFields.length) lensRow.innerHTML = `<span class="cn-note">No map lens for these columns: point at a dot, or draw a box round several, to see them on the map.</span>`;
     fieldInfo.innerHTML = [fx, fy, fs, fc].filter((f, i, a) => f && a.indexOf(f) === i).map((f) => `<p><b>${esc(withYear(f))}</b>${f.unit ? ` <span class="sub">${esc(f.unit)}</span>` : ""}: ${esc(f.description || "")}</p>`).join("");
     const srcIds = [fx, fy, fs, fc].filter(Boolean).map((f) => f.source).filter(Boolean);
     srcEl.innerHTML = sourcesHtml(data, srcIds, [
@@ -447,7 +448,7 @@ export async function mount(ctx) {
     link.base(sel.length ? rowsHighlight(lv, sel, { dim: true }) : filterHighlight(), { frame: sel.length > 1 || (!sel.length && st.filters.length > 0) });
     table?.setSelected(st.sel);
     selRow.innerHTML = st.sel ? `<span class="cn-fchip">${int(st.sel.size)} selected on the chart<button type="button" data-clear-sel aria-label="Clear the selection">✕</button></span>${frameBtn()}
-      <label class="cn-check"><input type="checkbox" data-only${st.onlySel ? " checked" : ""}> Only show the selection</label>` : `<span class="cn-note">Tip: drag across the chart below to select a group.</span>`;
+      <label class="cn-check"><input type="checkbox" data-only${st.onlySel ? " checked" : ""}> Only show the selection</label>` : `<span class="cn-note">Tip: draw a box on the chart below, with the mouse or a finger, to select a group of places.</span>`;
     refreshRows();
     updateSummary();
   }

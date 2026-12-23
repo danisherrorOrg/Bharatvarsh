@@ -12,12 +12,19 @@
 import { esc } from "../format.js";
 import { icon } from "./icon.js";
 import { refocus } from "./infoPanel.js";
+import { pick } from "../i18n/index.js";
 import { pickPlace } from "../app/searchIndex.js";
 import { fillNear } from "./nearHtml.js";
+import { textScale } from "./bigText.js";
+import { LABEL_FONT } from "../world.js";
 import { installRegions } from "../app/regionCards.js";
 
 // Wikidata's own redirect from an item to its article: https://www.wikidata.org/wiki/Special:GoToLinkedPage
-const wikipediaUrl = (q) => `https://www.wikidata.org/wiki/Special:GoToLinkedPage/enwiki/${q}`;
+// It takes several wikis and opens the first that has an article (getArguments in SpecialGoToLinkedPage.php of
+// https://github.com/wikimedia/mediawiki-extensions-Wikibase): in Hindi the Hindi article, else the English one.
+const wikipediaUrl = (q) => `https://www.wikidata.org/wiki/Special:GoToLinkedPage/${pick("enwiki", "hiwiki,enwiki")}/${q}`;
+let ruler = null;
+const nameWidth = (name) => { ruler ??= document.createElement("canvas").getContext("2d"); ruler.font = `600 15px ${LABEL_FONT}`; return ruler.measureText(name).width; };
 const isQ = (q) => /^Q\d+$/.test(q || "");
 
 export function initSiteCard(app, { visibleArea, flyTo, openDistrict, near, mapsUrl, cite }) {
@@ -58,10 +65,22 @@ export function initSiteCard(app, { visibleArea, flyTo, openDistrict, near, maps
       ctx.arc(0, -22, 4.2, 0, Math.PI * 2);
       ctx.fillStyle = "#3a2508";
       ctx.fill();
+      // Its name beside it, on the left where the right edge of the map is near.
+      const z = textScale(), left = x + 20 + open.labelW * z > cam.w;
+      ctx.font = `600 ${15 * z}px ${LABEL_FONT}`;
+      ctx.textAlign = left ? "right" : "left";
+      ctx.textBaseline = "middle";
+      ctx.lineJoin = "round";
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = "rgba(10,10,14,.85)";
+      ctx.strokeText(open.name, left ? -16 : 16, -21);
+      ctx.fillStyle = "#ffe9b0";
+      ctx.fillText(open.name, left ? -16 : 16, -21);
     },
   });
 
-  const link = (l) => `<a class="btn sc-btn" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} <span aria-hidden="true">↗</span></a>`;
+  const inEnglish = (l) => /^https:\/\/en\.wikipedia\.org/.test(l.url) && pick("", " (अंग्रेज़ी)");
+  const link = (l) => `<a class="btn sc-btn" href="${esc(l.url)}"${l.title ? ` title="${esc(l.title)}"` : ""} target="_blank" rel="noopener">${esc(inEnglish(l) ? `विकिपीडिया${inEnglish(l)}` : l.label)} <span aria-hidden="true">↗</span></a>`;
 
   function show(layer, item, { focus = false } = {}) {
     let info = null, html = null;
@@ -74,7 +93,7 @@ export function initSiteCard(app, { visibleArea, flyTo, openDistrict, near, maps
     if (!info || !html) return false;
     const links = [...(info.links || [])];
     if (isQ(info.wikidata)) {
-      if (info.wikipedia) links.unshift({ label: "Wikipedia", url: wikipediaUrl(info.wikidata) });
+      if (info.wikipedia) links.unshift({ label: "Wikipedia", url: wikipediaUrl(info.wikidata), title: pick("", "हिंदी लेख; जहां वह नहीं है, वहां अंग्रेज़ी") });
       links.push({ label: "Wikidata", url: `https://www.wikidata.org/wiki/${info.wikidata}` });
     }
     if (mapsUrl) links.push({ label: "Google Maps", url: mapsUrl(info.x, info.y) });
@@ -97,7 +116,7 @@ export function initSiteCard(app, { visibleArea, flyTo, openDistrict, near, maps
     // The tooltip's hint to click says nothing once the card is open.
     const text = html.replace(/<br>\s*<span class="muted">Click [^<]*<\/span>/g, "");
     if (!open) restore = document.activeElement;
-    open = { layer: layer.id, item, info, name: "", src: layer };
+    open = { layer: layer.id, item, info, name: "", labelW: 0, src: layer };
     el.innerHTML = `<div class="cp-bar"><span class="cp-bar-name" aria-hidden="true"></span><button type="button" class="icon-btn sc-close" aria-label="${matchMedia("(pointer: coarse)").matches ? "Close the card" : "Close the card (Esc)"}">${icon("close", "✕", { size: 12 })}</button></div>
       <div class="sc-text">${text}</div>
       <div class="sc-row">${actions.map((a, k) => `<button type="button" class="btn sc-btn" data-a="${k}">${icon(a.icon, "•", { size: 14 })}${esc(a.label)}</button>`).join("")}
@@ -106,6 +125,7 @@ export function initSiteCard(app, { visibleArea, flyTo, openDistrict, near, maps
     el.querySelector(".sc-close").onclick = () => close();
     const name = el.querySelector(".sc-text b")?.textContent || "Place";
     open.name = name;
+    open.labelW = nameWidth(name);
     el.querySelector(".cp-bar-name").textContent = name;
     el.scrollTop = 0;
     el.classList.remove("scrolled");
@@ -115,9 +135,11 @@ export function initSiteCard(app, { visibleArea, flyTo, openDistrict, near, maps
     if (focus) el.querySelector(".sc-close").focus({ preventScroll: true });
     app.emit("site", name); // read out by name (main.js)
     // Keep the place clear of the card and of the panels.
-    const [sx, sy] = app.cam.toScreen(info.x, info.y), a = visibleArea(), r = el.getBoundingClientRect();
+    // (while the map is still flying there: where it will stand when the map lands)
+    const { cam } = app, f = cam.flight;
+    const [sx, sy] = f ? [(info.x - f.x1) * f.s1 + cam.w / 2, (info.y - f.y1) * f.s1 + cam.h / 2] : cam.toScreen(info.x, info.y), a = visibleArea(), r = el.getBoundingClientRect();
     const under = sx > r.left - 24 && sx < r.right + 24 && sy > r.top - 24 && sy < r.bottom + 24;
-    if (!info.ring && !app.cam.flight && (under || sx < a.x0 + 20 || sx > a.x1 - 20 || sy < a.y0 + 20 || sy > a.y1 - 20)) flyTo(info.x, info.y);
+    if (!info.ring && (under || sx < a.x0 + 20 || sx > a.x1 - 20 || sy < a.y0 + 20 || sy > a.y1 - 20)) flyTo(info.x, info.y, f?.s1);
     app.hash.update();
     app.requestDraw();
     return true;
@@ -153,7 +175,7 @@ export function initSiteCard(app, { visibleArea, flyTo, openDistrict, near, maps
     tooltip(it) {
       const t = types.get(it.type) || {}, state = app.w.raw.states.find((s) => s.abbr === it.state)?.name;
       return [`<b>${esc(it.name || t.name)}</b>`, `<span class="muted">${esc(t.name || "")}</span>`,
-        it.value != null ? `${it.value.toLocaleString("en-IN")} ${esc(t.unit || "")}` : "", it.detail ? esc(it.detail) : "", state ? esc(state) : ""].filter(Boolean).join("<br>");
+        it.value != null ? `${it.value.toLocaleString("en-IN")} ${esc(t.unit || "")}${t.source === "wri_gppd" ? ` <span class="muted">${pick("in 2019", "2019 में")}</span>` : ""}` : "", it.detail ? esc(it.detail) : "", state ? esc(state) : ""].filter(Boolean).join("<br>");
     },
   };
 

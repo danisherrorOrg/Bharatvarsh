@@ -5,8 +5,9 @@ import { esc, int } from "../../format.js";
 import { LABEL_FONT } from "../../world.js";
 import { PRIO, weight } from "../../render/labels.js";
 import { RANGES } from "../../app/regionCards.js";
-import { lang, placeOf } from "../../i18n/index.js";
+import { lang, pick, placeOf } from "../../i18n/index.js";
 import { lazyData } from "../lazy.js";
+import { passFact } from "./passFacts.js";
 import { createMountains } from "./model.js";
 import * as view3d from "./view3d.js";
 
@@ -18,6 +19,8 @@ function tip(p, stateName, has3d) {
   const lines = [`<b>${esc(placeOf(p.id, p.name))}</b> ${muted(p.kind === "peak" ? "Peak" : "Mountain pass")}`];
   if (p.elev_m != null) lines.push(`<b>${int(p.elev_m)} m</b> ${muted(`(${ft(p.elev_m)} ft)`)}`);
   else lines.push(muted("no height in the data"));
+  const joins = p.kind === "pass" && passFact(p);
+  if (joins) lines.push(esc(pick(...joins)));
   if (stateName) lines.push(esc(stateName));
   lines.push(muted("Wikidata"));
   if (has3d) lines.push(muted("Click to see it in 3D"));

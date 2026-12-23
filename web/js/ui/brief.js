@@ -3,8 +3,8 @@ import { esc, int } from "../format.js";
 import { pick, placeName } from "../i18n/index.js";
 import { icon } from "./icon.js";
 
-const SHORT = pick({ census2011_pca: "Census", census2011_hl: "Census (houses)", census2011_c16: "Census C-16", census2011_b04: "Census B-04", nfhs5_districts: "NFHS-5", niti_mpi: "NITI Aayog MPI", population_projections: "NCP/MoHFW projections", rbi_gsdp: "RBI", des_apy: "DES, Min. of Agriculture" },
-{ census2011_pca: "जनगणना", census2011_hl: "जनगणना (घर)", census2011_c16: "जनगणना C-16", census2011_b04: "जनगणना B-04", nfhs5_districts: "NFHS-5", niti_mpi: "नीति आयोग MPI", population_projections: "NCP/MoHFW अनुमान", rbi_gsdp: "RBI", des_apy: "DES, कृषि मंत्रालय" });
+const SHORT = pick({ census2011_pca: "Census", census2011_hl: "Census (houses)", census2011_c16: "Census C-16", census2011_b04: "Census B-04", nfhs5_districts: "NFHS-5", niti_mpi: "NITI Aayog MPI", population_projections: "NCP/MoHFW projections", rbi_gsdp: "RBI", des_apy: "DES, Min. of Agriculture", cea_installed: "CEA" },
+{ census2011_pca: "जनगणना", census2011_hl: "जनगणना (घर)", census2011_c16: "जनगणना C-16", census2011_b04: "जनगणना B-04", nfhs5_districts: "NFHS-5", niti_mpi: "नीति आयोग MPI", population_projections: "NCP/MoHFW अनुमान", rbi_gsdp: "RBI", des_apy: "DES, कृषि मंत्रालय", cea_installed: "CEA" });
 
 /** Opens a white page over the map, to print or save as PDF. `bar` is the HTML of more controls beside its buttons. Returns the page. */
 export function printPage(label, html, bar = "") {
@@ -42,7 +42,7 @@ export function printPage(label, html, bar = "") {
 
 /**
  * spec: {kind: "district"|"state", name, state (its state's name, for a district), facts: [{group, rows}] (ui/facts.js), places: [{group, total, items}],
- *        notes: [text], url}. The rows of a district also hold its state's figure, India's and its rank in the state.
+ *        neighbours: {heads: [text], rows: [{name, cells: [text]}]} or null, notes: [text], url}. The rows of a district also hold its state's figure, India's and its rank in the state.
  */
 export function openBrief(spec) {
   const has = (k) => spec.facts.some((g) => g.rows.some((r) => r[k] != null)), india = has("india"), state = has("state"), rank = has("rank");
@@ -55,10 +55,16 @@ export function openBrief(spec) {
     return wide && !/^[\d₹]/.test(r.value) ? `<td class="v" colspan="${extra + 1}">${v}</td>`
       : `<td class="v">${v}</td>${state ? `<td class="c">${esc(r.state ?? "")}</td>` : ""}${india ? `<td class="c">${esc(r.india ?? "")}</td>` : ""}${rank ? `<td class="c">${r.rank ? `${r.rank.n} / ${r.rank.of}` : ""}</td>` : ""}`;
   };
+  // Every section has the same columns at the same places, so their heads stand once, over the first.
+  const cols = `<colgroup><col class="w-l"><col class="w-v">${state ? "<col>" : ""}${india ? "<col>" : ""}${rank ? "<col>" : ""}<col class="w-s"></colgroup>`;
+  const near = spec.neighbours?.rows.length > 1 ? `<section><h2>${pick("Beside its neighbours", "पड़ोसी ज़िलों के साथ")}</h2><table class="br-near"><thead><tr><th></th>${spec.neighbours.heads.map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead>
+    <tbody>${spec.neighbours.rows.map((r, i) => `<tr><th scope="row">${i ? "" : "<b>"}${esc(placeName(r.name))}${i ? "" : "</b>"}</th>${r.cells.map((c) => `<td class="c">${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></section>` : "";
+  const today = new Date().toLocaleDateString(pick("en-IN", "hi-IN-u-nu-latn"), { day: "numeric", month: "long", year: "numeric" });
   const rankNote = rank ? `<p>${pick(`Rank: among the ${of} districts of ${spec.state}; 1 is the highest figure, not always the best.`, `स्थान: ${placeName(spec.state)} के ${of} ज़िलों में; 1 सबसे बड़ा आंकड़ा है, हमेशा सबसे अच्छा नहीं।`)}</p>` : "";
-  printPage(pick(`Brief: ${spec.name}`, `एक पन्ना: ${placeName(spec.name)}`), `<article class="br-page"><header><small>${title}</small><h1>${esc(placeName(spec.name))}</h1>${spec.state ? `<p>${esc(placeName(spec.state))}</p>` : ""}</header>
-    <div class="br-cols">${spec.facts.map((g) => `<section><h2>${esc(g.group)}</h2><table>${extra ? head : ""}<tbody>${g.rows.map((r) => `<tr><th scope="row">${esc(r.label)}</th>
+  printPage(pick(`Brief: ${spec.name}`, `एक पन्ना: ${placeName(spec.name)}`), `<article class="br-page"><header><small>${title}</small><h1>${esc(placeName(spec.name))}</h1>${spec.state ? `<p>${esc(placeName(spec.state))}</p>` : ""}<p class="br-date">${pick(`Made on ${today}`, `बनाने की तारीख़: ${today}`)}</p></header>
+    <div class="br-cols">${spec.facts.map((g, i) => `<section><h2>${esc(g.group)}</h2><table class="br-even">${cols}${extra && !i ? head : ""}<tbody>${g.rows.map((r) => `<tr><th scope="row">${esc(r.label)}</th>
       ${cells(r)}<td class="s">${esc([r.year, SHORT[r.source] || r.source].filter(Boolean).join(", "))}</td></tr>`).join("")}</tbody></table></section>`).join("")}
-    ${spec.places?.length ? `<section><h2>What is here</h2><table><tbody>${spec.places.map((g) => `<tr><th scope="row">${esc(g.group)}</th><td class="v">${int(g.total)}</td><td>${esc(g.items.map((e) => placeName(e.name)).join(", "))}</td></tr>`).join("")}</tbody></table></section>` : ""}</div>
+    ${near}${spec.places?.length ? `<section><h2>What is here</h2><table><tbody>${spec.places.map((g) => `<tr><th scope="row">${esc(g.group)}</th><td class="v">${int(g.total)}</td><td>${esc(g.items.map((e) => placeName(e.name)).join(", "))}</td></tr>`).join("")}</tbody></table></section>` : ""}</div>
+    <section class="br-notes"><h2>${pick("Your notes", "आपके नोट")}</h2><i></i><i></i><i></i><i></i></section>
     <footer>${rankNote}${spec.notes.map((n) => `<p>${esc(n)}</p>`).join("")}<p data-en>${esc(spec.url)}</p></footer></article>`);
 }

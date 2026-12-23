@@ -16,7 +16,7 @@ class CanalsJs(unittest.TestCase):
         self.assertEqual(got["canalMinRpx"], [0, 16])  # the longest from far out
         self.assertEqual(got["bbox"], [0, 0, 100, 0])
         self.assertEqual((got["nearFar"], got["nearClose"]), (None, "Short Canal"))  # not hovered before it is drawn
-        self.assertEqual(got["fallsAt8"], ["n1", "n2"])  # the first dozen from a hex radius of 8 px
+        self.assertEqual(got["fallsAt8"], ["n1"])  # the well-known ones from a hex radius of 8 px
         self.assertEqual(got["fallsAt7"], [])
 
 

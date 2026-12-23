@@ -30,12 +30,48 @@ BY_HAND = {
     ("Mumbai", "IN-MH"): "मुंबई शहर", ("Hnahthial", "IN-MZ"): "ह्नाथियाल",
     ("Khawzawl", "IN-MZ"): "खॉज़ॉल", ("Saitual", "IN-MZ"): "सैतुअल", ("Mahe", "IN-PY"): "माहे", ("Yanam", "IN-PY"): "यानम",
     ("Ganganagar", "IN-RJ"): "श्रीगंगानगर", ("Jayashankar", "IN-TS"): "जयशंकर भूपालपल्ली", ("Komaram Bheem", "IN-TS"): "कोमरम भीम आसिफ़ाबाद",
+    # Wikidata's label is another language's spelling, an older name, or has the word "district" in it.
+    ("Sehore", "IN-MP"): "सीहोर", ("Dhar", "IN-MP"): "धार", ("Kamle", "IN-AR"): "कामले", ("Hailakandi", "IN-AS"): "हैलाकांदी", ("Darrang", "IN-AS"): "दरांग",
+    ("Dima Hasao", "IN-AS"): "दीमा हसाओ", ("Balrampur", "IN-CG"): "बलरामपुर-रामानुजगंज", ("Kabeerdham", "IN-CG"): "कबीरधाम", ("Amethi", "IN-UP"): "अमेठी",
+    ("Pilibhit", "IN-UP"): "पीलीभीत", ("Bathinda", "IN-PB"): "बठिंडा", ("Dhaulpur", "IN-RJ"): "धौलपुर", ("Thanjavur", "IN-TN"): "तंजावुर",
+    ("Kancheepuram", "IN-TN"): "कांचीपुरम", ("Chengalputtu", "IN-TN"): "चेंगलपट्टु", ("Wayanad", "IN-KL"): "वायनाड", ("Lohardaga", "IN-JH"): "लोहरदगा",
+    ("Raigarh", "IN-CG"): "रायगढ़", ("Dadra & Nagar Haveli", "IN-DH"): "दादरा और नगर हवेली",
 }
 BY_HAND.update({(name, state): hi for (state, _), (name, hi) in RENAMED.items()})
 # Wikidata gives the caves near Vidisha the Hindi name of the caves near Bhubaneswar, and those only half of theirs.
 PLACES_BY_HAND = {
     "Q4250472": "उदयगिरि गुफाएं, विदिशा",  # https://en.wikipedia.org/wiki/Udayagiri_Caves
     "Q3536413": "उदयगिरि और खंडगिरि गुफाएं",  # https://en.wikipedia.org/wiki/Udayagiri_and_Khandagiri_Caves
+    # Names Wikidata has in part ("गंगोत्री" for its temple), misspelt or not at all.
+    "Q105226862": "कोलार बांध",
+    "Q6427062": "कोलार बांध",
+    "Q5101315": "चिंतामन गणेश मंदिर",
+    "Q129900205": "गोपाल मंदिर",
+    "Q31345903": "गोपाल मंदिर, झाबुआ",
+    "Q6374068": "कसबा गणपति मंदिर",
+    "Q818612": "गंगोत्री मंदिर",
+    "Q222267": "भगवती अम्मन मंदिर, कन्याकुमारी",
+    "Q2286867": "ज्वाला जी मंदिर, ज्वालामुखी",
+    "Q3630554": "तुंगनाथ",
+    "Q455167": "अमरनाथ मंदिर",
+    "Q3380656": "रामप्पा मंदिर",
+    "Q2502406": "विरुपाक्ष मंदिर",
+    "Q4955510": "ब्रह्मा मंदिर, पुष्कर",
+    "Q1801200": "लक्ष्मण मंदिर",
+    "Q3517561": "होयसलेश्वर मंदिर",
+    "Q3595240": "महालक्ष्मी मंदिर",
+    "Q6774201": "मार्तंड सूर्य मंदिर",
+    "Q14565670": "रामनाथस्वामी मंदिर, रामेश्वरम",
+    "Q1268294": "द्वारकाधीश मंदिर",
+    "Q2723631": "शनि शिंगणापुर",
+    "Q9375937": "तिरुमला वेंकटेश्वर मंदिर",
+    "Q535970": "कालीघाट काली मंदिर",
+    "Q611371": "वैष्णो देवी मंदिर",
+    "Q2721992": "महाकालेश्वर ज्योतिर्लिंग",
+    "Q2767976": "मल्लिकार्जुन मंदिर, श्रीशैलम",
+    "Q5101323": "चिंतामणि मंदिर, थेऊर",
+    "Q15646113": "काल भैरव मंदिर",
+    "Q30593549": "सीहोर रेलवे स्टेशन",
 }
 CITY_KM = 15.0  # a GeoNames place of the city's name this near it is the city
 # Known names: `check` fails when one is lost or wrong. (list, key: a district and its state, else the id or the name)

@@ -11,7 +11,7 @@ export function setup(app, { opened }) {
   const w = app.w, { states, owner } = w.raw, g = w.grid;
   const show = { names: true, rivers: false, key: true };
   let state = null; // an index into world.json states, or null: India
-  let rivers = null; // the long rivers, once asked for (5 MB)
+  let rivers = null; // {india, state}: the long rivers, once asked for (5 MB)
 
   /** The page's own content, for `state` and the rivers if they are on. */
   function page() {
@@ -19,7 +19,12 @@ export function setup(app, { opened }) {
     // The size of the marks: a state is drawn larger than India, so its marks are fewer km; at 0.56 the circles of two hexes side by side still fit.
     const k = state == null ? 1 : Math.max(0.16, Math.min(0.56, Math.max(m.box[2], m.box[3]) / 1800));
     const inside = (x, y) => { const c = g.cellAt(x, y); return c >= 0 && (state == null ? owner[c] >= 0 : owner[c] === state); };
-    const water = show.rivers && rivers ? riverMap(rivers, inside, { taken: m.places, gap: 130 * k, min: state == null ? 100 : 40 }) : { path: "", marks: [] };
+    const course = (min) => riverMap(rivers[state == null ? "india" : "state"], inside, { taken: m.places, gap: 130 * k, min, max: state == null ? Infinity : 12 });
+    let water = { path: "", marks: [] };
+    if (show.rivers && rivers) {
+      water = course(state == null ? 100 : 40);
+      if (!water.marks.length) water = course(10); // Delhi has only a short stretch of the Yamuna
+    }
     const px = (v) => (v * k).toFixed(1);
     const mark = (p, shape) => `<g>${shape}<text x="${p.x}" y="${(p.y + 11 * k).toFixed(1)}" font-size="${px(32)}">${p.number}</text></g>`;
     const text = (p) => (p.number != null ? mark(p, `<circle cx="${p.x}" cy="${p.y}" r="${px(26)}" fill="#fff" stroke="#333" stroke-width="${px(2)}"/>`)
@@ -34,6 +39,7 @@ export function setup(app, { opened }) {
         <g class="pm-names">${m.places.map(text).join("")}</g><g class="pm-rivers-n">${water.marks.map(square).join("")}</g></svg>
       ${key(state == null ? pick("Small states and territories (circles)", "छोटे राज्य और केंद्र शासित प्रदेश (गोले)") : pick("Districts (circles)", "ज़िले (गोले)"), "pm-names", numbered)}
       ${key(pick("Rivers (squares)", "नदियां (चौकोर)"), "pm-rivers-n", water.marks)}
+      ${show.rivers && rivers && !water.marks.length ? `<p class="pm-none">${pick(`${esc(name)} has no river long enough for this map.`, `${esc(name)} में इस नक्शे के लायक कोई लंबी नदी नहीं है।`)}</p>` : ""}
       <footer>${m.left.length ? `<p>${pick("Too small for this map:", "इस नक्शे के लिए बहुत छोटे:")} ${m.left.map((n) => esc(placeName(n))).join(", ")}.</p>` : ""}<p>${
         state == null ? pick("India's official boundary, drawn on hexagons 32 km across; borders of 2021. Very small territories are not to scale or are left out.",
           "भारत की आधिकारिक सीमा, 32 किमी चौड़े षट्भुजों पर; 2021 की सीमाएं। बहुत छोटे क्षेत्र पैमाने पर नहीं हैं या छूट गए हैं।")
@@ -63,9 +69,9 @@ export function setup(app, { opened }) {
       c.onchange = async () => {
         show[c.dataset.show] = c.checked;
         if (c.dataset.show === "rivers" && c.checked && !rivers) {
-          // The rivers of 500 km and more, from the same file as the map's own.
+          // From the same file as the map's own rivers.
           const file = await app.loadData("waters");
-          if (file) rivers = bigRivers(file);
+          if (file) rivers = { india: bigRivers(file), state: bigRivers(file, 60) }; // a state's own rivers are shorter: the Periyar, the Pamba
           else { c.checked = show.rivers = false; app.ui.toast?.(pick("The rivers could not be loaded. Try again.", "नदियां लोड नहीं हुईं। फिर कोशिश करें।")); }
         }
         draw();

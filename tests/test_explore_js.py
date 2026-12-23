@@ -65,6 +65,18 @@ class ExploreJs(unittest.TestCase):
         self.assertEqual(head, "\ufeffGroup,Figure,Unit,Delhi,Delhi: year,Delhi: estimate,Pune,Pune: year,Pune: estimate,Source")
         self.assertEqual((row, end), ('People,"Growth, total",%,0,2011,,,,,Census', ""))
 
+        # A district beside a state keeps every row, None where one of them has no figure (and 0 stays 0).
+        self.assertEqual(c["rows"], [["st_share", 0, 0.2], ["crop_rice", 0.1, 0.3], ["gdp", None, 5]])
+        added = c["added"]["values"]
+        self.assertAlmostEqual(added["crop_rice"], 0.2)  # weighted by the hectares
+        self.assertAlmostEqual(added["decadal_growth"], 310 / 300 - 1)
+        self.assertIsNone(added["crop_wheat"])
+        self.assertEqual((added["crops_area"], c["added"]["cropYears"]), (40, "2019-20 – 2022-23"))
+        self.assertEqual(c["start"], [["d:1", "d:2"], ["c:1", "c:3"], ["s:1"], []])
+
+    def test_a_short_citation(self):
+        self.assertEqual(self.got["short"], "Pune (Bharatvarsh, 2026), u")
+
     def test_the_sources_of_a_card(self):
         for card in ("state", "district", "city"):
             with self.subTest(card):
