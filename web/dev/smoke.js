@@ -38,8 +38,8 @@ const TESTS = {
     p.win.location.hash = `state=IN-RJ&lens=literacy&district=${p.app.w.raw.counties[k].code}`;
     await until("Jaipur's card", () => /jaipur/i.test(p.text("#city-panel h2")));
     await until("the lens in its head", () => /75\.5%|76%/.test(p.$(".cp-lens")?.innerText));
-    p.$("[data-here]").scrollIntoView();
-    await until("what is there", () => /Railway stations/.test(p.$("[data-here]")?.innerText));
+    // Again and again: the page of a frame beside this one may scroll it away.
+    await until("what is there", () => { p.$("[data-here]").scrollIntoView(); return /Railway stations/.test(p.$("[data-here]").innerText); });
     assert(p.$("#city-panel .cp-close").getBoundingClientRect().top < 200, "the close button scrolled away");
     return p;
   },
