@@ -1,5 +1,5 @@
-// Hindi for the interface, keyed by the English text exactly as the page shows it (i18n/index.js). Written by hand. What is
-// not here stays English: the Almanac, the advisors' long notes, the lens descriptions, and most names of districts and sites.
+// Hindi for the interface, keyed by the English text exactly as the page shows it (i18n/index.js). Written by hand. The longer
+// texts and names are in lenses.hi.js, notes.hi.js, pedia.hi.js and places.hi.js. What is in none of them stays English.
 export const UI_HI = {
   // top bar
   "people, 2011": "लोग, 2011", "farm workers": "खेती में कामगार", "industry workers": "उद्योग में कामगार", "GDP of the states": "राज्यों की GDP",
@@ -248,7 +248,7 @@ export const UI_HI = {
   "○ An open ring is an estimate: borders changed since 2011, or the figure is the parent district's.": "○ खाली घेरा अनुमान है: 2011 के बाद सीमाएं बदलीं, या आंकड़ा मूल ज़िले का है।",
   "Columns marked ≈ are estimates or projections; pick one to read how it is made.": "≈ वाले कॉलम अनुमान हैं; कैसे बने, यह पढ़ने के लिए कॉलम चुनें।",
   "Columns are of different years: point at a column's heading or a value to see its year. Workers are counted where they live.": "कॉलम अलग-अलग वर्षों के हैं: वर्ष देखने के लिए शीर्षक या मान पर जाएं। कामगार वहां गिने गए हैं जहां वे रहते हैं।",
-  "All sources, files and checksums in the Almanac": "सभी स्रोत और फ़ाइलें पंचांग में",
+  "All sources, files and checksums in the Almanac": "सभी स्रोत और फ़ाइलें ज्ञानकोश में",
   "The workers are the census's own count. GSDP ≈ is the state's, shared out by people: no district figure is published.": "कामगार जनगणना की अपनी गिनती हैं। जीएसडीपी ≈ राज्य का है, लोगों के हिसाब से बांटा हुआ: ज़िले का कोई आंकड़ा प्रकाशित नहीं है।",
   "Sources: Census of India 2011 (houses: 2010), NFHS-5, NITI Aayog MPI 2023, DES crop statistics. Districts as they were in 2021: states have made new ones since.": "स्रोत: भारत की जनगणना 2011 (घर: 2010), NFHS-5, नीति आयोग MPI 2023, DES फ़सल आंकड़े। ज़िले 2021 के हैं: राज्यों ने उसके बाद नए बनाए हैं।",
   "What the city specialises in, against the rest of urban India, is in the City View.": "बाकी शहरी भारत के मुकाबले शहर की ख़ासियत शहर दृश्य में है।",
@@ -287,12 +287,24 @@ export const UI_HI = {
 
 // Texts with a name or a number in them: [pattern, (match, name) → Hindi]; name(s) gives a place's Hindi name if there is one.
 const STYLES_HI = {
+  "Tamil architecture": "तमिल वास्तुकला", "Buddhist architecture": "बौद्ध वास्तुकला", "Gothic architecture": "गॉथिक वास्तुकला", "rock-cut architecture": "शैलकृत वास्तुकला", "baroque architecture": "बारोक वास्तुकला",
+  "architecture of Kerala": "केरल वास्तुकला", "colonial architecture": "औपनिवेशिक वास्तुकला", "Portuguese colonial architecture": "पुर्तगाली औपनिवेशिक वास्तुकला", "Victorian architecture": "विक्टोरियन वास्तुकला",
+  "Tughlaq architecture style": "तुग़लक़ वास्तुकला", "Deccani architecture style": "दक्कनी वास्तुकला", "Rajasthani architecture style": "राजस्थानी वास्तुकला", "Bengal Sultanate architecture style": "बंगाल सल्तनत वास्तुकला",
   "Islamic architecture": "इस्लामी वास्तुकला", "Mughal architecture": "मुग़ल वास्तुकला", "Indo-Islamic architecture": "हिंद-इस्लामी वास्तुकला", "Dravidian architecture": "द्रविड़ वास्तुकला",
   "Hindu temple architecture": "हिंदू मंदिर वास्तुकला", "Hoysala architecture": "होयसल वास्तुकला", "Rajput architecture": "राजपूत वास्तुकला", "Gothic Revival": "गॉथिक पुनरुत्थान", "Gothic Revival architecture": "गॉथिक पुनरुत्थान वास्तुकला",
   "Indo-Saracenic Revival architecture": "हिंद-सारासेनिक वास्तुकला", "Indo-Saracenic architecture": "हिंद-सारासेनिक वास्तुकला", "Vijayanagara architecture": "विजयनगर वास्तुकला", "Kerala architecture": "केरल वास्तुकला",
   "Chola architecture": "चोल वास्तुकला", "Western Chalukya architecture": "पश्चिमी चालुक्य वास्तुकला", "Badami Chalukya architecture": "बादामी चालुक्य वास्तुकला", "Baroque architecture": "बारोक वास्तुकला", "Nagara architecture": "नागर वास्तुकला",
   "Māru-Gurjara architecture": "मारू-गुर्जर वास्तुकला", "Sikh architecture": "सिख वास्तुकला", "Kalinga architecture": "कलिंग वास्तुकला", "Neoclassical architecture": "नवशास्त्रीय वास्तुकला",
 };
+const MINED_HI = { uranium: "यूरेनियम", gold: "सोने", copper: "तांबे", "lead- and zinc": "सीसे और जस्ते", chromite: "क्रोमाइट", bauxite: "बॉक्साइट", manganese: "मैंगनीज़", "iron-ore": "लौह अयस्क" };
+const PLANTS_HI = {
+  "major integrated steel plants (SAIL, RINL, NMDC, Tata Steel, JSW, Jindal Steel, AM/NS India)": "एक बड़ा एकीकृत इस्पात संयंत्र (SAIL, RINL, NMDC, टाटा स्टील, JSW, जिंदल स्टील, AM/NS इंडिया)",
+  "major car assembly plants": "एक बड़ा कार कारख़ाना", "major cement-making towns (several works may stand around one town)": "एक बड़ा सीमेंट नगर (एक नगर के आसपास कई कारख़ाने हो सकते हैं)",
+  "major textile, knitwear and silk-weaving centres (thousands of mills and looms, not one factory)": "कपड़े, होज़री और रेशम की बुनाई का एक बड़ा केंद्र (हज़ारों मिलें और करघे, एक कारख़ाना नहीं)",
+};
+const AREAS_HI = { "tiger reserves": "बाघ अभयारण्य", "national parks": "राष्ट्रीय उद्यान", "wildlife sanctuaries": "वन्यजीव अभयारण्य", "biosphere reserves": "जैवमंडल अभयारण्य", "elephant reserves": "हाथी अभयारण्य",
+  "conservation reserves": "संरक्षण रिज़र्व", "community reserves": "सामुदायिक रिज़र्व" };
+export const gsdpYear = (s) => { const y = /GSDP (\d{4}-\d\d)/.exec(s); return y ? `, ${y[1]}` : ""; };
 export const PATTERNS_HI = [
   [/^(.+) district$/, (m, name) => `${name(m[1])} ज़िला`],
   [/^Click to open (.+)$/, (m, name) => `${name(m[1])} खोलने के लिए क्लिक करें`],
@@ -309,12 +321,12 @@ export const PATTERNS_HI = [
   [/^since (\d{4})$/, (m) => `${m[1]} से`],
   [/^people \((\d{4})\) · ([\d,]+) main workers(?: ·)?$/, (m) => `लोग (${m[1]}) · ${m[2]} मुख्य कामगार`],
   [/^([\d.,]+ \S+) people$/, (m) => `${m[1]} लोग`],
-  // when a site was begun, its style and its founder (heritage/model.js builtText); names of people stay as Wikidata has them
-  [/^(?:Begun or built |founded by |[A-Z][\w-]+(?: [\w-]+)* architecture).*$/, (m) => m[0].split(" · ").map((x) => {
+  // when a site was begun, its style and its founder (heritage/model.js builtText)
+  [/^(?:Begun or built |founded by |[A-Z][\w-]+(?: [\w-]+)* architecture).*$/, (m, name) => m[0].split(" · ").map((x) => {
     const c = /^Begun or built in the (\d+)(?:st|nd|rd|th) century$/.exec(x);
     if (c) return `${c[1]}वीं सदी में शुरू या बना`;
     if (x.startsWith("Begun or built ")) return `${x.slice(15)} में शुरू या बना`;
-    if (x.startsWith("founded by ")) return `संस्थापक: ${x.slice(11).replace(" and ", ", ")}`;
+    if (x.startsWith("founded by ")) return `संस्थापक: ${x.slice(11).split(" and ").map(name).join(", ")}`;
     return x.split(", ").map((k) => STYLES_HI[k] || k).join(", ");
   }).join(" · ")],
   [/^(?:commissioned (\d+))?(?:; )?(?:generated ([\d,.]+) GWh in (\d+))?$/, (m) => [m[1] && `${m[1]} में चालू`, m[2] && `${m[3]} में ${m[2]} GWh बिजली बनाई`].filter(Boolean).join("; ")],
@@ -329,4 +341,97 @@ export const PATTERNS_HI = [
   [/^([\d.]+%) live in towns$/, (m) => `${m[1]} शहरों में रहते हैं`],
   [/^(.+) main workers, ([\d.]+%) of residents$/, (m) => `${m[1]} मुख्य कामगार, निवासियों का ${m[2]}`],
   [/^(\S+) people$/, (m) => `${m[1]} लोग`],
+  // the longer notes (notes.hi.js); hi(text) is null for a text that is not known, and then the pattern does not apply
+  [/^(.+), share of households \(institutional households excluded\) in the Houselisting and Housing Census, April–September 2010\.$/, (m, name, hi) => hi(m[1]) && `${hi(m[1])}, घरों में हिस्सा (संस्थागत घर छोड़कर), मकान गणना, अप्रैल–सितंबर 2010।`],
+  [/^(.+), NFHS-5 district fact sheet \(survey of 2019–21; sample estimate\)\.$/, (m, name, hi) => hi(m[1]) && `${hi(m[1])}, NFHS-5 ज़िला तथ्य पत्र (सर्वेक्षण 2019–21; नमूने का अनुमान)।`],
+  [/^(.+), averaged over the hex samples that fall in the district \(each hex's share counted once per sample\)\.$/, (m, name, hi) => hi(m[1]) && `${hi(m[1])}, ज़िले में पड़ने वाले षट्भुज नमूनों का औसत (हर नमूने पर षट्भुज का हिस्सा एक बार गिना गया)।`],
+  [/^(.+) \(ESA WorldCover 2021, mean over the state's hexes\)\.$/, (m, name, hi) => hi(m[1]) && `${hi(m[1])} (ESA WorldCover 2021, राज्य के षट्भुजों का औसत)।`],
+  [/^(.+) share of people, 2011\.$/, (m, name, hi) => hi(m[1]) && `लोगों में हिस्सा: ${hi(m[1])}, 2011।`],
+  [/^(.+): share of (main workers by industry|people by age|people aged 25 and above by highest level) \(.*\) \(Census of India 2011 \(B-04, C-14 City, C-08 City\)\)\.$/, (m, name, hi) => hi(m[1]) && `${hi(m[1])}: ${{
+    "main workers by industry": "उद्योग के अनुसार मुख्य कामगारों में हिस्सा (जनगणना 2011 B-04, शहर के ज़िलों का मेल, ≈)", "people by age": "आयु के अनुसार लोगों में हिस्सा (जनगणना 2011 C-14 City)",
+    "people aged 25 and above by highest level": "25 साल और बड़े लोगों में शिक्षा के स्तर का हिस्सा (जनगणना 2011 C-08 City; बिना वर्ग वाले छोड़कर)" }[m[2]]}।`],
+  [/^Gross State Domestic Product, current prices, ([\d-]+) \(.+\)\.$/, (m) => `सकल राज्य घरेलू उत्पाद, चालू क़ीमतें, ${m[1]} (RBI की भारतीय राज्यों की सांख्यिकी पुस्तिका)।`],
+  [/^Gross State Domestic Product at current prices, in rupees \(.+\)\.$/, () => "सकल राज्य घरेलू उत्पाद, चालू क़ीमतों पर, रुपयों में (RBI की भारतीय राज्यों की सांख्यिकी पुस्तिका, तालिका 21, MoSPI से)।"],
+  [/^Per capita Net State Domestic Product, current prices, ([\d-]+) \(RBI\)\.$/, (m) => `प्रति व्यक्ति शुद्ध राज्य घरेलू उत्पाद, चालू क़ीमतें, ${m[1]} (RBI)।`],
+  [/^States publish no comparable district or city GDP for all of India, .+$/, () => "पूरे भारत के ज़िलों या शहरों का तुलना लायक़ GDP प्रकाशित नहीं होता, इसलिए ज़िले या शहर का स्वर्ण राज्य का GSDP × 2011 में राज्य के लोगों में उसका हिस्सा है: एक अनुमान (≈), जो हर जगह को राज्य का प्रति व्यक्ति GDP देता है।"],
+  [/^(\d+) of the (\d+) districts were made or changed after 2011: their people were counted \(≈ for (\d+)\), their other census figures are apportioned from the 2011 districts \(≈\)\.$/,
+    (m) => `${m[2]} में से ${m[1]} ज़िले 2011 के बाद बने या बदले: उनके लोग गिने गए (${m[3]} के लिए ≈), जनगणना के बाक़ी आंकड़े 2011 के ज़िलों से बांटे गए (≈)।`],
+  [/^The number of people is an estimate in (.+): a sub-district there was divided\.$/, (m, name) => `इन ज़िलों में लोगों की संख्या अनुमान है: ${m[1].split(", ").map(name).join(", ")}। वहां एक उप-ज़िला बंटा था।`],
+  [/^(\d+) districts \(Gilgit-Baltistan and PoK\) have no figures: the Census of India could not count there\.$/, (m) => `${m[1]} ज़िलों (गिलगित-बाल्टिस्तान और पाक अधिकृत कश्मीर) के आंकड़े नहीं हैं: भारत की जनगणना वहां गिनती नहीं कर सकी।`],
+  [/^of (\d+) (states & uts|cities|districts) · (.+) people$/, (m) => `${m[1]} ${{ "states & uts": "राज्यों और UT", cities: "शहरों", districts: "ज़िलों" }[m[2]]} में से · ${m[3]} लोग`],
+  [/^(\d+) of (\d+)$/, (m) => `${m[2]} में से ${m[1]}`],
+  [/^Sort by (.+)$/, (m, name, hi) => hi(m[1]) && `क्रम: ${hi(m[1])}`],
+  [/^(.+), ((?:19|20)\d\d(?:[-–]\d+)?)$/, (m, name, hi) => hi(m[1]) && `${hi(m[1])}, ${m[2]}`],
+  [/^(.+?) \(([^()]+(?:\([^()]*\)[^()]*)*)\)\.$/, (m, name, hi) => hi(m[1]) && hi(m[2]) && `${hi(m[1])} (${hi(m[2])})।`], // a column's heading and its unit
+  [/^(.+)\. ≈ (.+)$/, (m, name, hi) => hi(m[2]) && `${m[1]}। ≈ ${hi(m[2])}`],
+  [/^Scatter plot of ([\d,]+) points: (.+) against (.+)$/, (m, name, hi) => hi(m[2]) && hi(m[3]) && `${m[1]} बिंदुओं का चार्ट: ${hi(m[2])} और ${hi(m[3])}`],
+  [/^(.+) and (\d+) more$/, (m, name) => {
+    const towns = m[1].split(", ").map((t) => (name(t) === t ? null : name(t)));
+    return towns.every(Boolean) && `${towns.join(", ")} और ${m[2]} और`;
+  }],
+  // Commerce
+  [/^(\d+) sites · ([\d-]+)$/, (m) => `${m[1]} स्थल · ${m[2]}`],
+  [/^([A-Z]{3}) passengers ([\d-]+)$/, (m) => `${m[1]} के यात्री, ${m[2]}`],
+  [/^([+−-][\d.]+%) on the year before$/, (m) => `पिछले साल से ${m[1]}`],
+  [/^([A-Z]{3}) ([A-Z].*[a-z].*)$/, (m, name, hi) => hi(m[2]) && `${m[1]} ${hi(m[2])}`], // an airport's code and its city
+  [/^(.+): ([\d.,]+(?: \S+)?) t$/, (m, name, hi) => hi(m[1]) && `${hi(m[1])}: ${m[2]} टन`],
+  [/^([\d.,]+(?: \S+)?) t$/, (m) => `${m[1]} टन`],
+  [/^([\d,]+) hex links( ·)?$/, (m) => `${m[1]} षट्भुज कड़ियां${m[2] || ""}`],
+  [/^The (\d+) major-port sites, in tonnes\.$/, (m) => `बड़े बंदरगाहों के ${m[1]} स्थल, टन में।`],
+  [/^Passengers \(domestic and international, arriving and departing\) in ([\d-]+); change on the year before\.$/, (m) => `${m[1]} के यात्री (घरेलू और अंतरराष्ट्रीय, आने और जाने वाले); पिछले साल से बदलाव।`],
+  // city and state cards
+  [/^(.+) UA$/, (m, name) => `${name(m[1])} नगर समूह`],
+  [/^(.+?)(?: \([^()]*\))? \((M Corp\.|M|M Cl|NPP|CMC|Nagar Parishad|CT|NT|MC)\) \(town\)$/, (m, name) => `${name(m[1])} (${{ "M Corp.": "नगर निगम", CT: "जनगणना नगर", NT: "अधिसूचित नगर" }[m[2]] || "नगर पालिका"})`],
+  [/^Share of jobs is (.+)× India's share$/, (m) => `काम में हिस्सा भारत के हिस्से का ${m[1]} गुना`],
+  [/^Rank among the (\d+) mapped states \(1 = largest\)$/, (m) => `नक्शे के ${m[1]} राज्यों में क्रम (1 = सबसे बड़ा)`],
+  [/^Open (.+) in the City View: its hexes on the map, citizens, economy, workforce, resources and peers$/, (m, name) => `${name(m[1])} को शहर दृश्य में खोलें: नक्शे पर उसके षट्भुज, नागरिक, अर्थव्यवस्था, कामगार, संसाधन और मिलते-जुलते शहर`],
+  [/^Open (.+)$/, (m, name) => name(m[1]) !== m[1] && `${name(m[1])} खोलें`],
+  [/^≈ Projected population change (\S+) \(NCP\/MoHFW projections\): (\S+) \(India (\S+)\)$/, (m) => `≈ ${m[1]} में जनसंख्या का अनुमानित बदलाव (NCP/MoHFW): ${m[2]} (भारत ${m[3]})`],
+  [/^≈ India ([\d.,]+)$/, (m) => `≈ भारत ${m[1]}`],
+  [/^(Food|Production|Gold \(GSDP\)|Science|Culture): (.+)$/, (m, name, hi) => hi(m[2]) && `${m[1].startsWith("Gold") ? "स्वर्ण (GSDP)" : UI_HI[m[1]]}: ${hi(m[2])}`],
+  [/^Source: Census of India 2011, Primary Census Abstract, urban agglomerations and towns of 1 lakh\+(?:; GDP ≈ .+ \((RBI .+)\))?\.$/,
+    (m) => `स्रोत: भारत की जनगणना 2011, प्राथमिक जनगणना सार, नगर समूह और 1 लाख+ के नगर${m[1] ? `; GDP ≈ राज्य का GSDP × राज्य के लोगों में शहर का हिस्सा (RBI की सांख्यिकी पुस्तिका${gsdpYear(m[1])})` : ""}।`],
+  [/^Source: Census of India 2011, Primary Census Abstract \(on the borders of 2021\)(.*)\.$/,
+    (m) => `स्रोत: भारत की जनगणना 2011, प्राथमिक जनगणना सार (2021 की सीमाओं पर)${/GSDP:/.test(m[1]) ? `; GSDP: RBI की सांख्यिकी पुस्तिका${gsdpYear(m[1])}` : ""}${/projections:/.test(m[1]) ? "; अनुमान: NCP/MoHFW जनसंख्या अनुमान 2011–2036, तालिका 21" : ""}।`],
+  [/^Ranks are among the (\d+) states and union territories \(GSDP: the (\d+) that report it; 1 = largest\); – = not published\.$/, (m) => `क्रम ${m[1]} राज्यों और केंद्र शासित प्रदेशों में है (GSDP: ${m[2]} जो इसे देते हैं; 1 = सबसे बड़ा); – = प्रकाशित नहीं।`],
+  [/^Map layers \((\d+) of (\d+) on\)$/, (m) => `नक्शे की परतें (${m[2]} में से ${m[1]} चालू)`],
+  // power plants, mines and factories
+  [/^(.+) \(\+(\d+)\)$/, (m, name, hi) => hi(m[1]) && `${hi(m[1])} (+${m[2]})`],
+  [/^(A major mining centre|Integrated steel plant|Car assembly plant|Cement works around the town|Textile centre); no figure is published(?: per mine)?$/, (m) => `${{ "A major mining centre": "बड़ा खनन केंद्र",
+    "Integrated steel plant": "एकीकृत इस्पात संयंत्र", "Car assembly plant": "कार कारख़ाना", "Cement works around the town": "नगर के आसपास सीमेंट कारख़ाने", "Textile centre": "कपड़ा केंद्र" }[m[1]]}; आंकड़ा प्रकाशित नहीं`],
+  [/^(?:Across .+|[A-Z][A-Za-z ]+); ([\d,]+) Mt proved, as on 1-4-2025$/, (m) => `${m[1]} Mt प्रमाणित, 1-4-2025 को`],
+  // the Almanac's sentences with counts
+  [/^One of the major (.+?)-mining centres on a hand-placed list \(positions from Wikipedia or the USGS Mineral Resources Data System\); not a complete list\.$/,
+    (m) => MINED_HI[m[1]] && `हाथ से बनाई सूची का ${MINED_HI[m[1]]} का एक बड़ा खनन केंद्र (स्थितियां विकिपीडिया या USGS खनिज संसाधन डेटा सिस्टम से); सूची पूरी नहीं है।`],
+  [/^One of the (.+) on a hand-placed list: each is placed at its Wikipedia coordinate \(the plant's own, or else its town's\) and kept only where a Wikipedia article says what is made there\.$/,
+    (m) => PLANTS_HI[m[1]] && `हाथ से बनाई सूची का ${PLANTS_HI[m[1]]}: हर एक अपनी विकिपीडिया स्थिति पर है (कारख़ाने की अपनी, नहीं तो उसके नगर की) और तभी रखा गया है जब विकिपीडिया का कोई लेख बताता है कि वहां क्या बनता है।`],
+  [/^value in (.+)$/, (m) => `मान ${{ "thousand t/yr": "हज़ार टन सालाना", "MMSCM/yr": "MMSCM सालाना", "million t/yr": "मिलियन टन सालाना", "Mt coal resources": "Mt कोयला भंडार", MW: "MW" }[m[1]] || m[1]} में`],
+  [/^Source: (.+)$/, (m, name, hi) => hi(m[1]) && `स्रोत: ${hi(m[1])}`],
+  [/^Scale: (log|linear), (\S+?)(?: (.+?))?(?: · higher is (better|worse))?(?: · (.+))?$/, (m, name, hi) => {
+    const unit = m[3] && m[3] !== "null" ? hi(m[3]) || m[3] : "", src = m[5] && (m[5] === "open_meteo" ? "Open-Meteo" : hi(m[5]));
+    if (m[5] && !src) return null;
+    return `पैमाना: ${m[1] === "log" ? "लॉग" : "रैखिक"}, ${m[2]} ${unit}`.trim() + (m[4] ? ` · ज़्यादा ${m[4] === "better" ? "बेहतर" : "बुरा"}` : "") + (src ? ` · ${src}` : "");
+  }],
+  [/^Lenses recolour the map by one measure, built from district data \(.+\)\.$/, () => "लेंस नक्शे को एक माप के अनुसार रंगते हैं, जो ज़िलों के आंकड़ों से बनता है (हर लेंस का स्रोत उसके नीचे है)।"],
+  [/^Over the hexes the map draws ([\d,]+) lakes, tanks and reservoirs of 10 hectares or more in their real outlines \(([\d,]+) km² together\), and ([\d,]+) named rivers\.$/,
+    (m) => `षट्भुजों के ऊपर नक्शा 10 हेक्टेयर या बड़ी ${m[1]} झीलें, तालाब और जलाशय उनकी असली रूपरेखा में दिखाता है (कुल ${m[2]} वर्ग किमी), और ${m[3]} नामी नदियां।`],
+  [/^([\d,]+) km²$/, (m) => `${m[1]} वर्ग किमी`],
+  [/^about ([\d,]+) km$/, (m) => `क़रीब ${m[1]} किमी`],
+  [/^([\d,]+) m( \(under construction\))?$/, (m) => `${m[1]} मीटर${m[2] ? " (बन रहा है)" : ""}`],
+  [/^([\d,]+) dams and barrages are marked, the most prominent first\.$/, (m) => `${m[1]} बांध और बैराज दिखाए गए हैं, सबसे प्रमुख पहले।`],
+  [/^The map marks ([\d,]+) named peaks and hills in (\d+) states and territories, and ([\d,]+) mountain passes: .+$/, (m) => `नक्शा ${m[2]} राज्यों और केंद्र शासित प्रदेशों की ${m[1]} नामी चोटियां और पहाड़ियां, और ${m[3]} दर्रे दिखाता है: वे जिन पर विकिपीडिया में लेख है, विकिडेटा से, जहां उन्हें स्वयंसेवक रखते हैं।`],
+  [/^The names of (\d+) ranges and plateaus are written along them, where Natural Earth's cartographers placed them\.$/, (m) => `${m[1]} पर्वतमालाओं और पठारों के नाम उनके साथ-साथ लिखे हैं, जहां Natural Earth के नक्शाकारों ने उन्हें रखा।`],
+  [/^The map draws the outlines of (.+) as mapped by OpenStreetMap's volunteers, and ([\d,]+) named forests \(([\d,]+) of them reserved or protected forests\)\.$/,
+    (m) => `नक्शा OpenStreetMap के स्वयंसेवकों की दर्ज की हुई इन क्षेत्रों की रूपरेखा दिखाता है: ${m[1].split(", ").map((x) => x.replace(/^([\d,]+) (.+)$/, (_, n, k) => `${n} ${AREAS_HI[k.replace(/y$/, "ies").replace(/([^s])$/, "$1s")] || k}`)).join(", ")}; और ${m[2]} नामी वन (उनमें से ${m[3]} आरक्षित या संरक्षित वन)।`],
+  [/^Animals: where (\d+) of India's best-known wild animals have been seen since 2000, .+$/, (m) => `जानवर: भारत के ${m[1]} सबसे जाने-माने वन्यजीव 2000 के बाद कहां दिखे, GBIF पर खुले लाइसेंस के रिकॉर्ड से (केवल देखे जाने के रिकॉर्ड; iNaturalist के ज़्यादातर रिकॉर्ड ग़ैर-व्यावसायिक लाइसेंस पर हैं और छोड़े गए हैं)।`],
+  [/^(\p{Extended_Pictographic}\S*) (.+)$/u, (m, name, hi) => hi(m[2]) && `${m[1]} ${hi(m[2])}`],
+  [/^([\d,]+) records · ([\d,]+) protected areas$/, (m) => `${m[1]} रिकॉर्ड · ${m[2]} संरक्षित क्षेत्र`],
+  [/^([\d,]+) zoos, safari parks and botanical gardens and ([\d,]+) city parks of 5 hectares or more are marked from OpenStreetMap\.$/, (m) => `OpenStreetMap से ${m[1]} चिड़ियाघर, सफ़ारी पार्क और वनस्पति उद्यान और 5 हेक्टेयर या बड़े ${m[2]} शहरी पार्क दिखाए गए हैं।`],
+  [/^The map marks ([\d,]+) sacred places, .+ and the ([\d,]+) that carry the Archaeological Survey of India's monument number in Wikidata\.$/,
+    (m) => `नक्शा ${m[1]} पवित्र स्थान, मंदिर, मस्जिदें, दरगाहें, गुरुद्वारे, गिरजाघर, जैन और बौद्ध स्थल, किले, महल और स्मारक दिखाता है: भारत की आधिकारिक सीमा के भीतर वे सब जिन पर अंग्रेज़ी विकिपीडिया में लेख है, और वे ${m[2]} जिनका विकिडेटा में भारतीय पुरातत्व सर्वेक्षण का स्मारक नंबर है।`],
+  [/^The (\d+) World Heritage Sites are drawn as wonders\.$/, (m) => `${m[1]} विश्व धरोहर स्थल अजूबों के रूप में दिखाए गए हैं।`],
+  [/^\((Hindu|Muslim|Christian|Sikh|Buddhist|Jain);$/, (m) => `(${UI_HI[m[1]]};`],
+  [/^not on the map: (.+)$/, (m, name, hi) => hi(m[1]) && `नक्शे पर नहीं: ${hi(m[1])}`],
+  [/^([\d,]+) on the map$/, (m) => `नक्शे पर ${m[1]}`],
+  [/^([\d,]+) Wikipedias$/, (m) => `${m[1]} विकिपीडिया`],
 ];

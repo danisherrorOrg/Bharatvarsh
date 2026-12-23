@@ -45,6 +45,15 @@ const one = (s) => {
   const share = /^(.+) ((?:<1|[\d.]+)%)$/.exec(s); // "Marathi 82%"
   return word(s) ?? (share && word(share[1]) ? `${word(share[1])} ${share[2]}` : null);
 };
+/** The Hindi of a text with a changing part. `to` gets the match, name(n) (a name's Hindi, else n) and toHindi; null: not this one. */
+const pattern = (s) => {
+  for (const [re, to] of PATTERNS_HI) {
+    const m = re.exec(s), hi = m && to(m, (n) => HI_NAMES[n] || more.get(n) || n, toHindi);
+    if (hi) return hi;
+  }
+  return null;
+};
+const CODE = /^[A-Z]{2}$/; // a state's code ("Pune, MH") stays as it is
 const SENTENCE = /(?<=[.)]) (?=[A-Z'])/;
 /** The Hindi of a text, or null when some of it is not known. Exported for the tests. */
 export function toHindi(text) {
@@ -52,27 +61,29 @@ export function toHindi(text) {
   if (!/[A-Za-z]/.test(s)) return null; // numbers, or already in Hindi: translating it again would never end
   const whole = one(s);
   if (whole) return whole;
-  const mark = /^([★↗≈·] ?)(.+)$/.exec(s) || null, colon = /^(.+?)( ?[:·]| ≈)$/.exec(s);
+  // a mark before the text: ≈, or the end of the sentence before a link
+  const mark = /^([★↗≈·] ?|[:,] |\)?\. )(.+)$/.exec(s) || null, colon = /^(.+?)( ?[:·]| ≈)$/.exec(s);
   if (mark && toHindi(mark[2])) return mark[1] + toHindi(mark[2]);
   if (colon && toHindi(colon[1])) return toHindi(colon[1]) + colon[2];
   const sentences = s.split(SENTENCE); // a description: Hindi when every sentence is known
   if (sentences.length > 1) {
-    const all = sentences.map(word);
+    const all = sentences.map((x) => word(x) ?? pattern(x));
     if (all.every(Boolean)) return all.join(" ");
   }
-  for (const [re, to] of PATTERNS_HI) {
-    const m = re.exec(s);
-    if (m) return to(m, (n) => HI_NAMES[n] || more.get(n) || n);
-  }
+  const shaped = pattern(s);
+  if (shaped) return shaped;
   for (const sep of [" · ", ", ", ": "]) {
     if (!s.includes(sep)) continue;
-    const parts = s.split(sep), out = parts.map((x) => one(x.trim()) ?? (/[A-Za-z]/.test(x) ? null : x));
-    if (out.every((x) => x != null)) return out.join(sep);
+    const parts = s.split(sep), out = parts.map((x) => one(x.trim()) ?? (sep === " · " ? toHindi(x) : null) ?? (/[A-Za-z]/.test(x) && !CODE.test(x) ? null : x));
+    if (out.every((x) => x != null) && out.some((x, i) => x !== parts[i])) return out.join(sep);
   }
   return null;
 }
 
-const SKIP = "script, style, code, input, textarea, [data-en], #pedia-body";
+/** Text for a canvas, which translate() cannot see. */
+export const drawn = (s) => (current === "hi" && toHindi(s)) || s;
+
+const SKIP = "script, style, code, input, textarea, [data-en]";
 function translate(root) {
   if (root.nodeType === 3) return text(root);
   if (root.nodeType !== 1 || root.closest(SKIP)) return;
@@ -98,7 +109,12 @@ function attrs(el) {
 export function initI18n() {
   if (current !== "hi") return;
   document.documentElement.lang = "hi";
-  import("./lenses.hi.js").then((m) => { addTexts(m.LENS_TEXTS_HI); translate(document.body); }, () => { /* the descriptions stay in English */ });
+  // The long texts; one that does not load stays in English.
+  Promise.allSettled([
+    import("./lenses.hi.js").then((m) => addTexts(m.LENS_TEXTS_HI)),
+    import("./notes.hi.js").then((m) => { addTexts(m.SOURCES_HI); addTexts(m.NOTES_HI); }),
+    import("./places.hi.js").then((m) => { addTexts(m.TOWNS_HI); addTexts(m.SITES_HI); }),
+  ]).then(() => translate(document.body));
   translate(document.body);
   new MutationObserver((list) => {
     for (const m of list) {

@@ -169,6 +169,7 @@
   display: grid; grid-template-columns: 112px minmax(0, 1fr) 62px; gap: 8px; align-items: center; width: 100%; text-align: left;
   background: none; border: 1px solid transparent; border-radius: 3px; color: var(--ink); padding: 2px 4px; cursor: pointer; font-size: 12px;
 }
+:lang(hi) .cn-srow { grid-template-columns: 112px minmax(0, 1fr) 86px; } /* "9.21 करोड़ टन" on one line */
 .cn-srow:hover, .cn-srow.hot, .cn-srow:focus-visible { background: rgba(201,164,92,.1); border-color: rgba(201,164,92,.3); }
 .cn-srow.sel { background: rgba(201,164,92,.18); border-color: var(--gold); }
 .cn-srow .lb { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

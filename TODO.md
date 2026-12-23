@@ -1293,7 +1293,7 @@ in commit `376cb5e` on the branch `phase-15`: 350 tests, 117 checks. 38 of the 4
 
 **Open, and what remains of each:**
 
-- Hindi still in English: the list in Phase 16.
+- Hindi still in English: the advisors' longer notes (Phase 16).
 - Browser tests: only the splitting of `main.js`.
 - Climate and farming: only the soil lens.
 - Hosting: the next deploy, usage alerts and a look at the plan. The owner's.
@@ -1327,9 +1327,14 @@ it now paints itself again when Chrome drops its canvases (`web/js/render/recove
 
 **Still open**
 
-- [ ] Hindi, still in English: the explanations of the Explorer's columns and the notes under its table, the lists of member towns on city cards, the
+- [x] Hindi, still in English: the explanations of the Explorer's columns and the notes under its table, the lists of member towns on city cards, the
       names of people and of power plants, mines and factories, source citations and publishers' names, the Commerce section on roads and railways,
       and the Almanac.
+      Done 2026-12-23: `web/js/i18n/notes.hi.js` (notes and sources), `places.hi.js` (names) and `pedia.hi.js` (the Almanac's running text). A test
+      (`tests/test_panels_js.py`) names any of these texts that changes in the data without its Hindi. Licence wording stays in English on
+      purpose: it is the publisher's own.
+- [ ] Hindi, still in English: the longer notes of the other advisors (energy, economy, people, prosperity, knowledge, land, culture).
+- [ ] A Hindi reader's check of the new texts and of the small towns' names, which were transliterated by hand from the Census's English spelling.
 - [ ] Split `web/js/main.js` further (1,673 lines).
 - [ ] Noney's 2011 people: 36,671 here, 52,509 on Wikipedia without a source. Saitual and Khawzawl have no published count. Needs the District Census Handbook
       of Tamenglong or a state publication.
