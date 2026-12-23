@@ -242,6 +242,9 @@ those of the mapped pieces. The Barak's is the length to its split into the Surm
 `about.csv`: for the same rivers, where each starts and ends, the Indian states and union territories it crosses from source to mouth,
 and its main tributaries, from the Wikipedia page in `url` (read on 23 December 2026). The Hindi is ours. Read by `pipeline/build/water_facts.py`.
 
+In `water_bodies/rivers.csv` and `dams.csv` OpenStreetMap's and Wikidata's "Subarnarheka" was corrected by hand to Subarnarekha
+(https://en.wikipedia.org/wiki/Subarnarekha_River). The Kaveri's states in `about.csv` are those it runs through, not those of its basin.
+
 ## `ramsar/`: wetlands of international importance
 
 `sites.csv`: 87 of the 103 Ramsar sites of Wikipedia's *List of Ramsar sites in India* (https://en.wikipedia.org/wiki/List_of_Ramsar_sites_in_India,

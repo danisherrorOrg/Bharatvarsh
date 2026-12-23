@@ -9,13 +9,14 @@ import { bigRivers } from "./quizModel.js";
 export function setup(app, { opened }) {
   let el = null;
   const w = app.w, { states, owner } = w.raw, g = w.grid;
-  const show = { names: true, rivers: false, key: true };
+  const show = { names: true, rivers: false, only: false, key: true }; // only: the rivers alone, without borders and names inside
   let state = null; // an index into world.json states, or null: India
   let rivers = null; // {india, state}: the long rivers, once asked for (5 MB)
 
   /** The page's own content, for `state` and the rivers if they are on. */
   function page() {
-    const m = outlineMap(w, state);
+    const m = outlineMap(w, state), only = show.only && rivers;
+    if (only) { m.borders = ""; m.places = []; m.left = []; }
     // The size of the marks: a state is drawn larger than India, so its marks are fewer km; at 0.56 the circles of two hexes side by side still fit.
     const k = state == null ? 1 : Math.max(0.16, Math.min(0.56, Math.max(m.box[2], m.box[3]) / 1800));
     const inside = (x, y) => { const c = g.cellAt(x, y); return c >= 0 && (state == null ? owner[c] >= 0 : owner[c] === state); };
@@ -32,7 +33,7 @@ export function setup(app, { opened }) {
     const square = (p) => mark(p, `<rect x="${(p.x - 25 * k).toFixed(1)}" y="${(p.y - 25 * k).toFixed(1)}" width="${px(50)}" height="${px(50)}" fill="#e3f1fc" stroke="#1d5f9c" stroke-width="${px(3)}"/>`);
     const numbered = m.places.filter((p) => p.number != null), name = state == null ? null : placeName(states[state].name);
     const key = (title, cls, list) => (list.length ? `<section class="pm-key ${cls}"><h2>${title}</h2><ol>${list.map((p) => `<li>${esc(placeName(p.name))}</li>`).join("")}</ol></section>` : "");
-    return `<header><h1>${name == null ? pick("India: states and union territories", "भारत: राज्य और केंद्र शासित प्रदेश") : pick(`${esc(name)}: districts`, `${esc(name)}: ज़िले`)}</h1>
+    return `<header><h1>${only ? pick(`${name == null ? "India" : esc(name)}: rivers`, `${name == null ? "भारत" : esc(name)}: नदियां`) : name == null ? pick("India: states and union territories", "भारत: राज्य और केंद्र शासित प्रदेश") : pick(`${esc(name)}: districts`, `${esc(name)}: ज़िले`)}</h1>
         <p class="pm-fill">${["Name: ______________________", "Class: __________", "Date: __________"].map((t, i) => `<span>${pick(t, ["नाम: ______________________", "कक्षा: __________", "तारीख: __________"][i])}</span>`).join(" ")}</p></header>
       <svg viewBox="${m.box.map((v) => v.toFixed(0)).join(" ")}" style="--k:${k.toFixed(3)}" role="img" aria-label="${name == null ? pick("Outline map of India", "भारत का रेखा मानचित्र") : pick(`Outline map of ${esc(name)}`, `${esc(name)} का रेखा मानचित्र`)}">
         <path class="pm-rivers" d="${water.path}"/><path class="pm-borders" d="${m.borders}"/><path class="pm-outline" d="${m.outline}"/>
@@ -53,11 +54,11 @@ export function setup(app, { opened }) {
     // The state whose card is open is the likely one.
     state = printable(w).includes(app.state.selectedState) ? app.state.selectedState : null;
     show.names = show.key = true;
-    show.rivers = false;
+    show.rivers = show.only = false;
     const list = printable(w).map((i) => [placeName(states[i].name), i]).sort((a, b) => a[0].localeCompare(b[0]));
     el = printPage(pick("Map to print", "छापने का नक्शा"), `<article class="br-page pm-page"></article>`,
       `<select aria-label="${pick("What to print", "क्या छापना है")}"><option value="">${pick("India", "भारत")}</option>${list.map(([n, i]) => `<option value="${i}"${i === state ? " selected" : ""}>${esc(n)}</option>`).join("")}</select>`
-      + check("names", pick("Names", "नाम")) + check("rivers", pick("Rivers", "नदियां")) + check("key", pick("Answers", "उत्तर")));
+      + check("names", pick("Names", "नाम")) + check("rivers", pick("Rivers", "नदियां")) + check("only", pick("Rivers only", "केवल नदियां")) + check("key", pick("Answers", "उत्तर")));
     const art = el.querySelector(".pm-page");
     const draw = () => {
       art.innerHTML = page();
@@ -68,12 +69,16 @@ export function setup(app, { opened }) {
     el.querySelectorAll("[data-show]").forEach((c) => {
       c.onchange = async () => {
         show[c.dataset.show] = c.checked;
-        if (c.dataset.show === "rivers" && c.checked && !rivers) {
+        // The rivers alone need the rivers; without them, or with the names wanted, they are not alone.
+        if (c.dataset.show === "only") { if (c.checked) show.rivers = true; show.names = !c.checked; }
+        else if (c.dataset.show === "rivers" ? !c.checked : c.dataset.show === "names" && c.checked) { if (show.only) show.names = true; show.only = false; }
+        if (show.rivers && c.checked && !rivers) {
           // From the same file as the map's own rivers.
           const file = await app.loadData("waters");
           if (file) rivers = { india: bigRivers(file), state: bigRivers(file, 60) }; // a state's own rivers are shorter: the Periyar, the Pamba
-          else { c.checked = show.rivers = false; app.ui.toast?.(pick("The rivers could not be loaded. Try again.", "नदियां लोड नहीं हुईं। फिर कोशिश करें।")); }
+          else { if (show.only) show.names = true; show.rivers = show.only = false; app.ui.toast?.(pick("The rivers could not be loaded. Try again.", "नदियां लोड नहीं हुईं। फिर कोशिश करें।")); }
         }
+        el.querySelectorAll("[data-show]").forEach((x) => { x.checked = show[x.dataset.show]; });
         draw();
       };
     });

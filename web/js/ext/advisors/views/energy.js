@@ -8,6 +8,7 @@ import { frameBox, focusPoint } from "../core/frame.js";
 import { CEA, FUELS, AS_ON, INDIA, installedIn } from "../core/installed.js";
 import { csvOf } from "../core/provenance.js";
 import { pick } from "../../../i18n/index.js";
+import { unproject } from "../../live/model.js";
 import { glyph } from "../../../ui/icon.js";
 
 const GROUPS = [
@@ -20,16 +21,19 @@ const GROUPS = [
 
 // The whole country's installed capacity, GW, beside the older database behind the mapped sites. Renewables, large hydro and
 // nuclear on 30 November 2026: MNRE's figures at https://www.saurenergy.com/solar-energy-news/india-adds-30-gw-solar-capacity-in-8-months-of-fy27-re-additions-reach-35-gw-12897635
-// (biomass there: 9.82 + 1.05 from waste). Coal with lignite, and gas, for 2025-26: https://en.wikipedia.org/wiki/Electricity_sector_in_India
+// (biomass there: 9.82 + 1.05 from waste). Coal with lignite, and gas with diesel: the CEA's of core/installed.js, as in the table by state.
 export const INSTALLED = [
-  { id: "coal_plant", label: "Coal and lignite", gw: 228.6, when: "2025–26" }, { id: "solar", label: "Solar", gw: 180.54, when: "Nov 2026" },
+  { id: "coal_plant", label: "Coal and lignite", gw: INDIA.parts.coal / 1000, when: "Aug 2026" }, { id: "solar", label: "Solar", gw: 180.54, when: "Nov 2026" },
   { id: "wind", label: "Wind", gw: 59.77, when: "Nov 2026" }, { id: "hydro", label: "Hydro, large and small", gw: 57.5, when: "Nov 2026" },
-  { id: "gas_plant", label: "Gas", gw: 20.1, when: "2025–26" }, { id: null, label: "Biomass and waste", gw: 10.87, when: "Nov 2026", color: "#9bbf5a" },
+  { id: "gas_plant", label: "Gas and diesel", gw: INDIA.parts.gas / 1000, when: "Aug 2026" }, { id: null, label: "Biomass and waste", gw: 10.87, when: "Nov 2026", color: "#9bbf5a" },
   { id: "nuclear", label: "Nuclear", gw: 8.78, when: "Nov 2026" },
 ];
 
 // The Type column is narrow: the short word there, the whole name in its tooltip and in the filter.
 const TYPE = { coal_plant: "Coal", gas_plant: "Gas plant", hydro: "Hydro", nuclear: "Nuclear", solar: "Solar", wind: "Wind" };
+
+// The year that a site's size is of (sources.json, the vintages): the plants 2019, the coal in the ground, the oil and gas of a year, the refineries' capacity.
+const SIZE_YEAR = { wri_gppd: "2019", coal_directory: "2025", ppac_oil_gas: "2025-26", ppac_refineries: "2026" };
 
 /** The filter as text for the link: types (none: all) | least MW | state. "" when nothing is filtered. */
 export function writeFilter({ on, min, state }, all) {
@@ -51,7 +55,7 @@ export function mount(ctx) {
   }
   const types = res.types;
   const typeById = new Map(types.map((t) => [t.id, t]));
-  const items = res.items.map((it, i) => ({ ...it, idx: i, key: String(i) }));
+  const items = res.items.map((it, i) => ({ ...it, idx: i, key: String(i), sub: it.state }));
   const nat = res.summary?.national || {};
   const isMW = (t) => typeById.get(t)?.unit === "MW";
   const mwTypes = types.filter((t) => t.unit === "MW");
@@ -91,7 +95,7 @@ export function mount(ctx) {
     rows: INSTALLED.map((r) => ({ key: r.label, label: r.label, value: r.gw, color: r.color || typeById.get(r.id)?.color, text: `${r.gw.toFixed(1)} GW`, sub: `${Math.round((r.gw / nowTotal) * 100)}% · ${r.when}` })),
     ariaLabel: "Installed capacity by type, 2026",
   });
-  nowBody.insertAdjacentHTML("beforeend", `<p class="cn-note">Sources: Ministry of New and Renewable Energy, 30 November 2026; coal and gas from Wikipedia, 2025–26.</p>`);
+  nowBody.insertAdjacentHTML("beforeend", `<p class="cn-note">Sources: Ministry of New and Renewable Energy, 30 November 2026; coal and gas: Central Electricity Authority, 31 August 2026. The table by state below is all of August, so its total is a little smaller.</p>`);
 
   // --- the states today -------------------------------------------------------------------------------------------
   const capBody = section(el, { title: "Installed capacity by state", kicker: AS_ON, note: "What each state can draw on, in MW, by fuel: its own and private plants, and its share of the central ones, wherever they stand. Click a heading to sort, a state to go there." });
@@ -185,7 +189,7 @@ export function mount(ctx) {
   const table = createTable(tBody, {
     caption: "Mapped resource sites",
     search: "Search sites and states",
-    searchText: (r) => `${r.name} ${r.state || ""} ${r.detail || ""} ${typeById.get(r.type)?.name || ""}`,
+    searchText: (r) => `${r.name} ${states[stateIdx.get(r.state)]?.name || ""} ${app.w.raw.counties[r.district]?.name || ""} ${r.detail || ""} ${typeById.get(r.type)?.name || ""}`,
     rank: true,
     columns: [
       { key: "name", label: "Site", align: "l", width: "minmax(0,1.7fr)", value: (r) => r.name, html: (r) => `<span class="ic">${glyph(typeById.get(r.type), 13)}</span>${esc(r.name)}` },
@@ -196,9 +200,15 @@ export function mount(ctx) {
     rows: [],
     sort: { key: "value", dir: "desc" },
     maxHeight: 300,
-    csv: (rows) => ({ name: "bharatvarsh-sites.csv", text: csvOf(["Site", "Type", "State", "Size", "Unit", "Details", "Source"],
-      rows.map((r) => { const t = typeById.get(r.type) || {}; return [r.name, t.name, states[stateIdx.get(r.state)]?.name, r.value, fin(r.value) ? t.unit : null, r.detail, data.source(t.source)?.title || t.source]; }),
-      [["Note", "Only sites above each type's threshold. Power plants are as of 2019."]]) }),
+    csv: (rows) => ({ name: "bharatvarsh-sites.csv", text: csvOf(["Site", "Type", "State", "District", "Size", "Unit", "Year of size", "Average start year", "Latitude", "Longitude", "Details", "Source"],
+      rows.map((r) => {
+        const t = typeById.get(r.type) || {}, g = app.w.grid, sized = fin(r.value);
+        // A site whose point lies off the coast of the map stands at the middle of its hex: that is no position to give.
+        const at = Math.abs(r.x - g.cx(r.cell)) < 0.2 && Math.abs(r.y - g.cy(r.cell)) < 0.2 ? null : unproject(app.w.raw.projection, r.x, r.y);
+        return [r.name, t.name, states[stateIdx.get(r.state)]?.name, app.w.raw.counties[r.district]?.name, r.value, sized ? t.unit : null, sized ? SIZE_YEAR[t.source] : null,
+          /^started (\d{4})/.exec(r.detail || "")?.[1], at?.lat.toFixed(3), at?.lon.toFixed(3), r.detail, data.source(t.source)?.title || t.source];
+      }),
+      [["Note", "Only sites above each type's threshold. Power plants are as of 2019. A solar or wind site of many projects is placed at their middle. No latitude and longitude: the map knows only the hex (about 28 km across) that the site is in."]]) }),
     onHover: (r) => {
       link.hover(r ? { resources: new Set([r.idx]), dimOthers: true, label: r.name } : null);
       bubbles.setHot(r ? r.key : null);

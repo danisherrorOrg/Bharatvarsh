@@ -7,6 +7,7 @@
 //   district        the district the place itself lies in (index into world.json counties), worked out by the pipeline
 //   wikidata        its Wikidata item (Q…); wikipedia: true when the English Wikipedia has an article on it
 //   ring            its ring or line on the map (app/regionCards.js draws it): no pin then
+//   list            [{label, run()}]: its members, as buttons (a pilgrimage circuit); more: how many are left out
 //   links           [{label, url}]; actions [{label, icon, run()}]; city: the id of a census city it stands for
 // The text is the layer's own tooltip.
 import { esc } from "../format.js";
@@ -96,9 +97,9 @@ export function initSiteCard(app, { visibleArea, flyTo, openDistrict, near, maps
       if (info.wikipedia) links.unshift({ label: "Wikipedia", url: wikipediaUrl(info.wikidata), title: pick("", "हिंदी लेख; जहां वह नहीं है, वहां अंग्रेज़ी") });
       links.push({ label: "Wikidata", url: `https://www.wikidata.org/wiki/${info.wikidata}` });
     }
-    if (mapsUrl) links.push({ label: "Google Maps", url: mapsUrl(info.x, info.y) });
+    if (mapsUrl && !info.list) links.push({ label: "Google Maps", url: mapsUrl(info.x, info.y) });
     const actions = [...(info.actions || [])];
-    if (near) actions.push({ label: "Near this place", icon: "explore", run: async (b) => {
+    if (near && !info.list) actions.push({ label: "Near this place", icon: "explore", run: async (b) => {
       const box = el.querySelector(".sc-near"), was = open;
       if (!box.hidden) { box.hidden = true; b.setAttribute("aria-expanded", "false"); return; }
       box.hidden = false;
@@ -111,17 +112,18 @@ export function initSiteCard(app, { visibleArea, flyTo, openDistrict, near, maps
       el.scrollTo({ top: el.scrollTop + box.getBoundingClientRect().top - el.getBoundingClientRect().top - 44, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     } });
     if (cite) actions.push({ label: "Cite this", icon: "pedia", run: () => cite() });
-    const place = openDistrict.at(info.x, info.y, info.district);
+    const place = !info.list && openDistrict.at(info.x, info.y, info.district);
     if (place) actions.push({ label: place.label.replace(/ District district$/, " District"), icon: "hills", run: place.open });
     // The tooltip's hint to click says nothing once the card is open.
     const text = html.replace(/<br>\s*<span class="muted">Click [^<]*<\/span>/g, "");
     if (!open) restore = document.activeElement;
     open = { layer: layer.id, item, info, name: "", labelW: 0, src: layer };
     el.innerHTML = `<div class="cp-bar"><span class="cp-bar-name" aria-hidden="true"></span><button type="button" class="icon-btn sc-close" aria-label="${matchMedia("(pointer: coarse)").matches ? "Close the card" : "Close the card (Esc)"}">${icon("close", "✕", { size: 12 })}</button></div>
-      <div class="sc-text">${text}</div>
+      <div class="sc-text">${text}</div>${info.list?.length ? `<div class="here sc-list">${info.list.map((m, k) => `<button type="button" class="chip" data-m="${k}">${esc(m.label)}</button>`).join("")}${info.more ? ` <span class="muted">${pick(`and ${info.more} more on the map`, `और ${info.more} नक्शे पर`)}</span>` : ""}</div>` : ""}
       <div class="sc-row">${actions.map((a, k) => `<button type="button" class="btn sc-btn" data-a="${k}">${icon(a.icon, "•", { size: 14 })}${esc(a.label)}</button>`).join("")}
         ${links.map(link).join("")}</div><div class="sc-near" hidden></div>`;
     el.querySelectorAll("[data-a]").forEach((b) => (b.onclick = () => actions[+b.dataset.a].run(b)));
+    el.querySelectorAll("[data-m]").forEach((b) => (b.onclick = () => info.list[+b.dataset.m].run()));
     el.querySelector(".sc-close").onclick = () => close();
     const name = el.querySelector(".sc-text b")?.textContent || "Place";
     open.name = name;
@@ -132,7 +134,11 @@ export function initSiteCard(app, { visibleArea, flyTo, openDistrict, near, maps
     el.setAttribute("aria-label", name);
     el.hidden = false;
     document.body.classList.add("site-open");
-    if (focus) el.querySelector(".sc-close").focus({ preventScroll: true });
+    if (focus) { // the name, so that a screen reader says what opened, not "Close"
+      const head = el.querySelector(".sc-text b") || el.querySelector(".sc-text");
+      head.tabIndex = -1;
+      head.focus({ preventScroll: true });
+    }
     app.emit("site", name); // read out by name (main.js)
     // Keep the place clear of the card and of the panels.
     // (while the map is still flying there: where it will stand when the map lands)
@@ -190,7 +196,7 @@ export function initSiteCard(app, { visibleArea, flyTo, openDistrict, near, maps
       return show(resourceLayer, item, { focus });
     }
     if (regions[layerId]) {
-      const [file, sw] = { ranges: ["mountains", "mountains"], ramsar: ["nature", "protected"] }[layerId] || [];
+      const [file, sw] = { ranges: ["mountains", "mountains"], ramsar: ["nature", "ramsar"], circuits: ["heritage", "heritage"] }[layerId] || [];
       if (file) await (app.lazy?.has(file) ? app.ensure(file) : app.loadData(file));
       const item = regions[layerId].find(id), info = item && regions[layerId].card(item);
       if (!item) return false;

@@ -441,9 +441,10 @@ export function effectiveResourceFilter(f, exclude) {
 }
 
 function drawResources(ctx, vp, w, r0, r1, c0, c1, Rpx, filterSpec = null) {
-  if (Rpx < RESOURCE_OVERVIEW_MIN_RPX) return [];
+  const few = filterSpec?.exclude?.size > 8; // a kind of mine picked in the Map menu: all its sites show at any zoom
+  if (Rpx < RESOURCE_OVERVIEW_MIN_RPX && !few) return [];
   const filter = resourcePredicate(filterSpec);
-  const overview = Rpx < RESOURCE_MIN_RPX ? overviewItems(w, filter, resourceFilterSig(filterSpec)) : null;
+  const overview = Rpx < RESOURCE_MIN_RPX && !few ? overviewItems(w, filter, resourceFilterSig(filterSpec)) : null;
   const { grid } = w;
   const R = grid.R;
   const { typeById, byCell, norm } = w.resources;
@@ -472,7 +473,7 @@ function drawResources(ctx, vp, w, r0, r1, c0, c1, Rpx, filterSpec = null) {
 
   const placed = []; // [x, y, r]
   // Zoomed out, icons keep clear of each other (fewer, more important ones); zoomed in they may touch.
-  const gap = overview ? 1.6 ** 2 : (1.3 - 0.45 * smoothstep(13, 30, Rpx)) ** 2;
+  const gap = few ? 0.6 ** 2 : overview ? 1.6 ** 2 : (1.3 - 0.45 * smoothstep(13, 30, Rpx)) ** 2;
   const free = (x, y, r) => placed.every(([px, py, pr]) => (px - x) ** 2 + (py - y) ** 2 > (pr + r) ** 2 * gap);
   const draws = [], extras = [];
   for (const [i, list] of cells) {

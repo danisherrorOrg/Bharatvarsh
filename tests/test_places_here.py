@@ -28,6 +28,11 @@ class PlacesHereJs(unittest.TestCase):
     def test_land_and_peoples(self):
         self.assertEqual(self.got["land"], [["Ramsar wetlands", 1, ["Beel"]], ["Passes", 1, ["Low La"]], ["Peoples", 2, ["Bodo", "Naga"]]])
 
+    def test_famous_first_and_the_whole_list_at_hand(self):
+        self.assertEqual(self.got["famous"], [["Passes", 3, ["Rohtang Pass", "Haldighati", "High La"]]])
+        self.assertEqual(self.got["hills"][0], ["Hill stations", 3, ["Shimla", "Mussoorie", "Hill"]])
+        self.assertEqual(self.got["all"], [[8, 11, True]])
+
     def test_rivers_by_their_length_in_the_hexes(self):
         self.assertEqual(self.got["rivers"], [{"id": "river:Luni:2", "name": "Luni", "km": 45}])  # both pieces; opens the longer
         self.assertEqual(self.got["one"], [{"id": "river:Luni:2", "name": "Luni", "km": 10}])

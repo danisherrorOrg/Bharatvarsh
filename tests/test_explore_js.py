@@ -34,6 +34,19 @@ class ExploreJs(unittest.TestCase):
                 self.assertFalse(q["sea"])
         self.assertEqual(self.got["miss"], {"ok": False, "far": True, "clicked": "Punjab"})
 
+    def test_the_answers_of_the_quiz(self):
+        """A mine is named with its state, and the way from the guess to the place is given."""
+        m = self.got["mineCheck"]
+        self.assertEqual((m["nameless"], m["nearest"], m["three"]), ([], True, 3))
+        self.assertEqual(m["ways"], ["east", "south-east", "south", "west", "north", "north-east"])
+        self.assertEqual(m["articles"], ["a", "an", "an", "a"])
+
+    def test_compare_partners(self):
+        c = self.got["compare"]
+        self.assertEqual(c["twice"], ["c:1"])  # a link that names a place twice says so
+        self.assertEqual(c["beside"], ["Mohali", "Panchkula"])
+        self.assertEqual(c["next"], [True, True, -1])
+
     def test_the_quiz_of_the_day_is_the_same_for_everybody(self):
         first, again, tomorrow = self.got["daily"]
         self.assertEqual(first, again)
@@ -76,6 +89,8 @@ class ExploreJs(unittest.TestCase):
 
     def test_a_short_citation(self):
         self.assertEqual(self.got["short"], "Pune (Bharatvarsh, 2026), u")
+        # With its data: whose and of which year; the tables of one census are named once.
+        self.assertEqual(self.got["shortData"], "Literacy, of people (data: Census of India 2011; MPI Progress Review 2023 (NFHS-5, 2019–21) and 1 more; map: Bharatvarsh, 2026), u")
 
     def test_the_sources_of_a_card(self):
         for card in ("state", "district", "city"):

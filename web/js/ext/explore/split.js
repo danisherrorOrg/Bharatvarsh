@@ -85,11 +85,12 @@ export function setup(app, { opened }) {
   app.registerCellInfo({
     id: "lens2",
     tooltip: (cell) => (isOpen && state.lens2 && app.w.raw.owner[cell] >= 0
-      ? `${glyph(state.lens2, 13)} ${esc(state.lens2.name)}: <b>${esc(formatLensValue(state.lens2, state.lens2.values[cell]))}</b>` : ""),
+      ? `${glyph(state.lens2, 13)} ${esc(state.lens2.name)}: <b>${esc(formatLensValue(state.lens2, app.lensAt(cell, state.lens2)))}</b>` : ""),
   });
   app.hash.register("lens2", {
     get: () => (isOpen ? state.lens2?.id : null),
-    set: (v) => { if (v && app.lensById.has(v) && state.lens) open(state.lens.id, v); else if (!v) close(); },
+    set: (v) => { if (v && app.lensById.has(v) && state.lens) open(state.lens.id, v); else if (!v) close();
+      else if (!app.lensById.has(v)) app.ui.toast?.(pick("This link names a second lens that this map does not have", "इस लिंक का दूसरा लेंस इस नक्शे में नहीं है")); },
   });
   return { open: () => { opened(); open(); line.focus({ preventScroll: true }); app.ui.toast?.(pick("Drag the line to compare", "तुलना के लिए रेखा खींचें")); }, close: closeBack, get isOpen() { return isOpen; }, show: open }; // show: from a story, which stays open
 }

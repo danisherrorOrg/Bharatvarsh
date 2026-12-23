@@ -14,15 +14,17 @@ import json
 import math
 from pathlib import Path
 
+from ..core.hexgrid import HexGrid
 from ..core.paths import WEB_DATA
 from ..core.store import write_web
 
 REQUIRES = ["waters.json", "nature.json", "transport.json", "towns.json", "heritage.json", "mountains.json",
-            "infrastructure.json", "wonders.json", "resources.json"]
+            "infrastructure.json", "wonders.json", "resources.json", "world.json"]
 PRODUCES = ["search.json"]
 
 COLUMNS = ["kind", "id", "name", "state", "size", "x", "y", "district", "w", "h", "also"]
 SAME_KM = 5.0  # a wonder this close to a heritage site of the same name is that site
+THROUGH = 0.08  # a river runs through a state that holds this share of the points of its line (or three hexes' worth of them)
 STRAY = 0.1  # a river piece shorter than this share of the longest river of its name is a stray side channel
 # Places whose district is well known and is not the district of the hex they lie on: (kind, name, state, district). `check`
 # fails if one is wrong. "Raigarh" is how geoBoundaries spells Raigad.
@@ -55,6 +57,24 @@ def boxes(parts, unit):
     return [v * unit for v in b]
 
 
+def states_through(parts, unit, world) -> str | None:
+    """The states a river's line runs through, "MP MH GJ", by the hexes its points lie on: near a border it is rough."""
+    g = world["grid"]
+    grid, count, hexes = HexGrid(g["radius"], g["cols"], g["rows"]), {}, {}
+    for p in parts:
+        x = y = 0
+        for k in range(0, len(p) - 1, 2):
+            x, y = x + p[k], y + p[k + 1]
+            cell = grid.cell_at(x * unit, y * unit)
+            owner = world["owner"][cell] if 0 <= cell < len(world["owner"]) else -1
+            if owner >= 0:
+                count[owner] = count.get(owner, 0) + 1
+                hexes.setdefault(owner, set()).add(cell)
+    total = sum(count.values())
+    own = [o for o in sorted(count, key=lambda o: -count[o]) if count[o] >= THROUGH * total or len(hexes[o]) >= 3]
+    return " ".join(world["states"][o]["abbr"] for o in own) or None
+
+
 def row(kind, id_, name, state, size, x, y, box=None, also=None, district=None):
     """A row, without its trailing nulls. With a box, x and y are its centre and w, h its size."""
     w = h = None
@@ -80,6 +100,10 @@ def rows_of(files: dict) -> list[list]:
     for r in waters["rivers"]:
         if r["name"]:
             longest[r["name"]] = max(longest.get(r["name"], 0), r["length_km"] or 0)
+    facts = waters.get("river_facts") or {}
+
+    def states(name, parts):  # as published for the great rivers, else from the line
+        return " ".join(facts[name]["states"]) if facts.get(name, {}).get("states") else states_through(parts, u, files["world"]) if "world" in files else None
     nth: dict[str, int] = {}
     whole: dict[str, list] = {}  # a river whose pieces are known to be one (`full_km`) is one row, at its longest piece
     for r in waters["rivers"]:
@@ -88,13 +112,18 @@ def rows_of(files: dict) -> list[list]:
         if r.get("full_km"):
             whole.setdefault(r["name"], []).append((r, n))
         elif r["name"] and (r["length_km"] or 0) >= longest[r["name"]] * STRAY:
-            out.append(row("river", f"river:{r['name']}" + (f":{n}" if n > 1 else ""), r["name"], None, r["length_km"], 0, 0, boxes(r["parts"], u)))
+            out.append(row("river", f"river:{r['name']}" + (f":{n}" if n > 1 else ""), r["name"], None, r["length_km"], 0, 0, boxes(r["parts"], u), states(r["name"], r["parts"])))
     for name, pieces in whole.items():
         r, n = max(pieces, key=lambda p: p[0]["length_km"] or 0)
         out.append(row("river", f"river:{name}" + (f":{n}" if n > 1 else ""), name, None, r["full_km"], 0, 0,
-                       boxes([p for q, _ in pieces for p in q["parts"]], u)))
+                       boxes([p for q, _ in pieces for p in q["parts"]], u), states(name, [p for q, _ in pieces for p in q["parts"]])))
+    arms = set()  # a lake drawn as several outlines that share one published figure (Vembanad) is one row, its largest
     for lk in table(waters["lakes"], waters["lake_columns"]):
         if lk["name"]:
+            if str(lk["id"]) in figures:
+                if (lk["name"], lk["state"]) in arms:
+                    continue
+                arms.add((lk["name"], lk["state"]))
             out.append(row(LAKE_KINDS.get(lk["kind"], "water"), lk["id"], lk["name"], lk["state"], (figures.get(str(lk["id"])) or lk)["area_km2"], 0, 0, boxes(lk["rings"], u), district=lk["district"]))
     for d in waters["dams"]:
         if d["name"]:

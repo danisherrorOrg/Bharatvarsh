@@ -95,6 +95,9 @@
 .cv-tabs button:hover { color: var(--gold-bright); border-color: rgba(201,164,92,.3); }
 .cv-tabs button.on { color: var(--gold-bright); background: linear-gradient(180deg, rgba(201,164,92,.22), rgba(201,164,92,.06)); border-color: rgba(201,164,92,.55); }
 
+/* "Bigger text": the head and the tabs grow with the body below them (style.css). */
+.big-text :is(.cv-head, .cv-tabs) { zoom: 1.2; }
+
 /* sections */
 .cv-sec { padding: 12px 18px 6px; }
 .cv-sec h3 {

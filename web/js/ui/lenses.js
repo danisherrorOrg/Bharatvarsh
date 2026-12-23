@@ -57,6 +57,9 @@ const TERRAIN = { id: null, icon: "hills", emoji: "🗺️", name: "Terrain" };
 const RECENT_KEY = "bharatvarsh.recentLenses";
 const DEFAULT_RECENT = ["density", "literacy", "religion"];
 const BINS = 40;
+// How to use the legend's scale, for a finger, or for a mouse and a keyboard.
+const SCALE_HINT = () => (globalThis.matchMedia?.("(hover: none)").matches ? said("Drag along the scale to show only that range", "केवल वह दायरा देखने के लिए पैमाने पर उंगली फेरें")
+  : said("Point at the scale, or use the arrow keys on it, to show only that range", "केवल वह दायरा देखने के लिए पैमाने पर माउस ले जाएं, या उस पर तीर वाली कुंजियां दबाएं"));
 const HOVER_HALF = 0.08; // half-width of the hover band, in ramp units
 const QUANT = 80; // band edges snap to 1/80 of the ramp so tiny mouse moves don't re-render the map
 
@@ -323,7 +326,7 @@ export function initLensDock(opts) {
         <button class="icon-btn lg-close" aria-label="Turn the lens off (back to terrain)" title="Back to terrain">${icon("close", "✕", { size: 11 })}</button></div>
       <div class="desc">${esc(l.description || l.unit || "")}</div>
       ${noteHtml(l)}
-      <div class="lg-scale" role="slider" tabindex="0" aria-label="Highlight a range of ${esc(l.name)} values. Hover or drag; arrow keys move the highlight, Escape clears it."
+      <div class="lg-scale" role="slider" tabindex="0" aria-label="Highlight a range of ${esc(l.name)} values. Point or drag; arrow keys move the highlight, Escape clears it."
         aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
         <canvas class="lg-hist" aria-hidden="true"></canvas>
         <div class="ramp" style="background:linear-gradient(90deg, ${l.ramp.map(esc).join(",")})"><div class="band-mark" hidden></div></div>
@@ -332,7 +335,7 @@ export function initLensDock(opts) {
       ${noDataHtml(l)}
       ${l.unit ? `<div class="lg-unit">${esc(l.unit)}</div>` : ""}
       <div class="lg-meta">${hib}<span class="src">${l.unit ? `<span>${esc(l.unit)}</span> · ` : ""}${sourceLine(l)}</span></div>
-      <div class="lg-hint" aria-live="polite">Hover or drag the scale to show only that range</div>`;
+      <div class="lg-hint" aria-live="polite">${esc(SCALE_HINT())}</div>`;
     legend.querySelector(".lg-close").onclick = () => { opts.onPick(null); moreBtn.focus(); };
     legend.classList.toggle("expanded", legendExpanded);
     legend.querySelector(".lg-more").onclick = () => {
@@ -395,7 +398,7 @@ export function initLensDock(opts) {
     if (!mark || !active) return;
     if (!band) {
       mark.hidden = true;
-      hint.textContent = "Hover or drag the scale to show only that range";
+      hint.textContent = SCALE_HINT();
       hint.classList.remove("on");
     } else {
       const a = Math.max(0, band[0]), b = Math.min(1, band[1]);

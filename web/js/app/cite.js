@@ -10,10 +10,16 @@ export function citation({ what, sources = [], url, date = new Date() }) {
   return `${what}. ${from.length ? `Data: ${from.join("; ")}. ` : ""}Shown by Bharatvarsh, ${url} (seen ${day}).`;
 }
 
-/** The short version, for a caption or a post: what, where and when, without the list of sources. */
-export function shortCitation({ what, url, date = new Date() }) {
-  const name = what.length > 90 ? `${what.slice(0, 88).replace(/\s+\S*$/, "")} …` : what;
-  return `${name} (Bharatvarsh, ${date.getFullYear()}), ${url}`;
+// "Census of India 2011" of "Census of India 2011, table C-01 (population by religious community)": the tables of one census are one source here.
+const nameYear = (s) => {
+  const v = s.vintage || s.title, head = v.split(/, (?![^(]*\))/)[0]; // a comma in brackets ends nothing
+  return /\d{4}/.test(head) ? head : v;
+};
+/** The short version, for a caption or a post: what, whose figures of which year (the first two sources), where and when. */
+export function shortCitation({ what, sources = [], url, date = new Date() }) {
+  const name = what.length > 90 ? `${what.slice(0, 88).replace(/\s+\S*$/, "")} …` : what, from = [...new Set(sources.map(nameYear))];
+  const data = from.length ? `data: ${from.slice(0, 2).join("; ")}${from.length > 2 ? ` and ${from.length - 2} more` : ""}; map: ` : "";
+  return `${name} (${data}Bharatvarsh, ${date.getFullYear()}), ${url}`;
 }
 
 /** Both versions in a small box, each with its own Copy. copy(text) → a promise of true when it is on the clipboard. */

@@ -9,10 +9,12 @@
 import { esc, int } from "../../format.js";
 import { LABEL_FONT } from "../../world.js";
 import { PRIO, weight } from "../../render/labels.js";
+import { makeWetlandLayer } from "./wetlands.js";
 import { lazyData } from "../lazy.js";
 import { areaText } from "../waters/index.js";
 import { lang, pick, placeName, placeOf, toHindi } from "../../i18n/index.js";
 import { FLAGSHIPS, HOMES, seenText } from "./homes.js";
+import { RESERVES, RESERVES_HI, tigerReserveOf } from "./tigerReserves.js";
 import { createNature, FAR, AREA_KIND, ZOO_KIND } from "./model.js";
 
 const muted = (s) => `<span class="muted">${s}</span>`;
@@ -68,6 +70,8 @@ function drawSign(ctx, text, x, y, size) {
 function areaTip(a, stateName) {
   const lines = [`<b>${esc(placeOf(a.id, a.name))}</b> ${muted(esc(AREA_KIND[a.kind] || "Protected area"))}`];
   lines.push(pick(`${areaText(a.area)} as mapped${stateName ? ` · ${esc(stateName)}` : ""}`, `नक्शे के अनुसार ${toHindi(areaText(a.area)) || areaText(a.area)}${stateName ? ` · ${esc(placeName(stateName))}` : ""}`));
+  const tr = tigerReserveOf(a.name);
+  if (tr) lines.push(esc(pick(`Part of the ${tr[0]} Tiger Reserve, one of India's ${RESERVES}, since ${tr[1]}.`, `${tr[1]} से ${RESERVES_HI[tr[0]]} बाघ अभयारण्य का हिस्सा, जो भारत के ${RESERVES} में से एक है।`)));
   if (a.animals.length) {
     lines.push(muted("Seen here:"));
     lines.push(a.animals.map((s) => `${s.sign} ${esc(s.name)}`).join("<br>"));
@@ -264,6 +268,8 @@ export function install(app) {
     app.nature = model;
     if (pending) pick(pending, { fly: false });
   });
+  let wetlands = false;
+  app.registerStaticLayer(makeWetlandLayer(app, () => app.data.nature, () => wetlands, stateName, w.grid.R));
   let pending = null; // an #animal= that arrived before the data
   const layers = makeNatureLayers(() => model, on, () => picked, stateName);
   for (const l of layers) {
@@ -278,6 +284,8 @@ export function install(app) {
   toggle("forests", "forests", "Forests", "l-forest", "Named forests, and reserved and protected forests, in their OpenStreetMap outlines");
   toggle("protected", "areas", "Protected areas", "l-forest",
     "National parks, wildlife sanctuaries, tiger, elephant and biosphere reserves (OpenStreetMap outlines)");
+  app.ui.addMapToggle({ id: "ramsar", label: "Ramsar wetlands", icon: "r-hydro", title: "Wetlands of international importance (the Ramsar list)",
+    get: () => wetlands, set: (v) => { wetlands = !!v; if (v) load(); app.requestDraw(); } });
   toggle("wildlife", "wildlife", "Wildlife", "l-forest", "Animals seen in each protected area (GBIF records); search an animal to see where it has been seen");
   toggle("zoos", "zoos", "Zoos and gardens", "l-forest", "Zoos, safari parks, botanical gardens and large city parks (OpenStreetMap)");
 

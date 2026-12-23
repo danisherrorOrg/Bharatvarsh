@@ -2,6 +2,7 @@
 // (estimated residents + dominant land use), labels for the city's resource sites and the district plaques (the
 // city's real districts from districts.json, at schematic positions: see model.js placeDistricts). The border sits under the banners; the marks draw over the faded neighbour banners but under the open
 // city's own (see drawMarks). Share images get both (snapshot: true).
+import { textScale } from "../../ui/bigText.js";
 import { drawIcon, hasIcon } from "../../icons.js";
 import { compact } from "./fmt.js";
 import { css } from "../../color.js";
@@ -187,12 +188,12 @@ export function createMapLayer(app, { focusRect = () => null } = {}) {
     const drawPlaque = (d, sx, sy, r, label) => {
       let txt = "", tw = 0;
       if (label) {
-        ctx.font = `600 ${Math.round(Math.min(11, Math.max(9, r * 0.32)))}px ${SANS}`;
+        ctx.font = `600 ${Math.round(Math.min(11, Math.max(9, r * 0.32)) * textScale())}px ${SANS}`;
         txt = `${clip(drawn(d.short || ""), 18)}${d.lq != null ? ` ×${d.lq.toFixed(1)}` : ""}`;
         tw = ctx.measureText(txt).width + 10;
       }
       const rect = label
-        ? { x: Math.min(sx - r, sx - tw / 2), y: sy - r, w: Math.max(2 * r, tw), h: r * 0.98 + 7 + r }
+        ? { x: Math.min(sx - r, sx - tw / 2), y: sy - r, w: Math.max(2 * r, tw), h: r * 0.98 + 7 * textScale() + r }
         : { x: sx - r, y: sy - r, w: 2 * r, h: 2 * r };
       if (!mine(rect)) return;
       hexScreen(ctx, sx, sy, r);
@@ -212,8 +213,8 @@ export function createMapLayer(app, { focusRect = () => null } = {}) {
       const iy = sy - (label ? r * 0.08 : 0);
       if (!(d.icon && hasIcon(d.icon) && drawIcon(ctx, d.icon, sx, iy, r * 1.05, { bg: d.color }))) tentMark(ctx, sx, iy, r);
       if (label) {
-        const ty = sy + r * 0.98;
-        roundRect(ctx, sx - tw / 2, ty - 7, tw, 14, 7);
+        const ty = sy + r * 0.98, half = 7 * textScale();
+        roundRect(ctx, sx - tw / 2, ty - half, tw, 2 * half, half);
         ctx.fillStyle = "rgba(8,12,18,.92)";
         ctx.fill();
         ctx.lineWidth = 1;
@@ -245,9 +246,9 @@ export function createMapLayer(app, { focusRect = () => null } = {}) {
 
     const plaqueRects = plaques.map(([d, sx, sy, r, label]) => {
       if (!label) return { x: sx - r, y: sy - r, w: 2 * r, h: 2 * r };
-      ctx.font = `600 ${Math.round(Math.min(11, Math.max(9, r * 0.32)))}px ${SANS}`;
+      ctx.font = `600 ${Math.round(Math.min(11, Math.max(9, r * 0.32)) * textScale())}px ${SANS}`;
       const tw = ctx.measureText(`${clip(drawn(d.short || ""), 18)}${d.lq != null ? ` ×${d.lq.toFixed(1)}` : ""}`).width + 10;
-      return { x: Math.min(sx - r, sx - tw / 2), y: sy - r, w: Math.max(2 * r, tw), h: r * 0.98 + 7 + r };
+      return { x: Math.min(sx - r, sx - tw / 2), y: sy - r, w: Math.max(2 * r, tw), h: r * 0.98 + 7 * textScale() + r };
     });
 
     // 1. Tile yields: [people ≈12K | land 41%] under each footprint hex (not the city's own hex: its banner). They
@@ -262,12 +263,12 @@ export function createMapLayer(app, { focusRect = () => null } = {}) {
         const [sx, sy0] = cam.toScreen(t.x, t.y);
         if (!onScreen(sx, sy0, Rpx * 1.2)) continue;
         const sy = sy0 + Rpx * (m.placed.some((d) => d.cell === t.cell) ? 0.74 : 0.56);
-        const W = pillWidth(ctx, t, full), h = full ? 16 : 13;
+        const W = pillWidth(ctx, t, full) * textScale(), h = (full ? 16 : 13) * textScale();
         const rect = { x: sx - W / 2 - 2, y: sy - h / 2 - 2, w: W + 4, h: h + 4 };
         if (taken.some((o) => overlaps(o, rect)) || plaqueRects.some((o) => overlaps(o, rect))) continue;
         taken.push(rect);
         obstacles.push(rect);
-        if (mine(rect)) pill(ctx, sx, sy, t, full);
+        if (mine(rect)) bigger(ctx, sx, sy, () => pill(ctx, 0, 0, t, full));
       }
     }
     for (const q of plaques) drawPlaque(...q);
@@ -280,7 +281,7 @@ export function createMapLayer(app, { focusRect = () => null } = {}) {
     if (Rpx >= 14) {
       const cells = [...m.siteCells.keys()];
       if (focusCell >= 0 && m.siteCells.has(focusCell)) cells.sort((a, b) => (b === focusCell) - (a === focusCell));
-      const pillH = Rpx >= 18 ? (Rpx >= 30 ? 16 : 13) : 0;
+      const pillH = Rpx >= 18 ? (Rpx >= 30 ? 16 : 13) * textScale() : 0;
       for (const cell of cells) {
         const list = m.siteCells.get(cell);
         const [sx, sy0] = cam.toScreen(g.cx(cell), g.cy(cell));
@@ -290,7 +291,7 @@ export function createMapLayer(app, { focusRect = () => null } = {}) {
         const name = clip(drawn(top.item.name || top.type?.name || ""), Rpx >= 40 ? 26 : 16);
         const val = Rpx >= 30 ? resourceValue(top.item, top.type, compact) : "";
         const more = list.length > 1 ? ` +${list.length - 1}` : "";
-        const W = siteLabelWidth(ctx, name, val, more), H = 17;
+        const W = siteLabelWidth(ctx, name, val, more) * textScale(), H = 17 * textScale();
         const below = sy0 + Rpx * 0.56 + (pillH ? pillH / 2 + 2 : 0) + H / 2;
         const spots = isCity
           ? [sy0 + Rpx * 0.98, sy0 + Rpx * 0.98 + H + 3]
@@ -304,7 +305,7 @@ export function createMapLayer(app, { focusRect = () => null } = {}) {
         obstacles.push(box);
         // A focused label forced onto the banner still goes over it: it is what the viewer is pointing at.
         if (pass === "all" || (pass === "over") === (focused || !(banner && overlaps(box, banner)))) {
-          siteLabel(ctx, sx, sy, name, val, more, top.type?.color || "#c9a45c", focused);
+          bigger(ctx, sx, sy, () => siteLabel(ctx, 0, 0, name, val, more, top.type?.color || "#c9a45c", focused));
         }
       }
     }
@@ -319,6 +320,16 @@ export function createMapLayer(app, { focusRect = () => null } = {}) {
     id: "cityview-marks-over", z: 120, space: "screen",
     draw(ctx, cam) { if (live(cam)) drawMarks(ctx, cam, "over"); },
   };
+
+  // Draws round (0, 0) what stands at (x, y), as much bigger as the map's text is set ("Bigger text").
+  function bigger(ctx, x, y, draw) {
+    const k = textScale();
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(k, k);
+    draw();
+    ctx.restore();
+  }
 
   function pillWidth(ctx, t, full) {
     const h = full ? 16 : 13;

@@ -149,24 +149,33 @@ export function makeMountainLayers(m, on, stateName = () => "", has3d = () => fa
 }
 
 export function install(app) {
-  let model = null, on = false, with3d = null; // with3d: terrain3d.json's peaks (id → model summit), once loaded
+  let model = null, on = false, passes = false, with3d = null; // with3d: terrain3d.json's peaks (id → model summit), once loaded
   const { w } = app;
   const stateName = (abbr) => w.raw.states.find((s) => s.abbr === abbr)?.name || "";
   const has3d = (p) => !!with3d && p.id in with3d;
   const open3d = (p) => view3d.open(p, stateName(p.state));
   const load = lazyData(app, "mountains", (d) => {
     model = createMountains(d);
+    model.only(!on);
     app.mountains = model;
     app.loadData("terrain3d").then((t) => { with3d = t?.peaks || null; app.emit("layer", "terrain3d"); }, () => {});
   });
-  const layers = makeMountainLayers(() => model, () => on, stateName, has3d, open3d);
+  const layers = makeMountainLayers(() => model, () => on || passes, stateName, has3d, open3d);
+  layers[0].visible = () => on && !!model; // the ranges' names belong to the mountains alone
   layers[1].R = w.grid.R;
+  layers[1].minRpx = 0; // the passes alone show from anywhere; with the peaks, from 3
+  layers[1].sig = () => (model ? `m${on ? 1 : 0}` : "");
   for (const l of layers) app.registerStaticLayer(l);
   app.ui.addMapToggle({
     id: "mountains", label: "Mountains", icon: "terrain", default: true,
     title: "Named peaks and passes (Wikidata) and the names of mountain ranges and plateaus (Natural Earth)",
     get: () => on,
-    set: (v) => { on = !!v; if (on) load(); app.requestDraw(); },
+    set: (v) => { on = !!v; layers[1].minRpx = on ? 3 : 0; model?.only(!on); if (on) load(); app.requestDraw(); },
+  });
+  app.ui.addMapToggle({
+    id: "passes", label: "Mountain passes", icon: "hills", title: "The mountain passes alone (Wikidata); with Mountains on, the peaks too",
+    get: () => passes,
+    set: (v) => { passes = !!v; if (passes) load(); app.requestDraw(); },
   });
   app.on("escape", () => (view3d.isOpen() ? (view3d.close(), true) : false));
 }

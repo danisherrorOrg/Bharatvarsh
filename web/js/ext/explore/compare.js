@@ -5,7 +5,7 @@ import { refocus } from "../../ui/infoPanel.js";
 import { lang, pick, placeName, toHindi } from "../../i18n/index.js";
 import { norm } from "../../app/search.js";
 import { saveFile } from "../../app/share.js";
-import { bars, compareCsv, findPlaces, known, MAX, rowsOf, sharedOut, startFrom, stateFromDistricts } from "./compareModel.js";
+import { bars, beside, compareCsv, findPlaces, known, MAX, neighbour, rowsOf, sharedOut, startFrom, stateFromDistricts, twice } from "./compareModel.js";
 import { printPage } from "../../ui/brief.js";
 import { AS_ON, CEA, FUELS, installedIn } from "../advisors/core/installed.js";
 import { closeButton, frameBox, isTouch } from "./touch.js";
@@ -39,6 +39,7 @@ export function setup(app, { opened }) {
   let byCode = new Map(); // the districts of counties.json by their code
   let recent = [], fresh = false; // the places looked at, newest first; fresh: one was since the panel was last used
   let lost = []; // what a link names and the map does not have
+  let again = []; // … and what it names twice
   let adding = false; // an empty box for one more place is open
 
   async function load() {
@@ -78,8 +79,12 @@ export function setup(app, { opened }) {
     if (!good.length) return start();
     const [ref] = good, p = at(ref), same = places.filter((x) => x.kind === p.kind && x.ref !== ref);
     if (p.kind === "s") return [ref, STATES.find((r) => r !== ref)];
-    const near = p.kind === "d" ? same.filter((x) => x.row.v.state === p.row.v.state) : [];
-    return [ref, (near.length ? near : same).reduce((m, x) => (x.pop > m.pop ? x : m)).ref];
+    if (p.kind === "d") { // the district next to it, else its state
+      const { raw, grid } = app.w, k = raw.counties.findIndex((c) => `d:${c.code}` === ref);
+      const next = at(`d:${raw.counties[neighbour(grid, raw.county, k, (j) => raw.counties[j].state === raw.counties[k].state)]?.code}`);
+      return [ref, (next?.pop ? next : stateOf(p) || same[0]).ref];
+    }
+    return [ref, same.reduce((m, x) => (x.pop > m.pop ? x : m)).ref];
   }
 
   /** The state whose figure stands in for a city's or a district's. */
@@ -90,8 +95,9 @@ export function setup(app, { opened }) {
     const people = app.data.citizens?.cities || {}, one = (p) => (p.kind === "c" ? people[p.ref.slice(2)] : null) || {};
     const port = (p) => {
       if (p.kind !== "c") return null;
-      const c = p.row.o;
-      return (app.data.infrastructure?.airports || []).filter((x) => x.passengers != null && Math.hypot(x.x - c.x, x.y - c.y) <= 60).sort((x, y) => y.passengers - x.passengers)[0]?.passengers ?? null;
+      const c = p.row.o, km = (x) => Math.hypot(x.x - c.x, x.y - c.y);
+      const best = (app.data.infrastructure?.airports || []).filter((x) => x.passengers != null && km(x) <= 60).sort((x, y) => y.passengers - x.passengers)[0];
+      return best ? { value: best.passengers, note: `${placeName(best.name)}, ${Math.max(1, Math.round(km(best)))} ${pick("km", "किमी")}` } : null;
     };
     // cell(place) → the value, or {value, year, why, note: words that stand by it, lent: it is not the place's own}
     const own = (key, label, group, format, source, cell, description, year = "2011", unit = null) => {
@@ -124,7 +130,7 @@ export function setup(app, { opened }) {
       own("finance", "Finance, property and professional work (share of workers)", "Economy", "pct", "census2011_b04", share("finance_professional"), "Banks, insurance, property, law, accounts, engineering and science"),
       own("maker", "Factories, workshops and mines (share of workers)", "Economy", "pct", "census2011_b04", share("manufacturing", "mining"), "Household industry counts, too"),
       own("trader", "Trade (share of workers)", "Economy", "pct", "census2011_b04", share("trade"), "Shops, wholesale and repair"),
-      own("airport", "Airport passengers a year", "Economy", "int", "aai_airports", port, "The busiest airport within 60 km of the city", app.data.infrastructure?.airports?.[0]?.year || ""),
+      own("airport", "Airport passengers a year", "Economy", "int", "aai_airports", port, "The busiest airport within 60 km of the city; the distance is a straight line from the city's centre", app.data.infrastructure?.airports?.[0]?.year || ""),
       own("cea_total", "Power capacity the state can draw on", "Energy", "mw", CEA.id, cea(null), "All plants in it, and its share of the central ones elsewhere", AS_ON, "MW"),
       ...FUELS.map((f) => own(`cea_${f.key}`, `… of it ${f.label.toLowerCase()}`, "Energy", "mw", CEA.id, cea(f.key), "Part of the capacity above", AS_ON, "MW")),
     ];
@@ -140,7 +146,9 @@ export function setup(app, { opened }) {
         return f ? { value, year: prov.yearOf(f, p.row, data.nat.gdp_year), why: prov.approxOf(f, p.row) }
           : { value, year: r.f.source === "des_apy" ? p.cropYears : prov.yearOf(r.f, null, null), why: p.kind === "s" ? ADDED : null };
       });
-      const f = r.key === "energy_mw" ? { ...r.f, label: "Power plants on the map" } : r.f.group === "Yields" ? { ...r.f, group: "Economy" } : r.f;
+      const f = r.key === "energy_mw" ? { ...r.f, label: "Power plants on the map" }
+        : r.key === "y_production" ? { ...r.f, group: "Economy", label: "Industry workers, with construction" } // beside "Factories, workshops and mines", which leaves it out
+        : r.f.group === "Yields" ? { ...r.f, group: "Economy" } : r.f;
       return { key: r.key, f, cells, values: cells.map((c) => c.value) };
     });
     const all = [...rows, ...made].filter((r) => r.values.some((v) => v != null) && (r.f.group !== "Energy" || r.values.some(Boolean))); // no power plant in any place says nothing
@@ -170,6 +178,13 @@ export function setup(app, { opened }) {
       groups.map((g) => `<tbody><tr class="cmp-g"><th colspan="${list.length + 1}" scope="colgroup"><span>${esc(g)}</span></th></tr>${rows.filter((r) => r.f.group === g).map(line).join("")}</tbody>`).join("")}</table>`;
   }
 
+  /** The cities next door that have figures of their own: "Chandigarh" here is not the tricity. */
+  function besideNote(list) {
+    const parts = list.filter((p) => p.kind === "c").map((p) => [p, beside(p.row.o, app.data.cities || [])]).filter(([, near]) => near.length)
+      .map(([p, near]) => { const names = near.map((c) => placeName(c.name)).join(", "); return pick(`${names} (beside ${nameOf(p)})`, `${names} (${nameOf(p)} के पास)`); });
+    return parts.length ? `<p class="muted cmp-near">${pick("Cities of their own here, not in these figures:", "यहां अलग शहर, इन आंकड़ों में शामिल नहीं:")} ${esc(parts.join("; "))}${pick(".", "।")}</p>` : "";
+  }
+
   function render() {
     const list = shown();
     el.classList.remove("cmp-typing"); // the figures are these places' now
@@ -180,17 +195,19 @@ export function setup(app, { opened }) {
       <div class="cmp-list panel" id="cmp-list-${k}" role="listbox" hidden></div></div>`;
     const boxes = list.map((p, k) => box(k, p)).join(""), more = lost.length ? pick(`This link names ${lost.length === 1 ? "a place" : `${lost.length} places`} the map does not know (${lost.join(", ")}).`, `इस लिंक की ${lost.length} जगह नक्शे पर नहीं मिली (${lost.join(", ")})।`) : "";
     const warn = more ? `<p class="cmp-lost" role="alert">${esc(more)} ${list.length < 2 ? pick("Type a state, district or city in the empty box.", "खाली खाने में राज्य, ज़िला या शहर लिखें।") : ""}</p>` : "";
+    const same = again.length ? `<p class="cmp-lost" role="alert">${pick(`This link names ${esc(again.map((r) => nameOf(at(r))).join(", "))} twice.`, `इस लिंक में ${esc(again.map((r) => nameOf(at(r))).join(", "))} दो बार है।`)} ${
+      list.length < 2 ? pick("Type a second place in the empty box.", "खाली खाने में दूसरी जगह लिखें।") : ""}</p>` : "";
     if (list.length < 2) { // nothing to compare yet: a link with a wrong name, or an emptied panel
-      head.innerHTML = warn + boxes + (list.length ? box(1, null) : box(0, null) + box(1, null));
+      head.innerHTML = warn + same + boxes + (list.length ? box(1, null) : box(0, null) + box(1, null));
       body.innerHTML = "";
       head.querySelectorAll("input").forEach((i) => wire(i));
       return;
     }
-    head.innerHTML = warn + boxes + (adding && list.length < MAX ? box(list.length, null) : "")
+    head.innerHTML = warn + same + boxes + (adding && list.length < MAX ? box(list.length, null) : "")
       + (list.length < MAX && !adding ? `<button type="button" class="btn cmp-add" data-add>+ ${pick("Add a place", "एक जगह जोड़ें")}</button>` : "");
     const rows = figures(list), top = body.scrollTop;
     const shared = rows.some((r) => list.some((p, k) => r.values[k] != null && sharedOut(r.f, p.row)));
-    body.innerHTML = `${table(list, rows)}
+    body.innerHTML = `${besideNote(list)}${table(list, rows)}
       <p class="muted">${pick("Bars compare the values of a row with each other. ≈ marks an estimate. The small year is when it was measured.", "पट्टियां एक पंक्ति के मानों की आपस में तुलना करती हैं। ≈ अनुमान है। छोटा साल बताता है कि माप कब का है।")} ${
         isTouch() ? pick("Tap a row for what it measures.", "क्या मापा गया, यह जानने के लिए पंक्ति पर टैप करें।") : pick("Point at a row for what it measures.", "क्या मापा गया, यह जानने के लिए माउस पंक्ति पर ले जाएं।")}${
         shared ? pick(" No income is published for a city or a district: the figure is its whole state's, so it has no bar.", " शहर या ज़िले की आय प्रकाशित नहीं होती: यह पूरे राज्य का आंकड़ा है, इसलिए इसकी पट्टी नहीं है।") : ""}</p>
@@ -235,11 +252,14 @@ export function setup(app, { opened }) {
   /** The table alone on a page (ui/brief.js): all rows, up to four places. */
   function print() {
     const list = shown(), rows = figures(list), groups = [...new Set(rows.map((r) => r.f.group))];
-    const cell = (f, c) => (c.value == null ? "<td>–</td>" : `<td><b>${c.why && !c.lent ? "≈ " : ""}${text(f, c.value)}</b>${[c.year, c.note].filter(Boolean).map((t) => ` <small>${esc(t)}</small>`).join("")}</td>`);
+    // Paper has no tooltip: why a figure is an estimate stands at the foot, by number.
+    const whys = [...new Set(rows.flatMap((r) => r.cells.filter((c) => c.value != null && c.why && !c.lent).map((c) => c.why)))];
+    const cell = (f, c) => (c.value == null ? "<td>–</td>" : `<td><b>${c.why && !c.lent ? `≈<sup>${whys.indexOf(c.why) + 1}</sup> ` : ""}${text(f, c.value)}</b>${[c.year, c.note].filter(Boolean).map((t) => ` <small>${esc(t)}</small>`).join("")}</td>`);
     printPage(pick("Comparison", "तुलना"), `<article class="br-page cmp-print"><header><h1>${esc(list.map(nameOf).join(pick(" and ", " और ")))}</h1></header>
       <table><thead><tr><td></td>${list.map((p) => `<th scope="col">${esc(label(p))}</th>`).join("")}</tr></thead>${groups.map((g) => `<tbody><tr><th class="g" scope="colgroup" colspan="${list.length + 1}">${esc(g)}</th></tr>${
         rows.filter((r) => r.f.group === g).map((r) => `<tr><th scope="row">${esc(r.f.label.replace(/ ≈$/, ""))}</th>${r.cells.map((c) => cell(r.f, c)).join("")}</tr>`).join("")}</tbody>`).join("")}</table>
       <footer><p>${pick("≈ marks an estimate; – means no figure. The small year is when it was measured.", "≈ अनुमान है; – यानी आंकड़ा नहीं। छोटा साल बताता है कि माप कब का है।")}</p>
+      ${whys.length ? `<p>${whys.map((y, i) => `<sup>${i + 1}</sup> <span>${esc(y)}</span>`).join("; ")}${pick(".", "।")}</p>` : ""}
       <p>${pick("Sources", "स्रोत")}: ${sourcesOf(rows).map((id) => esc(sourceTitle(id))).join("; ")}.</p><p data-en>Bharatvarsh, ${esc(location.href)}</p></footer></article>`);
   }
 
@@ -266,13 +286,15 @@ export function setup(app, { opened }) {
       }
       next[k] = p.ref;
       adding = false;
-      lost = [];
+      lost = again = [];
       set(next.filter(Boolean));
       // The keyboard goes back to the box; on a phone its own keyboard would cover the table, so there the panel takes the focus.
       (isTouch() ? el : head.querySelector(`input[data-k="${k}"]`)).focus({ preventScroll: true });
       say();
     };
     input.addEventListener("focus", () => input.select());
+    // The first box has the focus from the start: a click in it, too, marks the whole name, so that typing replaces it.
+    input.addEventListener("mousedown", (e) => { if (input.value === own() && input.value) { e.preventDefault(); input.focus(); input.select(); } });
     input.addEventListener("input", () => { hits = findPlaces(places, norm(input.value), prefer()); sel = 0; typed = !!input.value.trim(); draw(); });
     input.addEventListener("keydown", (e) => {
       const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
@@ -344,7 +366,8 @@ export function setup(app, { opened }) {
     wanted = null;
     lost = linked ? next.filter((x) => x && !at(x)).map((x) => x.slice(0, 30)) : [];
     fresh = false;
-    set(lost.length ? known(next, at) : complete(next));
+    again = linked ? twice(next, at) : [];
+    set(lost.length || again.length ? known(next, at) : complete(next));
     if (document.activeElement === el && focus && !isTouch()) head.querySelector("input").focus({ preventScroll: true });
     say();
   }

@@ -4,7 +4,7 @@ import { esc, int } from "../../format.js";
 import { refocus } from "../../ui/infoPanel.js";
 import { lang, pick, placeName, toHindi } from "../../i18n/index.js";
 import { FACTS } from "./animalFacts.js";
-import { dailyQuestions, districtRounds, questions, judge, NEEDS } from "./quizModel.js";
+import { article, dailyQuestions, districtRounds, questions, judge, NEEDS, spotsNear, way } from "./quizModel.js";
 import { closeButton, frameBox, frameIndia, isTouch } from "./touch.js";
 
 const N = 10, BEST = "bharatvarsh.quizBest";
@@ -38,7 +38,7 @@ export function setup(app, { opened }) {
   el.setAttribute("aria-label", "Quiz");
   el.setAttribute("aria-live", "polite");
   document.body.appendChild(el);
-  let isOpen = false, game = null, before = null, missedNow = [], river = null; // river: the course of the river that is shown, a Path2D
+  let isOpen = false, game = null, before = null, missedNow = [], river = null, guess = null; // river: the course of the river that is shown, a Path2D; guess: {from, to: [x, y] of the wrong answer and of the place, names}
   const head = (t) => `${closeButton(["Leave the quiz", "प्रश्नोत्तरी छोड़ें"])}<div class="gd-kind">${t}</div>`;
   /** The new heading takes the focus: what a screen reader reads next, and where the keys go on from. */
   const toHeading = () => { const h = el.querySelector("h2"); h.tabIndex = -1; h.focus({ preventScroll: true }); };
@@ -56,13 +56,42 @@ export function setup(app, { opened }) {
   /** Show where a place is: its hexes, and for a river its line. */
   function mark(q, color) {
     app.setHighlight({ cells: new Set(q.cells), color, dimOthers: true });
-    river = null;
+    river = guess = null;
     if (!q.lines) return;
     const { grid, raw } = app.w, inIndia = ([x, y]) => { const c = grid.cellAt(x, y); return c >= 0 && raw.owner[c] >= 0; };
     river = new Path2D();
     for (const line of q.lines) line.forEach(([x, y], i) => (i && inIndia(line[i - 1]) && inIndia([x, y]) ? river.lineTo(x, y) : river.moveTo(x, y)));
   }
-  const unmark = () => { river = null; app.setHighlight(null); };
+  // A wrong answer and the right one, by name, with a line between them: the map itself has no names during the quiz.
+  app.registerOverlay({
+    id: "quiz-guess", z: 118, space: "screen",
+    draw(ctx, cam) {
+      if (!isOpen || !guess) return;
+      const a = cam.toScreen(...guess.from), b = cam.toScreen(...guess.to);
+      ctx.lineCap = "round";
+      for (const [w, c] of [[5, "rgba(0,0,0,.6)"], [2.5, "#fff"]]) { ctx.beginPath(); ctx.setLineDash([2, 8]); ctx.moveTo(...a); ctx.lineTo(...b); ctx.lineWidth = w; ctx.strokeStyle = c; ctx.stroke(); }
+      ctx.setLineDash([]);
+      ctx.font = "600 13px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      const above = a[1] <= b[1] ? -1 : 1; // the two names stand on the outer sides
+      for (const [[x, y], name, color, side] of [[a, guess.names[0], "#ff9a5a", above], [b, guess.names[1], "#8ff07c", -above]]) {
+        ctx.beginPath();
+        ctx.arc(x, y, 6, 0, 7);
+        ctx.fillStyle = color;
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = "#10141c";
+        ctx.stroke();
+        const wide = ctx.measureText(name).width + 14, left = Math.max(4, Math.min(ctx.canvas.clientWidth - wide - 4, x - wide / 2)), top = y + side * 22 - 11;
+        ctx.fillStyle = "rgba(10,14,22,.88)";
+        ctx.fillRect(left, top, wide, 22);
+        ctx.fillStyle = color;
+        ctx.fillText(name, left + wide / 2, top + 12);
+      }
+    },
+  });
+  const unmark = () => { river = guess = null; app.setHighlight(null); };
   app.registerOverlay({
     id: "quiz-river", z: 41, space: "world",
     draw(ctx, cam) {
@@ -79,7 +108,7 @@ export function setup(app, { opened }) {
     const b = best();
     el.innerHTML = `${head(pick("Quiz", "प्रश्नोत्तरी"))}<h2>${pick("Find the place", "जगह खोजें")}</h2>
       <p>${isTouch() ? pick("The map loses its names, and you tap where you think each place is.", "नक्शे से नाम हट जाते हैं; आपको जहां लगे कि वह जगह है, वहां टैप करें।")
-        : pick("The map loses its names, and you click where you think each place is.", "नक्शे से नाम हट जाते हैं; आपको जहां लगे कि वह जगह है, वहां क्लिक करें।")}</p>
+        : pick("The map loses its names, and you show where you think each place is.", "नक्शे से नाम हट जाते हैं; आपको जहां लगे कि वह जगह है, वह दिखाएं।")}</p>
       <button type="button" class="wl-step" data-kind="daily"><span><b>${pick("Today's ten", "आज के दस")}</b><small>${pick("The same for everyone in India until midnight", "आधी रात तक भारत में सबके लिए वही सवाल")}</small></span>${
         daily() != null ? `<span class="qz-best">${pick("Today", "आज")} ${daily()}/${N}</span>` : ""}</button>
       ${KINDS.map((k) => `<button type="button" class="wl-step" data-kind="${k.id}"><span><b>${k.name}</b><small>${k.text}</small></span>${
@@ -97,10 +126,9 @@ export function setup(app, { opened }) {
     ask();
   }
   const title = (q) => `${q.sign ? `<span aria-hidden="true">${q.sign}</span> ` : ""}${esc(lang() === "hi" ? toHindi(q.name) || placeName(q.name) : q.name)}`;
-  const thing = (q) => (/^[aeiou]/i.test(q.name) ? "an" : "a");
   /** What to do, as the heading says it. */
   const seek = (q) => (q.kind === "animals" ? pick(`Where has the ${title(q)} been seen?`, `${title(q)} कहां देखा गया है?`)
-    : q.many ? pick(`Find ${thing(q)} ${title(q).toLowerCase()}`, `खोजें: ${title(q)}`) : `${pick("Find", "खोजें:")} ${title(q)}`);
+    : q.many ? pick(`Find ${article(q.name)} ${title(q).toLowerCase()}`, `खोजें: ${title(q)}`) : `${pick("Find", "खोजें:")} ${title(q)}`);
   function ask() {
     const q = game.list[game.i];
     game.answered = false;
@@ -114,7 +142,7 @@ export function setup(app, { opened }) {
     const inState = q.state != null ? `<p>${pick("in", "राज्य:")} ${esc(placeName(app.w.raw.states[q.state].name))}</p>` : "";
     el.innerHTML = `${head(`${pick("Question", "प्रश्न")} ${game.i + 1} / ${game.list.length} · ${pick("Score", "अंक")} ${game.score}`)}
       <h2>${seek(q)}</h2>${inState}<p class="muted">${isTouch() ? pick("Tap it on the map. Move and pinch to look closer.", "नक्शे पर टैप करें। पास से देखने के लिए खिसकाएं और दो उंगलियों से फैलाएं।")
-        : `${pick("Click it on the map. Drag and scroll to look closer.", "नक्शे पर क्लिक करें। पास से देखने के लिए खींचें और स्क्रॉल करें।")} ${pick("Keyboard: the arrows move the map, + and − zoom, Enter answers with the place under the cross.", "कीबोर्ड: तीर नक्शा खिसकाते हैं, + और − ज़ूम करते हैं, Enter निशान के नीचे की जगह को जवाब मानता है।")}`}</p><p class="qz-hint" role="alert"></p>
+        : `${pick("Show it on the map. Mouse: click it; drag and scroll to look closer.", "नक्शे पर दिखाएं। माउस: क्लिक करें; पास से देखने के लिए खींचें और स्क्रॉल करें।")} ${pick("Keyboard: the arrows move the map, + and − zoom, Enter answers with the place under the cross.", "कीबोर्ड: तीर नक्शा खिसकाते हैं, + और − ज़ूम करते हैं, Enter निशान के नीचे की जगह को जवाब मानता है।")}`}</p><p class="qz-hint" role="alert"></p>
       <div class="sc-row"><button type="button" class="btn" data-skip>${pick("I don't know", "नहीं पता")}</button></div>`;
     toHeading();
     // The last answer may have zoomed in, and the next place can be anywhere. (After the text: a phone's map ends at the panel.)
@@ -123,11 +151,13 @@ export function setup(app, { opened }) {
     else frameIndia(app, el);
   }
   /** After a question with several right places: what is shown, and for an animal a fact. */
-  function about(q, off) {
+  function about(q, off, near) {
     if (q.kind === "animals") {
-      return `${off} ${pick("The places where people have reported it are outlined; it can live elsewhere, too.", "जहां लोगों ने इसकी सूचना दी, वे जगहें दिखाई गई हैं; यह और कहीं भी रह सकता है।")}</p><p>${FACTS[q.id] ? pick(...FACTS[q.id].fact) : ""}`;
+      return `<span class="qz-animal"><span aria-hidden="true">${q.sign || ""}</span> <b>${esc(placeName(q.name))}</b></span>${off} ${pick("The places where people have reported it are outlined; it can live elsewhere, too.", "जहां लोगों ने इसकी सूचना दी, वे जगहें दिखाई गई हैं; यह और कहीं भी रह सकता है।")}</p><p>${FACTS[q.id] ? pick(...FACTS[q.id].fact) : ""}`;
     }
-    return `${off} ${pick("The places on this map are outlined.", "इस नक्शे की ऐसी जगहें दिखाई गई हैं।")}`;
+    const list = near.map((s) => `<b>${esc(placeName(s.name))}</b>, ${esc(placeName(app.w.raw.states.find((x) => x.abbr === s.state)?.name || s.state))}`).join("; ");
+    const says = !list ? "" : near.length === 1 ? pick(`Nearest ${title(q).toLowerCase()}: ${list}.`, `सबसे पास ${title(q)}: ${list}।`) : pick(`${title(q)}s, the biggest here: ${list}.`, `${title(q)}, यहां सबसे बड़ी: ${list}।`);
+    return `${off} ${says} ${pick("The places on this map are outlined.", "इस नक्शे की ऐसी जगहें दिखाई गई हैं।")}`;
   }
   function answer(cell) {
     if (!game || game.answered) return;
@@ -144,14 +174,28 @@ export function setup(app, { opened }) {
     else game.missed.push(q);
     mark(q, r.ok ? "#8ff07c" : "#ff9a5a");
     const last = game.i + 1 === game.list.length;
-    const off = r.km != null && !r.ok ? pick(`That was ${esc(r.clicked)}, about ${int(r.km)} km ${q.many ? "from the nearest" : "away"}.`, `वह ${esc(placeName(r.clicked))} था, ${q.many ? "सबसे पास की ऐसी जगह से " : ""}लगभग ${int(r.km)} किमी दूर।`) : "";
+    const g = app.w.grid, xy = (c) => [g.cx(c), g.cy(c)], said = r.clicked && r.clicked.split(", ").map(placeName).join(", ");
+    const spots = q.spots ? spotsNear(q, cell == null ? null : xy(cell), cell == null ? 3 : 1) : [];
+    let off = "";
+    if (r.km != null && !r.ok) {
+      const from = xy(cell), to = xy(r.to), [en, hi] = way(to[0] - from[0], to[1] - from[1]), km = int(r.km);
+      off = q.many ? pick(`That was ${esc(said)}. The nearest place is about ${km} km from there, to the ${en}.`, `वह ${esc(said)} था। सबसे पास की ऐसी जगह वहां से लगभग ${km} किमी ${hi} में है।`)
+        : pick(`That was ${esc(said)}. ${title(q)} is about ${km} km from there, to the ${en}.`, `वह ${esc(said)} था। ${title(q)} वहां से लगभग ${km} किमी ${hi} में है।`);
+      // A state or a district is outlined whole: its name stands in its middle, not at the edge nearest to the click.
+      const mid = q.many || q.lines ? to : [0, 1].map((i) => q.cells.reduce((s, c) => s + xy(c)[i], 0) / q.cells.length);
+      guess = { from, to: mid, names: [said, spots[0] ? placeName(spots[0].name) : lang() === "hi" ? toHindi(q.name) || placeName(q.name) : q.name] };
+    }
     el.innerHTML = `${head(`${pick("Question", "प्रश्न")} ${game.i + 1} / ${game.list.length} · ${pick("Score", "अंक")} ${game.score}`)}
       <h2 class="${r.ok ? "good" : cell == null ? "" : "bad"}">${r.ok ? pick("Right!", "सही!") : cell == null ? pick("Here it is", "यह रही वह जगह") : pick("Not quite", "सही नहीं")}</h2>
-      <p>${q.many ? about(q, r.ok ? "" : off) : r.ok ? pick(`That is ${title(q)}.`, `यही ${title(q)} है।`) : `${off} ${q.lines ? pick(`The blue line is the ${title(q)}.`, `नीली रेखा ${title(q)} है।`) : pick(`${title(q)} is outlined.`, `${title(q)} की सीमा दिखाई गई है।`)}`}</p>
+      <p>${q.many ? about(q, off, spots) : r.ok ? pick(`That is ${title(q)}.`, `यही ${title(q)} है।`) : `${off} ${q.lines ? pick(`The blue line is the ${title(q)}.`, `नीली रेखा ${title(q)} है।`) : pick(`${title(q)} is outlined.`, `${title(q)} की सीमा दिखाई गई है।`)}`}</p>
       <div class="sc-row"><button type="button" class="btn" data-next>${last ? pick("See the score", "अंक देखें") : pick("Next", "आगे")}</button></div>`;
     el.querySelector("[data-next]").focus({ preventScroll: true });
     const b = app.highlightBounds();
-    if (b && !r.ok) frameBox(app, el, [b.x0 - 250, b.y0 - 250, b.x1 + 250, b.y1 + 250]);
+    if (b && !r.ok) { // both places, with enough around them to know the part of India
+      const box = guess ? [Math.min(b.x0, guess.from[0]), Math.min(b.y0, guess.from[1]), Math.max(b.x1, guess.from[0]), Math.max(b.y1, guess.from[1])] : [b.x0, b.y0, b.x1, b.y1];
+      const pad = Math.max(250, (900 - Math.max(box[2] - box[0], box[3] - box[1])) / 2);
+      frameBox(app, el, [box[0] - pad, box[1] - pad, box[2] + pad, box[3] + pad]);
+    }
   }
   function finish() {
     const b = best(), { kind, score, list, missed } = game, record = score > (b[kind] ?? 0);

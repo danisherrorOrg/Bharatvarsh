@@ -142,6 +142,9 @@ kbd {
 /* first-visit card (app/welcome.js): over the empty west of the map, so India stays in view */
 .welcome { position: fixed; z-index: 11; top: calc(var(--topbar-h) + 12px); left: 12px; width: 290px; max-height: calc(100vh - var(--topbar-h) - 24px); overflow-y: auto; padding: 14px 16px; font-size: 13px; line-height: 1.45; }
 .welcome h2 { margin: 0 28px 6px 0; font: normal 19px/1.2 var(--serif); color: var(--gold-bright); }
+.welcome h2 small { display: block; margin-top: 2px; font-size: 14px; color: var(--ink); }
+.wl-set { display: flex; flex-wrap: wrap; gap: 6px; }
+.wl-lang { display: none; } /* the top bar has it, except on a phone */
 .welcome h3 { margin: 10px 0 6px; font: normal 11px var(--serif); letter-spacing: .18em; text-transform: uppercase; color: var(--gold); }
 .welcome p { margin: 0; }
 .wl-close { position: absolute; top: 10px; right: 10px; }
@@ -525,20 +528,24 @@ body.panel-open #lens-area { right: calc(394px + var(--dock-right, 0px)); }
 #topbar::-webkit-scrollbar { display: none; }
 /* Top bar steps: js/ui/topbarFit.js measures the bar and adds these classes to <body>, in this order, until it fits. */
 .tb-no-turn .turn { display: none; }
-.tb-no-brand .brand-text { display: none; }
+/* The name stays, small, under the star: nothing else on the page says it. */
+.tb-no-brand .brand { flex-direction: column; justify-content: center; }
+.tb-no-brand .brand-emblem { width: 20px; height: 20px; font-size: 11px; margin: 0; }
+.tb-no-brand .brand-text { font: 600 9px/11px var(--sans); letter-spacing: 0; text-transform: none; }
 .tb-short :is(#btn-share, #btn-pedia, #btn-states) .lbl { display: none; }
 .tb-short :is(#btn-share, #btn-pedia, #btn-states) { padding: 4px 7px; }
 .tb-tight #topbar { gap: 10px; }
 .tb-tight .yields { gap: 7px; }
 .tb-tight .yield { font-size: 13px; gap: 4px; }
 .tb-tight .search { flex-basis: 170px; min-width: 120px; }
+.tb-tight .search-kbd { display: none; }
+.tb-tight #search-input { padding-right: 8px; }
 .tb-icons .btn .lbl { display: none; }
 .tb-icons #topbar .btn { padding: 4px 7px; }
 /* An icon alone says too little: a short word under it, as on a phone. */
 .tb-icons #topbar .btn[data-short] { flex-direction: column; justify-content: center; gap: 0; min-width: 44px; height: 34px; padding: 1px 3px; }
 .tb-icons #topbar .btn[data-short]::after { content: attr(data-short); font: 9.5px/11px var(--sans); letter-spacing: -.02em; color: var(--ink); }
 .tb-icons #topbar .tb-buttons { gap: 4px; }
-.tb-icons .search-kbd { display: none; }
 /* Last, the yields row scrolls on its own (topbar.js marks it .clipped). */
 .tb-scroll .yields { flex: 0 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .tb-scroll .yields::-webkit-scrollbar, .yields::-webkit-scrollbar { display: none; }
@@ -634,7 +641,7 @@ body.panel-open #lens-area { right: calc(394px + var(--dock-right, 0px)); }
   .yield-tile .val { font-size: 13px; }
 
   .modal-card { grid-template-columns: 1fr; grid-template-rows: auto 1fr; width: 100vw; height: 100%; height: 100dvh; border-radius: 0; }
-  #pedia-nav { display: flex; overflow-x: auto; border-right: none; border-bottom: 1px solid var(--line); padding: 8px 44px 8px 0; }
+  #pedia-nav { display: flex; overflow-x: auto; border-right: none; border-bottom: 1px solid var(--line); padding: 8px 0; margin-right: 56px; } /* the tabs end before the close button */
   #pedia-nav .hd { display: none; }
   .modal-card .close { background: #1c2836; top: 7px; right: 8px; }
   #pedia-nav button { width: auto; white-space: nowrap; padding: 6px 12px; }
@@ -665,6 +672,7 @@ body.panel-open #lens-area { right: calc(394px + var(--dock-right, 0px)); }
 .here { margin-bottom: 8px; }
 .here h4 { margin: 0 0 4px; font-size: 12.5px; font-weight: 600; }
 .here h4 span { color: var(--ink-dim); font-weight: 400; }
+.here .chip.more { background: none; border-style: dashed; color: var(--gold-bright); }
 .here .chip { margin: 0 4px 4px 0; font-size: 12px; padding: 3px 8px; }
 
 /* The one-page brief (ui/brief.js): black on white, on the screen and on paper. */
@@ -742,6 +750,8 @@ body.panel-open #lens-area { right: calc(394px + var(--dock-right, 0px)); }
 /* "Zoom in to see …", over the map, and the button back to the whole country. */
 .map-hint { position: fixed; z-index: 11; top: calc(var(--topbar-h) + 12px); left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; padding: 5px 6px 5px 12px; font-size: 13px; max-width: calc(100vw - 24px); }
 .map-hint[hidden] { display: none; }
+/* Two lenses: their menus and the key stand at the top of the map. */
+body.split-on :is(.toast, .map-hint) { top: calc(var(--topbar-h) + 144px); }
 .map-hint .btn { padding: 3px 10px; white-space: nowrap; }
 .whole-btn { position: fixed; left: calc(12px + var(--dock-left, 0px)); bottom: 262px; z-index: 11; padding: 6px 10px; }
 .whole-btn[hidden] { display: none; }
@@ -788,13 +798,18 @@ body.dock-open .whole-btn { display: none; }
 }
 @media (max-width: 700px) {
   :root { --topbar-h: 86px; }
-  /* Bigger text: the search box has a line of its own, the buttons the next. */
-  :root.big-text { --topbar-h: 156px; }
-  .big-text #topbar .search { flex: 1 1 200px; }
-  .big-text #topbar .tb-buttons { flex: 1 0 100%; justify-content: space-between; }
-  .big-text #topbar .btn[data-short] { width: 50px; }
+  /* Bigger text: the search box and the national figures share a line, the buttons have the next. */
+  :root.big-text { --topbar-h: 106px; }
+  .big-text #topbar .search { flex: 1 1 45%; }
+  .big-text #topbar .yields { flex: 1 1 40%; }
+  .big-text #topbar .tb-buttons { order: 2; flex: 1 0 100%; justify-content: space-between; }
+  .big-text #topbar .btn[data-short] { flex: 1 1 0; width: auto; min-width: 0; min-height: 38px; }
+  .big-text #topbar .search:focus-within { flex-basis: 100%; }
+  .big-text .lens-dock .lens-btn::after { font: 12px/15px var(--sans); }
+  .big-text .lens-dock { padding-left: 4px; padding-right: 4px; gap: 3px; }
 }
 .big-btn { gap: 8px; }
 .big-btn b { font-size: 1.4em; line-height: 1; }
 .big-btn[aria-pressed="true"] { background: linear-gradient(180deg, #5a4a24, #3a2f15); border-color: var(--gold-bright); }
 .welcome p:has(.big-btn) { margin-top: 8px; }
+@media (max-width: 700px) { .wl-lang { display: inline-flex; } .welcome > p:first-of-type { padding-right: 20px; } }

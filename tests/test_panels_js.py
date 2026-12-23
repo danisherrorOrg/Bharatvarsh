@@ -93,6 +93,12 @@ class PanelsJs(unittest.TestCase):
         self.assertEqual(self.got["ceaSum"], [554545, 554544])  # the fuels, rounded one by one, and the whole
         self.assertEqual(self.got["noted"], [True, False])
 
+    def test_official_people_of_the_two_states_and_plain_notes(self):
+        # Telangana and Andhra Pradesh without and with the mandals of 2014, and the growth beside them is of those people.
+        self.assertEqual(self.got["official"], [[35_003_674, True], [49_577_103, True]])
+        self.assertEqual(self.got["codeWords"], [])
+        self.assertEqual(self.got["atWork"], [["Mines", 1], ["Big industry", 1]])
+
     def test_the_energy_filter_in_the_address(self):
         self.assertEqual(self.got["filter"], ["", "solar|500|RJ", "none"])
         self.assertEqual(self.got["filterBack"], [["wind", "solar"], ["solar"], 500, "RJ", 0, None, []])

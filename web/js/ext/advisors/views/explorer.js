@@ -84,6 +84,7 @@ export async function mount(ctx) {
     Object.assign(st, { filters: x.filters, sort: x.sort, query: x.query, sel: null });
     return true;
   };
+  const marked = ctx.params.mark ? new Set([ctx.params.mark]) : null;
   if (ctx.params.setup) fromLink(ctx.params.setup);
   if (ctx.params.cols) st.cols = { ...st.cols, [st.level]: ctx.params.cols };
   const persist = () => save({ level: st.level, cols: st.cols, xy: st.xy });
@@ -231,6 +232,14 @@ export async function mount(ctx) {
     e.stopPropagation();
     colsBox.open = false;
     colsBox.querySelector("summary").focus();
+  });
+  // Opened near the right edge, the list moves left until it is whole inside the panel.
+  colsBox.addEventListener("toggle", () => {
+    const pop = colsBox.querySelector(".cn-cols-pop");
+    if (!colsBox.open || !pop) return;
+    pop.style.left = "0px";
+    const r = pop.getBoundingClientRect(), box = el.getBoundingClientRect(), k = r.width / pop.offsetWidth || 1; // k: the zoom of "Bigger text"
+    pop.style.left = `${Math.min(0, Math.max(box.left + 8 - r.left, box.right - 10 - r.right) / k)}px`;
   });
   const outside = (e) => { if (colsBox.open && !colsBox.contains(e.target)) colsBox.open = false; };
   document.addEventListener("pointerdown", outside);
@@ -446,7 +455,7 @@ export async function mount(ctx) {
     const lv = L();
     const sel = st.sel ? lv.rows.filter((r) => st.sel.has(r.key)) : [];
     link.base(sel.length ? rowsHighlight(lv, sel, { dim: true }) : filterHighlight(), { frame: sel.length > 1 || (!sel.length && st.filters.length > 0) });
-    table?.setSelected(st.sel);
+    table?.setSelected(st.sel || marked);
     selRow.innerHTML = st.sel ? `<span class="cn-fchip">${int(st.sel.size)} selected on the chart<button type="button" data-clear-sel aria-label="Clear the selection">✕</button></span>${frameBtn()}
       <label class="cn-check"><input type="checkbox" data-only${st.onlySel ? " checked" : ""}> Only show the selection</label>` : `<span class="cn-note">Tip: draw a box on the chart below, with the mouse or a finger, to select a group of places.</span>`;
     refreshRows();
@@ -492,6 +501,8 @@ export async function mount(ctx) {
     refresh();
   }
   rebuild();
+  // "Rank the districts" of a district's card: its own row is marked, and the table comes to it.
+  if (marked) requestAnimationFrame(() => { tableHost.scrollIntoView({ block: "center" }); table?.reveal(ctx.params.mark); });
 
   const hostRowAt = (cell) => (cell >= 0 ? L().rowAtCell(cell) : null);
   const setup = () => writeSetup({ level: st.level, cols: st.cols[st.level].filter((k) => L().field(k)), filters: st.filters, sort: table?.sort, query: st.query });

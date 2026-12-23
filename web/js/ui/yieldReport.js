@@ -181,11 +181,11 @@ function reportLiteracy(rep, n, st, ct) {
   if (cRows.length) groups.push({ title: `Cities of ${compact(CITY_MIN)}+`, rows: cRows });
   if (groups.length) rep.breakdown = { title: "Spread", groups };
 
-  const hint = `Cities of ${compact(CITY_MIN)}+ people.`;
+  const cityHint = `Cities of ${compact(CITY_MIN)}+ people.`;
   const o = { fmt: pct, exact: (v) => pct(v, 2) };
   rep.boards.modes = [
-    { id: "abs", label: "Highest", hint, states: rank(st, f, o), cities: rank(ct, f, { ...o, min: CITY_MIN }) },
-    { id: "rel", label: "Lowest", hint, states: rank(st, f, { ...o, asc: true }), cities: rank(ct, f, { ...o, asc: true, min: CITY_MIN }) },
+    { id: "abs", label: "Highest", hint: "", cityHint, states: rank(st, f, o), cities: rank(ct, f, { ...o, min: CITY_MIN }) },
+    { id: "rel", label: "Lowest", hint: "", cityHint, states: rank(st, f, { ...o, asc: true }), cities: rank(ct, f, { ...o, asc: true, min: CITY_MIN }) },
   ];
 }
 
@@ -260,7 +260,8 @@ function reportJobs(rep, def, nation, n, st, ct) {
     { id: "abs", label: "Most workers", states: rank(st, y), cities: rank(ct, y) },
     {
       id: "rel", label: "Specialisation",
-      hint: `Share of the area's main workers in ${def.label} jobs ÷ India's share (${pct(nShare)}); cities (≈) of ${compact(CITY_MIN)}+ people.`,
+      hint: `Share of the area's main workers in ${def.label} jobs ÷ India's share (${pct(nShare)}).`,
+      cityHint: `Share of the area's main workers in ${def.label} jobs ÷ India's share (${pct(nShare)}); cities (≈) of ${compact(CITY_MIN)}+ people.`,
       states: rank(st, lq, { fmt: fmtLq, exact: exactLq, subOf: shareSub }), cities: rank(ct, lq, { fmt: fmtLq, exact: exactLq, subOf: shareSub, min: CITY_MIN }),
     },
   ];
@@ -418,7 +419,7 @@ export function initYieldReports(opts) {
 
   // The ranking's hint.
   function hintText(m) {
-    return m?.hint || "";
+    return (tab === "cities" && m?.cityHint) || m?.hint || "";
   }
 
   // Re-render the leaderboard only (keeps focus on the control that changed it).

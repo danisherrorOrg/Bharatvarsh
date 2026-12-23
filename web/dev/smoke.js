@@ -105,6 +105,26 @@ const TESTS = {
     assert([cam.x, cam.y, cam.scale].every(Number.isFinite) && cam.x >= 0 && cam.x <= w.raw.width && cam.y >= 0 && cam.y <= w.raw.height, `the view is ${cam.x}, ${cam.y}, ${cam.scale}`);
     return p;
   },
+  async "a link with an unknown lens or city says so"() {
+    const p = await open("?lang=en", "#lens=nosuchlens&city=99-1");
+    await until("the message", () => /nosuchlens.*99-1/.test(p.text("#toast")));
+    return p;
+  },
+  async "a story from a link has the keyboard in its card"() {
+    const p = await open("?lang=en", "#story=ganga.2");
+    await until("the focus on Next", () => p.win.document.activeElement?.closest(".guide [data-go='1']"));
+    return p;
+  },
+  async "a wrong answer in the quiz names both places and the way"() {
+    const p = await open("?lang=en");
+    p.app.explore.quiz.open();
+    p.$('.quiz [data-kind="minerals"]').click();
+    await until("a question", () => p.$(".quiz [data-skip]"));
+    const g = p.app.w.grid, leh = p.app.w.raw.counties.findIndex((c) => /Leh/.test(c.name)), cell = p.app.w.raw.county.indexOf(leh);
+    p.app.state.onClick({ cell });
+    assert(/That was .+ km from there, to the .+(mine|coalfield|field): .+, .+/i.test(p.text(".quiz").replace(/\n/g, " ")), `it says: ${p.text(".quiz")} (${g.cx(cell)})`);
+    return p;
+  },
   async "a steel plant opens its card, from its number in the list"() {
     const p = await open(), items = (await p.app.loadData("resources")).items;
     const k = items.findIndex((r) => (r.type ?? r[0]) === "steel");

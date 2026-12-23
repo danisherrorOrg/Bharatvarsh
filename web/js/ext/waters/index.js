@@ -37,7 +37,7 @@ function lakeTip(l, stateName) {
 }
 function riverTip(r, stateName) {
   const hi = lang() === "hi", f = r.facts, link = ([en, h]) => esc(hi ? h : en);
-  const lines = [`<b>${esc(r.name)}</b> ${muted("River")}`];
+  const lines = [`<b>${esc(placeName(r.name))}</b> ${muted("River")}`];
   if (r.full) lines.push(`About ${int(r.full)} km long`);
   if (f) {
     const row = (label, text) => lines.push(`${muted(label)} ${text}`);
@@ -57,7 +57,9 @@ function damTip(d, stateName) {
   const size = [d.height_m != null ? pick(`<b>${int(d.height_m)} m</b> high`, `<b>${int(d.height_m)} मी</b> ऊंचा`) : null, d.length_m != null ? pick(`${int(d.length_m)} m long`, `${int(d.length_m)} मी लंबा`) : null].filter(Boolean);
   if (size.length) lines.push(size.join(" · "));
   if (d.river) lines.push(pick(`On the ${esc(d.river)}`, `${esc(placeName(d.river))} नदी पर`));
-  if (d.water) lines.push(pick(`Holds back ${d.water.name ? esc(d.water.name) : "a reservoir"} (${areaText(d.water.area)})`, `${d.water.name ? esc(d.water.name === `${d.name} Reservoir` && placeOf(d.id, d.name) !== d.name ? `${placeOf(d.id, d.name)} जलाशय` : placeOf(d.water.id, d.water.name)) : "एक जलाशय"} का पानी रोकता है (${toHindi(areaText(d.water.area)) || areaText(d.water.area)})`));
+  // The same area as on the reservoir's own card: the published one where the outline is too small.
+  const wide = d.water && areaText(d.water.figures?.area_km2 ?? d.water.area);
+  if (d.water) lines.push(pick(`Holds back ${d.water.name ? esc(d.water.name) : "a reservoir"} (${wide})`, `${d.water.name ? esc(d.water.name === `${d.name} Reservoir` && placeOf(d.id, d.name) !== d.name ? `${placeOf(d.id, d.name)} जलाशय` : placeOf(d.water.id, d.water.name)) : "एक जलाशय"} का पानी रोकता है (${toHindi(wide) || wide})`));
   if (d.opened) lines.push(pick(`Opened in ${esc(d.opened)}`, `${esc(d.opened)} में बना`));
   if (stateName) lines.push(esc(stateName));
   lines.push(muted(d.id.startsWith("osm") ? "© OpenStreetMap contributors" : "Wikidata"));

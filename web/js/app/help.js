@@ -22,7 +22,7 @@ const ROWS = [
     [["Click a site"], "Open its card, with links to read more"],
     [["/", `${MOD} K`], "Search every place on the map and the lenses, by old or Hindi names too"],
     [["L", "Shift L"], "Next / previous lens"],
-    [["Legend"], "Hover or drag the scale to show only that range"],
+    [["Legend"], "Point at the scale, drag along it or use the arrow keys, to show only that range"],
     [["R"], "Show or hide resources"],
     [["C"], "Clean map: hide every marking, or show them again"],
     [["Compass"], "Stories, a quiz, two places or two lenses side by side"],

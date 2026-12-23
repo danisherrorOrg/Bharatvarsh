@@ -154,13 +154,14 @@ export function install(app) {
     set: (v) => { on = !!v; if (on) load(); app.requestDraw(); },
   });
   // A circuit picked in the search box: only its sites, all of them named. Esc shows every site again.
-  (app.pickers ??= {}).circuit = (id) => load().then(() => {
+  (app.pickers ??= {}).circuit = (id, { card = false } = {}) => load().then(() => {
     const sites = model?.members(id) || [];
     if (!sites.length) return;
     picked = id;
     const xs = sites.map((s) => s.x), ys = sites.map((s) => s.y), pad = 40, off = model.circuit(id).unmapped.length;
     app.requestDraw();
     app.fitBounds(Math.min(...xs) - pad, Math.min(...ys) - pad, Math.max(...xs) + pad, Math.max(...ys) + pad);
+    if (card) return app.openSite("circuits", id, { focus: true }); // from the search box: its sites as a list; a story has a card of its own
     const touch = matchMedia("(pointer: coarse)").matches;
     app.ui.toast?.(pick(`${model.circuit(id).name}: ${int(sites.length)} sites${off ? ` (${off} not on the map)` : ""}. ${touch ? "Tap" : "Click"} the map${touch ? "" : " or press Esc"} to show all again.`,
       `${CIRCUITS_HI[id] || model.circuit(id).name}: ${int(sites.length)} स्थल${off ? ` (${off} नक्शे पर नहीं)` : ""}। सब फिर देखने के लिए नक्शे पर ${touch ? "टैप करें" : "क्लिक करें या Esc दबाएं"}।`));

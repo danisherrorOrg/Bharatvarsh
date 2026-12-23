@@ -29,6 +29,7 @@ import re
 from collections import Counter, defaultdict
 from pathlib import Path
 
+from .build.states import MOVED_2014
 from .core.paths import INTERIM, WEB_DATA
 
 # Density lens total vs the district population total. Tight because lenses.py uses the same
@@ -970,7 +971,10 @@ def check_india(r: Report, docs: dict, ctx: dict | None, want: dict) -> None:
     by_state = Counter()
     for x in counted:
         by_state[x.get("state")] += x["population"] if is_num(x.get("population")) else 0
-    off = [s.get("abbr") for s in states if by_state[s.get("abbr")] != s.get("population")]
+    # The map's outline of Telangana still has the mandals that went to Andhra Pradesh in 2014 (build/states.py, PEOPLE_2011).
+    moved = {"TS": MOVED_2014, "AP": -MOVED_2014}
+    off = [s.get("abbr") for s in states if is_num(s.get("population"))
+           and by_state[s.get("abbr")] - s["population"] not in (0, moved.get(s.get("abbr"), 0))]
     if off:
         r.fail(f"India: a state's population is not the sum of its districts' for {_sample(off)}")
     people = total(counted, "population") or 1

@@ -66,6 +66,24 @@ export function findPlaces(places, t, prefer = null, max = 7) {
 /** The links' refs ("c:27-501400000") that name a place, each once, at most four. */
 export const known = (refs, has) => [...new Set(refs)].filter(has).slice(0, MAX);
 
+/** The refs of a link that name one place a second time, each once: the panel says so instead of choosing another place. */
+export const twice = (refs, has) => [...new Set(refs.filter((r, i) => refs.indexOf(r) !== i && has(r)))];
+
+/** The other cities of the map within `km` of a city: their people are not in its figures. Nearest first. */
+export const beside = (city, cities, km = 20) => cities.filter((c) => c !== city && !(city.towns || []).includes(c.name))
+  .map((c) => [Math.hypot(c.x - city.x, c.y - city.y), c]).filter(([d]) => d <= km).sort((a, b) => a[0] - b[0]).map(([, c]) => c);
+
+/** The district (index) that shares the longest border with district k, one of its own state first; -1: it touches none. owner: the district of each hex. */
+export function neighbour(grid, owner, k, sameState = () => true) {
+  const touch = new Map();
+  for (let i = 0; i < owner.length; i++) {
+    if (owner[i] !== k) continue;
+    for (let e = 0; e < 6; e++) { const j = grid.neighbour(i, e), o = j >= 0 ? owner[j] : -1; if (o >= 0 && o !== k) touch.set(o, (touch.get(o) || 0) + 1); }
+  }
+  const [best] = [...touch].sort((a, b) => sameState(b[0]) - sameState(a[0]) || b[1] - a[1]);
+  return best ? best[0] : -1;
+}
+
 /** What the panel starts with: the open place (or null), beside those looked at last (newest first), of the same kind. refs → at most two. */
 export function startFrom(open, recent) {
   const first = open || recent[0];

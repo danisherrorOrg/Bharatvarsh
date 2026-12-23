@@ -1,6 +1,7 @@
 // Hover tooltips for the map-art layers (HTML strings; every data value is escaped). Each says where the number comes
 // from and the caveat that matters for it.
 import { esc, compact, int, pct } from "../../format.js";
+import { pick } from "../../i18n/index.js";
 import { WONDER_KINDS } from "../../render/art/sites.js";
 
 const muted = (s) => `<span class="muted">${s}</span>`;
@@ -10,6 +11,12 @@ const sign = (x) => (x > 0 ? "+" : x < 0 ? "−" : "±");
 
 const HUB_NAME = { L: "10 million+ passengers a year", M: "1–10 million passengers a year", S: "100,000–1 million passengers a year" };
 const PORT_TYPE = { coastal: "Major port", inland: "Major port (river docks)" };
+
+// An airport that has moved since the year of the figures.
+// https://telanganatoday.com/bhogapuram-airport-starts-commercial-operations-visakhapatnam-flights-shift-to-new-facility
+// https://en.wikipedia.org/wiki/Visakhapatnam_International_Airport
+const MOVED = { VTZ: ["These passengers used the old Visakhapatnam airport in the city. Flights moved to this one, at Bhogapuram, on 17 August 2026.",
+  "ये यात्री शहर के पुराने विशाखापट्टनम हवाई अड्डे के हैं। उड़ानें 17 अगस्त 2026 को भोगापुरम के इस हवाई अड्डे पर आईं।"] };
 
 export const tips = {
   port(p, m) {
@@ -32,6 +39,7 @@ export const tips = {
         ch = ` (${sign(r)}${Math.abs(r * 100).toFixed(1)}% on the year before)`;
       }
       lines.push(`<b>${num(a.passengers)}</b> passengers in ${esc(a.year)}${ch}`);
+      if (MOVED[a.id]) lines.push(esc(pick(...MOVED[a.id])));
     }
     lines.push(muted("Airports Authority of India traffic: domestic + international, arriving and departing."));
     return lines.join("<br>");

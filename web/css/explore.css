@@ -6,7 +6,8 @@
 /* The card of a story or the quiz: over the sea at the left, where the site card would be; the site card moves under it. */
 .guide { position: fixed; z-index: 13; top: calc(var(--topbar-h) + 12px); left: 12px; width: 320px; max-height: calc(100vh - var(--topbar-h) - 280px); overflow-y: auto;
   padding: 14px 16px; font-size: 14px; line-height: 1.5; }
-.guide h2 { margin: 2px 26px 6px 0; font: normal 21px/1.2 var(--serif); color: var(--gold-bright); }
+.guide > .sc-close { position: static; float: right; margin: -4px -6px 4px 8px; } /* the text flows around it, whatever its size */
+.guide h2 { margin: 2px 0 6px; font: normal 21px/1.2 var(--serif); color: var(--gold-bright); }
 .guide h2.good { color: #9be88f; }
 .guide h2.bad { color: #ffb08a; }
 .guide p { margin: 0 0 8px; }
@@ -19,6 +20,7 @@
 body.guide-on .welcome { display: none; }
 body.guide-on .site-card { left: 344px; width: 280px; }
 body.quiz-on :is(#lens-area, #minimap-wrap, .minimap-toggle) { display: none; }
+body.quiz-on .guide { max-height: calc(100vh - var(--topbar-h) - 24px); } /* the minimap is away: the list may reach the foot */
 
 /* Two lenses side by side */
 .split-bar { position: fixed; z-index: 13; top: calc(var(--topbar-h) + 12px); left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; padding: 6px 8px; }
@@ -75,7 +77,7 @@ body.cmp-on :is(.welcome, #legend) { display: none; }
   #btn-lang { display: none; }
   .ex-lang { display: flex; }
   .guide { top: auto; left: 8px; right: 8px; bottom: 62px; width: auto; max-height: 44vh; }
-  body.quiz-on .guide { bottom: 10px; }
+  body.quiz-on .guide { bottom: 10px; max-height: 44vh; }
   body.guide-on :is(#legend, .minimap-toggle) { display: none; }
   .split-bar { left: 8px; right: 8px; transform: none; justify-content: center; }
   .split-bar select { min-width: 0; flex: 1; }
@@ -100,6 +102,7 @@ html[lang="hi"] * { letter-spacing: 0 !important; }
 .kd-parks { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
 .kd-spot p { margin: 0 0 4px; padding: 6px 9px 0; background: rgba(201,164,92,.14); }
 .kd-spot p + p { margin: -4px 0 8px; padding: 2px 9px 7px; }
+.guide .sc-row + p { margin-top: 10px; }
 .kd-iucn { padding-left: 9px; border-left: 4px solid #8fe388; }
 .kd-iucn.VU { border-color: #ffcf4d; }
 .kd-iucn.EN { border-color: #ff9a5a; }
@@ -111,6 +114,8 @@ html[lang="hi"] * { letter-spacing: 0 !important; }
 }
 .gd-when { padding: 6px 9px; background: rgba(201,164,92,.14); border-radius: 5px; }
 .guide h2:focus { outline: none; } /* it takes the focus so that a screen reader reads it; it is no control */
+.qz-animal { display: block; margin-bottom: 4px; }
+.qz-animal span { font-size: 40px; line-height: 1.1; vertical-align: middle; }
 .qz-hint { min-height: 1.2em; margin: 0; color: #ffb08a; font-weight: 600; }
 .qz-hint:empty { display: none; }
 .kd-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }

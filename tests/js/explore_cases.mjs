@@ -2,10 +2,10 @@
 import { readFileSync } from "node:fs";
 import { STORIES, helpers } from "../../web/js/ext/explore/stories.js";
 import { FACTS, STATUS } from "../../web/js/ext/explore/animalFacts.js";
-import { bars, compareCsv, findPlaces, known as knownRefs, rowsOf, startFrom, stateFromDistricts } from "../../web/js/ext/explore/compareModel.js";
+import { bars, beside, compareCsv, findPlaces, known as knownRefs, neighbour, rowsOf, startFrom, stateFromDistricts, twice } from "../../web/js/ext/explore/compareModel.js";
 import { citySources, shortCitation, districtSources, stateSources } from "../../web/js/app/cite.js";
 import { outlineMap, printable, riverMap } from "../../web/js/ext/explore/printModel.js";
-import { bigRivers, dailyQuestions, EASY, judge, NEEDS, questions } from "../../web/js/ext/explore/quizModel.js";
+import { article, bigRivers, dailyQuestions, EASY, judge, NEEDS, questions, spotsNear, way } from "../../web/js/ext/explore/quizModel.js";
 import { toHindi } from "../../web/js/i18n/index.js";
 import { HI_NAMES } from "../../web/js/i18n/names.hi.js";
 import { UI_HI } from "../../web/js/i18n/ui.hi.js";
@@ -49,6 +49,12 @@ const kerala = questions(w, cities, "states", 1e4).find((q) => q.name === "Keral
 const inPunjab = raw.owner.indexOf(raw.states.findIndex((s) => s.name === "Punjab"));
 const miss = judge(w, kerala, inPunjab);
 
+// Mines: every one has a name and a state of the map; the ways of the compass; "a uranium mine".
+const mines = questions(w, cities, "minerals", 99, () => 0.5, read("resources")), gold = mines.find((q) => q.name === "Gold mine"), hutti = gold.spots[0];
+const mineCheck = { nameless: mines.filter((q) => !q.spots?.length || q.spots.some((s) => !s.name || !raw.states.some((x) => x.abbr === s.state))).map((q) => q.name),
+  nearest: spotsNear(gold, [hutti.x, hutti.y])[0].name === hutti.name, three: spotsNear(mines.find((q) => q.name === "Coalfield"), null, 3).length,
+  ways: [[1, 0], [1, 1], [0, 1], [-1, 0], [0, -1], [1, -1]].map((d) => way(...d)[0]), articles: ["Uranium mine", "Oil field", "Iron ore mine", "Gold mine"].map(article) };
+
 const known = new Set(["India", ...states.flatMap((s) => [s.name, ...s.capitals.map((c) => c.name)]), ...read("waters").seas.map((x) => x.name),
   ...cities.map((c) => c.name), ...search.rows.map((r) => r[2]), ...raw.counties.map((c) => c.name)]);
 // A canvas that accepts everything, and counts the unbalanced save()s.
@@ -72,6 +78,10 @@ const compare = {
   refs: knownRefs(["a", "b", "a", "x", "c", "d", "e"], (r) => r !== "x"),
   csv: compareCsv([{ group: "People", label: "Growth, total", unit: "%", source: "Census", cells: [{ value: 0, year: "2011", why: "" }, { value: null, year: "2011", why: "" }] }], ["Delhi", "Pune"]),
 };
+compare.twice = twice(["c:1", "c:2", "c:1", "x", "x"], (r) => r !== "x");
+compare.beside = beside(cities.find((c) => c.name === "Chandigarh"), cities).map((c) => c.name).sort();
+const gaya = raw.counties.findIndex((c) => c.name === "Gaya"), next = neighbour(w.grid, raw.county, gaya, (j) => raw.counties[j].state === raw.counties[gaya].state);
+compare.next = [next !== gaya, raw.counties[next].state === raw.counties[gaya].state, neighbour(w.grid, raw.county, -5)];
 // A district beside a state: every figure of either, the same one in one row; and what the districts of a state add up to.
 const lvl = (...keys) => ({ fields: keys.map((key) => ({ key, group: key === "name" ? "Name" : "People" })), value: (r, k) => r[k] ?? null });
 compare.rows = rowsOf([{ level: lvl("name", "st", "crop_rice"), row: { name: "Dhar", st: 0, crop_rice: 0.1 } }, { level: lvl("name", "st_share", "gdp"), row: { st_share: 0.2, gdp: 5 }, more: { crop_rice: 0.3 } }])
@@ -88,7 +98,8 @@ console.log(JSON.stringify({
     onLand: outline.places.every((p) => raw.owner[w.grid.cellAt(p.x, p.y)] >= 0), noNaN: !/NaN|undefined/.test(outline.outline + outline.borders + outline.box) },
   statePage: { districts: page.places.length, left: page.left, all: raw.counties.filter((c) => c.state === raw.states[rj].code).length, numbered: page.places.every((p, i) => p.number === i + 1),
     rivers: water.marks.map((m) => m.name), onLand: water.marks.every((m) => raw.owner[w.grid.cellAt(m.x, m.y)] === rj), printable: printable(w).length },
-  compare, cited, short: shortCitation({ what: "Pune", url: "u", date: new Date(2026, 11, 23) }), notASource: Object.values(cited).flat().filter((id) => id !== "cea_installed" && !sourceIds.has(id)) /* the CEA is a source of its own, core/installed.js */,
+  mineCheck, compare, cited, short: shortCitation({ what: "Pune", url: "u", date: new Date(2026, 11, 23) }),
+  shortData: shortCitation({ what: "Literacy, of people", url: "u", date: new Date(2026, 11, 23), sources: ["census2011_pca", "census2011_c01", "niti_mpi", "rbi_gsdp"].map((id) => read("sources").find((s) => s.id === id)) }), notASource: Object.values(cited).flat().filter((id) => id !== "cea_installed" && !sourceIds.has(id)) /* the CEA is a source of its own, core/installed.js */,
   easyMissing: [["rivers_easy", bigRivers(read("waters"))], ["cities_easy", cities], ["peaks", read("mountains").peaks], ["passes", read("mountains").passes]]
     .flatMap(([k, list]) => EASY[k].filter((n) => !list.some((x) => x.name === n))),
   animals: { noFacts: read("nature").animals.map((a) => a.id).filter((id) => !FACTS[id]), bad: Object.entries(FACTS).filter(([, f]) => !f.wiki || !STATUS[f.iucn] || f.fact.length !== 2 || !/[\u0900-\u097F]/.test(f.fact[1])).map(([id]) => id) },

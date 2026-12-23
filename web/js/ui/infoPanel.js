@@ -1,5 +1,6 @@
 // Shared building blocks for the city and state panels (both render into #city-panel).
 import { compact, esc, int, money, pct, yieldCounts, yieldValue } from "../format.js";
+import { pick } from "../i18n/index.js";
 import { icon, glyph } from "./icon.js";
 
 // Industry → a "district" glyph: SVG icons i-<key> from icons.js; these emoji are only the fallback.
@@ -97,7 +98,7 @@ export const gdpRow = (o) =>
         o.gdp_year ? ` (${o.gdp_year})` : ""}</span><span><b>${o.gdp_estimated ? "≈ " : ""}${money(o.gdp)}</b></span></div>`
     : "";
 
-// " · ▲ 17.6% since 2011" from growth / growth_years (states and the nation; projections), compared with India.
+// " · ≈ +17.6% by 2026, projected" from growth / growth_years (states and the nation; projections), compared with India.
 // Empty when growth is missing (null means "not measured", never zero).
 export function growthSpan(o, n = null) {
   if (!Number.isFinite(o?.growth)) return "";
@@ -107,8 +108,8 @@ export function growthSpan(o, n = null) {
   const india = Number.isFinite(n?.growth) ? ` (India ${p(n.growth)})` : "";
   const tip = `≈ Projected population change ${period} (NCP/MoHFW projections): ${p(o.growth)}${india}`;
   const cls = o.growth >= 0 ? "good" : "bad";
-  return ` · <span class="growth ${cls}" title="${esc(tip)}">${o.growth >= 0 ? "▲" : "▼"} ${Math.abs(o.growth * 100).toFixed(1)}%${
-    yrs ? ` <span class="since">since ${yrs[0]}</span>` : ""}</span>`;
+  return ` · <span class="growth ${cls}" title="${esc(tip)}">≈ ${p(o.growth)} <span class="since">${
+    yrs ? pick(`by ${yrs[1]}, projected`, `${yrs[1]} तक, अनुमानित`) : pick("projected", "अनुमानित")}</span></span>`;
 }
 
 export const popLine = (o, extra = "") =>

@@ -7,6 +7,8 @@ import { HOMES } from "../nature/homes.js";
 import { FACTS, STATUS } from "./animalFacts.js";
 import { closeButton, frameBox, frameIndia } from "./touch.js";
 
+const CORNER_KM = 700; // sightings within so small a part of India are shown close up
+
 export function setup(app, { opened }) {
   const el = document.createElement("section");
   el.className = "panel guide kids";
@@ -20,6 +22,7 @@ export function setup(app, { opened }) {
 
   function menu() {
     app.pickers?.animal?.(null);
+    if (animal) frameIndia(app, el);
     animal = app.state.onClick = null;
     el.classList.remove("one");
     delete el.dataset.animal;
@@ -51,7 +54,10 @@ export function setup(app, { opened }) {
       <p class="muted">${pick("From sightings people reported since 2000 (GBIF). An animal can live where nobody has reported it.", "2000 से लोगों की दी गई सूचनाओं से (GBIF)। जहां किसी ने सूचना नहीं दी, वहां भी जानवर हो सकता है।")}${
         f ? ` ${pick("The facts are from", "जानकारी यहां से:")} <a href="https://en.wikipedia.org/wiki/${f.wiki}" target="_blank" rel="noopener">${pick("Wikipedia", "विकिपीडिया")}</a>.` : ""}</p>`;
     el.scrollTop = 0;
-    frameIndia(app, el);
+    // An animal of one corner of India (the lion of Gir): go there, or a city's name covers its few dots.
+    const xs = a.cells.map((c) => c[0]), ys = a.cells.map((c) => c[1]), box = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+    if (a.cells.length && Math.max(box[2] - box[0], box[3] - box[1]) < CORNER_KM) frameBox(app, el, [box[0] - 120, box[1] - 120, box[2] + 120, box[3] + 120], app.isMobile() ? {} : { padLeft: el.offsetWidth + 24 });
+    else frameIndia(app, el);
     el.dataset.animal = id;
     el.querySelector("[data-menu]").focus({ preventScroll: true });
   }
@@ -112,5 +118,10 @@ export function setup(app, { opened }) {
     app.pickers?.animal?.(null);
     document.body.classList.remove("guide-on");
   }
-  return { open, close, get isOpen() { return isOpen; } };
+  /** Open it at one animal (the search box). */
+  async function showOne(id) {
+    await open();
+    if (isOpen && animals.some((a) => a.id === id)) await show(id);
+  }
+  return { open, close, show: showOne, get isOpen() { return isOpen; } };
 }

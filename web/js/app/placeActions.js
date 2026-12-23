@@ -1,6 +1,6 @@
 // What a panel can do with its place: what is there and near it, rank its districts, a page to print, a citation.
 import { openBrief } from "../ui/brief.js";
-import { districtFacts, peersOf, projectionNote, stateFacts } from "../ui/facts.js";
+import { borderNote, districtFacts, peersOf, projectionNote, stateFacts } from "../ui/facts.js";
 import { inDistrict, nearby } from "./around.js";
 import { int, pct } from "../format.js";
 import { pick } from "../i18n/index.js";
@@ -46,7 +46,7 @@ export function createPlaceActions({ app, w, state, states, nation, resources, f
   });
   function rankDistricts() {
     const abbr = w.raw.states[state.selectedState]?.abbr;
-    if (abbr) app().setMode("advisor", { id: "explorer", level: "districts", state: abbr, cols: ["population", "literacy", "mpi_poor", "tap_water", "sanitation"] });
+    if (abbr) app().setMode("advisor", { id: "explorer", level: "districts", state: abbr, mark: state.selectedDistrict == null ? null : w.raw.counties[state.selectedDistrict]?.code, cols: ["population", "literacy", "mpi_poor", "tap_water", "sanitation"] });
   }
   // The districts that share the longest borders with district k, on the hex map, and their main figures beside its own.
   function neighboursOf(k) {
@@ -55,7 +55,7 @@ export function createPlaceActions({ app, w, state, states, nation, resources, f
       if (own[i] !== k) continue;
       for (let e = 0; e < 6; e++) { const j = w.grid.neighbour(i, e); if (j >= 0 && own[j] >= 0 && own[j] !== k) touch.set(own[j], (touch.get(own[j]) || 0) + 1); }
     }
-    const near = [...touch].sort((a, b) => b[1] - a[1]).map(([j]) => j).filter((j) => districtRow(j)?.population != null).slice(0, 6);
+    const near = [...touch].sort((a, b) => b[1] - a[1]).map(([j]) => j).filter((j) => districtRow(j)?.population != null);
     const cols = [["population", pick("People", "लोग"), int], ["literacy", pick("Literacy", "साक्षरता"), pct], ["mpi_poor", pick("Poor (MPI)", "ग़रीब (MPI)"), pct], ["tap_water", pick("Tap water", "नल का पानी"), pct],
       ["latrine", pick("Latrine", "शौचालय"), pct], ["stunting", pick("Stunting", "नाटे बच्चे"), pct]];
     return { heads: cols.map((c) => c[1]), rows: [k, ...near].map((j) => { const d = districtRow(j); return { name: w.raw.counties[j].name, cells: cols.map(([key, , f]) => (d[key] == null ? "–" : f(d[key]))) }; }) };
@@ -73,7 +73,7 @@ export function createPlaceActions({ app, w, state, states, nation, resources, f
       if (projectionNote(w.raw.states[idx].abbr)) notes.push(projectionNote(w.raw.states[idx].abbr));
       if (d.method === "estimate") notes.unshift(ESTIMATED(d));
       openBrief({ ...base, kind: "district", name: c.name, state: stateName(idx), facts: districtFacts(d, app().data.counties.fields, { state: states[idx], india: nation.nation, peers: peersOf(app().data.counties, w.raw.states[idx].abbr), all }), neighbours: neighboursOf(k), places: inDistrict(places, c.name, w.raw.states[idx].name), notes });
-    } else openBrief({ ...base, kind: "state", name: stateName(idx), facts: stateFacts(states[idx], nation.nation), places: [], notes: [...notes, projectionNote(w.raw.states[idx].abbr)].filter(Boolean) });
+    } else openBrief({ ...base, kind: "state", name: stateName(idx), facts: stateFacts(states[idx], nation.nation), places: [], notes: [...notes, projectionNote(w.raw.states[idx].abbr), borderNote(w.raw.states[idx].abbr)].filter(Boolean) });
   }
   /** The sources of every figure on the card of the selected place (sources.json ids). */
   function cardSources() {
@@ -107,7 +107,7 @@ export function createPlaceActions({ app, w, state, states, nation, resources, f
     flushUrl();
     const live = lenses.filter((l) => l.source_label).map((l) => ({ title: l.source_label }));
     const view = { what: parts.join("; ") || "Map of India", sources: [...[...ids].map(by).filter(Boolean), ...live], url: location.href };
-    showCitation(citation(view), shortCitation(view), { copy: copyText, toast });
+    showCitation(citation(view), shortCitation({ ...view, sources: [...lenses.map((l) => by(l.source)).filter(Boolean), ...view.sources] }), { copy: copyText, toast });
   }
   return { allPlaces, nearPlaces, rankDistricts, showBrief, citeView };
 }

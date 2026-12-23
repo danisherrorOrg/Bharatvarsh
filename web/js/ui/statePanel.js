@@ -1,10 +1,10 @@
-import { pick } from "../i18n/index.js";
+import { pick, placeName } from "../i18n/index.js";
 import { css } from "../color.js";
 import { compact, esc, int, money, pct, popShort, yieldCounts } from "../format.js";
 import { isCapital } from "../world.js";
 import { icon, glyph } from "./icon.js";
 import { formatLensValue } from "./lenses.js";
-import { districtFacts, projectionNote } from "./facts.js";
+import { borderNote, districtFacts, projectionNote } from "./facts.js";
 import { AS_ON, FUELS, installedIn } from "../ext/advisors/core/installed.js";
 import { mw } from "../ext/advisors/core/fmt.js";
 import { fillPlaces, landAndPeople, toVisit } from "./placesHere.js";
@@ -29,7 +29,8 @@ export function openDistrictPanel(d, ctx) {
   const oldText = old.slice(0, 4).join(", ") + (old.length > 4 ? ` and ${old.length - 4} more` : "");
   const how = approx
     ? `This district was made or changed after 2011. ${d.people_match === "counted" ? "Its people are the census's count of the sub-districts in it" : "Its people are an estimate, because a sub-district was divided (≈)"}; the workers are apportioned from the 2011 district${old.length > 1 ? "s" : ""} ${esc(oldText)} (≈).`
-    : `The workers are the census's own count${oldText && oldText !== d.name ? ` (2011 district: ${esc(oldText)})` : ""}.`;
+    : pick(`The workers are the census's own count${oldText && oldText !== d.name ? ` (2011 district: ${esc(oldText)})` : ""}.`,
+      `कामगारों की संख्या जनगणना की अपनी गिनती है${oldText && oldText !== d.name ? ` (2011 का ज़िला: ${esc(old.map(placeName).join(", "))})` : ""}।`);
   const yields = nation.yields.filter((y) => y.key !== "gold").map((y) => { // no district's GSDP is published: the state's is named below
     const v = d[y.key];
     return `<div class="yield-tile" title="${esc(y.label)}"><div class="val" style="color:${esc(y.color)}">${
@@ -81,16 +82,13 @@ export function openDistrictPanel(d, ctx) {
       whenSeen(rain, () => ctx.rain(rain));
       const rivers = panel.querySelector("[data-rivers]");
       whenSeen(rivers, () => ctx.rivers().then((list) => {
-        if (rivers.isConnected && list.length) fillPlaces(rivers, [{ group: "Rivers", total: list.length, items: list.slice(0, 8) }], ctx.onPlaceEntry);
+        if (rivers.isConnected && list.length) fillPlaces(rivers, [{ group: "Rivers", total: list.length, items: list.slice(0, 8), all: list }], ctx.onPlaceEntry);
       }));
       const here = panel.querySelector("[data-here]");
       whenSeen(here, () => ctx.places?.().then((groups) => {
         if (!here.isConnected) return;
-        here.innerHTML = groups.length ? groups.map((g) => `<div class="here"><h4>${esc(g.group)} <span>${int(g.total)}</span></h4>${
-          g.items.map((e) => `<button type="button" class="chip" data-e="${esc(`${e.kind}|${e.id}`)}" title="${esc(e.sub)}">${esc(e.name)}</button>`).join("")}</div>`).join("")
-          : `<p class="muted">No place of the map's lists is in this district.</p>`;
-        const items = groups.flatMap((g) => g.items);
-        here.querySelectorAll("[data-e]").forEach((b) => { b.onclick = () => ctx.onPlaceEntry(items.find((e) => `${e.kind}|${e.id}` === b.dataset.e)); });
+        if (groups.length) fillPlaces(here, groups, ctx.onPlaceEntry);
+        else here.innerHTML = `<p class="muted">No place of the map's lists is in this district.</p>`;
       }));
     },
   });
@@ -179,7 +177,7 @@ export function openStatePanel(idx, ctx) {
       small && { title: "Small districts", html: small },
       st.yields && { title: `Yields · rank among ${count} states &amp; UTs`, html: `<div class="yield-grid">${yieldGrid(nation, st.yields, st.ranks, count, gdpCount)}</div>` },
       ctx.entries && { title: "Rivers, wetlands, passes and peoples", html: `<div data-land><p class="muted">Looking through the places on the map…</p></div>` },
-      hasEcon && { title: "People &amp; income", html: people(st, n) + gdpRow(st) + (projectionNote(abbr) ? `<p class="muted">${projectionNote(abbr)}</p>` : "") },
+      hasEcon && { title: "People &amp; income", html: people(st, n) + gdpRow(st) + [projectionNote(abbr), borderNote(abbr)].filter(Boolean).map((t) => `<p class="muted">${t}</p>`).join("") },
       stateHomes(st, n) && { title: "Poverty and homes", html: stateHomes(st, n) },
       installedIn(abbr) && { title: "Power", html: statePower(abbr) },
       st.jobs && { title: "Top industries · main workers, 2011", html: industries(st, nation, 8) },
@@ -197,12 +195,12 @@ export function openStatePanel(idx, ctx) {
       const none = `<p class="muted">None on the map's lists.</p>`;
       whenSeen(visit, () => ctx.entries().then((list) => {
         if (!visit.isConnected) return;
-        const groups = toVisit(list, ctx.regions(), name);
+        const groups = toVisit(list, ctx.regions(), name, (ctx.cities || []).filter((c) => (c.states || []).includes(abbr)).map((c) => ({ kind: "city", id: c.id, name: c.name, sub: "City", pick: () => ctx.onCity(c) })));
         groups.length ? fillPlaces(visit, groups, ctx.onRegion) : (visit.innerHTML = none);
       }));
       whenSeen(land, () => Promise.all([ctx.entries(), ctx.riversOf(idx).catch(() => [])]).then(([list, rivers]) => {
         if (!land.isConnected) return;
-        const groups = [rivers.length && { group: "Rivers", total: rivers.length, items: rivers.slice(0, 12) }, ...landAndPeople(list, ctx.regions(), name)].filter(Boolean);
+        const groups = [rivers.length && { group: "Rivers", total: rivers.length, items: rivers.slice(0, 12), all: rivers }, ...landAndPeople(list, ctx.regions(), name)].filter(Boolean);
         groups.length ? fillPlaces(land, groups, ctx.onRegion) : (land.innerHTML = none);
       }));
       const run = { rank: ctx.onRank, brief: ctx.onBrief, cite: ctx.onCite };

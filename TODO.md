@@ -1400,6 +1400,21 @@ Tested 2026-12-23 on the newest code in a cloud browser, not on the live site: 6
 - [ ] No source found for the best months of each state, nor for the positions of Kufri, Mawlynnong, Guptkashi, Chopta and Yelagiri.
 - [ ] A soil map (Phase 15, item 42), route planning, and Hindi names of many small rivers and monuments.
 
+**Fourth test, twelve new simulated visitors, 2026-12-23: 7.3/10.** Fixed since (not yet tested by new visitors):
+
+- [x] Telangana and Andhra Pradesh have the people of their borders since 2014 (3,50,03,674 and 4,95,77,103). Districts and shares stay on the map's
+      outline, and the cards say so. The growth to 2026 is worded as a projection.
+- [x] Energy: the site search knows states, so no power plant is lost from the list or its CSV; coal and gas totals from the CEA.
+- [x] The tooltip shows the district's own figure, as its panel does. Density says it is by the map's area.
+- [x] Search: Amer Fort, Kalka Shimla, hill stations, crops in Hindi, animals open their card, Char Dham lists its temples; 12 more peoples; tiger reserves.
+- [x] Vizag's airport: the traffic of 2024-25 was at the old airport. Dam cards agree with their reservoirs.
+- [x] Bigger text no longer pushes the menu off the screen, and reaches City View. The site's name is on the page.
+- [x] Lists on the cards have "Show all"; map switches for mines, passes and Ramsar wetlands; the brief lists every neighbour and the district's mines.
+- [x] Stories and map moves by keyboard; quiz answers name the mine or animal and show both places; short citations have the year of the data.
+- [ ] Smooth outlines on the map to print: needs a simplified geoBoundaries file (states and districts, perhaps 250 KB) built where `data/raw` exists.
+- [ ] District figures on Andhra Pradesh's and Telangana's borders of today: needs the census table of the mandals moved in 2014.
+- [ ] The Census's own density of each district: no source found with all of them.
+
 **Done when:** a new round of simulated visitors has tried it and what they find is fixed or written down here.
 
 ---

@@ -276,9 +276,9 @@ export function setup(app, { opened }) {
     get: () => (isOpen && story ? `${story.id}.${k + 1}` : null),
     set: (v) => {
       const [id, n] = String(v || "").split("."), s = STORIES.find((x) => x.id === id);
-      if (!s) { if (!v) close(); return; }
+      if (!s) { if (!v) close(); else app.ui.toast?.(pick("This link names a story that is not here. Explore has the list.", "इस लिंक की कहानी यहां नहीं है। सूची खोजबीन में है।")); return; }
       if (isOpen && story === s && k === (+n || 1) - 1) return;
-      const go = () => { show(); story = s; step((+n || 1) - 1, { focus: false }); };
+      const go = () => { show(); story = s; step((+n || 1) - 1, { focus: !document.activeElement || /^(BODY|CANVAS)$/.test(document.activeElement.tagName) }); }; // from a link, too, the keys go on from the card, unless they are busy elsewhere
       app.extensions ? go() : app.on("extensions", () => { go(); });
     },
   });

@@ -71,14 +71,17 @@ class SearchJs(unittest.TestCase):
             # other names, and the better-known thing first
             "golden temple": "gurdwara:Harmandir Sahib", "vijayanagara": "monument:Hampi", "devagiri": "fort:Daulatabad Fort", "sohra": "town:Cherrapunji",
             "mahabaleshwar": "town:Mahabaleshwar", "omkareshwar": "temple:Omkareshwar Temple", "elephant": "animal:Asian elephant",
+            "Amer Fort": "palace:Amber Fort", "Kalka Shimla railway": "region:Kalka–Shimla Railway", "hill stations in kerala": "town:Munnar", "मूंग": "lens:Pulses", "ganna": "lens:Sugarcane", "केदारनाथ": "temple:Kedarnath Temple",
+            "Bom Di La": "region:Bomdi La", "Kosi river": "river:Koshi", "lion": "animal:Asiatic lion", "monkey": "animal:Lion-tailed macaque", "passes in himachal": "pass:Borasu Pass", "rivers in kerala": "river:Periyar",
+            "tiger reserves in madhya pradesh": "wildlife_sanctuary:Noradehi WLS", "garo": "region:Garo", "biggest dams": "dam:Tehri Dam", "पिपरिया": "town:Pipariā", "तवा बांध": "reservoir:Tawa Reservoir", "photu la": "pass:Fotu La", "मंदिर": "temple:Elephanta Caves",
             "waterfall": "waterfall:Elephant Falls", "delhi": "state:Delhi", "hydrabad": "city:Hyderabad", "taj mahal agra": "tomb:Taj Mahal",
         }
         got = json.loads(subprocess.run(["node", str(SCRIPT.with_name("search_box_cases.mjs")), *first], capture_output=True, text=True, check=True).stdout)
         self.assertEqual({q: r[0] if r else None for q, r in got.items()}, first)
 
     def test_what_the_map_has_no_data_on(self):
-        words = ["jute", "peacock", "मोर", "सिंचाई", "भूजल", "मंडी भाव", "उपज", "स्कूल", "school", "crime rate bihar"]
-        quiet = ["मोरबी", "मंडी", "mandi", "भावनगर", "karikili bird sanctuary", "chenab", "delhi public school"]
+        words = ["गेहूं भाव", "खाद", "मंडी", "jute", "peacock", "मोर", "सिंचाई", "भूजल", "मंडी भाव", "उपज", "स्कूल", "school", "crime rate bihar"]
+        quiet = ["मोरबी", "मंडीदीप", "mandi", "भावनगर", "karikili bird sanctuary", "chenab", "delhi public school"]
         js = "const m=await import(process.argv[1]);const a=process.argv.slice(2);console.log(JSON.stringify(a.map(q=>[!!m.noDataOn(q),m.withoutNoData(q)])))"
         got = json.loads(subprocess.run(["node", "--input-type=module", "-e", js, str(SCRIPT.parents[2] / "web/js/app/topics.js"), *words, *quiet],
                                         capture_output=True, text=True, check=True).stdout)

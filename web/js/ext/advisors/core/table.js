@@ -276,6 +276,13 @@ export function createTable(host, opts) {
     setQuery(q) { query = q || ""; if (input) input.value = query; compute(); },
     setHot(key, scroll = true) { if (!hovered) setHotKey(key, scroll); },
     setSelected(set) { sel = set && set.size ? set : null; renderRows(true); },
+    /** Scroll to the row, to the middle of the table where there is room. */
+    reveal(key) {
+      const i = view.findIndex((r) => String(keyOf(r)) === String(key));
+      if (i < 0) return;
+      body.scrollTop = Math.max(0, (i + 0.5) * rowH - body.clientHeight / 2);
+      renderRows(true);
+    },
     get rows() { return view; },
     destroy() { stopW(); more.remove(); root.remove(); },
   };

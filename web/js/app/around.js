@@ -9,8 +9,12 @@ const PARKS = ["national_park", "wonder_park", "tiger_reserve", "wildlife_sanctu
 export const GROUPS = [
   ["World Heritage Sites", ["world_heritage"], 3], ["Temples and other sacred places", FAITH, 4, 4], ["Forts, palaces and monuments", ["fort", "palace", "tomb", "monument"], 4],
   ["Parks and sanctuaries", PARKS, 3], ["Waterfalls", ["waterfall"], 3], ["Rivers", ["river"], 3, 3], ["Lakes and reservoirs", ["lake", "lagoon", "reservoir"], 3], ["Dams", ["dam"], 3],
-  ["Railway stations", ["station"], 3], ["Airports", ["airport"], 2], ["Cities and towns", ["city", "town"], 3, 3],
+  ["Railway stations", ["station"], 3], ["Airports", ["airport"], 2], ["Cities and towns", ["city", "town"], 8, 3],
 ];
+// Named in a district's card and brief only, not among what is near a place.
+const AT_WORK = [["Mines", ["coal_mine", "iron", "bauxite", "manganese", "lead_zinc", "copper", "chromite", "gold", "uranium", "oil", "gas"].map((k) => `r:${k}`), 6],
+  ["Power stations", ["nuclear", "coal_plant", "gas_plant", "hydro", "solar", "wind"].map((k) => `r:${k}`), 5],
+  ["Big industry", ["refinery", "steel", "car", "cement", "textile"].map((k) => `r:${k}`), 5]];
 
 // The name to show: in Hindi where names_hi.json has one. A station's code stays: "नई दिल्ली (NDLS)".
 const named = (e) => {
@@ -24,10 +28,11 @@ const NAMELESS = /^(an? )?(ancient|old|ruined|excavated)( (site|sites|mounds?|ru
 /** [{group, total, items}] of the entries whose own place is in district `name` of `state` (its best known first). */
 export function inDistrict(entries, name, state) {
   const here = entries.filter((e) => e.district === name && e.state === state && e.x != null);
-  return GROUPS.map(([group, kinds, n]) => {
+  return [...GROUPS, ...AT_WORK].map(([group, kinds, n]) => {
     const all = here.filter((e) => kinds.includes(e.kind)).sort((a, b) => NAMELESS.test(a.name) - NAMELESS.test(b.name) || byWeight(a, b));
     const known = all.filter((e) => !NAMELESS.test(e.name));
-    return { group, total: all.length, items: (known.length ? known : all).slice(0, n).map(named) };
+    const list = (known.length ? known : all).map(named);
+    return { group, total: all.length, items: list.slice(0, n), all: known.length < all.length && known.length ? [...list, ...all.filter((e) => NAMELESS.test(e.name)).map(named)] : list };
   }).filter((g) => g.total);
 }
 

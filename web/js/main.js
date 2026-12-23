@@ -92,6 +92,13 @@ function showHighway(app) {
 // render/snapshot.js draws a whole view into any canvas; optional, with a local fallback.
 const snapshotModule = import("./render/snapshot.js").catch(() => null);
 
+// The mines' switches in the Map menu: [id, label, icon, the types of resources.json].
+const MINES = [
+  ["mine-iron", "Iron ore", "r-iron", ["iron"]], ["mine-coal", "Coal", "r-coal_mine", ["coal_mine"]], ["mine-bauxite", "Bauxite (aluminium ore)", "r-bauxite", ["bauxite"]],
+  ["mine-manganese", "Manganese and chromite", "r-manganese", ["manganese", "chromite"]], ["mine-metals", "Copper, lead, zinc, gold and uranium", "r-copper", ["copper", "lead_zinc", "gold", "uranium"]],
+  ["mine-oil", "Oil and gas fields", "r-oil", ["oil", "gas"]],
+];
+
 const PANEL_W = 394; // city panel width + margins (css #city-panel)
 // The top bar is one line high, two on phones (css --topbar-h).
 const topbarH = () => document.getElementById("topbar")?.offsetHeight || 40;
@@ -129,7 +136,7 @@ async function main() {
     cities, lens: null, band: null, hoverCell: -1, selectedCity: null, selectedState: null, showResources: !!w.resources,
     highlight: null, // {cells?, cities?, states?, resources?, dimOthers?, color?} (render/overlays.js)
     resourceFilter: null, // {types?: Set<typeId>, minValue?: number}, set by advisors
-    resourceExclude: new Set(), // resource types switched off in the Map menu (Power plants)
+    resourceExclude: new Set(), // resource types that the Map menu hides (hideResources)
     lens2: null, split: 0.5, // two lenses side by side (ext/explore/split.js): the second one, and where it starts (0..1 of the map's width)
     onClick: null, // takes every click on the map while set (the quiz)
     quiet: false, // no tooltips: the quiz asks for a place and must not name it
@@ -649,6 +656,7 @@ async function main() {
     describeCanvas();
     requestDraw();
     url.schedule();
+    if (lens && Object.values(DISTRICT_LENS).includes(lens.id)) loadData("counties").then(() => app.rehover?.()); // the tooltip shows the district's own figure
     if (changed && state.selectedDistrict != null && reopenPanel && !panelEl.hidden) {
       const top = panelEl.scrollTop;
       reopenPanel();
@@ -683,6 +691,14 @@ async function main() {
     const name = state.selectedCity?.name ?? (state.selectedDistrict != null ? w.raw.counties[state.selectedDistrict].name : state.selectedState != null ? stateName(state.selectedState) : null);
     if (name) parts.push(pick(`${name} selected`, `${placeName(name)} चुना गया`));
     canvas.setAttribute("aria-label", parts.join(", "));
+    nameTab();
+  }
+
+  // The tab, the history and a bookmark say what is open: the place, else the lens, else what the site is.
+  function nameTab() {
+    const site = siteCard?.current?.name, place = state.selectedCity?.name ?? (state.selectedDistrict != null ? w.raw.counties[state.selectedDistrict].name : state.selectedState != null ? stateName(state.selectedState) : null);
+    const what = site ? drawn(placeName(site)) : place ? placeName(place) : state.lens ? drawn(state.lens.name) : null;
+    document.title = what ? `${what} · ${pick("Bharatvarsh", "भारतवर्ष")}` : pick("Bharatvarsh — India as a strategy game", "भारतवर्ष — भारत, एक रणनीति खेल की तरह");
   }
 
   const panelCtx = () => ({
@@ -753,8 +769,8 @@ async function main() {
   }
 
   // What the lens that is on says of district k: {value, own, hexes}, or null (facts.js lensInDistrict).
-  function lensOfDistrict(k, row = districtRow(k)) {
-    const lens = state.lens, col = lens && Object.keys(DISTRICT_LENS).find((c) => DISTRICT_LENS[c] === lens.id);
+  function lensOfDistrict(k, row = districtRow(k), lens = state.lens) {
+    const col = lens && Object.keys(DISTRICT_LENS).find((c) => DISTRICT_LENS[c] === lens.id);
     return lensInDistrict(lens, row, districtCells(k, row), col);
   }
 
@@ -848,6 +864,7 @@ async function main() {
     panels: () => [pedia, ...(app.explore?.loose() || [])],
     // A flight is not "busy": read() reports its destination. Pans and wheel zooms are, until they settle.
     busy: () => cam.moving && !cam.flight && !held.size,
+    say: (msg) => toast(msg, 12000),
     read() {
       const sel = state.selectedCity ? { city: state.selectedCity.id }
         : state.selectedState != null ? {
@@ -932,7 +949,7 @@ async function main() {
     },
     onPick(r) {
       welcome.close();
-      if (r.kind === "lens") { setLens(r.lens); dock.remember(r.lens.id); canvas.focus({ preventScroll: true }); return; }
+      if (r.kind === "lens") { setLens(r.lens); dock.remember(r.lens.id); showLensHere(); return; }
       // The card or panel of the last place goes first: it says nothing about the new one.
       siteCard.close();
       app.explore?.leave(); // a story or the animals speak of the last place, too
@@ -941,7 +958,7 @@ async function main() {
         canvas.focus({ preventScroll: true }); // until a card takes it
         keyCross(false); // else it reads out what the middle of the map crosses on the way ("Outside India")
         announceSelected(placeName(r.place.name)); // a river or a lens has no card to say it
-        r.place.pick ? r.place.pick(app) : pickPlace(app, r.place);
+        lend(() => pickPlace(app, r.place));
         return;
       }
       if (r.kind === "city") selectCity(r.city, { fly: true });
@@ -949,6 +966,25 @@ async function main() {
       else selectState(r.index, { fly: true });
     },
   });
+
+  // A lens picked in the search box: the card of a place says nothing of it and its zoom shows a few hexes. The district of
+  // that place opens instead, whose head has the lens's figure, with its whole state in view.
+  function showLensHere() {
+    const site = siteCard.current?.info, city = state.selectedCity;
+    // (a card that lists several places, such as a pilgrimage circuit, has no district of its own: the country stays)
+    let k = site ? (site.list ? null : site.district ?? w.raw.county[w.grid.cellAt(site.x, site.y)]) : city ? w.raw.county[city.cell] : state.selectedDistrict;
+    siteCard.close();
+    dropLent();
+    app.explore?.leave();
+    k = w.raw.counties[k ?? -1] ? k : null;
+    const idx = k != null ? stateIndex(w, w.raw.counties[k].state) : state.selectedState;
+    if (idx != null && idx >= 0) {
+      if (k !== state.selectedDistrict || idx !== state.selectedState) selectState(idx, { district: k });
+      focusState(idx);
+    }
+    canvas.focus({ preventScroll: true });
+    keyCross(false);
+  }
 
   search.add(topicEntries(w.raw.projection));
 
@@ -1213,15 +1249,48 @@ async function main() {
   }
 
   // Map layer switches (app.ui.addMapToggle), in a menu next to the Resources toggle; kept in the hash (layers=).
+  // Layers that only a search switched on: they go off when the card it opened closes, or with the next search. Once the visitor
+  // switches one in the menu, or opens another place of it on the map, it is theirs and stays.
+  const lent = new Set();
+  const layersOn = () => new Set(mapToggles.list().filter((t) => t.on).map((t) => t.id));
+  function dropLent() {
+    const ids = [...lent];
+    lent.clear();
+    ids.forEach((id) => mapToggles.set(id, false));
+  }
+  async function lend(open) {
+    dropLent();
+    const before = layersOn();
+    await open();
+    for (const id of layersOn()) if (!before.has(id)) lent.add(id);
+  }
   const mapToggles = createMapToggles({
     dock: document.getElementById("lens-dock"), after: resBtn, area: document.getElementById("lens-area"),
     hash: { register: url.register, update: url.schedule, value: url.value },
-    onChange: () => requestDraw(),
+    onChange: () => { requestDraw(); if (lent.size) { const on = layersOn(); lent.forEach((id) => on.has(id) || lent.delete(id)); } },
   });
   ui.addMapToggle = mapToggles.add;
   ui.mapToggles = mapToggles.list;
   ui.setMapToggle = mapToggles.set;
   ui.setMapLayers = mapToggles.only; // exactly these switches on, the others off
+
+  // Mines apart: while a switch of theirs is on, the map shows only those of the resources (and the power plants, by their switch).
+  const hiddenTypes = new Set(), minesOn = new Set();
+  function hideResources() {
+    const only = new Set(MINES.filter((m) => minesOn.has(m[0])).flatMap((m) => m[3]));
+    const rest = only.size ? (resources?.types || []).filter((t) => !only.has(t.id) && t.unit !== "MW").map((t) => t.id) : [];
+    state.resourceExclude = new Set([...hiddenTypes, ...rest]);
+    requestDraw();
+  }
+  if (w.resources) {
+    for (const [id, label, sign] of MINES) {
+      ui.addMapToggle({ id, label, icon: sign, get: () => minesOn.has(id), set(on) {
+        on ? minesOn.add(id) : minesOn.delete(id);
+        if (on && !state.showResources) resBtn?.click();
+        hideResources();
+      } });
+    }
+  }
 
   // --- input -----------------------------------------------------------------------------------------------------
   const hitCity = (mx, my) => hits.find((h) => mx >= h.x && mx <= h.x + h.w && my >= h.y && my <= h.y + h.h)?.city;
@@ -1299,6 +1368,12 @@ async function main() {
   const cellExtraAt = (x, y) => (cell) => [...cellInfo.values()].map((c) => {
     try { return c.tooltip?.(cell, x, y) || ""; } catch (err) { console.error(`cell info ${c.id}:`, err); return ""; }
   }).filter(Boolean).join("<br>");
+  // The lens's figure of the district under the pointer, as its card has it (null for rain, height and the like, which are
+  // measured hex by hex: the tooltip then has the hex's own).
+  function tipLens(cell, lens = state.lens) {
+    const k = w.raw.county[cell], v = lens && k >= 0 ? lensOfDistrict(k, districtRow(k), lens) : null;
+    return v?.own ? v : null;
+  }
   let lastPointer = null; // [mx, my] of the last hover, for app.rehover()
 
   function hover(mx, my) {
@@ -1327,7 +1402,7 @@ async function main() {
     else if (tip != null && tip !== "") showHtmlTooltip(mx, my, tip);
     else if (cell >= 0) {
       const cellExtra = cellInfo.size ? cellExtraAt(...cam.toWorld(mx, my)) : null;
-      showCellTooltip(mx, my, w, cell, state.lens, state.showResources, cityExtra, cellExtra);
+      showCellTooltip(mx, my, w, cell, state.lens, state.showResources, cityExtra, cellExtra, tipLens(cell));
     }
     else hideTooltip();
     if (events.has("hover")) emitHover(cell, city || w.cityByCell.get(cell) || null, hitResource(mx, my), mx, my, lh);
@@ -1426,7 +1501,9 @@ async function main() {
         } catch (err) {
           layerError(lh.layer, "click", err);
         }
-        return !modes.mode && siteCard.show(lh.layer, lh.item);
+        if (modes.mode || !siteCard.show(lh.layer, lh.item)) return false;
+        lent.clear(); // the layer is in use now
+        return true;
       };
       if (!modes.mode && (layerClick() || (resource && siteCard.showResource(resource)))) return;
       if (events.emit("mapclick", ev)) return;
@@ -1471,15 +1548,24 @@ async function main() {
     ArrowLeft: [-1, 0], a: [-1, 0], ArrowRight: [1, 0], d: [1, 0], ArrowUp: [0, -1], w: [0, -1], ArrowDown: [0, 1], s: [0, 1],
   };
   const held = new Set();
+  let panFrom = null; // where the keys began to move the map, until the move is read out
+  const WAYS = [["east", "पूर्व"], ["south-east", "दक्षिण-पूर्व"], ["south", "दक्षिण"], ["south-west", "दक्षिण-पश्चिम"], ["west", "पश्चिम"], ["north-west", "उत्तर-पश्चिम"], ["north", "उत्तर"], ["north-east", "उत्तर-पूर्व"]];
+  /** "40 km east": a move of the map by (dx, dy) km. */
+  const wayTo = (dx, dy) => {
+    const km = Math.round(Math.hypot(dx, dy)), [en, hi] = WAYS[(Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) + 8) % 8];
+    return km < 1 ? "" : pick(`${km} km ${en}`, `${km} किमी ${hi}`);
+  };
   // A cross in the middle of the free map while the keyboard drives it; what lies under it is read out, and Enter opens it.
   const middle = () => { const a = visibleArea(true); return [(a.x0 + a.x1) / 2, (a.y0 + a.y1) / 2]; };
   const keyCross = createKeyCross({ overlays, middle, redraw: () => requestDraw(), say(x, y) {
     const cell = cellAt(x, y), s = cell >= 0 ? w.raw.owner[cell] : -1;
-    if (s < 0) return announce("Outside India");
+    const went = panFrom ? wayTo(cam.x - panFrom[0], cam.y - panFrom[1]) : "";
+    panFrom = null;
+    if (s < 0) return announce([went, pick("Outside India", "भारत के बाहर")].filter(Boolean).join(", "));
     const city = w.cityByCell.get(cell), k = w.raw.county[cell], d = w.raw.counties[k], lens = state.lens;
     const v = lens && d ? lensOfDistrict(k)?.value : null;
     const said = lens && d ? `${drawn(lens.name)}: ${v == null ? pick("no data", "आंकड़ा नहीं") : drawn(formatLensValue(lens, v))}` : ""; // the colour, in words
-    announce([city && placeName(city.name), d && pick(`${d.name} district`, `${placeName(d.name)} ज़िला`), placeName(stateName(s)), said].filter(Boolean).join(", "));
+    announce([went, city && placeName(city.name), d && pick(`${d.name} district`, `${placeName(d.name)} ज़िला`), placeName(stateName(s)), said].filter(Boolean).join(", "));
   } });
   canvas.addEventListener("focus", () => { if (canvas.matches(":focus-visible")) keyCross(true); });
   canvas.addEventListener("blur", () => keyCross(false));
@@ -1488,7 +1574,7 @@ async function main() {
     for (const k of held) { x += PAN_KEYS[k][0]; y += PAN_KEYS[k][1]; }
     cam.pan.x = Math.sign(x) * PAN_SPEED;
     cam.pan.y = Math.sign(y) * PAN_SPEED;
-    if (x || y) { moved(); requestDraw(); }
+    if (x || y) { panFrom ??= [cam.x, cam.y]; moved(); requestDraw(); }
     if (document.activeElement === canvas) keyCross(true);
   };
   const typing = (t) => t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable);
@@ -1633,6 +1719,8 @@ async function main() {
       cellInfo.set(c.id, c);
       return () => cellInfo.delete(c.id);
     },
+    /** What a lens says at a hex: its district's own figure where there is one. */
+    lensAt: (cell, lens) => (tipLens(cell, lens) || { value: lens.values[cell] }).value,
     rehover() { if (lastPointer && tooltipShown()) hover(...lastPointer); },
     registerOverlay(o) {
       if (!o || typeof o.draw !== "function") throw new Error("registerOverlay({id, z, space, draw})");
@@ -1662,8 +1750,8 @@ async function main() {
     setResourceFilter(f) { state.resourceFilter = f || null; requestDraw(); },
     // Map-menu switches: hide or show resource types whatever an advisor's filter says.
     setResourceTypesHidden(types, hidden) {
-      for (const t of types) hidden ? state.resourceExclude.add(t) : state.resourceExclude.delete(t);
-      requestDraw();
+      for (const t of types) hidden ? hiddenTypes.add(t) : hiddenTypes.delete(t);
+      hideResources();
     },
     setShowResources(on) {
       if (!!on !== state.showResources && w.resources) resBtn?.click();
@@ -1755,6 +1843,7 @@ async function main() {
   });
   events.on("site", (name) => { if (name) { welcome.close(false); announceSelected(placeName(name)); } });
   app.siteCard = siteCard;
+  new MutationObserver(() => { nameTab(); if (!siteCard.isOpen) dropLent(); }).observe(document.getElementById("site-card"), { attributes: true, attributeFilter: ["hidden", "aria-label"] });
   app.openSite = siteCard.openSite;
   window.__app = app;
 
@@ -1785,6 +1874,7 @@ async function main() {
       addNames([...w.raw.counties.map((c, i) => [c.name, n.districts[i]]), ...cities.map((c) => [c.name, n.cities[c.id]])]);
       app.invalidate();
       app.emit("layer", "names"); // an open card writes its title again
+      describeCanvas();
       loadData("towns").then((t) => t && addNames(t.towns.map((r) => [r[1], n.places[r[0]]])));
       loadData("waters").then((d) => d && addNames(Object.entries(n.rivers)));
     });

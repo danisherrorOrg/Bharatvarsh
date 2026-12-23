@@ -37,7 +37,7 @@ function placesOf(kind, file) {
   if (kind === "ports") return file.ports.map((p) => ({ name: p.name, x: p.x, y: p.y }));
   if (kind === "steel") return file.items.filter((r) => r.type === "steel").map((r) => ({ name: r.name, x: r.x, y: r.y }));
   if (kind === "minerals") {
-    return file.types.filter((t) => MINERALS.includes(t.id)).map((t) => ({ name: t.name, points: file.items.filter((r) => r.type === t.id).map((r) => [r.x, r.y]) })).filter((p) => p.points.length);
+    return file.types.filter((t) => MINERALS.includes(t.id)).map((t) => ({ name: t.name, points: file.items.filter((r) => r.type === t.id).map((r) => [r.x, r.y]), spots: file.items.filter((r) => r.type === t.id).map((r) => ({ name: r.name, state: r.state, value: r.value || 0, x: r.x, y: r.y })) })).filter((p) => p.points.length);
   }
   if (kind === "animals") { // where people have reported it, and the parks known for it
     const at = Object.fromEntries(file.area_columns.map((c, i) => [c, i]));
@@ -86,7 +86,7 @@ export function questions(w, cities, kind, n, rnd = Math.random, file = null) {
   if (NEEDS[kind]) {
     return shuffled(placesOf(kind, file), rnd).map((p) => {
       const cells = [...new Set((p.points || [[p.x, p.y]]).map(([x, y]) => w.grid.cellAt(x, y)))].filter((c) => c >= 0 && (!p.points || owner[c] >= 0));
-      return { kind, name: p.name, cells, cell: cells[0], state: null, lines: p.lines || null, id: p.id, sign: p.sign, many: Boolean(p.points && !p.lines) };
+      return { kind, name: p.name, cells, cell: cells[0], state: null, lines: p.lines || null, id: p.id, sign: p.sign, spots: p.spots || null, many: Boolean(p.points && !p.lines) };
     }).filter((q) => q.cells.length).slice(0, n);
   }
   if (kind === "cities" || kind === "cities_easy") {
@@ -120,17 +120,31 @@ export function dailyQuestions(w, cities, n, day) {
   return [...questions(w, cities, "states", n - d - c, rnd), ...questions(w, cities, "cities", c, rnd), ...questions(w, cities, "districts", d, rnd)];
 }
 
-/** A click on hex `cell`: {ok, km (to the place's nearest hex, null: not on Indian land), clicked (the name of what was hit)}. */
+const WAYS = [["east", "पूर्व"], ["south-east", "दक्षिण-पूर्व"], ["south", "दक्षिण"], ["south-west", "दक्षिण-पश्चिम"], ["west", "पश्चिम"], ["north-west", "उत्तर-पश्चिम"], ["north", "उत्तर"], ["north-east", "उत्तर-पूर्व"]];
+/** The way (dx, dy) km on the map lies, whose y grows to the south: [English, Hindi]. */
+export const way = (dx, dy) => WAYS[(Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) + 8) % 8];
+
+/** "a coalfield", "an iron ore mine", "a uranium mine". */
+export const article = (name) => (/^([aeio]|u(?!ra|ni))/i.test(name) ? "an" : "a");
+
+/** The mines of a question nearest to (x, y), or without a point its biggest ones; at most n, each name once. */
+export function spotsNear(q, at, n = 1) {
+  const far = (s) => Math.hypot(s.x - at[0], s.y - at[1]);
+  return [...(q.spots || [])].sort((a, b) => (at ? far(a) - far(b) : b.value - a.value)).filter((s, i, l) => l.findIndex((x) => x.name === s.name) === i).slice(0, n);
+}
+
+/** A click on hex `cell`: {ok, to (the hex of the place nearest to the click), km (to the place's nearest hex, null: not on Indian land), clicked (the name of what was hit)}. */
 export function judge(w, q, cell) {
   const { owner, county, counties, states } = w.raw, g = w.grid;
   if (!(cell >= 0)) return { ok: false, km: null, clicked: null };
   const city = q.kind === "cities" || q.kind === "cities_easy";
-  const km = Math.min(...(city ? [q.cell] : q.cells).map((c) => Math.hypot(g.cx(c) - g.cx(cell), g.cy(c) - g.cy(cell))));
+  let km = Infinity, to = null;
+  for (const c of city ? [q.cell] : q.cells) { const d = Math.hypot(g.cx(c) - g.cx(cell), g.cy(c) - g.cy(cell)); if (d < km) { km = d; to = c; } }
   const near = q.kind.startsWith("rivers") ? RIVER_KM : q.kind === "cities_easy" ? EASY_KM : CITY_KM;
   // A harbour is on the coast: a click on the sea beside it is right, too.
-  if (!(owner[cell] >= 0)) return NEEDS[q.kind] && km <= near ? { ok: true, km, clicked: null } : { ok: false, km: null, clicked: null };
+  if (!(owner[cell] >= 0)) return NEEDS[q.kind] && km <= near ? { ok: true, km, to, clicked: null } : { ok: false, km: null, clicked: null };
   const state = states[owner[cell]].name, district = counties[county[cell]]?.name;
-  if (city || NEEDS[q.kind]) return { ok: km <= near, km, clicked: district ? `${district}, ${state}` : state };
+  if (city || NEEDS[q.kind]) return { ok: km <= near, km, to, clicked: district ? `${district}, ${state}` : state };
   const hit = q.kind === "states" ? owner[cell] === q.key : county[cell] === q.key;
-  return { ok: hit, km: hit ? 0 : km, clicked: q.kind === "states" ? state : district || state };
+  return { ok: hit, km: hit ? 0 : km, to, clicked: q.kind === "states" ? state : district || state };
 }

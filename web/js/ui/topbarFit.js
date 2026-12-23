@@ -25,6 +25,7 @@ export function initTopbarFit(bar = document.getElementById("topbar")) {
     });
   };
   addEventListener("resize", fit);
+  addEventListener("bv-text", fit); // "Bigger text", pressed while the page is open
   // Buttons arrive with the extensions, and their labels change with the language.
   new MutationObserver(fit).observe(bar, { childList: true, subtree: true, characterData: true });
   document.fonts?.ready?.then(fit);

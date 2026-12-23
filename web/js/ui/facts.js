@@ -10,7 +10,7 @@ const n0 = (v) => (v == null ? "–" : int(v));
 const names = (s) => (s ? s.replaceAll("; ", ", ") : null);
 // [group, [[column, label, format], …]]
 const DISTRICT = [
-  ["People", [["population", "People", n0], ["population_2026", "People 2026 (projected)", n0], ["density", "People per km²", n0], ["urban", "Urban share", pct],
+  ["People", [["population", "People", n0], ["population_2026", "People 2026 (projected)", n0], ["density", "People per km², by the map's area", n0], ["urban", "Urban share", pct],
     ["sex_ratio", "Females per 1,000 males", n0], ["literacy", "Literacy (age 7+)", pct], ["sc", "Scheduled Castes", pct], ["st", "Scheduled Tribes", pct], ["top_languages", "Languages (census groups)", names], ["mother_tongue", "Biggest single mother tongue", names]]],
   ["Homes and health", [["mpi_poor", "Multidimensionally poor", pct], ["tap_water", "Tap water", pct], ["latrine", "Latrine at home", pct], ["sanitation", "Improved sanitation", pct],
     ["electricity", "Electricity", pct], ["clean_fuel", "Clean cooking fuel", pct], ["two_wheeler", "Two-wheeler", pct], ["phone", "Phone", pct], ["stunting", "Children too short for their age (stunting)", pct], ["institutional_births", "Births in hospital", pct]]],
@@ -66,7 +66,7 @@ export function districtFacts(d, fields, beside = null) {
       const f = by.get(key);
       const other = (o) => { const v = COUNTS.includes(key) || key === "population_2026" ? null : o?.[SAME[key] || key]; return typeof v === "number" ? fmt(v) : null; };
       return { key, label, value: fmt(d[key]), state: other(beside?.state) ?? (key === "density" ? densityOf(beside?.peers) : BY_HOMES.includes(key) ? homesMean(beside?.peers, key) : null),
-        india: other(beside?.india) ?? (beside?.india ? (key === "density" ? densityOf(beside.all) : indiaSays(key)) : null), rank: key === "population_2026" ? null : rankIn(beside?.peers, key, d[key]), year: yearOf(f, row), approx: key === "population_2026" ? "a projection of its state, shared out" : approxOf(f, row), source: f.source, about: f.description };
+        india: other(beside?.india) ?? (beside?.india ? (key === "density" ? densityOf(beside.all) : indiaSays(key)) : null), rank: key === "population_2026" ? null : rankIn(beside?.peers, key, d[key]), year: yearOf(f, row), approx: key === "population_2026" ? "a projection of its state, shared out" : approxOf(f, row), source: f.source, from: key === "density" ? "census_by_area" : null, about: f.description };
     }) })).filter((g) => g.rows.length);
 }
 
@@ -88,6 +88,10 @@ function powerRows(abbr, india) {
  *  deaths and moves (chapter 2 and table 8: 344 + 243 thousand in 2011, 836 + 705 in 2026): https://nhm.gov.in/New_Updates_2018/Report_Population_Projection_2019.pdf */
 export const projectionNote = (abbr) => (abbr === "DH" ? pick("The projection for 2026 is the official report's own. For this small territory it only carries on the fast growth of 1981–2011, so read it with care.",
   "2026 का अनुमान सरकारी रिपोर्ट का ही है। इस छोटे प्रदेश के लिए उसमें बस 1981–2011 की तेज़ वृद्धि को आगे बढ़ाया गया है, इसलिए इसे सावधानी से पढ़ें।") : "");
+
+/** The two states whose people are counted on other borders than the map's outlines (pipeline/build/states.py, PEOPLE_2011), or "". */
+export const borderNote = (abbr) => (abbr === "TS" || abbr === "AP" ? pick("The number of people is the official one for today's borders: Telangana 3,50,03,674, Andhra Pradesh 4,95,77,103. The map still draws in Telangana the mandals that went to Andhra Pradesh in 2014, with 1,90,304 people, so the districts, shares and workers count them in Telangana.",
+  "लोगों की संख्या आज की सीमाओं की सरकारी संख्या है: तेलंगाना 3,50,03,674, आंध्र प्रदेश 4,95,77,103। 2014 में आंध्र प्रदेश को मिले मंडल (1,90,304 लोग) नक्शे में अब भी तेलंगाना में हैं, इसलिए ज़िलों, हिस्सों और कामगारों के आंकड़े उन्हें तेलंगाना में गिनते हैं।") : "");
 
 /** The value of a lens in a district: its own figure when the lens draws a district column, else the mean of its hexes
  *  (for a category, the commonest). → {value, own, hexes} or null */

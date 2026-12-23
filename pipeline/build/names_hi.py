@@ -72,7 +72,14 @@ PLACES_BY_HAND = {
     "Q5101323": "चिंतामणि मंदिर, थेऊर",
     "Q15646113": "काल भैरव मंदिर",
     "Q30593549": "सीहोर रेलवे स्टेशन",
+    "Q6164506": "जटाशंकर",  # the one at Pachmarhi; the Hindi label is that of Jatashankar Dham in Chhatarpur
+    "1259602": "पिपरिया",
+    # Lakes, by their id in waters.json.
+    "15304": "टिहरी जलाशय", "15510": "लोकटक झील", "1498": "तवा जलाशय", "177895": "तवा जलाशय", "1500": "सरदार सरोवर", "-38562": "वेंबनाड झील", "-8492954": "वेंबनाड झील",
 }
+# Rivers without a Hindi label: https://www.gktoday.in/hindi/तवा-नदी/ (Denwa), https://studyhub.net.in/mp-gk/study-of-the-drainage-system-of-narmada-river-in-madhya-pradesh/
+# (Dudhi), https://www.indianemployees.com/news/details/मुख्यमंत्री-श्री-चौहान-ने-मोरण्ड-गंजाल-सिंचाई-परियोजना-को-दी-स्वीकृति (Morand, Ganjal), https://hi.wikipedia.org/wiki/कोसी_नदी
+RIVERS_BY_HAND = {"Denwa": "देनवा", "Dudhi": "दूधी", "Morand": "मोरंड", "Ganjal": "गंजाल", "Koshi": "कोसी", "Kosi": "कोसी"}
 CITY_KM = 15.0  # a GeoNames place of the city's name this near it is the city
 # Known names: `check` fails when one is lost or wrong. (list, key: a district and its state, else the id or the name)
 KNOWN = [("districts", ("Vidisha", "IN-MP"), "विदिशा"), ("rivers", "Betwa", "बेतवा"), ("places", "Q9141", "ताजमहल")]
@@ -122,8 +129,8 @@ def build() -> None:
     ids, rivers = {}, {}
     for r in search["rows"]:
         i, name = r[col["id"]], r[col["name"]]
-        if r[col["kind"]] in ("river", "canal") and name in data["rivers"]:
-            rivers[name] = data["rivers"][name]
+        if r[col["kind"]] in ("river", "canal") and (name in data["rivers"] or name in RIVERS_BY_HAND):
+            rivers[name] = data["rivers"].get(name) or RIVERS_BY_HAND[name]
         elif i is not None and not r[col["kind"]].startswith("r:"):
             hi = PLACES_BY_HAND.get(str(i)) or places.get(str(i)) or places.get(wikidata.get(i))
             if hi:

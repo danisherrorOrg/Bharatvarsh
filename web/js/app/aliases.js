@@ -15,7 +15,7 @@ const ALIASES = {
   Uttarakhand: "Uttaranchal", Brahmapur: "Berhampur", Baharampur: "Berhampore", Baleshwar: "Balasore", Kendujhar: "Keonjhar", Khordha: "Khurda Bhubaneswar",
   "Chhatrapati Sambhajinagar": "Aurangabad", Dharashiv: "Osmanabad", Ahilyanagar: "Ahmednagar Ahmadnagar",
   Ahmedabad: "Amdavad", Ahmadabad: "Ahmedabad Amdavad", Nashik: "Nasik", Bid: "Beed", Bharuch: "Broach", Kachchh: "Kutch",
-  Morvi: "Morbi", Dohad: "Dahod", Mahesana: "Mehsana", Vijayapura: "Bijapur", Narmadapuram: "Hoshangabad",
+  Morvi: "Morbi", Dohad: "Dahod", Mahesana: "Mehsana", Vijayapura: "Bijapur", Narmadapuram: "Hoshangabad Hosangabad",
   Murwara: "Katni", Ayodhya: "Faizabad", Kanpur: "Cawnpore", Hathras: "Mahamaya Nagar",
   Amroha: "Jyotiba Phule Nagar", Kasganj: "Kanshiram Nagar", Samli: "Shamli",
   Bhadohi: "Sant Ravidas Nagar", "Pt. Deen Dayal Upadhyaya Nagar": "Mughalsarai DDU Nagar", "Gautam Buddha Nagar": "Noida Greater Noida",
@@ -38,7 +38,7 @@ export const aliasOf = (name, state = null) => (state && ALIASES[`${name}, ${sta
 
 // The same in Hindi: former names, and spellings the Hindi names of the data (Wikidata's) do not have.
 const HINDI = {
-  Prayagraj: "इलाहाबाद", Narmadapuram: "होशंगाबाद", Ujjain: "सिंहस्थ सिंहस्थ कुंभ अवंतिका", Amethi: "छत्रपति शाहूजी महाराज नगर", "Dima Hasao": "उत्तर कछर", Kabeerdham: "कवर्धा", Bathinda: "भटिंडा", Dhule: "धूलिया", Varanasi: "बनारस काशी", Ahilyanagar: "अहमदनगर",
+  Prayagraj: "इलाहाबाद", Narmadapuram: "होशंगाबाद होसंगाबाद", Ujjain: "सिंहस्थ सिंहस्थ कुंभ अवंतिका", Amethi: "छत्रपति शाहूजी महाराज नगर", "Dima Hasao": "उत्तर कछर", Kabeerdham: "कवर्धा", Bathinda: "भटिंडा", Dhule: "धूलिया", Varanasi: "बनारस काशी", Ahilyanagar: "अहमदनगर",
   "Chhatrapati Sambhajinagar": "औरंगाबाद संभाजीनगर", Dharashiv: "उस्मानाबाद", Mumbai: "बंबई बॉम्बे मुंबई", Kolkata: "कलकत्ता",
   Chennai: "मद्रास", Bengaluru: "बैंगलोर बंगलौर बेंगलूर", "Bengaluru Urban": "बैंगलोर बंगलौर बेंगलूर", Keralam: "केरल", Sribhumi: "करीमगंज", "Bengaluru South": "रामनगर रामनगरम", Gurugram: "गुड़गांव गुडगांव", Nuh: "मेवात", Vadodara: "बड़ौदा", Pune: "पूना",
   Kochi: "कोचीन", Thiruvananthapuram: "त्रिवेंद्रम", Kozhikode: "कालीकट", Mysuru: "मैसूर मैसुरु", Mangaluru: "मंगलौर", Belagavi: "बेलगाम", Ballari: "बेल्लारी",
@@ -58,11 +58,23 @@ const PLACES = {
   Q2721992: "Mahakal, Mahakal Temple, Mahakal Mandir, Mahakaleshwar, Mahakaleshwar Temple, Mahakaleshwar Mandir, महाकाल, महाकाल मंदिर, महाकालेश्वर मंदिर, महाकालेश्वर, उज्जैन महाकाल",
   1261721: "Bhairunda, Bherunda, Nasrullaganj, भैरूंदा, भैरुंदा, नसरुल्लागंज", // renamed in 2023: https://en.wikipedia.org/wiki/Nasrullaganj
   "w666320344": "sangai, brow-antlered deer, dancing deer, floating national park, संगाई, सांगाई", "w126704884": "hangul, kashmir stag, हंगुल, कश्मीरी हिरण",
-  IXZ: "Port Blair airport",
-  "whc-944": "Darjeeling Himalayan Railway, Toy train, Nilgiri Mountain Railway, Kalka Shimla Railway, दार्जिलिंग हिमालयी रेल, टॉय ट्रेन", "whc-1056": "Bodh Gaya, बोधगया",
+  IXZ: "Port Blair airport", Q2675874: "Photu La, Fatu La, फोटू ला, फोतू ला", // https://en.wikipedia.org/wiki/Fotu_La
+  Q456817: "Amer Fort, Amer Palace, Amber Palace, Amer, आमेर, आमेर किला, आमेर का किला, आमेर महल", Q866014: "Kedarnath, Kedarnath Dham, केदारनाथ, केदारनाथ धाम, केदारनाथ मंदिर",
+  1259602: "Pipariya, Pipariya Madhya Pradesh, पिपरिया", // the reservoir: the map's data has no separate dam (https://en.wikipedia.org/wiki/Tawa_Dam)
+  1498: "Tawa Dam, Tawa, तवा बांध, तवा जलाशय",
+  // Children's words for the animals of the map: the nearest one it has.
+  tiger: "tigers, बाघ, व्याघ्र", lion: "lions, lion, शेर, सिंह", elephant: "elephants, elephant, हाथी", lion_tailed_macaque: "monkey, monkeys, macaque, बंदर, वानर", king_cobra: "snake, snakes, cobra, सांप, नाग, कोबरा",
+  gharial: "crocodile, crocodiles, मगरमच्छ, मगर, घड़ियाल", rhino: "rhino, rhinos, गैंडा", barasingha: "deer, हिरण, बारहसिंगा", sloth_bear: "bear, bears, भालू", dolphin: "dolphin, dolphins, डॉल्फिन", dhole: "wild dog, जंगली कुत्ता", gaur: "bison, गौर",
+  "whc-944": "Darjeeling Himalayan Railway, Toy train, दार्जिलिंग हिमालयी रेल, टॉय ट्रेन", "whc-1056": "Bodh Gaya, बोधगया",
 };
 /** The other names of a place by its id, with commas between them. */
 export const placeAliasOf = (id) => PLACES[id] || "";
+
+// Hill stations among the cities and the towns (GeoNames ids) of the map, from https://en.wikipedia.org/wiki/Hill_station; the others are in regionList.js.
+export const HILL_WORDS = "hill station, hill stations, hillstation, hillstations, हिल स्टेशन, पहाड़ी नगर, पर्वतीय स्थल";
+export const HILL_CITIES = new Set(["Shimla", "Darjiling", "Gangtok", "Shillong", "Udhagamandalam"]);
+const HILL_TOWNS = new Set([1262463, 1262117, 1266425, 1278974, 1262374, 1264491, 1274406]); // Munnar, Nainital, Kodaikanal, Almora, Mussoorie, Mahabaleshwar, Cherrapunji
+export const isHillTown = (id) => HILL_TOWNS.has(id);
 
 // The pilgrimage circuits of heritage.json in Hindi.
 export const CIRCUITS_HI = {
@@ -73,7 +85,7 @@ export const CIRCUITS_HI = {
 
 // Rivers under the names people type; the map has OpenStreetMap's. Hindi ones where they differ too.
 const RIVERS = {
-  Ganga: "Ganges, longest river, longest river in India, सबसे लंबी नदी", Shipra: "Kshipra, Sipra, क्षिप्रा, शिप्रा", Kaveri: "Cauvery", Tapi: "Tapti, ताप्ती", Koshi: "Kosi, कोसी", Yamuna: "Jamuna, Jumna", Son: "Sone", Narmada: "Nerbudda, Rewa", Bharathapuzha: "Nila, Bharathappuzha", Penna: "Pennar, Penner",
+  Ganga: "Ganges, longest river, longest river in India, सबसे लंबी नदी", Shipra: "Kshipra, Sipra, क्षिप्रा, शिप्रा", Kaveri: "Cauvery", Tapi: "Tapti, ताप्ती", Koshi: "Kosi, Kosi river, कोसी, कोसी नदी", Yamuna: "Jamuna, Jumna", Son: "Sone", Narmada: "Nerbudda, Rewa", Bharathapuzha: "Nila, Bharathappuzha", Penna: "Pennar, Penner",
   Hooghly: "Hugli, हुगली", Sharda: "Kali, Mahakali", Ghaghara: "Karnali, Gogra, सरयू, घाघरा", Indus: "Sindhu, सिंध", Sutlej: "Satluj", Jhelum: "Vitasta", Chenab: "Chandrabhaga", Ravi: "Iravati", Beas: "Vyas",
   Brahmaputra: "Tsangpo, Siang", Teesta: "Tista", Subarnarekha: "Swarnarekha", Gomti: "Gomati", Manjira: "Manjra", Damodar: "Damuda", Sabarmati: "साबरमती",
 };

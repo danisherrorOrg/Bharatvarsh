@@ -55,11 +55,22 @@ export function createEmitter() {
 const CORE_KEYS = new Set(["lens", "city", "state", "district", "at"]);
 const DEBOUNCE_MS = 350;
 
+/** What an address names and the map did not open, [English, Hindi], or null. asked: parseHash(); got: what is open now, opts.read(). */
+export function notFound(asked, got) {
+  const out = [], miss = (key, en, hi) => { if (asked[key] && !got[key]) out.push([`${en} “${asked[key].slice(0, 30)}”`, `${hi} “${asked[key].slice(0, 30)}”`]); };
+  if (!/^droughts?$/.test(asked.lens || "")) miss("lens", "the lens", "लेंस"); // main.js says why that one is gone
+  if (asked.city) miss("city", "the city", "शहर"); // a city stands before a state
+  else if (asked.state && !got.state) miss("state", "the state", "राज्य");
+  else if (asked.state) miss("district", "the district", "ज़िला");
+  return out.length ? [0, 1].map((k) => out.map((m) => m[k]).join(k ? " और " : " and ")) : null;
+}
+
 /**
  * Shareable URL state:  #lens=literacy&city=27-501300000&at=x,y,zoom&<extension keys>
  * Lens, selection and extension-key changes push a history entry (so Back undoes them); camera moves replace it.
  *
  * opts: {read() → {lens, city, state, at}, apply(core, {initial}), busy() → true while the camera animates}
+ *       say?(text) → a message when the address names a lens or a place the map does not have
  * Returns {schedule(), soon(), flush(), applyCurrent(initial), register(key, {get, set}) → unregister, value(key)}.
  *   get() → string | null   the key's current value (null = leave it out of the hash)
  *   set(value | null)       apply a value from the URL (on load, Back/Forward, a pasted link); null = absent.
@@ -150,7 +161,10 @@ export function createHashState(opts) {
     const p = params(location.hash);
     applying = true;
     try {
-      opts.apply(parseHash(location.hash), { initial });
+      const asked = parseHash(location.hash);
+      opts.apply(asked, { initial });
+      const gone = notFound(asked, opts.read());
+      if (gone) opts.say?.(pick(`This link names ${gone[0]}, which this map does not have. Try the search box.`, `इस लिंक का ${gone[1]} इस नक्शे में नहीं है। खोज में देखें।`));
       for (const [key, h] of extras) setExtra(key, h, p.get(key));
     } finally {
       applying = false;
@@ -435,7 +449,8 @@ const SECTIONS = [
   ["Places", ["capitals", "towns", "heritage", "wonders"]],
   ["Transport", ["roads", "rail", "stations", "metro", "airports", "ports", "harbours"]],
   ["Water", ["waters", "dams"]],
-  ["Nature", ["mountains", "forests", "protected", "wildlife", "zoos"]],
+  ["Nature", ["mountains", "passes", "forests", "protected", "ramsar", "wildlife", "zoos"]],
+  ["Show only these mines", ["mine-iron", "mine-coal", "mine-bauxite", "mine-manganese", "mine-metals", "mine-oil"]],
   ["Energy", ["plants"]],
 ];
 // One click for a set of layers. A preset is on when exactly its switches are on.

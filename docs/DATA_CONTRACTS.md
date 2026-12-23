@@ -185,7 +185,8 @@ fields as a city plus `code`, `abbr`, `name`, `type` (`"state"` | `"ut"`), `pc_n
 Product, ₹, current prices, same year as `gdp_year`; RBI table 19), `population_2026` (≈ projection),
 `growth`/`growth_years` (as above), `ranks: {yieldKey: 1..36}` (1 = largest; null where the yield is null) and
 `label: {x, y, angle, size}`. Census figures are the sums of the state's current districts (counties.json), i.e.
-Census 2011 on the borders of 2021. `mpi_poor` is NITI Aayog's own state headcount (not a mean of districts); `tap_water` and
+Census 2011 on the borders of 2021. Only `population` of Telangana and Andhra Pradesh is the published count on today's borders: the
+map's outlines still have in Telangana the mandals (1,90,304 people) that went to Andhra Pradesh in 2014. `mpi_poor` is NITI Aayog's own state headcount (not a mean of districts); `tap_water` and
 `latrine` are shares of the state's households, from the houselisting tables of 2010. These three are 0..1, and nation.json `nation`
 has them too. `stunting`, `institutional_births`, `clean_fuel` and `sanitation` (0..1, null where missing) are the state's own NFHS-5 fact sheet's
 (`nfhs5_districts`), not means of its districts. `gdp` is the state's GSDP (RBI Handbook of Statistics on Indian States, table 21) for
@@ -901,6 +902,7 @@ browser need not load those files to find a name. `check` fails when it no longe
   pass), people (town), tonnes (major_port), passengers (airport), Wikipedias with an article (station, heritage sites), protected areas
   it was seen in (animal), sites (circuit), the type's unit (`r:`).
 * `x`, `y`: map km; with `w`, `h` the centre and size of its box. `also`: other words that find it (a station's code, an airport's city);
+  for a river the states it runs through, by abbreviation ("MP MH GJ"; as published for the great rivers, else from the hexes its line crosses);
   for a Ramsar wetland its Hindi name; for a town, a port or a heritage site its other names, with commas between them ("Golden Temple, Swarna Mandir").
 * Left out: things with no name, river pieces under a tenth of the longest river of that name, and a wonder within 5 km of a
   heritage site of the same name. A mountain range drawn in several pieces is one row.
