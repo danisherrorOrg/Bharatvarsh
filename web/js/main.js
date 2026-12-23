@@ -1001,7 +1001,7 @@ async function main() {
   const failures = new Map(); // what failed → how to try again
   const FILE_WORDS = { counties: "the district figures", cities: "the cities", nation: "India's totals", states: "the state figures", lenses: "the lenses", resources: "the mines and plants",
     sources: "the list of sources", floods: "the flood figures", waters: "the rivers and lakes", mountains: "the mountains", nature: "the forests and parks", transport: "the stations and ports",
-    towns: "the towns", heritage: "the temples and forts", infrastructure: "the roads and railways", wonders: "the World Heritage Sites", search: "the names for the search box", names_hi: "the Hindi names", place_facts: "the facts of the places" };
+    towns: "the towns", heritage: "the temples and forts", infrastructure: "the roads and railways", wonders: "the World Heritage Sites", search: "the names for the search box", names_hi: "the Hindi names", outlines: "the outlines to print", place_facts: "the facts of the places" };
   function loadFailed(what, retry) {
     failures.set(what, retry);
     clearTimeout(toastTimer);

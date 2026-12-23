@@ -4,7 +4,7 @@ import { STORIES, helpers } from "../../web/js/ext/explore/stories.js";
 import { FACTS, STATUS } from "../../web/js/ext/explore/animalFacts.js";
 import { bars, beside, compareCsv, findPlaces, known as knownRefs, neighbour, rowsOf, startFrom, stateFromDistricts, twice } from "../../web/js/ext/explore/compareModel.js";
 import { citySources, shortCitation, districtSources, stateSources } from "../../web/js/app/cite.js";
-import { outlineMap, printable, riverMap } from "../../web/js/ext/explore/printModel.js";
+import { MARK, outlineMap, printable, riverMap } from "../../web/js/ext/explore/printModel.js";
 import { article, bigRivers, dailyQuestions, EASY, judge, NEEDS, questions, spotsNear, way } from "../../web/js/ext/explore/quizModel.js";
 import { toHindi } from "../../web/js/i18n/index.js";
 import { HI_NAMES } from "../../web/js/i18n/names.hi.js";
@@ -63,10 +63,11 @@ const g = new Proxy({}, { get: (_, k) => (k === "save" ? () => depth++ : k === "
 const drawn = LANDMARKS.map((id) => drawLandmark(g, id, 0, 0, 20, { detail: 2 }));
 const withArt = cities.filter((c) => landmarkOf(c));
 
-const outline = outlineMap(w);
+const outline = outlineMap(w, read("outlines"));
 // A state's own page, with the rivers: every district once, and every river's number on that state's land.
-const rj = raw.states.findIndex((s) => s.name === "Rajasthan"), page = outlineMap(w, rj);
-const water = riverMap(bigRivers(read("waters")), (x, y) => raw.owner[w.grid.cellAt(x, y)] === rj, { taken: page.places, gap: 60, min: 40 });
+const rj = raw.states.findIndex((s) => s.name === "Rajasthan"), page = outlineMap(w, read("outlines"), rj);
+const delhi = outlineMap(w, read("outlines"), raw.states.findIndex((s) => s.name === "Delhi"));
+const water = riverMap(bigRivers(read("waters")), page.inside, { taken: page.places, gap: 60, min: 40 });
 
 // Compare: a name of both a city and a district, the bars, the refs of a link, the CSV.
 const place = (id, kind, rank, pop, ...names) => ({ id, kind, rank, pop, names, n: names.map((x) => ` ${x}`).join("") });
@@ -95,9 +96,9 @@ const cited = { state: stateSources(states.find((s) => s.name === "Bihar")), dis
 const sourceIds = new Set(read("sources").map((s) => s.id));
 console.log(JSON.stringify({
   print: { names: outline.places.length, numbered: outline.places.filter((p) => p.number != null).length, closed: (outline.outline.match(/M/g) || []).length > 300,
-    onLand: outline.places.every((p) => raw.owner[w.grid.cellAt(p.x, p.y)] >= 0), noNaN: !/NaN|undefined/.test(outline.outline + outline.borders + outline.box) },
-  statePage: { districts: page.places.length, left: page.left, all: raw.counties.filter((c) => c.state === raw.states[rj].code).length, numbered: page.places.every((p, i) => p.number === i + 1),
-    rivers: water.marks.map((m) => m.name), onLand: water.marks.every((m) => raw.owner[w.grid.cellAt(m.x, m.y)] === rj), printable: printable(w).length },
+    onLand: outline.places.every((p) => outline.inside(...(p.at ?? [p.x, p.y]))) && !outline.inside(...outline.box), noNaN: !/NaN|undefined/.test(outline.outline + outline.borders + outline.box) },
+  statePage: { districts: page.places.length, apart: [page, delhi].every((m) => m.places.every((p, i) => m.places.slice(i + 1).every((q) => Math.hypot(p.x - q.x, p.y - q.y) > 2 * MARK * m.k))), delhi: Math.round(Math.max(...delhi.box.slice(2))), all: raw.counties.filter((c) => c.state === raw.states[rj].code).length, numbered: page.places.every((p, i) => p.number === i + 1),
+    rivers: water.marks.map((m) => m.name), onLand: water.marks.every((m) => page.inside(m.x, m.y)), printable: printable(w).length },
   mineCheck, compare, cited, short: shortCitation({ what: "Pune", url: "u", date: new Date(2026, 11, 23) }),
   shortData: shortCitation({ what: "Literacy, of people", url: "u", date: new Date(2026, 11, 23), sources: ["census2011_pca", "census2011_c01", "niti_mpi", "rbi_gsdp"].map((id) => read("sources").find((s) => s.id === id)) }), notASource: Object.values(cited).flat().filter((id) => id !== "cea_installed" && !sourceIds.has(id)) /* the CEA is a source of its own, core/installed.js */,
   easyMissing: [["rivers_easy", bigRivers(read("waters"))], ["cities_easy", cities], ["peaks", read("mountains").peaks], ["passes", read("mountains").passes]]

@@ -892,6 +892,24 @@ a card (ranks, comparisons, the nearest city) are worked out in the browser from
    "url": "https://en.wikipedia.org/wiki/Tehri_Dam"}}}  // the page they were read from
 ```
 
+### outlines.json (when the map to print is opened)
+
+The real borders of districts, states and India (`pipeline/build/outlines.py`), from geoBoundaries' districts, for paper. The map itself never uses them.
+
+```jsonc
+{"version": 1, "vintage": "…", "sources": ["india_boundaries"],
+ "unit_km": 0.01,
+ "lines": [[0, -1, [298411, 312077, 12, -40, …]], …],   // [district, the district on the other side or -1, x0, y0, dx, dy, dx, dy …]
+ "districts": [[2998.12, 3121.4, 7.9], …],   // in the order of world.json counties: x, y of the point farthest from the border of its largest part, and how far (km)
+ "states": [[2986.67, 2858.54, 11.0], …]}    // the same, in the order of world.json states
+```
+
+* A line lies between the same two districts from end to end, and each border is in the file once. Points are map km in units of `unit_km`, the first
+  absolute, the others the step from the one before. A closed line repeats its first point.
+* A state's border is the lines with one of its districts on one side only; India's outline is those with -1. They always close.
+* Simplified by at most a thousandth of the longer side of the smallest state they touch (0.03–0.8 km). Islets under 0.5 km² are left out, unless a
+  district has nothing larger. `check` fails if India's outline misses a boundary point or is more than 0.5% off the official area.
+
 ### search.json (when the search box is first used)
 
 The names of everything on the map but states, districts and cities (`pipeline/build/search_index.py`), copied from the layer files, so the

@@ -33,6 +33,7 @@ None of these publishers endorses Bharatvarsh.
 
    What is derived from them is made available under the ODbL 1.0 as well:
      * world.json           the district of each hex ("county", "counties")
+     * outlines.json        the borders of the districts, and of the states and India made from them
      * counties.json        the list of districts, their codes, names, hexes and areas
      * districts.json       the district codes in "counties"
      * cities.json          the districts of each city ("counties")
@@ -68,7 +69,8 @@ None of these publishers endorses Bharatvarsh.
    https://opendatacommons.org/licenses/by/1-0/
 
    [india_boundaries]         States and union territories: geoBoundaries gbOpen IND ADM1, from DataMeet India.
-                              CC BY 2.5 India.
+                              CC BY 2.5 India. In outlines.json: the line between Ladakh and Jammu and Kashmir where
+                              the districts have none.
    [datameet_districts_2011]  Districts of the 2011 census: DataMeet India community. CC BY 2.5 India.
                               Not used in the map now; never drawn.
    [worldcover]               Land cover. CC BY 4.0. (c) ESA WorldCover project 2021 / Contains modified Copernicus

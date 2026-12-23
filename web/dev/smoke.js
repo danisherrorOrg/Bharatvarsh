@@ -90,7 +90,7 @@ const TESTS = {
     assert(x.quiz.isOpen === false, "the quiz stayed open under the animals");
     assert(!p.$("#search-input").disabled, "the search box stayed off after the quiz");
     assert(p.win.document.querySelectorAll(".kids [data-animal]").length > 15, "no animals");
-    x.print.open();
+    await x.print.open();
     assert(p.win.document.querySelectorAll("#brief svg text").length > 30, "no names on the map to print");
     return p;
   },

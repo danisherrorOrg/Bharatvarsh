@@ -22,10 +22,27 @@ SECURITY = {
 FOREVER = "public, max-age=31536000, immutable"  # for a folder whose name changes with its contents
 
 
-def vercel_json(versioned: str) -> str:
+def vercel_json(versioned: str) -> dict:
     """The package's vercel.json: `versioned` is the folder (v/<hash>) that browsers may keep for a year."""
     pairs = lambda d: [{"key": k, "value": v} for k, v in d.items()]
-    return json.dumps({"headers": [
+    return {"headers": [
         {"source": "/(.*)", "headers": pairs(SECURITY)},
         {"source": f"/{versioned}/(.*)", "headers": pairs({"Cache-Control": FOREVER})},
-    ]}, indent=2) + "\n"
+    ]}
+
+
+def repo_vercel_json() -> dict:
+    """The repository's own vercel.json, for the deploys Vercel makes on a push: it builds the package and publishes that, with the
+    same headers (https://vercel.com/docs/project-configuration/vercel-json). tests/test_release.py compares it with the file."""
+    return {
+        "$schema": "https://openapi.vercel.sh/vercel.json",
+        "framework": None,
+        "installCommand": "",
+        "buildCommand": "sh pipeline/vercel_build.sh",
+        "outputDirectory": "dist/bharatvarsh",
+        **vercel_json("v"),
+    }
+
+
+def text(settings: dict) -> str:
+    return json.dumps(settings, indent=2) + "\n"
