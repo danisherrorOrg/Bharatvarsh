@@ -3,6 +3,7 @@ import { resolveTables } from "../terrain.js";
 import { esc, int, USD_NOTE, USD_RATE } from "../format.js";
 import { parseHex, luminance } from "../color.js";
 import { icon, glyph } from "./icon.js";
+import { lang } from "../i18n/index.js";
 
 const COVER_ICON = { forest_deciduous: "l-forest", forest_evergreen: "l-forest", forest_mixed: "l-forest", cropland: "l-farmland", pasture: "l-farmland", urban: "l-developed", mangrove: "l-forest" };
 // Glyph colour that reads on a resource medallion (dark on light faces such as nuclear yellow or silver).
@@ -88,7 +89,7 @@ function heritagePage(m) {
         const head = `${esc(c.name)} <span class="muted">(${esc(c.faith)}; <a href="${esc(c.source)}" target="_blank" rel="noopener">Wikipedia</a>)</span>`;
         const off = c.unmapped.map((u) => [u.name, `<span class="muted">not on the map: ${esc(u.why)}</span>`]);
         if (c.sites.length > 15) { // the Divya Desams: names only
-          return `${list(head, [[`${int(c.sites.length)} on the map`, c.sites.map((s) => esc(s.name)).join(", ")]])}${off.length ? list("", off) : ""}`;
+          return `${list(head, [[`${int(c.sites.length)} on the map`, c.sites.map((s) => `<span>${esc(s.name)}</span>`).join(", ")]])}${off.length ? list("", off) : ""}`;
         }
         return list(head, [...c.sites.map((s) => [s.name, esc(s.label)]), ...off]);
       }).join("")}
@@ -255,7 +256,7 @@ export function initPedia(data) {
       ${data.sources.map((s) => `
         <h4>${esc(s.title)}</h4>
         <p>${esc(s.description)}<br>
-        <span class="muted">${esc(s.publisher)} · ${esc(s.license)}${s.vintage ? " · " + esc(s.vintage) : ""} ·
+        <span class="muted"><span>${esc(s.publisher)}</span> · <span data-en lang="en">${esc(s.license)}</span>${s.vintage ? ` · <span>${esc(s.vintage)}</span>` : ""} ·
         <a href="${esc(s.homepage)}" target="_blank" rel="noopener">homepage</a></span></p>
         <table>${(s.files || []).map((f) => `<tr><td><code>${esc(f.url)}</code></td><td class="muted" style="white-space:nowrap">${esc((f.retrieved || "").slice(0, 10))}<br>${((f.bytes || 0) / 1e6).toFixed(1)} MB${f.sha256 ? `<br><span title="SHA-256 checksum of the file: ${esc(f.sha256)}">sha256 <code>${esc(f.sha256.slice(0, 12))}…</code></span>` : ""}</td></tr>`).join("")}</table>`).join("")}`,
   };
@@ -263,6 +264,12 @@ export function initPedia(data) {
   // Pages that list a map layer's things load its file first and fill in when it arrives.
   const NEEDS = { Terrain: ["waters", "mountains", "nature"], Heritage: ["heritage"] };
   let page = null;
+  if (lang() === "hi") {
+    import("../i18n/pedia.hi.js").then((m) => {
+      Object.assign(pages, m.pagesHi(data, { h2, esc, glyph, USD_NOTE, USD_RATE }));
+      if (!modal.hidden) show(page);
+    }, () => { /* these pages stay in English */ });
+  }
   const show = (name) => {
     if (!pages[name]) name = "About this map";
     page = name;

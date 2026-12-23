@@ -66,10 +66,19 @@ class PanelsJs(unittest.TestCase):
 
     def test_hindi(self):
         self.assertEqual(self.got["hindiMissing"], [])  # every name, unit, note, category and description of the lenses
-        self.assertEqual(self.got["hindiFacts"], ["1631 में शुरू या बना · इस्लामी वास्तुकला, मुग़ल वास्तुकला · संस्थापक: Shah Jahan",
+        self.assertEqual(self.got["hindiFacts"], ["1631 में शुरू या बना · इस्लामी वास्तुकला, मुग़ल वास्तुकला · संस्थापक: शाहजहां",
                                                   "2015 में चालू; 2018 में 5,562 GWh बिजली बनाई", "जनसंख्या 2026 ≈", None])  # nothing half translated
         self.assertEqual(self.got["hindi"], ["≈ मराठी 82%, हिंदी 10%, उर्दू 7%", "सोयाबीन 47%, चना 30%", "793 मिमी सालाना",
                                              "राजस्थान के ज़िलों का क्रम", "प्रति 1,000 पुरुषों पर महिलाएं"])
+
+    def test_hindi_of_the_notes_sources_and_names(self):
+        self.assertEqual(self.got["noHindi"], [])  # add the missing line to web/js/i18n/notes.hi.js or places.hi.js
+        self.assertEqual(self.got["repeatNotes"], [])  # translating Hindi again changes nothing
+        port, ranchi, districts, licences, unknown, unknown_list, literacy = self.got["hindiNotes"]
+        self.assertEqual((port, ranchi), ("पारादीप बंदरगाह: 15 करोड़ टन", "रांची नगर समूह"))
+        self.assertTrue(districts.startswith("736 में से 178 ज़िले 2011 के बाद बने"))
+        self.assertEqual((licences, literacy), (". आंकड़ों के लाइसेंस:", "साक्षरता, 2011"))
+        self.assertEqual((unknown, unknown_list), (None, None))  # an unknown name is never half translated
 
 
 if __name__ == "__main__":
