@@ -7,6 +7,7 @@ import { regionItems } from "./regionCards.js";
 const advisor = (id) => (app) => app.setMode("advisor", { id });
 const explore = (id) => (app) => app.explore?.[id].open();
 const lens = (id) => (app) => app.setLens(app.lensById.get(id));
+const study = (id) => (app) => app.explore?.study.open(id);
 
 // [name, Hindi, what it is, other words with commas between them, what it does]
 const TOPICS = [
@@ -27,6 +28,16 @@ const TOPICS = [
   ["Trade, ports and airports", "व्यापार, बंदरगाह और हवाई अड्डे", "Commerce advisor", "trade, commerce, exports, ports, airports, व्यापार, निर्यात", advisor("commerce")],
   ["Rank and filter every number", "हर संख्या का क्रम और छंटाई", "Explorer advisor", "table, tables, data, ranking, rank, statistics, data table, आंकड़े, तालिका", advisor("explorer")],
   ["The highest mountains", "सबसे ऊंचे पहाड़", "A guided story", "mountain, mountains, highest mountain, highest peak, himalaya, himalayas, पहाड़, हिमालय, सबसे ऊंचा पहाड़", (app) => app.explore?.stories.open("peaks")],
+  // What school books call things: each opens its chapter of Study.
+  ["Study: lessons on the map", "पढ़ाई: नक्शे पर पाठ", "Explore", "study, learn, lesson, lessons, geography, ncert, syllabus, revision, flashcards, memory cards, exam, पढ़ाई, पाठ, भूगोल, सीखें, परीक्षा, पाठ्यक्रम", study()],
+  ["Where India is", "भारत की स्थिति", "A chapter of Study", "location, latitude, longitude, indian standard time, ist, neighbours, neighbouring countries, land border, borders, coastline, अक्षांश, देशांतर, स्थिति, विस्तार, मानक समय, पड़ोसी देश, सीमा", study("location")],
+  ["Physical features", "भौतिक स्वरूप", "A chapter of Study", "physical features, physiography, physical divisions, relief, himadri, himachal, shiwalik, shivalik, bhabar, terai, khadar, bhangar, duns, purvanchal, purvanchal hills, coastal plains, peninsular plateau, northern plains, भौतिक स्वरूप, भौतिक विभाग, हिमाद्रि, शिवालिक, भाबर, तराई, पूर्वांचल, तटीय मैदान, प्रायद्वीपीय पठार, उत्तरी मैदान", study("physical")],
+  ["Drainage: rivers and lakes", "अपवाह: नदियां और झीलें", "A chapter of Study", "drainage, drainage system, river system, river systems, himalayan rivers, peninsular rivers, delta, estuary, river basin, tributaries, अपवाह, अपवाह तंत्र, नदी तंत्र, प्रायद्वीपीय नदियां, डेल्टा, ज्वारनदमुख", study("rivers")],
+  ["Climate and seasons", "जलवायु और ऋतुएं", "A chapter of Study", "climate, seasons, loo, rain shadow, western disturbance, western disturbances, retreating monsoon, mango showers, kalbaisakhi, जलवायु, ऋतु, ऋतुएं, वृष्टि छाया, पश्चिमी विक्षोभ, लौटता मानसून, काल बैसाखी", study("climate")],
+  ["Natural vegetation and wildlife", "प्राकृतिक वनस्पति और वन्यजीव", "A chapter of Study", "natural vegetation, vegetation, deciduous forest, evergreen forest, mangrove, mangroves, thorn forest, biosphere reserve, biosphere reserves, project tiger, chipko, प्राकृतिक वनस्पति, पर्णपाती वन, सदाबहार वन, मैंग्रोव, जीवमंडल निचय, चिपको", study("forests")],
+  ["Soils and crop seasons", "मिट्टियां और फसलों की ऋतुएं", "A chapter of Study", "soils, alluvial soil, black soil, regur, red soil, kharif, rabi, zaid, jhum, shifting cultivation, green revolution, white revolution, जलोढ़ मिट्टी, काली मिट्टी, रेगुर, खरीफ, रबी, ज़ायद, झूम, हरित क्रांति, श्वेत क्रांति", study("farming")],
+  ["Industry and energy", "उद्योग और ऊर्जा", "A chapter of Study", "industries, industry, iron and steel, steel plants, gondwana coal, mineral belts, thermal power, renewable energy, उद्योग, इस्पात, गोंडवाना कोयला, नवीकरणीय ऊर्जा", study("minerals")],
+  ["Population: a lesson", "जनसंख्या: एक पाठ", "A chapter of Study", "population density, population growth, migration, urbanisation, urbanization, scheduled languages, eighth schedule, प्रवास, नगरीकरण, जनसंख्या घनत्व, आठवीं अनुसूची", study("people")],
   ["Quiz: find the place", "प्रश्नोत्तरी: जगह खोजें", "Explore", "quiz, game, games, test, play, क्विज़, खेल, प्रश्नोत्तरी", explore("quiz")],
   ["Guided stories", "कहानियां", "Explore", "story, stories, tour, trip, trips, itinerary, tourism, travel, कहानी, कहानियां, यात्रा, घूमना, पर्यटन", explore("stories")],
   ["Compare two places", "दो जगहों की तुलना", "Explore", "compare, comparison, vs, versus, तुलना", explore("compare")],

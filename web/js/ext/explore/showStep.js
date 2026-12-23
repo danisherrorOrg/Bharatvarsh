@@ -1,22 +1,29 @@
 // What a step of a story (stories.js) or a lesson (ext/study) does to the map: {site: [layer, id], at: [x, y, css px per km] | home: true, lens, lens2,
-// layers: [switches], circuit, resources: false to hide the mines, plants and factories}. And the map as it was before, to put back.
-import { frameBox, frameIndia } from "./touch.js";
+// layers: [switches], circuit, mark: a line of app/regionCards.js to draw, resources: false to hide the mines, plants and factories}. And the map as it was before, to put back.
+import { beside, frameBox, frameIndia } from "./touch.js";
+
+/** The panel's stylesheets, which a link to a step may be faster than: without them the panel has not its place and width yet. */
+const styled = () => Promise.all(["explore-css", "study-css"].map((id) => document.getElementById(id)).filter((l) => l && !l.sheet)
+  .map((l) => new Promise((done) => { l.addEventListener("load", done, { once: true }); l.addEventListener("error", done, { once: true }); setTimeout(done, 3000); })));
 
 /** Shows the step beside the panel `el`. live() → false once another step took over or the panel closed. */
 export async function showStep(app, el, s, live) {
+  await styled();
+  if (!live()) return;
   app.clearSelection();
   app.siteCard.close();
   app.circuit?.clear();
+  app.regions?.mark(s.mark || null);
   if (app.explore?.split.isOpen && !s.lens2) app.explore.split.close();
   app.setLens(s.lens || null);
   app.ui.setMapLayers(s.layers || []);
   if (s.resources != null) app.setShowResources(s.resources);
   app.hash.update();
-  if (s.lens2) app.explore.split.show(s.lens, s.lens2);
+  if (s.lens2) { app.explore.split.show(s.lens, s.lens2); app.explore.split.clearOf(beside(app, el)); }
   if (s.home) frameIndia(app, el);
   if (s.at) { // to the middle of what the card leaves free
     const [x, y, scale] = s.at;
-    app.isMobile() ? frameBox(app, el, [x, y, x, y], { maxScale: scale, ms: 1400 }) : app.flyTo(x, y, scale, 1400);
+    frameBox(app, el, [x, y, x, y], { maxScale: scale, ms: 1400 });
   }
   if (s.circuit) {
     await app.pickers.circuit(s.circuit);
@@ -32,6 +39,7 @@ export function keepMap(app) {
   return () => {
     app.siteCard.close();
     app.circuit?.clear();
+    app.regions?.mark(null);
     if (app.explore?.split.isOpen) app.explore.split.close();
     app.setLens(lens);
     app.ui.setMapLayers(layers);

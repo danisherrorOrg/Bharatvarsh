@@ -36,6 +36,7 @@ const shore = (state, lon) => /Islands/.test(state) ? ["A sandy shore in the And
 export function regionItems(projection) {
   const at = (lon, lat) => project(projection, lon, lat);
   const line = Array.from({ length: 60 }, (_, k) => { const p = at(68.5 + k * 0.43, TROPIC); return [p.x, p.y]; });
+  const noon = Array.from({ length: 60 }, (_, k) => { const p = at(82.5, 6 + k * 0.52); return [p.x, p.y]; });
   return [
     ...REGIONS.map(([name, hi, sub, also, lon, lat, r, en, inHindi, wiki]) => ({ id: slug(name), name, hi, sub, also, ...at(lon, lat), r, text: PVTG.has(name) ? [`${en} One of the 75 Particularly Vulnerable Tribal Groups (PVTG).`, `${inHindi} यह 75 विशेष रूप से कमज़ोर जनजातीय समूहों (PVTG) में से एक है।`] : [en, inHindi], wiki, pvtg: PVTG.has(name) })),
     ...TOWNS.map(([name, hi, what, state, also, lon, lat, m, en, inHindi, wiki]) => ({ id: slug(name), name, hi, sub: `${what} · ${state}`, also, ...at(lon, lat), r: 3, town: true,
@@ -50,6 +51,9 @@ export function regionItems(projection) {
     // Length and ends: https://konkanrailway.com/salient_features
     { id: "konkan-railway", name: "Konkan Railway", hi: "कोंकण रेलवे", sub: "Railway line · Maharashtra, Goa and Karnataka", also: "konkan rail, konkan railways, कोंकण रेल", x: 925.6, y: 2420.1, r: 0, line: KONKAN, wiki: "Konkan_Railway",
       text: ["The railway down the west coast, 739 km from Roha in Maharashtra to Thokur near Mangaluru. The line here only joins its main stations.", "पश्चिमी तट की रेल लाइन, महाराष्ट्र के रोहा से मंगलुरु के पास ठोकुर तक 739 किमी। यहां की रेखा बस मुख्य स्टेशनों को जोड़ती है।"] },
+    // https://en.wikipedia.org/wiki/Indian_Standard_Time
+    { id: "standard-meridian", name: "Standard meridian, 82°30′ E", hi: "मानक याम्योत्तर, 82°30′ पूर्व", sub: "Line at 82.5° E", also: "82.5, indian standard meridian, prime meridian of india, मानक देशांतर, मानक मध्याह्न रेखा", x: noon[36][0], y: noon[36][1], r: 0, line: noon, wiki: "Indian_Standard_Time",
+      text: ["The whole of India keeps the time of this line, 5 hours 30 minutes ahead of Greenwich. It passes near Mirzapur in Uttar Pradesh.", "पूरा भारत इसी रेखा का समय मानता है, जो ग्रिनिच से 5 घंटे 30 मिनट आगे है। यह उत्तर प्रदेश के मिर्ज़ापुर के पास से गुज़रती है।"] },
     { id: "tropic-of-cancer", name: "Tropic of Cancer", hi: "कर्क रेखा", sub: "Line at 23.4° N", also: "kark rekha, कर्क रेखा", x: line[30][0], y: line[30][1], r: 0, line, wiki: "Tropic_of_Cancer",
       text: ["The sun stands right overhead here at noon on the June solstice, about 21 June.", "21 जून के आसपास, साल के सबसे लंबे दिन, दोपहर में सूरज यहां ठीक सिर पर होता है।"] },
   ];
@@ -144,8 +148,10 @@ export function installRegions(app) {
   const story = (it) => (it.circuit && CIRCUIT_STORY[it.id] ? [{ label: "Guided story", icon: "explore", run: () => app.explore?.stories.open(CIRCUIT_STORY[it.id]) }] : []);
   const card = (it) => ({ list: members(it), more: Math.max(0, (it.sites?.length || 0) - MOST), actions: story(it), id: it.id, x: it.x, y: it.y, district: it.district, box: lit(it).length ? boxOfCells(it) : boxOf(it), ring: it, links: it.wiki ? [{ label: "Wikipedia", url: wikiUrl(it.wiki) }] : [] });
   const layer = (id, list) => ({ id, find: (k) => list().find((x) => x.id === k) || null, card, tooltip: regionTip });
-  let ranges = null, wetlands = null;
+  let ranges = null, wetlands = null, marked = null;
   app.regions = {
+    /** Draws a region's line or ring without its card, for a lesson; null ends it. */
+    mark(id) { marked = id ? items.find((x) => x.id === id) || null : null; app.requestDraw(); },
     regions: layer("regions", () => items),
     circuits: layer("circuits", () => circuitItems(app)),
     ramsar: layer("ramsar", () => (wetlands ??= app.data.nature ? wetlandItems(app.data.nature, (a) => app.w.raw.states.find((s) => s.abbr === a)?.name || a) : null) || []),
@@ -154,7 +160,7 @@ export function installRegions(app) {
   app.registerOverlay({
     id: "region", z: 62, space: "screen",
     draw(ctx, cam) {
-      const it = app.siteCard?.current?.info?.ring;
+      const it = app.siteCard?.current?.info?.ring || marked;
       if (!it || it.circuit) return; // the sites of a circuit wear their own rings and names
       const [x, y] = cam.toScreen(it.x, it.y), r = Math.max(14, (it.r || 0) * cam.scale);
       const cells = lit(it);

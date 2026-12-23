@@ -42,7 +42,8 @@ export function setup(app, { opened }) {
     el.style.setProperty("--split", `${state.split * 100}%`);
     [state.lens, state.lens2].forEach((l, k) => { if (keys[k].dataset.lens !== l.id) { keys[k].dataset.lens = l.id; keys[k].innerHTML = keyOf(l); } });
   }
-  function keyOf(l) {
+  function keyOf(lens) {
+    const l = { ...lens, unit: lens.unit?.split(",")[0] }; // "°C, 1991–2020 against 1961–1990" at both ends would fill the key
     const name = `<b>${glyph(l, 15)} <span>${esc(l.name)}</span></b>`;
     if (l.format === "category" && l.categories) return `${name}<div class="split-cats">${l.categories.slice(0, CATS).map((c) => `<span><u style="background:${esc(c.color)}"></u><span>${esc(c.name)}</span></span>`).join("")}${l.categories.length > CATS ? `<span>${pick(`and ${l.categories.length - CATS} more`, `और ${l.categories.length - CATS}`)}</span>` : ""}</div>`;
     return `${name}<i style="background:linear-gradient(90deg, ${l.ramp.map(esc).join(",")})"></i><div class="split-ends"><span>${esc(formatLensValue(l, l.domain[0]))}</span><span>${esc(formatLensValue(l, l.domain[1]))}</span></div>`;
@@ -63,9 +64,12 @@ export function setup(app, { opened }) {
     had = null;
     el.hidden = true;
     document.body.classList.remove("split-on");
+    clearOf(0);
     app.setSplit(null);
     app.hash.update();
   }
+  /** The line in the middle of the map that a panel of this width on the left leaves free, and the bar with it. */
+  const clearOf = (left) => { el.style.setProperty("--split-left", `${left}px`); if (left) { app.setSplit(state.lens2, (left + innerWidth) / 2 / innerWidth); sync(); } };
   // Closed by hand: the keyboard goes back to the map.
   const closeBack = () => { close(); document.getElementById("map")?.focus({ preventScroll: true }); };
   const move = (x) => { app.setSplit(state.lens2, x / innerWidth); sync(); app.hash.update(); };
@@ -102,5 +106,5 @@ export function setup(app, { opened }) {
     get: () => (isOpen && Math.abs(state.split - 0.5) >= 0.005 ? state.split.toFixed(2) : null),
     set: (v) => { const at = v == null ? 0.5 : Number(v); if (Number.isFinite(at)) { app.setSplit(state.lens2, at); sync(); } },
   });
-  return { open: () => { opened(); open(); line.focus({ preventScroll: true }); app.ui.toast?.(pick("Drag the line to compare", "तुलना के लिए रेखा खींचें")); }, close: closeBack, get isOpen() { return isOpen; }, show: open }; // show: from a story, which stays open
+  return { open: () => { opened(); open(); line.focus({ preventScroll: true }); app.ui.toast?.(pick("Drag the line to compare", "तुलना के लिए रेखा खींचें")); }, close: closeBack, clearOf, get isOpen() { return isOpen; }, show: open }; // show: from a story, which stays open
 }

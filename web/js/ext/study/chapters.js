@@ -8,6 +8,13 @@
 //   terms  the memory cards: [{t: the word, d: what it means}]
 //   ask    the check at the end: [{q, a: [four answers, the RIGHT ONE FIRST], why}]; the page mixes the answers
 // tests/test_study_js.py checks the shape, that every lens, switch, site and 3D view exists, and that no text is missing in one language.
+import location from "./chapters/location.js";
 import physical from "./chapters/physical.js";
+import rivers from "./chapters/rivers.js";
+import climate from "./chapters/climate.js";
+import forests from "./chapters/forests.js";
+import farming from "./chapters/farming.js";
+import minerals from "./chapters/minerals.js";
+import people from "./chapters/people.js";
 
-export const CHAPTERS = [physical];
+export const CHAPTERS = [location, physical, rivers, climate, forests, farming, minerals, people];

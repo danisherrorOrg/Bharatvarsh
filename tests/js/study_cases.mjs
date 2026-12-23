@@ -4,7 +4,9 @@ import { helpers } from "../../web/js/ext/explore/stories.js";
 import { CHAPTERS } from "../../web/js/ext/study/chapters.js";
 import { createCards, mixed } from "../../web/js/ext/study/cards.js";
 import { CUTS, LOOKS } from "../../web/js/ext/india3d/content.js";
+import { hasIcon } from "../../web/js/icons.js";
 import { prepareWorld } from "../../web/js/world.js";
+import { regionItems } from "../../web/js/app/regionCards.js";
 import { cellsOf, DIVISIONS, divisions } from "../../web/js/app/physio.js";
 
 const read = (f) => JSON.parse(readFileSync(new URL(`../../web/data/${f}.json`, import.meta.url)));
@@ -25,6 +27,7 @@ function pair(at, p, name = false) {
 }
 for (const c of CHAPTERS) {
   pair(`${c.id} title`, c.t); pair(`${c.id} about`, c.about);
+  if (!hasIcon(c.icon)) bad.push(`${c.id}: no icon ${c.icon}`);
   if (c.steps.length < 4 || c.steps.length > 9) bad.push(`${c.id}: ${c.steps.length} steps`);
   if (c.terms.length < 5) bad.push(`${c.id}: ${c.terms.length} cards`);
   if (c.ask.length < 5) bad.push(`${c.id}: ${c.ask.length} questions`);
@@ -41,6 +44,7 @@ for (const c of CHAPTERS) {
     }
     for (const l of [s.lens, s.lens2]) if (l && !lensIds.has(l)) bad.push(`${at}: no lens ${l}`);
     for (const l of s.layers || []) if (!LAYERS.includes(l)) bad.push(`${at}: no switch ${l}`);
+    if (s.mark && !regionItems(raw.projection).some((r) => r.id === s.mark)) bad.push(`${at}: no line ${s.mark}`);
     const v = s.see3d;
     if (v && !(v.mode === "land" ? (!v.look || LOOKS.some((x) => x.id === v.look)) && (!v.section || CUTS.some((x) => x.id === v.section)) : v.mode === "figures" && lensIds.has(v.lens))) bad.push(`${at}: 3D ${JSON.stringify(v)}`);
     if (!s.src?.length || !s.src.every((u) => /^https:\/\/\S+$/.test(u))) bad.push(`${at}: no source`);

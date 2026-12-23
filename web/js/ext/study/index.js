@@ -19,6 +19,9 @@ const cardIds = (c) => c.terms.map((_, i) => `${c.id}.${i}`);
 const logKind = (c) => `study:${c.id}`;
 const reads = () => { try { return JSON.parse(localStorage.getItem(READ)) || {}; } catch { return {}; } };
 
+/** What a source is called: the page of Wikipedia, or the site. */
+const sourceName = (u) => (u.includes("wikipedia.org") ? decodeURIComponent(u.split("/").pop()).replace(/_/g, " ") : new URL(u).hostname.replace(/^www\./, ""));
+
 export function setup(app, { opened }) {
   if (!document.getElementById("study-css")) {
     const l = Object.assign(document.createElement("link"), { id: "study-css", rel: "stylesheet", href: new URL("../../../css/study.css", import.meta.url).href });
@@ -82,7 +85,7 @@ export function setup(app, { opened }) {
       ${s.keep?.length ? `<div class="st-keep"><b>${pick("Remember", "याद रखें")}</b><ul>${s.keep.map((x) => `<li>${esc(say(x))}</li>`).join("")}</ul></div>` : ""}
       <div class="sc-row st-nav">${btn(`data-go="-1" ${k ? "" : "disabled"}`, pick("Back", "पीछे"))}${k + 1 < n ? btn('data-go="1"', pick("Next", "आगे"), "btn st-main") : btn("data-check", pick("Check yourself", "ख़ुद को जांचें"), "btn st-main")}
         ${s.see3d && app.india3d ? btn("data-3d", pick("See it in 3D", "3D में देखें")) : ""}</div>
-      ${s.src?.length ? `<p class="st-src muted">${pick("Read more", "और पढ़ें")}: ${s.src.map((u) => `<a href="${esc(u)}" target="_blank" rel="noopener" data-en>${esc(decodeURIComponent(u.split("/").pop()).replace(/_/g, " "))}</a>`).join(", ")}</p>` : ""}`);
+      ${s.src?.length ? `<p class="st-src muted">${pick("Read more", "और पढ़ें")}: ${s.src.map((u) => `<a href="${esc(u)}" target="_blank" rel="noopener" data-en>${esc(sourceName(u))}</a>`).join(", ")}</p>` : ""}`);
     showing = () => showStep(app, el, { resources: false, ...s }, () => me === token && isOpen);
     showing();
   }

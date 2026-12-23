@@ -23,7 +23,7 @@ body.quiz-on :is(#lens-area, #minimap-wrap, .minimap-toggle) { display: none; }
 body.quiz-on .guide { max-height: calc(100vh - var(--topbar-h) - 24px); } /* the minimap is away: the list may reach the foot */
 
 /* Two lenses side by side */
-.split-bar { position: fixed; z-index: 13; top: calc(var(--topbar-h) + 12px); left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; padding: 6px 8px; }
+.split-bar { position: fixed; z-index: 13; top: calc(var(--topbar-h) + 12px); left: calc(50% + var(--split-left, 0px) / 2); transform: translateX(-50%); display: flex; align-items: center; gap: 6px; padding: 6px 8px; }
 .split-bar select { max-width: 190px; padding: 4px 6px; font: 13px var(--sans); color: var(--ink); background: #1b2838; border: 1px solid var(--line); border-radius: 4px; }
 .split-bar .icon-btn { width: 24px; height: 24px; flex: none; }
 .split-line { position: fixed; z-index: 9; top: var(--topbar-h); bottom: 0; width: 24px; margin-left: -12px; cursor: ew-resize; touch-action: none; }
