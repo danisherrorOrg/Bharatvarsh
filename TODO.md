@@ -1284,7 +1284,49 @@ number does not mean, live weather with its time and source, and old city names 
 **Suggested order:** the wrong districts, the blank advisor lists, Hindi search and the drought lens; then the rest of "Wrong or broken"; then CI and hosting;
 then CSV and "Near this place". The principal engineer's advice is to add no new layers until then.
 
-**Done when:** every item under "Wrong or broken" is fixed or dropped here with the reason, the fixes are seen working in the browser, and all tests and `pipeline check` pass.
+**Done when:** every item under "Wrong or broken" is fixed or dropped here with the reason, the fixes are seen working in the browser, and all tests and `pipeline check` pass. (done 2026-12-23,
+in commit `376cb5e` on the branch `phase-15`: 350 tests, 117 checks. 38 of the 44 items are ticked; the 6 open ones are not under "Wrong or broken".)
+
+**Open from this phase:** three wait for the owner: hosting (the next deploy, usage alerts, the plan), Open-Meteo (a shared fetch needs a server) and error reports
+(they need an outside service). Three are work: the rest of the Hindi, splitting `main.js`, and the soil lens. The first two are in Phase 16.
+
+---
+
+## Phase 16: After the retest by 13 simulated test users
+
+Retest scores: average 7.0/10 (first round 6.5/10). The single scores were not passed on, so only the averages are here. The faults it found are noted
+at their Phase 15 items ("Retest 2026-12-23"). Two faults had no item there: district populations (see "District card first") and a map that went blank
+when Chrome dropped its canvases; it now paints itself again (`web/js/render/recover.js`), and a broken `#at=` link no longer loses the map.
+
+**Release what is done** (each step is the owner's)
+
+- [ ] Bring `phase-15` into `main` and push it. The repository is public. Pushing deploys nothing.
+- [ ] See the tests pass on GitHub: this will be their first run there.
+- [ ] Deploy `dist/bharatvarsh/` (README, "To make a deploy package") and tag the version. The security headers and the year-long caching start with this deploy.
+- [ ] Look at the live site afterwards: India's boundary, the district populations, a second visit that loads from the cache.
+
+**Still open**
+
+- [ ] Hindi, still in English: the explanations of the Explorer's columns and the notes under its table, the lists of member towns on city cards, the
+      names of people and of power plants, mines and factories, source citations and publishers' names, the Commerce section on roads and railways,
+      and the Almanac.
+- [ ] Split `web/js/main.js` further (1,673 lines).
+- [ ] Noney's 2011 people: 36,671 here, 52,509 on Wikipedia without a source. Saitual and Khawzawl have no published count. Needs the District Census Handbook
+      of Tamenglong or a state publication.
+- [ ] Soil lens: ISRIC SoilGrids did not answer on 2026-12-23 (Phase 15, "Climate and farming"). Try again before looking for another source.
+- [ ] README says to run `vercel link` after each `package`. That is no longer needed: `package` keeps the link now.
+- [ ] Try "Send a picture" and the cards on a real phone.
+
+**Wishes**, not started and not decided
+
+- [ ] Browse heritage by period or dynasty
+- [ ] A list of stops for each circuit
+- [ ] More nearby places on a card
+- [ ] Mandi prices
+- [ ] Anaemia lens
+- [ ] A list of missed answers after the quiz
+
+**Done when:** the new version is live and looked at, and every item under "Still open" is done or dropped here with the reason.
 
 ---
 
@@ -1294,6 +1336,7 @@ then CSV and "Near this place". The principal engineer's advice is to add no new
 2. **Living map** (Phases 4 and 6): cities with yields, power plants, roads, rail, ports, airports, wonders. *About 1–2 weeks.*
 3. **Full app** (Phases 5, 7 and 8): lenses, advisors, City View, art, tests. *About 2–3 more weeks.*
 4. **Release** (Phase 9).
+5. **Better, not bigger** (Phases 10–16): easier to use, water, nature and heritage, and two rounds of feedback. Phase 15 is done but not live yet.
 
 ## Known risks
 
@@ -1305,28 +1348,3 @@ then CSV and "Near this place". The principal engineer's advice is to add no new
   sha256 in the manifest, and let `fetch()` use the cached copy. This keeps builds repeatable.
 - **Land cover** is the biggest download (Phase 3). Do it once, offline.
 - **Boundary compliance** (Phase 0). Never ship a build that fails the boundary check.
-
-## Phase 16: After the retest by 13 simulated test users
-
-Retest scores: average 7.0/10 (first round 6.5/10). The single scores were not passed on, so only the averages are here. The faults it found are noted
-at their Phase 15 items ("Retest 2026-12-23"). Two faults had no item there: district populations (see "District card first") and a map that went blank
-when Chrome dropped its canvases; it now paints itself again (`web/js/render/recover.js`), and a broken `#at=` link no longer loses the map.
-
-Still open:
-
-- [ ] Hindi, still in English: the explanations of the Explorer's columns and the notes under its table, the lists of member towns on city cards, the
-      names of people and of power plants, mines and factories, source citations and publishers' names, the Commerce section on roads and railways,
-      and the Almanac.
-- [ ] Split `web/js/main.js` further (1,673 lines).
-- [ ] Noney's 2011 people: 36,671 here, 52,509 on Wikipedia without a source. Saitual and Khawzawl have no published count. Needs the District Census Handbook
-      of Tamenglong or a state publication.
-- [ ] Try "Send a picture" and the cards on a real phone.
-
-Wishes, not started:
-
-- [ ] Browse heritage by period or dynasty
-- [ ] A list of stops for each circuit
-- [ ] More nearby places on a card
-- [ ] Mandi prices
-- [ ] Anaemia lens
-- [ ] A list of missed answers after the quiz
