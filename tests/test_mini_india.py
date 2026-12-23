@@ -362,7 +362,7 @@ class MiniIndiaTest(unittest.TestCase):
         d = self.doc["names_hi"]
         names = dict(zip((c["name"] for c in self.doc["world"]["counties"]), d["districts"]))
         self.assertEqual((names["Visakhapatnam"], names["Khammam"]), ("विशाखापत्तनम", None))
-        self.assertEqual((d["places"], d["rivers"]), ({"Q30": "खम्मम मंदिर"}, {}))
+        self.assertEqual((d["places"], d["rivers"]), ({"Q30": "खम्मम मंदिर", "VTZ": "अल्लूरी सीताराम राजू अंतरराष्ट्रीय हवाई अड्डा"}, {}))  # the airport: written by hand in names_hi.py
 
     def test_land_lenses(self):
         east, trees = self.cell(82.4, 17.6), self.cell(81.0, 17.4)

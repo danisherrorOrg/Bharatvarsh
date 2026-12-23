@@ -242,6 +242,18 @@ const TESTS = {
     await until("the map again", () => !p.app.india3d.isOpen && !p.$("#india3d") && !p.$("#map").inert);
     return p;
   },
+  async "Study: a step from a link shows its lens, the questions follow, and closing gives the map back"() {
+    const p = await open("", "#study=climate.4"), at = () => p.win.location.hash;
+    await until("the step", () => /Rain shadow/.test(p.text(".study h2")) && p.app.state.lens?.id === "rainfall");
+    p.$('.study [data-page="chapter"]').click();
+    p.$(".study [data-check]").click();
+    await until("a question", () => /study=climate\.check/.test(at()) && p.win.document.querySelectorAll(".study [data-answer]").length === 4);
+    p.$('.study [data-answer="0"]').click();
+    await until("the right answer", () => p.$(".study .right"));
+    p.app.explore.study.close();
+    await until("the map as it was", () => !p.$(".study:not([hidden])") && !p.app.state.lens && !/study/.test(at()));
+    return p;
+  },
   async "on a phone a lens with many categories leaves the map in sight"() {
     const p = await open("", "#lens=language", 375);
     await until("the legend", () => p.$("#legend .lg-cat"));
@@ -269,7 +281,8 @@ const run = async ([name, fn]) => {
   }
 };
 // Frames share one focus, so a card opened in one frame takes it from the search box in another: that test runs first, alone.
-const alone = ([name]) => name.startsWith("search");
+// They share one history too: "Back" in one frame may undo the newest step of another.
+const alone = ([name]) => name.startsWith("search") || name.includes("Back");
 const results = [];
 for (const t of chosen.filter(alone)) results.push(await run(t));
 const rest = chosen.filter((t) => !alone(t)); // four pages at a time
