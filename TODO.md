@@ -1358,6 +1358,8 @@ it now paints itself again when Chrome drops its canvases (`web/js/render/recove
 
 ## Phase 17: Twelve more simulated visitors
 
+The testers' reports: `docs/feedback/2026-12-23-round-1-findings.md` and `docs/feedback/2026-12-23-four-rounds.md`.
+
 Tested 2026-12-23 on the newest code in a cloud browser, not on the live site: 6.4/10 on average.
 
 - [x] Compare: the figures stayed faded after a place was picked. Two cities now also compare age, degrees, work and airport.
