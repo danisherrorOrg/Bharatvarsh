@@ -136,6 +136,7 @@ html[lang="hi"] * { letter-spacing: 0 !important; }
 }
 .pm-none { font-size: 13px; }
 .pm-page .pm-outline { stroke-width: calc(7 * var(--k, 1)); }
+.pm-page .pm-lead { stroke: #333; stroke-width: calc(2 * var(--k, 1)); }
 .pm-page .pm-borders { stroke-width: calc(3 * var(--k, 1)); }
 .pm-page .pm-rivers { stroke-width: calc(4 * var(--k, 1)); }
 .pm-page svg text { stroke-width: calc(6 * var(--k, 1)); }

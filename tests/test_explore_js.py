@@ -61,8 +61,9 @@ class ExploreJs(unittest.TestCase):
     def test_a_state_to_print(self):
         """Its districts are numbered 1, 2, 3 ...; the big rivers in it too, on its own land."""
         p = self.got["statePage"]
-        self.assertEqual(p["districts"] + len(p["left"]), p["all"])
-        self.assertTrue(p["numbered"] and p["onLand"])
+        self.assertEqual(p["districts"], p["all"])
+        self.assertTrue(p["numbered"] and p["onLand"] and p["apart"])
+        self.assertLess(p["delhi"], 70)  # km: the page is as large as Delhi is, not as its hexes are
         self.assertIn("Luni", p["rivers"])
         self.assertGreater(p["printable"], 25)
 

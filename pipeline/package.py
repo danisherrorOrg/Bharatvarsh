@@ -17,7 +17,7 @@ import zipfile
 from pathlib import Path
 
 from .core.paths import ROOT, WEB
-from .site_headers import vercel_json
+from .site_headers import text, vercel_json
 
 NAME = "bharatvarsh"
 DIST = ROOT / "dist"
@@ -26,7 +26,7 @@ SITE = DIST / NAME
 # What the source code is (relative to ROOT), as the repository must hold it (tests/test_release.py). Downloads, caches
 # and build output are left out: anyone can recreate them with `uv run python -m pipeline all`, which also needs the
 # hand-transcribed tables in data/manual/.
-SOURCE_ITEMS = ["README.md", "TODO.md", "LICENSE", "pyproject.toml", "uv.lock", ".gitignore", "data/manual", "docs", "pipeline", "tests", "web"]
+SOURCE_ITEMS = ["README.md", "TODO.md", "LICENSE", "pyproject.toml", "uv.lock", ".gitignore", "vercel.json", "data/manual", "docs", "pipeline", "tests", "web"]
 SKIP_NAMES = {"__pycache__", ".DS_Store"}
 SKIP_SUFFIXES = {".pyc", ".part"}
 # Dev-only pages (art gallery, trailer maker) are in the repository but not on the public site.
@@ -101,7 +101,7 @@ def cmd_package() -> None:
     n_site += 1
     index = SITE / "index.html"
     index.write_text(_index(index.read_text(encoding="utf-8"), folder), encoding="utf-8")
-    (SITE / "vercel.json").write_text(vercel_json(folder), encoding="utf-8")
+    (SITE / "vercel.json").write_text(text(vercel_json(folder)), encoding="utf-8")
     # `vercel link` writes a login token into .env.local here: the deploy must leave it out (https://vercel.com/docs/deployments/vercel-ignore).
     (SITE / ".vercelignore").write_text(".env*\n.vercel\n", encoding="utf-8")
 
