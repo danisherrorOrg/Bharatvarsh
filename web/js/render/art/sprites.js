@@ -90,7 +90,7 @@ export function drawSprite(ctx, spr, x, y, k) {
 
 // Patterns: the tile canvas is cached by (key, dpr); the CanvasPattern by context (patterns are cheap to make).
 const patternTiles = new Map();
-const patterns = new WeakMap(); // ctx → Map<key, CanvasPattern>
+let patterns = new WeakMap(); // ctx → Map<key, CanvasPattern>
 export function makePattern(ctx, key, sizePx, dpr, paint) {
   const k = `${key}|${sizePx}|${dpr}`;
   let tile = patternTiles.get(k);
@@ -132,6 +132,7 @@ export const spriteStats = () => ({ ...stats, painted: Math.round(stats.painted 
 export function clearSprites() {
   cache.clear();
   patternTiles.clear();
+  patterns = new WeakMap();
   stats.count = 0;
   stats.pixels = 0;
 }

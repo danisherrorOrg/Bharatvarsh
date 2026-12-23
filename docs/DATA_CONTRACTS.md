@@ -183,7 +183,10 @@ fields as a city plus `code`, `abbr`, `name`, `type` (`"state"` | `"ut"`), `pc_n
 Product, ₹, current prices, same year as `gdp_year`; RBI table 19), `population_2026` (≈ projection),
 `growth`/`growth_years` (as above), `ranks: {yieldKey: 1..36}` (1 = largest; null where the yield is null) and
 `label: {x, y, angle, size}`. Census figures are the sums of the state's current districts (counties.json), i.e.
-Census 2011 on today's borders. `gdp` is the state's GSDP (RBI Handbook of Statistics on Indian States, table 21) for
+Census 2011 on the borders of 2021. `mpi_poor` is NITI Aayog's own state headcount (not a mean of districts); `tap_water` and
+`latrine` are shares of the state's households, from the houselisting tables of 2010. These three are 0..1, and nation.json `nation`
+has them too. `stunting`, `institutional_births`, `clean_fuel` and `sanitation` (0..1, null where missing) are the state's own NFHS-5 fact sheet's
+(`nfhs5_districts`), not means of its districts. `gdp` is the state's GSDP (RBI Handbook of Statistics on Indian States, table 21) for
 the newest year most states report (2024-25), an earlier year where a state has not reported it (`gdp_year` says
 which); `null` for Dadra and Nagar Haveli and Daman and Diu, and Lakshadweep, which RBI does not cover.
 `gdp_estimated` is `false` (`null` where `gdp` is). `label` is an optional suggested anchor for the big state name: `angle` in degrees clockwise,
@@ -201,7 +204,7 @@ Also, per state:
 
 ```jsonc
 "capitals": [   // main capital first; every state/UT has at least one (source `capitals`)
-  {"name": "Mumbai", "role": "capital", "note": null, "x": 452.3, "y": 1903.4, "cell": 12345, "city": "27-501300000"},
+  {"name": "Mumbai", "role": "capital", "note": null, "x": 452.3, "y": 1903.4, "cell": 12345, "city": "27-501300000", "district": 361},
   {"name": "Nagpur", "role": "winter", "note": "The legislature's winter session sits here", "x": …, "y": …, "cell": …, "city": "27-500800000"}
 ]
 ```
@@ -299,13 +302,14 @@ the yield reports and the advisors' `DISTRICT_LENS`). Each comes from the counti
 | `monsoon` | climate | `pct` | `cru_cl2` | share of the year's rain falling in June–September |
 | `temperature` | climate | `float` | `cru_cl2` | mean temperature of the year, °C |
 | `hottest`, `coldest` | climate | `float` | `cru_cl2` | mean daily maximum of the hottest month, mean daily minimum of the coldest month, °C |
+| `rainfall_recent`, `temperature_recent` | climate | `int`, `float` | `cru_ts_rain` | mean yearly rainfall (mm) and temperature (°C) of 1991–2020, on a 0.5° grid |
+| `rainfall_change`, `warming` | climate | `signed`, `float` | `cru_ts_rain` | 1991–2020 against 1961–1990: share more or less rain, °C warmer |
 | `stunting`, `institutional_births` | health | `pct` | `nfhs5_districts` | NFHS-5 (2019–21) |
 | `clean_fuel`, `sanitation` | homes | `pct` | `nfhs5_districts` | NFHS-5 (2019–21) |
 | `mpi_poor` | homes | `pct` | `niti_mpi` | people who are multidimensionally poor (NITI Aayog, NFHS-5 2019–21) |
 | `electricity`, `tap_water`, `latrine`, `banking`, `phone`, `two_wheeler`, `no_assets` | homes | `pct` | `census2011_hl` | share of households, houselisting 2010 |
 | `forest`, `farmland`, `developed` | land | `pct` | `worldcover` | the hex's land-cover share (`_world.pct`; farmland = `crop`, the counties.json column the advisors link to it) |
 | `cyclones` | hazards | `int` | `ibtracs_ni` | storms of the 1990–2025 seasons whose track, while IMD rated it ≥ 34 kt, passed within 100 km |
-| `droughts` | hazards | `int` | `cru_ts_rain` | years of 1976–2025 with rainfall ≥ 25% below the hex's 1971–2020 mean (0.5° cells under its 7 points, averaged) |
 | `earthquakes` | hazards | `int` | `usgs_earthquakes` | M5+ epicentres 1976–2025 within 100 km |
 
 The two event-count hazard lenses have domain `[0, 98th percentile]`; the others the 2nd–98th percentile (the description says so).
@@ -401,10 +405,11 @@ needs no renaming, and `districts.json` already means City-view districts), **co
               "religion", "language", "language_share", "other_language", "top_languages", "mother_tongue",
               "electricity", "tap_water", "latrine", "banking", "tv", "phone", "computer", "two_wheeler",
               "car", "no_assets", "stunting", "institutional_births", "clean_fuel", "sanitation", "nfhs_match",
-              "nfhs_district", "mpi_poor", "employed", "food", "production", "science", "culture",
+              "nfhs_district", "mpi_poor", "mpi_match", "employed", "food", "production", "science", "culture",
               "gold", "forest", "crop", "grass", "developed", "main_crop", "top_crops", "crop_rice", "crop_wheat",
               "crop_millets", "crop_pulses", "crop_oilseeds", "crop_cotton", "crop_sugarcane", "crops_area",
-              "crops_year", "crops_match", "method", "census_2011", "city", "cell"],
+              "crops_year", "crops_match", "method", "people_match",
+              "census_2011", "lgd", "city", "cell"],
   "rows": [["76128533B87833640460819", "Hardwar", "UK", 1890422, 2247901, 338104, 2306, 820.0, 0.7343, 880, ...]]
 }
 ```
@@ -413,14 +418,14 @@ needs no renaming, and `districts.json` already means City-view districts), **co
 `format` is one of the lens formats plus `text`, `km2` and `inr` (rupees); `pct` values are **0..1 fractions**;
 `signed` values are changes (fractions ≥ −1, e.g. `decadal_growth` 0.17 = +17%).
 
-* **Census 2011 on today's districts** (`pipeline/build/census_districts.py`). Each 2011 district (DataMeet outline)
-  is sampled on an equal-area grid and the points are looked up in today's districts. Rural people (and every rural
-  count) follow area, urban people follow built-up land (ESA WorldCover), only into districts of the state(s) the 2011
-  state became; slivers under 2% are dropped and the rest rescaled, so each person is counted once. `method`:
+* **Census 2011 on today's districts** (`pipeline/build/census_districts.py`). A 2011 district is the map district with
+  its name; outlines are not compared. A district made since 2011 has the people of the census's sub-districts that went into it
+  (`census2011_subdistricts`), and every other count is apportioned by its share of the 2011 district's rural and urban people;
+  each person is counted once. `people_match`: `"census"` (one 2011 district), `"counted"` (a sum of sub-districts) or
+  `"estimate"` (a sub-district was divided; the population is ≈). `method`:
   `"exact"` = the district is one 2011 district (the census's own figures); `"estimate"` = its borders changed (≈);
   `null` = no census data (Gilgit-Baltistan and Pakistan-occupied Kashmir, where the Census could not count; every
-  count is then null; their `land_km2` is each part's share of the shared outline). Leh and Kargil, unchanged since
-  2011, are pinned 1:1 to their 2011 districts (`census_districts.UNCHANGED_2011`). `census_2011` lists the 2011 district codes, biggest share first (names in `census_2011_names`).
+  count is then null; their `land_km2` is each part's share of the shared outline). `census_2011` lists the 2011 district codes, biggest share first (names in `census_2011_names`). `lgd` is the district's code in the Local Government Directory (no two districts share one).
 * `population_2026` ≈ 2011 population × the state's projected growth to 2026. `gold` ≈ the state's GSDP × the
   district's share of the state's 2011 population (null for the two UTs without GSDP). `density` = population ÷
   `land_km2` (area of the simplified geoBoundaries outline). Land shares (`forest`, `crop`, `grass`, `developed`) are
@@ -446,8 +451,9 @@ needs no renaming, and `districts.json` already means City-view districts), **co
   sugarcane, jute, plantation, spices, horticulture, other`); `crop_*` are kinds' shares of the reported crop area;
   `top_crops` names the three biggest single crops (`"Cotton 41%; Soybean 25%; Chickpea (gram) 12%"`); `crops_area` is
   the reported hectares, null for a `"parent"` match. Tea, coffee and rubber are not in the source.
-* `mpi_poor` (`niti_mpi`, headcount ÷ 100) is matched to today's districts by name (`pipeline/build/district_names.py`:
-  own name or spelling, else merged, else the parent district).
+* `mpi_poor` (`niti_mpi`, headcount ÷ 100) is matched to the map's districts by name (`pipeline/build/district_names.py`:
+  own name or spelling, else merged, else the parent district). `mpi_match` (after `mpi_poor`) says which: `"district"`, `"merged"`,
+  `"parent"` or null, as `nfhs_match` does; a `"parent"` figure is marked ≈.
 * `city` is the cities.json id of the city holding more than half the people of the district's main 2011 parent
   district (Census UA members), else of the biggest city whose `counties` include the district, or null. `cell` (format
   `int`) is a representative Indian land cell near the district's centre, in its own state where
@@ -473,6 +479,12 @@ a `check(web_dir)` (see Pipeline conventions). Shared rules:
   each **under ~300 kB**); `ext/waters` asks for `waters` when it installs, also after the first frame; `citizens`,
   `districts` load on demand with `app.loadData(name)`; `ext/mountains`, `ext/nature`, `ext/towns`, `ext/heritage` and `ext/transport`
   ask for `mountains`, `nature`, `towns`, `heritage` and `transport` after the first frame.
+
+**`district`** of every place (a station, a heritage site, a peak, a town, a dam, a named lake, a park, a port, a power plant, a
+capital …) is the district the place itself lies in: an index into world.json `counties`, worked out by `Sites.district_of`
+(`pipeline/build/sites.py`) from the geoBoundaries outline, always a district of the place's `state`; a point just outside them
+all takes the nearest within 10 km, else it is null. It is not the district of the place's 32 km hex, which is a neighbour's for
+about one place in five. A shape that covers several districts (a lake, a forest) has that of its middle; rivers, canals and metros have none.
 
 ### citizens.json (lazy)
 
@@ -662,7 +674,7 @@ About 31 kB.
     "rule": "world_heritage", "rank": 4,          // world_heritage: order of inscription (oldest first); nirf: NIRF rank
     "metrics": {"inscribed": 1983, "category": "Cultural", "area_ha": null, "components": 1, "in_danger": false,
                 "transboundary": null},           // nirf: {"nirf_rank", "score", "year", "city"}; national_parks: {"area_km2", "notified"}
-    "x": 1419.7, "y": 1256.3, "cell": 7123, "cells": null,  // cells: always null for India (no park outlines yet)
+    "x": 1419.7, "y": 1256.3, "cell": 7123, "district": 638, "cells": null,  // cells: always null for India (no park outlines yet)
     "state": "UP", "county": "<district code>|null", "cbsa": "<city id>|null", "curated": false
   }]
 }
@@ -697,7 +709,7 @@ change them: `world.json` `water` alone says which hexes are water.
   "sources": ["hydrolakes", "osm_rivers", "dams", "osm_canals_falls", "natural_earth"],
   "unit": 0.05,                    // km per whole step of every coordinate list below
   "rules": {"lakes": "…", "rivers": "…", "dams": "…", "canals": "…", "falls": "…", "seas": "…"},
-  "lake_columns": ["id", "name", "kind", "area_km2", "volume_mcm", "depth_m", "elev_m", "state", "x", "y", "rings"],
+  "lake_columns": ["id", "name", "kind", "area_km2", "volume_mcm", "depth_m", "elev_m", "state", "x", "y", "district", "rings"],
   "lakes": [[<one value per column>], …],                      // largest first (the browser stops at the first too small to see)
   "rivers": [{"name": "Godavari", "length_km": 1400, "rank": 3, "source": "osm_rivers", "parts": [[…], …]}],
   "dams": [{"id": "Q1815211", "name": "Indirasagar Dam", "x": 1246.5, "y": 1817.9, "state": "MP", "height_m": 91.4, "length_m": null,
@@ -775,7 +787,7 @@ The ground around each peak of mountains.json, for the 3D view that opens when a
 ### nature.json (after the first frame)
 
 Protected areas, named forests, where wild animals have been seen, and zoos and gardens, built by `pipeline/build/nature.py`
-and drawn by `web/js/ext/nature/`. They change no hex: a hex's land cover (and the Forest lens) is world.json's.
+and drawn by `web/js/ext/nature/`. They change no hex: a hex's land cover (and the Tree cover lens, id `forest`) is world.json's.
 
 ```jsonc
 {
@@ -783,10 +795,10 @@ and drawn by `web/js/ext/nature/`. They change no hex: a hex's land cover (and t
   "sources": ["osm_nature", "gbif_wildlife"],
   "unit": 0.05,                    // km per whole step of every coordinate list, as in waters.json
   "rules": {"areas": "…", "forests": "…", "animals": "…", "zoos": "…"},
-  "area_columns": ["id", "name", "kind", "area_km2", "state", "x", "y", "wikidata", "animals", "rings"],
+  "area_columns": ["id", "name", "kind", "area_km2", "state", "x", "y", "district", "wikidata", "animals", "rings"],
   "areas": [["r1234", "Kanha Tiger Reserve", "tiger_reserve", 2051.8, "MP", 1371.2, 1702.5, "Q…", ["tiger", "leopard"], [[…], …]]],
                                    // largest first
-  "forest_columns": ["id", "name", "reserved", "area_km2", "state", "x", "y", "rings"],
+  "forest_columns": ["id", "name", "reserved", "area_km2", "state", "x", "y", "district", "rings"],
   "forests": [["w5678", "Saranda Reserved Forest", true, 820.4, "JH", …, …, [[…]]]],          // largest first
   "animals": [{"id": "tiger", "name": "Tiger", "scientific": "Panthera tigris", "sign": "🐅", "records": 2400, "areas": 90,
                "cells": [[x, y, records], …]}],                               // in order of importance; cells most records first
@@ -820,7 +832,7 @@ Railway stations, metro systems and the smaller ports and fishing harbours, buil
   "sources": ["wikidata_stations", "osm_transport"],
   "unit": 0.05,                    // km per whole step of every coordinate list, as in waters.json
   "rules": {"stations": "…", "metro": "…", "harbours": "…"},
-  "station_columns": ["id", "name", "code", "sitelinks", "state", "x", "y"],
+  "station_columns": ["id", "name", "code", "sitelinks", "state", "x", "y", "district"],
   "stations": [["Q235884", "Chhatrapati Shivaji Terminus", "CSMT", 56, "MH", 412.3, 2101.7]],   // most Wikipedias first
   "metros": [{"name": "Delhi Metro", "state": "DL", "x": …, "y": …, "length_km": 352.2,
               "lines": [{"name": "Pink Line", "ref": "7", "kind": "subway|light_rail|monorail", "colour": "#FC8EAC",
@@ -841,6 +853,18 @@ Railway stations, metro systems and the smaller ports and fishing harbours, buil
   `fishing` (fishing harbour, fish landing centre), `harbour`, else `port`. A harbour within 8 km of a Major Port is not listed.
 * The switches are `stations`, `metro` and `harbours`.
 
+### names_hi.json (in the Hindi interface, or when somebody types Hindi in the search box)
+
+Hindi names of places (`pipeline/build/names_hi.py`), from Wikidata's Hindi labels; the names of `web/js/i18n/names.hi.js` go before them.
+
+```jsonc
+{"version": 1, "vintage": "Wikidata, December 2026", "sources": ["wikidata_hindi_names"],
+ "districts": ["निकोबार", null],          // in the order of world.json counties; null: not known
+ "cities": {"27-501300000": "मुम्बई"},     // by cities.json id
+ "rivers": {"Betwa": "बेतवा"},             // rivers and canals, by name
+ "places": {"Q9141": "ताजमहल"}}            // every other row of search.json that has an id and a Hindi name, by id
+```
+
 ### search.json (when the search box is first used)
 
 The names of everything on the map but states, districts and cities (`pipeline/build/search_index.py`), copied from the layer files, so the
@@ -848,20 +872,22 @@ browser need not load those files to find a name. `check` fails when it no longe
 
 ```jsonc
 {"version": 1,
- "columns": ["kind", "id", "name", "state", "size", "x", "y", "w", "h", "also"],
- "rows": [["tomb", "Q9141", "Taj Mahal", "UP", 188, 1419.7, 1256.2],                              // trailing nulls are left out
-          ["airport", "DEL", "Indira Gandhi International Airport", "DL", 79259890, 1330.7, 1100.3, null, null, "DEL New Delhi airport"]]}
+ "columns": ["kind", "id", "name", "state", "size", "x", "y", "district", "w", "h", "also"],
+ "rows": [["tomb", "Q9141", "Taj Mahal", "UP", 188, 1419.7, 1256.2, 638],                              // trailing nulls are left out
+          ["airport", "DEL", "Indira Gandhi International Airport", "DL", 79259890, 1330.7, 1100.3, 146, null, null, "DEL New Delhi airport"]]}
 ```
 
 * `kind`: `river`, `canal`, `reservoir`, `lake`, `lagoon`, `water` (kind not known), `dam`, `waterfall`; `peak`, `pass`, `range`, `plateau`; the
   nature.json area kinds, `forest`, `reserved_forest`, `zoo`, `safari`, `botanical_garden`, `city_park`, `animal`; `station`, `metro`,
   `small_port`, `harbour`, `fishing_harbour`; `town`; the heritage.json site kinds and `circuit`; `major_port`, `airport`;
   `world_heritage`, `wonder_park`, `university`; `r:<resources.json type>`. `web/js/app/searchIndex.js` says how each reads.
-* `id`: the thing's id in its own file (for `r:` its index in resources.json `items`), null where that file has none.
+* `id`: the thing's id in its own file (for `r:` its index in resources.json `items`; for a river `river:<name>`, and `river:<name>:<n>` for
+  the n-th of a name in waters.json), null where that file has none.
 * `size`: its measure, null when not known: km (river, canal, range, metro), km² (lakes, areas, forests, zoos), m (dam, waterfall, peak,
   pass), people (town), tonnes (major_port), passengers (airport), Wikipedias with an article (station, heritage sites), protected areas
   it was seen in (animal), sites (circuit), the type's unit (`r:`).
-* `x`, `y`: map km; with `w`, `h` the centre and size of its box. `also`: other words that find it (a station's code, an airport's city).
+* `x`, `y`: map km; with `w`, `h` the centre and size of its box. `also`: other words that find it (a station's code, an airport's city);
+  for a town, a port or a heritage site its other names, with commas between them ("Golden Temple, Swarna Mandir").
 * Left out: things with no name, river pieces under a tenth of the longest river of that name, and a wonder within 5 km of a
   heritage site of the same name.
 
@@ -874,8 +900,8 @@ Towns of 15,000 people or more that are not one of cities.json's census cities, 
 {
   "version": 1, "vintage": "GeoNames cities15000", "sources": ["geonames_cities"],
   "rule": "…",
-  "columns": ["id", "name", "population", "state", "x", "y"],
-  "towns": [[1264728, "Luckeesarai", 99979, "BR", 1903.2, 1352.8], …]      // biggest first; a null population last of all
+  "columns": ["id", "name", "population", "state", "x", "y", "district"],
+  "towns": [[1264728, "Luckeesarai", 99979, "BR", 1903.2, 1352.8, 91], …]      // biggest first; a null population last of all
 }
 ```
 
@@ -892,25 +918,29 @@ circuit list in `data/manual/heritage/`) and drawn by `web/js/ext/heritage/` (sw
 ```jsonc
 {
   "version": 1, "vintage": "Wikidata and Wikipedia, December 2026", "sources": ["wikidata_heritage"],
-  "columns": ["id", "name", "kind", "sitelinks", "state", "x", "y", "asi", "whs", "circuits", "listed"],
+  "columns": ["id", "name", "kind", "sitelinks", "state", "x", "y", "asi", "whs", "circuits", "listed", "district", "note"],
   "kinds": {"temple": {"label": "Temple", "group": "hindu"}, …},   // group: hindu, muslim, sikh, christian, buddhist,
-                                                                   // jain, jewish, or heritage (fort, palace, tomb, monument)
+                                                                   // jain, jewish, or heritage (fort, palace, tomb, monument, shared)
   "circuits": [{"id": "jyotirlinga", "name": "The twelve Jyotirlingas", "faith": "Hindu",
                 "source": "https://en.wikipedia.org/wiki/Jyotirlinga",
-                "unmapped": [{"name": "Bhavishya Badri", "why": "no published position"}]}, …],   // 15 circuits
+                "unmapped": [{"name": "Bhavishya Badri", "why": "no published position"}]}, …],   // 18 circuits
+  "built": {"Q9141": ["1631", ["Islamic architecture", "Mughal architecture"], ["Shah Jahan"]], …}, // 833 of the 7,967 sites: when begun or
+        // built (a year, "1650s", "c13" = 13th century, or null), styles, founders or dynasty, as Wikidata has them (built.csv); no entry: it says nothing
   "rules": {"sites": "…", "circuits": "…"},
-  "sites": [["Q9141", "Taj Mahal", "tomb", 180, "UP", 1419.7, 1256.3, "N-UP-A12", true, [], false], …]  // most Wikipedias first
+  "sites": [["Q9141", "Taj Mahal", "tomb", 180, "UP", 1419.7, 1256.3, "N-UP-A12", true, [], false, 638, null], …]  // most Wikipedias first
 }
 ```
 
 * `id` is the Wikidata item. `kind` is one of `kinds`: from the item's class (temple, mosque, dargah, gurdwara, church,
   synagogue, jain, buddhist, palace, fort; a "church" named as an ashram is an `ashram`; a sacred town, confluence or hill
   of the pilgrimage list is a `place`), else, for a monument the ASI catalogues, from the words of its class (`tomb`),
-  else `monument`. `sitelinks` is how many Wikipedias have an article on it: the order the map draws them in.
+  else `monument`. A temple or monument with "Jain" or "Buddhist" in its name takes that kind, and `corrections.csv` sets the
+  best known by hand (`shared`: a site of several faiths, as Ellora). `sitelinks` is how many Wikipedias have an article on it: the order the map draws them in.
 * `asi` is the ASI monument number (Wikidata P1371) or **null**; `whs` is true when Wikidata lists the item as a World Heritage
   Site or a part of one (the sites themselves are wonders.json's); `circuits` lists the circuit ids it belongs to (`[]`: none);
   `listed` is true for a circuit member or another place of the pilgrimage list (`data/manual/heritage/pilgrimage.csv`), which
   the map shows from a middle zoom. An id starting `h-` is a hand-placed site with no Wikidata item.
+* `note` is one sentence for the card, or **null**: a rival place of the same shrine, or which faiths a `shared` site belongs to.
 * A circuit's `unmapped` names its members that have no point: no published position, not on Earth, or outside India's
   official boundary.
 * `state` is the state/UT of India's official outline at the point; a point just off the outline takes the state of the
@@ -936,6 +966,8 @@ time is no more than 2 hours old.** A failed request, a refused one (over the ca
   PM10, NO2 and SO2 as 24-hour means, and O3 and CO as 8-hour means (CO in mg/m³). Each value gets a sub-index from CPCB's
   breakpoints, and the AQI is the highest of them. It needs at least 3 pollutants, one of them PM2.5 or PM10.
   In the Severe band (401–500) CPCB gives no upper concentration, so the AQI is shown as "401+".
+* The rain of the next 7 days (`daily=precipitation_sum,precipitation_probability_max&forecast_days=7`, Indian days), one call for the
+  one city or district whose card is open; kept in memory for 3 hours, not in `localStorage`. A forecast, so the 2-hour rule does not apply.
 * Each city gets one location per request. Open-Meteo counts each location as one call, and its free,
   non-commercial limits are 600 calls a minute, 5,000 an hour and 10,000 a day, per IP address. The browser keeps a count
   in `localStorage` (`bharatvarsh.live.calls`) and stops below them, at 500, 4,000 and 8,000.
@@ -1015,6 +1047,7 @@ const off = app.registerStaticLayer({
   draw(ctx, vp, w, o) {},      // required. ctx starts in world km (saved/restored around the call)
   visible() { return on; },    // optional; false = not drawn, not hit-tested (part of the cache key)
   sig() { return "v1"; },      // optional; any string that changes when the art must re-render (cache key)
+  noLens: true, // optional: draws nothing while a lens is on, so it is not asked for hits then either
   minRpx: 6, maxRpx: Infinity, // optional zoom range in hex radius css px (drawn when minRpx <= Rpx < maxRpx)
   hit(xKm, yKm, Rpx) { return item | null; },   // optional hover / click test, pointer in world km
   tooltip(item) { return "<b>html</b>" | {text: "plain"} | null; },  // optional; a string is HTML: escape data yourself

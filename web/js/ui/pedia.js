@@ -55,7 +55,7 @@ function naturePage(m) {
   const zoos = m.zoos.filter((z) => z.kind !== "park").length;
   return `<p>The map draws the outlines of ${kinds.join(", ")} as mapped by OpenStreetMap's volunteers, and ${int(m.forests.length)}
       named forests (${int(m.forests.filter((f) => f.reserved).length)} of them reserved or protected forests). Most of India's forest has
-      no name on the map: the Forest lens shows all of it. The Wildlife Institute of India counted 1,134 national parks, sanctuaries and
+      no name on the map: the Tree cover lens shows all of it. The Wildlife Institute of India counted 1,134 national parks, sanctuaries and
       conservation and community reserves in February 2025, so some are missing here, and a few outlines are rough.</p>
       ${list("Largest national parks, as mapped", parks.map((a) => [a.name, `${int(a.area)} km²`]))}
       <p>Animals: where ${m.animals.length} of India's best-known wild animals have been seen since 2000, from records shared on GBIF
@@ -143,11 +143,15 @@ export function initPedia(data) {
     "States & districts": () => `
       ${h2("terrain", "🗺️", "States & districts")}
       <p>Click any land hex without a city to open its state or union territory, with the district you clicked on top. A state's
-      numbers are its own totals (${esc(data.nation.vintage)}, regrouped on today's borders${data.nation.gdp_vintage ? `; GSDP from ${esc(data.nation.gdp_vintage)}` : ""}),
+      numbers are its own totals (${esc(data.nation.vintage)}, regrouped on the borders of 2021${data.nation.gdp_vintage ? `; GSDP from ${esc(data.nation.gdp_vintage)}` : ""}),
       not the sum of its cities, so villages count too.</p>
       <p><b>Ranks</b> ("#3 of 36") compare the states and union territories; 1 is the largest. A state without a figure is not ranked.</p>
-      <p><b>Districts</b> are those of 2021. Many were carved out after the 2011 census: their figures are apportioned from
-      the 2011 districts they came from, by area for villages and by built-up land for towns, and marked ≈. The panel names those 2011 districts.</p>
+      <p><b>Districts</b> are those of 2021 (Rajasthan, for one, has had 41 since December 2024, not the 33 drawn here). Many were carved out after the 2011 census: their people are
+      the sum of the census's sub-districts that went into them; their other census figures are shared out from the 2011 districts they came from and marked ≈. The panel names those 2011 districts.</p>
+      <p>In 32 districts even the number of people is an estimate (≈), because a sub-district was divided between two of them. Where a count is published they are within 9% of it, except Noney (36,671 here, given as 52,509). Manipur: Noney, Tamenglong; Mizoram: Aizawl, Champhai, Hnahthial, Khawzawl, Lunglei, Saitual; Tamil Nadu: Tenkasi,
+      Tirunelveli; Telangana: Adilabad, Bhadradri, Jangaon, Jayashankar, Karimnagar, Khammam, Komaram Bheem, Mahabubabad,
+      Mahabubnagar, Mancherial, Medak, Mulugu, Nagarkurnool, Narayanpet, Peddapalli, Rajanna Sircilla, Rangareddy, Sangareddy,
+      Siddipet, Vikarabad, Warangal (R), Warangal (U).</p>
       <p>Cities that cross state lines (Delhi, Chandigarh…) are listed under every state they touch, with their whole numbers.</p>
       ${data.states ? "" : `<p class="muted">This data build has no states.json, so state panels show names and cities only.</p>`}`,
     Terrain: () => {
@@ -220,6 +224,13 @@ export function initPedia(data) {
       ${data.heritage?.() ? heritagePage(data.heritage()) : ``}`,
     "Credits & licences": () => `
       ${h2("pedia", "📖", "Credits & licences")}
+      <h4>The name</h4>
+      <p>Bharatvarsh (<i>Bhāratavarṣa</i>) is an old Sanskrit name for India: the Puranas use it for the land, and <i>Bharat</i>, the country's
+      name in Hindi and in its Constitution, comes from it. Traditions differ on which Bharata it is named after: the son of Dushyanta in the
+      Mahabharata, or the son of Rishabha, the first Tirthankara of the Jains
+      (<a href="https://en.wikipedia.org/wiki/Names_of_India" target="_blank" rel="noopener">Names of India</a>, Wikipedia). Here it means
+      today's Republic of India, inside its official boundary.</p>
+      <h4>The code</h4>
       <p>Bharatvarsh is a fork of <a href="https://karpathy.ai/usaciv" target="_blank" rel="noopener">usaciv</a> by Andrej Karpathy.
       The code is under the <b>MIT licence</b>. That licence covers the code only: the data keeps its publishers' terms, given with
       each entry under <i>Sources</i> and in full in <a href="DATA-LICENCES.txt" target="_blank" rel="noopener">DATA-LICENCES.txt</a>.</p>
@@ -246,7 +257,7 @@ export function initPedia(data) {
         <p>${esc(s.description)}<br>
         <span class="muted">${esc(s.publisher)} · ${esc(s.license)}${s.vintage ? " · " + esc(s.vintage) : ""} ·
         <a href="${esc(s.homepage)}" target="_blank" rel="noopener">homepage</a></span></p>
-        <table>${(s.files || []).map((f) => `<tr><td><code>${esc(f.url)}</code></td><td class="muted" style="white-space:nowrap">${esc((f.retrieved || "").slice(0, 10))}<br>${((f.bytes || 0) / 1e6).toFixed(1)} MB</td></tr>`).join("")}</table>`).join("")}`,
+        <table>${(s.files || []).map((f) => `<tr><td><code>${esc(f.url)}</code></td><td class="muted" style="white-space:nowrap">${esc((f.retrieved || "").slice(0, 10))}<br>${((f.bytes || 0) / 1e6).toFixed(1)} MB${f.sha256 ? `<br><span title="SHA-256 checksum of the file: ${esc(f.sha256)}">sha256 <code>${esc(f.sha256.slice(0, 12))}…</code></span>` : ""}</td></tr>`).join("")}</table>`).join("")}`,
   };
 
   // Pages that list a map layer's things load its file first and fill in when it arrives.

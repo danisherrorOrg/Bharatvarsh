@@ -52,7 +52,13 @@ export class Camera {
   }
 
   clampScale(s) {
-    return Math.min(this.maxScale, Math.max(this.minScale, Math.max(1e-4, s)));
+    return Math.min(this.maxScale, Math.max(this.minScale, Math.max(1e-4, s || this.scale)));
+  }
+
+  /** The nearest point on the map; a value that is no number becomes the present one. */
+  inside(x, y) {
+    const at = (v, max, now) => Math.min(max, Math.max(0, Number.isNaN(+v) ? now : +v));
+    return [at(x, this.worldW, this.x), at(y, this.worldH, this.y)];
   }
 
   // Immediate zoom keeping the world point under (sx, sy) fixed.
@@ -89,6 +95,7 @@ export class Camera {
   // Animate to centre (x, y) at `scale`. `ms` is the minimum duration: long trips that need to zoom out get
   // more time (up to ~2.4 s) so the motion keeps a steady perceived speed.
   flyTo(x, y, scale = this.scale, ms = 700) {
+    [x, y] = this.inside(x, y);
     this.zoomTarget = null;
     const s1 = this.clampScale(scale);
     const path = zoomPath(this.x, this.y, this.w / this.scale, x, y, this.w / s1);
@@ -143,8 +150,9 @@ export class Camera {
   }
 
   clamp() {
-    this.x = Math.min(this.worldW, Math.max(0, this.x));
-    this.y = Math.min(this.worldH, Math.max(0, this.y));
+    if (!Number.isFinite(this.x)) this.x = this.worldW / 2;
+    if (!Number.isFinite(this.y)) this.y = this.worldH / 2;
+    [this.x, this.y] = this.inside(this.x, this.y);
   }
 
   view() {

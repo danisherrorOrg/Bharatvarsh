@@ -33,7 +33,7 @@ export async function mount(ctx) {
   ]);
 
   // --- map colour -----------------------------------------------------------------------------------------------
-  const mapRow = mk("div", "adv-sec adv-mapsec");
+  const mapRow = mk("div", "cn-sec cn-mapsec");
   el.appendChild(mapRow);
   const picker = mapPicker(ctx, mapRow, {
     value: "terrain",
@@ -69,7 +69,7 @@ export async function mount(ctx) {
       for (const rule of won.rules || []) {
         const list = vis.filter((w) => w.rule === rule.id);
         if (!list.length) continue;
-        wHost.insertAdjacentHTML("beforeend", `<h4 class="adv-h4">${esc(RULE_TITLE[rule.id] || rule.id)}</h4><p class="adv-note adv-rule">${esc(rule.text)}</p>`);
+        wHost.insertAdjacentHTML("beforeend", `<h4 class="cn-h4">${esc(RULE_TITLE[rule.id] || rule.id)}</h4><p class="cn-note cn-rule">${esc(rule.text)}</p>`);
         const host = mk("div");
         wHost.appendChild(host);
         const val = (w) => (w.kind === "university" ? w.metrics?.score : w.metrics?.area_km2 ?? null);
@@ -88,8 +88,8 @@ export async function mount(ctx) {
       bubbles.set(vis.filter((w) => fin(w.x) && fin(w.y)).map((w) => ({ key: w.key, x: w.x, y: w.y, value: 1, color: KIND[w.kind]?.color || "#ccc", it: w })), { vMax: 1 });
     }
     drawWonders();
-    wBody.insertAdjacentHTML("beforeend", `<p class="adv-note">Map markers: <i class="dot" style="background:${KIND.natural.color}"></i>natural · <i class="dot" style="background:${KIND.university.color}"></i>university · <i class="dot" style="background:${KIND.landmark.color}"></i>landmark.</p>`);
-  } else el.insertAdjacentHTML("beforeend", `<p class="adv-empty pad">wonders.json is not built.</p>`);
+    wBody.insertAdjacentHTML("beforeend", `<p class="cn-note">Map markers: <i class="dot" style="background:${KIND.natural.color}"></i>natural · <i class="dot" style="background:${KIND.university.color}"></i>university · <i class="dot" style="background:${KIND.landmark.color}"></i>landmark.</p>`);
+  } else el.insertAdjacentHTML("beforeend", `<p class="cn-empty pad">wonders.json is not built.</p>`);
   function flyTo(w) {
     if (!w) return;
     if (w.cells && w.cells.length > 2) {
@@ -103,7 +103,7 @@ export async function mount(ctx) {
   let relStates = null;
   if (districts && lensRel) {
     const fBody = section(el, { title: "Religion", kicker: "Census of India 2011, table C-01" });
-    fBody.insertAdjacentHTML("beforeend", `<p class="adv-callout adv-caveat">${esc(lensRel.note || "")}</p>`);
+    fBody.insertAdjacentHTML("beforeend", `<p class="cn-callout cn-caveat">${esc(lensRel.note || "")}</p>`);
     // People of each religion: each district's shares × its 2011-based population, summed.
     const cats = [...(lensRel.categories || []), { id: "religion_not_stated", name: "Not stated", color: "#55555f" }];
     const people = new Map(cats.map((c) => [c.id, 0]));
@@ -120,17 +120,17 @@ export async function mount(ctx) {
     }
     const total = [...people.values()].reduce((a, b) => a + b, 0);
     const largestIn = (id) => districts.rows.filter((r) => r.v.religion_id === id);
-    fBody.insertAdjacentHTML("beforeend", `<h4 class="adv-h4">India's people by religion</h4>`);
+    fBody.insertAdjacentHTML("beforeend", `<h4 class="cn-h4">India's people by religion</h4>`);
     shareBar(fBody, {
       parts: cats.map((c) => ({ key: c.id, label: c.name, value: people.get(c.id), color: c.color, text: `${count3(people.get(c.id))} people (${pct(people.get(c.id) / total, 1)})` })),
       onHover: (p) => link.hover(p ? rowsHighlight(districts, largestIn(p.key), { dim: true, label: `Districts where ${p.label} is the largest` }) : null),
       onClick: () => picker.set("religion"),
     });
-    fBody.insertAdjacentHTML("beforeend", `<p class="adv-note">Hover a religion to light the districts where it is the largest. Click to colour the map by largest religion.</p>`);
+    fBody.insertAdjacentHTML("beforeend", `<p class="cn-note">Hover a religion to light the districts where it is the largest. Click to colour the map by largest religion.</p>`);
     let rel = "muslim";
-    const sRow = mk("div", "adv-row");
+    const sRow = mk("div", "cn-row");
     fBody.appendChild(sRow);
-    sRow.insertAdjacentHTML("beforeend", `<span class="adv-note" style="margin:0">States and UTs by share of people</span>`);
+    sRow.insertAdjacentHTML("beforeend", `<span class="cn-note" style="margin:0">States and UTs by share of people</span>`);
     segmented(sRow, { label: "Religion", value: rel, options: RELIGIONS.map((c) => ({ value: c.id, label: c.name })), onChange: (v) => { rel = v; drawStates(); } });
     const sHost = mk("div");
     fBody.appendChild(sHost);
@@ -147,7 +147,7 @@ export async function mount(ctx) {
       });
     }
     drawStates();
-    fBody.insertAdjacentHTML("beforeend", `<p class="adv-note">Shares are of 2011 counts carried onto today's districts; districts whose borders changed since 2011 are apportioned (≈).</p>`);
+    fBody.insertAdjacentHTML("beforeend", `<p class="cn-note">Shares are of 2011 counts carried onto the districts of 2021; districts whose borders changed since 2011 are apportioned (≈).</p>`);
   }
 
   const srcEl = mk("div");

@@ -25,7 +25,8 @@ export const IMG_H = 900;
 export const CAPTION_H = 118;
 const SERIF = '"Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif';
 const SANS = '-apple-system, "Segoe UI", system-ui, sans-serif';
-const CREDIT = "Data: Census of India 2011, RBI, NITI Aayog, NFHS-5, ESA, geoBoundaries";
+const MAP_CREDIT = "map: ESA, geoBoundaries";
+const CREDIT = "Map: ESA WorldCover, NOAA, Natural Earth, OpenStreetMap, geoBoundaries";
 // Lenses whose licence asks for credit wherever the figures are shown: this line replaces the general one.
 const LENS_CREDIT = {
   floods: "Data: India Flood Inventory, IIT Delhi (CC BY-NC 4.0); map: ESA, geoBoundaries",
@@ -33,7 +34,54 @@ const LENS_CREDIT = {
   live_aqi: "Air now: Open-Meteo.com, CAMS (CC BY 4.0); AQI by the CPCB method; map: ESA, geoBoundaries",
 };
 
-async function copyText(text) {
+// A lens names its source (sources.json id): how the picture says it.
+const SOURCE_CREDIT = {
+  census2011_pca: "Census of India 2011", census2011_hl: "Census of India 2010–11 (houses)", census2011_c01: "Census of India 2011", census2011_c16: "Census of India 2011",
+  census2011_a02: "Census of India 2011", des_apy: "Ministry of Agriculture (DES)", nfhs5_districts: "NFHS-5, 2019–21 (IIPS)", niti_mpi: "NITI Aayog MPI (NFHS-5, 2019–21)",
+  cru_ts_rain: "CRU TS 4.10, 1901–2025, Univ. of East Anglia", cru_cl2: "CRU CL 2.0, 1961–90, Univ. of East Anglia", worldcover: "ESA WorldCover 2021", ibtracs_ni: "IBTrACS (NOAA), IMD", usgs_earthquakes: "U.S. Geological Survey",
+};
+export const creditFor = (lens) => !lens ? CREDIT : LENS_CREDIT[lens.id]
+  || (SOURCE_CREDIT[lens.source] ? `Data: ${SOURCE_CREDIT[lens.source]}; ${MAP_CREDIT}` : CREDIT);
+
+/** The named colours of a category lens, in a box on the map's left edge above the caption. */
+function drawCategories(ctx, lens, bottom, pattern) {
+  const used = new Set(lens.values), list = lens.categories.map((c, k) => ({ ...c, k })).filter((c) => used.has(c.k));
+  const cols = list.length > 16 ? 2 : 1, rows = Math.ceil(list.length / cols), row = 25;
+  ctx.font = `16px ${SANS}`;
+  const colW = Math.max(...list.map((c) => ctx.measureText(c.name).width)) + 56, w = cols * colW + 14, h = rows * row + 20, x0 = 24, y0 = bottom - h - 22;
+  ctx.fillStyle = "rgba(14,22,32,.88)";
+  ctx.fillRect(x0, y0, w, h);
+  ctx.strokeStyle = "rgba(201,164,92,.7)";
+  ctx.lineWidth = 1;
+  ctx.strokeRect(x0 + 0.5, y0 + 0.5, w - 1, h - 1);
+  list.forEach((c, i) => {
+    const x = x0 + 14 + Math.floor(i / rows) * colW, y = y0 + 10 + (i % rows) * row;
+    ctx.fillStyle = c.color;
+    ctx.fillRect(x, y + 3, 24, 19);
+    const tile = pattern?.(c.k);
+    if (tile) {
+      const pat = ctx.createPattern(tile, "repeat");
+      pat.setTransform(new DOMMatrix().translate(x, y + 3));
+      ctx.fillStyle = pat;
+      ctx.fillRect(x, y + 3, 24, 19);
+    }
+    ctx.fillStyle = "#f3e6c4";
+    ctx.fillText(c.name, x + 34, y + 18);
+  });
+}
+
+/** Save a blob as a file. */
+export function saveFile(blob, name) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+
+export async function copyText(text) {
   try {
     if (navigator.clipboard?.writeText) {
       await navigator.clipboard.writeText(text);
@@ -62,7 +110,7 @@ function spaced(ctx, px) {
 /**
  * Compose the share image.
  * info: {renderMap(canvas, w, h) → bool, lens (lens object or null), formatValue(lens, t) → string,
- *        selection: {kind, name, sub} | null}
+ *        selection: {kind, name, sub} | null, pattern(k) → the canvas tile of category k, or null when patterns are off}
  */
 export function composeImage(info, { height = IMG_H } = {}) {
   const imgH = Math.max(CAPTION_H + 100, Math.round(height)); // a shorter frame serves 1.91:1 social cards
@@ -138,7 +186,12 @@ export function composeImage(info, { height = IMG_H } = {}) {
   spaced(ctx, 1.5);
   ctx.fillText((lens ? lens.name : "Terrain").toUpperCase() + (lens ? " LENS" : ""), mx + 50, cy - 8);
   spaced(ctx, 0);
-  if (lens?.ramp?.length) {
+  if (lens?.categories?.length) {
+    drawCategories(ctx, lens, mapH, info.pattern);
+    ctx.font = `15px ${SANS}`;
+    ctx.fillStyle = "#b9ab88";
+    ctx.fillText(fit(ctx, lens.unit || "", 420), mx + 50, cy + 16);
+  } else if (lens?.ramp?.length) {
     const rx = mx + 50, ry = cy + 4, rw = 330, rh = 12;
     const rg = ctx.createLinearGradient(rx, 0, rx + rw, 0);
     lens.ramp.forEach((c, i) => rg.addColorStop(i / (lens.ramp.length - 1), c));
@@ -167,15 +220,15 @@ export function composeImage(info, { height = IMG_H } = {}) {
     ctx.font = `13px ${SANS}`;
     ctx.fillStyle = "#b9ab88";
     spaced(ctx, 2);
-    ctx.fillText((sel.kind === "state" ? sel.sub || "State" : "City").toUpperCase(), rx, cy - 30);
+    ctx.fillText((sel.sub || (sel.kind === "state" ? "State" : "City")).toUpperCase(), rx, cy - 30);
     spaced(ctx, 0);
     ctx.font = `bold 24px ${SERIF}`;
     ctx.fillStyle = "#f3e6c4";
     ctx.fillText(fit(ctx, sel.name, 460), rx, cy - 6);
   }
-  ctx.font = `14px ${SANS}`;
+  ctx.font = `13px ${SANS}`;
   ctx.fillStyle = "#b9ab88";
-  ctx.fillText(LENS_CREDIT[lens?.id] || CREDIT, rx, cy + 20);
+  ctx.fillText(fit(ctx, creditFor(lens), 525), rx, cy + 20);
   ctx.font = `bold 17px ${SERIF}`;
   ctx.fillStyle = "#c9a45c";
   spaced(ctx, 1);
@@ -209,8 +262,13 @@ function star(ctx, x, y, R, r, color) {
   ctx.fill();
 }
 
+// The phone's own share menu takes a picture (Web Share API, level 2): https://developer.mozilla.org/docs/Web/API/Navigator/canShare
+const canSend = () => {
+  try { return !!navigator.canShare?.({ files: [new File([""], "map.png", { type: "image/png" })] }); } catch { return false; }
+};
+
 /**
- * opts: {button, getInfo() → composeImage info, fileName() → string, onToast(msg)}
+ * opts: {button, getInfo() → composeImage info, fileName() → string, shareText() → string, onCite(), onToast(msg)}
  */
 export function initShare(opts) {
   const btn = opts.button;
@@ -221,6 +279,8 @@ export function initShare(opts) {
   pop.innerHTML = `
     <div class="sp-title">Share this view</div>
     <button class="sp-item" data-act="copy">${icon("share", "🔗", { size: 16 })}<span>Copy link</span></button>
+    ${canSend() ? `<button class="sp-item" data-act="send">${icon("share", "🔗", { size: 16 })}<span>Send a picture</span></button>` : ""}
+    <button class="sp-item" data-act="cite">${icon("pedia", "❝", { size: 16 })}<span>Cite this view</span></button>
     <button class="sp-item" data-act="image">${icon("terrain", "🖼️", { size: 16 })}<span>Download image <span class="muted">1600×900 PNG</span></span></button>
     <div class="sp-status" role="status" aria-live="polite"></div>
     <input class="sp-url" type="text" readonly hidden aria-label="Link to this view">`;
@@ -270,22 +330,27 @@ export function initShare(opts) {
         urlBox.focus();
         urlBox.select();
       }
-    } else if (b.dataset.act === "image") {
+    } else if (b.dataset.act === "cite") {
+      opts.beforeCopy?.();
+      opts.onCite?.();
+      close();
+    } else if (b.dataset.act === "image" || b.dataset.act === "send") {
       status.textContent = "Drawing the map…";
       await new Promise((r) => setTimeout(r, 30)); // let the status paint
       try {
         const cv = composeImage(opts.getInfo());
         const blob = await new Promise((r) => cv.toBlob(r, "image/png"));
         if (!blob) throw new Error("toBlob failed");
-        const a = document.createElement("a");
-        a.href = URL.createObjectURL(blob);
-        a.download = opts.fileName();
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-        status.textContent = `Saved ${a.download}`;
+        const name = opts.fileName();
+        if (b.dataset.act === "send") {
+          await navigator.share({ files: [new File([blob], name, { type: "image/png" })], title: "Bharatvarsh", text: opts.shareText?.() || "", url: location.href });
+          status.textContent = "";
+          return close();
+        }
+        saveFile(blob, name);
+        status.textContent = `Saved ${name}`;
       } catch (err) {
+        if (err.name === "AbortError") { status.textContent = ""; return; } // the reader closed the phone's share menu
         console.warn(err);
         status.textContent = "Could not create the image in this browser.";
       }

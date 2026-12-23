@@ -13,21 +13,23 @@ marked `whs` and is not a second wonder.
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 from ..core.store import load_interim, write_web
-from .sites import Sites
+from .sites import Sites, district_ok
 
 REQUIRES = ["_world", "india_boundaries", "wikidata_heritage"]
 PRODUCES = ["heritage.json"]
 
-COLUMNS = ["id", "name", "kind", "sitelinks", "state", "x", "y", "asi", "whs", "circuits", "listed"]
+COLUMNS = ["id", "name", "kind", "sitelinks", "state", "x", "y", "asi", "whs", "circuits", "listed", "district", "note"]
 # kind → (label, group). Groups: the faith of a place of worship, or "heritage" for a fort, palace, tomb or monument.
 KINDS = {
     "temple": ("Temple", "hindu"), "mosque": ("Mosque", "muslim"), "dargah": ("Dargah", "muslim"),
     "gurdwara": ("Gurdwara", "sikh"), "church": ("Church", "christian"), "buddhist": ("Buddhist site", "buddhist"),
-    "ashram": ("Ashram", "hindu"), "jain": ("Jain temple", "jain"), "synagogue": ("Synagogue", "jewish"), "fort": ("Fort", "heritage"),
+    "ashram": ("Ashram", "hindu"), "jain": ("Jain site", "jain"), "synagogue": ("Synagogue", "jewish"), "fort": ("Fort", "heritage"),
     "place": ("Sacred place", "hindu"), "palace": ("Palace", "heritage"), "tomb": ("Tomb", "heritage"), "monument": ("Monument", "heritage"),
+    "shared": ("Site of several faiths", "heritage"),
 }
 
 
@@ -45,7 +47,8 @@ def build() -> None:
                 continue
             k = sites.owner[cell]
         rows.append([s["id"], s["name"], s["kind"], s["sitelinks"], sites.abbrs[k], round(x, 2), round(y, 2), s["asi"],
-                     s["whs"], s["circuits"], s["listed"]])
+                     s["whs"], s["circuits"], s["listed"], sites.district_of(x, y, sites.abbrs[k]), s.get("note")])
+    built = {s["id"]: s["built"] for s in src["sites"] if s.get("built")}
     rows.sort(key=lambda r: (-r[3], r[1], r[0]))
     count = {k: sum(1 for r in rows if r[2] == k) for k in KINDS}
     print(f"    {len(rows)} sites (" + ", ".join(f"{n} {k}" for k, n in count.items() if n) + ")"
@@ -55,6 +58,7 @@ def build() -> None:
         "columns": COLUMNS,
         "kinds": {k: {"label": label, "group": group} for k, (label, group) in KINDS.items()},
         "circuits": src["circuits"],
+        "built": {r[0]: built[r[0]] for r in rows if r[0] in built},
         "rules": {
             "sites": "Every temple, ashram, mosque, dargah, gurdwara, church, synagogue, Jain and Buddhist site, fort and palace inside "
                      "India's official boundary that has an article in the English Wikipedia, and every monument the "
@@ -63,7 +67,7 @@ def build() -> None:
             "circuits": "The members of each pilgrimage circuit as its Wikipedia article lists them, with other major "
                         "pilgrimage places (listed: true). A sacred town, confluence or hill is a 'Sacred place'. Where "
                         "tradition disputes a Jyotirlinga's place (Vaidyanath, Nageshvara), the site Wikipedia lists first "
-                        "is used. A member with no published position, or outside India's official boundary, is named "
+                        "is used, and the cards of both rivals say so. A member with no published position, or outside India's official boundary, is named "
                         "in its circuit's `unmapped` list."},
         "sites": rows})
 
@@ -85,9 +89,15 @@ def check(web_dir: Path) -> list[tuple[str, str]]:
            if not (len(r) == len(COLUMNS) and r[1] and r[2] in KINDS and isinstance(r[3], int) and r[4] in abbrs
                    and 0 <= r[5] <= w["width"] and 0 <= r[6] <= w["height"] and (r[7] is None or isinstance(r[7], str))
                    and isinstance(r[8], bool) and isinstance(r[9], list) and set(r[9]) <= circuits
-                   and isinstance(r[10], bool) and (r[10] or not r[9]))]
+                   and isinstance(r[10], bool) and (r[10] or not r[9]) and district_ok(r[11], r[4], w)
+                   and (r[12] is None or isinstance(r[12], str)))]
     if len({r[0] for r in rows}) != len(rows):
         bad.append("(ids repeat)")
+    ids = {r[0] for r in rows}
+    odd = [q for q, v in (d.get("built") or {}).items()
+           if q not in ids or len(v) != 3 or not any(v) or (v[0] is not None and not re.fullmatch(r"\d{3,4}s?|c\d{1,2}", v[0]))]
+    if odd:
+        return [("FAIL", f"heritage.json: malformed or unknown `built` entries {odd[:5]}")]
     links = [r[3] for r in rows if len(r) > 3]
     if links != sorted(links, reverse=True):  # the front end draws the first ones first
         bad.append("(not most Wikipedias first)")

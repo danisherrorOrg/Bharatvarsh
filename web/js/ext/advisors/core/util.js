@@ -5,7 +5,7 @@ export const fin = Number.isFinite;
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const ratio = (a, b) => (fin(a) && fin(b) && b !== 0 ? a / b : null);
 export const sum = (list, f = (x) => x) => list.reduce((a, x) => { const v = f(x); return fin(v) ? a + v : a; }, 0);
-export const uid = (() => { let n = 0; return (p = "adv") => `${p}-${++n}`; })();
+export const uid = (() => { let n = 0; return (p = "cn") => `${p}-${++n}`; })();
 
 export function quantile(sortedVals, q) {
   if (!sortedVals.length) return null;
@@ -189,3 +189,23 @@ export function sizeCanvas(cv, w, h) {
   c.setTransform(dpr, 0, 0, dpr, 0, 0);
   return c;
 }
+
+// --- states by code or name ---------------------------------------------------------------------------------------
+// Rows carry a state as its code ("RJ", or "MH–KA" for a city across a border). People type its name, so filters and
+// table searches read both. setStates() is called once, when the data model is built.
+let stateNames = new Map(); // code → name
+export const setStates = (list) => { stateNames = new Map((list || []).map((s) => [s.abbr, s.name])); };
+export const stateList = () => [...stateNames].map(([abbr, name]) => ({ abbr, name })).sort((a, b) => a.name.localeCompare(b.name));
+export const stateName = (abbr) => stateNames.get(abbr) || abbr;
+
+/** The codes of the states a text means: a code exactly ("rj"), else every state whose name starts with it or has a
+ *  word that does ("bihar", "pradesh"). An empty list: the text is no state. */
+export function statesMatching(text) {
+  const q = String(text || "").trim().toLowerCase();
+  if (!q) return [];
+  if (stateNames.has(q.toUpperCase())) return [q.toUpperCase()];
+  if (q.length < 3) return [];
+  return [...stateNames].filter(([, n]) => n.toLowerCase().startsWith(q) || n.toLowerCase().includes(` ${q}`)).map(([a]) => a);
+}
+/** Is a row's state text ("MH–KA") in one of the codes? */
+export const inStates = (codes, text) => String(text || "").split("–").some((a) => codes.includes(a));

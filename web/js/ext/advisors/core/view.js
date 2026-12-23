@@ -5,25 +5,25 @@ import { count3, int } from "./fmt.js";
 
 /** Append a titled section; returns its body element. opts: {title, note, kicker, collapsed, cls} */
 export function section(parent, { title, note = "", kicker = "", cls = "", open = true } = {}) {
-  const s = el("section", `adv-sec ${cls}`);
+  const s = el("section", `cn-sec ${cls}`);
   if (!open) {
-    s.innerHTML = `<details><summary><h3>${esc(title)}</h3></summary>${note ? `<p class="adv-note">${esc(note)}</p>` : ""}<div class="adv-sec-body"></div></details>`;
+    s.innerHTML = `<details><summary><h3>${esc(title)}</h3></summary>${note ? `<p class="cn-note">${esc(note)}</p>` : ""}<div class="cn-sec-body"></div></details>`;
   } else {
-    s.innerHTML = `${kicker ? `<div class="adv-kicker">${esc(kicker)}</div>` : ""}${title ? `<h3>${esc(title)}</h3>` : ""}${note ? `<p class="adv-note">${note}</p>` : ""}<div class="adv-sec-body"></div>`;
+    s.innerHTML = `${kicker ? `<div class="cn-kicker">${esc(kicker)}</div>` : ""}${title ? `<h3>${esc(title)}</h3>` : ""}${note ? `<p class="cn-note">${note}</p>` : ""}<div class="cn-sec-body"></div>`;
   }
   parent.appendChild(s);
-  return s.querySelector(".adv-sec-body");
+  return s.querySelector(".cn-sec-body");
 }
 
 /** Headline tiles: [{label, value, sub, color}] → html */
 export function tiles(items) {
-  return `<div class="adv-tiles">${items.map((t) => `<div class="adv-tile"${t.color ? ` style="--tc:${esc(t.color)}"` : ""}>
+  return `<div class="cn-tiles">${items.map((t) => `<div class="cn-tile"${t.color ? ` style="--tc:${esc(t.color)}"` : ""}>
     <span class="k">${esc(t.label)}</span><b title="${esc(t.value)}">${esc(t.value)}</b>${t.sub ? `<span class="s" title="${esc(t.sub)}">${esc(t.sub)}</span>` : ""}</div>`).join("")}</div>`;
 }
 
 /** A segmented control. options: [{value, label}] */
 export function segmented(parent, { options, value, onChange, label = "" }) {
-  const g = el("div", "adv-seg");
+  const g = el("div", "cn-seg");
   g.setAttribute("role", "group");
   if (label) g.setAttribute("aria-label", label);
   const render = () => {
@@ -44,7 +44,7 @@ export function segmented(parent, { options, value, onChange, label = "" }) {
 
 /** A labelled <select>. options: [{value, label, group?}] */
 export function selectBox(parent, { options, value, onChange, label = "", cls = "" }) {
-  const wrap = el("label", `adv-select ${cls}`);
+  const wrap = el("label", `cn-select ${cls}`);
   const groups = new Map();
   for (const o of options) {
     const g = o.group || "";
@@ -61,12 +61,12 @@ export function selectBox(parent, { options, value, onChange, label = "", cls = 
 
 /** Checkbox chips. items: [{key, label, color, icon (html), on, count}] → onChange(Set of on keys) */
 export function chips(parent, { items, onChange, label = "" }) {
-  const g = el("div", "adv-chips");
+  const g = el("div", "cn-chips");
   g.setAttribute("role", "group");
   if (label) g.setAttribute("aria-label", label);
   const on = new Set(items.filter((i) => i.on !== false).map((i) => i.key));
   const render = () => {
-    g.innerHTML = items.map((i) => `<button type="button" class="adv-chip" role="checkbox" aria-checked="${on.has(i.key)}" data-key="${esc(i.key)}" style="--cc:${esc(i.color || "#c9a45c")}">
+    g.innerHTML = items.map((i) => `<button type="button" class="cn-chip" role="checkbox" aria-checked="${on.has(i.key)}" data-key="${esc(i.key)}" style="--cc:${esc(i.color || "#c9a45c")}">
       <i aria-hidden="true"></i>${i.icon ? `<span class="ic" aria-hidden="true">${i.icon}</span>` : ""}${esc(i.label)}${i.count != null ? `<span class="n">${esc(i.count)}</span>` : ""}</button>`).join("");
   };
   render();
@@ -93,7 +93,7 @@ export function chips(parent, { items, onChange, label = "" }) {
 export function lensButton(app, lensId, label) {
   const lens = app.lensById?.get(lensId);
   if (!lens) return null;
-  const b = el("button", "adv-lensbtn");
+  const b = el("button", "cn-lensbtn");
   b.type = "button";
   const sync = () => {
     const on = app.state.lens?.id === lensId;
@@ -115,7 +115,7 @@ export function lensButton(app, lensId, label) {
  * elsewhere (the lens dock, L): when the map shows none of the options, no button is pressed.
  */
 export function mapPicker(ctx, parent, { options, value, label = "Map" }) {
-  const row = el("div", "adv-mappick");
+  const row = el("div", "cn-mappick");
   row.innerHTML = `<span class="k">${icon("layers", "▤", { size: 13 })}${esc(label)}</span>`;
   const resolve = (o) => {
     const r = o?.lens ? o.lens() : null;
@@ -146,16 +146,16 @@ export function mapPicker(ctx, parent, { options, value, label = "Map" }) {
 }
 
 /** A "Frame on map" button for a selection (handled by the advisors shell: flies to the view's highlight). */
-export const frameBtn = () => `<button type="button" class="adv-mini adv-framebtn" data-frame title="Fly the map to the selection"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/></svg>Frame on map</button>`;
+export const frameBtn = () => `<button type="button" class="cn-mini cn-framebtn" data-frame title="Fly the map to the selection"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/></svg>Frame on map</button>`;
 
 /** Sources and caveats footer. ids: source ids from sources.json; caveats: [string] */
 export function sourcesHtml(data, ids, caveats = []) {
   const list = [...new Set(ids)].map((id) => data.source(id)).filter(Boolean);
-  return `<footer class="adv-sources">
-    ${caveats.length ? `<h4>Read with care</h4><ul class="adv-caveats">${caveats.map((c) => `<li>${c}</li>`).join("")}</ul>` : ""}
+  return `<footer class="cn-sources" data-sources="${esc(list.map((s) => s.id).join(" "))}">
+    ${caveats.length ? `<h4>Read with care</h4><ul class="cn-caveats">${caveats.map((c) => `<li>${c}</li>`).join("")}</ul>` : ""}
     <h4>Sources</h4>
     <ul>${list.map((s) => `<li><b>${esc(s.title)}</b>, ${esc(s.publisher || "")}${s.vintage ? ` <span class="v">${esc(s.vintage)}</span>` : ""}</li>`).join("")}</ul>
-    <button type="button" class="adv-link" data-pedia="Sources">All sources, files and checksums in the Almanac</button>
+    <button type="button" class="cn-link" data-pedia="Sources">All sources, files and checksums in the Almanac</button>
   </footer>`;
 }
 
@@ -174,7 +174,7 @@ export function topBy(rows, f, { n = 10, asc = false, min = 0, pop = (r) => r.v.
  * Returns {show(rows, noun), hide()}; onClear runs when Clear is pressed.
  */
 export function selectionInfo(parent, onClear) {
-  const box = el("div", "adv-brushinfo");
+  const box = el("div", "cn-brushinfo");
   parent.appendChild(box);
   box.addEventListener("click", (e) => { if (e.target.closest("[data-clear]")) onClear(); });
   return {
@@ -183,7 +183,7 @@ export function selectionInfo(parent, onClear) {
       const pop = rows.reduce((a, r) => a + (r.v.population || 0), 0);
       const top = [...rows].sort((a, b) => (b.v.population || 0) - (a.v.population || 0)).slice(0, 5);
       box.innerHTML = `<b>${int(rows.length)}</b> ${esc(noun)} · ${count3(pop)} people (2011)<br><span class="sub">Largest: ${
-        top.map((r) => esc(r.level === "states" ? r.name : `${r.name}, ${r.sub}`)).join(" · ")}</span> ${frameBtn()}<button type="button" class="adv-mini" data-clear>Clear</button>`;
+        top.map((r) => esc(r.level === "states" ? r.name : `${r.name}, ${r.sub}`)).join(" · ")}</span> ${frameBtn()}<button type="button" class="cn-mini" data-clear>Clear</button>`;
     },
     hide() { box.innerHTML = ""; },
   };

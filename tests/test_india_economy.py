@@ -88,40 +88,46 @@ def square(x0, y0, x1, y1):
 
 
 class CrosswalkTest(unittest.TestCase):
-    def test_normalise_drops_slivers(self):
-        self.assertEqual(cd._normalise({1: 99, 2: 1}), {1: 1.0})
-        s = cd._normalise({1: 3, 2: 1})
-        self.assertAlmostEqual(s[1], 0.75)
-        self.assertAlmostEqual(sum(s.values()), 1.0)
-        self.assertEqual(cd._normalise({}), {})
+    HERE = [{"code": "A", "name": "Alpha", "state_code": "IN-WB"}, {"code": "N", "name": "Newtown", "state_code": "IN-WB"},
+            {"code": "B", "name": "Beta", "state_code": "IN-WB"}]
 
-    def test_split_district_conserves_people(self):
-        """An old district split in two halves: rural by area, urban toward the built-up half, never into another
-        state, each share set summing to 1."""
-        old = [{"code": "001", "state": "99", "shape": square(0, 0, 100, 50)}]
-        new = [square(0, 0, 50, 50), square(50, 0, 100, 50), square(0, 50, 100, 100)]
-        built = lambda x, y: 1.0 if x < 50 else 0.1  # noqa: E731
-        shares, cover = cd.crosswalk(old, new, ["IN-AA", "IN-AA", "IN-BB"], {"99": ["IN-AA"]}, built)
-        rural, urban = shares["001"]["rural"], shares["001"]["urban"]
-        self.assertEqual(set(rural), {0, 1})
-        self.assertAlmostEqual(sum(rural.values()), 1.0)
-        self.assertAlmostEqual(rural[0], 0.5, delta=0.05)
-        self.assertAlmostEqual(sum(urban.values()), 1.0)
-        self.assertGreater(urban[0], 0.85)
-        self.assertAlmostEqual(cover[0]["001"], 1.0, delta=0.05)
+    def place(self, areas, placed=(), published=(), lgd=None):
+        subs = {"areas": [dict(zip(("district", "code", "name", "rural", "urban", "lgd"), a)) for a in areas],
+                "placed": [dict(zip(("district_2011", "subdistrict_2011", "state", "district"), p)) for p in placed],
+                "published": [dict(zip(("state", "district", "people", "exchange_with_2011"), ("IN-WB", *p))) for p in published]}
+        return cd.place_people(subs, {"1": "A", "2": "B"}, self.HERE, lgd or {7: "N", 8: "B", 9: "A"})
 
-    def test_district_override_keeps_ladakh_apart(self):
-        """J&K's 2011 districts count only in their own successor UT: Leh and Kargil in Ladakh, the rest in Jammu
-        and Kashmir, even where a 2011 outline crosses today's line (the Kargil leak of Phase 4)."""
-        old = [{"code": "004", "state": "01", "shape": square(0, 0, 100, 50)},
-               {"code": "001", "state": "01", "shape": square(0, 0, 100, 50)}]
-        new = [square(0, 0, 70, 50), square(70, 0, 100, 50)]
-        states = ["IN-LA", "IN-JK"]
-        loose, _ = cd.crosswalk(old, new, states, cd.STATES_2011)
-        self.assertEqual(set(loose["001"]["rural"]), {0, 1})  # without the override Kupwara leaks into Ladakh
-        shares, _ = cd.crosswalk(old, new, states, cd.STATES_2011, None, cd.districts_2011(old))
-        self.assertEqual(shares["004"]["rural"], {0: 1.0})
-        self.assertEqual(shares["001"]["rural"], {1: 1.0})
+    def test_a_new_district_is_the_sum_of_its_sub_districts(self):
+        shares, match = self.place([("1", "00001", "x", 600, 100, 9), ("1", "00002", "y", 400, 0, 7), ("2", "00003", "z", 50, 0, 8)],
+                                   published=[("Newtown", 400, "")])
+        self.assertEqual(shares["1"], {"rural": {"A": 0.6, "N": 0.4}, "urban": {"A": 1.0}})
+        self.assertEqual(match, {"A": "counted", "N": "counted", "B": "census"})
+
+    def test_land_moved_between_old_districts_stays_where_the_map_has_it(self):
+        shares, match = self.place([("1", "00001", "x", 600, 0, 9), ("1", "00002", "y", 400, 0, 8), ("2", "00003", "z", 50, 0, 8)])
+        self.assertEqual((shares["1"]["rural"], match["A"], match["B"]), ({"A": 1.0}, "census", "census"))
+
+    def test_the_published_count_divides_the_towns_first(self):
+        shares, match = self.place([("1", "00001", "x", 600, 0, 9), ("1", "00002", "y", 400, 0, 7), ("1", "99999", "towns", 0, 200, None)],
+                                   published=[("Newtown", 450, "1")])
+        self.assertEqual(shares["1"], {"rural": {"A": 0.6, "N": 0.4}, "urban": {"A": 0.75, "N": 0.25}})
+        self.assertEqual(match, {"A": "counted", "N": "counted"})
+
+    def test_people_go_back_to_the_parent_too(self):
+        shares, _ = self.place([("1", "00001", "x", 600, 0, 9), ("1", "00002", "y", 300, 100, 7)], published=[("Newtown", 200, "1")])
+        self.assertEqual({k: round(600 * 0 + 900 * shares["1"]["rural"].get(k, 0) + 100 * shares["1"]["urban"].get(k, 0)) for k in "AN"}, {"A": 800, "N": 200})
+
+    def test_a_sum_that_is_not_the_published_count_is_an_estimate_and_so_is_its_parent(self):
+        for people in (300, None):
+            _, match = self.place([("1", "00001", "x", 600, 0, 9), ("1", "00002", "y", 400, 0, 7), ("2", "00003", "z", 5, 0, 8)], published=[("Newtown", people, "")])
+            self.assertEqual(match, {"A": "estimate", "N": "estimate", "B": "census"})
+
+    def test_homes_keep_ladakh_apart(self):
+        pca = {"001": {"state": "01", "name": "Kupwara"}, "004": {"state": "01", "name": "Kargil"}}
+        here = [{"code": "K", "name": "Kupwara", "state_code": "IN-JK"}, {"code": "L", "name": "Kargil", "state_code": "IN-LA"}]
+        self.assertEqual(cd.homes(pca, here), {"001": "K", "004": "L"})
+        with self.assertRaisesRegex(ValueError, "Atlantis"):
+            cd.homes({**pca, "9": {"state": "19", "name": "Atlantis"}}, here)
 
     def test_mix(self):
         a, b = {"TOT_P": 100, "P_06": 10}, {"TOT_P": 50, "P_06": None}

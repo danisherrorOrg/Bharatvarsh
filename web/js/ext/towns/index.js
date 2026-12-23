@@ -49,7 +49,7 @@ export function makeTownLayer(m, on, stateName = () => "", named = () => false) 
     },
     tooltip: (it) => tip(it.data, stateName(it.data.state)),
     find: (id) => { const t = m()?.towns.find((x) => String(x.id) === String(id)); return t ? { kind: "town", data: t } : null; },
-    card: (it) => ({ id: it.data.id, x: it.data.x, y: it.data.y }),
+    card: (it) => ({ id: it.data.id, x: it.data.x, y: it.data.y, district: it.data.district }),
     R: 16,
   };
   return layer;

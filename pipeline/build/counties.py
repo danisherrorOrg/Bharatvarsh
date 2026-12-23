@@ -1,7 +1,7 @@
 """Districts (the file keeps its US-era name counties.json): one row per district on the map, column-oriented.
 
-The 735 districts of world.json (geoBoundaries 2021), each with its Census 2011 figures carried onto today's borders
-by census_districts.py (`method` says whether they are the census's own or apportioned, ≈), the five yields (Gold
+The 735 districts of world.json (geoBoundaries 2021), each with its Census 2011 figures carried onto the borders of 2021
+by census_districts.py (`method` says whether they are the census's own or apportioned, ≈; `people_match` the same for the number of people), the five yields (Gold
 ≈: the state's GSDP shared out by population), decadal growth 2001–2011 (A-02), religion (C-01), household amenities
 (houselisting 2010, HL-06/07/08/12), four NFHS-5 (2019–21) health figures matched by name (health.py), poverty (NITI Aayog's MPI),
 matched by name (district_names.py), land-cover
@@ -27,13 +27,14 @@ from .economy import census_state_pop, jobs_from_b04, latest_gsdp, profile, shar
 from .states import projected
 
 REQUIRES = ["_world", "_census_districts", "india_boundaries", "rbi_gsdp", "population_projections", "cities.json",
-            "census2011_pca", "nfhs5_districts", "niti_mpi", "des_apy", "census2011_c16"]
+            "census2011_pca", "nfhs5_districts", "niti_mpi", "lgd", "des_apy", "census2011_c16"]
 PRODUCES = ["counties.json"]
 
 CENSUS = "census2011_pca"
 B04 = "census2011_b04"
 LAND = {  # output key → (world pct key, label, description)
-    "forest": ("forest", "Forest", "Share of the district's land under tree cover (ESA WorldCover 10; mangroves are not counted)"),
+    "forest": ("forest", "Tree cover", "Share of the district's land under trees seen by satellite, plantations and orchards included (ESA "
+               "WorldCover 10; mangroves are not counted)"),
     "crop": ("crop", "Cropland", "Share of the district's land in cropland (ESA WorldCover 40)"),
     "grass": ("grass", "Grassland", "Share of the district's land in grassland, moss or lichen (ESA WorldCover 30, 100)"),
     "developed": ("developed", "Built-up", "Share of the district's land that is built up (ESA WorldCover 50)"),
@@ -72,7 +73,8 @@ HOUSELISTING = (", share of households (institutional households excluded) in th
 # NFHS-5 figures: key → (label, unit, higher_is, description).
 HEALTH = {
     "stunting": ("Stunting", "of children under 5", "bad",
-                 "Children under 5 years who are stunted (height for age below −2 SD of the WHO standard)"),
+                 "Children under 5 too short for their age, a sign of too little food or repeated illness over years (height for age "
+                 "below −2 SD of the WHO standard)"),
     "institutional_births": ("Institutional births", "of births", "good",
                              "Births in the 5 years before the survey that took place in a health facility"),
     "clean_fuel": ("Clean cooking fuel", "of households", "good",
@@ -94,8 +96,10 @@ CROP_NOTE = (" Of the area the district reports for the crops in DES's district 
              "seasons, in its newest full year from 2017-18 to 2022-23 (crops_year). Tea, coffee and rubber are not in "
              "those statistics, and most fruit and vegetables only for some states. A district the statistics do not "
              "list has the shares of the district it was carved from, ≈ (crops_match).")
+PEOPLE = (" For a district made or changed since 2011 it is the sum of the census's sub-districts that went into it; ≈ where "
+          "one of those was divided (people_match \"estimate\").")
 APPROX = (" For a district whose borders changed since 2011 (method \"estimate\") this is the census count of its "
-          "2011 district(s) apportioned to today's borders (≈).")
+          "2011 district(s) apportioned to the borders of 2021 (≈).")
 
 
 def _field(key, label, fmt, unit, higher_is, source, description):
@@ -111,7 +115,7 @@ def fields() -> list[dict]:
         _field("state", "State", "text", None, "neutral", "india_boundaries",
                "State/UT abbreviation (the ISO 3166-2:IN code without IN-)."),
         _field("population", "Population", "int", "people", "neutral", CENSUS,
-               "People counted on 1 March 2011 (Census 2011 Primary Census Abstract)." + APPROX),
+               "People counted on 1 March 2011 (Census 2011 Primary Census Abstract)." + PEOPLE),
         _field("population_2026", "Population 2026 ≈", "int", "people", "neutral", "population_projections",
                "≈ 2011 population × the state's projected growth to 1 March 2026 (NCP/MoHFW projections); the "
                "projections are for states, so this assumes the district grew like its state."),
@@ -166,6 +170,9 @@ def fields() -> list[dict]:
                "People who are multidimensionally poor: their household is deprived in at least a third of 12 weighted "
                "indicators of health, education and living standards. NITI Aayog's MPI Progress Review 2023, from NFHS-5 "
                "(2019–21; sample estimate). Not an income measure." + BY_NAME),
+        _field("mpi_match", "Poverty figure", "text", None, "neutral", "niti_mpi",
+               "How the poverty figure was found: \"district\" (its own), \"merged\" (Bhiwani with Charkhi Dadri), \"parent\" "
+               "(the district it was carved from, ≈) or null (none)."),
         _field("employed", "Main workers", "int", "people", "neutral", CENSUS,
                "Main workers: worked six months or more in the year before the 2011 census." + APPROX),
         _field("food", "Food", "int", "workers", "neutral", CENSUS,
@@ -208,11 +215,18 @@ def fields() -> list[dict]:
                "and PoK, and districts the statistics leave out)."),
         _field("method", "Census figures", "text", None, "neutral", "census_districts",
                "\"exact\": the district is one 2011 district, the numbers are the census's own. \"estimate\": its "
-               "borders changed since 2011; counts are apportioned from the 2011 districts (rural people by area, "
-               "urban people by built-up land, ESA WorldCover). Null: no census data (Gilgit-Baltistan and "
+               "borders changed since 2011; workers, households and the rest are apportioned from the 2011 districts, the rural "
+               "ones by rural people and the urban ones by urban people. Null: no census data (Gilgit-Baltistan and "
                "Pakistan-occupied Kashmir, where the Census could not count)."),
+        _field("people_match", "2011 people", "text", None, "neutral", "census2011_subdistricts",
+               "How the number of people was found: \"census\" (the district is one 2011 district), \"counted\" (the census's "
+               "sub-districts add up to it) or \"estimate\" (a sub-district was divided and the published count is another, or "
+               "there is none; ≈). Null: no census data."),
         _field("census_2011", "2011 districts", "text", None, "neutral", "census_districts",
                "Census 2011 codes of the 2011 district(s) the figures come from, ';'-separated, biggest share first."),
+        _field("lgd", "LGD code", "text", None, "neutral", "lgd",
+               "The district's code in the government's Local Government Directory, for joining other datasets. Two codes, "
+               "';'-separated, where the map has as one a district since split (Bhiwani and Charkhi Dadri). Null: not matched."),
         _field("city", "City", "text", None, "neutral", "cities.json",
                "cities.json id of the city holding most of the people of the district's main 2011 parent district, else "
                "of the biggest city whose footprint reaches the district, or null."),
@@ -264,7 +278,13 @@ def build() -> None:
     for col, src, field in (("mpi_poor", "niti_mpi", "headcount"),):
         m = district_names.match(load_interim(src)["districts"], [bounds[c] for c in world["counties"]], parent_name)
         by_name[col] = district_names.values(m, field)
+        by_name[col.replace("_poor", "_match")] = {code: kind for code, (_, kind) in m.items()}
         print(f"    {src} match: {dict(Counter(kind for _, kind in m.values()))}")
+
+    # No parent names and no CARVED_FROM: a code belongs to the district itself, never to the one it was carved from.
+    lgd = district_names.match(load_interim("lgd")["districts"], [bounds[c] for c in world["counties"]], {})
+    if any(kind == "parent" for _, kind in lgd.values()):
+        raise ValueError("a district took its parent's LGD code")
 
     names16 = load_interim(C16)["names"]
     crops = district_crops(load_interim(CROPS), [bounds[c] for c in world["counties"]], parent_name)
@@ -344,13 +364,15 @@ def build() -> None:
             **{key: _share((hl or {}).get(k), (hl or {}).get("hh")) for key, (k, _, _) in AMENITIES.items()},
             **{key: (v / 100 if v is not None else None) for key, v in hm["values"].items()},
             "nfhs_match": hm["match"], "nfhs_district": hm["nfhs"],
+            "mpi_match": by_name["mpi_match"][code],
             "mpi_poor": None if by_name["mpi_poor"][code] is None else by_name["mpi_poor"][code] / 100,
             "employed": econ["employed"],
             **{y: econ["yields"][y] for y in ("food", "production", "science", "culture", "gold")},
             **{key: (land_sum[k][key] / land_n[k] / 100 if land_n[k] else None) for key in LAND},
             **crops[code],
-            "method": cen["method"],
+            "method": cen["method"], "people_match": cen["people_match"],
             "census_2011": ";".join(p[0] for p in cen["parents"]) or None,
+            "lgd": ";".join(str(r["lgd"]) for r in lgd[code][0]) or None,
             "city": city_of.get(code),
             "cell": cell,
         }

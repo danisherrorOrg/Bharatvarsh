@@ -20,6 +20,7 @@ from ..core.geo import MapProjection, Shape
 from ..core.hexgrid import HexGrid
 from ..core.store import load_interim, write_web
 from .cities import nearest_land
+from .sites import Sites, district_ok
 
 REQUIRES = ["_world", "india_boundaries", "wikidata_mountains", "natural_earth_regions"]
 PRODUCES = ["mountains.json"]
@@ -56,6 +57,7 @@ def axis(points: list[tuple[float, float]]) -> tuple[float, float, float]:
 def build() -> None:
     world = load_interim("_world")
     proj, grid, owner = MapProjection(**world["projection"]), HexGrid(**world["grid"]), world["owner"]
+    sites = Sites(world, cities=[])
     states = load_interim("india_boundaries")["states"]
     shapes = [(s["abbr"], Shape(s["rings"])) for s in states]
     abbr_by_code = {s["code"]: s["abbr"] for s in states}
@@ -73,8 +75,9 @@ def build() -> None:
 
     def place(p: dict) -> dict:
         x, y = proj(p["lon"], p["lat"])
+        abbr = state_at(p["lon"], p["lat"])
         return {"id": p["id"], "name": p["name"], "elev_m": p["elev_m"], "x": round(x, 2), "y": round(y, 2),
-                "state": state_at(p["lon"], p["lat"])}
+                "state": abbr, "district": sites.district_of(x, y, abbr)}
 
     wm = load_interim("wikidata_mountains")
     peaks = sorted((place(p) for p in wm["peaks"]), key=lambda p: (-p["elev_m"], p["name"]))
@@ -138,7 +141,7 @@ def check(web_dir: Path) -> list[tuple[str, str]]:
     out = []
     for key in ("peaks", "passes"):
         items = d.get(key) or []
-        bad = [p.get("name") for p in items if not (p.get("name") and p.get("state") in abbrs and on_map(p)
+        bad = [p.get("name") for p in items if not (p.get("name") and p.get("state") in abbrs and on_map(p) and district_ok(p.get("district", -1), p["state"], w)
                and (p.get("elev_m") is None or 0 < p["elev_m"] <= TALLEST_M))]
         if key == "peaks":
             bad += [p.get("name") for p in items if p.get("elev_m") is None]

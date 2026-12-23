@@ -2,7 +2,9 @@
 // advisors' (ext/advisors/core/data.js), so a number here is the same number there.
 import { esc } from "../../format.js";
 import { icon } from "../../ui/icon.js";
+import { refocus } from "../../ui/infoPanel.js";
 import { pick, placeName } from "../../i18n/index.js";
+import { aliasOf } from "../../app/aliases.js";
 
 const LEVEL = { s: "states", d: "districts", c: "cities" };
 const COLORS = ["#ffcf4d", "#6fd0ff"];
@@ -17,20 +19,33 @@ export function setup(app, { opened }) {
   el.setAttribute("role", "dialog");
   el.setAttribute("aria-label", "Compare two places");
   document.body.appendChild(el);
-  let isOpen = false, data = null, kit = null, places = null, refs = [...START], restore = null;
+  let isOpen = false, data = null, kit = null, prov = null, places = null, refs = [...START], restore = null;
 
   async function load() {
     if (data) return;
-    const [m, f] = await Promise.all([import("../advisors/core/data.js"), import("../advisors/core/fmt.js"), app.loadCounties()]);
+    const [m, f, p] = await Promise.all([import("../advisors/core/data.js"), import("../advisors/core/fmt.js"), import("../advisors/core/provenance.js"), app.loadCounties()]);
     data = m.buildData(app);
     kit = f;
+    prov = p;
     places = [];
     for (const [p, id] of Object.entries(LEVEL)) {
       for (const r of data.levels[id]?.rows || []) {
         const kind = id === "states" ? r.v.type : `${id === "cities" ? "City" : "District"}, ${r.sub}`;
-        places.push({ ref: `${p}:${r.key}`, level: data.levels[id], row: r, label: `${r.name} (${kind})`, n: norm(`${r.name} ${placeName(r.name)}`), pop: r.v.population || 0, rank: "scd".indexOf(p) });
+        places.push({ ref: `${p}:${r.key}`, level: data.levels[id], row: r, label: `${r.name} (${kind})`, n: norm(`${r.name} ${placeName(r.name)} ${r.also || ""}`), pop: r.v.population || 0, rank: "scd".indexOf(p) });
       }
     }
+  }
+  /** Two places from what was asked for: a wrong or missing one is filled by another of the same kind. */
+  function complete(next) {
+    const [a, b] = next.map((r) => (at(r) ? r : null));
+    const other = (ref) => {
+      const p = at(ref), same = places.filter((x) => x.level === p.level && x.ref !== ref);
+      if (ref.startsWith("s:")) return START.find((r) => r !== ref);
+      const near = ref.startsWith("d:") ? same.filter((x) => x.row.v.state === p.row.v.state) : [];
+      return (near.length ? near : same).reduce((m, x) => (x.pop > m.pop ? x : m)).ref;
+    };
+    if (a && b) return [a, b];
+    return a ? [a, other(a)] : b ? [other(b), b] : START;
   }
   const at = (ref) => places.find((p) => p.ref === ref) || null;
   // A state may be written by its code in a link (s:JK); its key is the short form already.
@@ -46,12 +61,18 @@ export function setup(app, { opened }) {
       .filter((r) => (r.va != null && r.va !== "") || (r.vb != null && r.vb !== ""));
     const order = (g) => { const k = GROUPS.indexOf(g); return k < 0 ? GROUPS.length : k; };
     const groups = [...new Set(rows.map((r) => r.f.group))].sort((x, y) => order(x) - order(y));
-    const cell = (f, v, w, side) => `<td class="cmp-v ${side}${v == null ? " none" : ""}"><span>${esc(kit.fmtValue(f.format, v, f.unit))}</span>${
-      w == null ? "" : `<i style="width:${(w * 100).toFixed(1)}%"></i>`}</td>`;
+    const cell = (f, v, w, side, row) => {
+      const why = prov.approxOf(f, row), year = prov.yearOf(f, row, data.nat.gdp_year);
+      return `<td class="cmp-v ${side}${v == null ? " none" : ""}"${why ? ` title="≈ ${esc(why)}"` : ""}><span>${why ? "≈ " : ""}${esc(kit.fmtValue(f.format, v, f.unit))}</span>${
+        year && v != null && perRow(f) ? ` <small>${esc(year)}</small>` : ""}${w == null ? "" : `<i style="width:${(w * 100).toFixed(1)}%"></i>`}</td>`;
+    };
+    // Crop years and state accounts can differ between the two places: then the year stands by each value.
+    const perRow = (f) => prov.yearOf(f, a.row, data.nat.gdp_year) !== prov.yearOf(f, b.row, data.nat.gdp_year);
+    const year = (f) => (perRow(f) ? "" : prov.yearOf(f, a.row, data.nat.gdp_year));
     return groups.map((g) => `<tbody><tr><th colspan="3" scope="colgroup">${esc(g)}</th></tr>${rows.filter((r) => r.f.group === g).map(({ f, va, vb }) => {
       const num = f.format !== "text" && Number.isFinite(va) && Number.isFinite(vb), max = num ? Math.max(Math.abs(va), Math.abs(vb)) : 0;
-      return `<tr title="${esc([f.unit, f.description].filter(Boolean).join(". "))}">${cell(f, va, max ? Math.abs(va) / max : null, "l")}
-        <td class="cmp-f">${esc(f.label)}</td>${cell(f, vb, max ? Math.abs(vb) / max : null, "r")}</tr>`;
+      return `<tr title="${esc([f.unit, f.description].filter(Boolean).join(". "))}">${cell(f, va, max ? Math.abs(va) / max : null, "l", a.row)}
+        <td class="cmp-f">${esc(f.label.replace(/ ≈$/, ""))}${year(f) && !f.label.includes(year(f)) ? ` <small>${esc(year(f))}</small>` : ""}</td>${cell(f, vb, max ? Math.abs(vb) / max : null, "r", b.row)}</tr>`;
     }).join("")}</tbody>`).join("");
   }
 
@@ -65,7 +86,7 @@ export function setup(app, { opened }) {
       <h2>Compare two places</h2>
       <div class="cmp-head">${box(a, 0)}<button type="button" class="icon-btn" data-swap aria-label="Swap the two places" title="Swap">⇄</button>${box(b, 1)}</div>
       <div class="cmp-body"><table>${table(a, b)}</table>
-      <p class="muted">Bars compare the two values of a row with each other. ≈ marks an estimate: a city's or district's GSDP is its state's, shared out by people. Hover a row for what it measures and when.</p></div>`;
+      <p class="muted">Bars compare the two values of a row with each other. ≈ marks an estimate: a city's or district's GSDP is its state's, shared out by people. The small year is when it was measured. Point at a row, or tap it, for what it measures.</p></div>`;
     el.querySelector(".cmp-close").onclick = close;
     el.querySelector("[data-swap]").onclick = () => set([refs[1], refs[0]]);
     el.querySelectorAll("input").forEach((i) => wire(i));
@@ -75,22 +96,24 @@ export function setup(app, { opened }) {
 
   function wire(input) {
     const k = +input.dataset.k, list = input.nextElementSibling;
-    let hits = [], sel = 0;
+    let hits = [], sel = 0, typed = false; // typed: the figures below are still the last place's
     const draw = () => {
-      list.hidden = !hits.length;
-      input.setAttribute("aria-expanded", String(!!hits.length));
-      list.innerHTML = hits.map((p, i) => `<div role="option" class="sr-item${i === sel ? " sel" : ""}" aria-selected="${i === sel}" data-i="${i}">${esc(p.label)}</div>`).join("");
+      const none = !hits.length && typed;
+      list.hidden = !hits.length && !none;
+      input.setAttribute("aria-expanded", String(!list.hidden));
+      el.classList.toggle("cmp-typing", typed);
+      list.innerHTML = none ? `<p class="muted">${/^(india|bharat|भारत)$/i.test(input.value.trim()) ? "India's own figures stand beside each state's in its panel. Pick a state, district or city here." : "No state, district or city has this name."}</p>` : hits.map((p, i) => `<div role="option" class="sr-item${i === sel ? " sel" : ""}" aria-selected="${i === sel}" data-i="${i}">${esc(p.label)}</div>`).join("");
     };
     const choose = (p) => { if (p) set(refs.map((r, i) => (i === k ? p.ref : r)), k); };
     input.addEventListener("focus", () => input.select());
-    input.addEventListener("input", () => { hits = find(input.value); sel = 0; draw(); });
+    input.addEventListener("input", () => { hits = find(input.value); sel = 0; typed = !!input.value.trim(); draw(); });
     input.addEventListener("keydown", (e) => {
       const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
       if (step && hits.length) { e.preventDefault(); sel = (sel + step + hits.length) % hits.length; draw(); }
       if (e.key === "Enter") { e.preventDefault(); choose(hits[sel]); }
-      if (e.key === "Escape" && hits.length) { e.stopPropagation(); hits = []; draw(); input.value = at(refs[k]).label; }
+      if (e.key === "Escape" && !list.hidden) { e.stopPropagation(); hits = []; typed = false; draw(); input.value = at(refs[k]).label; }
     });
-    input.addEventListener("blur", () => setTimeout(() => { if (input.isConnected) { hits = []; draw(); input.value = at(refs[k]).label; } }, 150));
+    input.addEventListener("blur", () => setTimeout(() => { if (input.isConnected) { hits = []; typed = false; draw(); input.value = at(refs[k]).label; } }, 150));
     list.addEventListener("pointerdown", (e) => { e.preventDefault(); const i = e.target.closest("[data-i]"); if (i) choose(hits[+i.dataset.i]); });
   }
 
@@ -145,14 +168,15 @@ export function setup(app, { opened }) {
     if (!data) el.innerHTML = `<p class="muted">Loading the figures…</p>`;
     await load();
     if (!isOpen) return;
-    set(next.length === 2 && next.every(at) ? next : START);
+    set(complete(next));
   }
   function close() {
     if (!isOpen) return;
     isOpen = false;
+    const had = el.contains(document.activeElement);
     el.hidden = true;
     document.body.classList.remove("cmp-on");
-    if (restore && document.contains(restore)) restore.focus();
+    if (had) refocus(restore);
     app.hash.update();
     app.requestDraw();
   }
@@ -162,9 +186,10 @@ export function setup(app, { opened }) {
   });
   return {
     open: () => {
-      // Start from what is open: a state or a city against its last partner.
-      const s = app.state, r = s.selectedCity ? `c:${s.selectedCity.id}` : s.selectedState != null ? `s:${app.w.raw.states[s.selectedState].abbr}` : null;
-      open(r && r !== refs[1] ? [r, refs[1]] : refs);
+      // Start from what is open: a state, district or city beside another of its kind.
+      const s = app.state, r = s.selectedCity ? `c:${s.selectedCity.id}` : s.selectedDistrict != null ? `d:${app.w.raw.counties[s.selectedDistrict].code}`
+        : s.selectedState != null ? `s:${app.w.raw.states[s.selectedState].abbr}` : null;
+      open(!r ? refs : r[0] === refs[1][0] && r !== refs[1] ? [r, refs[1]] : [r]); // the last partner stays only if it is of the same kind
     },
     close, get isOpen() { return isOpen; },
   };

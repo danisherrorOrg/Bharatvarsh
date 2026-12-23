@@ -1,45 +1,89 @@
 import { css } from "../color.js";
 import { compact, esc, int, money, pct, popShort, yieldCounts } from "../format.js";
 import { isCapital } from "../world.js";
-import { yieldGrid, people, industries, gdpRow, popLine, growthSpan, showPanel } from "./infoPanel.js";
+import { icon, glyph } from "./icon.js";
+import { formatLensValue } from "./lenses.js";
+import { districtFacts } from "./facts.js";
+import { whenSeen } from "./lazySection.js";
+import { yieldGrid, people, industries, gdpRow, popLine, growthSpan, showPanel, statRow } from "./infoPanel.js";
 
-// The clicked district's figures (a counties.json row object): yields, people, and how its census figures were made.
-function districtSection(d, fields, nation, names2011) {
-  const f = Object.fromEntries((fields || []).map((x) => [x.key, x]));
-  const tip = (k) => esc(f[k]?.description || "");
-  const approx = d.method === "estimate";
-  const ap = approx ? "≈ " : "";
-  const row = (k, label, v) =>
-    `<div class="stat-row" title="${tip(k)}"><span class="sl">${esc(label)}</span><span><b>${v}</b></span></div>`;
-  if (d.method == null) {
-    return `<p class="muted"><b>${esc(d.name)}</b>: no census data (the Census of India could not count here).</p>`;
-  }
-  const yields = nation.yields.map((y) => {
-    const v = d[y.key];
-    const s = y.unit === "inr" ? money(v) : compact(v);
-    return `<div class="yield-tile" title="${esc(y.label)}: ${tip(y.key)}"><div class="val" style="color:${esc(y.color)}">${
-      v != null && (y.key === "gold" || approx) ? "≈" : ""}${s}</div><div class="lbl">${esc(y.key === "gold" ? "GSDP" : y.label)}</div><div class="what">${esc(yieldCounts(y.key))}</div></div>`;
-  }).join("");
+const factRow = (r) => `<div class="stat-row" title="${esc([r.about, r.approx ? `≈ ${r.approx}` : ""].filter(Boolean).join(" "))}"><span class="sl">${esc(r.label)}${
+  r.year ? ` <small class="yr">${esc(r.year)}</small>` : ""}</span><span><b>${r.approx ? "≈ " : ""}${esc(r.value)}</b></span></div>`;
+
+/**
+ * Opens the card of a district (d: a counties.json row object): the lens that is on, its figures, what is there.
+ * ctx, beside openStatePanel's: {stateIdx, lens, lensValue ({value, own, hexes} or null), places (() → promise of [{group, total, items}]),
+ *       onState(idx), rain(el) (fills it with the forecast) or null, onPlaceEntry(entry), onRank(), onBrief(), cite()}
+ */
+export function openDistrictPanel(d, ctx) {
+  const { w, nation, districtNames2011: names2011 } = ctx;
+  const state = w.raw.states[ctx.stateIdx] || {};
+  const known = d.method != null, approx = d.method === "estimate";
   const old = (d.census_2011 || "").split(";").map((c) => names2011?.[c] || c).filter(Boolean);
   const oldText = old.slice(0, 4).join(", ") + (old.length > 4 ? ` and ${old.length - 4} more` : "");
   const how = approx
-    ? `Borders changed or drawn differently since 2011: figures apportioned from the 2011 district${old.length > 1 ? "s" : ""} ${esc(oldText)} (≈).`
-    : `The census's own figures${oldText && oldText !== d.name ? ` (2011 district: ${esc(oldText)})` : ""}.`;
-  return `<div class="cp-full"><b>${esc(d.name)}</b> district</div>
-    <div class="yield-grid">${yields}</div>
-    ${row("population", "People (2011)", ap + int(d.population))}
-    ${row("population_2026", "People 2026 ≈ (projected)", int(d.population_2026))}
-    ${row("density", "People per km²", int(d.density))}
-    ${row("literacy", "Literacy (age 7+)", pct(d.literacy))}
-    ${row("sex_ratio", "Females per 1,000 males", int(d.sex_ratio))}
-    ${row("urban", "Urban share", pct(d.urban))}
-    ${row("employed", "Main workers", ap + int(d.employed))}
-    ${row("mpi_poor", "Multidimensionally poor (2019–21)", pct(d.mpi_poor))}
-    ${d.top_languages ? row("top_languages", "Languages (mother tongue, 2011)", esc(d.top_languages.replaceAll("; ", ", "))) : ""}
-    ${d.mother_tongue && !d.top_languages?.startsWith(d.mother_tongue.replace(/ (<1|\d+)%$/, "") + " ") ? row("mother_tongue", "Main mother tongue", esc(d.mother_tongue)) : ""}
-    ${d.top_crops ? row("top_crops", `Biggest crops (${d.crops_year}${d.crops_match === "parent" ? ", parent district ≈" : ""})`, esc(d.top_crops.replaceAll("; ", ", "))) : ""}
-    <p class="muted" title="${tip("method")}">${how}</p>`;
+    ? `This district was made or changed after 2011. ${d.people_match === "counted" ? "Its people are the census's count of the sub-districts in it" : "Its people are an estimate, because a sub-district was divided (≈)"}; the workers are apportioned from the 2011 district${old.length > 1 ? "s" : ""} ${esc(oldText)} (≈).`
+    : `The workers are the census's own count${oldText && oldText !== d.name ? ` (2011 district: ${esc(oldText)})` : ""}.`;
+  const yields = nation.yields.map((y) => {
+    const v = d[y.key];
+    return `<div class="yield-tile" title="${esc(y.label)}"><div class="val" style="color:${esc(y.color)}">${
+      v != null && (y.key === "gold" || approx) ? "≈" : ""}${y.unit === "inr" ? money(v) : compact(v)}</div><div class="lbl">${esc(y.key === "gold" ? "GSDP" : y.label)}</div><div class="what">${esc(yieldCounts(y.key))}</div></div>`;
+  }).join("");
+  const lv = ctx.lens && ctx.lensValue;
+  const small = smallHtml(ctx.smallDistricts);
+  showPanel({
+    kind: "state",
+    kindLabel: "District",
+    stripe: css(w.stateColor[ctx.stateIdx] || [190, 190, 190]),
+    title: d.name,
+    sub: `<button type="button" class="chip" data-state title="Open ${esc(state.name)}">${esc(state.name)}</button>`,
+    headExtra: `${known ? `<div class="cp-pop">${icon("pop", "👥", { size: 16 })} <b>${d.people_match === "estimate" ? "≈ " : ""}${int(d.population)}</b> people (2011)</div>` : ""}
+      ${lv ? `<div class="cp-lens" title="${esc(ctx.lens.description || "")}">${glyph(ctx.lens, 16)}<span>${esc(ctx.lens.name)}</span><b>${esc(formatLensValue(ctx.lens, lv.value))}</b>${
+        lv.own ? "" : `<small>${ctx.lens.format === "category" ? "most of its hexes" : "mean of its hexes"}</small>`}</div>` : ""}`,
+    sections: known ? [
+      ...districtFacts(d, ctx.districtFields).map((g) => ({ title: esc(g.group), html: g.rows.filter((r) => r.key !== "population").map(factRow).join("") })),
+      { title: "Yields", html: `<div class="yield-grid">${yields}</div><p class="muted">${how}${d.gold != null ? " GSDP ≈ is the state's, shared out by people: no district figure is published." : ""}</p>` },
+      ctx.rain && { title: "Rain, next 7 days", html: `<div class="live-box" data-rain></div>` },
+      { title: "What is here", html: `<div data-here><p class="muted">Looking through the places on the map…</p></div>` },
+      small && { title: "Small districts", html: small },
+      { title: "More", html: `<div class="city-list">${moreButton("state", `All of ${state.name}`)}${moreButton("rank", `Rank the districts of ${state.name}`)}${moreButton("brief", "One-page brief to print")}${moreButton("cite", "Cite these figures")}</div>` },
+    ] : [{ title: "Data", html: `<p class="muted">No census data: the Census of India could not count here.</p>` }, small && { title: "Small districts", html: small }],
+    foot: `Sources: Census of India 2011 (houses: 2010), NFHS-5, NITI Aayog MPI 2023, DES crop statistics. Districts as they were in 2021: states have made new ones since.`,
+    onClose: ctx.onClose,
+    onPedia: ctx.onPedia,
+    wire(panel) {
+      wireDistricts(panel, ctx);
+      panel.querySelector("[data-state]").onclick = () => ctx.onState(ctx.stateIdx);
+      const run = { state: () => ctx.onState(ctx.stateIdx), rank: ctx.onRank, brief: ctx.onBrief, cite: ctx.onCite };
+      panel.querySelectorAll("[data-more]").forEach((b) => { b.onclick = () => run[b.dataset.more]?.(); });
+      const rain = panel.querySelector("[data-rain]");
+      whenSeen(rain, () => ctx.rain(rain));
+      const here = panel.querySelector("[data-here]");
+      whenSeen(here, () => ctx.places?.().then((groups) => {
+        if (!here.isConnected) return;
+        here.innerHTML = groups.length ? groups.map((g) => `<div class="here"><h4>${esc(g.group)} <span>${int(g.total)}</span></h4>${
+          g.items.map((e) => `<button type="button" class="chip" data-e="${esc(`${e.kind}|${e.id}`)}" title="${esc(e.sub)}">${esc(e.name)}</button>`).join("")}</div>`).join("")
+          : `<p class="muted">No place of the map's lists is in this district.</p>`;
+        const items = groups.flatMap((g) => g.items);
+        here.querySelectorAll("[data-e]").forEach((b) => { b.onclick = () => ctx.onPlaceEntry(items.find((e) => `${e.kind}|${e.id}` === b.dataset.e)); });
+      }));
+    },
+  });
 }
+const moreButton = (id, label) => `<button type="button" class="city-row" data-more="${id}"><span class="cr-name">${esc(label)}</span><span class="cr-go" aria-hidden="true">›</span></button>`;
+const smallHtml = (list) => (list?.length
+  ? `<p class="muted">Too small for a hex of their own on this map:</p><div class="city-list">${list
+      .map((s) => `<button class="city-row" data-district="${s.k}"><span class="cr-name">${esc(s.name)}</span>
+          <span class="cr-go" aria-hidden="true">›</span></button>`).join("")}</div>`
+  : "");
+const wireDistricts = (panel, ctx) => panel.querySelectorAll("[data-district]").forEach((b) => { b.onclick = () => ctx.onDistrict(+b.dataset.district); });
+
+// Poverty (NITI Aayog's own state figure), water and latrines, each beside India's.
+const stateHomes = (o, n) => [
+  o.mpi_poor != null && statRow(null, "🥣", "Multidimensionally poor (2019–21)", o.mpi_poor, n.mpi_poor, pct, false),
+  o.tap_water != null && statRow(null, "🚰", "Homes with tap water (2010)", o.tap_water, n.tap_water, pct, true),
+  o.latrine != null && statRow(null, "🚻", "Homes with a latrine (2010)", o.latrine, n.latrine, pct, true),
+].filter(Boolean).join("");
 
 // How each capital's role reads (states.json capitals[].role).
 const ROLE = { capital: "Capital", summer: "Summer capital", winter: "Winter capital", joint: "Joint capital", legislature: "Legislature" };
@@ -60,8 +104,8 @@ function capitalRows(caps) {
 /**
  * Opens the panel for state `idx` (index into world.json states / states.json).
  * ctx: {w, nation, states (states.json or null), cities, onClose, onPedia, onCity(city),
- *       district (a counties.json row object or null), districtFields, districtLoading, districtNames2011 (2011 district code → name),
- *       smallDistricts [{k, name}] (districts too small to own a hex), onDistrict(k), onPlace(x, y) (fly to a map point)}
+ *       districtFields, districtNames2011 (2011 district code → name), smallDistricts [{k, name}] (districts too small to own a hex), onDistrict(k), onPlace(x, y) (fly to a map point),
+ *       onRank(), onBrief(), onCite()}
  */
 export function openStatePanel(idx, ctx) {
   const { w, nation } = ctx;
@@ -86,14 +130,7 @@ export function openStatePanel(idx, ctx) {
         .join("")}</div>`
     : `<p class="muted">No city of 1 lakh people or more here (Census 2011).</p>`;
 
-  const district = ctx.district
-    ? districtSection(ctx.district, ctx.districtFields, nation, ctx.districtNames2011)
-    : ctx.districtLoading ? `<p class="muted">Loading district figures…</p>` : "";
-  const small = ctx.smallDistricts?.length
-    ? `<p class="muted">Too small for a hex of their own on this map:</p><div class="city-list">${ctx.smallDistricts
-        .map((s) => `<button class="city-row" data-district="${s.k}"><span class="cr-name">${esc(s.name)}</span>
-            <span class="cr-go" aria-hidden="true">›</span></button>`).join("")}</div>`
-    : "";
+  const small = smallHtml(ctx.smallDistricts);
   const caps = st.capitals || [];
   const hasEcon = st.population != null || st.yields;
   showPanel({
@@ -105,20 +142,23 @@ export function openStatePanel(idx, ctx) {
     headExtra: hasEcon ? popLine(st, growthSpan(st, n)) : "",
     sections: [
       caps.length && { title: caps.length > 1 ? "Capitals" : "Capital", html: capitalRows(caps) },
-      district && { title: "District", html: district },
       small && { title: "Small districts", html: small },
       st.yields && { title: `Yields · rank among ${count} states &amp; UTs`, html: `<div class="yield-grid">${yieldGrid(nation, st.yields, st.ranks, count, gdpCount)}</div>` },
       hasEcon && { title: "People &amp; income", html: people(st, n) + gdpRow(st) },
+      stateHomes(st, n) && { title: "Poverty and homes", html: stateHomes(st, n) },
       st.jobs && { title: "Top industries · main workers, 2011", html: industries(st, nation, 8) },
       { title: "Biggest cities", html: cityRows },
+      { title: "More", html: `<div class="city-list">${moreButton("rank", `Rank the districts of ${name}`)}${moreButton("brief", "One-page brief to print")}${moreButton("cite", "Cite these figures")}</div>` },
       !hasEcon && { title: "Data", html: `<p class="muted">State statistics are not in this data build (states.json is missing).</p>` },
     ],
-    foot: `Source: ${esc(nation.vintage)} (on today's borders)${nation.gdp_vintage ? `; GSDP: ${esc(nation.gdp_vintage)}` : ""}${
-      nation.projection_vintage ? `; projections: ${esc(nation.projection_vintage)}` : ""}. Production, Science and Culture: Census 2011 table B-04. Poverty: NITI Aayog, MPI 2023. Languages: Census 2011 table C-16. Crops: DES district crop statistics. Capitals: Wikipedia's list of state and union territory capitals. Ranks are among the ${count} states and union territories (GSDP: the ${gdpCount} that report it; 1 = largest); – = not published.`,
+    foot: `Source: ${esc(nation.vintage)} (on the borders of 2021)${nation.gdp_vintage ? `; GSDP: ${esc(nation.gdp_vintage)}` : ""}${
+      nation.projection_vintage ? `; projections: ${esc(nation.projection_vintage)}` : ""}. Production, Science and Culture: Census 2011 table B-04. Poverty: NITI Aayog, MPI 2023. Tap water and latrines: Houselisting Census 2010. Capitals: Wikipedia's list of state and union territory capitals. Ranks are among the ${count} states and union territories (GSDP: the ${gdpCount} that report it; 1 = largest); – = not published.`,
     onClose: ctx.onClose,
     onPedia: ctx.onPedia,
     wire(panel) {
-      panel.querySelectorAll("[data-district]").forEach((b) => { b.onclick = () => ctx.onDistrict(+b.dataset.district); });
+      wireDistricts(panel, ctx);
+      const run = { rank: ctx.onRank, brief: ctx.onBrief, cite: ctx.onCite };
+      panel.querySelectorAll("[data-more]").forEach((b) => { b.onclick = () => run[b.dataset.more]?.(); });
       panel.querySelectorAll("[data-capital]").forEach((b) => {
         const c = caps[+b.dataset.capital];
         const city = c.city && ctx.cities?.find((x) => x.id === c.city);

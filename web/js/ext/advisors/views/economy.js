@@ -66,7 +66,7 @@ export function mount(ctx) {
   const bubbleItems = withGdp.map((r) => ({ key: r.key, x: r.o.label.x, y: r.o.label.y, value: r.v.gdp, color: incColor(r.v.pc_nsdp), row: r }));
   bubbles.set(bubbleItems, { vMax: gMax });
   const showBubbles = document.createElement("label");
-  showBubbles.className = "adv-check";
+  showBubbles.className = "cn-check";
   showBubbles.innerHTML = `<input type="checkbox" checked> Show GSDP circles`;
   showBubbles.querySelector("input").addEventListener("change", (e) => bubbles.set(e.target.checked ? bubbleItems : [], { vMax: gMax }));
   sBody.appendChild(showBubbles);
@@ -83,14 +83,14 @@ export function mount(ctx) {
     onHover: (r) => { link.hover(r ? rowsHighlight(states, [r]) : null); bubbles.setHot(r ? r.key : null); scatter.setHot(r ? r.key : null); },
     onClick: (r) => states.focus(r),
   });
-  if (none.length) sBody.insertAdjacentHTML("beforeend", `<p class="adv-note">RBI publishes no GSDP for: ${esc(none.join("; "))}.</p>`);
+  if (none.length) sBody.insertAdjacentHTML("beforeend", `<p class="cn-note">RBI publishes no GSDP for: ${esc(none.join("; "))}.</p>`);
 
   // --- specialisation -------------------------------------------------------------------------------------------
   const specBody = section(el, { title: "Who specialises in what", note: `Location quotient (LQ): the industry's share of a city's main workers ÷ its share of India's. ×2 means twice as concentrated as the country. Cities of ${count3(CITY_MIN)}+ people; the 15 most specialised are outlined on the map.` });
   let industry = industries.includes(params.industry) ? params.industry : "manufacturing";
   const indSel = selectBox(specBody, { label: "Industry", value: industry, options: industries.map((k) => ({ value: k, label: indName(k) })), onChange: (v) => setIndustry(v) });
   const specInfo = document.createElement("p");
-  specInfo.className = "adv-note";
+  specInfo.className = "cn-note";
   specBody.appendChild(specInfo);
   const big = cities.rows.filter((r) => (r.v.population || 0) >= CITY_MIN);
   const specCols = (maxLq) => [

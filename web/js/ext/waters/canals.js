@@ -151,7 +151,7 @@ export function makeCanalLayers(m, on, stateName = () => "") {
         f.height_m != null ? `${int(f.height_m)} m high` : muted("Height not known"), muted("© OpenStreetMap contributors")].join("<br>");
     },
     find: (id) => { const f = m()?.falls.find((x) => x.id === id); return f ? { kind: "waterfall", data: f } : null; },
-    card: (it) => ({ id: it.data.id, x: it.data.x, y: it.data.y, wikidata: it.data.wikidata }),
+    card: (it) => ({ id: it.data.id, x: it.data.x, y: it.data.y, district: it.data.district, wikidata: it.data.wikidata }),
     R: 16,
   };
   return [canals, falls];

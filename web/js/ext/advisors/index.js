@@ -79,35 +79,35 @@ export function install(app) {
   // --- dock shell -------------------------------------------------------------------------------------------------
   function shell() {
     dock = app.ui.dock("left", { width: dockW(), label: "Advisors" });
-    if (dock.querySelector(".adv-root")) return dock.querySelector(".adv-root");
+    if (dock.querySelector(".cn-root")) return dock.querySelector(".cn-root");
     dock.innerHTML = "";
-    dock.classList.add("adv-dock");
-    const root = el("div", "adv-root");
+    dock.classList.add("cn-dock");
+    const root = el("div", "cn-root");
     root.innerHTML = `
-      <div class="adv-grip" aria-hidden="true"></div>
-      <header class="adv-head">
-        <button type="button" class="adv-council-btn" data-adv="council" title="All advisors">${icon("g-people", "👥", { size: 14 })}<span>Council</span></button>
-        <nav class="adv-tabs" role="tablist" aria-label="Advisors">${ADVISORS.map((a) => `<button type="button" role="tab" data-adv="${a.id}" aria-selected="false" title="${esc(`${a.name}: ${a.role}`)}" style="--adv:${a.color}">${emblem(a, 30)}<span class="sr-only">${esc(a.name)}</span></button>`).join("")}</nav>
-        <button type="button" class="icon-btn adv-close" aria-label="Close the advisors (Esc)" title="Close (Esc)">${icon("close", "✕", { size: 12 })}</button>
+      <div class="cn-grip" aria-hidden="true"></div>
+      <header class="cn-head">
+        <button type="button" class="cn-council-btn" data-advisor="council" title="All advisors">${icon("g-people", "👥", { size: 14 })}<span>Council</span></button>
+        <nav class="cn-tabs" role="tablist" aria-label="Advisors">${ADVISORS.map((a) => `<button type="button" role="tab" data-advisor="${a.id}" aria-selected="false" title="${esc(`${a.name}: ${a.role}`)}" style="--adv:${a.color}">${emblem(a, 30)}<span class="sr-only">${esc(a.name)}</span></button>`).join("")}</nav>
+        <button type="button" class="icon-btn cn-close" aria-label="Close the advisors (Esc)" title="Close (Esc)">${icon("close", "✕", { size: 12 })}</button>
       </header>
-      <div class="adv-main" tabindex="-1"></div>`;
+      <div class="cn-main" tabindex="-1"></div>`;
     dock.appendChild(root);
     root.addEventListener("click", (e) => {
       const t = e.target.closest("button");
       if (!t) return;
-      if (t.classList.contains("adv-close")) return app.setMode(null);
-      if (t.dataset.adv) return switchTo(t.dataset.adv === "council" ? null : t.dataset.adv);
+      if (t.classList.contains("cn-close")) return app.setMode(null);
+      if (t.dataset.advisor) return switchTo(t.dataset.advisor === "council" ? null : t.dataset.advisor);
       if (t.dataset.pedia) return app.pedia?.open?.(t.dataset.pedia);
       if (t.hasAttribute("data-frame")) return link.frame() || frameNation(app);
     });
-    root.querySelector(".adv-tabs").addEventListener("keydown", (e) => {
+    root.querySelector(".cn-tabs").addEventListener("keydown", (e) => {
       if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
-      const tabs = [...root.querySelectorAll(".adv-tabs [role=tab]")];
+      const tabs = [...root.querySelectorAll(".cn-tabs [role=tab]")];
       let i = tabs.indexOf(document.activeElement);
       i = e.key === "Home" ? 0 : e.key === "End" ? tabs.length - 1 : (i + (e.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length;
       e.preventDefault();
       tabs[i].focus();
-      switchTo(tabs[i].dataset.adv);
+      switchTo(tabs[i].dataset.advisor);
     });
     return root;
   }
@@ -141,12 +141,12 @@ export function install(app) {
     current = adv ? adv.id : "council";
     if (adv) lastId = adv.id;
     root.style.setProperty("--adv", adv?.color || "#c9a45c");
-    root.querySelectorAll(".adv-tabs [role=tab]").forEach((b) => {
-      const on = b.dataset.adv === current;
+    root.querySelectorAll(".cn-tabs [role=tab]").forEach((b) => {
+      const on = b.dataset.advisor === current;
       b.setAttribute("aria-selected", String(on));
-      b.tabIndex = on || (!adv && b === root.querySelector(".adv-tabs [role=tab]")) ? 0 : -1;
+      b.tabIndex = on || (!adv && b === root.querySelector(".cn-tabs [role=tab]")) ? 0 : -1;
     });
-    root.querySelector(".adv-council-btn").setAttribute("aria-pressed", String(!adv));
+    root.querySelector(".cn-council-btn").setAttribute("aria-pressed", String(!adv));
     teardownView();
     // Every advisor is national in scope: frame the whole country beside the dock when one opens (or the council
     // first appears), not when the same advisor is re-shown with new parameters.
@@ -154,35 +154,36 @@ export function install(app) {
       framedFor = current;
       requestAnimationFrame(() => { if (my === token && app.mode === "advisor") frameNation(app); });
     }
-    const main = root.querySelector(".adv-main");
+    const main = root.querySelector(".cn-main");
     main.scrollTop = 0;
     dock.scrollTop = 0;
     if (!adv) {
       main.innerHTML = councilHtml();
-      main.querySelectorAll(".adv-card").forEach((c) => c.addEventListener("click", () => switchTo(c.dataset.adv)));
+      main.querySelectorAll(".cn-card").forEach((c) => c.addEventListener("click", () => switchTo(c.dataset.advisor)));
       return;
     }
-    main.innerHTML = `${titleHtml(adv)}<div class="adv-body"><div class="adv-loading">The ${esc(adv.role.toLowerCase())} is gathering the figures…</div></div>`;
+    main.innerHTML = `${titleHtml(adv)}<div class="cn-body"><div class="cn-loading">The ${esc(adv.role.toLowerCase())} is gathering the figures…</div></div>`;
     let mod;
     try {
       [mod] = await Promise.all([adv.load(), ensureData()]);
     } catch (err) {
       console.error(err);
-      if (my === token) main.querySelector(".adv-body").innerHTML = `<p class="adv-empty pad">This advisor could not load (${esc(err.message || err)}).</p>`;
+      if (my === token) main.querySelector(".cn-body").innerHTML = `<p class="cn-empty pad">This advisor could not be loaded. <button type="button" class="btn" data-again>Retry</button></p>`;
+      main.querySelector("[data-again]")?.addEventListener("click", () => show(id, params));
       return;
     }
     if (my !== token || app.mode !== "advisor") return;
-    const body = main.querySelector(".adv-body");
+    const body = main.querySelector(".cn-body");
     // The loading line stays while an advisor that awaits its own files mounts; it is removed once the view is up.
-    const loading = body.querySelector(".adv-loading");
+    const loading = body.querySelector(".cn-loading");
     body.replaceChildren(...(loading ? [loading] : []));
     const a = { adv, api: null, cleanup: [], bubbles: [], token: my };
     active = a;
     const ctx = {
-      app, data, el: body, link, tip, params: params || {}, advisor: adv,
+      app, data, el: body, link, tip, params: { ...(adv.id === "explorer" && setup ? { setup } : {}), ...params }, advisor: adv,
       on(name, fn) { const off = app.on(name, fn); a.cleanup.push(off); return off; },
       bubbles(id, opts = {}) {
-        const b = createBubbles(app, `adv-${adv.id}-${id}`, opts);
+        const b = createBubbles(app, `cn-${adv.id}-${id}`, opts);
         b.handlers = opts;
         a.bubbles.push(b);
         return b;
@@ -216,10 +217,11 @@ export function install(app) {
       a.api = (await mod.mount(ctx)) || {};
     } catch (err) {
       console.error(`advisor "${adv.id}" failed`, err);
-      body.insertAdjacentHTML("beforeend", `<p class="adv-empty pad">Something went wrong drawing this advisor.</p>`);
+      body.insertAdjacentHTML("beforeend", `<p class="cn-empty pad">Something went wrong drawing this advisor.</p>`);
       a.api = {};
     }
     loading?.remove();
+    if (adv.id === "explorer") { setup = null; app.hash.update(); }
     // The view may have been switched away while it awaited its files: undo what it registered.
     if (active !== a) {
       try { a.api?.destroy?.(); } catch (err) { console.error(err); }
@@ -235,18 +237,18 @@ export function install(app) {
   }
 
   function titleHtml(adv) {
-    return `<div class="adv-title" style="--adv:${adv.color}">
+    return `<div class="cn-title" style="--adv:${adv.color}">
       ${emblem(adv, 64)}
-      <div class="adv-titles"><div class="adv-kind">${esc(adv.role)}</div><h2>${esc(adv.name)}</h2><p>${esc(adv.blurb)}</p></div>
+      <div class="cn-titles"><div class="cn-kind">${esc(adv.role)}</div><h2>${esc(adv.name)}</h2><p>${esc(adv.blurb)}</p></div>
     </div>`;
   }
 
   function councilHtml() {
-    return `<div class="adv-title council"><div class="adv-titles"><div class="adv-kind">Your council</div><h2>Advisors</h2>
+    return `<div class="cn-title council"><div class="cn-titles"><div class="cn-kind">Your council</div><h2>Advisors</h2>
       <p>Each advisor opens a dashboard on one part of the real economy. Hover anything to see it on the map; hover the map to find it in the charts; click to drill in.</p></div></div>
-      ${COUNCIL.map((g) => `<h4 class="adv-council-h">${esc(g.label)}</h4><div class="adv-council">${g.ids.map((id) => byId.get(id)).filter(Boolean).map((a) => `<button type="button" class="adv-card" data-adv="${a.id}" style="--adv:${a.color}">
+      ${COUNCIL.map((g) => `<h4 class="cn-council-h">${esc(g.label)}</h4><div class="cn-council">${g.ids.map((id) => byId.get(id)).filter(Boolean).map((a) => `<button type="button" class="cn-card" data-advisor="${a.id}" style="--adv:${a.color}">
         ${emblem(a, 48)}<span class="t"><span class="r">${esc(a.role)}</span><b>${esc(a.name)}</b><span class="d">${esc(a.blurb)}</span></span></button>`).join("")}</div>`).join("")}
-      <p class="adv-note pad">All figures are public data: the Census of India 2011, RBI state GDP, NFHS-5, ESA WorldCover, Natural Earth, WRI power plants, the Coal Directory, PPAC, MoPSW port and AAI airport traffic, UNESCO, NIRF, IBTrACS and USGS. Each dashboard lists its sources and caveats at the bottom.</p>`;
+      <p class="cn-note pad">All figures are public data: the Census of India 2011, RBI state GDP, NFHS-5, ESA WorldCover, Natural Earth, WRI power plants, the Coal Directory, PPAC, MoPSW port and AAI airport traffic, UNESCO, NIRF, IBTrACS and USGS. Each dashboard lists its sources and caveats at the bottom.</p>`;
   }
 
   // --- map → dashboard --------------------------------------------------------------------------------------------
@@ -290,6 +292,7 @@ export function install(app) {
       // Remember where the camera was when the advisors opened (not on a switch between advisors), to fly back on exit.
       if (!pendingTeardown && !current) prevCam = { x: app.cam.x, y: app.cam.y, scale: app.cam.scale };
       pendingTeardown = false;
+      if (app.isMobile()) app.clearSelection(); // the card of a place would lie over the advisor
       show(params?.id && byId.has(params.id) ? params.id : null, params);
     },
     exit() {
@@ -311,11 +314,11 @@ export function install(app) {
           else { app.cam.flyTo(p.x, p.y, p.scale, 650); app.requestDraw(); }
         }
         // Leave the left dock alone if another mode has already put its own content there.
-        const d = dock, root = d?.querySelector(".adv-root");
+        const d = dock, root = d?.querySelector(".cn-root");
         dock = null;
         if (!d || !root) return;
         root.remove();
-        d.classList.remove("adv-dock");
+        d.classList.remove("cn-dock");
         if (!d.children.length) app.ui.undock("left");
       });
     },
@@ -335,5 +338,19 @@ export function install(app) {
     },
   });
 
-  app.advisors = { list: ADVISORS, open: (id, params) => switchTo(id, params), get current() { return current; }, data: () => data, ensureData };
+  // The Explorer's own table (level, columns, filters, sort, search), so a link shows the same one.
+  let setup = null; // from a link, until the Explorer has opened
+  app.hash.register("table", {
+    get: () => (current === "explorer" && app.mode === "advisor" ? active?.api?.setup?.() ?? setup : null),
+    set(v) {
+      if (active?.api?.applySetup) { if (v) active.api.applySetup(v); } else setup = v;
+    },
+  });
+  /** For "Cite this view": what the open advisor shows, and its sources; null when none is open. */
+  const cite = () => {
+    if (app.mode !== "advisor" || !active) return null;
+    return active.api?.cite?.() || { what: `${active.adv.name}: advisor's dashboard`, sources: (dock?.querySelector("[data-sources]")?.dataset.sources || "").split(" ").filter(Boolean) };
+  };
+
+  app.advisors = { cite, list: ADVISORS, open: (id, params) => switchTo(id, params), get current() { return current; }, data: () => data, ensureData };
 }

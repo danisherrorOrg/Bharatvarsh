@@ -24,7 +24,7 @@ export async function mount(ctx) {
 
   // --- the map: growth by default, so the map tells the same story as the first chart ---------------------------
   const mapRow = document.createElement("div");
-  mapRow.className = "adv-sec adv-mapsec";
+  mapRow.className = "cn-sec cn-mapsec";
   el.appendChild(mapRow);
   let gLevel = districts ? "districts" : "states";
   const picker = mapPicker(ctx, mapRow, {
@@ -56,9 +56,9 @@ export async function mount(ctx) {
     const max = Math.max(...[...fast, ...slow].map((x) => Math.abs(x.v)));
     const mk = (list) => list.map((x) => ({ key: x.r.key, label: x.r.name, sub: gLevel === "states" ? "" : x.r.sub, value: x.v, text: `${x.r.v.method === "estimate" ? "≈ " : ""}${signedPct(x.v)}`, tone: x.v >= 0 ? "good" : "bad", row: x.r }));
     const opts = { diverging: true, max, onHover: (r) => link.hover(r ? rowsHighlight(lv, [r.row]) : null), onClick: (r) => lv.focus(r.row) };
-    gHost.insertAdjacentHTML("beforeend", `<h4 class="adv-h4">Fastest growing</h4>`);
+    gHost.insertAdjacentHTML("beforeend", `<h4 class="cn-h4">Fastest growing</h4>`);
     barList(gHost, { ...opts, rows: mk(fast), ariaLabel: "Fastest growing" });
-    gHost.insertAdjacentHTML("beforeend", `<h4 class="adv-h4">${slow.every((x) => x.v < 0) ? "Shrinking" : "Slowest growing"}</h4>`);
+    gHost.insertAdjacentHTML("beforeend", `<h4 class="cn-h4">${slow.every((x) => x.v < 0) ? "Shrinking" : "Slowest growing"}</h4>`);
     barList(gHost, { ...opts, rows: mk(slow), ariaLabel: "Slowest growing" });
   }
   drawGrowth();
@@ -70,9 +70,9 @@ export async function mount(ctx) {
     const old = topBy(aged, (r) => r.v.cz_median_age, { n: 7, min: AGE_CITY_MIN }), young = topBy(aged, (r) => r.v.cz_median_age, { n: 7, min: AGE_CITY_MIN, asc: true });
     const mk = (list) => list.map((x) => ({ key: x.r.key, label: x.r.name, sub: x.r.sub, value: x.v, text: `${x.v.toFixed(1)} yrs`, row: x.r }));
     const opts = { max: 40, onHover: (r) => link.hover(r ? rowsHighlight(cities, [r.row]) : null), onClick: (r) => cities.focus(r.row) };
-    aBody.insertAdjacentHTML("beforeend", `<h4 class="adv-h4">Oldest</h4>`);
+    aBody.insertAdjacentHTML("beforeend", `<h4 class="cn-h4">Oldest</h4>`);
     barList(aBody, { ...opts, rows: mk(old), ariaLabel: "Oldest cities" });
-    aBody.insertAdjacentHTML("beforeend", `<h4 class="adv-h4">Youngest</h4>`);
+    aBody.insertAdjacentHTML("beforeend", `<h4 class="cn-h4">Youngest</h4>`);
     barList(aBody, { ...opts, rows: mk(young), ariaLabel: "Youngest cities" });
   }
 
@@ -82,14 +82,14 @@ export async function mount(ctx) {
   ];
   const sources = ["census2011_pca", "census2011_a02", "population_projections", "census2011_cities"];
   if (!districts) {
-    el.insertAdjacentHTML("beforeend", `<p class="adv-empty pad">The district file is not built, so the district charts are missing.</p>${sourcesHtml(data, sources, caveats)}`);
+    el.insertAdjacentHTML("beforeend", `<p class="cn-empty pad">The district file is not built, so the district charts are missing.</p>${sourcesHtml(data, sources, caveats)}`);
     return {};
   }
 
   // --- density --------------------------------------------------------------------------------------------------
   const dBody = section(el, { title: "How crowded", note: "Districts by residents per km² (log scale). Switch to <i>people</i> to weight each district by its population. Hover a bar to see those districts; click to keep them outlined." });
   const dCtl = document.createElement("div");
-  dCtl.className = "adv-row";
+  dCtl.className = "cn-row";
   dBody.appendChild(dCtl);
   let weighted = false, pinnedBin = null, hist = null;
   segmented(dCtl, { label: "Count", value: "districts", options: [{ value: "districts", label: "Districts" }, { value: "people", label: "People" }], onChange: (v) => { weighted = v === "people"; drawHist(); } });

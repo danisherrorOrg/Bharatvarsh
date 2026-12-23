@@ -5,6 +5,7 @@
 //   site: [layer, id], at: [x, y, css px per km] | home: true | state: "TN", lens, lens2, layers: [switches], circuit}
 import { esc, int } from "../../format.js";
 import { icon } from "../../ui/icon.js";
+import { refocus } from "../../ui/infoPanel.js";
 import { lang, pick, placeName } from "../../i18n/index.js";
 
 const p = (en, hi) => [en, hi];
@@ -44,9 +45,6 @@ export const STORIES = [
       { t: p("Tamil Nadu waits", "तमिलनाडु का इंतज़ार"), at: [1450, 3000, 0.6], lens: "monsoon", layers: [],
         text: (h) => p(`Tamil Nadu gets only about ${h.pct(h.mean("monsoon", "TN"))} of its rain in those months. Most of it comes later, with the north-east monsoon of October to December.`,
           `तमिलनाडु में इन महीनों में केवल लगभग ${h.pct(h.mean("monsoon", "TN"))} बारिश होती है। ज़्यादातर बाद में, अक्टूबर से दिसंबर के उत्तर-पूर्वी मानसून में आती है।`) },
-      { t: p("When it fails", "जब मानसून चूक जाता है"), home: true, lens: "droughts", layers: [],
-        text: (h) => p(`Dry years from 1976 to 2025, with at least a quarter less rain than usual: about ${h.one(h.mean("droughts", "GJ"))} in Gujarat, about ${h.one(h.mean("droughts", "WB"))} in West Bengal.`,
-          `1976 से 2025 के सूखे साल, जब सामान्य से कम से कम एक चौथाई कम बारिश हुई: गुजरात में लगभग ${h.one(h.mean("droughts", "GJ"))}, पश्चिम बंगाल में लगभग ${h.one(h.mean("droughts", "WB"))}।`) },
     ],
   },
   {
@@ -71,10 +69,26 @@ export const STORIES = [
         text: p("Twelve temples of Shiva, spread from the Himalaya to the southern tip. Only they are shown now, each with a gold ring.", "शिव के बारह मंदिर, हिमालय से दक्षिणी छोर तक फैले हुए। अभी केवल वही दिखाए गए हैं, हर एक सुनहरे घेरे के साथ।") },
       { t: p("Somnath", "सोमनाथ"), site: ["heritage", "Q1143887"], at: [618, 1924, 3.5], layers: ["heritage"],
         text: p("Somnath stands on the shore of the Arabian Sea in Gujarat. It is traditionally counted as the first of the twelve.", "सोमनाथ गुजरात में अरब सागर के तट पर है। परंपरा में इसे बारह में पहला गिना जाता है।") },
+      { t: p("Nageshvara", "नागेश्वर"), site: ["heritage", "Q1089275"], at: [496, 1752, 3.5], layers: ["heritage"],
+        text: p("Nageshvara is near Dwarka in Gujarat. Aundha Nagnath in Maharashtra is also held to be this shrine; the map follows the list on Wikipedia.", "नागेश्वर गुजरात में द्वारका के पास है। महाराष्ट्र के औंढा नागनाथ को भी यही ज्योतिर्लिंग माना जाता है; नक्शा विकिपीडिया की सूची के अनुसार है।") },
+      { t: p("Mahakaleshwar", "महाकालेश्वर"), site: ["heritage", "Q2721992"], at: [1179, 1696, 4], layers: ["heritage"],
+        text: p("Mahakaleshwar is in Ujjain, Madhya Pradesh, one of the seven sacred cities.", "महाकालेश्वर मध्य प्रदेश के उज्जैन में है, जो सात पवित्र नगरियों में से एक है।") },
+      { t: p("Omkareshwar", "ओंकारेश्वर"), site: ["heritage", "Q1093334"], at: [1214, 1802, 4], layers: ["heritage", "waters"],
+        text: p("Omkareshwar stands on an island in the Narmada, south of Indore.", "ओंकारेश्वर इंदौर के दक्षिण में नर्मदा के एक द्वीप पर है।") },
       { t: p("Kedarnath", "केदारनाथ"), site: ["heritage", "Q866014"], at: [1528, 864, 4], layers: ["heritage", "mountains"],
         text: p("Kedarnath is the highest and the farthest north. Snow closes it for the winter.", "केदारनाथ सबसे ऊंचाई पर और सबसे उत्तर में है। सर्दियों में बर्फ़ के कारण यह बंद रहता है।") },
       { t: p("Kashi Vishwanath", "काशी विश्वनाथ"), site: ["heritage", "Q3675"], at: [1911, 1469, 4], layers: ["heritage", "waters"],
         text: p("Kashi Vishwanath is in Varanasi, on the bank of the Ganga.", "काशी विश्वनाथ वाराणसी में गंगा के तट पर है।") },
+      { t: p("Vaidyanath", "वैद्यनाथ"), site: ["heritage", "Q1089897"], at: [2283, 1554, 3.5], layers: ["heritage"],
+        text: p("Vaidyanath is at Deoghar in Jharkhand, the farthest east. The Vaijnath temple at Parli in Maharashtra is also held to be this shrine.", "वैद्यनाथ झारखंड के देवघर में है, सबसे पूर्व में। महाराष्ट्र के परली के वैजनाथ मंदिर को भी यही ज्योतिर्लिंग माना जाता है।") },
+      { t: p("Grishneshwar", "घृष्णेश्वर"), site: ["heritage", "Q1092799"], at: [1104, 2047, 4], layers: ["heritage"],
+        text: p("Grishneshwar, in Maharashtra, is a short walk from the caves of Ellora.", "महाराष्ट्र का घृष्णेश्वर एलोरा की गुफाओं के पास ही है।") },
+      { t: p("Trimbakeshwar", "त्र्यंबकेश्वर"), site: ["heritage", "Q2426825"], at: [934, 2050, 4], layers: ["heritage", "waters"],
+        text: p("Trimbakeshwar is near Nashik, where the Godavari begins.", "त्र्यंबकेश्वर नासिक के पास है, जहां से गोदावरी निकलती है।") },
+      { t: p("Bhimashankar", "भीमाशंकर"), site: ["heritage", "Q1093326"], at: [930, 2147, 4], layers: ["heritage"],
+        text: p("Bhimashankar is in the forested hills of the Western Ghats, north-west of Pune.", "भीमाशंकर पुणे के उत्तर-पश्चिम में पश्चिमी घाट की जंगली पहाड़ियों में है।") },
+      { t: p("Mallikarjuna", "मल्लिकार्जुन"), site: ["heritage", "Q2767976"], at: [1478, 2502, 3.5], layers: ["heritage", "waters"],
+        text: p("Mallikarjuna is at Srisailam in Andhra Pradesh, above the gorge of the Krishna.", "मल्लिकार्जुन आंध्र प्रदेश के श्रीशैलम में है, कृष्णा नदी की घाटी के ऊपर।") },
       { t: p("Rameswaram", "रामेश्वरम"), site: ["heritage", "Q14565670"], at: [1514, 3258, 3.5], layers: ["heritage"],
         text: p("Ramanathaswamy at Rameswaram, on an island off Tamil Nadu, is the farthest south.", "तमिलनाडु के पास एक द्वीप पर रामेश्वरम का रामनाथस्वामी मंदिर सबसे दक्षिण में है।") },
     ],
@@ -178,11 +192,12 @@ export function setup(app, { opened }) {
     el.hidden = false;
     document.body.classList.add("guide-on");
   }
-  function open() { show(); list(); }
+  function open() { show(); app.clearSelection(); list(); } // an open card would cover the list on a phone
   function close() {
     if (!isOpen) return;
     isOpen = false;
     token++;
+    if (el.contains(document.activeElement)) refocus(document.getElementById("btn-explore"));
     el.hidden = true;
     story = null;
     document.body.classList.remove("guide-on");

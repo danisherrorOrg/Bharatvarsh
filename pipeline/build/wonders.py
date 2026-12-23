@@ -99,9 +99,11 @@ def _at(sites: Sites, state_of: StateOf, lon: float, lat: float) -> dict | None:
     cell = sites.locate(x, y, SITE_RINGS)
     if cell < 0:
         return None
+    own = sites.where(cell)
+    district = sites.district_of(x, y, own["state"])  # of the true point, before it moves to a hex's centre
     if cell != sites.land_cell(x, y, SITE_RINGS):  # moved to its own state's hex: x/y must fall in the cell it names
         x, y = sites.grid.center(*sites.grid.col_row(cell))
-    return {"x": round(x, 1), "y": round(y, 1), "cell": cell, **sites.where(cell)}
+    return {"x": round(x, 1), "y": round(y, 1), "cell": cell, **own, "district": district}
 
 
 def heritage(sites: Sites, state_of: StateOf, whc: dict) -> tuple[list[dict], list[str]]:

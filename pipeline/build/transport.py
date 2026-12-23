@@ -23,7 +23,7 @@ from pathlib import Path
 
 from ..core.paths import WEB_DATA
 from ..core.store import load_interim, load_interim_payload, write_web
-from .sites import Sites
+from .sites import Sites, district_ok
 from .waters import _line_ok, coded
 
 REQUIRES = ["_world", "india_boundaries", "wikidata_stations", "osm_transport", "infrastructure.json"]
@@ -34,7 +34,7 @@ STATION_KM = 1.0
 MAJOR_KM = 8.0
 HARBOUR_KINDS = ("port", "harbour", "fishing")
 METRO_KINDS = ("subway", "light_rail", "monorail")
-STATION_COLUMNS = ["id", "name", "code", "sitelinks", "state", "x", "y"]
+STATION_COLUMNS = ["id", "name", "code", "sitelinks", "state", "x", "y", "district"]
 
 
 def _seg_dist(px, py, ax, ay, bx, by) -> float:
@@ -61,7 +61,7 @@ def build() -> None:
         x, y = proj(s["lon"], s["lat"])
         abbr = state_at(x, y)
         if abbr:
-            stations.append([s["id"], s["name"], s["code"], s["sitelinks"], abbr, round(x, 2), round(y, 2)])
+            stations.append([s["id"], s["name"], s["code"], s["sitelinks"], abbr, round(x, 2), round(y, 2), sites.district_of(x, y, abbr)])
 
     # Metro systems.
     osm = load_interim_payload("osm_transport")
@@ -121,7 +121,7 @@ def build() -> None:
             dropped.append(f"{h['name']} ({near})")
             continue
         harbours.append({"id": h["id"], "name": h["name"], "kind": h["kind"], "x": round(x, 2), "y": round(y, 2), "state": abbr,
-                         "wikidata": h["wikidata"]})
+                         "wikidata": h["wikidata"], "district": sites.district_of(x, y, abbr)})
     harbours.sort(key=lambda h: (HARBOUR_KINDS.index(h["kind"]), h["name"]))
 
     print(f"    {len(stations)} stations; {len(metros)} metro systems ({sum(len(m['lines']) for m in metros)} lines, "
@@ -156,7 +156,7 @@ def check(web_dir: Path) -> list[tuple[str, str]]:
     out = []
     rows = d.get("stations") or []
     bad = [r[0] for r in rows if not (len(r) == len(STATION_COLUMNS) and r[1] and r[2] and isinstance(r[3], int) and r[3] > 0
-                                      and r[4] in abbrs and on_map(r[5], r[6]))]
+                                      and r[4] in abbrs and on_map(r[5], r[6]) and district_ok(r[7], r[4], w))]
     if [r[3] for r in rows] != sorted((r[3] for r in rows), reverse=True):
         bad.append("(not most Wikipedias first)")
     if len({r[0] for r in rows}) != len(rows):
@@ -177,7 +177,7 @@ def check(web_dir: Path) -> list[tuple[str, str]]:
                              f"{sum(len(m['stations']) for m in metros)} stations"))
     hs = d.get("harbours") or []
     bad = [h.get("id") for h in hs if not (h.get("name") and h.get("kind") in HARBOUR_KINDS and h.get("state") in abbrs
-                                         and on_map(h["x"], h["y"]))]
+                                         and on_map(h["x"], h["y"]) and district_ok(h.get("district", -1), h["state"], w))]
     out.append(("FAIL", f"transport.json: {len(bad)} malformed harbours ({bad[:5]})") if bad
                else ("PASS", f"transport.json: {len(hs)} ports and harbours ({sum(h['kind'] == 'fishing' for h in hs)} fishing)"))
     out.append(("NOTE", f"transport.json: {path.stat().st_size / 1e6:.2f} MB"))

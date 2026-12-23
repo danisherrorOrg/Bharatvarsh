@@ -23,9 +23,9 @@ before processing anything when a file is missing. (--force can't be combined.)
 from __future__ import annotations
 
 import argparse
-import ast
 import functools
 import http.server
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -33,9 +33,11 @@ from types import ModuleType
 
 from .build import BUILDERS
 from .build import PENDING as PENDING_BUILDERS
-from .core import fetch
-from .core.paths import INTERIM, WEB, WEB_DATA
+from .core import fetch, stamps
+from .core.paths import INTERIM, ROOT, WEB, WEB_DATA
+from .core.stamps import helper_files
 from .core.store import save_interim
+from .site_headers import SECURITY
 from .sources import BY_ID, SOURCES
 from .sources import PENDING as PENDING_SOURCES
 
@@ -110,21 +112,6 @@ def select_builders(names, builders: dict[str, ModuleType], with_deps: bool = Fa
     return [n for n in builders if n in chosen]
 
 
-def helper_files(module_file: Path, seen: set[Path] | None = None) -> set[Path]:
-    """The module file plus sibling modules it imports relatively (e.g. build/economy.py), transitively."""
-    module_file = Path(module_file)
-    seen = set() if seen is None else seen
-    if module_file in seen or not module_file.exists():
-        return seen
-    seen.add(module_file)
-    for node in ast.walk(ast.parse(module_file.read_text())):
-        if isinstance(node, ast.ImportFrom) and node.level == 1:
-            names = [node.module] if node.module else [a.name for a in node.names]
-            for n in names:
-                helper_files(module_file.parent / f"{n.split('.')[0]}.py", seen)
-    return seen
-
-
 def is_stale(mod: ModuleType) -> bool:
     """True unless every PRODUCES output exists and is newer than all REQUIRES interims and the code."""
     outs = [output_path(p) for p in mod.PRODUCES]
@@ -148,6 +135,8 @@ def cmd_build(names, force=False, with_deps=False, builders=None):
         t = time.time()
         print(f"[build] {name}")
         mod.build()
+        if builders is BUILDERS:
+            stamps.write(name, mod)
         print(f"    done in {time.time() - t:.1f}s")
 
 
@@ -174,6 +163,8 @@ class PreviewHandler(http.server.SimpleHTTPRequestHandler):
 
     def end_headers(self):
         self.send_header("Cache-Control", "no-cache")
+        for k, v in SECURITY.items():
+            self.send_header(k, v)
         super().end_headers()
 
 
@@ -215,6 +206,11 @@ def main(argv=None):
     elif a.command == "package":
         from .package import cmd_package
 
+        # A site that fails its own checks is not packaged. No option to skip this: fix the fault, or go back to the last good commit.
+        if cmd_check():
+            sys.exit("package: `check` failed, so nothing was packaged")
+        if subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "tests"], cwd=ROOT).returncode:
+            sys.exit("package: the tests failed, so nothing was packaged")
         cmd_package()
 
 

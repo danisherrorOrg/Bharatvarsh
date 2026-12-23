@@ -6,32 +6,28 @@
 //            highlight(rows, opts) → app.state.highlight, rowAtCell(cell) → row | null, focus(row), byKey: Map}
 //   row   = {key, name, sub, level, ref, v: {fieldKey: value}}
 //   field = {key, label, format, unit, higher_is, source, description, lens?, group, derived?}
-import { fin, ratio } from "./util.js";
+import { fin, ratio, setStates } from "./util.js";
 import { frameBox } from "./frame.js";
+import { DISTRICT_LENS } from "./provenance.js";
+import { aliasOf } from "../../../app/aliases.js";
+import { yieldCounts } from "../../../format.js";
 
-// counties.json column → the lenses.json lens that maps it (pipeline/build/lenses.py: most lenses share their column's key).
-const DISTRICT_LENS = {
-  density: "density", decadal_growth: "decadal_growth", urban: "urban", sex_ratio: "sex_ratio", sc: "sc", st: "st",
-  literacy: "literacy", religion: "religion", hindu: "hindu", muslim: "muslim", christian: "christian", sikh: "sikh",
-  buddhist: "buddhist", stunting: "stunting", institutional_births: "institutional_births", clean_fuel: "clean_fuel",
-  sanitation: "sanitation", electricity: "electricity", tap_water: "tap_water", latrine: "latrine", banking: "banking",
-  phone: "phone", two_wheeler: "two_wheeler", no_assets: "no_assets", mpi_poor: "mpi_poor", flood_severity: "floods",
-  forest: "forest", crop: "farmland", developed: "developed", language: "language", other_language: "other_language", main_crop: "main_crop", crop_rice: "crop_rice",
-  crop_wheat: "crop_wheat", crop_millets: "crop_millets", crop_pulses: "crop_pulses", crop_oilseeds: "crop_oilseeds",
-  crop_cotton: "crop_cotton", crop_sugarcane: "crop_sugarcane",
-};
 // District shares rolled up to states: Σ share × weight ÷ Σ weight. Census shares are weighted by the very count they
 // are a share of (2011 households or people), so the state's figure is exact. The surveys' shares (NFHS-5, MPI) are
 // weighted by 2011 households or people because the survey-year counts are not published by district: ≈.
 const ROLLUP = [
   ...["hindu", "muslim", "christian", "sikh", "buddhist", "jain"].map((k) => [k, "population", false]),
   ...["electricity", "tap_water", "latrine", "banking", "tv", "phone", "computer", "two_wheeler", "car", "no_assets"].map((k) => [k, "households", false]),
-  ["clean_fuel", "households", true], ["sanitation", "population", true], ["mpi_poor", "population", true],
+  ["clean_fuel", "households", true], ["sanitation", "population", true],
   ["stunting", "population", true], ["institutional_births", "population", true],
 ];
+// Columns states.json has from the census or the survey itself: no mean of the districts stands in for them.
+const OWN = ["tap_water", "latrine", "stunting", "institutional_births", "clean_fuel", "sanitation"];
+// What the four counts of workers are, in words: "Science" alone reads as scientists.
+const WORKERS = Object.fromEntries(["food", "production", "science", "culture"].map((k) => [k, yieldCounts(k).replace(/^./, (c) => c.toUpperCase())]));
 const LAND_KEYS = ["forest", "crop", "grass", "shrub", "wetland", "developed"];
 export const LAND_LABEL = {
-  forest: "Forest", crop: "Cropland", grass: "Grassland", shrub: "Scrub", wetland: "Wetland", developed: "Built-up",
+  forest: "Tree cover", crop: "Cropland", grass: "Grassland", shrub: "Scrub", wetland: "Wetland", developed: "Built-up",
 };
 export const LAND_COLOR = {
   forest: "#3f7a3a", crop: "#d2c457", grass: "#b9b06a", shrub: "#c9a874", wetland: "#4f9a86", developed: "#9a8f9e",
@@ -47,6 +43,7 @@ export function weightedMean(rows, key, weight = "population") {
 
 export function buildData(app) {
   const { cities = [], states = [], nation = {}, counties: districtFile, resources, sources = [] } = app.data;
+  setStates(app.w.raw.states);
   const w = app.w;
   const grid = w.grid;
   const owner = w.raw.owner;
@@ -97,12 +94,13 @@ export function buildData(app) {
     F("gdp", city ? "GSDP ≈" : "GSDP", "money", { unit: "₹ per year", source: "rbi_gsdp", description: city
       ? "≈ The state's GSDP × the city's share of the state's people. No GDP is published for cities, so every city of a state has the same figure per person."
       : `Gross State Domestic Product, current prices, ${nat.gdp_year || "latest year"} (${nation.gdp_vintage || "RBI"}). Blank where RBI publishes none.` }),
-    ...jobYields.map((y) => F(`y_${y.key}`, `${y.label} workers${city && y.key !== "food" ? " ≈" : ""}`, "int", { unit: "main workers", source: y.key === "food" ? PCA : "census2011_b04", group: "Yields", description: y.description })),
+    ...jobYields.map((y) => F(`y_${y.key}`, `${WORKERS[y.key] || `${y.label} workers`}${city && y.key !== "food" ? " ≈" : ""}`, "int", { unit: "main workers", source: y.key === "food" ? PCA : "census2011_b04", group: "Yields", description: y.description })),
   ];
   const stateOnlyFields = [
     F("growth", "Growth 2011–26 ≈", "signed", { unit: "projected population change", source: "population_projections", group: "People", description: `Projected population change ${(nat.growth_years || []).join("–")} (NCP/MoHFW projections, not a count).` }),
     F("urban_share", "Urban share", "pct", { unit: "of people", source: PCA, group: "People", description: "People living in towns, 2011.", lens: "urban" }),
     F("pc_nsdp", "Income per person", "money", { unit: "₹ per year, NSDP", higher_is: "good", source: "rbi_gsdp", group: "Prosperity", description: `Per capita Net State Domestic Product, current prices, ${nat.gdp_year || "latest year"} (RBI). An average of output, not what a typical person earns.` }),
+    F("mpi_poor", "Multidimensionally poor", "pct", { unit: "of people", higher_is: "bad", source: "niti_mpi", group: "Prosperity", lens: "mpi_poor", description: "People whose home is deprived in at least a third of 12 weighted measures of health, schooling and living standards: NITI Aayog's own figure for the state, MPI Progress Review 2023, from the NFHS-5 survey of 2019–21. Not an income measure." }),
   ];
 
   // --- districts → states ---------------------------------------------------------------------------------------
@@ -120,9 +118,9 @@ export function buildData(app) {
   const rollup = ROLLUP.filter(([k]) => dCols.includes(k));
   const rollupFields = rollup.map(([k, , approx]) => {
     const f = districtFile.fields.find((x) => x.key === k);
-    return F(k, f.label + (approx ? " ≈" : ""), f.format, {
+    return F(k, f.label + (approx && !OWN.includes(k) ? " ≈" : ""), f.format, {
       unit: f.unit, higher_is: f.higher_is, source: f.source, group: groupOf(k), lens: DISTRICT_LENS[k], derived: true,
-      description: `${f.description} ${approx ? "≈ Mean of the state's districts, weighted by their 2011 people or households." : "Summed over the state's districts."}`,
+      description: `${f.description} ${approx && !OWN.includes(k) ? "≈ " : ""}${OWN.includes(k) ? "The census's or survey's own figure for the state." : "Mean of the state's districts, weighted by their 2011 people or households."}`,
     });
   });
   const rolled = (abbr) => {
@@ -163,15 +161,15 @@ export function buildData(app) {
 
   // --- states ---------------------------------------------------------------------------------------------------
   const stateRows = (Array.isArray(states) ? states : []).map((s, idx) => ({
-    key: s.abbr, name: s.name, sub: s.abbr, level: "states", ref: idx, o: s,
+    key: s.abbr, name: s.name, also: aliasOf(s.name), sub: s.abbr, level: "states", ref: idx, o: s,
     v: {
       name: s.name, abbr: s.abbr, type: s.type === "ut" ? "Union territory" : "State", ...commonValues(s),
-      growth: s.growth ?? null, urban_share: s.urban_share ?? null, pc_nsdp: s.pc_nsdp ?? null, ...rolled(s.abbr),
+      growth: s.growth ?? null, urban_share: s.urban_share ?? null, pc_nsdp: s.pc_nsdp ?? null, mpi_poor: s.mpi_poor ?? null, ...rolled(s.abbr), ...Object.fromEntries(OWN.filter((k) => s[k] != null).map((k) => [k, s[k]])),
       ...Object.fromEntries(LAND_KEYS.map((k) => [`land_${k}`, s.land?.[k] ?? null])),
       energy_mw: s.energy ? s.energy.total : null,
     },
   }));
-  const landFields = LAND_KEYS.map((k) => F(`land_${k}`, LAND_LABEL[k], "pct", { unit: "share of land", source: "worldcover", group: "Land", description: `Share of the land in ${LAND_LABEL[k].toLowerCase()} (ESA WorldCover 2021, mean over the state's hexes).`, lens: k === "forest" ? "forest" : k === "crop" ? "farmland" : k === "developed" ? "developed" : null }));
+  const landFields = LAND_KEYS.map((k) => F(`land_${k}`, LAND_LABEL[k], "pct", { unit: "share of land", source: "worldcover", group: "Land", description: `Share of the land ${k === "forest" ? "under trees as seen by satellite: forest, and also plantations, orchards and gardens" : `in ${LAND_LABEL[k].toLowerCase()}`} (ESA WorldCover 2021, mean over the state's hexes).`, lens: k === "forest" ? "forest" : k === "crop" ? "farmland" : k === "developed" ? "developed" : null }));
   const energyField = F("energy_mw", "Mapped power", "mw", { unit: "MW of mapped sites", source: "wri_gppd", group: "Energy", description: "Capacity of the power sites mapped as resources (each type above its size threshold, as of 2019): not the total generating capacity." });
   const states_ = makeLevel({
     id: "states", label: "States & UTs", noun: "state",
@@ -189,7 +187,7 @@ export function buildData(app) {
 
   // --- cities ---------------------------------------------------------------------------------------------------
   const cityRows = cities.map((c) => ({
-    key: c.id, name: c.name, sub: (c.states || []).join("–"), level: "cities", ref: c, o: c,
+    key: c.id, name: c.name, also: `${aliasOf(c.name)} ${c.full || ""}`, sub: (c.states || []).join("–"), level: "cities", ref: c, o: c,
     v: {
       name: c.name, states: (c.states || []).join("–"), kind: c.kind === "ua" ? "Urban agglomeration" : "Town",
       ...commonValues(c), energy_mw: mwByCity.get(c.id) ?? 0,
@@ -213,6 +211,7 @@ export function buildData(app) {
   // --- districts ------------------------------------------------------------------------------------------------
   let districts_ = null;
   if (districtFile) {
+    const stateNames = new Map((states || []).map((s) => [s.abbr, s.name]));
     const cityName = new Map(cities.map((c) => [c.id, c.name]));
     // counties.json carries the religion's category id; tables and filters read better with its name.
     const religionName = new Map((app.lensById?.get("religion")?.categories || []).map((c) => [c.id, c.name]));
@@ -225,13 +224,13 @@ export function buildData(app) {
       // the main language's name is the first of top_languages ("Hindi 93%; Urdu 5%; …")
       if (o.language != null) o.language = (o.top_languages || "").split("; ")[0].replace(/ (<1|\d+)%$/, "") || o.language;
       if (o.main_crop != null) o.main_crop = cropName.get(o.main_crop) || o.main_crop;
-      return { key: v.code, name: v.name, sub: v.state, level: "districts", ref: worldIdx.get(v.code) ?? i, v: o };
+      return { key: v.code, name: v.name, also: aliasOf(v.name, stateNames.get(v.state)), sub: v.state, level: "districts", ref: worldIdx.get(v.code) ?? i, v: o };
     });
     const rowByWorld = new Map(rows.map((r) => [r.ref, r]));
     // Districts smaller than a hex own no cell: counties.json `cell` (the hex nearest the district's centre) stands in.
     const cellsOf = (r) => districtCells.get(r.ref) || (Number.isInteger(r.v.cell) ? [r.v.cell] : []);
-    const skip = new Set(["code", "cell", "census_2011", "nfhs_match", "nfhs_district", "crops_match"]);
-    const relabel = { city: "City", crop: "Cropland", food: "Food workers", production: "Production workers", science: "Science workers", culture: "Culture workers" };
+    const skip = new Set(["code", "cell", "census_2011", "lgd", "people_match", "nfhs_match", "nfhs_district", "mpi_match", "crops_match"]);
+    const relabel = { city: "City", crop: "Cropland", gold: "GSDP ≈", ...WORKERS };
     const fields = districtFile.fields.filter((f) => !skip.has(f.key)).map((f) => F(f.key, relabel[f.key] || f.label, f.format, {
       unit: f.unit, higher_is: f.higher_is, source: f.source, lens: DISTRICT_LENS[f.key], group: groupOf(f.key),
       description: f.key === "city" ? "The city that holds most of the district's people, or whose tiles reach it, if it is on the map." : f.description,
@@ -264,7 +263,8 @@ export function buildData(app) {
     app, nation, nat, vintage, districtVintage,
     // Caveats every district chart needs, for the views' "Read with care" lists.
     districtNotes: districts_ ? [
-      `${rowsWhere(districts_, (r) => r.v.method === "estimate")} of the ${districts_.rows.length} districts have borders that changed, or are drawn differently, since 2011: their census counts are apportioned from the 2011 districts (≈).`,
+      `${rowsWhere(districts_, (r) => r.v.method === "estimate")} of the ${districts_.rows.length} districts were made or changed after 2011: their people were counted (≈ for ${rowsWhere(districts_, (r) => r.v.people_match === "estimate")}), their other census figures are apportioned from the 2011 districts (≈).`,
+      `The number of people is an estimate in ${districts_.rows.filter((r) => r.v.people_match === "estimate").map((r) => r.name).join(", ")}: a sub-district there was divided.`,
       `${rowsWhere(districts_, (r) => r.v.population == null)} districts (Gilgit-Baltistan and PoK) have no figures: the Census of India could not count there.`,
     ] : [],
     levels: { states: states_, cities: cities_, districts: districts_ },

@@ -1,7 +1,7 @@
 // Prints what ext/live/model.js makes of fixed inputs, for tests/test_live_js.py.
 import {
   subIndex, naqi, airMeans, isFresh, parseWeather, parseAir, answerList, createBudget, chunks, unproject,
-  nearestWithin, compass, ago, weatherUrl, MAX_AGE_MS,
+  nearestWithin, compass, ago, weatherUrl, forecastUrl, parseForecast, MAX_AGE_MS,
 } from "../../web/js/ext/live/model.js";
 
 const projection = JSON.parse(process.argv[2]);
@@ -26,6 +26,7 @@ const room0 = budget.room(now);
 budget.spend(8, now);
 const room1 = budget.room(now + 1000);
 const room2 = budget.room(now + 61e3); // the minute has passed; the hour has not
+const waits = [budget.wait(2, now + 1000), budget.wait(7, now + 1000), budget.wait(8, now + 61e3)]; // fits; in 59 s; the hour is full
 budget.pause(now + 120e3);
 const paused = budget.room(now + 90e3);
 let stored2 = JSON.stringify({ calls: [[now + 3 * 3600e3, 5]], pausedUntil: now + 3 * 3600e3 });
@@ -50,7 +51,11 @@ console.log(JSON.stringify({
   weather: parseWeather(answerList({ current: { time: 1797920100, interval: 900, temperature_2m: 30.7,
     apparent_temperature: 31.9, relative_humidity_2m: 34, precipitation: 0, wind_speed_10m: 2.3, wind_direction_10m: 252 } }, 1)[0]),
   broken: [parseWeather(null), parseWeather({ current: {} }), parseAir({ error: true, reason: "x" })],
+  forecast: [parseForecast({ daily: { time: [1797964200, 1798050600], precipitation_sum: [0, 12.5], precipitation_probability_max: [3, null] } }),
+    parseForecast({ daily: { time: [1797964200], precipitation_sum: [null] } }), parseForecast({ error: true })],
+  forecastUrl: forecastUrl({ lat: 26.9, lon: 75.8 }),
   list: answerList([{ a: 1 }], 2).map((x) => x && x.a),
+  waits,
   budget: [room0, room1, room2, paused, ahead],
   chunks: chunks([1, 2, 3, 4, 5], 2),
   lonlat: unproject(projection, point.x, point.y),

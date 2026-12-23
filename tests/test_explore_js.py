@@ -7,6 +7,7 @@ import unittest
 from pathlib import Path
 
 SCRIPT = Path(__file__).parent / "js" / "explore_cases.mjs"
+WEB = Path(__file__).parent.parent / "web"
 
 
 @unittest.skipUnless(shutil.which("node"), "Node is not installed")
@@ -22,7 +23,7 @@ class ExploreJs(unittest.TestCase):
     def test_stories_match_the_map(self):
         """Every site and lens exists, the map flies to the site, and both languages give the same figures."""
         self.assertEqual(self.got["bad"], [])
-        self.assertTrue(all(3 <= n <= 6 for n in self.got["steps"]))
+        self.assertTrue(all(3 <= n <= 13 for n in self.got["steps"]))
 
     def test_quiz(self):
         for kind, q in self.got["quiz"].items():
@@ -32,6 +33,11 @@ class ExploreJs(unittest.TestCase):
                 self.assertEqual(q["unsolvable"], [])
                 self.assertFalse(q["sea"])
         self.assertEqual(self.got["miss"], {"ok": False, "far": True, "clicked": "Punjab"})
+
+    def test_map_to_print(self):
+        p = self.got["print"]
+        self.assertEqual((p["closed"], p["onLand"], p["noNaN"]), (True, True, True))
+        self.assertEqual(p["names"], len({o for o in json.loads((WEB / "data" / "world.json").read_text())["owner"] if o >= 0}))
 
     def test_hindi(self):
         self.assertEqual(self.got["strange"], [])  # a name spelled unlike the map's would never be used

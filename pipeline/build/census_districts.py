@@ -1,51 +1,43 @@
 """Census 2011 figures on today's districts: the crosswalk from the 640 districts of 2011 to the map's 735
 (736 records: the polygon over Gilgit-Baltistan and PoK is split between Ladakh and Jammu and Kashmir).
 
-India has split, merged and redrawn districts since 2011, and Census 2011 is still the newest count. So each 2011
-district (DataMeet outline, keyed by its Census code) is sampled on an equal-area grid (map km, ~600 points) and every
-sample point is looked up in today's districts (geoBoundaries ADM2, the map's own).
+India has made about a hundred districts since 2011, and Census 2011 is still the newest count. The map's outlines
+(geoBoundaries 2021) are 2011's everywhere except where a district was made since; land that only moved from one old
+district to another (Ponda, Ambattur, Harapanahalli) is still in the old one there. Outlines are not compared: two
+sources draw the same border kilometres apart, which moves lakhs of people between districts that never changed.
 
 Rules:
 
-* A point counts only in a current district of a state/UT that the 2011 state became (Andhra Pradesh → Andhra
-  Pradesh or Telangana, Dadra & Nagar Haveli and Daman & Diu → their merged UT, every other state → itself; Jammu &
-  Kashmir by district, as Ladakh is exactly its 2011 districts Leh and Kargil and the rest stayed Jammu and Kashmir),
-  and never in the polygon over Gilgit-Baltistan and PoK, where the Census
-  could not count (NO_DATA).
-* Two shares of each 2011 district in each current one: **rural** = the share of its sample points (area), **urban**
-  = the share of its built-up land (each point weighted by the ESA WorldCover built-up share of the 3 × 3 arc-minute
-  block around it; area where the district has none). Shares under MIN_SHARE are dropped as outline slivers and the
-  rest rescaled to 1, so every person of 2011 is counted exactly once.
-* A current district gets, for every count of the PCA, B-04, C-01 (religion) and the houselisting tables (people,
-  workers, literates, households with electricity …), Σ rural share ×
-  the 2011 district's rural count + Σ urban share × its urban count. Rates (literacy, sex ratio …) are then taken
-  of those sums, so a district cut from one 2011 district keeps its parent's rural and urban rates. A-02 gives
-  only totals (2001 and 2011 people on the 2011 district's borders): each part of a 2011 district gets the same
+* A 2011 district is the map district with its name (`district_names`), unless a district was made from it.
+* The people of a district made since 2011 are the sum of the census's sub-districts (tehsils, taluks, mandals …) that
+  went into it (`census2011_subdistricts`: the government directory, then placed.csv). Where a sub-district was itself
+  divided, the published 2011 count of the new district decides how many people went (published.csv).
+* `method` is "exact" when the district is one 2011 district: every number is the census's own. Otherwise "estimate": all
+  counts but the people (workers, households, literates …) are apportioned, the rural ones by the share of the 2011
+  district's rural people and the urban ones by the share of its urban people. Rates (literacy, sex ratio …) are taken
+  of those sums, so a new district keeps its parent's rural and urban rates.
+* `people_match` says how good the number of people is: "census" (one 2011 district), "counted" (the census's sub-districts
+  add up to it) or "estimate" (sub-districts were divided and the published count is another, or there is none).
+* A-02 gives only totals (2001 and 2011 people on the 2011 district's borders): each part of a 2011 district gets the same
   fraction of its 2001 people as of its 2011 people (so a part keeps its parent's 2001–2011 growth).
-* `method` is "exact" when one 2011 district lies wholly in the current district (after slivers, both ways) and
-  covers at least EXACT of its area: its numbers are the census's own totals. Otherwise "estimate": a split or
-  redrawn district, whose counts are apportioned as above, an estimate (≈). The two outline sets are drawn from
-  different sources, so a few unchanged districts land here too (their estimate is then close to the census figure).
-
-The plan (TODO.md 4.3) first suggested giving every part of a split district its parent's full figures; that counts
-the same people two or three times (a state's districts would add up to more than the state), so counts are
-apportioned instead and every such district is marked.
+* Every person of 2011 is counted exactly once, so the districts of a state add up to it.
 """
 
 from __future__ import annotations
 
 import math
+from collections import Counter
 
-from ..core.geo import MapProjection, Shape, ShapeIndex
+from ..core.geo import MapProjection, Shape
 from ..core.store import load_interim, save_interim
+from . import district_names
 
-REQUIRES = ["_world", "india_boundaries", "datameet_districts_2011", "census2011_pca", "census2011_b04", "census2011_c01",
-            "census2011_hl", "census2011_a02", "census2011_c16", "worldcover"]
+REQUIRES = ["_world", "india_boundaries", "census2011_pca", "census2011_b04", "census2011_c01", "census2011_hl",
+            "census2011_a02", "census2011_c16", "census2011_subdistricts", "lgd"]
 PRODUCES = ["_census_districts"]
 
-MIN_SHARE = 0.02    # smaller pieces of a 2011 district are outline slivers, not real transfers
-EXACT = 0.95        # mutual coverage for a 1:1 district
-TARGET_POINTS = 600  # sample points per 2011 district (step 0.7..4 km)
+TARGET_POINTS = 600  # sample points of an outline split between two states (step 0.7..4 km)
+COUNTED = 0.001      # a sum this near the published count is the same count
 
 # Today's districts that get no census figures: the geoBoundaries polygon over Gilgit-Baltistan and Pakistan-occupied
 # Kashmir, where the Census of India could not count, in its two parts (india_boundaries.SPLIT_BY_STATE).
@@ -66,53 +58,93 @@ STATES_2011 = {
 # https://en.wikipedia.org/wiki/Ladakh: "divided into the Kargil and Leh districts in 1979").
 LADAKH_2011 = {"003", "004"}
 
-# 2011 districts whose borders have not changed since 2011, by (state, today's geoBoundaries name). The DataMeet and
-# geoBoundaries outlines disagree enough here (8% of DataMeet's Kargil falls in geoBoundaries' Leh) that the
-# sampled crosswalk would move people between them, so each is pinned 1:1 to its 2011 district. Leh and Kargil were
-# Ladakh's only two districts from 1979 until new ones were carved out (eight by 2026, none of them in geoBoundaries
-# 2021); https://en.wikipedia.org/wiki/Ladakh.
-UNCHANGED_2011 = {"003": ("IN-LA", "Leh(Ladakh)"), "004": ("IN-LA", "Kargil")}
+# Delhi's districts were redrawn in 2012 from whole tehsils, so there a tehsil goes where the directory has it, old district
+# or new. Its "North" of 2011 is today's Central.
+# 2011 districts whose name the map does not have → the map district that got what no other rule places.
+HOME = {("07", "North"): ("IN-DL", "Central"), ("17", "Jaintia Hills"): ("IN-ML", "West Jaintia Hills"),
+        ("28", "Warangal"): ("IN-TS", "Warangal (U)")}
 
 
-# 2011 districts whose DataMeet outline is wrong, so sampling it would misplace their people: 2011 code → {(state, today's
-# name): (share of its rural people, share of its urban people)}. DataMeet labels the Jiribam exclave "Imphal West" (277)
-# and draws both Imphals as "Imphal East" (278); all other 638 outlines were checked by name on 2026-12-21. Jiribam was a
-# subdivision of Imphal East until December 2016, with 42,838 people in 2011, 16.75% of them urban
-# (https://en.wikipedia.org/wiki/Jiribam_district): 35,663 of Imphal East's 272,906 rural people and 7,175 of its
-# 183,207 urban ones.
-OUTLINE_WRONG = {
-    "277": {("IN-MN", "Imphal West"): (1.0, 1.0)},
-    "278": {("IN-MN", "Imphal East"): (1 - 35663 / 272906, 1 - 7175 / 183207),
-            ("IN-MN", "Jiribam"): (35663 / 272906, 7175 / 183207)},
-}
+def homes(pca: dict, districts: list[dict]) -> dict[str, str]:
+    """2011 district code → the code of the map district with its name (HOME where that is not the answer)."""
+    where = {(d["state_code"], d["name"]): d["code"] for d in districts}
+    states = {oc: (["IN-LA"] if oc in LADAKH_2011 else ["IN-JK"]) if d["state"] == "01" else STATES_2011[d["state"]]
+              for oc, d in pca.items()}
+    out = {}
+    for oc, d in pca.items():
+        if (d["state"], d["name"]) in HOME and HOME[d["state"], d["name"]] in where:
+            out[oc] = where[HOME[d["state"], d["name"]]]
+    rows = [{"state": st, "name": d["name"], "oc": oc} for oc, d in pca.items() if oc not in out for st in states[oc]]
+    for code, (recs, kind) in district_names.match(rows, [d for d in districts if d["code"] not in NO_DATA], {}).items():
+        for r in recs if kind in ("district", "merged") else []:
+            if r["oc"] in out:
+                raise ValueError(f"two map districts are {r['name']} of 2011")
+            out[r["oc"]] = code
+    lost = [d["name"] for oc, d in pca.items() if oc not in out]
+    if lost:
+        raise ValueError(f"2011 districts without a map district of their name: {lost}")
+    return out
 
 
-def replace_wrong_outlines(shares: dict, from_parent: dict, codes: list[str], by_code: dict) -> None:
-    """Give each OUTLINE_WRONG district its written-down shares instead of the sampled ones (in place)."""
-    where = {(by_code[c]["state_code"], by_code[c]["name"]): k for k, c in enumerate(codes)}
-    for oc, parts in OUTLINE_WRONG.items():
-        shares[oc] = {"rural": {where[p]: r for p, (r, _) in parts.items()},
-                      "urban": {where[p]: u for p, (_, u) in parts.items()}}
-        for parents in from_parent.values():
-            parents.pop(oc, None)
+def place_people(subs: dict, home: dict[str, str], districts: list[dict], lgd: dict[int, str]) -> tuple[dict, dict]:
+    """({2011 district: {"rural" | "urban": {map district: share}}}, {map district: "census" | "counted" | "estimate"}).
+
+    `subs` is the census2011_subdistricts interim, `lgd` the directory's district code → map district."""
+    where = {(d["state_code"], d["name"]): d["code"] for d in districts}
+    placed = {(r["district_2011"], r["subdistrict_2011"]): where[r["state"], r["district"]] for r in subs["placed"]}
+    old = set(home.values())
+    state_of = {d["code"]: d["state_code"] for d in districts}
+    people: dict[str, dict[str, dict[str, float]]] = {}
+    loose = {}  # 2011 district → urban people under no sub-district (towns): they are what a new district lacks first
+    for a in subs["areas"]:
+        oc = a["district"]
+        to = placed.get((oc, a["code"])) or lgd.get(a["lgd"]) or home[oc]
+        if (oc, a["code"]) not in placed and (to in old and state_of[home[oc]] != "IN-DL" or state_of[to] not in _states(oc, home, state_of)):
+            to = home[oc]
+        if a["code"] == "99999":
+            loose[oc] = a["urban"]
+        for kind in ("rural", "urban"):
+            got = people.setdefault(oc, {}).setdefault(kind, {})
+            got[to] = got.get(to, 0) + a[kind]
+    total = lambda k: sum(sh[kind].get(k, 0) for sh in people.values() for kind in sh)  # noqa: E731
+    doubt = set()
+    for r in subs["published"]:
+        k, oc = where[r["state"], r["district"]], r["exchange_with_2011"]
+        if r["people"] and oc:  # people of the parent district, or back to it: its towns first, else rural and urban alike
+            n, h = r["people"] - total(k), home[oc]
+            frm, to = (h, k) if n > 0 else (k, h)
+            sh = people[oc]
+            if n > 0 and loose.get(oc, 0) >= n:
+                parts = {"urban": n}
+                loose[oc] -= n
+            else:
+                have = {kind: sh[kind].get(frm, 0) for kind in sh}
+                parts = {kind: abs(n) * v / sum(have.values()) for kind, v in have.items()}
+            for kind, m in parts.items():
+                sh[kind][frm] -= m
+                sh[kind][to] = sh[kind].get(to, 0) + m
+        if not r["people"] or abs(total(k) - r["people"]) > COUNTED * r["people"]:
+            doubt.add(k)
+    # A district is as sure as those it shares a 2011 district with: what one has too many, another lacks.
+    sure = {where[r["state"], r["district"]] for r in subs["published"]} - doubt
+    parents: dict[str, set[str]] = {}
+    for oc, sh in people.items():
+        for kind in sh:
+            sh[kind] = {k: n for k, n in sh[kind].items() if n > 0}
+        for k in {*sh["rural"], *sh["urban"]}:
+            parents.setdefault(k, set()).add(oc)
+    match = {}
+    for k, ocs in parents.items():
+        kin = {o for oc in ocs for kind in people[oc] for o in people[oc][kind]}
+        match[k] = "census" if kin == {k} and len(ocs) == 1 else "estimate" if k in doubt or (kin & doubt and k not in sure) else "counted"
+    shares = {oc: {kind: {k: n / sum(v.values()) for k, n in v.items()} for kind, v in sh.items()} for oc, sh in people.items()}
+    return shares, match
 
 
-def pin_unchanged(shares: dict, from_parent: dict, codes: list[str], by_code: dict) -> None:
-    """Make each UNCHANGED_2011 district map 1:1 onto its current district (in place)."""
-    where = {(by_code[c]["state_code"], by_code[c]["name"]): k for k, c in enumerate(codes)}
-    for oc, key in UNCHANGED_2011.items():
-        if key not in where:
-            raise ValueError(f"UNCHANGED_2011: no current district {key} for 2011 district {oc}")
-        k = where[key]
-        shares[oc] = {"rural": {k: 1.0}, "urban": {k: 1.0}}
-        for parents in from_parent.values():
-            parents.pop(oc, None)
-        from_parent[k] = {oc: 1.0}
-
-
-def districts_2011(old: list[dict]) -> dict[str, list[str]]:
-    """2011 district code → the states it may count in, where narrower than STATES_2011 (J&K's districts)."""
-    return {d["code"]: ["IN-LA"] if d["code"] in LADAKH_2011 else ["IN-JK"] for d in old if d["state"] == "01"}
+def _states(oc: str, home: dict, state_of: dict) -> list[str]:
+    """The states a 2011 district may have people in: its own today's, and for Andhra Pradesh's also Telangana."""
+    st = state_of[home[oc]]
+    return ["IN-AP", "IN-TS"] if st in ("IN-AP", "IN-TS") else [st]
 
 
 def ring_area(ring) -> float:
@@ -144,50 +176,6 @@ def sample_points(shape: Shape, area: float):
             x += step
         y += step
     return pts
-
-
-def _normalise(w: dict[int, float]) -> dict[int, float]:
-    """Shares of a weight dict, pieces under MIN_SHARE dropped and the rest rescaled to 1."""
-    n = sum(w.values())
-    if n <= 0:
-        return {}
-    kept = {k: v / n for k, v in w.items() if v / n >= MIN_SHARE}
-    t = sum(kept.values())
-    return {k: v / t for k, v in kept.items()}
-
-
-def crosswalk(old: list[dict], new_shapes: list[Shape], new_states: list[str], allowed: dict[str, list[str]],
-              built=None, allowed_districts: dict[str, list[str]] | None = None):
-    """Shares of each old district in the new ones, two ways: {"rural": by area, "urban": by built-up land}.
-
-    `built(x, y)` is the built-up weight of a point (0..1; WorldCover developed share of its hex). Where a district
-    has no built-up sample, its urban share falls back to area. Also {new index: {old code: covered fraction of the
-    new district's area}} for the exactness test. `allowed_districts` (2011 code → states) overrides `allowed`
-    (2011 state code → states) for single districts."""
-    index = ShapeIndex(new_shapes, cell_km=60)
-    new_area = [shape_area(s) for s in new_shapes]
-    shares: dict[str, dict[str, dict[int, float]]] = {}
-    from_parent: dict[int, dict[str, float]] = {}
-    for d in old:
-        shape = d["shape"]
-        area = shape_area(shape)
-        pts = sample_points(shape, area)
-        by_area: dict[int, float] = {}
-        by_built: dict[int, float] = {}
-        ok = set((allowed_districts or {}).get(d["code"]) or allowed.get(d["state"], []))
-        for x, y in pts:
-            k = index.locate(x, y)
-            if k >= 0 and new_states[k] in ok:
-                by_area[k] = by_area.get(k, 0) + 1
-                b = built(x, y) if built else 0.0
-                if b > 0:
-                    by_built[k] = by_built.get(k, 0) + b
-        rural = _normalise(by_area)
-        shares[d["code"]] = {"rural": rural, "urban": _normalise(by_built) or rural}
-        cell = area / max(len(pts), 1)  # km² per sample
-        for k, c in by_area.items():
-            from_parent.setdefault(k, {})[d["code"]] = c * cell / new_area[k] if new_area[k] else 0.0
-    return shares, from_parent
 
 
 TABLES = ("pca", "b04", "c01", "hl", "a02", "c16")
@@ -244,7 +232,6 @@ def _mix_sparse(parts: list[tuple[dict | None, float]]) -> dict | None:
 def build() -> None:
     world = load_interim("_world")
     bounds = load_interim("india_boundaries")
-    dm = load_interim("datameet_districts_2011")["districts"]
     pca = load_interim("census2011_pca")["districts"]
     b04 = load_interim("census2011_b04")["districts"]
     c01 = load_interim("census2011_c01")["districts"]
@@ -256,39 +243,13 @@ def build() -> None:
     def shape(rings):
         return Shape([[proj(lon, lat) for lon, lat in r] for r in rings])
 
-    # DataMeet has one district as two features in a few cases: merge by Census code.
-    old: dict[str, dict] = {}
-    for d in dm:
-        o = old.setdefault(d["code"], {"code": d["code"], "state": d["state"], "name": d["name"], "rings": []})
-        o["rings"] += d["rings"]
-    for o in old.values():
-        o["shape"] = shape(o["rings"])
-    missing = sorted(set(pca) - set(old))
-    if missing:
-        raise ValueError(f"2011 districts without an outline: {missing}")
-
     by_code = {d["code"]: d for d in bounds["districts"]}
     codes = world["counties"]
     new_shapes = [shape(by_code[c]["rings"]) for c in codes]
-    new_states = [by_code[c]["state_code"] for c in codes]
-    wc = load_interim("worldcover")
-    wrows, west, north, res = wc["rows"], wc["west"], wc["north"], wc["res"]
-    built_ch = next(ch for ch, code in wc["legend"].items() if code == 50)
-
-    def built(x, y):
-        """Share of built-up WorldCover pixels (1 arc-minute) in the 3 × 3 block around the point."""
-        lon, lat = proj.inverse(x, y)
-        c0, r0 = math.floor((lon - west) * res), math.floor((north - lat) * res)
-        n = sum(1 for r in range(r0 - 1, r0 + 2) if 0 <= r < len(wrows)
-                for c in range(c0 - 1, c0 + 2) if 0 <= c < len(wrows[r]) and wrows[r][c] == built_ch)
-        return n / 9
-
-    allowed = {st: list(v) for st, v in STATES_2011.items()}
-    new_states = [c if codes[k] not in NO_DATA else None for k, c in enumerate(new_states)]
-    shares, from_parent = crosswalk(list(old.values()), new_shapes, new_states, allowed, built,
-                                    districts_2011(list(old.values())))
-    pin_unchanged(shares, from_parent, codes, by_code)
-    replace_wrong_outlines(shares, from_parent, codes, by_code)
+    lgd = {r["lgd"]: c for c, (recs, _) in district_names.match(load_interim("lgd")["districts"], bounds["districts"], {}).items() for r in recs}
+    by_home, match = place_people(load_interim("census2011_subdistricts"), homes(pca, bounds["districts"]), bounds["districts"], lgd)
+    at = {c: k for k, c in enumerate(codes)}
+    shares = {oc: {kind: {at[c]: v for c, v in sh[kind].items()} for kind in sh} for oc, sh in by_home.items()}
 
     # A district split by state keeps the whole outline in each part: its area is the share of the outline's
     # sample points inside that state's ADM1 polygon.
@@ -313,16 +274,14 @@ def build() -> None:
         ps = parents.get(k, {})
         area = round(shape_area(new_shapes[k]) * part_share.get(k, 1.0), 1)
         if not ps:
-            rows.append({"code": code, "area_km2": area, "method": None, "parents": [], **{t: None for t in TABLES}})
+            rows.append({"code": code, "area_km2": area, "method": None, "people_match": None, "parents": [], **{t: None for t in TABLES}})
             counts["none"] += 1
             continue
         top = max(ps, key=lambda oc: ps[oc]["rural"])
-        # 1:1 when one 2011 district lies wholly here (after slivers, both ways of sharing) and covers this one too.
-        exact = (len(ps) == 1 and shares[top]["rural"] == {k: 1.0} and shares[top]["urban"] == {k: 1.0}
-                 and from_parent.get(k, {}).get(top, 0) >= EXACT)
+        exact = match[code] == "census"
         method = "exact" if exact else "estimate"
         counts[method] += 1
-        rec = {"code": code, "area_km2": area, "method": method,
+        rec = {"code": code, "area_km2": area, "method": method, "people_match": match[code],
                "parents": sorted(([oc, round(w["rural"], 4), round(w["urban"], 4)] for oc, w in ps.items()),
                                  key=lambda p: -p[1] - p[2]),
                **{t: {} for t in TABLES if t not in ("a02", "c16")}}
@@ -344,12 +303,12 @@ def build() -> None:
             rec["c16"] = None if r is None or u is None else {k: r.get(k, 0) + u.get(k, 0) for k in {*r, *u}}
         rows.append(rec)
 
-    lost = sorted(oc for oc, sh in shares.items() if not sh["rural"])
-    print(f"    {counts['exact']} districts exact (one 2011 district), {counts['estimate']} apportioned, "
-          f"{counts['none']} without census data" + (f"; 2011 districts unplaced: {lost}" if lost else ""))
+    how = Counter(match.values())
+    print(f"    {counts['exact']} districts are one 2011 district, {counts['estimate']} were made or changed since "
+          f"({how['counted']} with their people counted, {how['estimate']} estimated), {counts['none']} without census data")
     save_interim("_census_districts", {
         "districts": rows,
         "shares": {oc: {kind: {codes[k]: round(s, 4) for k, s in sh[kind].items()} for kind in sh}
                    for oc, sh in shares.items()},
-        "method": " ".join(__doc__.split("Rules:")[1].split("The plan")[0].split()),
+        "method": " ".join(__doc__.split("Rules:")[1].split()),
     })

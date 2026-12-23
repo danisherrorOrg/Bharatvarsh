@@ -10,7 +10,7 @@
 //   rows, rowKey(row) = row.key, sort: {key, dir: "asc"|"desc"}, maxHeight = 340, rowH = 28,
 //   search: placeholder text (adds a name filter), searchText(row) = row.name, rank (show the position)
 //   onHover(row|null), onClick(row), caption (aria label), empty (text when no rows)
-import { esc, fin, rafThrottle, onWidth } from "./util.js";
+import { esc, fin, rafThrottle, onWidth, statesMatching, inStates } from "./util.js";
 
 export function createTable(host, opts) {
   const rowH = opts.rowH || 28;
@@ -26,38 +26,41 @@ export function createTable(host, opts) {
   const keyOf = opts.rowKey || ((r) => r.key);
 
   const root = document.createElement("div");
-  root.className = "adv-table";
-  root.innerHTML = `${opts.search ? `<div class="adv-tsearch"><input type="search" placeholder="${esc(opts.search)}" aria-label="${esc(opts.search)}" spellcheck="false"><span class="cnt"></span></div>` : ""}
-    <div class="adv-thead" role="row"></div>
-    <div class="adv-tbody" role="rowgroup" tabindex="-1"><div class="adv-tspace"></div></div>`;
+  root.className = "cn-table";
+  root.innerHTML = `${opts.search ? `<div class="cn-tsearch"><input type="search" placeholder="${esc(opts.search)}" aria-label="${esc(opts.search)}" spellcheck="false"><span class="cnt"></span></div>` : ""}
+    <div class="cn-thead" role="row"></div>
+    <div class="cn-tbody" role="rowgroup" tabindex="-1"><div class="cn-tspace"></div></div>`;
   root.setAttribute("role", "table");
   root.setAttribute("aria-label", opts.caption || "Data table");
   host.appendChild(root);
   width = Math.round(root.clientWidth) || 0;
   cols = visibleCols();
-  const head = root.querySelector(".adv-thead");
-  const body = root.querySelector(".adv-tbody");
-  const space = root.querySelector(".adv-tspace");
-  const input = root.querySelector(".adv-tsearch input");
-  const cnt = root.querySelector(".adv-tsearch .cnt");
+  const head = root.querySelector(".cn-thead");
+  const body = root.querySelector(".cn-tbody");
+  const space = root.querySelector(".cn-tspace");
+  const input = root.querySelector(".cn-tsearch input");
+  const cnt = root.querySelector(".cn-tsearch .cnt");
 
   const template = () => `${opts.rank ? "26px " : ""}${cols.map((c) => c.width || (c.align === "l" ? "minmax(0,1.6fr)" : "minmax(0,1fr)")).join(" ")}`;
 
   function renderHead() {
     root.style.setProperty("--cols", template());
-    const px = cols.map((c) => parseFloat(/^[\d.]+px$/.test(c.width || "") ? c.width : c.align === "l" ? 96 : 60));
+    const px = cols.map((c) => parseFloat(/^(?:minmax\()?([\d.]+)px/.exec(c.width || "")?.[1] ?? (c.align === "l" ? 96 : 60)));
     root.style.setProperty("--minw", `${px.reduce((a, b) => a + b + 8, opts.rank ? 38 : 12)}px`);
-    head.innerHTML = `${opts.rank ? `<span class="th r" role="columnheader">#</span>` : ""}${cols.map((c) => {
+    head.innerHTML = `${opts.rank ? `<span class="th r rk stay" role="columnheader">#</span>` : ""}${cols.map((c) => {
       const s = sort?.key === c.key ? sort.dir : null;
-      return `<span class="th ${c.align === "l" ? "l" : "r"}" role="columnheader" aria-sort="${s === "asc" ? "ascending" : s === "desc" ? "descending" : "none"}">
+      return `<span class="th ${c.align === "l" ? "l" : "r"}${c.key === "name" ? " stay" : ""}" role="columnheader" aria-sort="${s === "asc" ? "ascending" : s === "desc" ? "descending" : "none"}">
         <button type="button" data-sort="${esc(c.key)}" title="${esc(c.title || `Sort by ${c.label}`)}">${c.short ? c.short : esc(c.label)}${s ? `<span class="arr" aria-hidden="true">${s === "asc" ? "▲" : "▼"}</span>` : ""}</button></span>`;
     }).join("")}`;
   }
 
   function compute() {
     const q = query.trim().toLowerCase();
-    const txt = opts.searchText || ((r) => `${r.full || r.name || ""} ${r.name || ""} ${r.sub || ""}`);
-    view = q ? all.filter((r) => txt(r).toLowerCase().includes(q)) : [...all];
+    const txt = opts.searchText || ((r) => `${r.full || r.name || ""} ${r.name || ""} ${r.also || ""} ${r.hi || ""} ${r.sub || ""}`);
+    // "rj" is the state only (not Darjiling); "rajasthan" its districts and cities, and anything with that name.
+    const codes = q ? statesMatching(q) : [], byCode = q.length === 2 && codes.length === 1;
+    view = q ? all.filter((r) => (r.level !== "states" && inStates(codes, r.sub)) || (r.level === "states" && codes.includes(r.sub))
+      || (!byCode && txt(r).toLowerCase().includes(q))) : [...all];
     const c = sort && cols.find((x) => x.key === sort.key);
     if (c) {
       const dir = sort.dir === "asc" ? 1 : -1;
@@ -89,8 +92,8 @@ export function createTable(host, opts) {
     for (let i = a; i < b; i++) {
       const r = view[i];
       const k = String(keyOf(r));
-      const cls = `adv-tr${k === String(hot) ? " hot" : ""}${sel?.has(keyOf(r)) ? " sel" : ""}`;
-      html += `<div class="${cls}" role="row" data-i="${i}" data-key="${esc(k)}" tabindex="-1" style="top:${i * rowH}px;height:${rowH}px">${opts.rank ? `<span class="td r rk" role="cell">${i + 1}</span>` : ""}${cols.map((c) => {
+      const cls = `cn-tr${k === String(hot) ? " hot" : ""}${sel?.has(keyOf(r)) ? " sel" : ""}`;
+      html += `<div class="${cls}" role="row" data-i="${i}" data-key="${esc(k)}" tabindex="-1" style="top:${i * rowH}px;height:${rowH}px">${opts.rank ? `<span class="td r rk stay" role="cell">${i + 1}</span>` : ""}${cols.map((c) => {
         let inner = c.html ? c.html(r) : esc(c.text ? c.text(r) : r[c.key] ?? "–");
         if (c.bar) {
           const v = (c.value || ((x) => x[c.key]))(r);
@@ -98,10 +101,10 @@ export function createTable(host, opts) {
           inner = `<span class="tbar" style="width:${wpc.toFixed(1)}%;${c.bar.color ? `background:${esc(typeof c.bar.color === "function" ? c.bar.color(r) : c.bar.color)}` : ""}"></span><span class="tv">${inner}</span>`;
         }
         const tip = c.tip ? c.tip(r) : c.align === "l" ? (c.key === "name" && r.name ? `${r.full || r.name}${r.sub ? `, ${r.sub}` : ""}` : c.text ? c.text(r) : null) : null;
-        return `<span class="td ${c.align === "l" ? "l" : "r"}${c.bar ? " hasbar" : ""}" role="cell"${tip ? ` title="${esc(tip)}"` : ""}>${inner}</span>`;
+        return `<span class="td ${c.align === "l" ? "l" : "r"}${c.bar ? " hasbar" : ""}${c.key === "name" ? " stay" : ""}" role="cell"${tip ? ` title="${esc(tip)}"` : ""}>${inner}</span>`;
       }).join("")}</div>`;
     }
-    space.innerHTML = html || `<div class="adv-empty pad">${esc(opts.empty || "No rows.")}</div>`;
+    space.innerHTML = html || `<div class="cn-empty pad">${esc(opts.empty || "No rows.")}</div>`;
   }
 
   body.addEventListener("scroll", rafThrottle(() => renderRows()), { passive: true });
@@ -113,13 +116,14 @@ export function createTable(host, opts) {
     sort = sort?.key === k ? { key: k, dir: sort.dir === "desc" ? "asc" : "desc" } : { key: k, dir: c?.align === "l" ? "asc" : "desc" };
     renderHead();
     compute();
+    opts.onSort?.(sort);
     head.querySelector(`[data-sort="${CSS.escape(k)}"]`)?.focus();
   });
-  input?.addEventListener("input", () => { query = input.value; body.scrollTop = 0; compute(); });
+  input?.addEventListener("input", () => { query = input.value; body.scrollTop = 0; compute(); opts.onQuery?.(query); });
 
   let hovered = null;
   const rowFromEvent = (e) => {
-    const n = e.target.closest?.(".adv-tr");
+    const n = e.target.closest?.(".cn-tr");
     return n ? view[+n.dataset.i] : null;
   };
   body.addEventListener("pointermove", (e) => {
@@ -160,7 +164,7 @@ export function createTable(host, opts) {
 
   function setHotKey(key, scroll) {
     hot = key;
-    space.querySelectorAll(".adv-tr.hot").forEach((n) => n.classList.remove("hot"));
+    space.querySelectorAll(".cn-tr.hot").forEach((n) => n.classList.remove("hot"));
     if (key == null) return;
     const i = view.findIndex((r) => String(keyOf(r)) === String(key));
     if (i < 0) return;
@@ -170,14 +174,31 @@ export function createTable(host, opts) {
       else if (top + rowH > body.scrollTop + h) body.scrollTop = top + rowH - h;
       renderRows(true);
     }
-    space.querySelector(`.adv-tr[data-i="${i}"]`)?.classList.add("hot");
+    space.querySelector(`.cn-tr[data-i="${i}"]`)?.classList.add("hot");
   }
+
+  // The place and its name stay while the columns scroll sideways, and a button says that there are more of them.
+  const more = document.createElement("button");
+  more.type = "button";
+  more.className = "cn-more";
+  more.hidden = true;
+  more.textContent = "More columns →";
+  host.appendChild(more);
+  const side = () => {
+    root.style.setProperty("--sx", `${root.scrollLeft}px`);
+    root.classList.toggle("scrolled", root.scrollLeft > 2);
+    more.hidden = root.scrollLeft + root.clientWidth >= root.scrollWidth - 4;
+  };
+  root.addEventListener("scroll", rafThrottle(side), { passive: true });
+  more.addEventListener("click", () => root.scrollBy({ left: root.clientWidth * 0.6, behavior: "smooth" }));
 
   renderHead();
   compute();
+  side();
   // Columns marked hideBelow come and go with the table's width.
   const stopW = onWidth(root, (w) => {
     width = w;
+    side();
     const next = visibleCols();
     if (next.length === cols.length) return;
     cols = next;
@@ -188,10 +209,22 @@ export function createTable(host, opts) {
   return {
     el: root,
     setRows(rows) { all = rows || []; compute(); },
-    setColumns(c, s) { allCols = c; cols = visibleCols(); if (s !== undefined) sort = s; renderHead(); compute(); },
+    setColumns(c, s) { allCols = c; cols = visibleCols(); if (s !== undefined) sort = s; renderHead(); compute(); side(); },
+    /** Scroll sideways until column `key` is seen, and light its heading for a moment. */
+    showColumn(key) {
+      const th = head.querySelector(`[data-sort="${CSS.escape(key)}"]`)?.parentElement;
+      if (!th) return;
+      root.scrollLeft = th.offsetLeft + th.offsetWidth + 12 - root.clientWidth;
+      side();
+      th.classList.add("fresh");
+      setTimeout(() => th.classList.remove("fresh"), 2500);
+    },
+    get sort() { return sort; },
+    get query() { return query; },
+    setQuery(q) { query = q || ""; if (input) input.value = query; compute(); },
     setHot(key, scroll = true) { if (!hovered) setHotKey(key, scroll); },
     setSelected(set) { sel = set && set.size ? set : null; renderRows(true); },
     get rows() { return view; },
-    destroy() { stopW(); root.remove(); },
+    destroy() { stopW(); more.remove(); root.remove(); },
   };
 }

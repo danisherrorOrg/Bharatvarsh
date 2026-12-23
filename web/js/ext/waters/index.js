@@ -96,9 +96,13 @@ export function makeWaterLayers(m, on, stateName = () => "", damsOn = () => true
       return r ? { kind: "river", data: r } : null;
     },
     tooltip: (it) => (it.kind === "lake" ? lakeTip(it.data, stateName(it.data.state)) : riverTip(it.data)),
-    find: (id) => { const l = m()?.lakes.find((x) => String(x.id) === String(id)); return l ? { kind: "lake", data: l } : null; },
-    // Only a lake with a name has a card: a click on a river or an unnamed tank opens the district, as on any land.
-    card: (it) => (it.kind === "lake" && it.data.name ? { id: it.data.id, x: it.data.x, y: it.data.y, box: it.data.bbox } : null),
+    find: (id) => {
+      const r = String(id).startsWith("river:") && m()?.rivers.find((x) => x.id === id);
+      if (r) return { kind: "river", data: r, picked: true };
+      const l = m()?.lakes.find((x) => String(x.id) === String(id)); return l ? { kind: "lake", data: l } : null;
+    },
+    // Only a lake with a name, or a river picked by name, has a card: a click on a river or an unnamed tank opens the district, as on any land.
+    card: (it) => ((it.kind === "lake" && it.data.name) || it.picked ? { id: it.data.id, x: it.data.x, y: it.data.y, district: it.data.district, box: it.data.bbox } : null), // a river: its whole course is marked while the card is open
     R: 16,
   };
 
@@ -132,7 +136,7 @@ export function makeWaterLayers(m, on, stateName = () => "", damsOn = () => true
     },
     tooltip: (it) => damTip(it.data, stateName(it.data.state)),
     find: (id) => { const d = m()?.dams.find((x) => x.id === id); return d ? { kind: "dam", data: d } : null; },
-    card: (it) => ({ id: it.data.id, x: it.data.x, y: it.data.y, wikidata: /^Q/.test(it.data.id) ? it.data.id : null }),
+    card: (it) => ({ id: it.data.id, x: it.data.x, y: it.data.y, district: it.data.district, wikidata: /^Q/.test(it.data.id) ? it.data.id : null }),
   };
 
   const names = {
@@ -198,6 +202,20 @@ export function install(app) {
   });
   const layers = makeWaterLayers(() => model, () => on, (abbr) => w.raw.states.find((s) => s.abbr === abbr)?.name || "", () => damsOn);
   layers[0].R = w.grid.R;
+  app.registerOverlay({
+    id: "river-course", z: 41, space: "world",
+    draw(ctx, cam) {
+      const it = app.siteCard?.current?.item;
+      if (it?.kind !== "river" || !it.data?.parts) return;
+      ctx.beginPath();
+      for (const p of it.data.parts) {
+        ctx.moveTo(p[0], p[1]);
+        for (let k = 2; k < p.length; k += 2) ctx.lineTo(p[k], p[k + 1]);
+      }
+      ctx.lineJoin = ctx.lineCap = "round";
+      for (const [px, c] of [[8, "rgba(20,14,4,.55)"], [4.5, "#ffcf4d"]]) { ctx.lineWidth = px / cam.scale; ctx.strokeStyle = c; ctx.stroke(); }
+    },
+  });
   for (const l of layers) app.registerStaticLayer(l);
   for (const l of makeCanalLayers(() => canals, () => on, (abbr) => w.raw.states.find((s) => s.abbr === abbr)?.name || "")) {
     l.R = w.grid.R;

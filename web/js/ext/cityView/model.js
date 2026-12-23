@@ -25,7 +25,7 @@ export const industryIcon = (k) => `i-${k}`;
 export const LAND = [
   { key: "built", label: "Built-up", icon: "l-developed", cover: 9, keys: ["developed"] },
   { key: "farm", label: "Farmland", icon: "l-farmland", cover: 7, keys: ["crop"] },
-  { key: "forest", label: "Forest", icon: "l-forest", cover: 3, keys: ["forest"] },
+  { key: "forest", label: "Tree cover", icon: "l-forest", cover: 3, keys: ["forest"] },
   { key: "open", label: "Open land", icon: null, cover: 4, keys: ["grass", "shrub", "wetland"] },
 ];
 

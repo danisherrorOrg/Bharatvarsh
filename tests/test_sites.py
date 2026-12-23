@@ -2,7 +2,8 @@
 
 import unittest
 
-from pipeline.build.sites import Sites
+from pipeline.build.sites import Sites, district_ok
+from pipeline.core.geo import Shape
 from pipeline.core.hexgrid import HexGrid
 
 
@@ -45,6 +46,30 @@ class LocateTest(unittest.TestCase):
         self.assertEqual(cell, s.grid.cell_at(self.x, self.y))
         self.assertEqual(s.where(cell, self.x, self.y)["state"], "AA")
         self.assertEqual(s.where(cell)["state"], "BB")
+
+
+class DistrictTest(unittest.TestCase):
+    def setUp(self):
+        # AA has districts 0 (x 0–10) and 1 (x 10–20); BB has district 2 (x 20–30).
+        box = lambda x0, x1: Shape([[(x0, 0), (x1, 0), (x1, 20), (x0, 20)]])  # noqa: E731
+        self.s = sites([0] * 12, lambda x, y: 0 if x < 20 else 1 if x < 30 else -1)
+        self.s._districts = {0: [(0, box(0, 10)), (1, box(10, 20))], 1: [(2, box(20, 30))]}
+
+    def test_is_that_of_the_point_not_of_its_hex(self):
+        self.assertEqual([self.s.district_of(x, 5) for x in (9, 11, 21)], [0, 1, 2])
+
+    def test_stays_in_the_places_own_state(self):
+        self.assertEqual(self.s.district_of(21, 5, "AA"), 1)  # a rough border: the nearest district of its state
+
+    def test_a_harbour_takes_the_nearest_and_the_open_sea_none(self):
+        self.assertEqual(self.s.district_of(5, 25, "AA"), 0)
+        self.assertIsNone(self.s.district_of(5, 40, "AA"))
+        self.assertIsNone(self.s.district_of(35, 5))
+
+    def test_check(self):
+        world = {"states": [{"code": "IN-AA", "abbr": "AA"}, {"code": "IN-BB", "abbr": "BB"}],
+                 "counties": [{"state": "IN-AA"}, {"state": "IN-BB"}]}
+        self.assertEqual([district_ok(k, "AA", world) for k in (None, 0, 1, 2, -1)], [True, True, False, False, False])
 
 
 class OffshoreTest(unittest.TestCase):

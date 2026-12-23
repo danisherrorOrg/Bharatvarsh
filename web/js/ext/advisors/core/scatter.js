@@ -3,7 +3,9 @@
 // createScatter(host, opts) → {update(opts), setHot(key), setSelected(Set|null), destroy()}
 // opts:
 //   points: [{key, x, y, s?, c?, label, sub?}]     s = size value, c = colour value (or css colour with colorIsCss)
-//   x / y: {label, fmt(v), log, domain?}            axes (non-positive values are dropped on a log axis)
+//   x / y: {label, fmt(v), log, domain?}            axes (non-positive values are dropped on a log axis);
+//                                                   mark(p) → text before its value in the tooltip ("≈ ")
+//   hollow(p)                                       draw the point as a ring (an estimate)
 //   size: {label, fmt, max = 13, min = 2} | null    radius ∝ √s
 //   color: (c, point) → css | null                  default: gold
 //   refLines: [{k, label}]                          lines y = k·x (e.g. affordability ratios)
@@ -17,18 +19,19 @@ const M = { l: 52, r: 12, t: 10, b: 38 };
 
 export function createScatter(host, opts) {
   const root = document.createElement("div");
-  root.className = "adv-scatter";
+  root.className = "cn-scatter";
   const cv = document.createElement("canvas");
   cv.setAttribute("role", "img");
   cv.tabIndex = 0;
   const tip = document.createElement("div");
-  tip.className = "adv-ptip";
+  tip.className = "cn-ptip";
   tip.hidden = true;
   const hint = document.createElement("div");
-  hint.className = "adv-shint";
+  hint.className = "cn-shint";
   root.append(cv, tip, hint);
   host.appendChild(root);
 
+  cv.addEventListener("contextrestored", () => draw());
   let o = opts;
   let W = 0, H = o.height || 300;
   let pts = []; // [{p, px, py, r}]
@@ -144,7 +147,15 @@ export function createScatter(host, opts) {
       c.beginPath();
       c.arc(q.px, q.py, q.r, 0, Math.PI * 2);
       c.globalAlpha = faded ? 0.16 : 0.8;
-      c.fillStyle = faded ? "#8c8270" : colorOf(q.p.c, q.p);
+      const col = faded ? "#8c8270" : colorOf(q.p.c, q.p);
+      if (o.hollow?.(q.p)) { // an estimate: a ring, not a dot
+        c.lineWidth = Math.max(1, q.r * 0.45);
+        c.strokeStyle = col;
+        c.stroke();
+        c.globalAlpha = 1;
+        return;
+      }
+      c.fillStyle = col;
       c.fill();
       c.globalAlpha = faded ? 0.25 : 0.9;
       c.lineWidth = q.r > 4 ? 1 : 0.6;
@@ -258,8 +269,8 @@ export function createScatter(host, opts) {
     const p = q.p;
     const rows = [
       `<b>${esc(p.title || p.row?.full || p.label || p.key)}</b>${p.sub ? ` <span class="sub">${esc(p.sub)}</span>` : ""}`,
-      `${esc(o.x?.label || "x")}: <b>${esc((o.x?.fmt || String)(p.x))}</b>`,
-      `${esc(o.y?.label || "y")}: <b>${esc((o.y?.fmt || String)(p.y))}</b>`,
+      `${esc(o.x?.label || "x")}: <b>${esc((o.x?.mark?.(p) || "") + (o.x?.fmt || String)(p.x))}</b>`,
+      `${esc(o.y?.label || "y")}: <b>${esc((o.y?.mark?.(p) || "") + (o.y?.fmt || String)(p.y))}</b>`,
     ];
     if (o.size && fin(p.s)) rows.push(`${esc(o.size.label || "size")}: <b>${esc((o.size.fmt || String)(p.s))}</b>`);
     if (o.colorLabel && p.c != null && !o.colorIsSame) rows.push(`${esc(o.colorLabel)}: <b>${esc((o.colorFmt || String)(p.c))}</b>`);

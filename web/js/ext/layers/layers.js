@@ -83,7 +83,7 @@ export function makeLayers(model, on, { tips = {}, app = null } = {}) {
     hit: (x, y, Rpx) => hitSites(hubs.list(Rpx), x, y, Rpx, grid()),
     tooltip: (it) => moved(it, (it.kind === "port" ? tips.port?.(it.data, m) : tips.airport?.(it.data, m)) ?? null),
     find: (id) => { const it = [...m.ports, ...m.airports].find((x) => x.data.id === id); return it ? { ...it } : null; },
-    card: (it) => ({ id: it.data.id, x: it.x, y: it.y }),
+    card: (it) => ({ id: it.data.id, x: it.x, y: it.y, district: it.data.district }),
   };
   const wonders = {
     id: "wonders", z: 67, minRpx: 2.4,
@@ -99,7 +99,7 @@ export function makeLayers(model, on, { tips = {}, app = null } = {}) {
     hit: (x, y, Rpx) => hitSites(wonders.list(Rpx), x, y, Rpx, grid()),
     tooltip: (it) => moved(it, tips.wonder?.(it.data, m) ?? null),
     find: (id) => { const it = m.wonders.find((x) => x.data.id === id); return it ? { ...it } : null; },
-    card: (it) => ({ id: it.data.id, x: it.x, y: it.y, links: /^whc-\d+$/.test(it.data.id)
+    card: (it) => ({ id: it.data.id, x: it.x, y: it.y, district: it.data.district, links: /^whc-\d+$/.test(it.data.id)
       ? [{ label: "UNESCO page", url: `https://whc.unesco.org/en/list/${it.data.id.slice(4)}` }] : [] }),
   };
   // Name plates under the wonders, laid out together in one pass (by

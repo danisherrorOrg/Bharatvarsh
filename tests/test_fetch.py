@@ -170,6 +170,14 @@ class FetchTest(unittest.TestCase):
         self.assertEqual(self._leftovers(), [])
         self.assertEqual(fetch.read_manifest("src"), {})
 
+    def test_a_file_that_changed_since_the_release_is_named(self):
+        entry = {"file": "ok.csv", "sha256": hashlib.sha256(b"older").hexdigest(), "retrieved": "2026-12-01T10:00:00+00:00"}
+        with tempfile.TemporaryDirectory() as web, mock.patch.object(fetch, "WEB_DATA", Path(web)), mock.patch("builtins.print") as said:
+            (Path(web) / "sources.json").write_text(json.dumps([{"id": "other", "files": []}, {"id": "src", "files": [entry]}]))
+            fetch.download("src", self.base + "/ok", "ok.csv", timeout=5)
+            self.assertTrue(any("fetched 2026-12-01" in str(c) for c in said.call_args_list), said.call_args_list)
+            self.assertIsNone(fetch.changed_since_release("src", "ok.csv", entry["sha256"]))
+
     def test_truncated_body_then_full(self):
         self.assertEqual(self._dl("/short-once", "f.bin").read_bytes(), BODY)
         self.assertEqual(Handler.hits["/short-once"], 2)

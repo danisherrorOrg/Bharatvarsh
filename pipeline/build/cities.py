@@ -29,11 +29,11 @@ from ..core.hexgrid import HexGrid
 from ..core.paths import WEB_DATA
 from ..core.store import load_interim, load_interim_payload, write_web
 from .census_districts import STATES_2011
-from .economy import INDUSTRIES, YIELDS, census_state_pop, jobs_from_b04, latest_gsdp, newest_common_year, profile, share_gold
+from .economy import INDUSTRIES, YIELDS, census_state_pop, homes, jobs_from_b04, latest_gsdp, newest_common_year, profile, share_gold
 from .states import add_records, projected
 
 REQUIRES = ["_world", "_census_districts", "census2011_pca", "census2011_b04", "geonames_cities", "rbi_gsdp",
-            "population_projections"]
+            "population_projections", "niti_mpi"]
 PRODUCES = ["cities.json", "nation.json"]
 
 CAPITAL = "07-500100000"  # Delhi UA
@@ -237,7 +237,7 @@ def build() -> None:
             return set()
         return {state_codes[owner[n]] for _, n in ring_search(grid, c, STATE_REACH) if owner[n] >= 0}
 
-    # A state's Census 2011 population on today's borders (the sum of its districts, as counties.json and
+    # A state's Census 2011 population on the borders of 2021 (the sum of its districts, as counties.json and
     # states.json have it), so the Gold shares use one denominator everywhere.
     meta = json.loads((WEB_DATA / "world.json").read_text())
     state_pop = census_state_pop(census["districts"], {c["code"]: c["state"] for c in meta["counties"]})
@@ -353,7 +353,8 @@ def build() -> None:
     nation = profile(n_rec["total"], nat_jobs, urban=n_rec["urban"], gold=sum(gsdp), gold_year=year)
     pop26, growth, years = projected(projections["nation"])
     nation.update({"population_2026": pop26, "growth": growth, "growth_years": years,
-                   "gdp_states": len(gsdp)})
+                   "gdp_states": len(gsdp),
+                   **homes([r["hl"] for r in census["districts"]], load_interim("niti_mpi")["nation"])})
     write_web("cities.json", cities)
     write_web("nation.json", {
         "vintage": pca_payload["vintage"],

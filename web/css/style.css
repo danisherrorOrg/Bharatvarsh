@@ -123,6 +123,9 @@ kbd {
   box-shadow: 0 6px 18px rgba(0,0,0,.5);
 }
 
+.toast.ask { pointer-events: auto; border-color: #d98a4a; }
+.toast .btn { margin-left: 8px; padding: 2px 10px; }
+
 /* card of a place on the map (ui/siteCard.js) */
 .site-card { position: fixed; z-index: 12; top: calc(var(--topbar-h) + 12px); left: calc(12px + var(--dock-left, 0px)); width: 310px; max-width: calc(100vw - 24px);
   max-height: calc(100vh - var(--topbar-h) - 280px); overflow-y: auto; padding: 12px 14px; font-size: 13px; line-height: 1.5; }
@@ -582,7 +585,7 @@ body.panel-open #lens-area { right: calc(394px + var(--dock-right, 0px)); }
   .sheet-grip { display: block; position: sticky; top: 0; z-index: 2; height: 18px; margin-bottom: -18px; touch-action: none; }
   .sheet-grip::before { content: ""; position: absolute; left: 50%; top: 6px; width: 44px; height: 4px; margin-left: -22px; border-radius: 2px; background: rgba(201,164,92,.6); }
   .cp-head { padding-top: 18px; touch-action: none; }
-  .cp-close { top: 14px; width: 32px; height: 32px; }
+  #city-panel .cp-bar { height: 54px; margin-bottom: -54px; padding-top: 6px; }
   .cp-name { font-size: 21px; }
   .yield-tile .val { font-size: 13px; }
 
@@ -595,7 +598,7 @@ body.panel-open #lens-area { right: calc(394px + var(--dock-right, 0px)); }
   .help-card { padding: 16px; }
   .welcome { left: 8px; right: 8px; width: auto; z-index: 14; }
   .site-card { top: auto; left: 8px; right: 8px; bottom: 62px; width: auto; max-width: none; max-height: 42vh; z-index: 14; }
-  body.panel-open .site-card { display: none; }
+  body.panel-open .site-card, body:has(#map-layers-pop:not([hidden])) .site-card, body:has(#lens-picker:not([hidden])) .site-card { display: none; }
   body.site-open :is(#minimap-wrap, .minimap-toggle, #legend) { display: none; }
   body.panel-open .welcome { display: none; }
   .toast { top: calc(var(--topbar-h) + 10px); }
@@ -607,4 +610,97 @@ body.panel-open #lens-area { right: calc(394px + var(--dock-right, 0px)); }
   }
   .yr-total > b { font-size: 30px; }
   .yr-row { padding: 7px 8px; }
+}
+
+/* A district's card: the lens that is on, the year beside a figure, and what is there. */
+.cp-lens { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 8px; padding: 6px 8px; border: 1px solid var(--gold); border-radius: 5px; font-size: 13px; background: rgba(201,164,92,.1); }
+.cp-lens b { margin-left: auto; font-size: 15px; }
+.cp-lens small { flex-basis: 100%; color: var(--ink-dim); font-size: 11px; }
+.stat-row .yr { color: var(--ink-dim); font-size: 11px; white-space: nowrap; }
+.here { margin-bottom: 8px; }
+.here h4 { margin: 0 0 4px; font-size: 12.5px; font-weight: 600; }
+.here h4 span { color: var(--ink-dim); font-weight: 400; }
+.here .chip { margin: 0 4px 4px 0; font-size: 12px; padding: 3px 8px; }
+
+/* The one-page brief (ui/brief.js): black on white, on the screen and on paper. */
+.brief { position: fixed; inset: 0; z-index: 200; overflow: auto; background: #3a3f46; padding: 14px; }
+.br-bar { display: flex; gap: 8px; justify-content: center; margin-bottom: 12px; }
+.br-page { box-sizing: border-box; max-width: 210mm; margin: 0 auto; padding: 14mm; background: #fff; color: #111; font: 13px/1.35 var(--sans); }
+.br-page h1 { margin: 0; font: 600 28px var(--serif); }
+.br-page header { border-bottom: 2px solid #111; padding-bottom: 8px; margin-bottom: 10px; }
+.br-page header p { margin: 2px 0 0; }
+.br-page h2 { font: 600 14px var(--sans); margin: 10px 0 4px; }
+.br-page table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.br-page tr { border-bottom: 1px solid #ccc; }
+.br-page th { text-align: left; font-weight: 400; padding: 3px 6px 3px 0; }
+.br-page td { padding: 3px 6px; }
+.br-page .v { font-weight: 600; text-align: right; }
+.br-page .s { color: #555; width: 34%; }
+.br-page footer { margin-top: 10px; font-size: 11px; color: #444; }
+.br-page footer p { margin: 3px 0; overflow-wrap: anywhere; }
+.br-bar label { color: #fff; font-size: 14px; display: inline-flex; align-items: center; gap: 5px; margin-right: 10px; }
+.pm-page { text-align: center; }
+.pm-page svg { width: 100%; max-height: 82vh; display: block; margin: 0 auto; }
+.pm-page path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.pm-outline { stroke: #111; stroke-width: 7; }
+.pm-borders { stroke: #555; stroke-width: 3; }
+.pm-rivers { stroke: #3d86c6; stroke-width: 4; }
+.pm-page svg text { fill: #111; text-anchor: middle; font-family: inherit; paint-order: stroke; stroke: #fff; stroke-width: 6; stroke-linejoin: round; }
+.pm-fill { white-space: pre-wrap; }
+.pm-key { columns: 4; text-align: left; font-size: 12px; margin: 6px 0; }
+.no-names .pm-names, .no-rivers .pm-rivers { display: none; }
+@media print {
+  .pm-page svg { max-height: 215mm; }
+  @page { size: A4; margin: 12mm; }
+  body.brief-on { overflow: visible; height: auto; background: #fff; }
+  body.brief-on > *:not(.brief) { display: none !important; }
+  .brief { position: static; padding: 0; background: #fff; overflow: visible; }
+  .br-bar { display: none; }
+  .br-page { max-width: none; padding: 0; }
+}
+
+/* The close button of a panel stays in its corner while the panel scrolls. */
+.cp-bar { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; justify-content: flex-end; gap: 8px; height: 46px; margin-bottom: -46px; padding: 0 10px 0 18px; pointer-events: none; }
+.cp-bar .icon-btn { position: static; pointer-events: auto; background: #16212e; }
+.cp-bar-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 17px var(--serif); color: var(--gold-bright); visibility: hidden; }
+.scrolled > .cp-bar { background: #16212e; border-bottom: 1px solid var(--line); pointer-events: auto; }
+.scrolled > .cp-bar .cp-bar-name { visibility: visible; }
+.site-card .cp-bar { top: -12px; margin: -12px -14px -34px; }
+#city-panel .cp-head { padding-top: 10px; }
+
+/* "Zoom in to see …", over the map, and the button back to the whole country. */
+.map-hint { position: fixed; z-index: 11; top: calc(var(--topbar-h) + 12px); left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; padding: 5px 6px 5px 12px; font-size: 13px; max-width: calc(100vw - 24px); }
+.map-hint[hidden] { display: none; }
+.map-hint .btn { padding: 3px 10px; white-space: nowrap; }
+.whole-btn { position: fixed; left: calc(12px + var(--dock-left, 0px)); bottom: 262px; z-index: 11; padding: 6px 10px; }
+.whole-btn[hidden] { display: none; }
+body.dock-open .whole-btn, body.site-open .whole-btn { display: none; }
+.lg-pat { margin: 4px 0 0; padding: 2px 8px; font-size: 11px; }
+.lg-cat i { background-position: center; }
+
+/* Bigger text (ui/bigText.js). The contents grow, not the boxes, so the panels stay on the screen. */
+.big-text :is(#city-panel, .site-card, .cmp-panel, .legend, .lens-picker, .map-layers-pop, .welcome, .ex-pop, .guide, .yield-report, #pedia-body, .help-card) > *:not(.sheet-grip) { zoom: 1.3; }
+.big-text .lens-picker { width: 780px; }
+.big-text .lp-nm { min-width: 0; hyphens: auto; overflow-wrap: break-word; }
+.big-text .yield-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.big-text .tooltip { font-size: 16px; max-width: 360px; }
+.big-text :is(.cn-body, .cv-body) { zoom: 1.2; }
+
+/* Fingers: at least 40 px to press (https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html asks for 24). */
+/* A tap shows what a mouse finds by pointing (ui/explain.js). */
+.explain { position: fixed; z-index: 60; max-width: min(320px, calc(100vw - 16px)); padding: 8px 11px; font-size: 13px; line-height: 1.45; pointer-events: none; }
+@media (hover: none) {
+  :is(.stat-row, .yield-tile, .cp-lens)[title] { cursor: help; }
+  .stat-row[title]:not([title=""]) .sl::after { content: "?"; flex: none; width: 15px; height: 15px; border-radius: 50%; border: 1px solid var(--ink-dim); color: var(--ink-dim); font: 10px/14px var(--sans); text-align: center; }
+}
+@media (pointer: coarse) {
+  .btn, .lens-btn, .ml-row, .lg-cat, .city-row, .ml-preset, .wl-step { min-height: 40px; }
+  .chip { min-height: 32px; padding: 4px 11px; font-size: 13px; }
+  .icon-btn { min-width: 40px; min-height: 40px; }
+  .here .chip { margin: 0 6px 6px 0; }
+}
+@media (max-width: 700px) {
+  .whole-btn { bottom: 62px; left: 8px; }
+  body.panel-open .whole-btn, body:has(#legend:not([hidden])) .whole-btn { display: none; }
+  .map-hint { width: max-content; }
 }

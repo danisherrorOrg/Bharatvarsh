@@ -50,7 +50,13 @@ class LiveJs(unittest.TestCase):
         self.assertEqual(self.got["broken"], [None, None, None])
         self.assertEqual(self.got["list"], [1, None])
 
+    def test_rain_forecast(self):
+        self.assertEqual(self.got["forecast"], [[{"time": 1797964200000, "mm": 0, "chance": 3}, {"time": 1798050600000, "mm": 12.5, "chance": None}],
+                                                None, None])
+        self.assertIn("latitude=26.900&longitude=75.800&daily=precipitation_sum", self.got["forecastUrl"])
+
     def test_budget_counts_calls_per_minute_hour_and_day(self):
+        self.assertEqual(self.got["waits"], [0, 59000, None])
         self.assertEqual(self.got["budget"], [10, 2, 7, 0, 10])  # last: calls and a pause ahead of the clock are dropped
 
     def test_helpers(self):

@@ -4,23 +4,28 @@
 // A static map layer takes part by having card(item) → {id, x, y, …} or null (this item has no card), and
 // find(id) → item, so a link or a search result can open it:
 //   id, x, y        its id in the layer and its place (map km)
+//   district        the district the place itself lies in (index into world.json counties), worked out by the pipeline
 //   wikidata        its Wikidata item (Q…); wikipedia: true when the English Wikipedia has an article on it
 //   links           [{label, url}]; actions [{label, icon, run()}]; city: the id of a census city it stands for
 // The text is the layer's own tooltip.
 import { esc } from "../format.js";
 import { icon } from "./icon.js";
+import { refocus } from "./infoPanel.js";
+import { pickPlace } from "../app/searchIndex.js";
+import { fillNear } from "./nearHtml.js";
 
 // Wikidata's own redirect from an item to its article: https://www.wikidata.org/wiki/Special:GoToLinkedPage
 const wikipediaUrl = (q) => `https://www.wikidata.org/wiki/Special:GoToLinkedPage/enwiki/${q}`;
 const isQ = (q) => /^Q\d+$/.test(q || "");
 
-export function initSiteCard(app, { visibleArea, flyTo, openDistrict }) {
+export function initSiteCard(app, { visibleArea, flyTo, openDistrict, near, mapsUrl, cite }) {
   const el = document.createElement("section");
   el.id = "site-card";
   el.className = "panel site-card";
   el.hidden = true;
   el.setAttribute("role", "region");
   document.body.appendChild(el);
+  el.addEventListener("scroll", () => el.classList.toggle("scrolled", el.scrollTop > 24), { passive: true });
   let open = null; // {layer, item, info}
   let restore = null;
 
@@ -69,20 +74,35 @@ export function initSiteCard(app, { visibleArea, flyTo, openDistrict }) {
       if (info.wikipedia) links.unshift({ label: "Wikipedia", url: wikipediaUrl(info.wikidata) });
       links.push({ label: "Wikidata", url: `https://www.wikidata.org/wiki/${info.wikidata}` });
     }
+    if (mapsUrl) links.push({ label: "Google Maps", url: mapsUrl(info.x, info.y) });
     const actions = [...(info.actions || [])];
-    const place = openDistrict.at(info.x, info.y);
+    if (near) actions.push({ label: "Near this place", icon: "explore", run: async (b) => {
+      const box = el.querySelector(".sc-near"), was = open;
+      if (!box.hidden) { box.hidden = true; b.setAttribute("aria-expanded", "false"); return; }
+      box.hidden = false;
+      b.setAttribute("aria-expanded", "true");
+      box.innerHTML = `<p class="muted">Looking through the places on the map…</p>`;
+      const groups = await near(info.x, info.y, info.id);
+      if (open === was) fillNear(box, groups, (e) => { close(); pickPlace(app, e); });
+    } });
+    if (cite) actions.push({ label: "Cite this", icon: "pedia", run: () => cite() });
+    const place = openDistrict.at(info.x, info.y, info.district);
     if (place) actions.push({ label: place.label, icon: "hills", run: place.open });
     // The tooltip's hint to click says nothing once the card is open.
     const text = html.replace(/<br>\s*<span class="muted">Click [^<]*<\/span>/g, "");
     if (!open) restore = document.activeElement;
-    open = { layer: layer.id, item, info };
-    el.innerHTML = `<button type="button" class="icon-btn sc-close" aria-label="Close the card (Esc)">${icon("close", "✕", { size: 12 })}</button>
+    open = { layer: layer.id, item, info, name: "" };
+    el.innerHTML = `<div class="cp-bar"><span class="cp-bar-name" aria-hidden="true"></span><button type="button" class="icon-btn sc-close" aria-label="Close the card (Esc)">${icon("close", "✕", { size: 12 })}</button></div>
       <div class="sc-text">${text}</div>
       <div class="sc-row">${actions.map((a, k) => `<button type="button" class="btn sc-btn" data-a="${k}">${icon(a.icon, "•", { size: 14 })}${esc(a.label)}</button>`).join("")}
-        ${links.map(link).join("")}</div>`;
-    el.querySelectorAll("[data-a]").forEach((b) => (b.onclick = () => actions[+b.dataset.a].run()));
+        ${links.map(link).join("")}</div><div class="sc-near" hidden></div>`;
+    el.querySelectorAll("[data-a]").forEach((b) => (b.onclick = () => actions[+b.dataset.a].run(b)));
     el.querySelector(".sc-close").onclick = () => close();
     const name = el.querySelector(".sc-text b")?.textContent || "Place";
+    open.name = name;
+    el.querySelector(".cp-bar-name").textContent = name;
+    el.scrollTop = 0;
+    el.classList.remove("scrolled");
     el.setAttribute("aria-label", name);
     el.hidden = false;
     document.body.classList.add("site-open");
@@ -103,7 +123,7 @@ export function initSiteCard(app, { visibleArea, flyTo, openDistrict }) {
     el.hidden = true;
     el.innerHTML = "";
     document.body.classList.remove("site-open");
-    if (had && restore && document.contains(restore)) restore.focus();
+    if (had) refocus(restore);
     app.hash.update();
     app.requestDraw();
     return true;
@@ -116,8 +136,30 @@ export function initSiteCard(app, { visibleArea, flyTo, openDistrict }) {
     falls: ["waters", "waters"], wildlife: ["protected", "nature"], zoos: ["zoos", "nature"], hubs: [null, "infrastructure"], wonders: ["wonders", "wonders"],
   };
 
+  // The mines and plants are drawn by the map itself, not by a layer: this stands in for one.
+  const types = new Map((app.data.resources?.types || []).map((t) => [t.id, t]));
+  const items = app.data.resources?.items || [];
+  const resourceLayer = {
+    id: "resources",
+    find: (id) => items[+id] || null,
+    card: (it) => ({ id: items.indexOf(it), x: it.x, y: it.y, district: it.district }),
+    tooltip(it) {
+      const t = types.get(it.type) || {}, state = app.w.raw.states.find((s) => s.abbr === it.state)?.name;
+      return [`<b>${esc(it.name || t.name)}</b>`, `<span class="muted">${esc(t.name || "")}</span>`,
+        it.value != null ? `${it.value.toLocaleString("en-IN")} ${esc(t.unit || "")}` : "", it.detail ? esc(it.detail) : "", state ? esc(state) : ""].filter(Boolean).join("<br>");
+    },
+  };
+
   /** Open the card of thing `id` of a layer, loading and switching on what it needs. fly: also go there. → Promise<bool> */
   async function openSite(layerId, id, { fly = false, focus = false } = {}) {
+    if (layerId === "resources") {
+      const item = resourceLayer.find(id);
+      if (!item) return false;
+      app.setShowResources(true);
+      if (types.get(item.type)?.unit === "MW") app.ui.setMapToggle("plants", true);
+      if (fly) flyTo(item.x, item.y);
+      return show(resourceLayer, item, { focus });
+    }
     const home = HOME[layerId];
     if (!home) return false;
     if (home[1]) await (app.lazy?.has(home[1]) ? app.ensure(home[1]) : app.loadData(home[1]));
@@ -149,5 +191,5 @@ export function initSiteCard(app, { visibleArea, flyTo, openDistrict }) {
     if (name === "terrain3d" && open?.layer === "peaks") show(app.staticLayers().find((l) => l.id === "peaks"), open.item);
   });
   app.on("mode", ({ name }) => { if (name) close(); });
-  return { show, close, openSite, get isOpen() { return !!open; }, get current() { return open; } };
+  return { show, showResource: (item) => show(resourceLayer, item), close, openSite, get isOpen() { return !!open; }, get current() { return open; } };
 }

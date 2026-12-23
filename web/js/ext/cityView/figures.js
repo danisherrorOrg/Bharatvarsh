@@ -45,6 +45,7 @@ const INK = "#120d06";
 
 const cache = new Map(); // `${row}|${key}|${cssH}|${dpr}` → canvas
 
+addEventListener("bv-repaint", () => cache.clear());
 export function figureCanvas(row, key, cssH, dpr = 1) {
   const k = `${row}|${key}|${cssH}|${dpr}`;
   let cv = cache.get(k);

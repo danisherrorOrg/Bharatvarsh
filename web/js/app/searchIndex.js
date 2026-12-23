@@ -11,7 +11,7 @@ const site = (label, icon = "l-faith") => ({ label, icon, layer: "heritage", tog
 // label, icon; layer: whose card opens (ui/siteCard.js); toggle: the Map switch; text(size) → how the size reads;
 // top: the size of a very important one; base: the least importance (0..1) of its kind.
 export const KINDS = {
-  river: { label: "River", icon: "r-hydro", toggle: "waters", text: km, top: 1500 },
+  river: { label: "River", icon: "r-hydro", layer: "lakes", toggle: "waters", text: km, top: 1500 },
   canal: { label: "Canal", icon: "r-hydro", toggle: "waters", text: km, top: 800 },
   reservoir: lake("Reservoir"), lake: lake("Lake"), lagoon: lake("Lagoon"), water: lake("Lake, tank or reservoir"),
   dam: { label: "Dam", icon: "t-dam", layer: "dams", toggle: "dams", text: (v) => `${m(v)} high`, top: 260 },
@@ -30,14 +30,14 @@ export const KINDS = {
   botanical_garden: { label: "Botanical garden", icon: "l-forest", layer: "zoos", toggle: "zoos", base: 0.2 },
   city_park: { label: "City park", icon: "l-forest", layer: "zoos", toggle: "zoos" },
   animal: { label: "Animal", icon: "l-forest", text: (v) => `seen in ${int(v)} protected areas`, base: 0.9, picker: "animal" },
-  station: { label: "Railway station", icon: "t-rail", layer: "stations", toggle: "stations", top: 40 },
+  station: { label: "Railway station", words: "junction jn जंक्शन", icon: "t-rail", layer: "stations", toggle: "stations", top: 40 },
   metro: { label: "Metro", icon: "t-rail", toggle: "metro", text: km, base: 0.5, top: 400 },
   small_port: { label: "Port", icon: "t-port", layer: "harbours", toggle: "harbours", base: 0.1 },
   harbour: { label: "Harbour", icon: "t-port", layer: "harbours", toggle: "harbours" },
   fishing_harbour: { label: "Fishing harbour", icon: "t-port", layer: "harbours", toggle: "harbours" },
   town: { label: "Town", icon: "t-trade", layer: "towns", toggle: "towns", text: (v) => `${int(v)} people`, top: 100_000, base: 0.3 },
   temple: site("Temple"), mosque: site("Mosque"), dargah: site("Dargah"), gurdwara: site("Gurdwara"), church: site("Church"),
-  buddhist: site("Buddhist site"), ashram: site("Ashram"), jain: site("Jain temple"), synagogue: site("Synagogue"),
+  buddhist: site("Buddhist site"), ashram: site("Ashram"), shared: site("Site of several faiths"), jain: site("Jain site"), synagogue: site("Synagogue"),
   place: site("Sacred place"), fort: site("Fort", "w-landmark"), palace: site("Palace", "w-landmark"), tomb: site("Tomb", "w-landmark"),
   monument: site("Monument", "w-landmark"),
   circuit: { label: "Pilgrimage circuit", icon: "l-faith", text: (v) => `${int(v)} sites`, base: 0.95, toggle: "heritage", picker: "circuit" },
@@ -48,11 +48,14 @@ export const KINDS = {
   university: { label: "University", icon: "l-degrees", layer: "wonders", toggle: "wonders", base: 0.7 },
 };
 
+// Kinds whose `also` holds other names of the place, not a code or a sign.
+const OTHER = new Set(["town", "small_port", "major_port", "dam", ...Object.keys(KINDS).filter((k) => KINDS[k].layer === "heritage")]);
+
 /**
- * index: search.json; opts: {stateName(abbr) → name, resourceType(id) → resources.json type or null, districtAt(x, y) → name}
+ * index: search.json; opts: {stateName(abbr) → name, resourceType(id) → resources.json type or null, districtName(index into world.json counties) → name}
  * → [{name, icon, sub, also, weight (0..1), kind, id, x, y, box, layer, toggle, picker, resource, scale, code, district}]
  */
-export function entriesFrom(index, { stateName = (a) => a, resourceType = () => null, districtAt = () => "" } = {}) {
+export function entriesFrom(index, { stateName = (a) => a, resourceType = () => null, districtName = () => "" } = {}) {
   const col = Object.fromEntries((index?.columns || []).map((c, k) => [c, k]));
   const out = [];
   for (const r of index?.rows || []) {
@@ -64,11 +67,11 @@ export function entriesFrom(index, { stateName = (a) => a, resourceType = () => 
     const base = k.base ?? 0;
     const weight = base + (1 - base) * (size > 0 && k.top ? Math.min(1, Math.log1p(size) / Math.log1p(k.top)) : 0) * 0.99;
     out.push({
-      kind, id: get("id"), name: kind === "station" && also ? `${get("name")} (${also})` : get("name"), icon: k.icon, also, weight, x, y,
+      kind, id: get("id"), name: kind === "station" && also ? `${get("name")} (${also})` : get("name"), icon: k.icon, also: OTHER.has(kind) ? null : also, otherNames: OTHER.has(kind) ? also : null, weight, x, y,
       box: w != null ? [x - w / 2, y - h / 2, x + w / 2, y + h / 2] : null,
       layer: k.layer || null, toggle: k.toggle || null, picker: k.picker || null, resource: !!res, scale: k.scale || 4,
-      code: kind === "station" ? also : kind === "airport" ? get("id") : null, district: w == null ? districtAt(x, y) : "",
-      label: k.label, state: get("state") ? stateName(get("state")) : "",
+      code: kind === "station" ? also : kind === "airport" ? get("id") : null, district: get("district") == null ? "" : districtName(get("district")),
+      label: k.label, words: k.words || "", state: get("state") ? stateName(get("state")) : "",
       sub: [k.label, get("state") ? stateName(get("state")) : null, size != null && k.text ? k.text(size) : null,
         kind === "animal" ? also : null].filter(Boolean).join(" · "),
     });
@@ -87,6 +90,7 @@ export function pickPlace(app, e) {
     const [x0, y0, x1, y1] = e.box, pad = Math.max(10, (x1 - x0) * 0.12, (y1 - y0) * 0.12);
     app.fitBounds(Math.max(0, x0 - pad), Math.max(0, y0 - pad), Math.min(width, x1 + pad), Math.min(height, y1 + pad), { maxScale: 4 });
   } else app.flyTo(e.x, e.y, e.scale);
-  if (e.layer && e.id != null) return app.openSite(e.layer, e.id);
+  if (e.resource) return app.openSite("resources", String(e.id), { focus: true });
+  if (e.layer && e.id != null) return app.openSite(e.layer, e.id, { focus: true });
   return null;
 }

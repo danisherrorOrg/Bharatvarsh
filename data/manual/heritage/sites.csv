@@ -99,6 +99,7 @@ Q2991448,"Moti Masjid, Delhi",mosque,77.24319,28.65682,24,1,,1,,0
 Q3437182,Airavatesvara Temple,temple,79.35671,10.94841,23,1,N-TN-C189,1,,0
 Q118893,Akal Takht,gurdwara,74.87533,31.62061,23,1,,0,panj_takht,1
 Q3536222,Chennakesava Temple,temple,75.86056,13.16286,23,1,N-KA-B109,1,,0
+Q542756,Haji Ali Dargah,dargah,72.8088,18.9825,23,1,,0,,1
 Q6372431,Karla Caves,monument,73.47056,18.78333,23,1,N-MH-M28,0,,0
 Q6735332,Moidam,monument,94.8792,26.9431,23,1,N-AS-9,1,,0
 Q14565670,Ramanathaswamy Temple,temple,79.31728,9.28811,23,1,,0,jyotirlinga char_dham,1
@@ -134,7 +135,7 @@ Q1089275,Nageshvara Jyotirlinga,temple,69.0869,22.3359,20,1,,0,jyotirlinga,1
 Q1151529,Purana Qila,fort,77.24417,28.60944,20,1,N-DL-26,0,,0
 Q3520074,Shivneri Fort,fort,73.859,19.19664,20,1,N-MH-M26,0,,0
 Q3595372,St. Francis Church,church,76.24108,9.96593,20,1,N-KL-2,0,,0
-Q5222593,Ajmer Sharif Dargah,dargah,74.62719,26.45728,19,1,,0,,0
+Q5222593,Ajmer Sharif Dargah,dargah,74.62719,26.45728,19,1,,0,chishti,1
 Q2008024,Arunachala,place,79.05722,12.24111,19,1,,0,,1
 Q22330289,Gommateshwara statue,monument,76.48472,12.85389,19,1,N-KA-B125,0,,0
 Q2723401,Nahargarh Fort,fort,75.81583,26.9375,19,1,S-RJ-144,0,,0
@@ -162,6 +163,7 @@ Q2263539,Falaknuma Palace,palace,78.4675,17.33095,17,1,,0,,0
 Q1110101,Fatehpuri Masjid,mosque,77.2225,28.65667,17,1,,0,,0
 Q1092799,Grishneshwar temple,temple,75.16993,20.02482,17,1,N-MH-A39,0,jyotirlinga,1
 Q3154,Gyanvapi Mosque,mosque,83.01043,25.31125,17,1,,0,,0
+Q2983384,Hazrat Nizamuddin Dargah,dargah,77.24181,28.59131,17,1,,0,chishti,1
 Q2478856,Hazratbal Shrine,mosque,74.8422,34.1292,17,1,,0,,0
 Q1854330,Heliodorus Pillar,monument,77.8003,23.5493,17,1,N-MP-278,0,,0
 Q2031965,Jamia Masjid,mosque,74.80918,34.09835,17,1,,0,,0
@@ -192,7 +194,7 @@ Q3495970,Paradesi Synagogue,synagogue,76.25944,9.95722,15,1,,0,,0
 Q7286112,Rajgad Fort,fort,73.68219,18.24599,15,1,S-MH-200,0,,0
 Q4492020,Ramnagar Fort,fort,83.02472,25.26972,15,1,,0,,0
 Q1089554,"Sacred Heart Cathedral, New Delhi",church,77.20665,28.6287,15,1,,0,,0
-Q155776,Shikharji,jain,86.1371,23.9611,15,1,,0,,0
+Q155776,Shikharji,jain,86.1371,23.9611,15,1,,0,jain,1
 Q1436463,St. Philomena's Cathedral,church,76.65832,12.32112,15,1,,0,,0
 Q2654257,Triveni Sangam,place,81.885,25.431,15,1,,0,,1
 Q4693773,Agrasen ki Baoli,monument,77.22501,28.62608,14,1,N-DL-17,0,,0
@@ -268,7 +270,7 @@ Q7379279,Rumi Darwaza,monument,80.91222,26.87111,13,1,N-UP-L291,0,,0
 Q30924,Takht Sri Patna Sahib,gurdwara,85.23006,25.59606,13,1,,0,panj_takht,1
 Q19802110,Tomb of Aurangzeb,tomb,75.19141,20.00506,13,1,N-MH-A35,0,,0
 Q7818627,Tomb of Mariam-uz-Zamani,tomb,77.9428,27.2153,13,1,N-UP-A66,0,,0
-Q3180790,Tomb of Salim Chishti,tomb,77.66274,27.09515,13,1,N-UP-A45-bv,0,,0
+Q3180790,Tomb of Salim Chishti,tomb,77.66274,27.09515,13,1,N-UP-A45-bv,0,chishti,1
 Q4250472,"Udayagiri Caves, Vidisha MP",monument,77.77212,23.53872,13,1,N-MP-286,0,,0
 Q2044395,Udupi Sri Krishna Matha,temple,74.74611,13.33222,13,1,S-KA-692,0,,1
 Q3520683,Undavalli Caves,monument,80.58168,16.49667,13,1,N-AP-60,0,,0
@@ -459,6 +461,7 @@ Q3544561,Bhadra Fort,fort,72.58111,23.02361,9,1,,1,,0
 Q19798643,Bhalka,temple,70.4014,20.888,9,1,,0,,0
 Q19882307,Bharat Mata Mandir,temple,82.9893,25.3172,9,1,,0,,0
 Q4916529,Birla Mandir,temple,75.81553,26.89216,9,1,,0,,0
+Q5069932,Champapuri,jain,86.94169,25.23742,9,1,,0,jain,1
 Q15108724,"Chausath Yogini Temple, Khajuraho",temple,79.91806,24.84861,9,1,N-MP-11,1,,0
 Q12414975,Chhatarpur Temple,temple,77.18415,28.49438,9,1,,0,,0
 Q5101062,Chini Ka Rauza,monument,78.03417,27.20083,9,1,N-UP-A5,0,,0
@@ -510,6 +513,7 @@ Q108582193,"Nidhivan, Vrindavan",temple,77.69764,27.58327,9,1,,0,,0
 Q12435951,Nila Gumbad,monument,77.25306,28.59194,9,1,N-DL-147,0,,0
 Q3534509,Padmanabhapuram Palace,palace,77.3267,8.25092,9,1,S-KL-22,0,,0
 Q3595886,Palayam Juma Masjid,mosque,76.95055,8.50359,9,1,,0,,0
+Q2800980,Palitana temples,jain,71.794,21.483,9,1,,0,jain,1
 Q7130214,"Panch Mahal, Fatehpur Sikri",palace,77.66566,27.09724,9,1,N-UP-A45-bo,1,,0
 Q1767992,"Panchakuta Basadi, Kambadahalli",jain,76.63364,12.86776,9,1,N-KA-B140,0,,0
 Q7136985,Pari Mahal,monument,74.88333,34.08333,9,1,N-JK-45,0,,0
@@ -739,6 +743,7 @@ Q5097447,Chikkajala,monument,77.63288,13.17046,7,1,N-KA-B3,0,,0
 Q13426231,Choorakkottukavu Bhagavathy Temple,temple,76.17738,10.55957,7,1,,0,,0
 Q5104929,Chor Minar,monument,77.20596,28.54767,7,1,N-DL-70,0,,0
 Q123232163,Damdi Masjid,mosque,74.76045,19.10379,7,1,N-MH-A1,0,,0
+Q4998772,"Dargah of Burhanuddin Gharib, Khuldabad",dargah,75.18999,20.00519,7,1,,0,chishti,1
 Q22712275,Dargah-e-Aala Hazrat,dargah,79.4086,28.3617,7,1,,0,,0
 Q5226880,Dastgeer Sahib,mosque,74.8175,34.09297,7,1,,0,,0
 Q15213882,Dharmasthala Temple,temple,75.37836,12.96012,7,1,,0,,1
@@ -824,7 +829,7 @@ Q56278170,Mahakal temple,temple,88.26796,27.04776,7,1,,0,,0
 Q97309169,Mahuli Fort,fort,73.24927,19.48135,7,1,N-MH-M117,0,,0
 Q3595343,Mammiyoor Temple,temple,76.03607,10.59905,7,1,,0,,0
 Q6748666,Mangaladevi Temple,temple,74.8432,12.8491,7,1,,0,,0
-Q3429894,Mangi-Tungi,jain,74.22,20.58,7,1,,0,,0
+Q3429894,Mangi-Tungi,jain,74.22,20.58,7,1,,0,jain,1
 Q6751543,"Mansa Devi Temple, Haridwar",temple,78.16472,29.95806,7,1,,0,,0
 Q6777963,Marundeeswarar Temple,temple,80.26139,12.98556,7,1,,0,,0
 Q6783345,Masjid Ghareeb Nawaz,mosque,79.0542,21.0927,7,1,,0,,0
@@ -992,7 +997,7 @@ Q5523215,Garh Ganesh Temple,temple,75.82696,26.94535,6,1,,0,,0
 Q5527798,"Gaurishvara Temple, Yelandur",temple,77.02954,12.04703,6,1,N-KA-B83,0,,0
 Q5528052,Gavi Gangadhareshwara Temple,temple,77.563,12.94819,6,1,,0,,0
 Q24950067,Ghosalegad Fort,fort,73.09116,18.36407,6,1,N-MH-M67,0,,0
-Q23808567,Girnar Jain temples,jain,70.52222,21.52663,6,1,,0,,0
+Q23808567,Girnar Jain temples,jain,70.52222,21.52663,6,1,,0,jain,1
 Q5584305,Gopinath Mandir,temple,79.316,30.4138,6,1,,0,,0
 Q5619956,Gurdwara Dukh Nivaran Sahib,gurdwara,76.39608,30.34708,6,1,,0,,0
 Q5619960,Gurdwara Fatehgarh Sahib,gurdwara,76.38875,30.61738,6,1,,0,,0
@@ -1435,7 +1440,7 @@ Q20639791,"Jagannath Temple, Rayagada",temple,83.40779,19.16003,5,1,,0,,0
 Q6122662,Jagjivanpur,monument,88.37444,25.04,5,1,S-WB-74,0,,0
 Q6123216,Jahaz Mahal,monument,77.1783,28.514,5,1,N-DL-116,0,,0
 Q13113602,"Jain Temple, Kidanganad",jain,76.25059,11.6602,5,1,N-KL-27,0,,0
-Q24934619,Jal Mandir,temple,85.53861,25.09111,5,1,,0,,0
+Q24934619,"Jal Mandir, Pawapuri",jain,85.53861,25.09111,5,1,,0,jain,1
 Q17006421,"Jama Masjid, Dildar Nagar",mosque,83.66984,25.42149,5,1,,0,,0
 Q104878745,"Jama Masjid, Golconda",mosque,78.40379,17.38417,5,1,,0,,0
 Q121282842,"Jama Masjid, Hyderabad",mosque,78.475,17.36222,5,1,,0,,0
@@ -1480,7 +1485,7 @@ Q30133007,Kiriteswari Temple,temple,88.21861,24.2,5,1,,0,,0
 Q6418498,Kittur Fort,fort,74.79144,15.60125,5,1,,0,,0
 Q13111344,Kodungallur Bhagavathy Temple,temple,76.19878,10.22686,5,1,,0,,0
 Q13116668,Kohoj,fort,72.98751,19.67003,5,1,,0,,0
-Q3595847,Kokkamangalam St. Thomas Church,church,76.3752,9.68273,5,1,,0,,0
+Q3595847,Kokkamangalam St. Thomas Church,church,76.3752,9.68273,5,1,,0,st_thomas,1
 Q6427398,Kolloorvila Juma Masjid,mosque,76.62474,8.87492,5,1,,0,,0
 Q13113156,Kondazhy Tritham Tali Siva Temple,temple,76.4035,10.7152,5,1,,0,,0
 Q6429087,"Koneswarar Temple, Kudavasal",temple,79.48222,10.85806,5,1,,0,,0
@@ -1662,7 +1667,7 @@ Q7499404,Shivkhori,temple,74.6,33.17,5,1,,0,,0
 Q18358247,Shri Dev Rameshwar Temple,temple,73.66861,16.07444,5,1,,0,,0
 Q6122164,"Shri Shri Hari Baladev Jew Bije, Baripada",temple,86.72331,21.92916,5,1,,0,,0
 Q7503888,"Shri Swaminarayan Mandir, Gadhada",temple,71.57483,21.96663,5,1,,0,,0
-Q60617890,Shri Vaijnath Temple,temple,76.53539,18.84277,5,1,,0,,0
+Q60617890,Shri Vaijnath Temple,temple,76.53539,18.84277,5,1,,0,,1
 Q7504205,Shrivardhan Fort,fort,73.3957,18.82514,5,1,,0,,0
 Q28450053,"Siddheshwar Temple, Solapur",temple,75.90444,17.67278,5,1,,0,,0
 Q56153352,Siddheshwar temple,temple,87.23524,23.16613,5,1,N-WB-7,0,,0
@@ -1697,7 +1702,7 @@ Q28406607,"St. Joseph's Cathedral, Imphal",church,93.9325,24.85083,5,1,,0,,0
 Q16900573,"St. Mary's Cathedral, Jalandhar",church,75.62,31.2879,5,1,,0,,0
 Q11737306,"St. Mary's Cathedral, Madurai",church,78.1258,9.9125,5,1,,0,,0
 Q7590663,St. Michael's Church,church,72.8406,19.0425,5,1,,0,,0
-Q7591995,"St. Thomas Syro-Malabar Catholic Church, Palayur",church,76.0319,10.5825,5,1,,0,,0
+Q7591995,"St. Thomas Syro-Malabar Catholic Church, Palayur",church,76.0319,10.5825,5,1,,0,st_thomas,1
 Q7785277,Sthalasayana Perumal Temple,temple,80.1986,12.6167,5,1,,0,divya_desam,1
 Q7619059,Stone circles of Junapani,monument,78.99967,21.19856,5,1,N-MH-N79,0,,0
 Q16313961,"Sudarkozhundeeswarar Temple, Pennadam",temple,79.25667,11.4025,5,1,,0,,0
@@ -2066,7 +2071,7 @@ Q6430850,Koothanur Maha Saraswathi Temple,temple,79.64566,10.93319,4,1,,0,,0
 Q378531,Korigad,fort,73.38611,18.62028,4,1,S-MH-202,0,,0
 Q15695058,Kotappakonda,temple,80.0355,16.14654,4,1,,0,,0
 Q15239986,Kothandaramaswamy Temple,temple,79.348,9.2333,4,1,,0,,0
-Q19892931,"Kottakkavu Mar Thoma Syro-Malabar Pilgrim Church, North Paravur",church,76.21797,10.15087,4,1,,0,,0
+Q19892931,"Kottakkavu Mar Thoma Syro-Malabar Pilgrim Church, North Paravur",church,76.21797,10.15087,4,1,,0,st_thomas,1
 Q6434300,Kottarakkara Sree Mahaganapathi Kshethram,temple,76.77008,9.00089,4,1,,0,,0
 Q12973700,Kripapureeswarar Temple,temple,79.36639,11.86028,4,1,,0,,0
 Q24936668,Krishnapuram Venkatachalapathy temple,temple,77.97194,8.61194,4,1,,0,,0
@@ -2165,7 +2170,7 @@ Q12986434,Netroddharakaswami Temple,temple,79.53667,12.00778,4,1,,0,,0
 Q16895869,Nilakantheswar Temple,temple,83.8181,19.2428,4,1,,0,,0
 Q26869189,Nilathingal Thundam Perumal temple,temple,79.7,12.8475,4,1,,0,divya_desam,1
 Q7037683,Nimishambha,temple,76.71067,12.41879,4,1,,0,,0
-Q7039882,Niranam Church,church,76.5275,9.34304,4,1,,0,,0
+Q7039882,Niranam Church,church,76.5275,9.34304,4,1,,0,st_thomas,1
 Q24938394,Ona Kantheeswarar Temple,temple,79.69417,12.85056,4,1,,0,,0
 Q12984303,Oondreswarar Temple,temple,79.87861,13.20806,4,1,,0,,0
 Q20873390,Orchha Fort complex,fort,78.6444,25.3499,4,1,,0,,0
@@ -3635,7 +3640,7 @@ Q16938010,Neelkantheshwar,temple,78.39222,24.47611,2,1,,0,,0
 Q16938950,Nelliparampu Sreekrishna Swami temple,temple,76.77123,8.8974,2,1,,0,,0
 Q117231222,"Neminath Jain Temple, Girnar",jain,70.52306,21.52667,2,1,S-GJ-364,0,,0
 Q7036858,Nilakantha Siva Temple,temple,85.83333,20.235,2,1,,0,,0
-Q23808104,Nilakkal St.Thomas Church,church,76.57382,9.55877,2,1,,0,,0
+Q23808104,Nilakkal St.Thomas Church,church,76.57382,9.55877,2,1,,0,st_thomas,1
 Q7037120,Nilkantheswar Shiva Temple,temple,85.83381,20.24239,2,1,,0,,0
 Q13118310,Nimgiri-Hanumantgad Fort,fort,73.773,19.29496,2,1,,0,,0
 Q26258394,"Nithyakalyana Perumal Temple, Karaikal",temple,79.8324,10.9231,2,1,,0,,0
@@ -5694,7 +5699,7 @@ Q97459321,ancient ruins,monument,74.68053,24.97101,1,0,N-RJ-43,0,,0
 Q140657023,cenotaph of Maharaja Jaswant Singh-I,tomb,73.03528,26.3525,1,0,S-RJ-252,0,,0
 Q97119413,cenotaph of Musi Maharani,tomb,76.59306,27.56944,1,0,S-RJ-31,0,,0
 Q97119474,cenotaphs of the early rulers of Bikaner,tomb,73.30278,28.00222,1,0,S-RJ-94,0,,0
-Q97096372,dargah of Bande Nawaz in Kalaburagi,dargah,76.8509,17.344,1,0,S-KA-266,0,,0
+Q97096372,dargah of Bande Nawaz in Kalaburagi,dargah,76.8509,17.344,1,0,S-KA-266,0,chishti,1
 Q17986871,inscriptions at Rajula Mandagiri,monument,77.47181,15.43502,1,0,N-AP-103,0,,0
 Q56247759,menhirs and caves in Vangchhia,monument,93.34173,23.20136,1,0,N-MZ-1,0,,0
 Q17782915,reconstructed monuments at Anpu and Nagarjunakonda hilltop,monument,79.27653,16.50402,1,0,N-AP-56,0,,0

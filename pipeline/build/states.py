@@ -28,11 +28,11 @@ from collections import deque
 from ..core.hexgrid import HexGrid
 from ..core.paths import WEB_DATA
 from ..core.store import load_interim, write_web
-from .economy import YIELDS, jobs_from_b04, latest_gsdp, newest_common_year, profile
+from .economy import YIELDS, homes, jobs_from_b04, latest_gsdp, newest_common_year, profile
 from .sites import Sites
 
 REQUIRES = ["_world", "_census_districts", "rbi_gsdp", "population_projections", "resources.json", "capitals",
-            "india_boundaries", "cities.json"]
+            "india_boundaries", "cities.json", "niti_mpi", "nfhs5_districts"]
 PRODUCES = ["states.json"]
 
 MIN_LABEL_KM, MAX_LABEL_KM = 14.0, 110.0  # suggested font height range, map km
@@ -162,7 +162,7 @@ def energy_by_state() -> dict[str, dict] | None:
 
 
 def capitals_by_state(world: dict) -> dict[str, list[dict]]:
-    """abbr → [{name, role, note, x, y, cell, city}] in the table's order (the main capital first). x/y is the true
+    """abbr → [{name, role, note, x, y, cell, city, district}] in the table's order (the main capital first). x/y is the true
     position; `cell` its hex, or for an island with no hex nearby the state's nearest hex. `city` is the
     cities.json id whose hexes hold the capital, or null. A capital outside its own state's outline is an error,
     except the shared one (Chandigarh, capital of Punjab and Haryana, is a UT of its own)."""
@@ -184,7 +184,7 @@ def capitals_by_state(world: dict) -> dict[str, list[dict]]:
             raise ValueError(f"capital {c['name']} ({c['state']}) is not on the map")
         out.setdefault(c["state"], []).append({
             "name": c["name"], "role": c["role"], "note": c["note"], "x": round(x, 1), "y": round(y, 1),
-            "cell": cell, "city": sites.city_near(cell),
+            "cell": cell, "city": sites.city_near(cell), "district": sites.district_of(x, y, inside),
         })
     return out
 
@@ -230,6 +230,8 @@ def build() -> None:
     census = load_interim("_census_districts")
     rbi = load_interim("rbi_gsdp")
     proj = load_interim("population_projections")
+    mpi = load_interim("niti_mpi")["states"]
+    nfhs = load_interim("nfhs5_districts").get("states") or {}
     grid = HexGrid(**world["grid"])
     owner = world["owner"]
     meta = json.loads((WEB_DATA / "world.json").read_text())
@@ -252,6 +254,9 @@ def build() -> None:
             "name": m["name"],
             "type": m["type"],
             **profile(cen["pca"], jobs_from_b04(cen["b04"]), urban=cen["urban"], gold=gold, gold_year=year),
+            **homes([r["hl"] for r in census["districts"] if state_of[r["code"]] == code], mpi.get(code)),
+            **{k: None if (v := nfhs.get(code, {}).get(k)) is None else round(v / 100, 4)
+               for k in ("stunting", "institutional_births", "clean_fuel", "sanitation")},
             "pc_nsdp": round(pc) if pc is not None else None,
             "population_2026": pop26,
             "growth": growth,

@@ -80,7 +80,8 @@ ALSO: dict[tuple[str, str], list[str]] = {
     ("IN-SK", "North District"): ["North Sikkim", "Mangan"],
     ("IN-SK", "South District"): ["South Sikkim", "Namchi"],
     ("IN-SK", "West District"): ["West Sikkim", "Gyalshing"],
-    ("IN-TN", "Thoothukkudi"): ["Thoothukkudi (Tuticorin)"],
+    ("IN-TN", "Thoothukkudi"): ["Thoothukkudi (Tuticorin)", "Tuticorin"],
+    ("IN-PY", "Puducherry"): ["Pondicherry"],
     ("IN-TS", "Bhadradri"): ["Bhadradri Kothagudem"],
     ("IN-TS", "Jayashankar"): ["Jayashankar Bhupalapally"],
     ("IN-TS", "Jogulamba"): ["Jogulamba Gadwal"],
@@ -98,16 +99,16 @@ ALSO: dict[tuple[str, str], list[str]] = {
     ("IN-UP", "Mahamaya Nagar"): ["Hathras", "Mahamaya Nagar (Hathras)"],
     ("IN-UP", "Sant Ravidas Nagar (Bhadohi)"): ["Bhadohi"],
     ("IN-WB", "Barddhaman"): ["Purba Bardhaman"],  # geoBoundaries has Paschim Barddhaman as its own district
-    ("IN-WB", "Dakshin Dinajpur"): ["Dakshin Dinajpur (Dinajpur Dakshin)"],
+    ("IN-WB", "Dakshin Dinajpur"): ["Dakshin Dinajpur (Dinajpur Dakshin)", "Dinajpur Dakshin"],
     ("IN-WB", "Haora"): ["Howrah"],
     ("IN-WB", "Hugli"): ["Hugli (Hooghly)"],
     ("IN-WB", "Koch Bihar"): ["Cooch Behar", "Koch Bihar (Coochbehar)"],
     ("IN-WB", "Maldah"): ["Malda"],
-    ("IN-WB", "North Twenty Four Parganas"): ["North 24 Parganas", "North Twenty Four Pargan*"],
+    ("IN-WB", "North Twenty Four Parganas"): ["North 24 Parganas", "24 Paraganas North", "North Twenty Four Pargan*"],
     ("IN-WB", "Paschim Medinipur"): ["Medinipur West", "Paschim Medinipur (Medinipur West)"],
     ("IN-WB", "Purba Medinipur"): ["Medinipur East", "Purba Medinipur (Medinipur East)"],
-    ("IN-WB", "South Twenty Four Parganas"): ["South 24 Parganas", "South Twenty Four Pargan*"],
-    ("IN-WB", "Uttar Dinajpur"): ["Uttar Dinajpur (Dinjapur Uttar)"],
+    ("IN-WB", "South Twenty Four Parganas"): ["South 24 Parganas", "24 Paraganas South", "South Twenty Four Pargan*"],
+    ("IN-WB", "Uttar Dinajpur"): ["Uttar Dinajpur (Dinjapur Uttar)", "Dinajpur Uttar"],
 }
 MERGED = {("IN-HR", "Bhiwani"): (["Bhiwani"], ["Charkhi Dadri", "Charki Dadri"])}
 # Districts made after the tables' lists → the district they were carved from (where the 2011 parent is not enough).

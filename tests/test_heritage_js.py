@@ -14,6 +14,8 @@ class HeritageJs(unittest.TestCase):
     def test_model(self):
         got = json.loads(subprocess.run(["node", str(SCRIPT)], capture_output=True, text=True, check=True).stdout)
         self.assertEqual(got["minRpx"], [0, 12, 6, 56, 12])  # a circuit member from 6 at most; another listed place from 12
+        self.assertEqual(got["built"], ["Begun or built 1631 · Mughal architecture · founded by Shah Jahan", "Begun or built in the 13th century",
+                                        "Begun or built in the 2nd century", "Begun or built 1650s · founded by A and B", ""])
         self.assertEqual(got["far"], ["Q1"])  # only the best known from far out
         self.assertEqual(got["mid"], ["Q3", "Q5", "Q1"])  # circuit and list places first; the temple stands on the fort
         self.assertEqual(got["close"], ["Q3", "Q5", "Q1", "Q2", "Q4"])  # circuits, then the rest of the list, then the rest

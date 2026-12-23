@@ -232,7 +232,8 @@ def _at(sites: Sites, lon, lat, state: str | None = None) -> dict | None:
     cell = sites.locate(x, y, SITE_RINGS, state)
     if cell < 0:
         return None
-    return {"x": round(x, 1), "y": round(y, 1), "cell": cell, **sites.where(cell, x, y, CITY_RINGS)}
+    at = {"x": round(x, 1), "y": round(y, 1), "cell": cell, **sites.where(cell, x, y, CITY_RINGS)}
+    return {**at, "district": sites.district_of(x, y, state or at["state"])}
 
 
 def build_ports(sites: Sites, src: dict) -> list[dict]:

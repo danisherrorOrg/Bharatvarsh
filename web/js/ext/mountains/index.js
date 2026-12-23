@@ -102,7 +102,7 @@ export function makeMountainLayers(m, on, stateName = () => "", has3d = () => fa
   };
 
   const marks = {
-    id: "peaks", z: 64, minRpx: 3, // over the city tiles, beside the dams
+    id: "peaks", z: 64, minRpx: 3, noLens: true, // over the city tiles, beside the dams
     visible, sig,
     draw(ctx, vp, w, o) {
       if (o.lens) return;
@@ -131,7 +131,7 @@ export function makeMountainLayers(m, on, stateName = () => "", has3d = () => fa
     },
     tooltip: (it) => tip(it.data, stateName(it.data.state), it.kind === "peak" && has3d(it.data)),
     find: (id) => { const p = m() && [...m().peaks, ...m().passes].find((x) => x.id === id); return p ? { kind: p.kind, data: p } : null; },
-    card: (it) => ({ id: it.data.id, x: it.data.x, y: it.data.y, wikidata: it.data.id, wikipedia: true, // rules in mountains.json
+    card: (it) => ({ id: it.data.id, x: it.data.x, y: it.data.y, district: it.data.district, wikidata: it.data.id, wikipedia: true, // rules in mountains.json
       actions: it.kind === "peak" && open3d && has3d(it.data) ? [{ label: "See it in 3D", icon: "hills", run: () => open3d(it.data) }] : [] }),
     click(it) {
       if (it?.kind !== "peak" || !open3d || !has3d(it.data)) return false;

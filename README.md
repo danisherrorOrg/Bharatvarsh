@@ -49,10 +49,14 @@ the same way.
   you zoom in.
 - **Canals and waterfalls.** 318 named canals of 20 km or more (the Indira Gandhi, Narmada and Buckingham canals …) and 440
   named waterfalls, with a height where one is known (Dudhsagar 310 m, Jog 253 m), as part of the water layer.
+- **Explore.** Guided stories; a quiz on states, cities, rivers, parks, ports, steel plants or districts; two places or two lenses side by
+  side; "Find the animals" for children; a white outline map of India to print, with names or blank; and bigger text for a projector.
+- **Cards you can use.** Each district and state has its own card: figures with their year and source, what is there, the rain of the next
+  7 days, a one-page brief to print, a citation, and a table of the state's districts to download as CSV.
 - **Wonders.** 81 wonders, each chosen by a published rule: all 45 World Heritage Sites, the largest national parks and the top 20
   institutions of the NIRF ranking.
 - **Lenses.** Colour every district by literacy, poverty, density, growth, religion, health, household amenities, land cover,
-  floods, cyclones, droughts, earthquakes, main language, main crop, rainfall, the monsoon, heat and cold and more: 47 in all. The legend is a histogram you can brush, and it states the caveats.
+  floods, cyclones, earthquakes, main language, main crop, rainfall, the monsoon, heat and cold, how rain and temperature have changed since 1961–1990 and more: 50 in all. The legend is a histogram you can brush, and it states the caveats.
 - **Mountains.** 391 named peaks and 102 passes (Khardung La, Nathu La, the ghats of the Western Ghats) with their heights, and
   the names of the ranges and plateaus written along them. Turn them on and off from the **Map** menu. Click a peak's triangle to
   see the ground within 18 km of it in **3D**: a block you can turn and tilt, at true scale or with the heights stretched ×2 or ×3,
@@ -130,6 +134,21 @@ vercel link --yes --project bharatvarsh
 vercel deploy --prod
 ```
 
+`package` first runs `check` and the tests, and makes nothing if either fails. In the package the code and the data are in a folder
+named by their content (`v/<hash>/`), which browsers may keep for a year; only `index.html` is asked for again. `vercel.json` in the
+package sets that and the security headers (`pipeline/site_headers.py`).
+
+**Releases and rolling back.** GitHub runs the tests on every push (`.github/workflows/tests.yml`). Tag what you deploy, so that each
+live version can be found again:
+
+```bash
+git tag -a v1.1 -m "What changed"
+git push origin v1.1
+```
+
+If a deploy is bad, `vercel rollback` puts the previous one back at once (https://vercel.com/docs/instant-rollback). To go back
+further, check out an older tag, run `package` and deploy that.
+
 To rebuild the data from the original publishers:
 
 ```bash
@@ -192,8 +211,8 @@ uv run python -m pipeline build --force               # rebuild everything
 uv run python -m pipeline check                       # validate web/data + data-quality report (exit 1 on FAIL)
 uv run python -m pipeline all [--offline]             # fetch + process + build + check
 uv run python -m pipeline serve [--port 8765]         # serve web/
-uv run python -m pipeline package                     # bharatvarsh.zip: the site to upload, with the source inside
-uv run python -m unittest discover -s tests           # tests
+uv run python -m pipeline package                     # bharatvarsh.zip: the site to upload (static files only)
+uv run python -m unittest discover -s tests           # tests (test_browser needs Google Chrome; set CHROME to its path if it is not found)
 ```
 
 `--offline` never touches the network: it uses the newest complete cached release of each source.
@@ -208,9 +227,31 @@ uv run python -m unittest discover -s tests           # tests
    `docs/DATA_CONTRACTS.md`, and add the source and its licence to `web/DATA-LICENCES.txt` (a test checks that it is there).
 3. Run `uv run python -m pipeline fetch <name> && uv run python -m pipeline process <name> && uv run python -m pipeline build --deps <builder> && uv run python -m pipeline check`.
 
+### Adding a district lens
+
+Say the new source `new_source` gives a share for each district, by district name:
+
+1. **Source:** `pipeline/sources/new_source.py`, as above, whose `process()` returns
+   `{"vintage": "2024", "districts": [{"state": "IN-RJ", "name": "Jaipur", "share": 0.41}, …]}`.
+2. **Column:** in `pipeline/build/counties.py`, add `("new_col", "new_source", "share")` to the `by_name` loop (it matches
+   the names through `district_names.py`; add spellings to `ALSO` there, never guess a district) and a `_field("new_col", …)`
+   with its label, unit, format, source and description. No match is `null`, never `0`.
+3. **Lens:** in `pipeline/build/lenses.py`, add `"new_col": ("new_col", {"group": …, "name": …, "ramp": […], "source": "new_source", …})`
+   to `DISTRICT_LENSES`.
+4. **Contract and check:** add the column and the lens to `docs/DATA_CONTRACTS.md`, and the lens id to the list in `pipeline/check.py`.
+5. **Page:** the lens menu, legend, tooltip and Explorer pick it up by themselves. Add the id to `DISTRICT_LENS` in
+   `web/js/ext/advisors/core/provenance.js` so that the Explorer can show it on the map, and its Hindi to `web/js/i18n/`.
+6. **Run** `uv run python -m pipeline fetch new_source`, then `process`, `build` and `check`, and the tests, which name
+   anything still missing (a credit in `web/DATA-LICENCES.txt`, a Hindi name, a `null` column).
+
+`crop_cotton` (`des_apy`) and `mpi_poor` (`niti_mpi`) are two lenses made this way.
+
+`fetch` compares every download with the checksum in `web/data/sources.json` and says when a publisher has changed a file
+since the published data was built.
+
 ## Data sources
 
-All are public and none needs an API key: 46 sources in all. The Almanac (open it from the top bar) lists the exact
+All are public and none needs an API key: 52 sources in all. The Almanac (open it from the top bar) lists the exact
 files, URLs, checksums and caveats.
 
 | Source | Publisher | Used for |
@@ -231,19 +272,23 @@ files, URLs, checksums and caveats.
 | Census 2011: C-16, mother tongue | Registrar General & Census Commissioner, India | Language lenses, languages of each district |
 | Census 2011: HL-06, 07, 08, 12, houselisting | Registrar General & Census Commissioner, India | Household amenities lenses |
 | Census 2011: C-14 City, C-08 City | Registrar General & Census Commissioner, India | Citizens by age and education |
-| Census 2011 district map | DataMeet India community | Matching 2011 districts to today's (not drawn) |
+| Census 2011 table A-1: people of each sub-district | Office of the Registrar General & Census Commissioner; districts of the sub-districts: LGD, copy by India Data Portal | 2011 people of the districts made since 2011 |
+| Census 2011 district map | DataMeet India community | Not used now: outlines from two sources differ by kilometres |
 | Population Projections 2011–2036 | National Commission on Population, MoHFW | Population 2026 (≈), growth since 2011 |
 | Handbook of Statistics on Indian States 2025-26 | Reserve Bank of India, from MoSPI | Gold yield (GSDP 2024-25; 2023-24 for Ladakh and Nagaland), income per person |
 | NFHS-5 (2019–21) district fact sheets | IIPS for the Ministry of Health and Family Welfare | Health lenses |
+| NFHS-5 (2019–21) state fact sheets | IIPS; CSV by [Pratap Vardhan and Bhanu K](https://github.com/pratapvardhan/NFHS-5) | Health figures of the states |
 | Multidimensional Poverty Index 2023 | NITI Aayog | Poverty lens |
+| Local Government Directory (LGD) district codes | Ministry of Panchayati Raj, copy by India Data Portal | District codes in the CSV files |
 | District Flood Severity Index (1967–2023) | IIT Delhi, from IMD records | Flood lens |
 | IBTrACS v04r01, North Indian Ocean | NOAA NCEI, from IMD best tracks | Cyclone lens |
 | Earthquake catalogue (ComCat), M5+ | U.S. Geological Survey | Earthquake lens |
 | Crop area, production and yield (APY), 2017-18 to 2022-23 | Directorate of Economics & Statistics, MoA&FW, via India Data Portal (ODC-By 1.0) | Crop lenses, biggest crops of each district |
 | CRU CL 2.0, 1961–1990 climate means | Climatic Research Unit, University of East Anglia (ODbL) | Rainfall, monsoon and temperature lenses |
+| Hindi names of districts, towns, rivers, stations and sites | Wikidata (CC0) | Hindi search and interface |
 | Peaks and mountain passes | Wikidata (CC0) | Peaks and passes |
 | Terrain Tiles, zoom 9 (SRTM, GMTED2010, ETOPO1) | AWS Open Data; USGS, NOAA | The 3D view of each peak |
-| CRU TS 4.10 monthly precipitation, 1901–2025 | Climatic Research Unit, University of East Anglia | Droughts |
+| CRU TS 4.10 monthly precipitation and temperature, 1901–2025 | Climatic Research Unit, University of East Anglia (ODbL) | Rain and temperature of 1991–2020 and their change; a droughts lens that is worked out but not shown (the grid misses most dry years) |
 | Canals and waterfalls | © OpenStreetMap contributors (ODbL), Wikidata (CC0) | Canals, waterfalls |
 | Railway stations with an Indian Railways code | Wikidata (CC0) | Stations |
 | Places of worship, forts, palaces, ASI monuments; pilgrimage circuits | Wikidata (CC0); circuits from Wikipedia's lists | Pilgrimage and heritage |
@@ -266,18 +311,18 @@ files, URLs, checksums and caveats.
 
 The one exception to "built once into `web/data`": a city's tooltip and panel, and the **Live now** lenses, show the city's
 temperature (with feels-like, humidity, rain and wind) and air quality (India's AQI, PM2.5 and PM10) **now**. The visitor's
-browser fetches them from [Open-Meteo](https://open-meteo.com/) while the map is open. Open-Meteo needs no key and allows
+browser fetches them, and the rain forecast of the next 7 days on the card of a city or district, from [Open-Meteo](https://open-meteo.com/) while the map is open. Open-Meteo needs no key and allows
 browser requests from any site.
 
 - **Privacy.** Open-Meteo is the only outside service the site contacts, and only for this. It sees the visitor's IP
-  address. It does not run until a city is hovered or opened, or a live lens is turned on.
+  address. It does not run until a city is hovered or opened, a district's card is opened, or a live lens is turned on.
 - **Model values, not stations.** The weather comes from forecast models, and the air from CAMS (Copernicus) model values
   about 45 km apart. The AQI is worked out in the browser with CPCB's method and breakpoints
   ([CPCB 2019 report, p. 83](https://static.pib.gov.in/WriteReadData/userfiles/NAAQS.pdf)). The station feeds, OpenAQ and
   data.gov.in's CPCB data, need an API key that a static site cannot keep secret.
 - **Never old.** Every value shows its time, and anything over 2 hours old, or a failed request, reads "no live data".
-- **Terms.** Open-Meteo's free API is for non-commercial use, under 10,000 calls a day, 5,000 an hour and 600 a minute per IP
-  address, and each city in a request counts as one call ([terms](https://open-meteo.com/en/terms),
+- **Terms.** Open-Meteo's free API is for non-commercial use, under 10,000 calls a day, 5,000 an hour and 600 a minute, and 300,000 a
+  month; the limits are per IP address and application, so people behind one shared address use them up together, and each city in a request counts as one call ([terms](https://open-meteo.com/en/terms),
   [pricing](https://open-meteo.com/en/pricing)). The browser counts its calls and stops below these limits. A commercial
   deployment needs an Open-Meteo plan, or the extension removed (`web/js/ext/live`). The data is CC BY 4.0: credit
   Open-Meteo.com (and CAMS for the air).
@@ -288,8 +333,16 @@ The map is drawn to be fun, but the numbers are real, so it is worth knowing whe
 
 - **Most of it is from 2011.** The Census of India 2011 is the newest census with published results, so people, workers, literacy,
   religion and household amenities are 2011 (or 2010) figures. Figures for 2026 are official projections.
-- **≈ marks an estimate or a projection.** India has many more districts today than in 2011. Where a district's borders changed, its
-  census figures are shared out from the 2011 districts it came from: rural people by area, urban people by built-up land.
+- **Districts are those of 2021.** States have made new ones since: Rajasthan, drawn here with 33, has had 41 since December 2024
+  ([All India Radio](https://www.newsonair.gov.in/rajasthan-govt-announces-to-dissolve-9-out-of-17-districts-created-by-previous-govt)). The
+  boundary file used here has not got the newer ones.
+- **≈ marks an estimate or a projection.** India had many more districts in 2021 than in 2011. Where a district's borders changed, its
+  people are the sum of the census's sub-districts that went into it (≈ for the 32 districts where one was divided), and its other census
+  figures are shared out from the 2011 districts it came from, by rural and urban people. The 32, whose people are close to the census's
+  count but not exact (within 9% where a count is published, but Noney's is given as 52,509 and is 36,671 here): Manipur: Noney, Tamenglong; Mizoram: Aizawl, Champhai, Hnahthial, Khawzawl, Lunglei, Saitual; Tamil Nadu: Tenkasi,
+  Tirunelveli; Telangana: Adilabad, Bhadradri, Jangaon, Jayashankar, Karimnagar, Khammam, Komaram Bheem, Mahabubabad,
+  Mahabubnagar, Mancherial, Medak, Mulugu, Nagarkurnool, Narayanpet, Peddapalli, Rajanna Sircilla, Rangareddy,
+  Sangareddy, Siddipet, Vikarabad, Warangal (R), Warangal (U).
 - **A district's or city's Gold says nothing about how rich it is.** GSDP is published by state. Below that, it is the state's figure
   shared out by population, so every place in a state has the same GSDP per person.
 - **A city's industries are its districts' industries.** The census tabulates them by district, so a city gets the urban mix
@@ -335,7 +388,9 @@ which is published with the site. In short:
 | Live weather and air, Open-Meteo.com and CAMS (fetched by the browser; not in `web/data`) | CC BY 4.0; Open-Meteo's free API is **non-commercial only** |
 | Census of India, NFHS-5, MoSPI and other Government of India publications | [GODL-India](https://www.data.gov.in/Godl), with credit (some name no licence themselves) |
 | RBI Handbook of Statistics on Indian States | [RBI's terms](https://www.rbi.org.in/Scripts/Disclaimer.aspx): accurate reproduction, with credit |
-| NFHS-5 tables converted to CSV by volunteers | CC BY 4.0 for phase 1; none stated for phase 2 |
+| NFHS-5 state tables, CSV by Pratap Vardhan and Bhanu K | [CC BY 4.0](https://github.com/pratapvardhan/NFHS-5) |
+| NFHS-5 district tables converted to CSV by volunteers | CC BY 4.0 for phase 1; none stated for phase 2 |
+| Census 2011 table A-1; district of each sub-district from the Local Government Directory, copy by India Data Portal | GODL-India; [ODC-By 1.0](https://ckandev.indiadataportal.com/dataset/a7419751-ac37-46ad-b938-638cda7b7b60) |
 | Natural Earth, OurAirports, NOAA, USGS | Public domain |
 
 The boundary and highway data in `web/data/` that is derived from ODbL sources is offered under the ODbL 1.0. The flood data is all in

@@ -15,7 +15,7 @@ const files = new Map(); // id → Promise<doc>
 
 function loadPeak(id) {
   if (!files.has(id)) {
-    files.set(id, fetch(`data/terrain3d/${encodeURIComponent(id)}.json`).then((r) => {
+    files.set(id, fetch(new URL(`../../../data/terrain3d/${encodeURIComponent(id)}.json`, import.meta.url)).then((r) => {
       if (!r.ok) throw new Error(`data/terrain3d/${id}.json: HTTP ${r.status}`);
       return r.json();
     }));
@@ -321,13 +321,24 @@ export function open(peak, stateName = "") {
     if (act === "reset") { Object.assign(cam, { az: AZ0, tilt: TILT0, zoom: 1 }); request(); }
   });
 
+  canvas.addEventListener("contextrestored", request);
   const ro = new ResizeObserver(resize);
   ro.observe(stage);
   const back = document.activeElement;
 
+  // Escape closes this view first, wherever the focus is, and not the card behind it (main.js handles the key after us).
+  const onKey = (e) => {
+    if (e.key !== "Escape") return;
+    e.preventDefault();
+    e.stopPropagation();
+    closeView();
+  };
+  document.addEventListener("keydown", onKey, true);
+
   function closeView() {
     if (!alive) return;
     alive = false;
+    document.removeEventListener("keydown", onKey, true);
     cancelAnimationFrame(raf);
     ro.disconnect();
     el.remove();

@@ -151,6 +151,14 @@ def interims() -> dict[str, dict]:
         "datameet_districts_2011": {"districts": [
             {"code": "541", "state": "28", "name": "Khammam", "rings": rect(79.9, 81.4)},
             {"code": "544", "state": "28", "name": "Visakhapatnam", "rings": rect(81.4, 83.4)}]},
+        # Khammam's sub-districts: the directory puts one in Khammam, one by hand in Bhadradri, and its towns are under none.
+        "census2011_subdistricts": {
+            "areas": [{"district": "541", "code": "05001", "name": "Khammam", "rural": 800_000, "urban": 0, "lgd": 697},
+                      {"district": "541", "code": "05002", "name": "Kothagudem", "rural": 1_200_000, "urban": 0, "lgd": None},
+                      {"district": "541", "code": "99999", "name": "Area not under any Sub-district", "rural": 0, "urban": 600_000, "lgd": None},
+                      {"district": "544", "code": "05003", "name": "Vizag", "rural": 2_200_000, "urban": 2_000_000, "lgd": None}],
+            "placed": [{"district_2011": "541", "subdistrict_2011": "05002", "name": "Kothagudem", "state": "IN-TS", "district": "Bhadradri", "why": ""}],
+            "published": []},
         "census2011_pca": {
             "nation": {k: total(census, k) for k in ("total", "rural", "urban")}, "districts": meta(census),
             "uas": [city("28-802947", "Visakhapatnam (M Corp.)", "town", 1_700_000, "544", ["Visakhapatnam (M Corp.)"]),
@@ -199,7 +207,9 @@ def interims() -> dict[str, dict]:
             {"state": "IN-TS", "name": "Khammam", "stunting": 25.0, "institutional_births": 99.0, "clean_fuel": 80.0, "sanitation": 75.0},
             {"state": "IN-TS", "name": "Bhadradri Kothagudem", "stunting": 35.0, "institutional_births": 90.0, "clean_fuel": 60.0,
              "sanitation": 65.0}]},
-        "niti_mpi": {"districts": [{"state": "IN-TS", "name": "Khammam", "headcount": 4.0}]},
+        "lgd": {"districts": [{"state": "IN-TS", "name": "Khammam", "lgd": 697}]},
+        "niti_mpi": {"districts": [{"state": "IN-TS", "name": "Khammam", "headcount": 4.0}],
+                     "states": {"IN-TS": 5.88, "IN-AP": 6.06}, "nation": 14.96},
         "flood_severity": {"districts": [{"state": "IN-TS", "name": "Khammam", "dfsi": 9.0},
                                          {"state": "IN-AP", "name": "Visakhapatnam", "dfsi": 14.5}]},
         "ibtracs_ni": {"first_season": 1990, "last_season": 2025, "cyclonic_kt": 34, "storms": [
@@ -242,7 +252,13 @@ def interims() -> dict[str, dict]:
         # (ten dry years); east of it rain is steady (none).
         "cru_ts_rain": {"res": 0.5, "first": 1901, "last": 2025, "cells": [
             [lon + 0.25, lat + 0.25, [600 if lon < 81.4 and y >= 1976 and y % 5 == 0 else 1000 for y in range(1901, 2026)]]
-            for lon in [79.5 + 0.5 * i for i in range(10)] for lat in [16.5 + 0.5 * j for j in range(5)]]},
+            for lon in [79.5 + 0.5 * i for i in range(10)] for lat in [16.5 + 0.5 * j for j in range(5)]],
+            # 25 °C until 1990, 25.6 °C after
+            "temperature": [[lon + 0.25, lat + 0.25, [25.0 if y <= 1990 else 25.6 for y in range(1901, 2026)]]
+                            for lon in [79.5 + 0.5 * i for i in range(10)] for lat in [16.5 + 0.5 * j for j in range(5)]]},
+        # Hindi names: one district by another spelling, a temple, and one with no label (left out).
+        "wikidata_hindi_names": {"districts": [{"state": "IN-AP", "name": "Vishakhapatnam", "hi": "विशाखापत्तनम"}],
+                                 "places": {"Q30": "खम्मम मंदिर"}, "rivers": {"Nowhere": "कहीं नहीं"}},
         # Mountains: a hill in Khammam, a summit a little off Visakhapatnam's coast (the nearest land hex's state), a
         # pass with no height; a range in India and one in Sri Lanka, which is not named.
         "wikidata_mountains": {"peaks": [{"id": "Q10", "name": "Papikonda Peak", "lon": 81.5, "lat": 17.5, "elev_m": 1000},
@@ -261,7 +277,7 @@ def interims() -> dict[str, dict]:
                               "unmapped": [],
                               "sites": [{"id": "Q30", "name": "Khammam Temple", "kind": "temple", "lon": 80.15, "lat": 17.25,
                                          "sitelinks": 3, "en": True, "asi": None, "whs": False, "circuits": ["jyotirlinga"],
-                                         "listed": True},
+                                         "listed": True, "built": ["c13", ["Dravidian architecture"], []]},
                                         {"id": "Q31", "name": "Sea Fort", "kind": "fort", "lon": 83.42, "lat": 17.6,
                                          "sitelinks": 1, "en": False, "asi": "N-AP-1", "whs": False, "circuits": [], "listed": False},
                                         {"id": "Q32", "name": "Vizag Mosque", "kind": "mosque", "lon": 83.2, "lat": 17.7,

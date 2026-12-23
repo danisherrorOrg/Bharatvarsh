@@ -30,19 +30,39 @@ export function setLang(l) {
   else { history.replaceState(null, "", u); location.reload(); }
 }
 
-const one = (s) => UI_HI[s] ?? HI_NAMES[s] ?? null;
+// The Hindi names of the districts, cities and towns, from names_hi.json (added once it has loaded).
+const more = new Map();
+/** Add whole texts, {English: Hindi} (the lens descriptions). */
+export const addTexts = (o) => { for (const [en, hi] of Object.entries(o)) more.set(en, hi); };
+/** Add names, [English, Hindi] each, and put them on the page. A word of the interface is never taken for a place. */
+export function addNames(pairs) {
+  for (const [en, hi] of pairs) if (en && hi && !(en in UI_HI) && !(en in HI_NAMES)) more.set(en, hi);
+  if (current === "hi" && globalThis.document?.body) translate(document.body);
+}
+
+const word = (s) => UI_HI[s] ?? HI_NAMES[s] ?? more.get(s) ?? null;
+const one = (s) => {
+  const share = /^(.+) ((?:<1|[\d.]+)%)$/.exec(s); // "Marathi 82%"
+  return word(s) ?? (share && word(share[1]) ? `${word(share[1])} ${share[2]}` : null);
+};
+const SENTENCE = /(?<=[.)]) (?=[A-Z'])/;
 /** The Hindi of a text, or null when some of it is not known. Exported for the tests. */
 export function toHindi(text) {
   const s = text.replace(/\s+/g, " ").trim();
   if (!/[A-Za-z]/.test(s)) return null; // numbers, or already in Hindi: translating it again would never end
   const whole = one(s);
   if (whole) return whole;
-  const mark = /^([★↗≈·] ?)(.+)$/.exec(s) || null, colon = /^(.+?)( ?[:·])$/.exec(s);
+  const mark = /^([★↗≈·] ?)(.+)$/.exec(s) || null, colon = /^(.+?)( ?[:·]| ≈)$/.exec(s);
   if (mark && toHindi(mark[2])) return mark[1] + toHindi(mark[2]);
   if (colon && toHindi(colon[1])) return toHindi(colon[1]) + colon[2];
+  const sentences = s.split(SENTENCE); // a description: Hindi when every sentence is known
+  if (sentences.length > 1) {
+    const all = sentences.map(word);
+    if (all.every(Boolean)) return all.join(" ");
+  }
   for (const [re, to] of PATTERNS_HI) {
     const m = re.exec(s);
-    if (m) return to(m, (n) => HI_NAMES[n] || n);
+    if (m) return to(m, (n) => HI_NAMES[n] || more.get(n) || n);
   }
   for (const sep of [" · ", ", ", ": "]) {
     if (!s.includes(sep)) continue;
@@ -78,6 +98,7 @@ function attrs(el) {
 export function initI18n() {
   if (current !== "hi") return;
   document.documentElement.lang = "hi";
+  import("./lenses.hi.js").then((m) => { addTexts(m.LENS_TEXTS_HI); translate(document.body); }, () => { /* the descriptions stay in English */ });
   translate(document.body);
   new MutationObserver((list) => {
     for (const m of list) {

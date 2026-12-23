@@ -401,6 +401,7 @@ def build() -> None:
         filed = it.pop("_state")
         it["state"] = filed if filed in sites.abbrs else where["state"]
         it["county"], it["cbsa"] = where["county"], where["cbsa"]
+        it["district"] = sites.district_of(it["x"], it["y"], it["state"])  # the place's own; `county` is its hex's
     moved = sites.settle(items)
     present = {it["type"] for it in items}
     types = [dict(t) for t in TYPES if t["id"] in present]

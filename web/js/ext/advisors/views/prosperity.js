@@ -22,10 +22,10 @@ export function mount(ctx) {
   const { states, districts } = data.levels;
   const year = n.gdp_year || "";
   const rich = topBy(states.rows, (r) => r.v.pc_nsdp, { n: 1 })[0], poor = topBy(states.rows, (r) => r.v.pc_nsdp, { n: 1, asc: true })[0];
-  const natPoor = districts ? weightedMean(districts.rows, "mpi_poor") : null;
+  const natPoor = n.mpi_poor ?? null; // NITI Aayog's own
 
   el.insertAdjacentHTML("beforeend", tiles([
-    { label: "Poor (MPI) ≈", value: pct(natPoor), sub: "of people, 2019–21" },
+    { label: "Poor (MPI)", value: pct(natPoor), sub: "of people, 2019–21" },
     { label: "Richest state", value: moneyCell(rich?.v), sub: rich ? `${rich.r.name}, per person` : "" },
     { label: "Poorest state", value: moneyCell(poor?.v), sub: poor ? `${poor.r.name}, per person` : "" },
   ]));
@@ -39,7 +39,7 @@ export function mount(ctx) {
     // --- poverty --------------------------------------------------------------------------------------------------
     const pBody = section(el, { title: "Poverty", note: "Districts by the share of people who are multidimensionally poor: their home is deprived in at least a third of 12 weighted measures of health, schooling and living standards. Hover a bar to outline those districts." });
     const pCtl = document.createElement("div");
-    pCtl.className = "adv-row";
+    pCtl.className = "cn-row";
     pBody.appendChild(pCtl);
     const lb = lensButton(app, "mpi_poor", "Poverty lens");
     if (lb) pCtl.appendChild(lb);
@@ -48,7 +48,7 @@ export function mount(ctx) {
       values: withPov.map((r) => ({ key: r.key, v: r.v.mpi_poor })), bins: 30, domain: [0, 0.6], height: 120,
       fmt: (v) => fmtShort("pct", v), unitLabel: "districts", label: "Histogram of district poverty",
       colorOf: (_, t) => colorScale({ type: "seq", domain: [0, 1], ramp: RAMPS.heat })(t),
-      markers: fin(natPoor) ? [{ v: natPoor, label: `India ≈ ${pct(natPoor)}` }] : [],
+      markers: fin(natPoor) ? [{ v: natPoor, label: `India ${pct(natPoor)}` }] : [],
       onHover: (bin) => link.hover(bin ? rowsHighlight(districts, bin.keys.map((k) => districts.byKey.get(k)), { dim: true }) : null),
     });
     createTable(pBody, {
@@ -81,7 +81,7 @@ export function mount(ctx) {
     // --- amenity against poverty ----------------------------------------------------------------------------------
     const aBody = section(el, { title: "Homes and poverty", note: "Each dot is a district: the chosen share across, poverty up, size = population. Drag a rectangle to select districts; hover the map to find one here." });
     const aCtl = document.createElement("div");
-    aCtl.className = "adv-row";
+    aCtl.className = "cn-row";
     aBody.appendChild(aCtl);
     let amenity = "clean_fuel";
     const sel = selectBox(aCtl, { label: "Across", value: amenity, options: homes.map(([k]) => ({ value: k, label: label(k) })), onChange: (v) => setAmenity(v) });
@@ -135,7 +135,7 @@ export function mount(ctx) {
 
   el.insertAdjacentHTML("beforeend", sourcesHtml(data, ["niti_mpi", "nfhs5_districts", "census2011_hl", "census2011_pca", "rbi_gsdp"], [
     "Poverty here is not about money: it counts what homes lack. NITI Aayog's index comes from the NFHS-5 sample survey (2019–21).",
-    "India's poverty figure (≈) is the mean of the districts weighted by their 2011 people; NITI Aayog's own national figure is 14.96% (<a href=\"https://www.pib.gov.in/PressReleasePage.aspx?PRID=1940125\" target=\"_blank\" rel=\"noopener\">PIB, 17 July 2023</a>).",
+    "The figures for India and the states are NITI Aayog's own (India 14.96%, <a href=\"https://www.pib.gov.in/PressReleasePage.aspx?PRID=1940125\" target=\"_blank\" rel=\"noopener\">PIB, 17 July 2023</a>).",
     "Most of the home figures are from the 2010 houselisting census. Electricity, phones, toilets and bank accounts have spread a long way since.",
     "India publishes no household income, rent or house price by district or city, so there is none here.",
     ...data.districtNotes,

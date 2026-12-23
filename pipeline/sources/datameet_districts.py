@@ -33,7 +33,7 @@ class DatameetDistricts2011(Source):
         description="Outlines of the 640 districts of Census 2011 with their Census codes. Used only to build the "
         "crosswalk from 2011 districts to today's 735 (how much of each 2011 district lies in each current one), "
         f"never drawn. Pinned to commit {COMMIT[:7]} of github.com/datameet/maps.",
-        used_for=["Crosswalk: Census 2011 districts → current districts"],
+        used_for=["Not used now: it shared 2011 figures out over today's districts until census sub-districts took over"],
     )
 
     def fetch(self, force=False):

@@ -2,13 +2,18 @@
 // right place, and how far off the click was.
 import { esc, int } from "../../format.js";
 import { icon } from "../../ui/icon.js";
+import { refocus } from "../../ui/infoPanel.js";
 import { pick, placeName } from "../../i18n/index.js";
-import { questions, judge } from "./quizModel.js";
+import { questions, judge, NEEDS } from "./quizModel.js";
 
 const N = 10, BEST = "bharatvarsh.quizBest";
 const KINDS = [
   { id: "states", name: "States", text: "All 28 states and the larger territories" },
   { id: "cities", name: "Cities", text: "The 60 biggest; within 75 km counts" },
+  { id: "rivers", name: "Rivers", text: "The longest; anywhere along the river counts" },
+  { id: "parks", name: "National parks", text: "The larger ones; within 75 km counts" },
+  { id: "ports", name: "Major ports", text: "The 13 big harbours; within 75 km counts" },
+  { id: "steel", name: "Steel plants", text: "Where India makes its steel; within 75 km counts" },
   { id: "districts", name: "Districts", text: "The hard one: its state is given" },
 ];
 const best = () => { try { return JSON.parse(localStorage.getItem(BEST) || "{}"); } catch { return {}; } };
@@ -35,9 +40,12 @@ export function setup(app, { opened }) {
         b[k.id] != null ? `<span class="qz-best">${pick("Best", "सर्वश्रेष्ठ")} ${b[k.id]}/${N}</span>` : ""}</button>`).join("")}`;
     el.querySelector("[data-kind]").focus({ preventScroll: true });
   }
-  function start(kind) {
-    game = { kind, list: questions(app.w, app.data.cities, kind, N), i: 0, score: 0, answered: false };
-    app.home();
+  async function start(kind) {
+    if (NEEDS[kind] && !app.data[NEEDS[kind]]) el.querySelector("h2").textContent = pick("Loading…", "लोड हो रहा है…"); // the rivers are 5 MB
+    const file = NEEDS[kind] ? await app.loadData(NEEDS[kind]) : null;
+    if (!isOpen) return; // closed while the data came
+    if (NEEDS[kind] && !file) { el.querySelector("p").textContent = pick("These places could not be loaded. Try again.", "ये जगहें लोड नहीं हुईं। फिर कोशिश करें।"); return; }
+    game = { kind, list: questions(app.w, app.data.cities, kind, N, Math.random, file), i: 0, score: 0, answered: false };
     ask();
   }
   const title = (q) => esc(placeName(q.name));
@@ -45,6 +53,7 @@ export function setup(app, { opened }) {
     const q = game.list[game.i];
     game.answered = false;
     app.setHighlight(null);
+    if (q.state == null) app.home(); // the last answer may have zoomed in: the next place can be anywhere
     if (q.state != null) {
       const cells = [];
       app.w.raw.owner.forEach((o, i) => { if (o === q.state) cells.push(i); });
@@ -99,6 +108,7 @@ export function setup(app, { opened }) {
     opened();
     if (isOpen) return;
     isOpen = true;
+    app.setMode(null); // on a phone an open advisor or City View would cover the quiz
     app.clearSelection();
     app.siteCard?.close();
     before = { lens: app.state.lens?.id ?? null, clean: app.state.clean };
@@ -114,6 +124,7 @@ export function setup(app, { opened }) {
     if (!isOpen) return;
     isOpen = false;
     game = null;
+    if (el.contains(document.activeElement)) refocus(document.getElementById("btn-explore"));
     el.hidden = true;
     app.state.quiet = false;
     app.state.onClick = null;

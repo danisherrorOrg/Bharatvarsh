@@ -1,5 +1,5 @@
 // Prints what ext/heritage/model.js makes of a tiny heritage.json, for tests/test_heritage_js.py.
-import { createHeritage } from "../../web/js/ext/heritage/model.js";
+import { builtText, createHeritage } from "../../web/js/ext/heritage/model.js";
 
 const m = createHeritage({
   columns: ["id", "name", "kind", "sitelinks", "state", "x", "y", "asi", "whs", "circuits", "listed"],
@@ -14,6 +14,7 @@ const m = createHeritage({
 });
 const ids = (list) => list.map((s) => s.id);
 console.log(JSON.stringify({
+  built: [["1631", ["Mughal architecture"], ["Shah Jahan"]], ["c13", [], []], ["c2", [], []], ["1650s", [], ["A", "B", "C"]], null].map(builtText),
   far: ids(m.at(4, 16, 10)), mid: ids(m.at(12, 16, 10)), close: ids(m.at(2000, 16, 10)),
   minRpx: m.sites.map((s) => s.minRpx), circuit: ids(m.at(4, 16, 10, "jyotirlinga")),
   members: ids(m.members("jyotirlinga")), unmapped: m.circuit("jyotirlinga").unmapped, unknownKind: [m.sites[3].label, m.sites[3].group],

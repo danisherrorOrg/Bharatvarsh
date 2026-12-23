@@ -1,5 +1,6 @@
 // Lens dock: a quick row (Terrain + the 3 most recent lenses), a grouped lens picker, and a rich legend with a
 // histogram of hex values whose ramp can be hovered or dragged to highlight a band of values on the map.
+import { patternsOn, setPatterns, swatch } from "./patterns.js";
 import { compact, esc } from "../format.js";
 import { lensScale, NO_DATA_CSS } from "../world.js";
 import { rampColor, parseHex } from "../color.js";
@@ -243,7 +244,7 @@ export function initLensDock(opts) {
   function renderCategoricalLegend(l) {
     const counts = catCounts(l);
     const sw = l.categories.map((c, k) => `<button type="button" class="lg-cat" data-k="${k}" aria-pressed="false"
-        title="${esc(c.description || c.name)} (${counts[k]} hexes)"><i style="background:${esc(c.color || l.ramp[k] || "#888")}"></i><span>${esc(c.name)}</span></button>`).join("");
+        title="${esc(c.description || c.name)} (${counts[k]} hexes)"><i style="background-color:${esc(c.color || l.ramp[k] || "#888")};${swatch(k)}"></i><span>${esc(c.name)}</span></button>`).join("");
     legend.hidden = false;
     legend.innerHTML = `
       <div class="lg-head"><span class="lg-ic">${glyph(l, 18)}</span><span class="title">${esc(l.name)}</span>
@@ -252,6 +253,7 @@ export function initLensDock(opts) {
       <div class="desc">${esc(l.description || l.unit || "")}</div>
       ${noteHtml(l)}
       <div class="lg-cats" role="group" aria-label="${esc(l.name)} categories: click one to show only it">${sw}</div>
+      <button type="button" class="btn lg-pat" aria-pressed="${patternsOn()}" title="Draw a pattern on each category, to tell them apart without colour">Patterns: ${patternsOn() ? "on" : "off"}</button>
       ${noDataHtml(l)}
       <div class="lg-meta"><span class="src">${sourceLine(l)}</span></div>
       <div class="lg-hint" aria-live="polite">Click a category to show only it</div>`;
@@ -260,6 +262,13 @@ export function initLensDock(opts) {
     legend.querySelector(".lg-more").onclick = () => {
       legendExpanded = !legendExpanded;
       renderLegend();
+    };
+    legend.querySelector(".lg-pat").onclick = () => {
+      setPatterns(!patternsOn());
+      renderLegend();
+      showBand();
+      legend.querySelector(".lg-pat")?.focus();
+      opts.onPatterns?.();
     };
     legend.querySelector(".lg-cats").onclick = (e) => {
       const b = e.target.closest(".lg-cat");
@@ -315,7 +324,7 @@ export function initLensDock(opts) {
       <div class="ticks">${ticks}</div>
       ${noDataHtml(l)}
       ${l.unit ? `<div class="lg-unit">${esc(l.unit)}</div>` : ""}
-      <div class="lg-meta">${hib}<span class="src">${l.unit ? esc(l.unit) + " · " : ""}${sourceLine(l)}</span></div>
+      <div class="lg-meta">${hib}<span class="src">${l.unit ? `<span>${esc(l.unit)}</span> · ` : ""}${sourceLine(l)}</span></div>
       <div class="lg-hint" aria-live="polite">Hover or drag the scale to show only that range</div>`;
     legend.querySelector(".lg-close").onclick = () => opts.onPick(null);
     legend.classList.toggle("expanded", legendExpanded);
@@ -326,7 +335,20 @@ export function initLensDock(opts) {
     };
     wireScale(legend.querySelector(".lg-scale"));
     drawHist();
+    thinTicks();
   }
+  // Long values ("≥ 11,320" beside "1,102") can touch on a narrow legend: then only the ends and the middle stay,
+  // or only the ends.
+  function thinTicks() {
+    const all = [...legend.querySelectorAll(".ticks span")];
+    const clash = () => {
+      const r = all.filter((s) => !s.hidden && s.offsetWidth).map((s) => s.getBoundingClientRect());
+      return r.some((b, i) => i && b.left < r[i - 1].right + 4);
+    };
+    for (const s of all) s.hidden = false;
+    for (const drop of [[1, 3], [2]]) if (clash()) for (const i of drop) if (all[i]) all[i].hidden = true;
+  }
+  window.addEventListener("resize", () => active && !legend.hidden && thinTicks());
 
   function drawHist() {
     const cv = legend.querySelector(".lg-hist");

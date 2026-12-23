@@ -17,7 +17,7 @@ from collections import defaultdict
 from pathlib import Path
 
 from ..core.store import load_interim, load_interim_payload, write_web
-from .sites import Sites
+from .sites import Sites, district_ok
 from .waters import _line_ok, coded, inside, middle
 
 REQUIRES = ["_world", "india_boundaries", "osm_nature", "gbif_wildlife"]
@@ -28,8 +28,8 @@ CELL_KM = 10.0
 AREA_KINDS = ("tiger_reserve", "national_park", "wildlife_sanctuary", "biosphere_reserve", "elephant_reserve",
               "conservation_reserve", "community_reserve")
 ZOO_KINDS = ("zoo", "safari", "botanical_garden", "park")
-AREA_COLUMNS = ["id", "name", "kind", "area_km2", "state", "x", "y", "wikidata", "animals", "rings"]
-FOREST_COLUMNS = ["id", "name", "reserved", "area_km2", "state", "x", "y", "rings"]
+AREA_COLUMNS = ["id", "name", "kind", "area_km2", "state", "x", "y", "district", "wikidata", "animals", "rings"]
+FOREST_COLUMNS = ["id", "name", "reserved", "area_km2", "state", "x", "y", "district", "rings"]
 
 
 def _place(sites: Sites, rings) -> tuple[float, float, str] | None:
@@ -72,7 +72,8 @@ def build() -> None:
         for sp in animals:
             in_areas[sp] += 1
         x, y, abbr = where
-        areas.append([a["id"], a["name"], a["kind"], a["area_km2"], abbr, round(x, 1), round(y, 1), a["wikidata"], animals, packed])
+        areas.append([a["id"], a["name"], a["kind"], a["area_km2"], abbr, round(x, 1), round(y, 1),
+                      sites.district_of(x, y, abbr), a["wikidata"], animals, packed])
 
     forests = []
     for f in sorted(osm["data"]["forests"], key=lambda f: (-f["area_km2"], f["id"])):
@@ -82,7 +83,8 @@ def build() -> None:
         if where is None or not packed:
             continue
         x, y, abbr = where
-        forests.append([f["id"], f["name"], f["reserved"], f["area_km2"], abbr, round(x, 1), round(y, 1), packed])
+        forests.append([f["id"], f["name"], f["reserved"], f["area_km2"], abbr, round(x, 1), round(y, 1),
+                        sites.district_of(x, y, abbr), packed])
 
     animals = []
     for s in species:
@@ -105,7 +107,8 @@ def build() -> None:
         if k < 0:
             continue
         zoos.append({"id": z["id"], "name": z["name"], "kind": z["kind"], "zoo": z["zoo"], "area_km2": z["area_km2"],
-                     "x": round(x, 2), "y": round(y, 2), "state": sites.abbrs[k], "wikidata": z["wikidata"]})
+                     "x": round(x, 2), "y": round(y, 2), "state": sites.abbrs[k], "wikidata": z["wikidata"],
+                     "district": sites.district_of(x, y, sites.abbrs[k])})
     zoos.sort(key=lambda z: (z["kind"] == "park", -(z["area_km2"] or 0), z["id"]))  # parks after the rest
 
     by_kind = defaultdict(int)
@@ -123,7 +126,7 @@ def build() -> None:
                      "parks and sanctuaries, which are drawn on top of it.",
             "forests": "Every named forest or wood of at least 2 km² mapped in OpenStreetMap, in its outline. Reserved and "
                        "protected forests are marked so when their name or tags say so. Most of India's forest is not "
-                       "mapped with a name: the Forest lens shows all of it.",
+                       "mapped with a name: the Tree cover lens shows all of it.",
             "animals": "Sightings since 2000 recorded in GBIF under CC0 or CC BY (not CC BY-NC), observations only, placed to "
                        f"within 10 km; pooled into {CELL_KM:g} km squares. An area lists an animal if at least one sighting "
                        "lies inside its outline. A missing record does not mean that an animal is absent.",
@@ -151,7 +154,7 @@ def check(web_dir: Path) -> list[tuple[str, str]]:
         col, rows, bad = {c: k for k, c in enumerate(cols)}, d.get(key) or [], []
         for r in rows:
             g = lambda c: r[col[c]]  # noqa: B023, E731
-            if not (len(r) == len(cols) and isinstance(g("name"), str) and g("name").strip() and g("state") in abbrs
+            if not (len(r) == len(cols) and isinstance(g("name"), str) and g("name").strip() and g("state") in abbrs and district_ok(g("district"), g("state"), w)
                     and g("area_km2") > 0 and on_map(g("x"), g("y")) and g("rings")
                     and all(_line_ok(a, 6, *size) for a in g("rings")) and ok_row(g)):
                 bad.append(r[0])
@@ -167,7 +170,8 @@ def check(web_dir: Path) -> list[tuple[str, str]]:
     out.append(("FAIL", f"nature.json: malformed animals {bad}") if bad
                else ("PASS", f"nature.json: {len(ids)} animals with sightings"))
     bad = [z.get("id") for z in d.get("zoos") or [] if not (z.get("name") and z.get("kind") in ZOO_KINDS and z.get("state") in abbrs
-           and on_map(z["x"], z["y"]) and (z.get("area_km2") is None or z["area_km2"] > 0))]
+           and on_map(z["x"], z["y"]) and (z.get("area_km2") is None or z["area_km2"] > 0)
+           and district_ok(z.get("district", -1), z["state"], w))]
     out.append(("FAIL", f"nature.json: {len(bad)} malformed zoos ({bad[:5]})") if bad
                else ("PASS", f"nature.json: {len(d.get('zoos') or [])} zoos, gardens and parks well formed"))
     kinds = defaultdict(int)

@@ -53,7 +53,7 @@ def load_interim(name: str) -> Any:
     return load_interim_payload(name)["data"]
 
 
-def write_web(name: str, data: Any) -> None:
-    text = json.dumps(data, separators=(",", ":"), allow_nan=False)
+def write_web(name: str, data: Any, ascii: bool = True) -> None:
+    text = json.dumps(data, separators=(",", ":"), allow_nan=False, ensure_ascii=ascii)
     atomic_write_text(WEB_DATA / name, text)
     print(f"    → web/data/{name} ({len(text) / 1e3:.0f} kB)")

@@ -59,14 +59,17 @@ export function createWaters(data) {
   const lakes = data.lakes.map((r) => {
     const rings = r[col.rings].map((a) => decodeLine(a, unit));
     return { id: r[col.id], name: r[col.name], kind: r[col.kind], area: r[col.area_km2], volume: r[col.volume_mcm], depth: r[col.depth_m],
-      elev: r[col.elev_m], state: r[col.state], x: r[col.x], y: r[col.y], rings, bbox: boxOf(rings) };
+      elev: r[col.elev_m], state: r[col.state], x: r[col.x], y: r[col.y], district: r[col.district], rings, bbox: boxOf(rings) };
   }); // largest first, as in the file
+  const seen = new Map(); // the how-manieth river of its name: the id search.json has too
   const rivers = data.rivers.map((r) => {
     const parts = r.parts.map((a) => decodeLine(a, unit));
     // Where a search lands and the name is written: the middle of the longest part.
     const main = parts.reduce((a, b) => (b.length > a.length ? b : a));
     const m = Math.floor(main.length / 4) * 2;
-    return { name: r.name, length: r.length_km, rank: r.rank, minRpx: riverMinRpx(r.rank), parts, bbox: boxOf(parts), x: main[m], y: main[m + 1] };
+    const nth = (seen.get(r.name) || 0) + 1;
+    if (r.name) seen.set(r.name, nth);
+    return { id: r.name ? `river:${r.name}${nth > 1 ? `:${nth}` : ""}` : null, name: r.name, length: r.length_km, rank: r.rank, minRpx: riverMinRpx(r.rank), parts, bbox: boxOf(parts), x: main[m], y: main[m + 1] };
   });
 
   const lakeGrid = new Map(), riverGrid = new Map();

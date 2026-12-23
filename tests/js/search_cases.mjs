@@ -6,7 +6,8 @@ import { createLabels, weight } from "../../web/js/render/labels.js";
 const web = new URL("../../web/data/", import.meta.url);
 const read = (f) => JSON.parse(readFileSync(new URL(f, web)));
 const index = read("search.json"), types = new Map(read("resources.json").types.map((t) => [t.id, t]));
-const all = entriesFrom(index, { stateName: (a) => `<${a}>`, resourceType: (id) => types.get(id) || null, districtAt: () => "D" });
+const counties = read("world.json").counties;
+const all = entriesFrom(index, { stateName: (a) => `<${a}>`, resourceType: (id) => types.get(id) || null, districtName: (k) => counties[k].name });
 const by = (n) => all.filter((e) => e.name === n).map(({ kind, sub, layer, toggle }) => ({ kind, sub, layer, toggle }));
 
 const calls = [];
@@ -33,6 +34,7 @@ const place = (list, blocks = []) => {
 console.log(JSON.stringify({
   rows: index.rows.length, entries: all.length,
   unknown: [...new Set(index.rows.map((r) => r[0]))].filter((k) => !KINDS[k] && !types.has(k.replace(/^r:/, ""))),
+  districts: ["Lotus Temple", "Raigad Fort", "Anamudi"].map((n) => all.find((e) => e.name === n && e.kind !== "monument").district),
   weights: all.every((e) => e.weight >= 0 && e.weight <= 1),
   taj: by("Taj Mahal"), delhi: all.find((e) => e.code === "DEL" && e.kind === "airport")?.name, station: all.find((e) => e.code === "NDLS")?.name, calls,
   labels: {

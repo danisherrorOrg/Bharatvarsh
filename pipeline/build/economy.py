@@ -129,6 +129,15 @@ def profile(pca: dict | None, jobs: dict | None, *, urban: dict | None = None, g
     }
 
 
+def homes(hl_records: list[dict | None], mpi: float | None) -> dict:
+    """The living-standard figures a state and the nation show: tap water and latrines (Houselisting Census 2010, the sum
+    of the districts' household counts) and poverty (`mpi`: NITI Aayog's own headcount ratio in %, NFHS-5 2019-21)."""
+    recs = [r["total"] for r in hl_records if r]
+    hh = sum(r["hh"] for r in recs)
+    share = lambda k: _ratio(sum(r[k] for r in recs), hh) if hh and all(r.get(k) is not None for r in recs) else None  # noqa: E731
+    return {"tap_water": share("tap"), "latrine": share("latrine"), "mpi_poor": None if mpi is None else round(mpi / 100, 4)}
+
+
 def latest_gsdp(rbi: dict, code: str) -> tuple[float | None, str | None]:
     """(GSDP in ₹, fiscal year) for state `code`: the latest year up to the newest year most states report."""
     year = newest_common_year(rbi)
@@ -148,7 +157,7 @@ def newest_common_year(rbi: dict) -> str:
 
 
 def census_state_pop(rows: list[dict], state_of: dict[str, str]) -> dict[str, int]:
-    """{state code: Census 2011 population on today's borders}: the sum of its districts' rows in the
+    """{state code: Census 2011 population on the borders of 2021}: the sum of its districts' rows in the
     _census_districts interim. The denominator for share_gold, so a state's districts add up to its GSDP."""
     out: dict[str, int] = {}
     for r in rows:

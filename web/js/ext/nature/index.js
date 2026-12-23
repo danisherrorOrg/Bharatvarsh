@@ -94,7 +94,7 @@ export function makeNatureLayers(m, on, animal = () => null, stateName = () => "
     keepClean: true, // part of the land: stays on the clean map
     visible: () => !!on.forests && !!m(), sig,
     draw(ctx, vp, w, o) {
-      if (o.lens) return; // a lens owns the hex colours; the Forest lens shows all forest
+      if (o.lens) return; // a lens owns the hex colours; the Tree cover lens shows all of it
       const minKm2 = MIN_PX2 / (o.s * o.s), all = new Path2D(), reserved = new Path2D();
       for (const f of m().forests) {
         if (f.area < minKm2) break; // largest first
@@ -186,7 +186,7 @@ export function makeNatureLayers(m, on, animal = () => null, stateName = () => "
   };
 
   const wildlife = {
-    id: "wildlife", z: 66, minRpx: 5, // over ports and airports, under the wonders
+    id: "wildlife", z: 66, minRpx: 5, noLens: true, // over ports and airports, under the wonders
     visible: () => !!on.wildlife && !!m(), sig,
     draw(ctx, vp, w, o) {
       if (o.lens) return;
@@ -207,7 +207,7 @@ export function makeNatureLayers(m, on, animal = () => null, stateName = () => "
     },
     tooltip: (it) => areaTip(it.data, stateName(it.data.state)),
     find: (id) => { const a = m()?.areas.find((x) => x.id === id); return a ? { kind: "protected_area", data: a } : null; },
-    card: (it) => ({ id: it.data.id, x: it.data.x, y: it.data.y, box: it.data.bbox, wikidata: it.data.wikidata }),
+    card: (it) => ({ id: it.data.id, x: it.data.x, y: it.data.y, district: it.data.district, box: it.data.bbox, wikidata: it.data.wikidata }),
     R: 16,
   };
 
@@ -240,7 +240,7 @@ export function makeNatureLayers(m, on, animal = () => null, stateName = () => "
     },
     tooltip: (it) => zooTip(it.data, stateName(it.data.state)),
     find: (id) => { const z = m()?.zoos.find((x) => x.id === id); return z ? { kind: "zoo", data: z } : null; },
-    card: (it) => ({ id: it.data.id, x: it.data.x, y: it.data.y, wikidata: it.data.wikidata }),
+    card: (it) => ({ id: it.data.id, x: it.data.x, y: it.data.y, district: it.data.district, wikidata: it.data.wikidata }),
     R: 16,
   };
   return [forests, areas, sightings, wildlife, zoos];

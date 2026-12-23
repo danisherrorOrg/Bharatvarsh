@@ -1,0 +1,174 @@
+// The page itself, driven as a visitor would: each test opens the site in an iframe, waits for what must appear, and fails after 25 s.
+const SITE = new URLSearchParams(location.search).get("site") || "/";
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+async function until(what, fn, ms = 25000) {
+  const end = performance.now() + ms;
+  for (;;) {
+    let v = null;
+    try { v = fn(); } catch { /* not there yet */ }
+    if (v) return v;
+    if (performance.now() > end) throw new Error(`timed out: ${what}`);
+    await wait(60);
+  }
+}
+async function open(query = "", hash = "", width = 1200) {
+  const f = document.createElement("iframe");
+  f.style.cssText = `width:${width}px;height:800px;border:0`;
+  const errors = [];
+  f.src = `${SITE}${query}${hash}`;
+  document.getElementById("frames").append(f);
+  const win = f.contentWindow;
+  await until("the page", () => win.location.pathname !== "blank" && win.document.getElementById("map"));
+  win.addEventListener("error", (e) => errors.push(e.message || "error"));
+  win.addEventListener("unhandledrejection", (e) => errors.push(String(e.reason)));
+  win.document.addEventListener("securitypolicyviolation", (e) => errors.push(`CSP ${e.violatedDirective} ${e.blockedURI}`));
+  const loading = () => win.document.getElementById("loading");
+  await until(`the map (${loading()?.textContent})`, () => win.__app && (!loading() || loading().hidden || win.getComputedStyle(loading()).display === "none"));
+  await until("the extensions", () => win.__app.explore && win.__app.ui.mapToggles().length >= 15);
+  const $ = (s) => win.document.querySelector(s);
+  return { win, app: win.__app, $, errors, text: (s) => ($(s) && !$(s).hidden ? $(s).innerText : ""), close: () => f.remove() };
+}
+function assert(ok, what) { if (!ok) throw new Error(what); }
+
+const TESTS = {
+  async "a district link opens the district's card, with the lens and what is there"() {
+    const p = await open("", "#lens=literacy&state=IN-RJ");
+    const k = p.app.w.raw.counties.findIndex((c) => c.name === "Jaipur");
+    p.app.hash.flush?.(); // the page's own address is written a moment after a change, and would undo this one
+    p.win.location.hash = `state=IN-RJ&lens=literacy&district=${p.app.w.raw.counties[k].code}`;
+    await until("Jaipur's card", () => /jaipur/i.test(p.text("#city-panel h2")));
+    await until("the lens in its head", () => /75\.5%|76%/.test(p.$(".cp-lens")?.innerText));
+    p.$("[data-here]").scrollIntoView();
+    await until("what is there", () => /Railway stations/.test(p.$("[data-here]")?.innerText));
+    assert(p.$("#city-panel .cp-close").getBoundingClientRect().top < 200, "the close button scrolled away");
+    return p;
+  },
+  async "search finds a place and opens its card"() {
+    const p = await open();
+    const input = p.$("#search-input");
+    input.focus();
+    input.value = "Taj Mahal";
+    input.dispatchEvent(new p.win.Event("input", { bubbles: true }));
+    await until("the result", () => /Taj Mahal/.test(p.text("#search-results")));
+    input.dispatchEvent(new p.win.KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+    await until("the card", () => /Taj Mahal/.test(p.text("#site-card")));
+    return p;
+  },
+  async "every lens draws, with its legend"() {
+    const p = await open();
+    for (const l of p.app.lensById.values()) {
+      if (l.live) continue; // it would ask Open-Meteo
+      p.app.setLens(l.id);
+      assert(p.text("#legend").includes(l.name), `no legend for ${l.id}`);
+    }
+    await wait(200);
+    return p;
+  },
+  async "every advisor opens with something in it"() {
+    const p = await open();
+    for (const id of ["energy", "economy", "people", "prosperity", "knowledge", "land", "commerce", "culture", "explorer"]) {
+      p.app.setMode("advisor", { id });
+      await until(`the ${id} advisor`, () => p.$(".cn-body")?.innerText.length > 200 && p.$(".cn-body svg, .cn-body canvas, .cn-body table"));
+    }
+    return p;
+  },
+  async "Explore: the quiz asks, the animals and the map to print open"() {
+    const p = await open(), x = p.app.explore;
+    x.quiz.open();
+    p.$('.quiz [data-kind="ports"]').click();
+    await until("a question", () => /Find .+/.test(p.text(".quiz h2")) && p.$(".quiz [data-skip]"));
+    await x.animals.open();
+    assert(x.quiz.isOpen === false, "the quiz stayed open under the animals");
+    assert(p.win.document.querySelectorAll(".kids [data-animal]").length > 15, "no animals");
+    x.print.open();
+    assert(p.win.document.querySelectorAll("#brief svg text").length > 30, "no names on the map to print");
+    return p;
+  },
+  async "the map paints itself again after its pixels are lost"() {
+    const p = await open("", "#at=1500,1500,2");
+    const small = p.app.minimap.canvas, colours = () => {
+      const d = small.getContext("2d").getImageData(0, 0, small.width, small.height).data, seen = new Set();
+      for (let i = 0; i < d.length; i += 40) seen.add(`${d[i] >> 4},${d[i + 1] >> 4},${d[i + 2] >> 4}`);
+      return seen.size;
+    };
+    await until("the small map", () => colours() > 5);
+    for (const c of [small, p.app.minimap.base]) c.getContext("2d").clearRect(0, 0, c.width, c.height);
+    assert(colours() === 1, "the small map was not wiped");
+    small.dispatchEvent(new p.win.Event("contextrestored"));
+    await until("the small map again", () => colours() > 5);
+    return p;
+  },
+  async "a broken place in a link does not lose the map"() {
+    const p = await open("", "#at=1e99,-1e99,900"), { cam, w } = p.app;
+    assert([cam.x, cam.y, cam.scale].every(Number.isFinite) && cam.x >= 0 && cam.x <= w.raw.width && cam.y >= 0 && cam.y <= w.raw.height, `the view is ${cam.x}, ${cam.y}, ${cam.scale}`);
+    return p;
+  },
+  async "a steel plant opens its card, from its number in the list"() {
+    const p = await open(), items = (await p.app.loadData("resources")).items;
+    const k = items.findIndex((r) => (r.type ?? r[0]) === "steel");
+    assert(k >= 0, "no steel plant in the data");
+    await p.app.openSite("resources", String(k));
+    await until("the card", () => /steel plant/i.test(p.text("#site-card")));
+    return p;
+  },
+  async "Commerce shows the roads and railways without a click"() {
+    const p = await open();
+    p.app.setMode("advisor", { id: "commerce" });
+    const sec = () => [...p.win.document.querySelectorAll(".cn-sec")].find((s) => /Roads and railways/i.test(s.querySelector("h3")?.textContent));
+    await until("the section with its counts", () => /hex links/.test(sec()?.innerText));
+    return p;
+  },
+  async "a file that fails says so in plain words, and Retry gets it"() {
+    const p = await open(), real = p.win.fetch;
+    let asked = 0;
+    p.win.fetch = (u, ...a) => (/floods\.json/.test(String(u?.url || u)) && ++asked < 3 ? Promise.resolve(new p.win.Response("", { status: 500 })) : real.call(p.win, u, ...a));
+    const got = p.app.loadData("floods");
+    await until("the message", () => /Could not load the flood figures/.test(p.text("#toast")));
+    assert(!/json/.test(p.text("#toast")), "a file name in the message");
+    for (let i = 0; i < 3 && !p.$("#toast").hidden; i++) { p.$("#toast .btn").click(); await wait(300); }
+    assert(await got, "Retry did not load the file");
+    return p;
+  },
+  async "weather that fails can be asked for again"() {
+    const p = await open(), real = p.win.fetch;
+    let asked = 0;
+    p.win.fetch = (u, ...a) => (/open-meteo/.test(String(u?.url || u)) ? (asked++, Promise.reject(new p.win.TypeError("offline"))) : real.call(p.win, u, ...a));
+    try { p.win.localStorage.removeItem("bharatvarsh.live.cache"); } catch { /* storage blocked */ }
+    p.app.selectCity("27-501300000");
+    const again = () => p.$("[data-live-retry]");
+    await until("the Retry button", again);
+    const before = asked;
+    again().click();
+    await until("a new request", () => asked > before);
+    return p;
+  },
+  async "the page opens in Hindi, on a phone"() {
+    const p = await open("?lang=hi", "#lens=rainfall", 375);
+    await until("the legend in Hindi", () => /वर्षा/.test(p.text("#legend")));
+    assert(p.win.document.documentElement.scrollWidth <= 375, "the page is wider than the phone");
+    return p;
+  },
+};
+
+const only = new URLSearchParams(location.search).get("only");
+const chosen = Object.entries(TESTS).filter(([name]) => !only || name.includes(only));
+const run = async ([name, fn]) => {
+  try {
+    const p = await fn();
+    const errors = p.errors;
+    p.close();
+    return { name, ok: !errors.length, why: errors.join("; ") };
+  } catch (err) {
+    return { name, ok: false, why: err.message };
+  }
+};
+// Frames share one focus, so a card opened in one frame takes it from the search box in another: that test runs first, alone.
+const alone = ([name]) => name.startsWith("search");
+const results = [];
+for (const t of chosen.filter(alone)) results.push(await run(t));
+const rest = chosen.filter((t) => !alone(t)); // four pages at a time
+for (let i = 0; i < rest.length; i += 4) results.push(...await Promise.all(rest.slice(i, i + 4).map(run)));
+const out = document.getElementById("out");
+out.textContent = JSON.stringify(results, null, 1);
+out.dataset.done = "1";
+if (new URLSearchParams(location.search).has("report")) await fetch("/dev/report", { method: "POST", body: out.textContent }); // tests/test_browser.py listens

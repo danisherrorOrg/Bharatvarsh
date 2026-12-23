@@ -46,7 +46,7 @@ export function renderToCanvas(target, cam, w, state, nation, opts = {}) {
   const hitsOut = {};
   const app = opts.app ?? null;
   drawStatic(ctx, vp, w, {
-    lens: state.lens, showResources: state.showResources, resourceFilter: effectiveResourceFilter(state.resourceFilter, state.resourceExclude),
+    lens: state.lens, showResources: state.showResources && !state.clean, cities: !state.clean, labels: !state.clean, resourceFilter: effectiveResourceFilter(state.resourceFilter, state.resourceExclude),
     selectedCity: state.selectedCity, hits: hitsOut,
     layers: opts.staticLayers || [], app, snapshot: true,
   });

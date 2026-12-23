@@ -58,7 +58,25 @@ class Licences(unittest.TestCase):
             self.assertIn('href="DATA-LICENCES.txt"', (WEB / f).read_text(), f)
         share = (WEB / "js/app/share.js").read_text()
         self.assertRegex(share, r'floods: "[^"]*IIT Delhi \(CC BY-NC 4\.0\)')
-        self.assertIn("LENS_CREDIT[lens?.id] || CREDIT", share)
+        self.assertIn("LENS_CREDIT[lens.id]", share)
+
+    def test_a_shared_picture_credits_the_source_of_its_lens(self):
+        share = (WEB / "js" / "app" / "share.js").read_text()
+        table = share[share.index("const SOURCE_CREDIT"):]
+        for sid in {lens["source"] for lens in load("lenses.json")["lenses"]}:
+            self.assertIn(f"{sid}: \"", table)
+
+    def test_the_districts_with_estimated_people_are_named(self):
+        """The README and the Almanac name exactly the districts whose number of people is not the census's own."""
+        d = load("counties.json")
+        k, name = d["columns"].index("people_match"), d["columns"].index("name")
+        names = [r[name] for r in d["rows"] if r[k] == "estimate"]
+        self.assertTrue(names)
+        readme, almanac = (" ".join((ROOT / f).read_text(encoding="utf-8").split()) for f in ("README.md", "web/js/ui/pedia.js"))
+        for text, start in ((readme, "The 32, whose people"), (almanac, "In 32 districts even")):
+            part = text[text.index(start):][:1100]
+            self.assertEqual([n for n in names if n not in part], [])
+            self.assertIn(f"{len(names)}", start)
 
     def test_every_source_is_in_the_licence_file(self):
         listed = set(re.findall(r"\[([a-z][a-z0-9_]+)\]", LICENCES.read_text())) - {"brackets"}
@@ -84,11 +102,14 @@ class Provenance(unittest.TestCase):
         named = {lens["source"] for lens in load("lenses.json")["lenses"]}
         named |= {t["source"] for t in load("resources.json")["types"]}
         for f in ("infrastructure.json", "wonders.json", "citizens.json", "districts.json", "waters.json", "mountains.json",
-                  "nature.json", "transport.json", "towns.json", "heritage.json"):
+                  "nature.json", "transport.json", "towns.json", "heritage.json", "names_hi.json"):
             named |= set(load(f)["sources"])
         # counties.json also names two steps of the pipeline itself: which 2011 districts, and which city
         named |= {f["source"] for f in load("counties.json")["fields"]} - {"census_districts", "cities.json"}
         self.assertEqual(named - ids, set())
+
+    def test_the_readme_counts_the_sources(self):
+        self.assertIn(f"{len(load('sources.json'))} sources in all", (ROOT / "README.md").read_text(encoding="utf-8"))
 
     def test_highway_numbers_name_openstreetmap(self):
         self.assertIn("osm_highways", load("infrastructure.json")["sources"])
@@ -115,6 +136,20 @@ class Package(unittest.TestCase):
         named = set(re.findall(r"`([a-z0-9_]+\.csv)`", (folder / "README.md").read_text()))
         self.assertEqual({p.name for p in folder.rglob("*.csv")}, named)
 
+    def test_building_again_keeps_the_hidden_files_and_uploads_none(self):
+        """Vercel's link and settings live in the folder; the old site goes, and none of them is in the zip."""
+        with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
+            site = Path(tmp) / "dist" / package.NAME
+            (site / ".vercel").mkdir(parents=True)
+            (site / "old").mkdir()
+            for f in (".env.local", ".vercel/project.json", "old/page.html"):
+                (site / f).write_text("x")
+            with mock.patch.multiple(package, DIST=site.parent, SITE=site):
+                package.cmd_package()
+            self.assertEqual([(site / f).exists() for f in (".env.local", ".vercel/project.json", "old", "index.html")], [True, True, False, True])
+            with zipfile.ZipFile(Path(tmp) / f"{package.NAME}.zip") as z:
+                self.assertEqual([n for n in z.namelist() if "/." in n], [])
+
     def test_the_built_site_carries_its_licences(self):
         with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
             dist = Path(tmp) / "dist"
@@ -122,8 +157,16 @@ class Package(unittest.TestCase):
                 package.cmd_package()
             with zipfile.ZipFile(Path(tmp) / f"{package.NAME}.zip") as z:
                 names = set(z.namelist())
-        for f in ("index.html", "LICENSE.txt", "DATA-LICENCES.txt", "data/world.json"):
+                html, config = (z.read(f"{package.NAME}/{f}").decode() for f in ("index.html", "vercel.json"))
+        for f in ("index.html", "LICENSE.txt", "DATA-LICENCES.txt"):
             self.assertIn(f"{package.NAME}/{f}", names)
+        folder = re.search(r'src="(v/[0-9a-f]{12})/js/main\.js"', html)[1]  # the versioned folder, kept by browsers for a year
+        for f in ("js/main.js", "css/style.css", "data/world.json"):
+            self.assertIn(f"{package.NAME}/{folder}/{f}", names)
+        self.assertNotRegex(html, r'(?:src|href)="(?:js|css|data)/')
+        rules = {r["source"]: {h["key"]: h["value"] for h in r["headers"]} for r in json.loads(config)["headers"]}
+        self.assertIn("immutable", rules[f"/{folder}/(.*)"]["Cache-Control"])
+        self.assertIn("script-src 'self'", rules["/(.*)"]["Content-Security-Policy"])
         self.assertEqual([n for n in names if n.endswith("-source.zip")], [])  # the help links to GitHub instead
         self.assertEqual([n for n in names if "/dev/" in n], [])
 

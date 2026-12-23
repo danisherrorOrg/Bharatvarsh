@@ -1,17 +1,23 @@
 """Build the deploy package: one file, bharatvarsh.zip in the project root. It unzips to a bharatvarsh/ folder holding the static
 site, ready to upload as /bharatvarsh/. (dist/bharatvarsh/ is the same folder unzipped, kept for local testing.)
 
+Its js/, css/ and data/ go into v/<hash of their contents>/, which browsers may keep for a year (site_headers.py): a second visit asks
+only for index.html, and a new release has a new folder. index.html is rewritten to point there.
+
 The source code is not copied onto the site: the in-app help links to its repository, https://github.com/danisherrorOrg/Bharatvarsh.
 The zip is deterministic (sorted entries, fixed timestamps), so rebuilding from unchanged files gives a byte-identical archive.
 """
 
 from __future__ import annotations
 
+import hashlib
+import re
 import shutil
 import zipfile
 from pathlib import Path
 
 from .core.paths import ROOT, WEB
+from .site_headers import vercel_json
 
 NAME = "bharatvarsh"
 DIST = ROOT / "dist"
@@ -25,6 +31,7 @@ SKIP_NAMES = {"__pycache__", ".DS_Store"}
 SKIP_SUFFIXES = {".pyc", ".part"}
 # Dev-only pages (art gallery, trailer maker) are in the repository but not on the public site.
 SITE_SKIP_DIRS = {"dev"}
+VERSIONED_DIRS = {"js", "css", "data"}
 
 ZIP_TIME = (2026, 1, 1, 0, 0, 0)
 
@@ -53,31 +60,52 @@ def _zip(path: Path, files, base: Path, prefix: str) -> int:
     return path.stat().st_size
 
 
+def _version(files: list[Path]) -> str:
+    h = hashlib.sha256()
+    for f in files:
+        h.update(f"{f.relative_to(WEB).as_posix()}\0{f.stat().st_size}\0".encode())
+        h.update(f.read_bytes())
+    return h.hexdigest()[:12]
+
+
+def _index(html: str, folder: str) -> str:
+    """index.html with its links to js/ and css/ pointing into the versioned folder."""
+    out, n = re.subn(r'((?:href|src)=")((?:js|css|data)/)', rf"\1{folder}/\2", html)
+    if n < 2:
+        raise SystemExit("web/index.html: found no links to js/ and css/ to rewrite")
+    return out
+
+
 def cmd_package() -> None:
     missing = [p for p in ("data/cities.json", "data/world.json", "index.html", "DATA-LICENCES.txt") if not (WEB / p).exists()]
     if missing:
         raise SystemExit(f"web/ is incomplete ({', '.join(missing)} missing): run `uv run python -m pipeline all` first")
-    if SITE.exists():
-        shutil.rmtree(SITE)
-    SITE.mkdir(parents=True)
+    # Hidden files there are not ours: Vercel's command line keeps its link and settings (.vercel, .env.local) in the folder it deploys.
+    for old in SITE.iterdir() if SITE.exists() else ():
+        if not old.name.startswith("."):
+            shutil.rmtree(old) if old.is_dir() else old.unlink()
+    SITE.mkdir(parents=True, exist_ok=True)
 
     # 1. The site: web/ without the dev pages.
+    site = [f for f in _files(WEB, ["."]) if f.relative_to(WEB).parts[0] not in SITE_SKIP_DIRS]
+    folder = f"v/{_version([f for f in site if f.relative_to(WEB).parts[0] in VERSIONED_DIRS])}"
     n_site = 0
-    for f in _files(WEB, ["."]):
+    for f in site:
         rel = f.relative_to(WEB)
-        if rel.parts[0] in SITE_SKIP_DIRS:
-            continue
-        dst = SITE / rel
+        dst = SITE / folder / rel if rel.parts[0] in VERSIONED_DIRS else SITE / rel
         dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(f, dst)
         n_site += 1
     # The site is itself a copy of the code, so the MIT notice goes with it (the data's terms are in DATA-LICENCES.txt).
     shutil.copy2(ROOT / "LICENSE", SITE / "LICENSE.txt")
     n_site += 1
+    index = SITE / "index.html"
+    index.write_text(_index(index.read_text(encoding="utf-8"), folder), encoding="utf-8")
+    (SITE / "vercel.json").write_text(vercel_json(folder), encoding="utf-8")
 
     # 2. The whole site as one zip, for uploading.
     bundle = DIST.parent / f"{NAME}.zip"
-    site_size = _zip(bundle, _files(SITE, ["."]), SITE, NAME)
+    site_size = _zip(bundle, [f for f in _files(SITE, ["."]) if not f.relative_to(SITE).parts[0].startswith(".")], SITE, NAME)
     (DIST / f"{NAME}-site.zip").unlink(missing_ok=True)  # older layout
 
     mb = lambda b: f"{b / 1e6:.1f} MB"

@@ -87,6 +87,26 @@ https://www.aai.aero/sites/default/files/traffic-news/Mar2k25Annex3.pdf (28 Apri
   2024-25 and 2023-24, made by `parse_annex3c.py` from the PDF's text layer. 140 airports; they add up to the table's
   grand total (411,784,852 in 2024-25; 376,426,164 in 2023-24).
 
+## `census_subdistricts/`: where each sub-district of 2011 is now
+
+The people of a district made since 2011 are the sum of the census's sub-districts in it (`pipeline/sources/census_subdistricts.py`).
+Made on 2026-12-23.
+
+* `lgd_subdistricts.csv`: the sub-districts (tehsils, taluks, mandals, circles) with a 2011 census code and the Local Government
+  Directory code of their district, from India Data Portal's copy (https://ckandev.indiadataportal.com/dataset/lgd-codes, ODC-By 1.0).
+* `placed.csv`: by hand, the 49 sub-districts that directory gives no 2011 code for, or that moved after the map's borders
+  of 2021. `why` names the Wikipedia article whose count the sum then equals, or the reason.
+* `published.csv`: the 2011 people of 89 new districts as their Wikipedia articles give them, mostly from the District Census
+  Handbooks, read on 2026-12-23. Used to check the sums. Where `exchange_with_2011` names a 2011 district, a sub-district or a group of
+  towns was divided, and people move between the new district and the rest of that one until the count is this (Kalimpong's own town;
+  Guru Har Sahai, which was under Jalalabad in 2011). Empty: no 2011 count was found (Saitual and Khawzawl).
+
+## `lgd/`: district codes of the Local Government Directory (Ministry of Panchayati Raj)
+
+* `districts.csv`: the 765 districts with their LGD code, state and Census 2011 code, from India Data Portal's copy
+  (https://ckandev.indiadataportal.com/dataset/lgd-codes, ODC-By 1.0) on 2026-12-23. The 2011 codes are the publisher's; the
+  map does not use them. The directory's own download page (https://lgdirectory.gov.in/downloadDirectory.do) needs a captcha.
+
 ## `niti_mpi_2023/`: *National Multidimensional Poverty Index: A Progress Review 2023* (NITI Aayog)
 
 PDF: https://www.niti.gov.in/sites/default/files/2023-08/India-National-Multidimensional-Poverty-Index-2023.pdf
@@ -96,6 +116,9 @@ PDF: https://www.niti.gov.in/sites/default/files/2023-08/India-National-Multidim
   tool outside the pipeline); `pdf_page` is on each row. The districts per state match NFHS-5's 707, and headcount ×
   intensity equals the MPI on every row, within rounding. Assam's table sits hidden under Bihar's page in the text layer;
   Ernakulam's headcount is printed as 0.00%.
+* `states.csv`: the same figures for the 36 states and union territories ("Overview of States and UTs", PDF page 64) and
+  for India (the snapshot on PDF page 17). Read on 2026-12-23 from the PDF's text layer by the position of each number;
+  headcount × intensity equals the MPI on every row, within rounding.
 
 ## `metal_mines/`: major metal-mining centres
 
@@ -103,13 +126,14 @@ PDF: https://www.niti.gov.in/sites/default/files/2023-08/India-National-Multidim
   or USGS MRDS); `evidence` is a page that says what is mined there. Barbil-Joda and Panchpatmali are placed at the towns
   of Barbil and Damanjodi. Rampura Agucha (zinc) has no reliable published position, so it is left out.
 
-## `cru_ts/`: each year's rainfall over India, 1901-2025 (CRU TS 4.10, ODbL)
+## `cru_ts/`: each year's rainfall and temperature over India, 1901-2025 (CRU TS 4.10, ODbL)
 
 Made on 2026-12-22 by `make_rain.py` (in the folder; its docstring gives the file's layout and the checks) from the 210 MB
 monthly precipitation file of CRU TS 4.10.
 
 * `annual_rain.csv`: for each 0.5-degree cell with its centre or a corner inside India's official outline (1,311), the sum of
   each year's twelve months in whole mm, 1901 to 2025.
+* `annual_temperature.csv` (2026-12-23, the same script on the 165 MB temperature file): each year's mean temperature in °C.
 
 ## `industry/`: refineries, steel plants, car plants, cement and textile centres
 
@@ -139,11 +163,21 @@ https://query.wikidata.org/. Kept: what lies inside India's official boundary an
 Made on 2026-12-22 by `make_heritage.py` (in the folder; its docstring gives the rules) from the Wikidata Query Service,
 https://query.wikidata.org/, and the English Wikipedia's API (article titles to Wikidata items, and coordinates).
 
-* `circuits.csv`: by hand, the fifteen pilgrimage circuits, each with the English Wikipedia article its members are taken
+* `corrections.csv`: by hand (2026-12-23), read by `pipeline/sources/heritage.py`: a better `kind` for well-known sites (`shared`:
+  several faiths; `leave_out`: a duplicate), a better `lon`/`lat`, and a `note` for the card where tradition names a rival place.
+  Each row has its source. The new rows of the Jain, Chishti and Saint Thomas circuits and Haji Ali were
+  added to `sites.csv` the same day by the script's rules, without running every query again.
+* `built.csv`: read from the same query service on 2026-12-23 for the sites of `sites.csv`: `when` (P571 inception: a year, a
+  decade `1650s` or a century `c13`; left empty when Wikidata gives two dates or one before the common era), `style` (P149) and `by`
+  (P112 founder, or a dynasty in P2348 time period). Volunteers' data, and Wikidata has it for only 834 of the 7,967 sites; labels
+  that name no style ("Hindu temple", "architecture of India") are left out.
+  Three years below 100 (Golconda Fort "12") are centuries typed as years; the process step drops them.
+* `circuits.csv`: by hand, the eighteen pilgrimage circuits, each with the English Wikipedia article its members are taken
   from: Char Dham, the twelve Jyotirlingas (Vaidyanath at Deoghar and Nageshvara at Dwarka, where tradition names other
   places too), Chota Char Dham, major Shakti shrines (Shakti Peethas and other great goddess temples; Dakshineswar is not a
   Peetha), Sapta Puri, Panch Kedar, Panch Badri (https://en.wikipedia.org/wiki/Sapta_Badri), Panch Prayag, Braj, Ashtavinayak,
-  Pancha Bhoota Sthalams, Arupadai Veedu, the Divya Desams, Panj Takht and the Buddhist holy sites in India (Lumbini is in Nepal).
+  Pancha Bhoota Sthalams, Arupadai Veedu, the Divya Desams, Panj Takht, the Buddhist holy sites in India (Lumbini is in Nepal), the Jain siddhakshetras, the shrines of the Chishti Sufis
+  named in https://en.wikipedia.org/wiki/Chishti_Order that have a published position, and the seven churches of Saint Thomas.
 * `pilgrimage.csv`: by hand, the members of those circuits (not the Divya Desams) by English Wikipedia title, and with an
   empty `circuit` the other major pilgrimage places that must be on the map. `name` and `kind` replace Wikidata's where given
   (`place`: a sacred town, confluence or hill; a temple without its own article is placed by its town's article, as for
@@ -235,3 +269,13 @@ official outline. Coordinates of lines are whole 1/10,000 degrees: a position, t
   A state's first row is its main capital. Positions are GeoNames points (the same as `geonames_cities`) or, for the
   four places GeoNames' list lacks (Dispur, Porvorim, Gairsain, Kavaratti), the coordinates on their Wikipedia
   pages; the URL is on each row. Chandigarh is listed three times: for Punjab, Haryana and the UT itself.
+
+## `hindi_names/`: Hindi names of places
+
+Made on 2026-12-22 by `make_hindi_names.py` (in the folder; its docstring gives the rules) from the Hindi labels of the Wikidata Query
+Service (CC0). Labels not in Devanagari are left out, and so are words in brackets.
+
+* `districts.csv`: India's districts (Wikidata's Q1149652) with the ISO code of their state; "ज़िला" at the end is taken off.
+* `places.csv`: stations, peaks, passes, dams, waterfalls, heritage sites, parks and zoos of the other extracts, by Wikidata id, and towns
+  by GeoNames id.
+* `rivers.csv`: rivers by their English name; a name whose rivers have different Hindi names is left out.

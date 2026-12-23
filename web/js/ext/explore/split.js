@@ -61,6 +61,8 @@ export function setup(app, { opened }) {
     app.setSplit(null);
     app.hash.update();
   }
+  // Closed by hand: the keyboard goes back to the map.
+  const closeBack = () => { close(); document.getElementById("map")?.focus({ preventScroll: true }); };
   const move = (x) => { app.setSplit(state.lens2, x / innerWidth); sync(); };
   line.addEventListener("pointerdown", (e) => { line.setPointerCapture(e.pointerId); e.preventDefault(); line.focus(); });
   line.addEventListener("pointermove", (e) => { if (line.hasPointerCapture(e.pointerId)) move(e.clientX); });
@@ -78,7 +80,7 @@ export function setup(app, { opened }) {
     app.hash.update();
   });
   el.querySelector("[data-swap]").onclick = () => { const [a, b] = [state.lens.id, state.lens2.id]; app.setLens(b); app.setSplit(a); sync(); app.hash.update(); };
-  el.querySelector("[data-close]").onclick = close;
+  el.querySelector("[data-close]").onclick = closeBack;
   app.on("lens", sync); // turning the lens off ends the comparison
   app.registerCellInfo({
     id: "lens2",
@@ -89,5 +91,5 @@ export function setup(app, { opened }) {
     get: () => (isOpen ? state.lens2?.id : null),
     set: (v) => { if (v && app.lensById.has(v) && state.lens) open(state.lens.id, v); else if (!v) close(); },
   });
-  return { open: () => { opened(); open(); app.ui.toast?.(pick("Drag the line to compare", "तुलना के लिए रेखा खींचें")); }, close, get isOpen() { return isOpen; }, show: open }; // show: from a story, which stays open
+  return { open: () => { opened(); open(); line.focus({ preventScroll: true }); app.ui.toast?.(pick("Drag the line to compare", "तुलना के लिए रेखा खींचें")); }, close: closeBack, get isOpen() { return isOpen; }, show: open }; // show: from a story, which stays open
 }

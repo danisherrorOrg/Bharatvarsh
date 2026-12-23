@@ -1,7 +1,8 @@
 // The stories, the quiz, the Hindi texts and the city landmarks, for tests/test_explore_js.py.
 import { readFileSync } from "node:fs";
 import { STORIES, helpers } from "../../web/js/ext/explore/stories.js";
-import { judge, questions } from "../../web/js/ext/explore/quizModel.js";
+import { outlineMap } from "../../web/js/ext/explore/printModel.js";
+import { judge, NEEDS, questions } from "../../web/js/ext/explore/quizModel.js";
 import { toHindi } from "../../web/js/i18n/index.js";
 import { HI_NAMES } from "../../web/js/i18n/names.hi.js";
 import { UI_HI } from "../../web/js/i18n/ui.hi.js";
@@ -32,10 +33,11 @@ for (const s of STORIES) for (const st of s.steps) {
 
 // Every question of a kind can be answered right by clicking the place, and wrong by clicking the sea.
 const sea = raw.owner.findIndex((o) => o < 0), quiz = {};
-for (const kind of ["states", "districts", "cities"]) {
-  const all = questions(w, cities, kind, 1e4, () => 0.5);
+for (const kind of ["states", "districts", "cities", "rivers", "parks", "ports", "steel"]) {
+  const file = NEEDS[kind] ? read(NEEDS[kind]) : null;
+  const all = questions(w, cities, kind, 1e4, () => 0.5, file);
   quiz[kind] = {
-    n: all.length, names: new Set(all.map((q) => `${q.name}|${q.state}`)).size, ten: questions(w, cities, kind, 10).length,
+    n: all.length, names: new Set(all.map((q) => `${q.name}|${q.state}`)).size, ten: questions(w, cities, kind, 10, Math.random, file).length,
     unsolvable: all.filter((q) => !judge(w, q, q.cell ?? q.cells[0]).ok).map((q) => q.name),
     sea: all.some((q) => judge(w, q, sea).ok),
   };
@@ -52,7 +54,10 @@ const g = new Proxy({}, { get: (_, k) => (k === "save" ? () => depth++ : k === "
 const drawn = LANDMARKS.map((id) => drawLandmark(g, id, 0, 0, 20, { detail: 2 }));
 const withArt = cities.filter((c) => landmarkOf(c));
 
+const outline = outlineMap(w);
 console.log(JSON.stringify({
+  print: { names: outline.places.length, numbered: outline.places.filter((p) => p.number != null).length, closed: (outline.outline.match(/M/g) || []).length > 300,
+    onLand: outline.places.every((p) => raw.owner[w.grid.cellAt(p.x, p.y)] >= 0), noNaN: !/NaN|undefined/.test(outline.outline + outline.borders + outline.box) },
   bad, steps: STORIES.map((s) => s.steps.length), quiz, miss: { ok: miss.ok, far: miss.km > 1500, clicked: miss.clicked },
   strange: Object.keys(HI_NAMES).filter((n) => !known.has(n)), statesWithout: states.filter((s) => !HI_NAMES[s.name]).map((s) => s.name),
   untranslated: Object.entries({ ...UI_HI, ...HI_NAMES }).filter(([, v]) => !/[\u0900-\u097F]/.test(v)).map(([k]) => k),

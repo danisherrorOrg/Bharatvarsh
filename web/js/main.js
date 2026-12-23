@@ -1,3 +1,10 @@
+import { patternLayer, patternTile, patternsOn } from "./ui/patterns.js";
+import { initMapHints } from "./ui/mapHints.js";
+import { initRecovery } from "./render/recover.js";
+import { initExplain } from "./ui/explain.js";
+import { createWarmUp } from "./render/warmUp.js";
+import { createKeyCross } from "./render/keyCross.js";
+import { createPlaceActions } from "./app/placeActions.js";
 import { Camera } from "./camera.js";
 import { prepareWorld, applyLens, stateIndex } from "./world.js";
 import * as mapRender from "./render/map.js";
@@ -7,13 +14,16 @@ import { initTopbarFit } from "./ui/topbarFit.js";
 import { showCellTooltip, showCityTooltip, showHtmlTooltip, hideTooltip, tooltipShown } from "./ui/tooltip.js";
 import { initLensDock, formatLensValue, lensValueAt } from "./ui/lenses.js";
 import { openCityPanel, closeCityPanel } from "./ui/cityPanel.js";
-import { openStatePanel } from "./ui/statePanel.js";
+import { openStatePanel, openDistrictPanel } from "./ui/statePanel.js";
+import { lensInDistrict } from "./ui/facts.js";
+import { inDistrict, mapsUrl } from "./app/around.js";
+import { DISTRICT_LENS } from "./ext/advisors/core/provenance.js";
 import { installSheetSwipe } from "./ui/infoPanel.js";
 import { initPedia } from "./ui/pedia.js";
 import { initYieldReports } from "./ui/yieldReport.js";
 import { Minimap } from "./ui/minimap.js";
 import { icon } from "./ui/icon.js";
-import { initSearch } from "./app/search.js";
+import { initSearch, NO_DROUGHT } from "./app/search.js";
 import { createEmitter, createHashState, createModes, createUi, createMapToggles } from "./app/api.js";
 import { drawHighlight, drawOverlays, invalidateHighlight, highlightBounds } from "./render/overlays.js";
 import { resourceFilterSig, effectiveResourceFilter, layerActive, layerError, Z as LAYER_Z } from "./render/map.js";
@@ -23,27 +33,53 @@ import { withFloodColumn, withFloodLens } from "./floods.js";
 import { withLiveLenses } from "./live.js";
 import { initHelp } from "./app/help.js";
 import { initWelcome } from "./app/welcome.js";
-import { initI18n, lang, setLang } from "./i18n/index.js";
-import { entriesFrom, pickPlace } from "./app/searchIndex.js";
+import { addNames, initI18n, lang, pick, setLang } from "./i18n/index.js";
+import { pickPlace } from "./app/searchIndex.js";
 import { initSiteCard } from "./ui/siteCard.js";
 
 const { drawStatic, drawOverlay, OCEAN_BG } = mapRender;
 
 async function loadJSON(name, optional = false) {
-  try {
-    const r = await fetch(`data/${name}.json`);
-    if (!r.ok) throw new Error(`data/${name}.json: HTTP ${r.status}`);
-    return await r.json();
-  } catch (err) {
-    if (optional) return null;
-    throw err;
-  }
+  const r = await fetch(new URL(`../data/${name}.json`, import.meta.url)); // beside js/: the published site keeps both in a versioned folder
+  if (optional && r.status === 404) return null; // not built; any other failure is an error
+  if (!r.ok) throw new Error(`data/${name}.json: HTTP ${r.status}`);
+  return r.json();
 }
+// Files of the first page that did not arrive: the map starts without them and says so.
+const failedAtStart = [];
+const loadOrNull = (name) => loadJSON(name, true).catch((err) => {
+  console.error(err);
+  failedAtStart.push(name);
+  return null;
+});
 
 // Optional data files (docs/DATA_CONTRACTS.md). Small map-layer files are fetched right after the first frame; the
-// others only when something asks for them (app.loadData(name)). A missing file (404) loads as null.
+// others only when something asks for them (app.loadData(name)). A missing file (404) loads as null; one that fails to
+// arrive is asked for again when the visitor presses Retry, and its promise waits for that.
 const EAGER_DATA = ["infrastructure", "wonders"];
 const DATA_NAME = /^[a-z0-9_-]+$/;
+
+// The National Highways as search entries: "NH48", "NH 48". Picking one frames it.
+function highwayEntries(roads) {
+  const cells = new Map();
+  for (const [a, b, , names] of roads || []) {
+    for (const n of names ? names.split(", ") : []) {
+      if (/^NH\d/.test(n)) (cells.get(n) || cells.set(n, new Set()).get(n)).add(a).add(b);
+    }
+  }
+  return [...cells].map(([name, set]) => ({ name, otherNames: `${name.replace("NH", "NH ")}, National Highway ${name.slice(2)}`, kind: "highway", label: "National Highway", sub: "National Highway",
+    icon: "t-road", state: "", weight: Math.min(0.9, 0.3 + set.size / 100), cells: [...set], pick: showHighway }));
+}
+
+/** Go to a highway of highwayEntries and outline its hexes for a while. */
+function showHighway(app) {
+  const h = { cells: this.cells };
+  app.ui.setMapToggle("roads", true);
+  app.setHighlight(h);
+  const b = app.highlightBounds(h);
+  if (b) app.fitBounds(b.x0 ?? b[0], b.y0 ?? b[1], b.x1 ?? b[2], b.y1 ?? b[3], { maxScale: 4 });
+  setTimeout(() => { if (app.state.highlight === h) app.setHighlight(null); }, 12000);
+}
 
 // render/snapshot.js draws a whole view into any canvas; optional, with a local fallback.
 const snapshotModule = import("./render/snapshot.js").catch(() => null);
@@ -72,9 +108,7 @@ function highwaysByCell(roads) {
 
 async function main() {
   const [world, citiesData, nationData, lenses, sources, resources, statesData, floods] = await Promise.all([
-    loadJSON("world"), loadJSON("cities", true), loadJSON("nation", true),
-    loadJSON("lenses", true), loadJSON("sources", true), loadJSON("resources", true), loadJSON("states", true),
-    loadJSON("floods", true),
+    loadJSON("world"), ...["cities", "nation", "lenses", "sources", "resources", "states", "floods"].map(loadOrNull),
   ]);
   // Until Bharatvarsh's cities and yields are built (TODO.md Phase 4) the map runs without them.
   const cities = Array.isArray(citiesData) ? citiesData : [];
@@ -96,6 +130,7 @@ async function main() {
   const states = Array.isArray(statesData) ? statesData : null;
   const lensById = new Map(lensFile.lenses.map((l) => [l.id, l]));
   const cityById = new Map(cities.map((c) => [c.id, c]));
+  const dataLoads = new Map(); // loadData(): name → Promise<data | null>. Up here, because the search box asks for names while the page is set up
   const overlays = []; // app.registerOverlay(), sorted by z
   const staticLayers = []; // app.registerStaticLayer(), sorted by z (stable): drawn inside the cached static map
   const events = createEmitter();
@@ -208,61 +243,27 @@ async function main() {
     }
     cache.vp = vp;
     cache.key = cacheKey();
+    showHints(vp);
     record(perf.static, performance.now() - t0);
   }
 
-  // --- sprite warm-up ----------------------------------------------------------------------------------------
-  // The first render at a new zoom paints that zoom's terrain and city sprites (150-300 ms when zoomed in). Once the
-  // view settles, idle time paints them for the next zoom step in and out, a strip at a time, so a wheel notch or a
-  // +/- key lands on warm caches. Any camera move, lens or toggle change abandons the remaining work.
-  const WARM_STEPS = [1.25, 0.8]; // ~one wheel notch (e^±0.22) and one sprite bucket (2^±0.25) in, then out
-  const WARM_STRIPS = 6;
-  const warm = { cv: null, ctx: null, handle: 0, jobs: [], sig: "" };
-  const idle = typeof requestIdleCallback === "function"
-    ? (fn) => requestIdleCallback(fn, { timeout: 2000 })
-    : (fn) => setTimeout(() => fn({ timeRemaining: () => 12, didTimeout: false }), 250);
-  const cancelIdle = typeof cancelIdleCallback === "function" ? cancelIdleCallback : clearTimeout;
-  const warmSig = () => `${cam.x},${cam.y},${cam.scale}|${cacheKey()}`;
-  function scheduleWarm() {
-    if (typeof mapRender.warmSprites !== "function") return;
-    if (warm.handle) cancelIdle(warm.handle);
-    warm.handle = 0;
-    warm.jobs = [];
-    warm.sig = warmSig();
-    const v = cam.view();
-    const cx = (v.x0 + v.x1) / 2, cy = (v.y0 + v.y1) / 2;
-    for (const f of WARM_STEPS) {
-      const s = cam.clampScale(cam.scale * f);
-      if (Math.abs(s / cam.scale - 1) < 0.05) continue; // at a zoom limit
-      const hw = (cam.w / 2 + CACHE_MARGIN) / s, hh = (cam.h / 2 + CACHE_MARGIN) / s;
-      const y0 = cy - hh, sh = (2 * hh) / WARM_STRIPS;
-      for (let k = 0; k < WARM_STRIPS; k++) {
-        warm.jobs.push({ x0: cx - hw, x1: cx + hw, y0: y0 + k * sh, y1: y0 + (k + 1) * sh, s, dpr });
-      }
-    }
-    if (warm.jobs.length) warm.handle = idle(runWarm);
-  }
-  function runWarm(deadline) {
-    warm.handle = 0;
-    if (document.hidden || cam.moving || gestureZoom || warm.sig !== warmSig()) { warm.jobs = []; return; }
-    if (!warm.cv) {
-      warm.cv = document.createElement("canvas");
-      warm.cv.width = warm.cv.height = 8; // stamps land off-canvas; only the sprite caches get painted
-      warm.ctx = warm.cv.getContext("2d");
-    }
-    do {
-      const vp = warm.jobs.shift();
-      try {
-        const t0 = performance.now();
-        mapRender.warmSprites(warm.ctx, vp, w, { lens: state.lens, selectedCity: state.selectedCity, layers: staticLayers, app });
-        record(perf.warm, performance.now() - t0);
-      } catch (err) {
-        console.warn("sprite warm-up failed", err);
-        warm.jobs = [];
-      }
-    } while (warm.jobs.length && deadline.timeRemaining() > 6);
-    if (warm.jobs.length) warm.handle = idle(runWarm);
-  }
+  const mapHints = initMapHints({
+    zoomIn: () => { cam.flyTo(cam.x, cam.y, 12 / w.grid.R, 600); moved(); requestDraw(); },
+    home: () => app.home(),
+  });
+  const showHints = (vp) => mapHints({
+    Rpx: w.grid.R * vp.s, clean: state.clean, layers: staticLayers,
+    noResources: showRes() && Boolean(state.resourceFilter) && !cache.hits.resources.length, far: userMoved && cam.scale >= fitScale() * 1.6,
+  });
+
+  const scheduleWarm = createWarmUp({
+    cam, margin: CACHE_MARGIN, dpr: () => dpr, busy: () => gestureZoom, sig: cacheKey,
+    paint(ctx, vp) {
+      const t0 = performance.now();
+      mapRender.warmSprites(ctx, vp, w, { lens: state.lens, selectedCity: state.selectedCity, layers: staticLayers, app });
+      record(perf.warm, performance.now() - t0);
+    },
+  });
 
   function record(list, ms) {
     list.push(ms);
@@ -351,6 +352,12 @@ async function main() {
     if (typeof mapRender.isAnimating === "function") return !!mapRender.isAnimating(state);
     return state.selectedState != null && !matchMedia("(prefers-reduced-motion: reduce)").matches;
   }
+  initRecovery([ctx, cctx, minimap.canvas.getContext("2d"), minimap.base.getContext("2d")], () => {
+    cache.key = null;
+    minimap.rebuild();
+    window.dispatchEvent(new Event("bv-repaint"));
+    window.dispatchEvent(new Event("resize")); // the small canvases (legend, charts) paint themselves again on this
+  });
   function requestDraw() {
     if (!queued) {
       queued = true;
@@ -576,10 +583,12 @@ async function main() {
   }
 
   // --- lens ------------------------------------------------------------------------------------------------------
+  registerStaticLayer(patternLayer(w.grid, w.raw.owner, (lens) => (lens === state.lens ? state.band : null)));
   const dock = initLensDock({
     lenses: lensFile, sources: sources || [], w,
     onPick: (lens) => setLens(lens),
     onBand: (band) => setBand(band),
+    onPatterns: () => requestDraw(),
   });
 
   let minimapQueued = false;
@@ -599,6 +608,11 @@ async function main() {
     describeCanvas();
     requestDraw();
     url.schedule();
+    if (changed && state.selectedDistrict != null && reopenPanel && !panelEl.hidden) {
+      const top = panelEl.scrollTop;
+      reopenPanel();
+      panelEl.scrollTop = top;
+    }
     if (changed) events.emit("lens", lens);
   }
 
@@ -632,6 +646,15 @@ async function main() {
     onState: (idx) => selectState(idx, { fly: true }),
     onCity: (city) => selectCity(city, { fly: true }),
     onPlace: (x, y) => flyToVisible(x, y, Math.max(cam.scale, 4)),
+    onRank: () => rankDistricts(),
+    onBrief: () => showBrief(),
+    onCite: () => citeView(),
+    near: nearPlaces,
+    onPlaceEntry: (e) => pickPlace(app, e),
+  });
+
+  const { allPlaces, nearPlaces, rankDistricts, showBrief, citeView } = createPlaceActions({
+    app: () => app, w, state, states, nation, resources, flushUrl: () => url.flush(), loadData, stateName, districtRow, toast: (msg) => toast(msg),
   });
 
   function selectCity(city, { fly = true } = {}) {
@@ -662,6 +685,15 @@ async function main() {
       !districtHexes.has(k) && (c.state === code || (cell != null && d.rows[k][at] === cell)) ? [{ k, name: c.name }] : []);
   }
 
+  let extensionsDone;
+  const extensionsIn = new Promise((done) => { extensionsDone = done; });
+  let reopenPanel = null; // redraws the open district card, whose head shows the lens that is on
+  const cellsOfDistrict = new Map();
+  function districtCells(k, row) {
+    if (!cellsOfDistrict.size) w.raw.county.forEach((c, i) => { if (c >= 0) cellsOfDistrict.has(c) ? cellsOfDistrict.get(c).push(i) : cellsOfDistrict.set(c, [i]); });
+    return cellsOfDistrict.get(k) || (Number.isInteger(row?.cell) ? [row.cell] : []);
+  }
+
   function selectState(idx, { fly = false, cell = null, district = null } = {}) {
     if (idx == null || !w.raw.states[idx]) return clearSelection();
     state.selectedCity = null;
@@ -671,16 +703,30 @@ async function main() {
     if (k >= 0 && w.raw.counties[k]?.state !== w.raw.states[idx].code) k = -1;
     if (district != null) k = district;
     state.selectedDistrict = k >= 0 ? k : null;
-    const open = () => app.panels.state(idx, { ...panelCtx(), district: districtRow(state.selectedDistrict),
-      districtFields: app.data?.counties?.fields || null, districtNames2011: app.data?.counties?.census_2011_names, districtLoading: state.selectedDistrict != null && !app.data?.counties,
-      smallDistricts: smallDistricts(idx, cell).filter((s) => s.k !== state.selectedDistrict),
-      onDistrict: (j) => selectState(w.raw.states.findIndex((s) => s.code === w.raw.counties[j].state), { district: j }) });
+    const open = () => {
+      const d = districtRow(state.selectedDistrict);
+      const ctx = { ...panelCtx(), districtFields: app.data?.counties?.fields || null, districtNames2011: app.data?.counties?.census_2011_names,
+        smallDistricts: smallDistricts(idx, cell).filter((s) => s.k !== state.selectedDistrict),
+        onDistrict: (j) => selectState(w.raw.states.findIndex((s) => s.code === w.raw.counties[j].state), { district: j }) };
+      if (!d) return app.panels.state(idx, ctx);
+      const kd = state.selectedDistrict, name = w.raw.counties[kd].name, lens = state.lens;
+      const col = lens && Object.keys(DISTRICT_LENS).find((c) => DISTRICT_LENS[c] === lens.id);
+      const mine = new Set(districtCells(kd, d)); // of the small districts, those on this district's own hexes
+      const at = Number.isInteger(d.cell) ? d.cell : districtCells(kd, d)[0]; // a hex near its middle
+      app.panels.district(d, { ...ctx, smallDistricts: ctx.smallDistricts.filter((s) => mine.has(districtRow(s.k)?.cell)), stateIdx: idx, lens, lensValue: lensInDistrict(lens, d, districtCells(kd, d), col),
+        rain: at == null ? null : async (el) => {
+          await extensionsIn; // a link may open the card before the live weather is there
+          if (el.isConnected) app.paintRain?.(el, w.grid.cx(at), w.grid.cy(at), pick("in the middle of the district", "ज़िले के बीच में"));
+        },
+        places: () => allPlaces().then((list) => inDistrict(list, name, w.raw.states[idx].name)) });
+    };
+    reopenPanel = open;
     open();
     if (!app.data?.counties) {
       loadData("counties").then(() => { if (state.selectedState === idx && state.selectedDistrict === (k >= 0 ? k : null)) open(); });
     }
     if (fly) focusState(idx, state.selectedDistrict);
-    announce(`${stateName(idx)} selected.`);
+    announce(`${state.selectedDistrict != null ? `${w.raw.counties[state.selectedDistrict].name} district, ` : ""}${stateName(idx)} selected.`);
     afterSelect();
   }
 
@@ -710,6 +756,7 @@ async function main() {
   }
 
   installSheetSwipe(() => clearSelection());
+  initExplain();
 
   // --- URL state -------------------------------------------------------------------------------------------------
   // #state= accepts a state code ("IN-KL"), its short form ("KL", "kl") or a name ("Kerala"). Links keep the form
@@ -742,6 +789,7 @@ async function main() {
     },
     apply(p, { initial }) {
       const lens = p.lens ? lensById.get(p.lens) || null : null;
+      if (/^droughts?$/.test(p.lens || "")) toast(pick(...NO_DROUGHT), 12000); // an old link to a lens that was taken out
       if (lens !== state.lens || state.band) setLens(lens);
       if (lens) dock.remember(lens.id);
       const city = p.city ? cities.find((c) => c.id === p.city) : null;
@@ -755,7 +803,8 @@ async function main() {
         if (sIdx !== state.selectedState || district !== state.selectedDistrict) selectState(sIdx, { fly: !p.at, district });
       } else if (state.selectedCity || state.selectedState != null) clearSelection();
       if (p.at) {
-        const [x, y, z] = p.at;
+        // A link typed by hand can hold any number: stay on the map, or the flight there ends in NaN.
+        const [x, y] = cam.inside(p.at[0], p.at[1]), z = Math.min(12, Math.max(-6, p.at[2]));
         const s = cam.clampScale(fitScale() * 2 ** z);
         if (initial) {
           cam.stop();
@@ -794,28 +843,65 @@ async function main() {
     states: w.raw.states.map((s, i) => ({ name: states?.[i]?.name || s.name, abbr: s.abbr, type: s.type, population: states?.[i]?.population })),
     districts: w.raw.counties.map((d) => ({ name: d.name, state: states?.[stateIndex(w, d.state)]?.name || "" })),
     lenses: lensFile.lenses,
+    loadNames: () => loadData("names_hi"),
+    distance: (e) => Math.hypot(e.x - cam.x, e.y - cam.y),
     async loadPlaces() {
-      const names = new Map(w.raw.states.map((s) => [s.abbr, s.name])), types = new Map((resources?.types || []).map((t) => [t.id, t]));
-      return entriesFrom(await loadData("search"), { stateName: (a) => names.get(a) || a, resourceType: (id) => types.get(id) || null,
-        districtAt: (x, y) => w.raw.counties[w.raw.county[w.grid.cellAt(x, y)]]?.name || "" });
+      const [list, infra] = await Promise.all([allPlaces(), loadData("infrastructure")]);
+      return [...highwayEntries(infra?.roads), ...list];
     },
     onPick(r) {
-      if (r.kind === "place") (r.place.pick ? r.place.pick(app) : pickPlace(app, r.place));
-      else if (r.kind === "lens") { setLens(r.lens); dock.remember(r.lens.id); }
-      else if (r.kind === "city") selectCity(r.city, { fly: true });
+      if (r.kind === "lens") { setLens(r.lens); dock.remember(r.lens.id); canvas.focus({ preventScroll: true }); return; }
+      // The card or panel of the last place goes first: it says nothing about the new one.
+      siteCard.close();
+      if (r.kind === "place") {
+        if (state.selectedCity || state.selectedState != null) clearSelection();
+        canvas.focus({ preventScroll: true }); // until a card takes it
+        r.place.pick ? r.place.pick(app) : pickPlace(app, r.place);
+        return;
+      }
+      if (r.kind === "city") selectCity(r.city, { fly: true });
       else if (r.kind === "district") selectState(stateIndex(w, w.raw.counties[r.index].state), { fly: true, district: r.index });
       else selectState(r.index, { fly: true });
+      focusPanel();
     },
   });
 
   const toastEl = document.getElementById("toast");
   let toastTimer = 0;
-  const toast = (msg) => {
+  const toast = (msg, ms = 1800) => {
+    if (toastEl.classList.contains("ask")) return; // a question stays until it is answered
     toastEl.textContent = msg;
     toastEl.hidden = false;
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => (toastEl.hidden = true), 1800);
+    toastTimer = setTimeout(() => (toastEl.hidden = true), ms);
   };
+  // "Could not load …" with a button, until it is pressed. One message for all the files that failed.
+  const failures = new Map(); // what failed → how to try again
+  const FILE_WORDS = { counties: "the district figures", cities: "the cities", nation: "India's totals", states: "the state figures", lenses: "the lenses", resources: "the mines and plants",
+    sources: "the list of sources", floods: "the flood figures", waters: "the rivers and lakes", mountains: "the mountains", nature: "the forests and parks", transport: "the stations and ports",
+    towns: "the towns", heritage: "the temples and forts", infrastructure: "the roads and railways", wonders: "the World Heritage Sites", search: "the names for the search box", names_hi: "the Hindi names" };
+  function loadFailed(what, retry) {
+    failures.set(what, retry);
+    clearTimeout(toastTimer);
+    const hi = lang() === "hi";
+    toastEl.classList.add("ask");
+    toastEl.textContent = hi ? "कुछ आंकड़े नहीं आ पाए। " : `Could not load ${[...new Set([...failures.keys()].flatMap((k) => k.split(", ")).map((k) => FILE_WORDS[k] || "a part of the map"))].join(", ")}. `;
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "btn";
+    b.textContent = hi ? "फिर कोशिश करें" : "Retry";
+    b.onclick = () => {
+      const all = [...failures.values()];
+      failures.clear();
+      toastEl.classList.remove("ask");
+      toastEl.hidden = true;
+      new Set(all).forEach((f) => f());
+    };
+    toastEl.append(b);
+    toastEl.hidden = false;
+  }
+  if (failedAtStart.length) loadFailed(failedAtStart.join(", "), () => location.reload());
+
   ui = createUi(app, {
     toast,
     // A dock opened, closed or changed width: the usable map area changed.
@@ -861,12 +947,12 @@ async function main() {
     if (typeof snapshot?.renderToCanvas === "function") {
       snapshot.renderToCanvas(target, snap, w, shot, nation, {
         banners: false, dpr: k, scale: s, x: snap.x, y: snap.y, app, overlays: overlays.filter((o) => o.snapshot && (o.z ?? 0) < 100),
-        staticLayers: staticLayers.filter((l) => l.snapshot !== false),
+        staticLayers: shownLayers().filter((l) => l.snapshot !== false),
       });
     } else {
       const v = snap.view();
       drawStatic(c, { x0: v.x0, y0: v.y0, x1: v.x1, y1: v.y1, s, dpr: k, cssW, cssH }, w, {
-        lens: state.lens, showResources: state.showResources, layers: staticLayers.filter((l) => l.snapshot !== false), app, snapshot: true,
+        lens: state.lens, showResources: showRes(), layers: shownLayers().filter((l) => l.snapshot !== false), app, snapshot: true, cities: !state.clean, labels: !state.clean,
       });
       c.setTransform(k * s, 0, 0, k * s, k * (cssW / 2 - snap.x * s), k * (cssH / 2 - snap.y * s));
       drawOverlay(c, snap, w, shot, 0);
@@ -874,7 +960,7 @@ async function main() {
     c.setTransform(1, 0, 0, 1, 0, 0);
     shareVignette(c, W, H, snap, k);
     c.setTransform(k, 0, 0, k, 0, 0);
-    drawBanners(c, snap, w, shot, nation.yields, nation);
+    if (!state.clean) drawBanners(c, snap, w, shot, nation.yields, nation);
     c.setTransform(1, 0, 0, 1, 0, 0);
     return true;
   }
@@ -907,8 +993,11 @@ async function main() {
   const shareInfo = () => ({
     renderMap: renderShareMap,
     lens: state.lens,
+    pattern: patternsOn() ? patternTile : null,
     formatValue: (lens, t) => formatLensValue(lens, lensValueAt(lens, t)),
-    selection: state.selectedCity ? { kind: "city", name: state.selectedCity.name }
+    selection: siteCard.current ? { kind: "place", sub: "Place", name: siteCard.current.name }
+      : state.selectedDistrict != null ? { kind: "state", sub: `District in ${stateName(state.selectedState)}`, name: w.raw.counties[state.selectedDistrict].name }
+      : state.selectedCity ? { kind: "city", name: state.selectedCity.name }
       : state.selectedState != null ? { kind: "state", sub: w.raw.states[state.selectedState].type === "ut" ? "Union territory" : "State", name: stateName(state.selectedState) } : null,
   });
   const slug = (s) => String(s).toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -920,6 +1009,8 @@ async function main() {
       const sel = shareInfo().selection;
       return `bharatvarsh-${state.lens?.id || "terrain"}${sel ? "-" + slug(sel.name) : ""}.png`;
     },
+    onCite: () => citeView(),
+    shareText: () => { const s = shareInfo().selection; return [s?.name, state.lens?.name].filter(Boolean).join(", "); },
     onToast: toast,
   });
 
@@ -1047,7 +1138,7 @@ async function main() {
     let xy = null;
     for (let k = layers.length - 1; k >= 0; k--) {
       const l = layers[k];
-      if (typeof l.hit !== "function" || !layerActive(l, Rpx)) continue;
+      if (typeof l.hit !== "function" || !layerActive(l, Rpx) || (l.noLens && state.lens)) continue;
       xy ??= cam.toWorld(mx, my);
       let item = null;
       try {
@@ -1188,6 +1279,7 @@ async function main() {
     if (!wasTap) return;
     const mx = e.clientX, my = e.clientY;
     const now = performance.now();
+    keyCross(false);
     if (lastTap && now - lastTap.t < DOUBLE_MS && Math.hypot(mx - lastTap.x, my - lastTap.y) < 12) {
       // Double click / double tap: zoom in, never select.
       clearTimeout(pendingTap);
@@ -1198,6 +1290,10 @@ async function main() {
       return;
     }
     lastTap = { t: now, x: mx, y: my };
+    openAt(mx, my, e.pointerType);
+  });
+  // Open what is at a point of the screen: a click, or Enter with the map in focus.
+  function openAt(mx, my, pointerType) {
     // Resolve the target from the release position now; act once we know it was not a double click.
     const cell = cellAt(mx, my);
     const banner = hitCity(mx, my);
@@ -1209,7 +1305,7 @@ async function main() {
     pendingTap = setTimeout(() => {
       // Extensions (e.g. a mode) may take the click: a "mapclick" handler that returns true consumes it.
       const ev = {
-        cell, city: city || null, resource, state: owner >= 0 ? owner : null, x: mx, y: my, pointerType: e.pointerType,
+        cell, city: city || null, resource, state: owner >= 0 ? owner : null, x: mx, y: my, pointerType,
         layer: lh?.layer.id ?? null, item: lh?.item ?? null,
       };
       if (state.onClick) return state.onClick(ev);
@@ -1224,7 +1320,7 @@ async function main() {
         }
         return !modes.mode && siteCard.show(lh.layer, lh.item);
       };
-      if (!modes.mode && layerClick()) return;
+      if (!modes.mode && (layerClick() || (resource && siteCard.showResource(resource)))) return;
       if (events.emit("mapclick", ev)) return;
       siteCard.close();
       if (modes.mode && layerClick()) return;
@@ -1234,10 +1330,11 @@ async function main() {
         const k = w.raw.county[cell];
         if (owner !== state.selectedState || (k >= 0 && k !== state.selectedDistrict)) selectState(owner, { fly: isMobile() && owner !== state.selectedState, cell });
       } else if (state.selectedCity || state.selectedState != null) clearSelection();
-    }, DOUBLE_MS);
+      if (pointerType === "keyboard") focusPanel();
+    }, pointerType === "keyboard" ? 0 : DOUBLE_MS);
     // A click changes what is on screen (a panel, a mode, a flight), so drop the tooltip until the pointer moves again.
     hideTooltip();
-  });
+  }
   canvas.addEventListener("pointercancel", (e) => {
     pointers.delete(e.pointerId);
     pinch = null;
@@ -1267,12 +1364,23 @@ async function main() {
     ArrowLeft: [-1, 0], a: [-1, 0], ArrowRight: [1, 0], d: [1, 0], ArrowUp: [0, -1], w: [0, -1], ArrowDown: [0, 1], s: [0, 1],
   };
   const held = new Set();
+  // A cross in the middle of the free map while the keyboard drives it; what lies under it is read out, and Enter opens it.
+  const middle = () => { const a = visibleArea(true); return [(a.x0 + a.x1) / 2, (a.y0 + a.y1) / 2]; };
+  const keyCross = createKeyCross({ overlays, middle, redraw: () => requestDraw(), say(x, y) {
+    const cell = cellAt(x, y), s = cell >= 0 ? w.raw.owner[cell] : -1;
+    if (s < 0) return announce("Outside India");
+    const city = w.cityByCell.get(cell), d = w.raw.counties[w.raw.county[cell]];
+    announce([city?.name, d && `${d.name} district`, stateName(s)].filter(Boolean).join(", "));
+  } });
+  canvas.addEventListener("focus", () => { if (canvas.matches(":focus-visible")) keyCross(true); });
+  canvas.addEventListener("blur", () => keyCross(false));
   const updatePan = () => {
     let x = 0, y = 0;
     for (const k of held) { x += PAN_KEYS[k][0]; y += PAN_KEYS[k][1]; }
     cam.pan.x = Math.sign(x) * PAN_SPEED;
     cam.pan.y = Math.sign(y) * PAN_SPEED;
     if (x || y) { moved(); requestDraw(); }
+    if (document.activeElement === canvas) keyCross(true);
   };
   const typing = (t) => t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable);
   // Focus on a control (a button, the legend slider) should keep arrow keys for that control.
@@ -1321,6 +1429,12 @@ async function main() {
       setLens(all[(all.indexOf(state.lens) + step + all.length) % all.length]);
     } else if (k === "r" && w.resources) resBtn?.click();
     else if (k === "c") cleanBtn?.click();
+    else if (k === "h") app.home();
+    else if (k === "Enter" && e.target === canvas) {
+      e.preventDefault();
+      const [x, y] = middle();
+      openAt(x, y, "keyboard");
+    }
   });
   window.addEventListener("keyup", (e) => {
     const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
@@ -1333,11 +1447,14 @@ async function main() {
   // --- extension API ---------------------------------------------------------------------------------------------
   // The `app` object handed to ext/*/install(app) and exposed as window.__app. See the README of this API in
   // app/api.js and the summary below; names here are a stable contract with the extensions in ext/.
-  const dataLoads = new Map(); // name → Promise<data | null>
   function loadData(name) {
     if (!DATA_NAME.test(String(name))) return Promise.reject(new Error(`loadData: bad name "${name}"`));
     if (!dataLoads.has(name)) {
-      dataLoads.set(name, loadJSON(name, true).then((d) => {
+      const get = () => loadJSON(name, true).catch((err) => new Promise((resolve) => {
+        console.error(err);
+        loadFailed(name, () => resolve(get()));
+      }));
+      dataLoads.set(name, get().then((d) => {
         if (name === "counties") d = withFloodColumn(d, floods);
         app.data[name] = d ?? null;
         if (name === "infrastructure") w.highways = highwaysByCell(d?.roads); // for the tile tooltip
@@ -1473,7 +1590,7 @@ async function main() {
     hash: { register: url.register, update: url.schedule, soon: url.soon, flush: url.flush, value: url.value },
     // DOM hosts; panels can be replaced by an extension (e.g. the City view)
     ui,
-    panels: { city: openCityPanel, state: openStatePanel, close: closeCityPanel, element: panelEl },
+    panels: { city: openCityPanel, state: openStatePanel, district: openDistrictPanel, close: closeCityPanel, element: panelEl },
     // the built-in modules, for poking at things from the console
     search, share, help, lensDock: dock, reports, pedia, minimap, shareInfo, url, perf,
     stats() {
@@ -1489,12 +1606,16 @@ async function main() {
   const siteCard = initSiteCard(app, {
     visibleArea: () => visibleArea(),
     flyTo: (x, y) => flyToVisible(x, y, Math.max(cam.scale, 4)),
+    near: nearPlaces,
+    cite: () => citeView(),
+    mapsUrl: (x, y) => mapsUrl(w.raw.projection, x, y),
     openDistrict: {
-      at(x, y) {
+      // The district of the place itself, not of the 32 km hex under it, which may be a neighbour's.
+      at(x, y, district) {
+        const d = w.raw.counties[district ?? -1];
+        if (d) return { label: `${d.name} district`, open: () => selectState(stateIndex(w, d.state), { district }) };
         const cell = w.grid.cellAt(x, y), idx = cell >= 0 ? w.raw.owner[cell] : -1;
-        if (!(idx >= 0)) return null;
-        const k = w.raw.county[cell], own = k >= 0 && w.raw.counties[k]?.state === w.raw.states[idx].code;
-        return { label: own ? `${w.raw.counties[k].name} district` : stateName(idx), open: () => selectState(idx, { cell }) };
+        return idx >= 0 ? { label: stateName(idx), open: () => selectState(idx) } : null;
       },
     },
   });
@@ -1519,7 +1640,16 @@ async function main() {
   requestAnimationFrame(() => setTimeout(kickEager, 0));
   setTimeout(kickEager, 400);
   // Extensions load after the first frame is on its way; a missing extension folder is fine.
+  if (lang() === "hi") {
+    loadData("names_hi").then((n) => {
+      if (!n) return;
+      addNames([...w.raw.counties.map((c, i) => [c.name, n.districts[i]]), ...cities.map((c) => [c.name, n.cities[c.id]])]);
+      loadData("towns").then((t) => t && addNames(t.towns.map((r) => [r[1], n.places[r[0]]])));
+      loadData("waters").then((d) => d && addNames(Object.entries(n.rivers)));
+    });
+  }
   const extensions = installExtensions(app);
+  extensions.then(extensionsDone, extensionsDone);
   let reopen = null;
   try { reopen = sessionStorage.getItem(REOPEN_KEY); sessionStorage.removeItem(REOPEN_KEY); } catch { /* storage blocked */ }
   if (reopen) {
@@ -1533,5 +1663,11 @@ main().catch((err) => {
   const el = document.getElementById("loading");
   if (!el) return;
   el.classList.add("error");
-  el.textContent = `Could not load the map data (${err.message}). Run "uv run python -m pipeline all" and serve web/ over HTTP.`;
+  const hi = lang() === "hi", b = document.createElement("button"); // what failed is in the console
+  el.textContent = hi ? "नक्शा लोड नहीं हो सका। इंटरनेट देखकर फिर कोशिश करें। " : "The map could not be loaded. Check your connection and try again. ";
+  b.type = "button";
+  b.className = "btn";
+  b.textContent = hi ? "फिर कोशिश करें" : "Retry";
+  b.onclick = () => location.reload();
+  el.append(b);
 });

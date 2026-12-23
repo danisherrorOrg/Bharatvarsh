@@ -149,10 +149,10 @@ export function memberDistricts(m, data) {
     <div class="cv-cr cv-cr-h" role="row"><span role="columnheader">District</span><span role="columnheader">People</span><span role="columnheader">/km²</span><span role="columnheader">Literacy</span></div>
     ${show.map((r) => `<div class="cv-cr" role="row">
       <span role="cell" class="cv-cn">${esc(r[col.name])} <small>${esc(r[col.state])}</small>${bar(r[col.population] / maxPop, "var(--sc, #c9a45c)")}</span>
-      <span role="cell">${r[col.method] === "estimate" ? "≈" : ""}${compact(r[col.population])}</span><span role="cell">${int(r[col.density])}</span>
+      <span role="cell">${r[col.people_match] === "estimate" ? "≈" : ""}${compact(r[col.population])}</span><span role="cell">${int(r[col.density])}</span>
       <span role="cell">${pct(r[col.literacy], 0)}</span></div>`).join("")}
     ${rows.length > show.length ? `<p class="muted cv-note">and ${rows.length - show.length} more.</p>` : ""}
-    <p class="cv-note">Districts under the city's hexes, whole, villages included (Census 2011 on 2021 borders; ≈ apportioned where the borders changed).</p>
+    <p class="cv-note">Districts under the city's hexes, whole, villages included (Census 2011 on 2021 borders; ≈ where a sub-district was divided).</p>
   </div>`;
 }
 

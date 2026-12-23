@@ -60,7 +60,7 @@ export function createNature(data) {
     });
   };
   const areas = rows(data.area_columns, data.areas, (g) => ({
-    id: g("id"), name: g("name"), kind: g("kind"), area: g("area_km2"), state: g("state"), x: g("x"), y: g("y"),
+    id: g("id"), name: g("name"), kind: g("kind"), area: g("area_km2"), state: g("state"), x: g("x"), y: g("y"), district: g("district"),
     wikidata: g("wikidata"), animals: g("animals").map((id) => animalById.get(id)).filter(Boolean),
   })); // largest first
   const forests = rows(data.forest_columns, data.forests, (g) => ({

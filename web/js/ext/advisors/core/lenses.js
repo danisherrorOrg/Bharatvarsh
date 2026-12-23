@@ -52,7 +52,7 @@ export function scienceLens(data) {
     for (const [cell, city] of cellCity) if (owner[cell] >= 0) values[cell] = share(city);
     const sci = app.data.nation?.yields?.find((y) => y.key === "science");
     return {
-      id: "adv-science-share", group: "knowledge", name: "Science jobs",
+      id: "cn-science-share", group: "knowledge", name: "Science jobs",
       icon: "l-degrees", emoji: "🔬", unit: "of main workers", format: "pct", scale: "linear",
       domain: robust(data.levels.cities.rows.map((r) => share(r.ref))), ramp: SCIENCE_RAMP, higher_is: "neutral", source: "census2011_b04",
       description: `${sci?.label || "Science"} workers as a share of main workers, by city, 2011 (Census B-04, counted where they live). Grey hexes lie outside the cities.`,
@@ -72,7 +72,7 @@ export function stateLens(data, id, valueOf, opts = {}) {
     const values = new Array(n).fill(null);
     for (let i = 0; i < n; i++) if (owner[i] >= 0 && fin(byIdx[owner[i]])) values[i] = byIdx[owner[i]];
     return {
-      id: `adv-state-${id}`, group: opts.group || "people", name: opts.name || id, icon: opts.icon || "layers", emoji: opts.emoji || "🗺️",
+      id: `cn-state-${id}`, group: opts.group || "people", name: opts.name || id, icon: opts.icon || "layers", emoji: opts.emoji || "🗺️",
       unit: opts.unit || "", format: opts.format || "float", scale: "linear", domain: opts.domain || robust(byIdx, 0),
       ramp: opts.ramp || SCIENCE_RAMP, higher_is: opts.higher_is || "neutral", source: opts.source || "", description: opts.description || "",
       ...(opts.note ? { note: opts.note } : {}),

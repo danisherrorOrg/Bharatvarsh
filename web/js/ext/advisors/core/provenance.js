@@ -1,0 +1,76 @@
+// Where a number is from: the year it describes, whether it is an estimate and why, and a table as CSV with both.
+// Used by the Explorer, Compare and the briefs. No DOM, so Node can test it.
+
+// counties.json column → the lenses.json lens that maps it (pipeline/build/lenses.py: most lenses share their column's key).
+export const DISTRICT_LENS = {
+  density: "density", decadal_growth: "decadal_growth", urban: "urban", sex_ratio: "sex_ratio", sc: "sc", st: "st",
+  literacy: "literacy", religion: "religion", hindu: "hindu", muslim: "muslim", christian: "christian", sikh: "sikh",
+  buddhist: "buddhist", stunting: "stunting", institutional_births: "institutional_births", clean_fuel: "clean_fuel",
+  sanitation: "sanitation", electricity: "electricity", tap_water: "tap_water", latrine: "latrine", banking: "banking",
+  phone: "phone", two_wheeler: "two_wheeler", no_assets: "no_assets", mpi_poor: "mpi_poor", flood_severity: "floods",
+  forest: "forest", crop: "farmland", developed: "developed", language: "language", other_language: "other_language", main_crop: "main_crop", crop_rice: "crop_rice",
+  crop_wheat: "crop_wheat", crop_millets: "crop_millets", crop_pulses: "crop_pulses", crop_oilseeds: "crop_oilseeds",
+  crop_cotton: "crop_cotton", crop_sugarcane: "crop_sugarcane",
+};
+
+const YEAR = {
+  census2011_pca: "2011", census2011_b04: "2011", census2011_c01: "2011", census2011_c16: "2011", census2011_cities: "2011",
+  census2011_hl: "2010", census2011_a02: "2001–11", nfhs5_districts: "2019–21", niti_mpi: "2019–21", worldcover: "2021",
+  india_boundaries: "2021", wri_gppd: "2019", flood_severity: "1967–2023",
+};
+
+/** The year(s) a field describes, "" when it has none (names). `row` gives the year of figures that differ by district. */
+export function yearOf(field, row = null, gdpYear = null) {
+  if (!field || field.group === "Name") return "";
+  if (field.source === "des_apy") return row ? row.v.crops_year || "" : "2017–23";
+  if (field.source === "rbi_gsdp") return row?.o?.gdp_year || gdpYear || "";
+  if (field.source === "population_projections") return field.key === "growth" ? "2011–26" : "2026";
+  return YEAR[field.source] || "";
+}
+
+const PARENT = "the figure of the district it was carved from";
+/** Why this value is an estimate or not the place's own figure, or null. */
+export function approxOf(field, row) {
+  if (!field || row?.v?.[field.key] == null || field.group === "Name") return null;
+  if (row.level === "districts") {
+    const v = row.v, s = field.source || "";
+    if (s === "nfhs5_districts" && v.nfhs_match === "parent") return PARENT;
+    if (s === "niti_mpi" && v.mpi_match === "parent") return PARENT;
+    if (s === "des_apy" && v.crops_match === "parent") return PARENT;
+    if (field.key === "population" || field.key === "density") return v.people_match === "estimate" ? "a sub-district of 2011 was divided: the count is an estimate" : null;
+    if (s.startsWith("census2011") && v.method === "estimate") return "apportioned from the 2011 districts, whose borders were others";
+    if (s === "rbi_gsdp") return "its share, by people, of the state's GSDP";
+  }
+  return / ≈$/.test(field.label) ? "an estimate or projection" : null;
+}
+
+const cell = (v) => {
+  let s = v == null ? "" : String(v);
+  if (typeof v === "string" && /^[=+\-@\t]/.test(s)) s = `'${s}`; // a spreadsheet must not run a name as a formula
+  return /[",\n]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s;
+};
+
+/**
+ * Rows of a level as CSV: code, name, state; then for each field its value, and a column that says which values are
+ * estimates and why (left out when none is). The header of a column holds the unit, the year and the source.
+ * opts: {gdpYear, stateName(code), sourceTitle(id)}
+ */
+export function toCsv(level, rows, keys, { gdpYear = null, stateName = (s) => s, sourceTitle = (s) => s } = {}) {
+  const cols = [
+    { head: "Code", of: (r) => r.key },
+    { head: level.id === "states" ? "State or union territory" : level.id === "cities" ? "City" : "District", of: (r) => r.name },
+  ];
+  if (level.id !== "states") cols.push({ head: "State", of: (r) => String(r.sub || "").split("–").map(stateName).join(", ") });
+  if (level.id === "districts") cols.push({ head: "LGD district code", of: (r) => r.v.lgd }, { head: "Census 2011 district code(s)", of: (r) => r.v.census_2011 });
+  for (const k of keys) {
+    const f = level.field(k);
+    if (!f || ["name", "state", "states"].includes(k)) continue;
+    const unit = f.format === "pct" || f.format === "signed" ? `share 0 to 1${f.unit ? `, ${f.unit}` : ""}` : f.unit;
+    const years = new Set(rows.map((r) => yearOf(f, r, gdpYear)).filter(Boolean));
+    const one = years.size <= 1 ? [...years][0] : null;
+    cols.push({ head: [f.label, unit, one, sourceTitle(f.source)].filter(Boolean).join("; "), of: (r) => level.value(r, k) });
+    if (!one && years.size) cols.push({ head: `${f.label}: year`, of: (r) => yearOf(f, r, gdpYear) });
+    if (rows.some((r) => approxOf(f, r))) cols.push({ head: `${f.label}: estimate`, of: (r) => approxOf(f, r) });
+  }
+  return `\ufeff${[cols.map((c) => cell(c.head)).join(","), ...rows.map((r) => cols.map((c) => cell(c.of(r))).join(","))].join("\r\n")}\r\n`;
+}

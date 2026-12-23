@@ -80,7 +80,7 @@ INDIA = {
                "electricity", "tap_water", "latrine", "banking", "phone", "two_wheeler", "no_assets", "forest", "farmland",
                "developed", "cyclones", "earthquakes", "language", "other_language", "main_crop", "crop_rice",
                "crop_wheat", "crop_millets", "crop_pulses", "crop_oilseeds", "crop_cotton", "crop_sugarcane", "rainfall",
-               "monsoon", "temperature", "hottest", "coldest"],
+               "monsoon", "temperature", "hottest", "coldest", "rainfall_recent", "rainfall_change", "temperature_recent", "warming"],
     "area_km2": 3_287_263,  # https://www.indexmundi.com/india/geography_profile.html (CIA World Factbook)
 }
 PEOPLE_TOLERANCE = 1_000  # people: districts are apportioned and rounded (the sums are 25 off at most)
@@ -111,7 +111,7 @@ GROWTH_MAX = 3.0  # sanity cap on 2011 → 2026 projected growth (Dadra and Naga
 CITY_RANK_BASE = ["population", "gdp", "growth"]
 PEERS = 5
 COUNTY_FORMATS = (LENS_FORMATS - {"category"}) | {"text", "km2"}  # categorical district columns are "text"
-COUNTY_TEXT = ["code", "name", "state", "method", "census_2011", "city"]
+COUNTY_TEXT = ["code", "name", "state", "method", "people_match", "census_2011", "lgd", "city"]
 CITY_ID = re.compile(r"\d{2}-\d{6,9}")  # Census 2011 state code - UA or town code
 NOT_ADDITIVE: set[str] = set()  # resource types whose item values cannot be summed (summary value null); India has none
 
@@ -760,6 +760,11 @@ def check_counties(r: Report, doc, ctx: dict | None, city_ids: set | None) -> No
         unnamed = sorted({c for row in rows for c in (row[at] or "").split(";") if c and not names.get(c)})
         if unnamed:
             r.fail(f"counties.json census_2011_names: no name for 2011 district(s) {_sample(unnamed)}")
+    if "lgd" in cols:
+        codes = Counter(c for row in rows for c in (row[cols.index("lgd")] or "").split(";") if c)
+        twice = sorted(c for c, n in codes.items() if n > 1)
+        if twice:
+            r.fail(f"counties.json lgd: code(s) given to two districts {_sample(twice)}")
     fmt = {f["key"]: f["format"] for f in fields}
     errs = Counter()
     for row in rows:
@@ -779,6 +784,8 @@ def check_counties(r: Report, doc, ctx: dict | None, city_ids: set | None) -> No
             errs["population without a census method"] += 1
         elif rec["method"] is not None and rec["population"] is None:
             errs["census method but no population"] += 1
+        if "people_match" in rec and rec["people_match"] not in ({"exact": ("census",), "estimate": ("counted", "estimate")}.get(rec["method"], (None,))):
+            errs["people_match does not fit method"] += 1
         if city_ids is not None and rec["city"] is not None and rec["city"] not in city_ids:
             errs["city not a cities.json id"] += 1
     if errs:
@@ -789,6 +796,60 @@ def check_counties(r: Report, doc, ctx: dict | None, city_ids: set | None) -> No
             r.fail("counties.json: rows must be world.json counties, in the same order")
     if r.count("FAIL") == fails_before:
         r.ok(f"counties.json: {len(rows)} districts × {len(cols)} columns ({doc['vintage']})")
+
+
+MPI_GAP = 0.03  # a state's own poverty figure against its districts' mean (2011 people as weights): Manipur is 1.7 points apart
+
+
+def quality_state_poverty(r: Report, states: list, counties) -> None:
+    """NITI Aayog publishes both: a state far from the mean of its districts was transcribed or matched wrongly."""
+    at = {k: i for i, k in enumerate(counties["columns"])}
+    if "mpi_poor" not in at or not any("mpi_poor" in s for s in states):
+        return
+    off = []
+    for s in states:
+        rows = [(x[at["population"]], x[at["mpi_poor"]]) for x in counties["rows"] if x[at["state"]] == s["abbr"]]
+        rows = [(p, m) for p, m in rows if p and m is not None]
+        if rows and s.get("mpi_poor") is not None:
+            mean = sum(p * m for p, m in rows) / sum(p for p, _ in rows)
+            if abs(mean - s["mpi_poor"]) > MPI_GAP:
+                off.append(f"{s['abbr']} {s['mpi_poor']:.3f} against {mean:.3f}")
+    if off:
+        r.fail(f"states.json mpi_poor: more than {MPI_GAP * 100:.0f} points from the mean of its districts: {_sample(off)}")
+    else:
+        r.ok("states.json mpi_poor: every state is close to the mean of its districts")
+
+
+def quality_district_people(r: Report, counties, pca: dict | None, published: list | None) -> None:
+    """Each district against the census's own table: one that is a whole 2011 district has its count, and those made since
+    have the published one, or are marked as estimates. 445 of 736 districts once missed this without anyone noticing."""
+    at = {k: i for i, k in enumerate(counties["columns"])}
+    if "people_match" not in at:
+        return
+    rows = counties["rows"]
+    how = Counter(x[at["people_match"]] for x in rows)
+    if pca is None or published is None:
+        r.note(f"counties.json population: not compared with the census (no data/interim here): {dict(how)}")
+        return
+    wrong = [f"{x[at['name']]} {x[at['population']]} for {n}" for x in rows if x[at["people_match"]] == "census"
+             for n in [pca[x[at["census_2011"]]]["total"]["TOT_P"]] if n != x[at["population"]]]
+    by_name = {(f"IN-{x[at['state']]}", x[at["name"]]): x for x in rows}
+    gaps = []
+    for p in published:
+        x = by_name.get((p["state"], p["district"]))
+        if x is None:
+            wrong.append(f"no district {p['district']}")
+        elif p["people"]:
+            gap = abs(x[at["population"]] - p["people"]) / p["people"]
+            gaps.append((gap, p["district"]))
+            if gap > 0.001 and x[at["people_match"]] != "estimate":
+                wrong.append(f"{p['district']} {x[at['population']]} for {p['people']}, not marked ≈")
+    if wrong:
+        r.fail(f"counties.json population against the census: {len(wrong)} wrong: {_sample(wrong)}")
+    else:
+        worst = max(gaps, default=(0, "none"))
+        r.ok(f"counties.json population: {how['census']} districts have the census's own count, {how['counted']} the sum of its "
+             f"sub-districts, {how['estimate']} an estimate (largest known gap {worst[0]:.0%}, {worst[1]})")
 
 
 def check_sources(r: Report, doc) -> set | None:
@@ -1043,6 +1104,11 @@ def published_state_food(pca: dict | None) -> dict:
     return out
 
 
+def density_tolerance(samples) -> float:
+    """A fresh clone (CI) has no data/interim, so no land share of the coast's hexes: they count as all land, 1.7% too much."""
+    return CONSERVATION_TOLERANCE if samples else 0.03
+
+
 def quality_density(r: Report, ctx: dict, lenses: dict, samples, county_pop: dict[str, float]) -> float | None:
     """Σ density × land area over land cells vs the population total of the map's districts. Returns the ratio."""
     dens = next((l for l in lenses.get("lenses", []) if isinstance(l, dict) and l.get("id") == "density"), None)
@@ -1062,9 +1128,10 @@ def quality_density(r: Report, ctx: dict, lenses: dict, samples, county_pop: dic
         total += v * hex_area * land
     census_total = sum(county_pop.values())
     ratio = total / census_total
+    tolerance = density_tolerance(samples)
     msg = (f"density conservation: Σ density × land area = {total / 1e6:.1f}M vs district census total {census_total / 1e6:.1f}M "
-           f"({ratio:.2%}; tolerance ±{CONSERVATION_TOLERANCE:.1%}; land share {'from _world samples' if samples else 'assumed 1'})")
-    (r.ok if abs(ratio - 1) <= CONSERVATION_TOLERANCE else r.warn)(msg)
+           f"({ratio:.2%}; tolerance ±{tolerance:.1%}; land share {'from _world samples' if samples else 'assumed 1'})")
+    (r.ok if abs(ratio - 1) <= tolerance else r.warn)(msg)
     return ratio
 
 
@@ -1081,7 +1148,7 @@ def quality_cities(r: Report, ctx: dict, cities: list) -> None:
         f"cells holding more than one city: {len(shared)}" + (f" ({_sample(['+'.join(v) for v in shared.values()], 6)})" if shared else ""))
 
 
-def quality_null_yields(r: Report, name: str, rows: list, published: dict | None = None) -> None:
+def quality_null_yields(r: Report, name: str, rows: list, published: dict | None = None, checked: bool = True) -> None:
     """Null and zero yields. A zero is a WARN (a stand-in for unknown?) unless `published`
     ({row id: {yield key: value}}, recomputed from the census interim) shows the source said 0 too."""
     nulls, zeros, confirmed = Counter(), Counter(), Counter()
@@ -1095,8 +1162,10 @@ def quality_null_yields(r: Report, name: str, rows: list, published: dict | None
     r.note(f"{name} null yields: {dict(nulls) or 'none'}")
     if confirmed:
         r.note(f"{name} yields of 0 published as 0 by the source: {dict(confirmed)}")
-    if zeros:
+    if zeros and checked:
         r.warn(f"{name} yields exactly 0 (a stand-in for unknown?): {dict(zeros)}")
+    elif zeros:
+        r.note(f"{name} yields exactly 0, not compared with the census (no data/interim here): {dict(zeros)}")
 
 
 def published_city_yields(pca: dict | None) -> dict:
@@ -1334,14 +1403,14 @@ def run(web_dir: Path = WEB_DATA, interim_dir: Path = INTERIM, quiet: bool = Fal
         r.note("world.json unusable; skipping the data-quality report")
         run_builder_checks(r, web_dir, builder_checks_)
         return r
-    wi = _interim(interim_dir, "_world")
+    wi, pca = _interim(interim_dir, "_world"), _interim(interim_dir, "census2011_pca")
     world_interim = wi.get("data") if wi else None
     county_pop = _guard(r, "district populations", lambda _, doc: district_population(doc), docs.get("counties.json")) or {}
     samples = world_interim.get("county_samples") if world_interim else None
     ratio = None
     if isinstance(docs["lenses.json"], dict):
         ratio = _guard(r, "density conservation", quality_density, ctx, docs["lenses.json"], samples, county_pop)
-        if india and (ratio is None or abs(ratio - 1) > CONSERVATION_TOLERANCE):
+        if india and (ratio is None or abs(ratio - 1) > density_tolerance(samples)):
             r.fail("India: the density lens does not hold the census population")
         _guard(r, "quality lens nulls", quality_lens_nulls, ctx, docs["lenses.json"])
     if isinstance(docs["floods.json"], dict):
@@ -1351,21 +1420,33 @@ def run(web_dir: Path = WEB_DATA, interim_dir: Path = INTERIM, quiet: bool = Fal
     if isinstance(docs["cities.json"], list):
         cities = [c for c in docs["cities.json"] if isinstance(c, dict)]
         _guard(r, "quality cities", quality_cities, ctx, cities)
-        _guard(r, "quality null yields", quality_null_yields, "cities", cities, published_city_yields(_interim(interim_dir, "census2011_pca")))
+        _guard(r, "quality null yields", quality_null_yields, "cities", cities, published_city_yields(pca), pca is not None or wi is not None)
         _guard(r, "quality growth", quality_growth, "cities", cities)
     if isinstance(docs["states.json"], list):
         states = [s for s in docs["states.json"] if isinstance(s, dict)]
-        _guard(r, "quality null yields", quality_null_yields, "states", states, published_state_food(_interim(interim_dir, "census2011_pca")))
+        _guard(r, "quality null yields", quality_null_yields, "states", states, published_state_food(pca), pca is not None or wi is not None)
         _guard(r, "quality growth", quality_growth, "states/UTs", states)
+        if isinstance(docs.get("counties.json"), dict):
+            _guard(r, "quality state poverty", quality_state_poverty, states, docs["counties.json"])
+            pca, sub = _interim(interim_dir, "census2011_pca"), _interim(interim_dir, "census2011_subdistricts")
+            _guard(r, "quality district people", quality_district_people, docs["counties.json"], ((pca or {}).get("data") or {}).get("districts"),
+                   ((sub or {}).get("data") or {}).get("published"))
     _guard(r, "quality rivers", quality_rivers, ctx)
     run_builder_checks(r, web_dir, builder_checks_)
     return r
 
 
 def main(web_dir: Path = WEB_DATA, interim_dir: Path = INTERIM) -> int:
-    from .build import pending_outputs
+    from .build import BUILDERS, PENDING, pending_outputs
+    from .core import stamps
 
     r = run(web_dir, interim_dir, pending=pending_outputs())
+    if web_dir == WEB_DATA:
+        old = stamps.outdated({n: m for n, m in BUILDERS.items() if n not in PENDING})
+        if old:
+            r.fail(f"web/data: made by older code than today's: run `pipeline build {' '.join(old)}`")
+        else:
+            r.ok("web/data: every file was made by today's code (pipeline/build/stamps.json)")
     print(f"\ncheck: {r.count('PASS')} pass, {r.count('WARN')} warn, {r.count('FAIL')} fail")
     return 1 if r.failed else 0
 

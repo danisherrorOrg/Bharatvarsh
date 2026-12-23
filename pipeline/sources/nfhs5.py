@@ -6,6 +6,9 @@ Their tables were converted to CSV by Sai Siddhardha Kalla (https://github.com/S
 https://github.com/pratapvardhan/NFHS-5). The file is fetched at a fixed commit so builds are repeatable. Checked on
 2026-12-20: for the 340 phase-1 districts in both conversions the four indicators used here agree exactly.
 
+The states' own figures are from the 36 state fact sheets (Pratap Vardhan's NFHS-5-States.csv, CC BY 4.0): a state's figure is
+not the mean of its districts.
+
 Districts are keyed by the `State` and `District` columns (the fact sheet's own names). The converter's extra
 `DISTRICT` column (a 2011 census name with a serial) is blank for districts made after 2011 and wrong in places
 (Meghalaya), so it is not used, except to fix one flaw: the `District` column says "Sahibganj" twice in Jharkhand,
@@ -26,12 +29,21 @@ from ..core.source import Source, SourceInfo
 COMMIT = "3403a17c5717fe08dc6414980965e5af83209411"  # main on 2022-05-19
 URL = f"https://raw.githubusercontent.com/SaiSiddhardhaKalla/NFHS/{COMMIT}/India.csv"
 
+STATES_COMMIT = "93c67fed2403c8e533d178d293c5ba0411892b1e"
+STATES_URL = f"https://raw.githubusercontent.com/pratapvardhan/NFHS-5/{STATES_COMMIT}/NFHS-5-States.csv"
+
 # key → the fact sheet's indicator text in the CSV (numbering and footnote marks removed by the converter).
 INDICATORS = {
     "stunting": "Children under 5 years who are stunted (height for age) (%)",
     "institutional_births": "Institutional births (%)",
     "clean_fuel": "Households using clean fuel for cooking (%)",
     "sanitation": "Population living in households that use an improved sanitation facility (%)",
+}
+
+# The same four in the states' file, which keeps the numbers and the footnote marks.
+STATE_INDICATORS = {
+    "stunting": re.compile(r"5 years who are stunted"), "institutional_births": re.compile(r"Institutional births \(%\)"),
+    "clean_fuel": re.compile(r"clean fuel for cooking"), "sanitation": re.compile(r"improved sanitation facility"),
 }
 
 # NFHS state name (as in the CSV, stripped) → today's state/UT code.
@@ -74,6 +86,7 @@ class NFHS5Districts(Source):
 
     def fetch(self, force=False):
         self.download(URL, "India.csv", force=force)
+        self.download(STATES_URL, "NFHS-5-States.csv", force=force)
 
     def process(self):
         text = (self.raw_dir / "India.csv").read_text(encoding="utf-8-sig")
@@ -105,5 +118,20 @@ class NFHS5Districts(Source):
         print(f"    NFHS-5: {len(rows)} districts" + (f"; some indicator missing in {missing}" if missing else ""))
         if not 700 <= len(rows) <= 710:
             raise ValueError(f"expected the 707 NFHS-5 districts, got {len(rows)}")
-        return {"vintage": "NFHS-5 (2019-21) district fact sheets", "_files": ["India.csv"],
-                "indicators": INDICATORS, "districts": rows}
+        return {"vintage": "NFHS-5 (2019-21) district fact sheets", "_files": ["India.csv", "NFHS-5-States.csv"],
+                "indicators": INDICATORS, "districts": rows, "states": self._states()}
+
+    def _states(self) -> dict[str, dict]:
+        """State or UT code → {indicator: %}, urban and rural together, as its own fact sheet has them."""
+        names = {re.sub(r"\W", "", k): v for k, v in STATES.items()} | {
+            "AndamanNicobarIslands": "IN-AN", "NCTDelhi": "IN-DL", "DadraNagarHaveliandDamanDiu": "IN-DH"}
+        out: dict[str, dict] = {}
+        with open(self.raw_dir / "NFHS-5-States.csv", encoding="utf-8-sig", newline="") as f:
+            for r in csv.DictReader(f):
+                key = next((k for k, words in STATE_INDICATORS.items() if words.search(r["indicator"])), None)
+                if key and r["state"] != "India":
+                    out.setdefault(names[re.sub(r"\W", "", r["state"])], {})[key] = _num(r["nfhs5_total"])
+        if len(out) != 36 or any(len(v) != len(INDICATORS) for v in out.values()):
+            raise ValueError(f"NFHS-5 states: expected {len(INDICATORS)} figures for 36 states and UTs, got {len(out)}")
+        return out
+

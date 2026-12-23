@@ -1,6 +1,8 @@
 import { css } from "../color.js";
 import { esc } from "../format.js";
 import { isCapital } from "../world.js";
+import { whenSeen } from "./lazySection.js";
+import { fillNear } from "./nearHtml.js";
 import { yieldGrid, people, industries, gdpRow, popLine, growthSpan, showPanel, hidePanel } from "./infoPanel.js";
 
 /**
@@ -34,6 +36,7 @@ export function openCityPanel(city, ctx) {
       { title: "People", html: people(city, n) + gdpRow(city) },
       { title: `Industries · main workers, 2011${city.jobs_estimated ? " ≈" : ""}`, html: industries(city, nation) },
       city.towns?.length > 1 && { title: "Member towns", html: `<p class="muted">${esc(city.towns.slice(0, 12).join(", "))}${city.towns.length > 12 ? ` and ${city.towns.length - 12} more` : ""}</p>` },
+      ctx.near && { title: "Near this place", html: `<div data-near><p class="muted">Looking through the places on the map…</p></div>` },
     ],
     foot: `Source: ${esc(nation.vintage)}, urban agglomerations and towns of 1 lakh+${nation.gdp_vintage ? `; GDP ≈ its state's GSDP × the city's share of the state's people (${esc(nation.gdp_vintage)})` : ""}.
       Industries other than farming ≈: the city's main workers split like its district's urban workers (table B-04).
@@ -42,6 +45,8 @@ export function openCityPanel(city, ctx) {
     onPedia: ctx.onPedia,
     wire(panel) {
       panel.querySelectorAll("[data-state]").forEach((b) => (b.onclick = () => ctx.onState(+b.dataset.state)));
+      const near = panel.querySelector("[data-near]");
+      whenSeen(near, () => ctx.near(city.x, city.y, null).then((g) => near.isConnected && fillNear(near, g, ctx.onPlaceEntry)));
     },
   });
 }

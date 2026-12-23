@@ -9,7 +9,8 @@ answers "which hex, which state, which district, which city" the same way:
   else of the state/UT that owns the cell. A 16 km hex near a state border can belong to the neighbouring state
   (Farakka's power station falls in a hex of Jharkhand), so `locate` also moves such a site to the nearest adjacent
   hex of its own state, if there is one; `cell`, and so per-state sums by cell, then agree with `state`.
-* `county`: the district code at the cell's centre (world.json `counties[].code`), or None.
+* `county`: the district code at the cell's centre (world.json `counties[].code`), or None. It is the hex's district,
+  not the place's: `district_of` gives the one the place itself lies in.
 * `cbsa`: the id of the cities.json city (Urban Agglomeration or town) whose footprint holds the cell, the most
   populous one if several do, or None. The key keeps its usaciv name so the front end reads it unchanged.
 """
@@ -23,6 +24,9 @@ from ..core.geo import MapProjection, Shape, ShapeIndex
 from ..core.hexgrid import HexGrid
 from ..core.paths import WEB_DATA
 from ..core.store import load_interim
+
+
+DISTRICT_KM = 10.0  # a place just outside every district of its state (a harbour, a border) takes the nearest this close
 
 
 class StateOf:
@@ -39,6 +43,27 @@ class StateOf:
         return self.owner[k] if k >= 0 else -1
 
 
+def edge_distance(rings, x: float, y: float) -> float:
+    """The least distance from a point to the outline of a shape."""
+    best = math.inf
+    for r in rings:
+        for (ax, ay), (bx, by) in zip(r, r[1:] + r[:1]):
+            dx, dy = bx - ax, by - ay
+            q = dx * dx + dy * dy
+            t = max(0.0, min(1.0, ((x - ax) * dx + (y - ay) * dy) / q)) if q else 0.0
+            best = min(best, math.hypot(ax + t * dx - x, ay + t * dy - y))
+    return best
+
+
+def district_ok(k, abbr: str, world: dict) -> bool:
+    """For the builders' checks: k is null or a district (index into world.json `counties`) of the state `abbr`."""
+    if k is None:
+        return True
+    if type(k) is not int or not 0 <= k < len(world["counties"]):
+        return False
+    return world["counties"][k]["state"] == next((s["code"] for s in world["states"] if s["abbr"] == abbr), None)
+
+
 class Sites:
     def __init__(self, world: dict, cities: list[dict] | None = None):
         self.proj = MapProjection(**world["projection"])
@@ -47,6 +72,7 @@ class Sites:
         self.state_codes = world["states"]
         self.abbrs = [code.split("-", 1)[1] for code in world["states"]]
         self._state_of: StateOf | None = None
+        self._districts: dict[int, list[tuple[int, Shape]]] | None = None
         if cities is None:
             path = WEB_DATA / "cities.json"
             cities = json.loads(path.read_text()) if path.exists() else []
@@ -82,6 +108,30 @@ class Sites:
         if self._state_of is None:
             self._state_of = StateOf(self, load_interim("india_boundaries"))
         return self._state_of(x, y)
+
+    def district_of(self, x: float, y: float, state: str | None = None) -> int | None:
+        """The district (index into world.json `counties`) whose own outline (geoBoundaries ADM2) holds x/y. Not the hex's:
+        a 32 km hex has one district, and a fifth of the heritage sites lie in another. Only districts of the place's
+        state count (`state`, an abbr; else the one whose official outline holds x/y), so the two always agree. The two
+        sets of outlines differ a little and a coast is drawn roughly: a point in none takes the nearest within
+        DISTRICT_KM, else None."""
+        own = self.abbrs.index(state) if state in self.abbrs else self.state_of(x, y)
+        if own < 0:
+            return None
+        if self._districts is None:
+            index, order = {c: k for k, c in enumerate(self.codes)}, {c: k for k, c in enumerate(self.state_codes)}
+            self._districts = {}
+            for d in load_interim("india_boundaries")["districts"]:
+                shape = Shape([[self.proj(lon, lat) for lon, lat in r] for r in d["rings"]])
+                self._districts.setdefault(order[d["state_code"]], []).append((index[d["code"]], shape))
+        near = self._districts.get(own, [])
+        for k, shape in near:
+            if shape.contains(x, y):
+                return k
+        best = min(((edge_distance(s.rings, x, y), k) for k, s in near
+                    if s.bbox[0] - DISTRICT_KM <= x <= s.bbox[2] + DISTRICT_KM and s.bbox[1] - DISTRICT_KM <= y <= s.bbox[3] + DISTRICT_KM),
+                   default=(math.inf, None))
+        return best[1] if best[0] <= DISTRICT_KM else None
 
     def locate(self, x: float, y: float, rings: int = 1, state: str | None = None) -> int:
         """`land_cell`, then moved to the nearest adjacent hex of the site's own state when the cell belongs to

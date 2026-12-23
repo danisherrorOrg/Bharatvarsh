@@ -5,11 +5,12 @@ import tempfile
 import time
 import unittest
 from pathlib import Path
-from types import ModuleType
+from types import ModuleType, SimpleNamespace
 from unittest import mock
 
 import pipeline.__main__ as cli
 from pipeline.build import BUILDERS, _order
+from pipeline.core import stamps
 
 
 def fake(name, requires, produces, run_last=False, file=None, log=None):
@@ -134,6 +135,19 @@ class PlanningTest(unittest.TestCase):
         cli.output_path("src1").unlink()
         self.assertTrue(cli.is_stale(self.builders["a"]))
 
+
+
+class StampTest(unittest.TestCase):
+    def test_a_builder_changed_since_its_last_run_is_outdated(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            code, path = Path(tmp) / "a.py", Path(tmp) / "stamps.json"
+            code.write_text("NOTE = 'old'\n")
+            mod = SimpleNamespace(__file__=str(code), PRODUCES=["a.json"])
+            self.assertEqual(stamps.outdated({"a": mod}, path), ["a"])
+            stamps.write("a", mod, path)
+            self.assertEqual(stamps.outdated({"a": mod}, path), [])
+            code.write_text("NOTE = 'new'\n")
+            self.assertEqual(stamps.outdated({"a": mod}, path), ["a"])
 
 
 class OfflineCliTest(unittest.TestCase):

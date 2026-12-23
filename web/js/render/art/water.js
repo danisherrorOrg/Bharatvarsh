@@ -100,6 +100,7 @@ const newCanvas = (wd, ht) => {
 
 const WAVE_TILE = 128, MOTTLE_TILE = 211;
 let patterns = null; // {ctx, dpr, waves, mottle}
+export const clearOceanPatterns = () => { patterns = null; };
 
 function makeWaveTile(dpr) {
   const size = WAVE_TILE;

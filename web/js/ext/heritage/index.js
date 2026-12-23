@@ -6,7 +6,7 @@ import { esc, int } from "../../format.js";
 import { LABEL_FONT } from "../../world.js";
 import { PRIO, weight } from "../../render/labels.js";
 import { lazyData } from "../lazy.js";
-import { createHeritage } from "./model.js";
+import { builtText, createHeritage } from "./model.js";
 
 const muted = (s) => `<span class="muted">${s}</span>`;
 // Mark colour of each group: a faith, or "heritage" (forts, palaces, tombs, monuments).
@@ -52,7 +52,7 @@ export function drawSite(ctx, x, y, size, kind, group, ring = false) {
     ctx.lineTo(x + r, y - r * 0.45);
     ctx.lineTo(x - r * 0.7, y + r * 0.1);
     ctx.closePath();
-  } else if (kind === "monument") {
+  } else if (kind === "monument" || kind === "shared") {
     ctx.moveTo(x, y - r * 1.1);
     ctx.lineTo(x + r, y);
     ctx.lineTo(x, y + r * 1.1);
@@ -82,6 +82,8 @@ function tip(s, stateName, circuitName) {
   const lines = [`<b>${esc(s.name)}</b> ${muted(esc(s.label))}`];
   if (stateName) lines.push(esc(stateName));
   for (const c of s.circuits) lines.push(`<b>${esc(circuitName(c))}</b>`);
+  if (s.built) lines.push(`${esc(builtText(s.built))} ${muted("(Wikidata)")}`);
+  if (s.note) lines.push(esc(s.note));
   if (s.asi) lines.push("Protected monument (Archaeological Survey of India)");
   if (s.whs) lines.push("World Heritage Site, or part of one");
   lines.push(muted(`Wikidata · ${s.sitelinks === 1 ? "1 Wikipedia has" : `${int(s.sitelinks)} Wikipedias have`} an article`));
@@ -93,7 +95,7 @@ function tip(s, stateName, circuitName) {
 export function makeHeritageLayer(m, on, stateName = () => "", circuit = () => null) {
   const circuitName = (id) => m()?.circuit(id)?.name || id;
   const layer = {
-    id: "heritage", z: 62, minRpx: 3, // over the towns, under the stations and peaks
+    id: "heritage", z: 62, minRpx: 3, noLens: true, // over the towns, under the stations and peaks
     visible: () => on() && !!m(), sig: () => (m() ? `h1${circuit() || ""}` : ""),
     draw(ctx, vp, w, o) {
       if (o.lens) return;
@@ -121,7 +123,7 @@ export function makeHeritageLayer(m, on, stateName = () => "", circuit = () => n
     },
     tooltip: (it) => tip(it.data, stateName(it.data.state), circuitName),
     find: (id) => { const s = m()?.sites.find((x) => x.id === id); return s ? { kind: "heritage", data: s } : null; },
-    card: (it) => ({ id: it.data.id, x: it.data.x, y: it.data.y, wikidata: it.data.id,
+    card: (it) => ({ id: it.data.id, x: it.data.x, y: it.data.y, district: it.data.district, wikidata: it.data.id,
       // Every site without an ASI number is here because the English Wikipedia has an article on it (heritage.json rules).
       wikipedia: !it.data.asi || it.data.sitelinks >= 5 }),
     R: 16,

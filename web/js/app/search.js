@@ -1,48 +1,32 @@
 // Top-bar search over states, cities, districts, the lenses and every named thing on the map (search.json, loaded when the
 // box is first used; searchIndex.js): prefix matches first, then word-prefix, then all the words in any order ("taj mahal
-// agra", "temple madurai"), then substring; if nothing matches, close spellings (fuzzy.js). Names in Hindi work for the
-// places of i18n/names.hi.js. Ties go to states, then cities by population, then districts, then the more important place.
+// agra", "temple madurai"), then substring; if nothing matches, close spellings (fuzzy.js). Hindi works for the names of
+// names_hi.json (loaded when somebody types Hindi) and i18n/names.hi.js, the lenses, and the words of LENS_WORDS. "waterfall"
+// lists the nearest ones. Ties go to states, then cities by population, then districts, then the more important place.
 import { esc, popShort } from "../format.js";
 import { icon } from "../ui/icon.js";
 import { fuzzyDistance } from "./fuzzy.js";
 import { HI_NAMES } from "../i18n/names.hi.js";
+import { UI_HI } from "../i18n/ui.hi.js";
+import { lang } from "../i18n/index.js";
+import { aliasOf, hindiAliasOf } from "./aliases.js";
 
-const norm = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9\u0900-\u097f]+/g, " ").trim();
+// Hindi is written with a half nasal letter or a dot (इन्दौर, इंदौर; मुम्बई, मुंबई): both are read as the dot.
+const norm = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f\u093c\u200c\u200d]/g, "").replace(/\u0901/g, "\u0902")
+  .replace(/\u0919\u094d(?=[\u0915-\u0918])|\u091e\u094d(?=[\u091a-\u091d])|\u0923\u094d(?=[\u091f-\u0922])|\u0928\u094d(?=[\u0924-\u0927])|\u092e\u094d(?=[\u092a-\u092d])/g, "\u0902").toLowerCase().replace(/[^a-z0-9\u0900-\u097f]+/g, " ").trim();
 const MAX = 8;
+// A lens that was taken out, and why (pipeline/build/lenses.py HIDDEN).
+const GONE = /^(droughts?|drought lens|\u0938\u0942\u0916\u093e)$/;
+export const NO_DROUGHT = ["There is no drought lens: the open rainfall data misses about two dry years in three, so it was taken out. Rainfall and Rain change are the nearest.",
+  "सूखे का लेंस नहीं है: खुले वर्षा आंकड़े तीन में से लगभग दो सूखे साल नहीं पकड़ते, इसलिए उसे हटा दिया गया। वर्षा और वर्षा में बदलाव सबसे पास के लेंस हैं।"];
+const isHindi = (s) => /[\u0900-\u097f]/.test(s);
 
-// Other names people type: former official names, and common spellings. Key: the name on the map (city, district or
-// state; "name, state" for a district whose name two states share); value: what else finds it. Renamed cities whose Census name differs are found by that name too (`full`).
-const ALIASES = {
-  Mumbai: "Bombay", Kolkata: "Calcutta", Chennai: "Madras", Bengaluru: "Bangalore", Bangalore: "Bengaluru Urban",
-  "Bangalore Rural": "Bengaluru Rural", Gurugram: "Gurgaon", Gurgaon: "Gurugram", Mewat: "Nuh", Prayagraj: "Allahabad", Allahabad: "Prayagraj",
-  Varanasi: "Banaras Benares Kashi", Vadodara: "Baroda", Pune: "Poona", Kochi: "Cochin Ernakulam", Thiruvananthapuram: "Trivandrum",
-  Kozhikode: "Calicut", Kollam: "Quilon", Alappuzha: "Alleppey", Thrissur: "Trichur", Palakkad: "Palghat", Kannur: "Cannanore",
-  Changanassery: "Changanacherry", Mysuru: "Mysore", Mysore: "Mysuru", Mangaluru: "Mangalore", "Dakshina Kannada": "Mangalore Mangaluru South Canara",
-  Belagavi: "Belgaum", Belgaum: "Belagavi", Ballari: "Bellary", Bellary: "Ballari", Kalaburagi: "Gulbarga", Gulbarga: "Kalaburagi",
-  Shivamogga: "Shimoga", Shimoga: "Shivamogga", Tumakuru: "Tumkur", Tumkur: "Tumakuru", Hosapete: "Hospet", Chikmagalur: "Chikkamagaluru",
-  "Hubballi-Dharwad": "Hubli", "Robertson Pet": "KGF Kolar Gold Fields", Kodagu: "Coorg", Udhagamandalam: "Ooty Ootacamund Nilgiris", "The Nilgiris": "Ooty",
-  Tiruchirappalli: "Trichy Tiruchi Trichinopoly", Thoothukkudi: "Tuticorin Thoothukudi", Thanjavur: "Tanjore", Kanniyakumari: "Kanyakumari Cape Comorin",
-  Puducherry: "Pondicherry Pondy", Visakhapatnam: "Vizag Vishakhapatnam", Vijayawada: "Bezawada", Rajamahendravaram: "Rajahmundry",
-  Machilipatnam: "Masulipatnam", Kadapa: "Cuddapah YSR", Anantapur: "Anantapuramu", Hyderabad: "Secunderabad", Odisha: "Orissa",
-  Uttarakhand: "Uttaranchal", Brahmapur: "Berhampur", Baharampur: "Berhampore", Baleshwar: "Balasore", Kendujhar: "Keonjhar", Khordha: "Khurda Bhubaneswar",
-  "Chhatrapati Sambhajinagar": "Aurangabad", Dharashiv: "Osmanabad", Osmanabad: "Dharashiv", Ahilyanagar: "Ahmednagar", Ahmadnagar: "Ahilyanagar Ahmednagar",
-  Ahmedabad: "Amdavad", Ahmadabad: "Ahmedabad Amdavad", Nashik: "Nasik", Bid: "Beed", Bharuch: "Broach", Kachchh: "Kutch",
-  Morvi: "Morbi", Dohad: "Dahod", Mahesana: "Mehsana", Vijayapura: "Bijapur", Narmadapuram: "Hoshangabad", Hoshangabad: "Narmadapuram",
-  Murwara: "Katni", Ayodhya: "Faizabad", Faizabad: "Ayodhya", Kanpur: "Cawnpore", Hathras: "Mahamaya Nagar", "Mahamaya Nagar": "Hathras",
-  Amroha: "Jyotiba Phule Nagar", "Jyotiba Phule Nagar": "Amroha", Kasganj: "Kanshiram Nagar", "Kanshiram Nagar": "Kasganj", Samli: "Shamli",
-  "Sant Ravidas Nagar (Bhadohi)": "Bhadohi", "Pt. Deen Dayal Upadhyaya Nagar": "Mughalsarai DDU Nagar", "Gautam Buddha Nagar": "Noida Greater Noida",
-  Hardwar: "Haridwar", Garhwal: "Pauri Garhwal", Shimla: "Simla", Mohali: "SAS Nagar", "Sahibzada Ajit Singh Nagar": "Mohali SAS Nagar",
-  Rupnagar: "Ropar", "Shahid Bhagat Singh Nagar": "Nawanshahr", Muktsar: "Sri Muktsar Sahib", Jalandhar: "Jullundur", Firozpur: "Ferozepur",
-  Badgam: "Budgam", Baramula: "Baramulla", Punch: "Poonch", "Leh(Ladakh)": "Leh Ladakh", Delhi: "New Delhi Dilli",
-  Guwahati: "Gauhati", Sivasagar: "Sibsagar", Nagaon: "Nowgong", "Dima Hasao": "North Cachar Hills", Haora: "Howrah", Hugli: "Hooghly Chinsurah",
-  Barddhaman: "Burdwan Bardhaman", "Paschim Barddhaman": "Asansol Burdwan Bardhaman", "Koch Bihar": "Cooch Behar", Darjiling: "Darjeeling",
-  "English Bazar": "Malda", Maldah: "Malda", Puruliya: "Purulia", Medinipur: "Midnapore", "Paschim Medinipur": "West Midnapore", "Purba Medinipur": "East Midnapore",
-  Gaya: "Bodh Gaya", Motihari: "East Champaran", "Purba Champaran": "East Champaran Motihari", "Pashchim Champaran": "West Champaran Bettiah",
-  Arrah: "Ara Bhojpur", Chapra: "Chhapra Saran", Munger: "Monghyr", Jamshedpur: "Tatanagar", Medininagar: "Daltonganj",
-  "Purbi Singhbhum": "East Singhbhum Jamshedpur", "Pashchimi Singhbhum": "West Singhbhum Chaibasa", Panaji: "Panjim", Mormugao: "Vasco da Gama", Margao: "Madgaon",
-  "Raigarh, Maharashtra": "Raigad", "Aurangabad, Maharashtra": "Chhatrapati Sambhajinagar", "Kadapa(YSR)": "Cuddapah",
-  Shupiyan: "Shopian", Bandipore: "Bandipora", Anugul: "Angul", Balangir: "Bolangir", Kheri: "Lakhimpur Kheri",
-  "Port Blair": "Sri Vijaya Puram", "Sri Vijaya Puram": "Port Blair", Haridwar: "Hardwar", Chikkamagaluru: "Chikmagalur", "South Andaman": "Port Blair", "Durg-Bhilainagar": "Bhilai", "Bokaro Steel City": "Bokaro", "Warangal (U)": "Hanamkonda",
+// Words people type for a lens that its name does not have, in both languages: a crop inside a group, an everyday word.
+const LENS_WORDS = {
+  crop_rice: "paddy dhan धान चावल", crop_wheat: "gehu गेहूं", crop_millets: "bajra jowar ragi बाजरा ज्वार रागी मोटा अनाज", crop_pulses: "dal gram chana tur arhar moong urad lentil दाल चना अरहर तूर मूंग उड़द मसूर",
+  crop_oilseeds: "soybean soyabean soya groundnut mustard sesame sunflower सोयाबीन सोया मूंगफली सरसों तिल सूरजमुखी", crop_cotton: "kapas कपास रुई", crop_sugarcane: "ganna ईख गन्ना",
+  main_crop: "farming agriculture फसल खेती", rainfall: "drought dry सूखा rain बारिश बरसात वर्षा", monsoon: "rain बारिश बरसात मानसून", floods: "flood बाढ़", temperature: "weather heat तापमान मौसम", warming: "climate change global warming जलवायु बदलाव गर्मी", rainfall_change: "climate change drought जलवायु बदलाव सूखा", rainfall_recent: "rain बारिश", temperature_recent: "weather heat मौसम", hottest: "summer heat गर्मी लू", coldest: "winter frost सर्दी ठंड",
+  forest: "tree cover trees jungle जंगल पेड़", tap_water: "drinking water पानी", latrine: "toilet शौचालय", sanitation: "toilet शौचालय", mpi_poor: "poor गरीब गरीबी", density: "people आबादी", earthquakes: "भूकंप", cyclones: "storm तूफान",
 };
 
 /**
@@ -60,6 +44,7 @@ export function initSearch(opts) {
   for (const q of [medium, narrow]) q.addEventListener?.("change", setPlaceholder);
 
   const entries = [];
+  let loading = 0, asked = false; // files on their way; whether the places were asked for
   for (const c of opts.cities || []) {
     entries.push({ kind: "city", city: c, name: c.name, n: norm(c.name), full: norm(c.full), pop: c.population || 0,
       sub: c.full || "", label: c.name });
@@ -74,56 +59,99 @@ export function initSearch(opts) {
     if (!d?.name) return;
     entries.push({ kind: "district", index, name: d.name, state: d.state, n: norm(d.name), full: "", pop: 0, sub: `District · ${d.state || ""}`, label: d.name });
   });
-  for (const e of entries) e.alias = norm(ALIASES[e.kind === "district" && ALIASES[`${e.name}, ${e.state}`] ? `${e.name}, ${e.state}` : e.name]);
+  for (const e of entries) {
+    const st = e.kind === "district" ? e.state : null;
+    e.alias = norm(`${aliasOf(e.name, st)} ${hindiAliasOf(e.name, st)}`);
+    e.also2 = hindiAliasOf(e.name, st).split(" ").join(",");
+  }
   // Every entry also knows its state, so "aurangabad bihar" and "taj mahal uttar pradesh" find the right one.
   const stateNames = new Map((opts.states || []).filter(Boolean).map((s) => [s.abbr, s.name]));
-  const finish = (e, more = "") => {
-    e.hi = norm(HI_NAMES[e.name] || "");
+  let names = null; // names_hi.json, once loaded
+  const hindiName = (e) => HI_NAMES[e.name] || (e.kind === "lens" ? UI_HI[e.name] : null) || (!names ? null
+    : e.kind === "district" ? names.districts[e.index] : e.kind === "city" ? names.cities[e.city.id]
+      : e.place?.kind === "river" || e.place?.kind === "canal" ? names.rivers[e.name] : e.id != null && !e.place?.resource ? names.places[e.id] : null) || null;
+  const finish = (e, more = e.more || "") => {
+    e.more = more;
+    e.hiLabel = hindiName(e);
+    e.hi = norm(e.hiLabel || "");
+    e.exact = new Set([e.n, e.alias, e.hi, ...String(e.also2 || "").split(",").map(norm)].filter(Boolean));
     e.words = ` ${[e.n, e.full, e.alias, e.hi, norm(more)].filter(Boolean).join(" ")}`;
     return e;
   };
+  // The Hindi names: at once in the Hindi interface, else when somebody types Hindi.
+  let namesAsked = false;
+  function loadNames() {
+    if (namesAsked || !opts.loadNames) return;
+    namesAsked = true;
+    loading++;
+    opts.loadNames().then((d) => {
+      names = d;
+      if (d) for (const e of entries) finish(e);
+    }).catch((err) => console.warn("the Hindi names failed to load", err)).finally(loaded);
+  }
   for (const e of entries) finish(e, e.kind === "city" ? (e.city.states || []).map((a) => stateNames.get(a) || a).join(" ") : e.kind === "district" ? `${e.state} district` : "");
   for (const l of opts.lenses || []) {
-    entries.push(finish({ kind: "lens", lens: l, icon: l.icon, name: l.name, n: norm(l.name), full: "", alias: "", pop: 0, sub: "Lens: colours the map", label: l.name }, "lens map"));
+    entries.push(finish({ kind: "lens", lens: l, icon: l.icon, name: l.name, n: norm(l.name), full: "", alias: "", pop: 0, sub: "Lens: colours the map", label: l.name }, `lens map लेंस ${LENS_WORDS[l.id] || ""}`));
   }
   const KIND = { state: 0, city: 1, lens: 2, district: 3, place: 4 };
 
   let results = [];
+  let nearest = false; // the query names a kind of thing
   let guessed = false; // nothing matched as typed: the results are close spellings
   let sel = -1;
 
   function score(e, q, tokens) {
     if (e.abbr && e.abbr === q) return 0;
-    if (e.n.startsWith(q)) return e.n === q ? 0 : 1;
+    if (nearest) return e.kindWord === q || `${e.kindWord}s` === q || e.kindWordHi === q ? 0 : -1;
+    // A power plant or a mine named after a place comes after the place itself.
+    if (e.exact.has(q)) return e.place?.resource ? 1 : 0;
+    // "elephant" is the animal before Elephanta: a whole word counts for more than the start of one.
+    if (e.place?.kind === "animal" && ` ${e.n} `.includes(` ${q} `)) return 0;
+    if (e.n.startsWith(q)) return e.kind === "place" && e.n[q.length] !== " " ? 1.5 : 1;
     if ((" " + e.n).includes(" " + q)) return 2;
-    if (e.alias && (" " + e.alias).includes(" " + q)) return e.alias === q ? 0 : 2;
+    if (e.alias && (" " + e.alias).includes(" " + q)) return 2;
     if ((" " + e.full).includes(" " + q)) return 3;
     if (e.code && e.code === q) return 0; // a station's or an airport's code
-    if (e.hi && (" " + e.hi).includes(" " + q)) return e.hi === q ? 0 : 1;
+    if (e.hi && (" " + e.hi).includes(" " + q)) return 1;
     if (tokens.length > 1 && tokens.every((t) => e.words.includes(" " + t))) return 4;
-    if (tokens.length === 1 && e.kind === "place" && e.words.includes(" " + q)) return 5;
+    if (tokens.length === 1 && (e.kind === "place" || e.kind === "lens") && e.words.includes(" " + q)) return 5;
     if (e.n.includes(q)) return 6;
     if (e.full.includes(q)) return 7;
     return -1;
   }
 
-  function query(q) {
-    q = norm(q);
+  // Words that say what a place is, not what it is called: "mundra port" finds the town of Mundra when no port has the name.
+  const KIND_WORDS = new Set("port station railway junction jn temple mandir fort dam lake river airport city town district state beach park".split(" "));
+
+  function query(text) {
+    const q = norm(text), out = find(q);
+    if (out.length && !guessed) return out;
+    const rest = q.split(" ").filter((t) => !KIND_WORDS.has(t)).join(" ");
+    if (!rest || rest === q || loading) return out;
+    const more = find(rest), near = guessed;
+    guessed = more.length > 0 || out.length > 0;
+    return more.length && !near ? more : out.length ? out : more;
+  }
+
+  function find(q) {
     guessed = false;
     if (!q) return [];
     const out = [], tokens = q.split(" ");
+    // The name of a kind of thing ("waterfall", "झरना"): the ones nearest to the middle of the map.
+    nearest = !!opts.distance && entries.some((e) => e.kindWord && (e.kindWord === q || `${e.kindWord}s` === q || e.kindWordHi === q));
     for (const e of entries) {
       const s = score(e, q, tokens);
       if (s >= 0) out.push([s, e]);
     }
     if (!out.length && !loading) {
       for (const e of entries) {
-        const d = fuzzyDistance(q, [e.n, e.alias]);
+        const d = fuzzyDistance(q, isHindi(q) ? [e.hi] : [e.n, e.alias]);
         if (d >= 0) out.push([d, e]);
       }
       guessed = out.length > 0;
     }
-    out.sort((a, b) => a[0] - b[0] || KIND[a[1].kind] - KIND[b[1].kind] || b[1].pop - a[1].pop);
+    if (nearest) out.forEach((x) => { x[2] = opts.distance(x[1].place); });
+    out.sort((a, b) => nearest ? a[2] - b[2] : a[0] - b[0] || KIND[a[1].kind] - KIND[b[1].kind] || b[1].pop - a[1].pop);
     return out.slice(0, MAX).map((x) => x[1]);
   }
 
@@ -135,26 +163,33 @@ export function initSearch(opts) {
     box.style.width = width + "px";
   }
 
-  const WHERE = "a state, city, town, district, lens, river, lake, dam, peak, park, station, airport, port, factory, temple, fort or other site";
+  const WHERE = "a state, city, town, district, lens, river, lake, dam, peak, park, station, airport, port, factory, temple, fort, highway or other site";
+  // Somebody who types Hindi is answered in Hindi, whatever the interface's language.
+  const say = (en, hi) => (lang() === "hi" || isHindi(input.value) ? hi : en);
+  const typed = () => esc(input.value.trim());
+  const labelOf = (e) => ((lang() === "hi" || isHindi(input.value)) && e.hiLabel) || e.label;
+  const subOf = (e) => (labelOf(e) === e.label ? e.sub : [e.label, e.sub.split(" · ").map((p) => UI_HI[p] || HI_NAMES[p] || p).join(" · ")].filter(Boolean).join(" · "));
   function render() {
     if (!results.length && loading && input.value.trim()) {
-      box.innerHTML = `<div class="sr-empty">Looking through the places on the map…</div>`;
+      box.innerHTML = `<div class="sr-empty">${say("Looking through the places on the map…", "नक्शे की जगहों में खोज रहे हैं…")}</div>`;
       box.hidden = false;
       position();
       return;
     }
     if (!results.length) {
-      box.innerHTML = input.value.trim() ? `<div class="sr-empty">Nothing here matches “${esc(input.value.trim())}”. You can search for ${WHERE}.</div>` : "";
+      box.innerHTML = input.value.trim() ? `<div class="sr-empty" data-en>${say(`Nothing here matches “${typed()}”. You can search for ${WHERE}.`,
+        `“${typed()}” से मिलता यहां कुछ नहीं है। आप राज्य, शहर, कस्बा, ज़िला, लेंस, नदी, झील, बांध, चोटी, उद्यान, स्टेशन, मंदिर, किला या कोई और जगह खोज सकते हैं।`)}</div>` : "";
       box.hidden = !input.value.trim();
       input.setAttribute("aria-expanded", String(!box.hidden));
       input.removeAttribute("aria-activedescendant");
       if (!box.hidden) position();
       return;
     }
-    box.innerHTML = (guessed ? `<div class="sr-guess" role="presentation">Nothing is spelled “${esc(input.value.trim())}”. Did you mean:</div>` : "") + results
+    const gone = GONE.test(norm(input.value)) ? `<div class="sr-guess" role="note">${say(NO_DROUGHT[0], NO_DROUGHT[1])}</div>` : "";
+    box.innerHTML = gone + (guessed ? `<div class="sr-guess" role="presentation">${say(`Nothing is spelled “${typed()}”. Did you mean:`, `“${typed()}” नाम का कुछ नहीं मिला। क्या आप यह खोज रहे हैं:`)}</div>` : "") + results
       .map((e, i) => `<div class="sr-item ${i === sel ? "sel" : ""}" role="option" id="sr-${i}" aria-selected="${i === sel}" data-i="${i}">
         <span class="sr-ic">${e.kind !== "city" ? icon(e.icon || "terrain", "🗺️", { size: 16 }) : icon("pop", "🏙️", { size: 16 })}</span>
-        <span class="sr-main"><b>${esc(e.label)}</b><span class="sr-sub">${esc(e.sub)}</span></span>
+        <span class="sr-main"><b>${esc(labelOf(e))}</b><span class="sr-sub">${esc(subOf(e))}</span></span>
         <span class="sr-pop">${e.pop && e.kind !== "place" ? popShort(e.pop) : ""}</span></div>`)
       .join("");
     box.hidden = false;
@@ -183,22 +218,25 @@ export function initSearch(opts) {
   }
 
   // The names of everything else on the map, once.
-  let loading = false, asked = false;
   function loadPlaces() {
     if (asked || !opts.loadPlaces) return;
-    asked = loading = true;
+    asked = true;
+    loading++;
     opts.loadPlaces().then((list) => {
-      for (const e of list || []) entries.push(finish({ ...e, kind: "place", place: e, n: norm(e.name), full: "", alias: "", pop: e.weight, label: e.name, code: norm(e.code) }, `${e.also || ""} ${e.district || ""} ${e.state} ${e.label}`));
-    }).catch((err) => console.warn("the search index failed to load", err)).finally(() => {
-      loading = false;
-      if (document.activeElement !== input || !input.value.trim()) return;
-      results = query(input.value);
-      sel = results.length ? 0 : -1;
-      render();
-    });
+      for (const e of list || []) entries.push(finish({ ...e, kind: "place", place: e, n: norm(e.name), full: "", alias: norm(e.otherNames), also2: e.otherNames, pop: e.weight, label: e.name,
+        code: norm(e.code), kindWord: norm(e.label), kindWordHi: norm(UI_HI[e.label]) }, `${e.also || ""} ${e.district || ""} ${e.state} ${HI_NAMES[e.state] || ""} ${e.label} ${UI_HI[e.label] || ""} ${e.words || ""}`));
+    }).catch((err) => console.warn("the search index failed to load", err)).finally(loaded);
+  }
+  function loaded() {
+    loading--;
+    if (document.activeElement !== input || !input.value.trim()) return;
+    results = query(input.value);
+    sel = results.length ? 0 : -1;
+    render();
   }
   input.addEventListener("input", () => {
     loadPlaces();
+    if (isHindi(input.value)) loadNames();
     results = query(input.value);
     sel = results.length ? 0 : -1;
     render();
@@ -247,6 +285,7 @@ export function initSearch(opts) {
     }
   });
   window.addEventListener("resize", () => !box.hidden && position());
+  if (lang() === "hi") loadNames();
 
   return {
     /** Add places of an extension's own: [{name, sub, size, pick(app)}]. */
@@ -254,6 +293,7 @@ export function initSearch(opts) {
       for (const e of list) entries.push(finish({ ...e, kind: "place", place: e, n: norm(e.name), full: "", alias: "", pop: 0.3, label: e.name }, e.sub));
     },
     loadPlaces,
+    loadNames,
     focus() {
       input.focus();
       input.select();

@@ -12,7 +12,7 @@ from unittest import mock
 
 import mini_india as mini
 from pipeline import check
-from pipeline.build import BUILDERS, catalog, census_districts, cities, counties
+from pipeline.build import BUILDERS, catalog, census_districts, cities, counties, lenses
 from pipeline.core import store
 from pipeline.core.geo import MapProjection
 from pipeline.core.hexgrid import HexGrid
@@ -21,8 +21,8 @@ FILE = {"url": "https://example.org/x.csv", "retrieved": "2026-12-21", "sha256":
 
 
 def build_all(root: Path, interims: dict, only=None, **fixes) -> tuple[Path, Path]:
-    """Write the interims under `root` and run all builders (or `only` those) there. `fixes` replace census_districts'
-    hand corrections. Returns (web dir, interim dir)."""
+    """Write the interims under `root` and run all builders (or `only` those) there. `fixes` replace names
+    of census_districts. Returns (web dir, interim dir)."""
     web, interim = root / "web", root / "interim"
     web.mkdir()
     interim.mkdir()
@@ -30,8 +30,7 @@ def build_all(root: Path, interims: dict, only=None, **fixes) -> tuple[Path, Pat
         (interim / f"{name}.json").write_text(json.dumps(payload))
     patches = [mock.patch.object(store, "INTERIM", interim), mock.patch.object(store, "WEB_DATA", web),
                mock.patch.object(catalog, "read_manifest", lambda source_id: {"x.csv": FILE}),
-               # Hand corrections for Ladakh and Manipur, which are not in this India.
-               *(mock.patch.object(census_districts, k, v) for k, v in ({"UNCHANGED_2011": {}, "OUTLINE_WRONG": {}} | fixes).items())]
+               *(mock.patch.object(census_districts, k, v) for k, v in fixes.items())]
     patches += [mock.patch.object(m, "WEB_DATA", web) for name, m in sys.modules.items()
                 if name.startswith("pipeline.build.") and hasattr(m, "WEB_DATA")]
     with contextlib.ExitStack() as stack:
@@ -134,11 +133,11 @@ class MiniIndiaTest(unittest.TestCase):
             "electricity": 0.9, "tap_water": 0.5,
             "latrine": 0.4, "banking": 0.6, "tv": 0.5, "phone": 0.7, "computer": 0.05, "two_wheeler": 0.2, "car": 0.02,
             "no_assets": 0.15, "stunting": None, "institutional_births": None, "clean_fuel": None, "sanitation": None,
-            "nfhs_match": None, "nfhs_district": None, "mpi_poor": None, "employed": 1_680_000,
+            "nfhs_match": None, "nfhs_district": None, "mpi_poor": None, "mpi_match": None, "employed": 1_680_000,
             "food": 700_000, "gold": 15_000_000_000_000, "main_crop": None, "top_crops": None, "crop_rice": None,
             "crop_wheat": None, "crop_millets": None, "crop_pulses": None, "crop_oilseeds": None, "crop_cotton": None,
             "crop_sugarcane": None, "crops_area": None, "crops_year": None, "crops_match": None,
-            "method": "exact", "census_2011": "544", "city": "28-802947"})
+            "method": "exact", "people_match": "census", "census_2011": "544", "lgd": None, "city": "28-802947"})
 
     def test_lenses_show_their_own_column(self):
         from pipeline.build import lenses
@@ -182,6 +181,14 @@ class MiniIndiaTest(unittest.TestCase):
         self.assertEqual(self.lens("monsoon")[west], round(800 / 880, 4))
         # the mean of the months; the hottest month's mean maximum (32 + 10 / 2); the coldest month's mean minimum (20 − 5)
         self.assertEqual((self.lens("temperature")[west], self.lens("hottest")[west], self.lens("coldest")[west]), (26.0, 37.0, 15.0))
+
+    def test_climate_change(self):
+        west, east, sea = self.cell(80.2, 17.6), self.cell(82.8, 17.6), self.doc["world"]["owner"].index(-1)
+        # west: three dry years (1980, 1985, 1990) of the first thirty, six (1995 … 2020) of the second: 960 → 920 mm
+        self.assertEqual((self.lens("rainfall_recent")[west], self.lens("rainfall_change")[west]), (920, round(920 / 960 - 1, 4)))
+        self.assertEqual((self.lens("rainfall_recent")[east], self.lens("rainfall_change")[east]), (1000, 0))  # a real zero
+        self.assertEqual((self.lens("temperature_recent")[west], self.lens("warming")[west]), (25.6, 0.6))
+        self.assertEqual([self.lens(k)[sea] for k in lenses.CHANGE_LENSES], [None] * 4)
 
     def test_mountains(self):
         doc = self.doc["mountains"]
@@ -321,7 +328,7 @@ class MiniIndiaTest(unittest.TestCase):
         self.assertEqual({k: v for k, v in inf["ports"][0].items() if k not in ("x", "y", "cell")}, {
             "id": "Visakhapatnam", "name": "Visakhapatnam Port", "type": "coastal", "rank": 1, "tons": 82_000_000,
             "overseas": 60_000_000, "coastal": 22_000_000, "tons_prev": 81_000_000, "year": "2024-25", "state": "AP",
-            "county": mini.VIZAG, "cbsa": "28-802947"})
+            "county": mini.VIZAG, "cbsa": "28-802947", "district": 0})
         self.assertEqual({k: inf["airports"][0][k] for k in ("hub", "passengers", "passengers_prev", "state", "cbsa")},
                          {"hub": "M", "passengers": 2_900_000, "passengers_prev": 2_800_000, "state": "AP", "cbsa": "28-802947"})
         self.assertTrue(inf["roads"] and inf["rail"])
@@ -344,6 +351,12 @@ class MiniIndiaTest(unittest.TestCase):
         share = lambda rec: sum(rec[g] for g in ("information", "information_hhi", "education_health")) / sum(v for k, v in rec.items() if k != "main")  # noqa: E731
         self.assertAlmostEqual(lq["campus"], share(west_work) / share(work["total"]), delta=0.02)
 
+    def test_hindi_names(self):
+        d = self.doc["names_hi"]
+        names = dict(zip((c["name"] for c in self.doc["world"]["counties"]), d["districts"]))
+        self.assertEqual((names["Visakhapatnam"], names["Khammam"]), ("विशाखापत्तनम", None))
+        self.assertEqual((d["places"], d["rivers"]), ({"Q30": "खम्मम मंदिर"}, {}))
+
     def test_land_lenses(self):
         east, trees = self.cell(82.4, 17.6), self.cell(81.0, 17.4)
         self.assertEqual([(self.lens("farmland")[c], self.lens("forest")[c]) for c in (east, trees)], [(1, 0), (0, 1)])
@@ -356,7 +369,10 @@ class MiniIndiaTest(unittest.TestCase):
         self.assertEqual((self.lens("cyclones")[coast], self.lens("cyclones")[west]), (1, 0))  # 0 here is a real zero
         self.assertEqual(self.lens("earthquakes")[self.cell(80.7, 17.8)], 1)
         # ten years 40% short in the west; in the east none (a real zero)
-        self.assertEqual((self.lens("droughts")[self.cell(80.0, 17.5)], self.lens("droughts")[self.cell(82.5, 17.8)]), (10, 0))
+        world = json.loads((self.interim / "_world.json").read_text())["data"]
+        dry = lenses.drought_counts(HexGrid(**world["grid"]), MapProjection(**world["projection"]), world["owner"], mini.interims()["cru_ts_rain"]["data"])
+        self.assertEqual((dry[self.cell(80.0, 17.5)], dry[self.cell(82.5, 17.8)]), (10, 0))
+        self.assertNotIn("droughts", [l["id"] for l in self.doc["lenses"]["lenses"]])  # worked out, not shown (lenses.HIDDEN)
 
 
 def layer(src, name):
@@ -435,36 +451,25 @@ class AwkwardIndiaTest(unittest.TestCase):
 
 
 class CrosswalkTest(unittest.TestCase):
-    """2011 districts onto today's, with the borders and hand corrections of each case."""
+    """2011 districts onto today's."""
 
-    def districts(self, outlines=None, change=lambda src: None, **fixes):
+    def districts(self, change=lambda src: None, **fixes):
         src = mini.interims()
-        for d in layer(src, "datameet_districts_2011")["districts"]:
-            d["rings"] = mini.rect(*(outlines or {}).get(d["code"], (d["rings"][0][0][0], d["rings"][0][1][0])))
         change(src)
         with tempfile.TemporaryDirectory() as tmp:
             _, interim = build_all(Path(tmp), src, {"world", "census_districts"}, **fixes)
             rows = json.loads((interim / "_census_districts.json").read_text())["data"]["districts"]
         return {r["code"]: {**r, "people": ((r["pca"] or {}).get("total") or {}).get("TOT_P")} for r in rows}
 
-    def test_the_main_2011_district_comes_first(self):
-        d = self.districts({"541": (79.9, 81.8), "544": (81.8, 83.4)})[mini.VIZAG]
-        self.assertEqual(([p[0] for p in d["parents"]], d["method"]), (["544", "541"], "estimate"))
-
-    def test_a_half_covered_district_is_not_exact(self):
-        self.assertEqual(self.districts({"544": (82.4, 83.4)})[mini.VIZAG]["method"], "estimate")
+    def test_people_are_counted(self):
+        d = self.districts()
+        self.assertEqual({k: (r["people"], r["method"], r["people_match"]) for k, r in d.items()}, {
+            mini.KHAMMAM: (1_400_000, "estimate", "counted"), mini.BHADRADRI: (1_200_000, "estimate", "counted"),
+            mini.VIZAG: (4_200_000, "exact", "census")})
 
     def test_no_people_where_the_census_could_not_count(self):
-        d = self.districts(NO_DATA={mini.BHADRADRI})
+        d = self.districts(lambda src: layer(src, "census2011_subdistricts").update(placed=[]), NO_DATA={mini.BHADRADRI})
         self.assertEqual((d[mini.BHADRADRI]["people"], d[mini.BHADRADRI]["method"], d[mini.KHAMMAM]["people"]), (None, None, 2_600_000))
-
-    def test_an_unchanged_district_is_pinned(self):
-        d = self.districts(UNCHANGED_2011={"541": ("IN-TS", "Khammam")})
-        self.assertEqual((d[mini.KHAMMAM]["people"], d[mini.KHAMMAM]["method"], d[mini.BHADRADRI]["people"]), (2_600_000, "exact", None))
-
-    def test_a_wrong_outline_uses_the_written_shares(self):
-        d = self.districts(OUTLINE_WRONG={"541": {("IN-TS", "Khammam"): (0.25, 0.5), ("IN-TS", "Bhadradri"): (0.75, 0.5)}})
-        self.assertEqual((d[mini.KHAMMAM]["people"], d[mini.BHADRADRI]["people"]), (800_000, 1_800_000))
 
     def test_an_outline_over_two_states_is_counted_once(self):
         def one_outline(src):
@@ -472,7 +477,7 @@ class CrosswalkTest(unittest.TestCase):
                 if d["code"] != mini.KHAMMAM:
                     d.update(rings=mini.rect(80.5, 83.4), split_of="X")
 
-        d = self.districts(change=one_outline, NO_DATA={mini.BHADRADRI, mini.VIZAG})
+        d = self.districts(change=one_outline, NO_DATA={mini.BHADRADRI, mini.VIZAG}, HOME={("28", "Visakhapatnam"): ("IN-TS", "Khammam")})
         a, b = d[mini.BHADRADRI]["area_km2"], d[mini.VIZAG]["area_km2"]
         self.assertAlmostEqual(a / (a + b), 0.9 / 2.9, delta=0.02)
         self.assertAlmostEqual((a + b) / d[mini.KHAMMAM]["area_km2"], 2.9 / 0.6, delta=0.1)

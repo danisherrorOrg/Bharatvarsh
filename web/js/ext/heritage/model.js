@@ -15,13 +15,21 @@ export const siteMinRpx = (s) => {
   return s.circuits?.length ? Math.min(by, 6) : s.listed ? Math.min(by, 12) : by;
 };
 
+/** When, in what style and by whom, as Wikidata has it: "Begun or built 1631 · Mughal architecture · founded by Shah Jahan"; "" when it says nothing. */
+export function builtText(built) {
+  if (!built) return "";
+  const [when, style, by] = built, century = /^c(\d+)$/.exec(when || "");
+  const n = century && +century[1], th = n && (n % 10 === 1 && n !== 11 ? "st" : n % 10 === 2 && n !== 12 ? "nd" : n % 10 === 3 && n !== 13 ? "rd" : "th");
+  return [when && `Begun or built ${n ? `in the ${n}${th} century` : when}`, style.slice(0, 2).join(", "), by.length && `founded by ${by.slice(0, 2).join(" and ")}`]
+    .filter(Boolean).join(" · ");
+}
 export function createHeritage(data) {
   const col = Object.fromEntries((data.columns || []).map((c, k) => [c, k]));
   const kinds = data.kinds || {};
   const sites = (data.sites || []).map((r) => {
     const s = Object.fromEntries(Object.entries(col).map(([c, k]) => [c, r[k]]));
     const kind = kinds[s.kind] || { label: s.kind, group: "heritage" };
-    return { ...s, label: kind.label, group: kind.group, circuits: s.circuits || [], minRpx: siteMinRpx(s) };
+    return { ...s, built: data.built?.[s.id] || null, label: kind.label, group: kind.group, circuits: s.circuits || [], minRpx: siteMinRpx(s) };
   });
   // Drawn first: circuit members, then the rest of the pilgrimage list, then the rest, most Wikipedias first (stable).
   const rank = (s) => (s.circuits.length ? 2 : s.listed ? 1 : 0);

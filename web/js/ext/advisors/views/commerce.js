@@ -12,7 +12,7 @@ export async function mount(ctx) {
   const { app, el, link, data } = ctx;
   const infra = await app.loadData("infrastructure");
   if (!infra) {
-    el.innerHTML = `<p class="adv-empty pad">infrastructure.json is not built, so the Master of Trade has nothing to report.</p>`;
+    el.innerHTML = `<p class="cn-empty pad">infrastructure.json is not built, so the Master of Trade has nothing to report.</p>`;
     return {};
   }
   const v = infra.vintage || {};
@@ -42,7 +42,7 @@ export async function mount(ctx) {
     onHover: (x) => portHover(x ? ports.find((p) => p.key === x.row.key) : null),
     onClick: (x) => flyTo(ports.find((p) => p.key === x.row.key)),
   });
-  pBody.insertAdjacentHTML("beforeend", swatchLegend(PK) + `<p class="adv-note">The ${int(ports.length)} major-port sites, in tonnes. Private and state (non-major) ports are not in this table.</p>`);
+  pBody.insertAdjacentHTML("beforeend", swatchLegend(PK) + `<p class="cn-note">The ${int(ports.length)} major-port sites, in tonnes. Private and state (non-major) ports are not in this table.</p>`);
 
   // --- airports -------------------------------------------------------------------------------------------------
   const aBody = section(el, { title: "Airports", kicker: esc(v.airports || ""), note: esc(infra.rules?.airports || "") });
@@ -65,7 +65,7 @@ export async function mount(ctx) {
     onHover: (r) => airHover(r ? airports.find((a) => a.key === r.key) : null),
     onClick: (r) => flyTo(airports.find((a) => a.key === r.key)),
   });
-  aHost.insertAdjacentHTML("beforeend", `<p class="adv-note">Passengers (domestic and international, arriving and departing) in ${esc(topAir?.year || "the year")}; change on the year before.</p>`);
+  aHost.insertAdjacentHTML("beforeend", `<p class="cn-note">Passengers (domestic and international, arriving and departing) in ${esc(topAir?.year || "the year")}; change on the year before.</p>`);
 
   // --- on the map -----------------------------------------------------------------------------------------------
   const mBody = section(el, { title: "On the map" });
@@ -99,14 +99,14 @@ export async function mount(ctx) {
   drawSites();
 
   // --- roads and rail: the counts and rules (the map-art layers draw them; switches live in the Map menu) ---------
-  const nBody = section(el, { title: "Roads and railways", open: false });
+  const nBody = section(el, { title: "Roads and railways" });
   const nRoad = [0, 0], nRail = [0, 0];
   for (const r of infra.roads || []) nRoad[r[2]] = (nRoad[r[2]] || 0) + 1;
   for (const r of infra.rail || []) nRail[r[2]] = (nRail[r[2]] || 0) + 1;
   const toggles = (() => { try { return app.ui.mapToggles?.() || []; } catch { return []; } })();
-  nBody.innerHTML = `<p class="adv-note">${(infra.road_classes || []).map((c, i) => `<b>${esc(c.name)}</b>: ${int(nRoad[i] || 0)} hex links`).join(" · ")}<br>${(infra.rail_tiers || []).map((c, i) => `<b>${esc(c.name)}</b>: ${int(nRail[i] || 0)} hex links`).join(" · ")}</p>
-    <p class="adv-note">${esc(infra.rules?.roads || "")}</p><p class="adv-note">${esc(infra.rules?.rail || "")}</p>
-    ${toggles.length ? `<p class="adv-note">Switch the road, rail and site art on or off from the <b>Map</b> menu beside Resources.</p>` : ""}`;
+  nBody.innerHTML = `<p class="cn-note">${(infra.road_classes || []).map((c, i) => `<b>${esc(c.name)}</b>: ${int(nRoad[i] || 0)} hex links`).join(" · ")}<br>${(infra.rail_tiers || []).map((c, i) => `<b>${esc(c.name)}</b>: ${int(nRail[i] || 0)} hex links`).join(" · ")}</p>
+    <p class="cn-note">${esc(infra.rules?.roads || "")}</p><p class="cn-note">${esc(infra.rules?.rail || "")}</p>
+    ${toggles.length ? `<p class="cn-note">Switch the road, rail and site art on or off from the <b>Map</b> menu beside Resources.</p>` : ""}`;
 
   function flyTo(p) {
     if (!p) return;

@@ -1,11 +1,11 @@
-"""District names across sources, wrong 2011 outlines, unknown land as null, solar parks, mines and national parks."""
+"""District names across sources, unknown land as null, solar parks, mines and national parks."""
 
 import unittest
 from types import SimpleNamespace
 from unittest import mock
 
 from pipeline import check
-from pipeline.build import census_districts, district_names, infrastructure, resources, states, wonders
+from pipeline.build import district_names, infrastructure, resources, states, wonders
 from pipeline.sources import national_parks
 
 
@@ -34,20 +34,6 @@ class DistrictNamesTest(unittest.TestCase):
     def test_duplicate_rows_fail(self):
         with self.assertRaises(ValueError):
             district_names.match([{"state": "IN-BR", "name": "Aurangabad"}] * 2, [], {})
-
-
-class WrongOutlineTest(unittest.TestCase):
-    def test_imphal_people_stay_whole(self):
-        names = ["Imphal West", "Imphal East", "Jiribam", "Pherzawl"]
-        codes, by_code = names, {n: d(n, n, "IN-MN") for n in names}
-        shares = {"277": {"rural": {3: 1.0}, "urban": {3: 1.0}}, "278": {"rural": {0: 1.0}, "urban": {0: 1.0}}}
-        parents = {3: {"277": 1.0}, 0: {"278": 1.0}}
-        census_districts.replace_wrong_outlines(shares, parents, codes, by_code)
-        self.assertEqual(shares["277"], {"rural": {0: 1.0}, "urban": {0: 1.0}})
-        for kind in ("rural", "urban"):
-            self.assertAlmostEqual(sum(shares["278"][kind].values()), 1.0)
-        self.assertEqual(round(shares["278"]["rural"][2] * 272906 + shares["278"]["urban"][2] * 183207), 42838)
-        self.assertEqual(parents, {3: {}, 0: {}})
 
 
 class UnknownLandTest(unittest.TestCase):

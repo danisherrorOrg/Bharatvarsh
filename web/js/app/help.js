@@ -10,10 +10,13 @@ const ROWS = [
     [["Scroll", "+", "–"], "Zoom in and out"],
     [["Double-click"], "Zoom in on a spot"],
     [["Two fingers"], "Pinch to zoom, drag to pan (touch)"],
+    [["Tab", "Enter"], "With the map in focus: open what is under the cross in the middle"],
+    [["H"], "Back to the whole of India"],
     [["Minimap"], "Click or drag to jump"],
   ]],
   ["Explore", [
     [["Click city"], "Open the city screen"],
+    [["A city's five numbers"], "Farm workers, industry workers, yearly output (₹), IT and finance workers, arts and service workers. Census 2011; the output is an estimate"],
     [["Click land"], "Open that district and its state"],
     [["Click a site"], "Open its card, with links to read more"],
     [["/", `${MOD} K`], "Search every place on the map and the lenses, by old or Hindi names too"],
@@ -47,12 +50,13 @@ export function initHelp() {
     <p class="help-foot">Every number traces back to public data: open the <b>Almanac</b> for sources.
       The link in the address bar always reopens this exact view.
       Source code: <a href="https://github.com/danisherrorOrg/Bharatvarsh" target="_blank" rel="noopener">github.com/danisherrorOrg/Bharatvarsh</a> (MIT; run it with uv, see its README).
+      Something wrong? <a href="https://github.com/danisherrorOrg/Bharatvarsh/issues" target="_blank" rel="noopener">Report a problem</a>.
       Data licences: <a href="DATA-LICENCES.txt" target="_blank" rel="noopener">DATA-LICENCES.txt</a>.</p>
     <p class="help-foot"><b>Live weather and air.</b> A city's tooltip and panel, and the <b>Live now</b> lenses, show its
       weather and air now. Your browser fetches these straight from
       <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>, an outside service that sees your IP
       address. It is the only outside service the site contacts. They are model estimates, not station readings. Nothing older
-      than 2 hours is shown. Data by Open-Meteo.com and CAMS (CC BY 4.0).</p>`;
+      than 2 hours is shown. The card of a city or district also asks it for the rain of the next 7 days, a model's forecast. Data by Open-Meteo.com and CAMS (CC BY 4.0).</p>`;
 
   const close = () => {
     if (modal.hidden) return;

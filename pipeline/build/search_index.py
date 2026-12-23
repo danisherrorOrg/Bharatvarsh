@@ -4,7 +4,7 @@ The map's layer files are large (waters.json alone is 5 MB) and every layer star
 layer when it is switched on, not before. The search box still has to know their names: this file has them, with just
 enough to fly there and to say what each thing is. The browser loads it when the search box is first used.
 
-One row per thing: kind, id, name, state, size, x, y, w, h, also (docs/DATA_CONTRACTS.md, search.json). Rows of one kind
+One row per thing: kind, id, name, state, size, x, y, district, w, h, also (docs/DATA_CONTRACTS.md, search.json). Rows of one kind
 keep the order of their own file (most important first). No figure is made here: all of them are copied.
 """
 
@@ -21,9 +21,25 @@ REQUIRES = ["waters.json", "nature.json", "transport.json", "towns.json", "herit
             "infrastructure.json", "wonders.json", "resources.json"]
 PRODUCES = ["search.json"]
 
-COLUMNS = ["kind", "id", "name", "state", "size", "x", "y", "w", "h", "also"]
+COLUMNS = ["kind", "id", "name", "state", "size", "x", "y", "district", "w", "h", "also"]
 SAME_KM = 5.0  # a wonder this close to a heritage site of the same name is that site
 STRAY = 0.1  # a river piece shorter than this share of the longest river of its name is a stray side channel
+# Places whose district is well known and is not the district of the hex they lie on: (kind, name, state, district). `check`
+# fails if one is wrong. "Raigarh" is how geoBoundaries spells Raigad.
+KNOWN_DISTRICTS = [
+    ("mosque", "Jama Masjid, Fatehpur Sikri", "UP", "Agra"), ("temple", "Lotus Temple", "DL", "South East"),
+    ("fort", "Raigad Fort", "MH", "Raigarh"), ("small_port", "Hazira Port", "GJ", "Surat"), ("peak", "Anamudi", "KL", "Idukki"),
+    ("tomb", "Taj Mahal", "UP", "Agra"), ("temple", "Ajanta Caves", "MH", "Aurangabad"),
+]
+# Other names people know a place by: heritage site, town or port id → names (column `also`), from the places' own Wikipedia articles.
+OTHER_NAMES = {
+    "Q180422": "Golden Temple, Swarna Mandir, Darbar Sahib", "Q26732": "Vijayanagara, Vijayanagar", "Q88667786": "Devagiri, Deogiri",
+    1274406: "Sohra, Cherrapunjee",
+    "Q22330289": "Shravanabelagola, Sravanabelagola, Shravanabelagola Bahubali, Gomateshwara, श्रवणबेलगोला, गोमटेश्वर",
+    "Q916943": "Brihadisvara Temple, Brihadeeswara Temple, Brihadeshwara Temple, Peruvudaiyar Kovil, Big Temple, बृहदेश्वर मंदिर",
+    "Q7918143": "Lepakshi, Lepakshi Temple, लेपाक्षी", "Q3536222": "Belur, Belur Temple, बेलूर",
+    "JNPA": "JNPT, JNPA, Nhava Sheva, जेएनपीटी, न्हावा शेवा, जवाहरलाल नेहरू बंदरगाह", "w1328092584": "हजीरा, हजीरा बंदरगाह",
+}
 LAKE_KINDS = {"reservoir": "reservoir", "lake": "lake", "lagoon": "lagoon"}
 
 
@@ -38,12 +54,12 @@ def boxes(parts, unit):
     return [v * unit for v in b]
 
 
-def row(kind, id_, name, state, size, x, y, box=None, also=None):
+def row(kind, id_, name, state, size, x, y, box=None, also=None, district=None):
     """A row, without its trailing nulls. With a box, x and y are its centre and w, h its size."""
     w = h = None
     if box:
         x, y, w, h = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2, box[2] - box[0], box[3] - box[1]
-    out = [kind, id_, name, state, size, round(x, 1), round(y, 1),
+    out = [kind, id_, name, state, size, round(x, 1), round(y, 1), district,
            None if w is None else round(w, 1), None if h is None else round(h, 1), also or None]
     while out[-1] is None:
         out.pop()
@@ -63,27 +79,30 @@ def rows_of(files: dict) -> list[list]:
     for r in waters["rivers"]:
         if r["name"]:
             longest[r["name"]] = max(longest.get(r["name"], 0), r["length_km"] or 0)
+    nth: dict[str, int] = {}
     for r in waters["rivers"]:
+        if r["name"]:  # the id web/js/ext/waters/model.js gives it too: river:<name>, river:<name>:2 …
+            nth[r["name"]] = n = nth.get(r["name"], 0) + 1
         if r["name"] and (r["length_km"] or 0) >= longest[r["name"]] * STRAY:
-            out.append(row("river", None, r["name"], None, r["length_km"], 0, 0, boxes(r["parts"], u)))
+            out.append(row("river", f"river:{r['name']}" + (f":{n}" if n > 1 else ""), r["name"], None, r["length_km"], 0, 0, boxes(r["parts"], u)))
     for lk in table(waters["lakes"], waters["lake_columns"]):
         if lk["name"]:
-            out.append(row(LAKE_KINDS.get(lk["kind"], "water"), lk["id"], lk["name"], lk["state"], lk["area_km2"], 0, 0, boxes(lk["rings"], u)))
+            out.append(row(LAKE_KINDS.get(lk["kind"], "water"), lk["id"], lk["name"], lk["state"], lk["area_km2"], 0, 0, boxes(lk["rings"], u), district=lk["district"]))
     for d in waters["dams"]:
         if d["name"]:
-            out.append(row("dam", d["id"], d["name"], d["state"], d["height_m"], d["x"], d["y"]))
+            out.append(row("dam", d["id"], d["name"], d["state"], d["height_m"], d["x"], d["y"], district=d["district"]))
     seen = set()
     for c in waters.get("canals") or []:
         if c["name"] not in seen:  # a name in pieces far apart: the longest
             seen.add(c["name"])
             out.append(row("canal", None, c["name"], None, c["length_km"], 0, 0, boxes(c["parts"], u)))
     for f in waters.get("falls") or []:
-        out.append(row("waterfall", f["id"], f["name"], f["state"], f["height_m"], f["x"], f["y"]))
+        out.append(row("waterfall", f["id"], f["name"], f["state"], f["height_m"], f["x"], f["y"], district=f["district"]))
 
     for p in files["mountains"]["peaks"]:
-        out.append(row("peak", p["id"], p["name"], p["state"], p["elev_m"], p["x"], p["y"]))
+        out.append(row("peak", p["id"], p["name"], p["state"], p["elev_m"], p["x"], p["y"], district=p["district"]))
     for p in files["mountains"]["passes"]:
-        out.append(row("pass", p["id"], p["name"], p["state"], p["elev_m"], p["x"], p["y"]))
+        out.append(row("pass", p["id"], p["name"], p["state"], p["elev_m"], p["x"], p["y"], district=p["district"]))
     for r in files["mountains"]["ranges"]:
         half = r["length_km"] / 2
         out.append(row(r["kind"], None, r["name"], None, r["length_km"], 0, 0,
@@ -91,29 +110,29 @@ def rows_of(files: dict) -> list[list]:
 
     u = nature["unit"]
     for a in table(nature["areas"], nature["area_columns"]):
-        out.append(row(a["kind"], a["id"], a["name"], a["state"], a["area_km2"], 0, 0, boxes(a["rings"], u)))
+        out.append(row(a["kind"], a["id"], a["name"], a["state"], a["area_km2"], 0, 0, boxes(a["rings"], u), district=a["district"]))
     for f in table(nature["forests"], nature["forest_columns"]):
-        out.append(row("reserved_forest" if f["reserved"] else "forest", f["id"], f["name"], f["state"], f["area_km2"], 0, 0, boxes(f["rings"], u)))
+        out.append(row("reserved_forest" if f["reserved"] else "forest", f["id"], f["name"], f["state"], f["area_km2"], 0, 0, boxes(f["rings"], u), district=f["district"]))
     for z in nature["zoos"]:
-        out.append(row("city_park" if z["kind"] == "park" else z["kind"], z["id"], z["name"], z["state"], z["area_km2"], z["x"], z["y"]))
+        out.append(row("city_park" if z["kind"] == "park" else z["kind"], z["id"], z["name"], z["state"], z["area_km2"], z["x"], z["y"], district=z["district"]))
     for a in nature["animals"]:
         xs, ys = [c[0] for c in a["cells"]], [c[1] for c in a["cells"]]
         out.append(row("animal", a["id"], a["name"], None, a["areas"], 0, 0, [min(xs), min(ys), max(xs), max(ys)], f"{a['sign']} {a['scientific']}"))
 
     for s in table(transport["stations"], transport["station_columns"]):
-        out.append(row("station", s["id"], s["name"], s["state"], s["sitelinks"], s["x"], s["y"], None, s["code"]))
+        out.append(row("station", s["id"], s["name"], s["state"], s["sitelinks"], s["x"], s["y"], None, s["code"], district=s["district"]))
     for m in transport["metros"]:
         box = boxes([p for ln in m["lines"] for p in ln["parts"]], transport["unit"])
         out.append(row("metro", None, m["name"], m["state"], m["length_km"], 0, 0, box))
     for h in transport["harbours"]:
-        out.append(row({"port": "small_port", "fishing": "fishing_harbour"}.get(h["kind"], "harbour"), h["id"], h["name"], h["state"], None, h["x"], h["y"]))
+        out.append(row({"port": "small_port", "fishing": "fishing_harbour"}.get(h["kind"], "harbour"), h["id"], h["name"], h["state"], None, h["x"], h["y"], None, OTHER_NAMES.get(h["id"]), district=h["district"]))
     for t in table(files["towns"]["towns"], files["towns"]["columns"]):
-        out.append(row("town", t["id"], t["name"], t["state"], t["population"], t["x"], t["y"]))
+        out.append(row("town", t["id"], t["name"], t["state"], t["population"], t["x"], t["y"], None, OTHER_NAMES.get(t["id"]), district=t["district"]))
 
     sites = table(files["heritage"]["sites"], files["heritage"]["columns"])
     at = {}
     for s in sites:
-        out.append(row(s["kind"], s["id"], s["name"], s["state"], s["sitelinks"], s["x"], s["y"]))
+        out.append(row(s["kind"], s["id"], s["name"], s["state"], s["sitelinks"], s["x"], s["y"], None, OTHER_NAMES.get(s["id"]), district=s["district"]))
         at.setdefault(s["name"].lower(), []).append((s["x"], s["y"]))
     for c in files["heritage"]["circuits"]:
         own = [s for s in sites if c["id"] in (s["circuits"] or [])]
@@ -123,18 +142,18 @@ def rows_of(files: dict) -> list[list]:
 
     infra = files["infrastructure"]
     for p in infra["ports"]:
-        out.append(row("major_port", p["id"], p["name"], p["state"], p["tons"], p["x"], p["y"]))
+        out.append(row("major_port", p["id"], p["name"], p["state"], p["tons"], p["x"], p["y"], None, OTHER_NAMES.get(p["id"]), district=p["district"]))
     for a in infra["airports"]:
-        out.append(row("airport", a["id"], a["name"], a["state"], a["passengers"], a["x"], a["y"], None, f"{a['id']} {a['city'] or ''} airport".replace("  ", " ")))
+        out.append(row("airport", a["id"], a["name"], a["state"], a["passengers"], a["x"], a["y"], None, f"{a['id']} {a['city'] or ''} airport".replace("  ", " "), district=a["district"]))
     for x in files["wonders"]["wonders"]:
         near = at.get(x["name"].lower(), [])
         if any(math.hypot(x["x"] - a, x["y"] - b) <= SAME_KM for a, b in near):
             continue
         kind = "university" if x["kind"] == "university" else "wonder_park" if x["rule"] == "national_parks" else "world_heritage"
-        out.append(row(kind, x["id"], x["name"], x["state"], None, x["x"], x["y"], None, x["short"] if x["short"] != x["name"] else None))
+        out.append(row(kind, x["id"], x["name"], x["state"], None, x["x"], x["y"], None, x["short"] if x["short"] != x["name"] else None, district=x["district"]))
     for k, it in enumerate(files["resources"]["items"]):
         if it["name"]:
-            out.append(row(f"r:{it['type']}", k, it["name"], it["state"], it["value"], it["x"], it["y"]))
+            out.append(row(f"r:{it['type']}", k, it["name"], it["state"], it["value"], it["x"], it["y"], district=it["district"]))
     return out
 
 
@@ -157,6 +176,16 @@ def check(web_dir: Path) -> list[tuple[str, str]]:
     bad = [r[:3] for r in rows if not (7 <= len(r) <= len(COLUMNS) and isinstance(r[0], str) and r[2] and r[3] in abbrs
                                        and all(isinstance(v, (int, float)) for v in r[5:7]))]
     out = [("FAIL", f"search.json: {len(bad)} malformed rows ({bad[:3]})") if bad else ("PASS", f"search.json: {len(rows)} names well formed")]
+    # `district` is in the state, and right for places we know.
+    kd, col = COLUMNS.index("district"), {s["code"]: s["abbr"] for s in w["states"]}
+    where = lambda r: w["counties"][r[kd]] if len(r) > kd and r[kd] is not None else None  # noqa: E731
+    wrong = [r[2] for r in rows if (d_ := where(r)) and col.get(d_["state"]) != r[3]]
+    for kind, name, state, district in KNOWN_DISTRICTS:
+        hits = [where(r) for r in rows if (r[0], r[2], r[3]) == (kind, name, state)]
+        if hits and not any(h and h["name"] == district for h in hits):
+            wrong.append(f"{name} (not in {district})")
+    out.append(("FAIL", f"search.json: {len(wrong)} places with a wrong district ({wrong[:5]})") if wrong
+               else ("PASS", "search.json: every district is in its place's state, and the known places are in theirs"))
     # Every layer file here must be the one the index was made from.
     missing = [f for f in REQUIRES if not (Path(web_dir) / f).exists()]
     if missing:

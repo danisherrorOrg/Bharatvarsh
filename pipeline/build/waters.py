@@ -14,14 +14,17 @@ from pathlib import Path
 
 from ..core.paths import WEB_DATA
 from ..core.store import load_interim, load_interim_payload, write_web
-from .sites import Sites
+from .sites import Sites, district_ok
 
 REQUIRES = ["_world", "india_boundaries", "hydrolakes", "osm_rivers", "dams", "osm_canals_falls", "world.json"]
 PRODUCES = ["waters.json"]
 
 UNIT_KM = 0.05  # coordinates are whole steps of 50 m: a third of a pixel at the closest zoom
 KINDS = ("reservoir", "lake", "lagoon", "unknown")
-LAKE_COLUMNS = ["id", "name", "kind", "area_km2", "volume_mcm", "depth_m", "elev_m", "state", "x", "y", "rings"]
+# A dam on the line between two districts, which the outline puts in the wrong one: Wikidata id → district code. Mahi Bajaj Sagar is in
+# Banswara (https://en.wikipedia.org/wiki/Mahi_Bajaj_Sagar_Dam), whose outline ends some hundred metres short of it.
+DAM_DISTRICTS = {"Q15991653": "76128533B96584288929219"}
+LAKE_COLUMNS = ["id", "name", "kind", "area_km2", "volume_mcm", "depth_m", "elev_m", "state", "x", "y", "district", "rings"]
 # River ranks (as in world.json: 3 the greatest) by mapped length in km. The front end shows more ranks the closer it gets.
 RANK_BY_KM = [(1200, 3), (800, 4), (500, 5), (300, 6), (150, 7), (80, 8), (40, 9)]
 SMALLEST_RANK = 10
@@ -135,7 +138,8 @@ def build() -> None:
         if k < 0 or not packed:
             continue
         lakes.append([r["id"], r["name"], r["kind"], r["area_km2"], r["volume_mcm"], r["depth_m"],
-                      None if r["elev_m"] is None else round(r["elev_m"]), sites.abbrs[k], round(x, 1), round(y, 1), packed])
+                      None if r["elev_m"] is None else round(r["elev_m"]), sites.abbrs[k], round(x, 1), round(y, 1),
+                      sites.district_of(x, y, sites.abbrs[k]) if r["name"] else None, packed])
 
     held = {r[0]: r for r in lakes}
     dams, dam_src = [], load_interim_payload("dams")
@@ -146,7 +150,8 @@ def build() -> None:
             continue
         lake = held.get(d["lake"])
         dams.append({"id": d["id"], "name": d["name"], "x": round(x, 2), "y": round(y, 2), "state": sites.abbrs[k], "height_m": d["height_m"],
-                     "length_m": d["length_m"], "opened": d["opened"], "river": d["river"], "building": d["building"], "lake": lake and lake[0]})
+                     "length_m": d["length_m"], "opened": d["opened"], "river": d["river"], "building": d["building"], "lake": lake and lake[0],
+                     "district": sites.codes.index(DAM_DISTRICTS[d["id"]]) if DAM_DISTRICTS.get(d["id"]) in sites.codes else sites.district_of(x, y, sites.abbrs[k])})
     dams.sort(key=lambda d: (-weight(d["height_m"], held[d["lake"]][3] if d["lake"] else 0), d["id"]))
 
     rivers, lines = [], []
@@ -180,7 +185,8 @@ def build() -> None:
         k = sites.state_of(x, y)
         if k >= 0:
             falls.append({"id": f["id"], "name": f["name"], "x": round(x, 2), "y": round(y, 2), "state": sites.abbrs[k],
-                          "height_m": None if f["height_m"] is None else round(f["height_m"]), "wikidata": f["wikidata"]})
+                          "height_m": None if f["height_m"] is None else round(f["height_m"]), "wikidata": f["wikidata"],
+                          "district": sites.district_of(x, y, sites.abbrs[k])})
     falls.sort(key=lambda f: (f["height_m"] is None, -(f["height_m"] or 0), f["wikidata"] is None, f["name"], f["id"]))
 
     seas = []
@@ -235,7 +241,7 @@ def check(web_dir: Path) -> list[tuple[str, str]]:
     for r in d["lakes"]:
         get = lambda c: r[col[c]]  # noqa: B023, E731
         ok = (len(r) == len(LAKE_COLUMNS) and get("kind") in KINDS and get("state") in abbrs and (get("name") is None or get("name").strip())
-              and get("area_km2") >= 0.1 and all(get(c) is None or get(c) > 0 for c in ("volume_mcm", "depth_m"))
+              and get("area_km2") >= 0.1 and district_ok(get("district"), get("state"), w) and all(get(c) is None or get(c) > 0 for c in ("volume_mcm", "depth_m"))
               and get("rings") and all(_line_ok(a, 6, *size) for a in get("rings")))
         if not ok:
             bad.append(r[0])
@@ -251,7 +257,8 @@ def check(web_dir: Path) -> list[tuple[str, str]]:
     ids = {r[0] for r in d["lakes"]}
     bad = [m.get("id") for m in d["dams"] if not (m.get("state") in abbrs and 0 <= m["x"] <= size[0] and 0 <= m["y"] <= size[1]
            and (m["lake"] is None or m["lake"] in ids) and (m["height_m"] is None or 0 < m["height_m"] <= TALLEST_M)
-           and (m["length_m"] is None or m["length_m"] > 0) and (m["name"] or m["lake"]) and type(m["building"]) is bool)]
+           and (m["length_m"] is None or m["length_m"] > 0) and (m["name"] or m["lake"]) and type(m["building"]) is bool
+           and district_ok(m.get("district", -1), m["state"], w))]
     if len({m["id"] for m in d["dams"]}) != len(d["dams"]):
         bad.append("(ids repeat)")
     out.append(("FAIL", f"waters.json: {len(bad)} malformed dams ({bad[:5]})") if bad else ("PASS", f"waters.json: {len(d['dams'])} dams well formed"))
@@ -260,7 +267,8 @@ def check(web_dir: Path) -> list[tuple[str, str]]:
     out.append(("FAIL", f"waters.json: {len(bad)} malformed canals ({bad[:5]})") if bad
                else ("PASS", f"waters.json: {len(d.get('canals', []))} canals well formed"))
     bad = [f.get("id") for f in d.get("falls", []) if not (f.get("name") and f.get("state") in abbrs and 0 <= f["x"] <= size[0]
-           and 0 <= f["y"] <= size[1] and (f["height_m"] is None or 0 < f["height_m"] <= 1000))]
+           and 0 <= f["y"] <= size[1] and (f["height_m"] is None or 0 < f["height_m"] <= 1000)
+           and district_ok(f.get("district", -1), f["state"], w))]
     if len({f["id"] for f in d.get("falls", [])}) != len(d.get("falls", [])):
         bad.append("(ids repeat)")
     out.append(("FAIL", f"waters.json: {len(bad)} malformed waterfalls ({bad[:5]})") if bad

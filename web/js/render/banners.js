@@ -537,6 +537,9 @@ function bannerSprite(key, m, L, col, W, H, scale, flags) {
   return sp;
 }
 
+/** Drop every cached banner (their canvases may have lost their pixels: render/recover.js). */
+export const clearBannerSprites = () => sprites.clear();
+
 // --- public ---------------------------------------------------------------------------------------------------------
 
 /** Is `city` one of state.bannerFocus: true (the selected city), a city, an id, or an array / Set of those? */

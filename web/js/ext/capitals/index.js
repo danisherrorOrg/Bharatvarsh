@@ -30,7 +30,7 @@ function capitalPoints(states) {
   for (const s of states) {
     for (const c of s.capitals || []) {
       const k = `${c.name}|${c.x}|${c.y}`;
-      if (!byKey.has(k)) byKey.set(k, { name: c.name, x: c.x, y: c.y, city: c.city, main: false, of: [] });
+      if (!byKey.has(k)) byKey.set(k, { name: c.name, x: c.x, y: c.y, city: c.city, district: c.district, main: false, of: [] });
       const p = byKey.get(k);
       p.of.push({ abbr: s.abbr, state: s.name, role: c.role, note: c.note });
       if (c === s.capitals[0]) p.main = true;
@@ -99,7 +99,7 @@ export function install(app) {
     tooltip: (it) => `<b>★ ${esc(it.data.name)}</b><br>${roleText(it.data)}${
       it.data.of.filter((o) => o.note).map((o) => `<br><span class="muted">${esc(o.note)}</span>`).join("")}`,
     find: (name) => { const p = points.find((x) => x.name === name); return p ? { kind: "capital", data: p } : null; },
-    card: (it) => ({ id: it.data.name, x: it.data.x, y: it.data.y, city: it.data.city }),
+    card: (it) => ({ id: it.data.name, x: it.data.x, y: it.data.y, city: it.data.city, district: it.data.district }),
     R: w.grid.R,
   };
   app.registerStaticLayer(layer);

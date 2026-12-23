@@ -28,7 +28,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable
 
-from .paths import RAW
+from .paths import RAW, WEB_DATA
 from .store import atomic_write_text
 
 USER_AGENT = "open-data-pipeline/0.1"
@@ -105,6 +105,19 @@ def _fetch_to(url: str, tmp: Path, timeout: int, headers: dict | None, expect_bi
     return digest.hexdigest(), size
 
 
+def changed_since_release(source_id: str, rel_path: str, sha: str) -> str | None:
+    """The date web/data/sources.json (committed) says this file was fetched on, if its content was different then."""
+    try:
+        sources = json.loads((WEB_DATA / "sources.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    for s in sources:
+        for f in s.get("files") or [] if s.get("id") == source_id else []:
+            if f["file"] == rel_path and f["sha256"] != sha:
+                return f["retrieved"][:10]
+    return None
+
+
 def _download_with(
     source_id: str, url: str, rel_path: str, attempt: Callable[[Path], tuple[str, int]], *,
     force: bool, note: str = "", extra: dict | None = None,
@@ -145,6 +158,8 @@ def _download_with(
     }
     atomic_write_text(manifest_path(source_id), json.dumps(manifest, indent=2, sort_keys=True))
     print(f"      {size / 1e6:.1f} MB")
+    if then := changed_since_release(source_id, rel_path, sha):
+        print(f"    ! {source_id}/{rel_path} is not the file web/data was built from (fetched {then}): the publisher changed it")
     return dest
 
 

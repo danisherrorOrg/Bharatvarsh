@@ -1,6 +1,7 @@
 // Transport: railway stations (Wikidata), metro systems (OpenStreetMap) and the smaller ports and fishing harbours
 // (OpenStreetMap, Wikidata), drawn over the hexes. Data: transport.json, loaded after the first frame. The rail links, the
 // twelve Major Ports and the airports are ext/layers' (infrastructure.json).
+import { pick } from "../../i18n/index.js";
 import { esc, int } from "../../format.js";
 import { LABEL_FONT } from "../../world.js";
 import { PRIO, weight } from "../../render/labels.js";
@@ -43,7 +44,7 @@ function drawSign(ctx, text, x, y, size) {
 
 function stationTip(s, stateName) {
   return [`<b>${esc(s.name)}</b> ${muted(`Railway station · ${esc(s.code)}`)}`, esc(stateName || ""),
-    muted(`Has an article in ${int(s.sitelinks)} Wikipedia${s.sitelinks === 1 ? "" : "s"} · Wikidata`)].filter(Boolean).join("<br>");
+    `<span class="muted">${pick(`Has an article in ${int(s.sitelinks)} Wikipedia${s.sitelinks === 1 ? "" : "s"} · Wikidata`, `${int(s.sitelinks)} विकिपीडिया में लेख · विकिडेटा`)}</span>`].filter(Boolean).join("<br>");
 }
 
 function lineTip(l) {
@@ -145,12 +146,12 @@ export function makeTransportLayers(m, on, stateName = () => "") {
     },
     tooltip: (it) => stationTip(it.data, stateName(it.data.state)),
     find: (id) => { const s = m()?.stations.find((x) => x.id === id); return s ? { kind: "station", data: s } : null; },
-    card: (it) => ({ id: it.data.id, x: it.data.x, y: it.data.y, wikidata: it.data.id, wikipedia: true }), // rules in transport.json
+    card: (it) => ({ id: it.data.id, x: it.data.x, y: it.data.y, district: it.data.district, wikidata: it.data.id, wikipedia: true }), // rules in transport.json
     R: 16,
   };
 
   const harbours = {
-    id: "harbours", z: 65, minRpx: 7, // beside the Major Ports
+    id: "harbours", z: 65, minRpx: 7, noLens: true, // beside the Major Ports
     visible: () => !!on.harbours && !!m(), sig,
     draw(ctx, vp, w, o) {
       if (o.lens) return;
@@ -177,7 +178,7 @@ export function makeTransportLayers(m, on, stateName = () => "") {
     },
     tooltip: (it) => harbourTip(it.data, stateName(it.data.state)),
     find: (id) => { const h = m()?.harbours.find((x) => x.id === id); return h ? { kind: "harbour", data: h } : null; },
-    card: (it) => ({ id: it.data.id, x: it.data.x, y: it.data.y, wikidata: it.data.id.startsWith("Q") ? it.data.id : it.data.wikidata }),
+    card: (it) => ({ id: it.data.id, x: it.data.x, y: it.data.y, district: it.data.district, wikidata: it.data.id.startsWith("Q") ? it.data.id : it.data.wikidata }),
     R: 16,
   };
   return [metro, stations, harbours];

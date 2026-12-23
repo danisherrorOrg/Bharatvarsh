@@ -15,7 +15,7 @@ export function mount(ctx) {
   const owner = w.raw.owner;
   const { states } = data.levels;
   if (!P) {
-    el.innerHTML = `<p class="adv-empty pad">world.json has no land-cover shares.</p>`;
+    el.innerHTML = `<p class="cn-empty pad">world.json has no land-cover shares.</p>`;
     return {};
   }
 
@@ -40,7 +40,7 @@ export function mount(ctx) {
   const other = Math.max(0, 1 - LAND_KEYS.reduce((a, k) => a + share[k], 0));
 
   el.insertAdjacentHTML("beforeend", tiles([
-    { label: "Forest", value: pct(share.forest, 0), sub: "of the land", color: LAND_COLOR.forest },
+    { label: "Tree cover", value: pct(share.forest, 0), sub: "of the land", color: LAND_COLOR.forest },
     { label: "Farmland", value: pct(share.crop, 0), sub: "cropland", color: LAND_COLOR.crop },
     { label: "Built-up", value: pct(share.developed, 1), sub: "developed land", color: LAND_COLOR.developed },
   ]));
@@ -56,11 +56,11 @@ export function mount(ctx) {
     onClick: (p) => pin(p.key === "other" || pinned === p.key ? null : p.key),
   });
   const pinInfo = document.createElement("div");
-  pinInfo.className = "adv-brushinfo";
+  pinInfo.className = "cn-brushinfo";
   cBody.appendChild(pinInfo);
   const lensRow = document.createElement("div");
-  lensRow.className = "adv-row";
-  for (const [id, label] of [["forest", "Forest lens"], ["farmland", "Farmland lens"], ["developed", "Built-up lens"]]) {
+  lensRow.className = "cn-row";
+  for (const [id, label] of [["forest", "Tree cover lens"], ["farmland", "Farmland lens"], ["developed", "Built-up lens"]]) {
     const b = lensButton(app, id, label);
     if (b) lensRow.appendChild(b);
   }
@@ -73,7 +73,7 @@ export function mount(ctx) {
     const n = dominant.get(k).length;
     const lens = LENS_OF[k] && app.lensById.get(LENS_OF[k]);
     pinInfo.innerHTML = `<b>${esc(LAND_LABEL[k])}</b> is the largest cover on <b>${int(n)}</b> hexes (${pct(n / cells, 0)} of the land hexes) and covers ${pct(share[k])} of all land.
-      ${lens ? `<button type="button" class="adv-mini" data-lens="${lens.id}">Show the ${esc(lens.name)} lens</button>` : ""}${frameBtn()}<button type="button" class="adv-mini" data-clear>Clear</button>`;
+      ${lens ? `<button type="button" class="cn-mini" data-lens="${lens.id}">Show the ${esc(lens.name)} lens</button>` : ""}${frameBtn()}<button type="button" class="cn-mini" data-clear>Clear</button>`;
   }
   pinInfo.addEventListener("click", (e) => {
     if (e.target.closest("[data-clear]")) pin(null);
@@ -84,7 +84,7 @@ export function mount(ctx) {
   // --- per state ------------------------------------------------------------------------------------------------
   const sBody = section(el, { title: "The states' make-up", note: "Each state or UT's land by cover type. Sort by any cover; hover a state to outline it, click to open it." });
   const stRows = states.rows.filter((r) => LAND_KEYS.some((k) => fin(r.v[`land_${k}`])));
-  const comp = (r) => `<span class="adv-minibar">${LAND_KEYS.map((k) => {
+  const comp = (r) => `<span class="cn-minibar">${LAND_KEYS.map((k) => {
     const v = r.v[`land_${k}`];
     return fin(v) && v > 0 ? `<i style="width:${(v * 100).toFixed(2)}%;background:${LAND_COLOR[k]}" title="${esc(`${LAND_LABEL[k]} ${pct(v)}`)}"></i>` : "";
   }).join("")}</span>`;
@@ -97,7 +97,7 @@ export function mount(ctx) {
     { key: "dom", label: "Largest", align: "l", width: "minmax(0,.9fr)", value: (r) => LAND_LABEL[domOf(r)], text: (r) => LAND_LABEL[domOf(r)] },
   ];
   const sortSeg = document.createElement("div");
-  sortSeg.className = "adv-row";
+  sortSeg.className = "cn-row";
   sBody.appendChild(sortSeg);
   segmented(sortSeg, {
     label: "Sort by", value: sortKey,
@@ -154,7 +154,7 @@ export function mount(ctx) {
       onHover: (r) => link.hover(r ? rowsHighlight(lv, [r.row]) : null),
       onClick: (r) => lv.focus(r.row),
     });
-    if (fLevel === "cities") fHost.insertAdjacentHTML("beforeend", `<p class="adv-note">Cities of 1 lakh+ people. Their farm workers are few: this shows towns that still have fields.</p>`);
+    if (fLevel === "cities") fHost.insertAdjacentHTML("beforeend", `<p class="cn-note">Cities of 1 lakh+ people. Their farm workers are few: this shows towns that still have fields.</p>`);
   }
   drawFood();
 

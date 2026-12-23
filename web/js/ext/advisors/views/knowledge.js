@@ -28,7 +28,7 @@ export async function mount(ctx) {
 
   // --- the map: literacy by default, or the Science yield's share by city ---------------------------------------
   const mapRow = document.createElement("div");
-  mapRow.className = "adv-sec adv-mapsec";
+  mapRow.className = "cn-sec cn-mapsec";
   el.appendChild(mapRow);
   const picker = mapPicker(ctx, mapRow, {
     value: "literacy",
@@ -115,7 +115,7 @@ export async function mount(ctx) {
   cBody.appendChild(cHost);
   function drawCities() {
     const m = MODES[mode];
-    cHost.innerHTML = `<p class="adv-note">${esc(m.note)}${m.min ? ` Cities of ${count3(m.min)}+ people.` : ""}</p>`;
+    cHost.innerHTML = `<p class="cn-note">${esc(m.note)}${m.min ? ` Cities of ${count3(m.min)}+ people.` : ""}</p>`;
     barList(cHost, {
       rank: true, ariaLabel: m.label,
       rows: topBy(cities.rows, m.f, { n: 12, min: m.min }).map((x) => ({ key: x.r.key, label: x.r.name, sub: [x.r.sub, m.sub(x.r)].filter(Boolean).join(" · "), value: x.v, text: m.text(x.v), color: sci?.color, row: x.r })),
@@ -125,7 +125,7 @@ export async function mount(ctx) {
     if (mode !== "graduates") {
       const b = document.createElement("button");
       b.type = "button";
-      b.className = "adv-mini";
+      b.className = "cn-mini";
       b.textContent = "Colour the map by science jobs";
       b.addEventListener("click", () => picker.set("science"));
       cHost.appendChild(b);

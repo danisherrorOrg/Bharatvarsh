@@ -40,7 +40,7 @@ export function createLinker(app) {
     }
     const target = { box: want, label: hov.label || "" };
     if (!beacon) {
-      const ov = { id: "adv-hover-beacon", z: 120, space: "screen", draw: (ctx) => drawBeacon(ctx, beacon?.target) };
+      const ov = { id: "cn-hover-beacon", z: 120, space: "screen", draw: (ctx) => drawBeacon(ctx, beacon?.target) };
       beacon = { off: app.registerOverlay(ov), target };
       restartPulse();
     } else beacon.target = target;
@@ -274,14 +274,14 @@ export function createBubbles(app, id, opts = {}) {
 /** A floating tooltip on the map for the dashboards' own marks (hides the core cell tooltip while shown). */
 export function createMapTip() {
   const tip = document.createElement("div");
-  tip.className = "adv-maptip";
+  tip.className = "cn-maptip";
   tip.hidden = true;
   document.body.appendChild(tip);
   return {
     show(x, y, html) {
       tip.innerHTML = html;
       tip.hidden = false;
-      document.body.classList.add("adv-tip-on");
+      document.body.classList.add("cn-tip-on");
       const r = tip.getBoundingClientRect();
       const left = Math.min(innerWidth - r.width - 8, x + 14);
       const top = y + 16 + r.height > innerHeight ? y - r.height - 12 : y + 16;
@@ -291,8 +291,8 @@ export function createMapTip() {
     hide() {
       if (tip.hidden) return;
       tip.hidden = true;
-      document.body.classList.remove("adv-tip-on");
+      document.body.classList.remove("cn-tip-on");
     },
-    destroy() { tip.remove(); document.body.classList.remove("adv-tip-on"); },
+    destroy() { tip.remove(); document.body.classList.remove("cn-tip-on"); },
   };
 }

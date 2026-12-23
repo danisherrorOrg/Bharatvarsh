@@ -24,7 +24,7 @@ None of these publishers endorses Bharatvarsh.
                        2026). A few waterfall heights are from Wikidata (CC0).
    [osm_transport]     Metro lines and stations, ports and harbours: (c) OpenStreetMap contributors (Geofabrik's India
                        snapshot of 21 December 2026). https://www.openstreetmap.org/copyright
-   [cru_ts_rain]       Yearly rainfall 1901-2025 (the Droughts lens): CRU TS 4.10, Climatic Research Unit, University of East
+   [cru_ts_rain]       Yearly rainfall and temperature 1901-2025: CRU TS 4.10, Climatic Research Unit, University of East
                        Anglia; Harris, I., Osborn, T.J., Jones, P. and Lister, D. (2020), Version 4 of the CRU TS monthly
                        high-resolution gridded multivariate climate dataset, Scientific Data 7: 109. (ODbL)
    [cru_cl2]           Climate: CRU CL 2.0, Climatic Research Unit, University of East Anglia; New, M., Lister, D., Hulme, M.
@@ -38,9 +38,11 @@ None of these publishers endorses Bharatvarsh.
      * cities.json          the districts of each city ("counties")
      * states.json          which districts each state's figures are summed from
      * lenses.json          which districts each hex value is averaged from, and the climate lenses (rainfall, monsoon,
-                            temperature, hottest, coldest)
+                            temperature, hottest, coldest, and those of 1991-2020 and the change)
      * resources.json, wonders.json
                             the district of each site ("county")
+     * search.json          the positions, names and outlines of the rivers, lakes, dams, canals, waterfalls, protected areas,
+                            forests, zoos, gardens, parks, stations, ports and harbours above, and the district of each place
      * infrastructure.json  the district of each port and airport ("county"), and the National Highway numbers of road links
      * waters.json          the rivers, the lakes with a negative id, the names of lakes, the dams whose id starts with "osm",
                             the canals and the waterfalls
@@ -68,7 +70,7 @@ None of these publishers endorses Bharatvarsh.
    [india_boundaries]         States and union territories: geoBoundaries gbOpen IND ADM1, from DataMeet India.
                               CC BY 2.5 India.
    [datameet_districts_2011]  Districts of the 2011 census: DataMeet India community. CC BY 2.5 India.
-                              Used to share 2011 figures out over today's districts; never drawn.
+                              Not used in the map now; never drawn.
    [worldcover]               Land cover. CC BY 4.0. (c) ESA WorldCover project 2021 / Contains modified Copernicus
                               Sentinel data (2021) processed by ESA WorldCover consortium.
                               Zanaga, D. et al. (2022), doi:10.5281/zenodo.7254221. Changed: resampled and grouped by hex.
@@ -83,6 +85,13 @@ None of these publishers endorses Bharatvarsh.
    [nfhs5_districts]          CSV conversion of the NFHS-5 fact sheets: phase 1 by Pratap Vardhan, CC BY 4.0
                               (https://github.com/pratapvardhan/NFHS-5); phase 2 and the joined file by Sai Siddhardha
                               Kalla (https://github.com/SaiSiddhardhaKalla/NFHS), who states no licence.
+                              The states' own figures (states.json): NFHS-5-States.csv by Pratap Vardhan and Bhanu K, "Dataset for
+                              NFHS-5", CC BY 4.0, doi:10.7910/DVN/42WNZF. Changed: four indicators kept, percentages as shares.
+   [census2011_subdistricts]  Which district each 2011 sub-district is in now: "LGD Codes", Local Government Directory, as
+                              republished by India Data Portal under the Open Data Commons Attribution License 1.0
+                              (https://ckandev.indiadataportal.com/dataset/a7419751-ac37-46ad-b938-638cda7b7b60).
+                              Changed: used to add up the Census of India's sub-district counts (section 5) by district; 49
+                              sub-districts placed by hand.
    [des_apy]                  Crop areas by district: Directorate of Economics & Statistics, Ministry of Agriculture &
                               Farmers Welfare, as republished by India Data Portal
                               (https://ckan.indiadataportal.com/dataset/area-production-yield-apy) under the Open Data
@@ -165,7 +174,7 @@ None of these publishers endorses Bharatvarsh.
    Some of these publications do not name a licence themselves; check with the publisher before relying on that.
 
    [census2011_pca], [census2011_a02], [census2011_b04], [census2011_c01], [census2011_c16], [census2011_hl],
-   [census2011_cities]
+   [census2011_cities], [census2011_subdistricts]
                              Census of India 2011, Office of the Registrar General & Census Commissioner, India.
                              https://censusindia.gov.in/
    [nfhs5_districts]         National Family Health Survey (NFHS-5), 2019-21, IIPS and Ministry of Health and Family Welfare.
@@ -178,12 +187,19 @@ None of these publishers endorses Bharatvarsh.
    [mopsw_ports]             Cargo handled at Major Ports 2024-25, Ministry of Ports, Shipping and Waterways.
    [aai_airports]            Traffic news, Annexure III-C, 2024-25, Airports Authority of India.
    [nirf]                    India Rankings 2025, National Institutional Ranking Framework, Ministry of Education.
+   [lgd]                     Local Government Directory, Ministry of Panchayati Raj: district codes (counties.json "lgd"),
+                             and the district of each sub-district (census2011_subdistricts).
+                             Copy republished by India Data Portal under the Open Data Commons Attribution License 1.0,
+                             https://opendatacommons.org/licenses/by/1-0/
    [national_parks]          National Parks of India (February 2025), Wildlife Institute of India.
 
    Not under GODL-India, but under the Reserve Bank's own terms (https://www.rbi.org.in/Scripts/Disclaimer.aspx: material
    may be reproduced accurately and without modification, acknowledging RBI as the source):
    [rbi_gsdp]                Source: Reserve Bank of India, Handbook of Statistics on Indian States 2025-26; figures from the
                              National Statistics Office, Ministry of Statistics and Programme Implementation (MoSPI).
+                             The figures of the states in states.json and nation.json are RBI's, as printed. The GDP of a
+                             district or city is not RBI's: it is our estimate, the state's GDP shared out by people or jobs,
+                             and is marked ≈ on the site. Quote it as this project's, never as the Reserve Bank's.
 
    Figures for today's districts, and district and city GDP, are this project's estimates from these tables, not the publishers' own.
 
@@ -204,6 +220,7 @@ None of these publishers endorses Bharatvarsh.
    [aai_airports]      Airport positions: OurAirports, https://ourairports.com/data/
    [metal_mines]       Some mine positions: Mineral Resources Data System, U.S. Geological Survey.
    [dams]              Most dams, with their heights: Wikidata (CC0). The rest are OpenStreetMap's (ODbL, section 1).
+   [wikidata_hindi_names] Hindi names of districts, towns, rivers and sites: Wikidata (CC0).
    [wikidata_mountains] Peaks and mountain passes, with their heights: Wikidata (CC0).
    [wikidata_heritage] Temples, mosques, gurdwaras, churches, forts, palaces and ASI-protected monuments, with their
                        positions, kinds and ASI numbers: Wikidata (CC0). The members of the pilgrimage circuits were

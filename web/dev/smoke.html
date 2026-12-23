@@ -1,0 +1,5 @@
+<!doctype html>
+<!-- Smoke tests of the whole page, in a browser: tests/test_browser.py opens this in headless Chrome and reads #out. To watch them,
+     run `uv run python -m pipeline serve` and open /dev/smoke.html (?site=/other/index.html tests another copy of the site). -->
+<html lang="en"><head><meta charset="utf-8"><title>Smoke tests</title></head>
+<body><pre id="out">running</pre><div id="frames"></div><script type="module" src="smoke.js"></script></body></html>

@@ -123,9 +123,9 @@ export function showPanel(spec) {
   panel.setAttribute("aria-label", `${spec.kind === "state" ? "State" : "City"}: ${spec.title}`);
   panel.innerHTML = `
     <div class="sheet-grip" aria-hidden="true"></div>
+    <div class="cp-bar"><span class="cp-bar-name" aria-hidden="true">${esc(spec.title)}</span><button class="icon-btn cp-close" aria-label="Close panel (Esc)">${icon("close", "✕", { size: 13 })}</button></div>
     <div class="cp-head">
       <div class="stripe" style="background:${spec.stripe}"></div>
-      <button class="icon-btn cp-close" aria-label="Close panel (Esc)" title="Close (Esc)">${icon("close", "✕", { size: 13 })}</button>
       <div class="cp-kind">${esc(spec.kindLabel || (spec.kind === "state" ? "State" : "City"))}</div>
       <h2 class="cp-name">${spec.titleHtml ?? esc(spec.title)}</h2>
       ${spec.sub ? `<div class="cp-full">${spec.sub}</div>` : ""}
@@ -133,8 +133,12 @@ export function showPanel(spec) {
     </div>
     ${spec.sections.filter(Boolean).map((s) => `<section class="cp-section"><h3>${s.title}</h3>${s.html}</section>`).join("")}
     <div class="cp-foot">${spec.foot || ""} <a href="#" data-pedia>Almanac ›</a></div>`;
+  if (panel.hidden) opener = document.activeElement;
   panel.hidden = false;
   panel.scrollTop = 0;
+  // Scrolled, the bar with the close button gets a ground and the name, so it covers no figure.
+  panel.onscroll = () => panel.classList.toggle("scrolled", panel.scrollTop > 30);
+  panel.classList.remove("scrolled");
   panel.classList.remove("dragging-sheet");
   panel.style.transform = "";
   document.body.classList.add("panel-open");
@@ -146,12 +150,22 @@ export function showPanel(spec) {
   spec.wire?.(panel);
 }
 
+let opener = null; // what had the focus when the panel opened
+
 export function hidePanel() {
   const panel = panelEl();
+  const had = panel.contains(document.activeElement);
   panel.hidden = true;
   panel.innerHTML = "";
   delete panel.dataset.kind;
   document.body.classList.remove("panel-open");
+  if (had) refocus(opener);
+}
+
+/** Focus goes back to what opened a closed card, or else to the map: never to nothing. */
+export function refocus(el) {
+  const back = el && el !== document.body && document.contains(el) && el.getClientRects().length ? el : document.getElementById("map");
+  back?.focus({ preventScroll: true });
 }
 
 // Bottom-sheet swipe-down to close (mobile). Installed once.

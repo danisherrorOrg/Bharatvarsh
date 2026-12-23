@@ -1040,98 +1040,246 @@ number does not mean, live weather with its time and source, and old city names 
 
 **Wrong or broken: fix first**
 
-- [ ] **Wrong district on place cards [C]** (historian, bank clerk, shop owner, nurse). The card and the search list take the district of the 32 km hex
+- [x] **Wrong district on place cards [C]** (historian, bank clerk, shop owner, nurse). The card and the search list take the district of the 32 km hex
       (`openDistrict.at` and `districtAt` in `web/js/main.js`), not of the place. Measured against the geoBoundaries outlines: about 1,455 of
       7,625 heritage sites (19%) name the wrong district, 299 of them one in another state. Fatehpur Sikri → Bharatpur, Lotus Temple → Gautam Buddha
       Nagar, Raigad Fort → Pune. Stations, ports and peaks use the same lookup (Hazira Port → Navsari, Anamudi → Coimbatore). Work out the district in the
       pipeline from the coordinates and store it with the place; add a `check` for some known places.
-- [ ] **Advisor lists are blank in some browsers [C]** (minister, shop owner). In Chrome on this Mac `.adv-bar` and `.adv-link` are `display: none`, so "What India
+      Done 2026-12-22: `Sites.district_of` (`pipeline/build/sites.py`) finds the geoBoundaries outline a place lies in (or the nearest within
+      10 km, in its own state); every layer file and `search.json` stores it, and the card and the search list read it. 1,783 of 7,963 heritage
+      sites had named another district. Known places are checked in `search_index.py`.
+      Retest 2026-12-23: Mahi Bajaj Sagar Dam stood in Pratapgarh; it is in Banswara now (`DAM_DISTRICTS` in `pipeline/build/waters.py`), and the Jain
+      temple of Kohima in Kohima.
+- [x] **Advisor lists are blank in some browsers [C]** (minister, shop owner). In Chrome on this Mac `.adv-bar` and `.adv-link` are `display: none`, so "What India
       does", "What a home has", "Income by state" and others are only headings. A test element named `adv-banner` is hidden too and one named
       `zzz-banner` is not, so it is almost surely an ad blocker's rule. Rename the `adv-` classes, and test with a blocker on.
-- [ ] **Hindi search [C for सूखा]** (farmer). विदिशा, बेतवा, सोयाबीन and बारिश find nothing, nor do गेहूं, सूखा and वर्षा, which are names of lenses in the Hindi menu.
+      Done 2026-12-22: the classes are `cn-` now. With the blocker of this Mac's Chrome acting on the live site, a test element of each old name
+      is hidden there and one of each new name is not.
+- [x] **Hindi search [C for सूखा]** (farmer). विदिशा, बेतवा, सोयाबीन and बारिश find nothing, nor do गेहूं, सूखा and वर्षा, which are names of lenses in the Hindi menu.
       `app/search.js` looks only in `names.hi.js`. Add the Hindi lens names, crops and all districts, and turn the "Nothing here matches" text into Hindi.
-- [ ] **Drought lens [C]** (scientist). It shows 1 dry year in 1976–2025 at Latur and Nanded, but 7 at Pune and Raigad. The CRU grid has Latur only 8% and 13% below
+      Done 2026-12-23: `names_hi.json` (new builder and source, Wikidata labels, CC0) has Hindi names for 734 of 736 districts, 442 of 468 cities, 295
+      rivers and 7,884 places; lens and crop words and the "nothing matches" text are Hindi too. Loaded only when someone types Hindi or uses the
+      Hindi interface. Seen in Chrome: विदिशा gives the town, the district and the station.
+      Retest 2026-12-23: old and variant names were missing (इलाहाबाद, होशंगाबाद, बनारस, इन्दौर, मुम्बई, हजीरा); added in `web/js/app/aliases.js`.
+- [x] **Drought lens [C]** (scientist). It shows 1 dry year in 1976–2025 at Latur and Nanded, but 7 at Pune and Raigad. The CRU grid has Latur only 8% and 13% below
       normal in 2014 and 2015, while the 2015 Marathwada drought is well documented (https://eprints.iisc.ac.in/55334), with the region 47% short of
       rain by mid-August (https://indiaenvironmentportal.org.in/news-clippings/rains-elusive-marathwada-stares-at-grave-farm-crisis).
       Compare with IMD's gridded rainfall (check its licence); until then hide the lens or say this in its note. Also check whether
       IMD's 25% line is meant for the season and not the whole year.
-- [ ] **Built lens file is older than the code [C].** The drought note about Goa is in `pipeline/build/lenses.py` but not in `web/data/lenses.json`, so it is not on the
+      Done 2026-12-23: the lens is hidden (`HIDDEN` in `pipeline/build/lenses.py`; 46 lenses are left). Compared cell by cell with the India
+      Meteorological Department's own 1° rainfall, CRU smooths the dry years away: Latur 1 against 9, Nanded 1 against 10, Beed 3 against 10, over all
+      cells 3.6 against 10.6 on average. IMD's data would be right, but its page (https://www.imdpune.gov.in/cmpg/Griddata/Rainfall_1_NetCDF.html)
+      gives no open licence, so it is not used. Owner: ask IMD for permission if the lens should come back.
+      Retest 2026-12-23: a search for "drought" or सूखा and an old `#lens=drought` link now say why the lens is gone.
+- [x] **Built lens file is older than the code [C].** The drought note about Goa is in `pipeline/build/lenses.py` but not in `web/data/lenses.json`, so it is not on the
       site either. A rebuild adds it, and also changes values in the four rainfall and temperature lenses: look at why. Make `check` fail on a stale file.
-- [ ] **Faith and kind of heritage sites [C]** (historian). Ajanta is a Hindu "Temple", Badami is "Jain temple" (mostly Hindu caves), and 56 sites with "Jain" in
+      Done 2026-12-23: `pipeline build` writes a hash of each builder's code to `pipeline/build/stamps.json`, and `check` fails with the command to
+      run when a `web/data` file was made by older code. A rebuild changed only the drought note: the reported change in the four rainfall and
+      temperature lenses did not reproduce.
+- [x] **Faith and kind of heritage sites [C]** (historian). Ajanta is a Hindu "Temple", Badami is "Jain temple" (mostly Hindu caves), and 56 sites with "Jain" in
       their name count as Hindu. Sanchi, Karla, Bhaja and Kanheri are plain "Monument". Correct the best known by hand, and use the name as a hint.
-- [ ] **Old card stays after a new search [C in the code]** (farmer, scientist, bank clerk, nurse). Picking a river or a power plant moves the map, but the last place's card
+      Done 2026-12-23: 170 sites have another kind now. `data/manual/heritage/corrections.csv` sets the best known by hand, each with its source
+      (Ajanta, Sanchi, Karla, Bhaja and Kanheri are Buddhist; Badami, Ellora and five others are the new kind "Site of several faiths"), and a temple
+      or monument with "Jain" or "Buddhist" in its name takes that kind.
+      Retest 2026-12-23: the two Gommateshwara statues and Adinatha Basti are Jain now, Deekshabhoomi is Buddhist; Kumbhalgarh is dated 1458.
+- [x] **Old card stays after a new search [C in the code]** (farmer, scientist, bank clerk, nurse). Picking a river or a power plant moves the map, but the last place's card
       stays open; with a city panel open, a station's card does not show. `onPick` in `main.js` should close what is open first.
-- [ ] **Downloaded image of a category lens [C in the code]** (teacher). Main crop gets a blended colour bar, "≤ Rice … ≥ Other crops". Draw the named swatches (`app/share.js`).
-- [ ] **Downloaded image names the wrong sources [C in the code]** (teacher). `CREDIT` in `app/share.js` is one fixed line, so rainfall does not credit CRU nor crops
+      Done 2026-12-23: `onPick` closes the card or panel first. Seen in Chrome: Mumbai, then New Delhi station, the Betwa, the Taj Mahal and Kochi
+      Refinery, each alone.
+      Retest 2026-12-23: steel and power plants and rivers now open a card of their own from the search.
+- [x] **Downloaded image of a category lens [C in the code]** (teacher). Main crop gets a blended colour bar, "≤ Rice … ≥ Other crops". Draw the named swatches (`app/share.js`).
+      Done 2026-12-23: the image has a box of named swatches (seen for crops and languages).
+      Retest 2026-12-23: the picture lacked the legend's patterns, ignored Clean map and named only the state of a district; all three fixed.
+- [x] **Downloaded image names the wrong sources [C in the code]** (teacher). `CREDIT` in `app/share.js` is one fixed line, so rainfall does not credit CRU nor crops
       the Ministry of Agriculture. Take it from the lens's own source.
-- [ ] **A failed download is silent [C in the code]** (both software engineers). `loadJSON(…, optional)` turns every error into `null` and the layer stays empty until a reload.
+      Done 2026-12-23: each lens source has its own credit line, and a test fails when a lens has none.
+- [x] **A failed download is silent [C in the code]** (both software engineers). `loadJSON(…, optional)` turns every error into `null` and the layer stays empty until a reload.
       Show "Could not load, retry"; treat only a 404 as missing.
-- [ ] **Invisible sites react to the mouse [C in the code]** (senior engineer). Under a lens `heritage` draws nothing, but `hit()` still answers. Check capitals, mountains and transport too.
-- [ ] **Second live lens can fail [C in the code]** (principal engineer). One lens asks for 468 cities and the limit is 500 calls a minute, so opening the other within
+      Done 2026-12-23: only a 404 counts as missing. Anything else shows "Could not load …" with Retry, and the layer appears when it works (seen with
+      a blocked request).
+      Retest 2026-12-23: the messages gave file names; they are in plain words now, also when the map itself cannot load, and weather has a Retry too
+      (all in `web/dev/smoke.js`).
+- [x] **Invisible sites react to the mouse [C in the code]** (senior engineer). Under a lens `heritage` draws nothing, but `hit()` still answers. Check capitals, mountains and transport too.
+      Done 2026-12-23: `heritage`, peaks, harbours and wildlife have the flag `noLens` and are skipped under a lens. Capitals draw their stars under a
+      lens, so they still answer.
+- [x] **Second live lens can fail [C in the code]** (principal engineer). One lens asks for 468 cities and the limit is 500 calls a minute, so opening the other within
       a minute marks its cities as failed for 10 minutes. Wait and go on instead (`ext/live`).
-- [ ] **Quiz:** it stays zoomed in after an answer, so the next place can be off screen (teacher, student). It also opens behind an open advisor on a
+      Done 2026-12-23: requests wait for the minute's allowance and then go on (unit test with a fake clock).
+- [x] **Quiz:** it stays zoomed in after an answer, so the next place can be off screen (teacher, student). It also opens behind an open advisor on a
       phone, and stays up when a shared link is opened. Go back to all of India for each question.
-- [ ] **State filters** (master's student, minister, shop owner). In the Explorer "Bihar" finds nothing, only "BR" does. In Prosperity "Rajasthan" finds nothing, and "RJ" also finds
+      Done 2026-12-23: every question about a state or city starts from all of India (a district's from its state); the quiz closes an open advisor,
+      and a link opened during it ends it. Seen in Chrome.
+      Retest 2026-12-23: the river quiz outlined far-away rivers of the same name (another Kaveri near Gujarat); fixed (`bigRivers`).
+- [x] **State filters** (master's student, minister, shop owner). In the Explorer "Bihar" finds nothing, only "BR" does. In Prosperity "Rajasthan" finds nothing, and "RJ" also finds
       Darjiling. Accept names, or offer a list.
-- [ ] **Smaller faults:**
-      - [ ] Wiki markup in a station's name: "Godavari railway station ([[Rajamahendravaram]]) Rajahmundry)" [C].
-      - [ ] West Jaintia Hills is 0% urban and East Jaintia Hills 12.4% [C]; Jowai town should be in the west.
-      - [ ] Density legend: the last two labels overlap at 1414 px.
-      - [ ] Explorer's column chooser: Escape closes the whole advisor, and a click elsewhere does not close the chooser.
-      - [ ] In a peak's 3D view, Escape closes the card behind it first.
-      - [ ] The PIB link in Prosperity is dark blue on dark blue, and long source lines are cut off.
-      - [ ] Phones: an open site card covers the Map menu; "Population" overlaps "Literacy" in City View > Compare.
-      - [ ] README: the Almanac does not list checksums; it says 46 sources, `sources.json` has 49; the package does not have "the source inside".
+      Done 2026-12-23: filters and table searches read a state by its code or its name, and the Explorer offers a list of states. "RJ" gives
+      Rajasthan's 33 districts only. Seen in Chrome.
+      Retest 2026-12-23: the table's own search takes the present names too (Prayagraj, Ballari, Gurugram, Bengaluru).
+- [x] **Smaller faults:**
+      Done 2026-12-23: all eight, below.
+      - [x] Wiki markup in a station's name: "Godavari railway station ([[Rajamahendravaram]]) Rajahmundry)" [C].
+            Done 2026-12-23: four station names cleaned in `pipeline/sources/transport.py`.
+      - [x] West Jaintia Hills is 0% urban and East Jaintia Hills 12.4% [C]; Jowai town should be in the west.
+            Done 2026-12-23: Jowai was in the right place, but the crosswalk shares out a split district's townspeople by built-up land and saw none
+            there. A new district with no urban people but a GeoNames town of 15,000 or more in it now gets the town's people (`place_towns`): seven
+            districts, among them Sipahijula, Unokoti and Kondagaon. West Jaintia Hills is 14.6% urban, East 0%. (10.4% since the people
+            are counted from the sub-districts.)
+      - [x] Density legend: the last two labels overlap at 1414 px.
+            Done 2026-12-23: labels that would touch are left out (the ends always stay).
+      - [x] Explorer's column chooser: Escape closes the whole advisor, and a click elsewhere does not close the chooser.
+            Done 2026-12-23: both close only the chooser.
+      - [x] In a peak's 3D view, Escape closes the card behind it first.
+            Done 2026-12-23: Escape closes the 3D view and leaves the card open.
+      - [x] The PIB link in Prosperity is dark blue on dark blue, and long source lines are cut off.
+            Done 2026-12-23: links in the advisors are gold and long source lines wrap.
+      - [x] Phones: an open site card covers the Map menu; "Population" overlaps "Literacy" in City View > Compare.
+            Done 2026-12-23: the card steps aside while the Map menu or the lens picker is open; the column headings fit (both seen at 375 px).
+      - [x] README: the Almanac does not list checksums; it says 46 sources, `sources.json` has 49; the package does not have "the source inside".
+            Done 2026-12-23: the Almanac lists each file's SHA-256; the README says 50 sources (a test compares it with `sources.json`) and that the
+            package holds the static files only.
 
 **Make clearer**
 
-- [ ] **Year and ≈ beside the number** (minister, master's student). Compare shows "Tap water 40.7%" with no year; it is from 2010. The Explorer's rows and chart do not mark
+- [x] **Year and ≈ beside the number** (minister, master's student). Compare shows "Tap water 40.7%" with no year; it is from 2010. The Explorer's rows and chart do not mark
       estimates or figures copied from a parent district.
-- [ ] **District card first** (farmer, student, shop owner). A district opens under its state's name and figures. Give it its own heading, show the value of
+      Done 2026-12-23: each figure in Compare and in the Explorer carries its year and ≈ where it is an estimate or taken from the parent district;
+      hollow rings mark estimates in the scatter. `web/js/ext/advisors/core/provenance.js`, tests in `tests/js/panel_cases.mjs`.
+      Retest 2026-12-23: "The census's own figures" stood under an estimated GSDP; the text now says which is which. The names of the 32 districts
+      whose people are an estimate are in the README, the Almanac and the Explorer.
+- [x] **District card first** (farmer, student, shop owner). A district opens under its state's name and figures. Give it its own heading, show the value of
       the lens that is on, and list what is there (sites, stations, dams). Add tap water, sanitation and two-wheelers.
-- [ ] **State panel** (minister). Add poverty, water and sanitation. Use NITI Aayog's own state poverty figures instead of recomputing them from districts
+      Done 2026-12-23: a click opens the district's own card (`openDistrictPanel` in `web/js/ui/statePanel.js`): its name, the state as a button, the
+      value of the lens that is on, its figures and what is there. Seen in Chrome.
+      Retest 2026-12-23: the number of people was apportioned in 445 districts, many of them never changed. It is now the census's count in 556
+      districts and the sum of its sub-districts in 146; 32 are estimates (Noney is furthest off: 36,671 against a given 52,509). A card opened by a
+      link to a city had no weather; fixed.
+- [x] **State panel** (minister). Add poverty, water and sanitation. Use NITI Aayog's own state poverty figures instead of recomputing them from districts
       (reported as 15.31% against our ≈15.2% for Rajasthan: check).
-- [ ] **"On today's borders"** (minister). The districts are those of 2021; Rajasthan has 41 since December 2024, not our 33 (reported, check). Say "2021 borders".
-- [ ] **Layers that need zooming in [C for roads and railways]** (student, shop owner). Roads, railways, iron ore and steel plants draw nothing at a wide zoom. Say "zoom in to see them".
+      Done 2026-12-23: "Poverty and homes" with NITI Aayog's own state figures (Rajasthan 15.3%, tap water 40.6%, latrine 35.0%), each beside India's.
+      New check `quality_state_poverty` compares them with the districts.
+      Retest 2026-12-23: health figures were means of the districts (Kerala stunting 22.9%); they are the state's own from NFHS-5 now (23.4%).
+- [x] **"On today's borders"** (minister). The districts are those of 2021; Rajasthan has 41 since December 2024, not our 33 (reported, check). Say "2021 borders".
+      Done 2026-12-23: the texts say "borders of 2021". Rajasthan has had 41 districts since December 2024
+      (https://www.newsonair.gov.in/rajasthan-govt-announces-to-dissolve-9-out-of-17-districts-created-by-previous-govt); the map keeps the 33 of
+      2021, because no open outline of the new ones was found.
+- [x] **Layers that need zooming in [C for roads and railways]** (student, shop owner). Roads, railways, iron ore and steel plants draw nothing at a wide zoom. Say "zoom in to see them".
+      Done 2026-12-23: "Zoom in to see the roads and the railways", with a button that does it, also when a resource filter shows nothing
+      (`web/js/ui/mapHints.js`).
 - [ ] **Hindi still in English** (farmer): crop and language names, weather labels, lens notes and units, station cards. Wording: "प्रति 1,000 पुरुषों पर महिलाएं"; "माउस रखें"
       makes no sense on a phone; soybean is hidden inside "तिलहन".
-- [ ] **Colours** (nurse, scientist, teacher). With simulated red-green colour blindness the air quality, religion, language and crop categories run together: add patterns
+      Done 2026-12-23: about 150 more texts (crops, languages, weather, units, lens notes, buttons) in `web/js/i18n/ui.hi.js`. The long lens
+      descriptions and the Almanac stay in English.
+      Retest 2026-12-23: district names, the Explorer, Compare, the reports, units, all lens descriptions and heritage facts are Hindi now. Still
+      English: see Phase 16.
+- [x] **Colours** (nurse, scientist, teacher). With simulated red-green colour blindness the air quality, religion, language and crop categories run together: add patterns
       or a safer palette. The temperature scale leaves the plains one orange. Dark means worse for floods but bright does for droughts, cyclones and
       earthquakes. Rice and wheat share colours on different scales.
-- [ ] **Plain words** (nurse, bank clerk). Say what stunting is in one sentence, what an AQI number means for going outside (CPCB's own wording), and what
+      Done 2026-12-23: patterns on the hexes and in the legend of the lenses with categories, with a switch; darker means worse on every hazard lens;
+      one hue for each crop; the temperature scale has nine colours over the range the plains use.
+- [x] **Plain words** (nurse, bank clerk). Say what stunting is in one sentence, what an AQI number means for going outside (CPCB's own wording), and what
       the five numbers on a city banner are.
-- [ ] **"Forest" in Compare** (student). Kerala's 94.5% is tree cover seen by satellite, plantations probably included. Call it "tree cover".
-- [ ] **Search order and missing names** (historian, scientist, bank clerk, nurse). Not found: Golden Temple (Amritsar), Vijayanagara (Hampi), Devagiri, Cherrapunji, Sohra, Mahabaleshwar town,
+      Done 2026-12-23: stunting in one sentence, CPCB's own words for each AQI band (https://static.pib.gov.in/WriteReadData/userfiles/NAAQS.pdf) in
+      the city card and the legend, and the five numbers of a banner in Help.
+- [x] **"Forest" in Compare** (student). Kerala's 94.5% is tree cover seen by satellite, plantations probably included. Call it "tree cover".
+      Done 2026-12-23: it is "Tree cover" everywhere, and the description says that plantations count.
+- [x] **Search order and missing names** (historian, scientist, bank clerk, nurse). Not found: Golden Temple (Amritsar), Vijayanagara (Hampi), Devagiri, Cherrapunji, Sohra, Mahabaleshwar town,
       "NH 48". "omkareshwar" lists the power plant before the temple, and "elephant" the Elephanta Caves before the animal. Rank "waterfall" by distance from the map.
-- [ ] **Heritage, said fairly** (historian). Say where a site is disputed or has rivals (Vaidyanath, Nageshvara). 13 of 15 circuits are Hindu; add Jain, Sufi and
+      Done 2026-12-23: all found now (Cherrapunji and Mahabaleshwar were below the 15,000 people of the town list; "NH 48" frames the road). The
+      temple comes before the power plant, the animal before the caves, and "waterfall" lists the nearest to the middle of the map. Tests in
+      `tests/js/search_box_cases.mjs`.
+      Retest 2026-12-23: also found now: JNPT, Shravanabelagola, Brihadisvara, Lepakshi, Belur, Howrah Junction; "Mundra port" offers the town and its
+      plants, because the harbour data has no such port.
+- [x] **Heritage, said fairly** (historian). Say where a site is disputed or has rivals (Vaidyanath, Nageshvara). 13 of 15 circuits are Hindu; add Jain, Sufi and
       Christian ones; Haji Ali and Nizamuddin dargahs are missing [C]. The "twelve Jyotirlingas" story visits four. Explain the name Bharatvarsh in About.
-- [ ] **Easier to read and tap:** bigger text for a projector, bigger buttons on phones, a close button that does not scroll away, a "whole India" button.
-- [ ] **Keyboard** (senior engineer). Focus is lost after picking a search result and after opening the two lenses; the map cannot be used without a mouse.
+      Done 2026-12-23: the cards of Vaidyanath, Parli Vaijnath, Nageshvara and Aundha Nagnath name the rival place. Three circuits are new: the Jain
+      siddhakshetras, the shrines of the Chishti Sufis and the seven churches of Saint Thomas (members with no known place are listed as such). Both
+      dargahs are on the map, the story visits all twelve, and the Almanac explains the name Bharatvarsh.
+- [x] **Easier to read and tap:** bigger text for a projector, bigger buttons on phones, a close button that does not scroll away, a "whole India" button.
+      Done 2026-12-23: "Bigger text" in the Explore menu, larger buttons on touch screens, a close button that stays in its corner, and "Whole of
+      India" (also the H key).
+      Retest 2026-12-23: Bigger text was hidden above 700 px and cut lens names, and the close button covered values on a phone; both fixed.
+      Explanations open with a tap.
+- [x] **Keyboard** (senior engineer). Focus is lost after picking a search result and after opening the two lenses; the map cannot be used without a mouse.
+      Done 2026-12-23: a cross marks the middle of the map, arrows move it, the place under it is read out and Enter opens its card with the focus on
+      it; the two-lens view takes the focus and gives it back.
+      Retest 2026-12-23: the focus was lost when a card closed; it goes back to where it was, or to the map.
 
 **Before promoting it widely** (principal, senior and research engineers)
 
 - [ ] **Hosting:** a visit is about 108 requests and 1.26 MB, and nothing is cached between visits (`max-age=0`). Vercel's free plan has 1 million requests a month
       (https://vercel.com/docs/plans/hobby), so about 9,000 first visits. Check the plan, use versioned file names with long caching, set usage alerts.
+      Open 2026-12-23: the package puts the code and data in a folder named by its content, cached for a year, so a second visit asks for little more
+      than `index.html` (`pipeline/package.py`, `site_headers.py`). It takes effect at the next deploy, which is the owner's. Also the owner's: usage
+      alerts, and the plan. Hobby gives the first 1 million CDN requests and 100 GB a month and is for personal, non-commercial use
+      (https://vercel.com/docs/plans/hobby).
 - [ ] **Open-Meteo:** the free limit is per IP address, so people behind one shared address use it up together, and there is also a monthly limit
       (300,000 calls, https://open-meteo.com/en/terms) that the README leaves out. One shared, cached fetch would solve both; check the terms first.
-- [ ] **CI and releases [C: no `.github`]:** run the tests and `check` on every push, tag releases, write down how to roll back. `package` should refuse to run when they fail.
+      Open 2026-12-23: the README now gives the 300,000 calls a month. A shared, cached fetch needs a server function, which this static site has none
+      of: the owner's decision. The terms (https://open-meteo.com/en/terms) count by IP address and application, allow caching (CC BY 4.0), and warn
+      that apps on Vercel may be limited sooner, because many share its addresses.
+- [x] **CI and releases [C: no `.github`]:** run the tests and `check` on every push, tag releases, write down how to roll back. `package` should refuse to run when they fail.
+      Done 2026-12-23: `.github/workflows/tests.yml` runs `check` and the tests on every push (both pass on a copy without `data/raw` and
+      `data/interim`; it first runs on GitHub when this is pushed). `package` refuses when either fails. README "Releases and rolling back" has the
+      steps for tags and rollbacks.
+      Retest 2026-12-23: still not run on GitHub, because nothing has been pushed.
 - [ ] **Browser tests:** nothing tests `main.js` (1,537 lines). Start with five smoke tests, then split the file.
-- [ ] **Speed:** a full redraw takes 120–175 ms while zooming (measured with other tabs busy, so repeat it).
+      Done 2026-12-23: six smoke tests in `web/dev/smoke.js` (open `/dev/smoke.html`), run by `tests/test_browser.py` in headless Chrome on `web/`
+      and on the packaged site. The map hints, the sprite warm-up, the keyboard cross and the place actions moved out of `main.js` into files of their
+      own (1,751 → 1,630 lines); the tests caught one mistake in that move. More can follow the same way.
+      Retest 2026-12-23: there are 12 smoke tests now, on the real clock (the old way of running them could fail by chance). Splitting `main.js` is
+      not finished: it has 1,673 lines, more than after the first split.
+- [x] **Speed:** a full redraw takes 120–175 ms while zooming (measured with other tabs busy, so repeat it).
+      Done 2026-12-23: measured again in a tab in front, 2x screen, 90 wheel steps: a redraw takes 40 ms on average and 86 ms at most (120-175 ms not
+      reproduced), the longest frame 169 ms. Nothing changed.
+      Retest 2026-12-23: a tester saw 167-267 ms hitches while panning at `#at=1884,1727,1.75`. Not reproduced: the longest frame was 60-78 ms on a 2x
+      screen and 138 ms with the processor slowed four times. The cause of what is left: when a pan runs past the prepared 160 px margin the whole
+      view is drawn again (about 7,500 small terrain pictures). Moving the finished part over instead would need a second canvas of the full size,
+      about 34 MB on a 2x screen, to save about 20 ms; too much memory loss is what blanked the map, so it stays as it is.
 - [ ] **Security headers and error reports:** none today.
-- [ ] **Reuse:** LGD and Census codes for districts, compare downloads with the recorded checksums, a worked example of adding a district lens, and a second look at
+      Open 2026-12-23: the headers are done: a content security policy, nosniff, a referrer and a permissions policy, sent by the preview server and
+      written into the package's `vercel.json` (live at the next deploy). Error reports need a service that receives them, which would be a second
+      outside party that sees visitors: the owner's decision. Help links to the GitHub issues page meanwhile.
+- [x] **Reuse:** LGD and Census codes for districts, compare downloads with the recorded checksums, a worked example of adding a district lens, and a second look at
       the licences (`search.json` is not on the ODbL list; RBI's "without modification" against our shared-out GSDP).
+      Done 2026-12-23: LGD codes (`lgd` in `counties.json` and the CSV, 734 of 736 districts; the other two are Gilgit-Baltistan and PoK), beside the
+      Census 2011 codes; `fetch` says when a download differs from the checksum in `sources.json`; README "Adding a district lens"; `search.json` is
+      on the ODbL list, and the licence file says that district and city GDP are our estimates and not RBI's. Whether RBI is content with that is for
+      the owner to ask RBI.
+      Retest 2026-12-23: the NFHS-5 state file (CC BY 4.0) and the sub-district directory (ODC-By 1.0) are credited in the README and
+      `web/DATA-LICENCES.txt`. Older and still open: the volunteer's file for phase 2 of the NFHS-5 districts states no licence.
 
 **New features asked for**, most asked first. None is decided.
 
-- [ ] **Download the table as CSV**, with year, source and an "estimate" column: master's student, research engineer, shop owner.
-- [ ] **"Near this place"** with distances (temples, waterfalls, parks, station, dam), and a link to a maps app: bank clerk, farmer.
-- [ ] **One-page state or district brief** to print, with the year and source on each line; in Hindi as "मेरा ज़िला": minister, farmer.
-- [ ] **Classroom pack:** big-text mode, a white printable map and a blank one, quiz sets for ports, steel plants, rivers and parks: teacher, student.
-- [ ] **"Cite this"** on a lens or number: master's student, minister.
-- [ ] **Rank the districts of one state** by several measures: shop owner, minister.
+- [x] **Download the table as CSV**, with year, source and an "estimate" column: master's student, research engineer, shop owner.
+      Done 2026-12-23: in the Explorer, with the year and source in each heading and an estimate column.
+      Retest 2026-12-23: the Explorer's level, columns and filters are in the link now, the name column stays in place, and a cue shows that there are
+      more columns.
+- [x] **"Near this place"** with distances (temples, waterfalls, parks, station, dam), and a link to a maps app: bank clerk, farmer.
+      Done 2026-12-23: on every place card and city panel, with distances and a Google Maps link (`web/js/app/around.js`).
+- [x] **One-page state or district brief** to print, with the year and source on each line; in Hindi as "मेरा ज़िला": minister, farmer.
+      Done 2026-12-23: "One-page brief to print" on both cards, "मेरा ज़िला" in Hindi (`web/js/ui/brief.js`).
+- [x] **Classroom pack:** big-text mode, a white printable map and a blank one, quiz sets for ports, steel plants, rivers and parks: teacher, student.
+      Done 2026-12-23: bigger text; "Map to print" in Explore, white, with names, blank, or with rivers; quizzes on rivers, national parks, the 13
+      major ports and the steel plants.
+      Retest 2026-12-23: Kaveri was missing on the map to print; it is there now.
+- [x] **"Cite this"** on a lens or number: master's student, minister.
+      Done 2026-12-23: "Cite this view" in the share menu and "Cite these figures" on the cards copy the sources, years and link.
+      Retest 2026-12-23: "Cite this view" left out the place on an open card and the Explorer's sources; both are in it now.
+- [x] **Rank the districts of one state** by several measures: shop owner, minister.
+      Done 2026-12-23: "Rank the districts of …" on the state and district cards opens the Explorer with only that state and five measures.
+      Retest 2026-12-23: on a phone the ranking opened behind the card; fixed.
 - [ ] **Climate and farming:** 1991–2020 averages and the change since 1961–1990, a soil lens, a 5–7 day rain forecast: scientist, teacher, farmer.
-- [ ] **Share a picture** from the phone's own share menu ("Indore beats Bhopal"): bank clerk.
-- [ ] **Period and dynasty** on heritage cards, and a children's animal page: historian, nurse.
+      Open 2026-12-23: done: lenses for the rainfall and temperature of 1991-2020 and their change since 1961-1990, from CRU TS 4.10
+      (`annual_temperature.csv` is new), and "Rain, next 7 days" on city and district cards (Open-Meteo). Still open: the soil lens. ISRIC SoilGrids
+      (files.isric.org, maps.isric.org) did not answer from this computer in several tries on 2026-12-23, and the copy on Zenodo is about 100 separate
+      rasters; nothing was made up in its place.
+- [x] **Share a picture** from the phone's own share menu ("Indore beats Bhopal"): bank clerk.
+      Done 2026-12-23: "Send a picture" in the share menu, on devices whose browser can share files.
+      Retest 2026-12-23: tried only with a desktop browser's emulated phone, never from a real phone's share menu.
+- [x] **Period and dynasty** on heritage cards, and a children's animal page: historian, nurse.
+      Done 2026-12-23: the cards show when a site was begun, its style and its founder or dynasty where Wikidata has them: 833 of 7,967 sites
+      (`data/manual/heritage/built.csv`). "Find the animals" in Explore is a page for children on the 22 animals, from the GBIF sightings.
+      Retest 2026-12-23: the year of Rani Rupamati's Mosque was dropped, because it contradicts the founder named and the sources disagree.
 
 **Suggested order:** the wrong districts, the blank advisor lists, Hindi search and the drought lens; then the rest of "Wrong or broken"; then CI and hosting;
 then CSV and "Near this place". The principal engineer's advice is to add no new layers until then.
@@ -1157,3 +1305,28 @@ then CSV and "Near this place". The principal engineer's advice is to add no new
   sha256 in the manifest, and let `fetch()` use the cached copy. This keeps builds repeatable.
 - **Land cover** is the biggest download (Phase 3). Do it once, offline.
 - **Boundary compliance** (Phase 0). Never ship a build that fails the boundary check.
+
+## Phase 16: After the retest by 13 simulated test users
+
+Retest scores: average 7.0/10 (first round 6.5/10). The single scores were not passed on, so only the averages are here. The faults it found are noted
+at their Phase 15 items ("Retest 2026-12-23"). Two faults had no item there: district populations (see "District card first") and a map that went blank
+when Chrome dropped its canvases; it now paints itself again (`web/js/render/recover.js`), and a broken `#at=` link no longer loses the map.
+
+Still open:
+
+- [ ] Hindi, still in English: the explanations of the Explorer's columns and the notes under its table, the lists of member towns on city cards, the
+      names of people and of power plants, mines and factories, source citations and publishers' names, the Commerce section on roads and railways,
+      and the Almanac.
+- [ ] Split `web/js/main.js` further (1,673 lines).
+- [ ] Noney's 2011 people: 36,671 here, 52,509 on Wikipedia without a source. Saitual and Khawzawl have no published count. Needs the District Census Handbook
+      of Tamenglong or a state publication.
+- [ ] Try "Send a picture" and the cards on a real phone.
+
+Wishes, not started:
+
+- [ ] Browse heritage by period or dynasty
+- [ ] A list of stops for each circuit
+- [ ] More nearby places on a card
+- [ ] Mandi prices
+- [ ] Anaemia lens
+- [ ] A list of missed answers after the quiz

@@ -1,8 +1,7 @@
-"""Census towns spanning several districts, pinned 1:1 districts, and districts that must own a hex."""
+"""Census towns spanning several districts, and districts that must own a hex."""
 
 import unittest
 
-from pipeline.build.census_districts import pin_unchanged
 from pipeline.build.world import give_districts_a_hex
 from pipeline.sources.census2011 import split_multi_district
 
@@ -28,17 +27,6 @@ class SplitMultiDistrictTest(unittest.TestCase):
     def test_unknown_multi_district_town_fails(self):
         with self.assertRaises(ValueError):
             split_multi_district([{"id": "99-1", "name": "X", "district_pop": {"000": 5}}], {})
-
-
-class PinUnchangedTest(unittest.TestCase):
-    def test_leh_and_kargil_map_one_to_one(self):
-        codes = ["k", "l"]
-        by_code = {"k": {"state_code": "IN-LA", "name": "Kargil"}, "l": {"state_code": "IN-LA", "name": "Leh(Ladakh)"}}
-        shares = {"004": {"rural": {0: 0.9, 1: 0.1}, "urban": {0: 0.9, 1: 0.1}}, "003": {"rural": {1: 1.0}, "urban": {1: 1.0}}}
-        from_parent = {0: {"004": 0.8}, 1: {"003": 1.0, "004": 0.1}}
-        pin_unchanged(shares, from_parent, codes, by_code)
-        self.assertEqual(shares["004"], {"rural": {0: 1.0}, "urban": {0: 1.0}})
-        self.assertEqual(from_parent, {0: {"004": 1.0}, 1: {"003": 1.0}})
 
 
 class GiveDistrictsAHexTest(unittest.TestCase):

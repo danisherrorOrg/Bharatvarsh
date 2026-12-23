@@ -7,9 +7,10 @@
 // twice within 10 min. The calls are counted against Open-Meteo's free limits (model.js createBudget). Every minute the
 // shown values are checked again: one older than 2 hours turns into "no live data".
 import { esc } from "../../format.js";
+import { pick } from "../../i18n/index.js";
 import { AQI_CATEGORIES } from "../../live.js";
 import {
-  isFresh, weatherUrl, airUrl, answerList, parseWeather, parseAir, createBudget, chunks, unproject, nearestWithin,
+  isFresh, weatherUrl, airUrl, forecastUrl, parseForecast, answerList, parseWeather, parseAir, createBudget, chunks, unproject, nearestWithin,
   compass, timeIST, ago,
 } from "./model.js";
 
@@ -40,6 +41,7 @@ export async function install(app) {
   const lenses = { weather: app.lensById.get("live_temperature"), air: app.lensById.get("live_aqi") };
   const budget = createBudget({ get: () => storage.get(CALLS_KEY), set: (v) => storage.set(CALLS_KEY, v) });
   const busy = { weather: new Set(), air: new Set() }; // city indices being asked for
+  const waiting = { weather: false, air: false }; // held back by the limit of calls a minute
   let lastError = { weather: null, air: null }; // why the last request failed, for the lens note
   const recs = loadCache();
   injectCss();
@@ -78,7 +80,24 @@ export async function install(app) {
 
   // --- requests --------------------------------------------------------------------------------------------------
   async function ask(kind, list) {
+    list.forEach((i) => busy[kind].add(i)); // also those that wait: nothing asks for them twice
+    try {
+      await askBatches(kind, list);
+    } finally {
+      list.forEach((i) => busy[kind].delete(i));
+      changed();
+    }
+  }
+
+  async function askBatches(kind, list) {
     for (const batch of chunks(list, BATCH)) {
+      // The other live lens may have used the minute's calls: wait for the minute to pass and go on.
+      for (let ms; (ms = budget.wait(batch.length, Date.now())) > 0;) {
+        waiting[kind] = true;
+        changed();
+        await new Promise((r) => setTimeout(r, ms + 250));
+      }
+      waiting[kind] = false;
       const now = Date.now();
       if (document.hidden) return;
       if (budget.room(now) < batch.length) {
@@ -87,7 +106,6 @@ export async function install(app) {
         changed();
         return;
       }
-      batch.forEach((i) => busy[kind].add(i));
       changed();
       budget.spend(batch.length, now); // Open-Meteo counts every location as one call, answered or not
       let items = null;
@@ -172,9 +190,11 @@ export async function install(app) {
       </div>
       <p class="live-when">Model value for ${timeIST(w.time)} (${ago(w.time, now)})</p>`
       : `<p class="live-none">Weather: ${state(i, "weather")}</p>`;
+    const failed = KINDS.some((k) => state(i, k) === "no live data" && !fresh(i, k, now));
     const air = a && a.aqi != null ? `
       <div class="live-aqi">${dot(a.category)}<b>AQI ${aqiText(a)}</b> <span>${esc(AQI_CATEGORIES[a.category].name)}</span>
         <small>main pollutant ${POLLUTANT[a.dominant] || "–"}</small></div>
+      <p class="live-health">${esc(AQI_CATEGORIES[a.category].health)} <small>(CPCB)</small></p>
       <div class="live-grid">
         ${row("PM2.5", a.pm25 == null ? "–" : `${Math.round(a.pm25)} μg/m³`)}
         ${row("PM10", a.pm10 == null ? "–" : `${Math.round(a.pm10)} μg/m³`)}
@@ -182,9 +202,47 @@ export async function install(app) {
       <p class="live-when">PM2.5 and PM10 for this hour. India's AQI (CPCB method) from ${a.pollutants} pollutants' 24-hour and 8-hour means of CAMS
         model values, for ${timeIST(a.time)} (${ago(a.time, now)}). An estimate, not a CPCB station reading.</p>`
       : `<p class="live-none">Air: ${state(i, "air")}</p>`;
-    return `<h3>Now · live</h3>${weather}${air}<p class="live-credit">${CREDIT}. Your browser asks Open-Meteo for
+    return `<h3>Now · live</h3>${weather}${air}${failed ? `<button type="button" class="btn" data-live-retry="${i}">${pick("Retry", "फिर कोशिश करें")}</button>` : ""}<p class="live-credit">${CREDIT}. Your browser asks Open-Meteo for
       these, so it sees your IP address. Nothing older than 2 hours is shown.</p>`;
   }
+
+  // --- the rain of the next days ------------------------------------------------------------------------------------
+  const FORECAST_AGE = 3 * 3600e3; // kept in memory only, and asked again after this long
+  const forecasts = new Map(); // "lat,lon" → {at, days: Promise<list | null>}
+  function forecast(point) {
+    const key = `${point.lat.toFixed(2)},${point.lon.toFixed(2)}`, now = Date.now(), had = forecasts.get(key);
+    if (had && now - had.at < FORECAST_AGE) return had.days;
+    if (budget.room(now) < 1) return Promise.resolve(null);
+    budget.spend(1, now);
+    const days = fetch(forecastUrl(point), { signal: AbortSignal.timeout(TIMEOUT_MS) })
+      .then((res) => { watchLimits(res); return res.ok ? res.json() : null; }).then(parseForecast)
+      .catch((err) => { console.warn("live forecast:", err.message || err); return null; });
+    forecasts.set(key, { at: now, days });
+    days.then((d) => { if (!d) forecasts.delete(key); }); // a failed one may be asked again when the panel opens again
+    return days;
+  }
+  /** Fills `el` with the rain expected in the next 7 days at a place of the map (km), for a city or the middle of a district. */
+  app.paintRain = async (el, x, y, where = "") => {
+    const h = where ? "" : `<h3>${pick("Rain, next 7 days", "अगले 7 दिन की बारिश")}</h3>`; // the district card has its own heading
+    el.innerHTML = `${h}<p class="live-none">${pick("Fetching the forecast…", "पूर्वानुमान आ रहा है…")}</p>`;
+    const days = await forecast(unproject(projection, x, y));
+    if (!days) { el.innerHTML = `${h}<p class="live-none">${pick("No forecast could be fetched just now.", "अभी पूर्वानुमान नहीं मिल सका।")}</p><button type="button" class="btn">${pick("Retry", "फिर कोशिश करें")}</button>`; el.querySelector("button").onclick = () => app.paintRain(el, x, y, where); return; }
+    const top = Math.max(10, ...days.map((d) => d.mm || 0));
+    const name = (t) => new Date(t).toLocaleDateString(pick("en-IN", "hi-IN"), { weekday: "short", day: "numeric", timeZone: "Asia/Kolkata" });
+    el.innerHTML = `${h}<div class="live-days">${days.map((d) => `<div title="${d.chance == null ? "" : pick(`Chance of rain ${d.chance}%`, `बारिश की संभावना ${d.chance}%`)}"><span class="ld-bar"><i style="height:${
+      Math.round((100 * (d.mm || 0)) / top)}%"></i></span><b>${d.mm == null ? "–" : d.mm < 10 && d.mm > 0 ? d.mm.toFixed(1) : Math.round(d.mm)}</b><small>${name(d.time)}</small><small>${d.chance == null ? "–" : `${d.chance}%`}</small></div>`).join("")}</div>
+      <p class="live-credit">${pick(`Millimetres a day and the chance of rain${where ? `, ${where}` : ""}. A weather model's forecast, not IMD's: for warnings see`,
+        "रोज़ की बारिश मिलीमीटर में और उसकी संभावना। यह मौसम मॉडल का अनुमान है, IMD का नहीं; चेतावनी के लिए देखें")} <a href="https://mausam.imd.gov.in/" target="_blank" rel="noopener">mausam.imd.gov.in</a>. ${CREDIT.replace(" and CAMS", "")}.</p>`; // CAMS is the air
+  };
+
+  // "Retry" beside values that did not come: the visitor may ask again before the usual ten minutes are over.
+  document.addEventListener("click", (e) => {
+    const i = +(e.target.closest?.("[data-live-retry]")?.dataset.liveRetry ?? -1);
+    if (!(i >= 0)) return;
+    for (const k of KINDS) if (!fresh(i, k) && recs[i] && !busy[k].has(i)) recs[i][`${k}At`] = null;
+    askCity(i);
+    paintBoxes();
+  });
 
   // --- tooltip ---------------------------------------------------------------------------------------------------
   let hoverTimer = 0, hoverCity = -1;
@@ -228,11 +286,20 @@ export async function install(app) {
   const origCity = app.panels.city;
   app.panels.city = (city, ctx) => {
     origCity(city, ctx);
+    addLive(city);
+  };
+  function addLive(city) {
     const i = indexOf.get(city?.id);
     if (i != null) askCity(i);
     paintBoxes();
     requestAnimationFrame(paintBoxes); // the City View may draw its dock a frame later
-  };
+    const box = app.panels.element?.querySelector("[data-live-box]");
+    if (!box) return;
+    const rain = document.createElement("section");
+    rain.className = "cp-section live-box";
+    box.after(rain);
+    app.paintRain(rain, city.x, city.y);
+  }
   app.on("mode", () => requestAnimationFrame(paintBoxes));
 
   // --- lenses ----------------------------------------------------------------------------------------------------
@@ -251,12 +318,12 @@ export async function install(app) {
     }
     for (let c = 0; c < grid.size; c++) lens.values[c] = cellCity[c] < 0 ? null : vals[cellCity[c]];
     const shown = times.length;
-    const waiting = busy[kind].size > 0;
+    const asking = busy[kind].size > 0;
     if (shown) {
       const t0 = Math.min(...times), t1 = Math.max(...times);
-      lens.note = `Live, model estimates from Open-Meteo for ${timeIST(t0)}${t1 !== t0 ? `–${timeIST(t1)}` : ""} (${shown} of ${cities.length} cities${waiting ? ", fetching the rest" : ""}). Hexes beyond 50 km of a city have no value.`;
+      lens.note = `Live, model estimates from Open-Meteo for ${timeIST(t0)}${t1 !== t0 ? `–${timeIST(t1)}` : ""} (${shown} of ${cities.length} cities${waiting[kind] ? ", the rest within a minute" : asking ? ", fetching the rest" : ""}). Hexes beyond 50 km of a city have no value.`;
     } else {
-      lens.note = waiting ? "Fetching the cities' values from Open-Meteo…"
+      lens.note = waiting[kind] ? "Waiting for Open-Meteo's limit of calls a minute; the values come within a minute…" : asking ? "Fetching the cities' values from Open-Meteo…"
         : `No live data${lastError[kind] ? `: ${lastError[kind]}` : ""}. Values older than 2 hours are never shown.`;
     }
     if (app.state.lens === lens) app.refreshLens();
@@ -294,6 +361,9 @@ export async function install(app) {
   }, 60e3);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) { lensTick(); changed(); } });
   lensTick(); // a #lens=live_… link
+  // A link to a city opens its panel before this file is here.
+  const opened = app.state.selectedCity;
+  if (opened && !app.panels.element?.hidden && !app.panels.element?.querySelector("[data-live-box]")) addLive(opened);
 }
 
 function injectCss() {
@@ -310,6 +380,11 @@ function injectCss() {
 .live-box .live-aqi small { color: var(--muted, #a99f86); margin-left: 6px; }
 .live-box .live-when, .live-box .live-none, .live-box .live-credit { font-size: 11.5px; color: var(--muted, #a99f86); margin: 2px 0 6px; }
 .live-box .live-credit a { color: inherit; }
+.live-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; margin: 6px 0; }
+.live-days > div { display: flex; flex-direction: column; font-size: 12px; min-width: 0; }
+.live-days small { font-size: 10.5px; color: var(--muted, #a99f86); white-space: nowrap; }
+.live-days .ld-bar { height: 34px; display: flex; align-items: flex-end; border-bottom: 1px solid rgba(255,255,255,.2); }
+.live-days .ld-bar i { display: block; width: 100%; background: #5fa8dc; border-radius: 2px 2px 0 0; }
 .live-cv { margin: 10px 0 0; padding: 8px 10px; border-radius: 8px; background: rgba(255,255,255,.04); }
 .live-cv h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; margin: 0 0 4px; }
 `;

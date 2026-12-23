@@ -110,6 +110,18 @@ export function airUrl(points) {
   return "https://air-quality-api.open-meteo.com/v1/air-quality?" + coords(points) +
     `&current=${AIR_CURRENT.join(",")}&hourly=${AIR_HOURLY.join(",")}&past_hours=24&forecast_hours=1&timeformat=unixtime&timezone=GMT`;
 }
+/** The rain of the next 7 days at one place; days are Indian days (docs/DATA_CONTRACTS.md "Live data"). */
+export function forecastUrl(point) {
+  return "https://api.open-meteo.com/v1/forecast?" + coords([point]) +
+    "&daily=precipitation_sum,precipitation_probability_max&forecast_days=7&timeformat=unixtime&timezone=Asia%2FKolkata";
+}
+/** [{time (ms, the day's start in India), mm, chance (%)}] of a forecast answer, or null. */
+export function parseForecast(item) {
+  const d = item?.daily;
+  if (!Array.isArray(d?.time) || !d.time.length || !d.time.every(Number.isFinite)) return null;
+  const days = d.time.map((t, i) => ({ time: t * 1000, mm: num(d.precipitation_sum?.[i]), chance: num(d.precipitation_probability_max?.[i]) }));
+  return days.some((x) => x.mm != null) ? days : null;
+}
 function coords(points) {
   return `latitude=${points.map((p) => p.lat.toFixed(3)).join(",")}&longitude=${points.map((p) => p.lon.toFixed(3)).join(",")}`;
 }
@@ -183,6 +195,19 @@ export function createBudget(store, limits = LIMITS) {
         room = Math.min(room, limits[k] - used);
       }
       return Math.max(0, room);
+    },
+    /** How long until `cost` calls fit in the minute's limit, in ms: 0 now, null when the hour, the day or a pause forbids them. */
+    wait(cost, now) {
+      const v = load(now);
+      if (now < (v.pausedUntil || 0) || cost > limits.minute) return null;
+      const within = (span) => v.calls.filter(([t]) => now - t < span);
+      for (const k of ["hour", "day"]) if (within(SPANS[k]).reduce((s, c) => s + c[1], 0) + cost > limits[k]) return null;
+      let used = 0;
+      for (const [t, c] of within(SPANS.minute).sort((a, b) => b[0] - a[0])) {
+        used += c;
+        if (used + cost > limits.minute) return Math.max(1, t + SPANS.minute - now);
+      }
+      return 0;
     },
     spend(cost, now) {
       const v = load(now);

@@ -3,20 +3,27 @@
 //   quiz.js     find the state, district or city              (no link: every game is new)
 //   compare.js  two places side by side                       #compare=s:JK,s:KL
 //   split.js    two lenses with a divider to drag             #lens=literacy&lens2=mpi_poor
+//   animals.js  for children: where each animal has been seen   (no link; #animal=tiger shows one)
+//   printMap.js a white outline map, with names or blank      (no link)
 // Each exports setup(app, ui) → {open(), close(), isOpen}; only one is open at a time.
 import { icon } from "../../ui/icon.js";
 import { esc } from "../../format.js";
+import { bigText, setBigText } from "../../ui/bigText.js";
 import { lang } from "../../i18n/index.js";
 import * as stories from "./stories.js";
 import * as quiz from "./quiz.js";
 import * as compare from "./compare.js";
 import * as split from "./split.js";
+import * as animals from "./animals.js";
+import * as printMap from "./printMap.js";
 
 const ITEMS = [
   { id: "stories", icon: "pedia", name: "Guided stories", text: "Follow the Ganga, chase the monsoon, climb the peaks.", mod: stories },
-  { id: "quiz", icon: "help", name: "Quiz: find the place", text: "Ten questions on states, districts or cities.", mod: quiz },
+  { id: "quiz", icon: "help", name: "Quiz: find the place", text: "Ten questions on states, cities, rivers, parks and more.", mod: quiz },
   { id: "compare", icon: "l-sex-ratio", name: "Compare two places", text: "Any two states, districts or cities, side by side.", mod: compare },
   { id: "split", icon: "layers", name: "Two lenses side by side", text: "Drag a line between, say, literacy and poverty.", mod: split },
+  { id: "animals", icon: "l-forest", name: "Find the animals", text: "For children: press an animal, see where it has been seen.", mod: animals },
+  { id: "print", icon: "copy", name: "Map to print", text: "A white outline map for a class, with names or blank.", mod: printMap },
 ];
 
 export function install(app) {
@@ -39,6 +46,7 @@ export function install(app) {
   pop.setAttribute("aria-label", "Explore");
   pop.innerHTML = ITEMS.map((it) => `<button type="button" class="wl-step" data-go="${it.id}"><span class="wl-ic">${icon(it.icon, "•", { size: 18 })}</span>
     <span><b>${esc(it.name)}</b><small>${esc(it.text)}</small></span></button>`).join("") +
+    `<button type="button" class="wl-step ex-set" data-big aria-pressed="${bigText()}"><span><b>Bigger text</b></span></button>` +
     `<button type="button" class="wl-step ex-lang" data-lang data-en><span><b>${lang() === "hi" ? "English" : "हिन्दी में देखें"}</b></span></button>`;
   document.body.appendChild(pop);
   const btn = app.ui.addTopButton({ id: "btn-explore", icon: "explore", label: "Explore", title: "Stories, a quiz, and ways to compare",
@@ -60,12 +68,14 @@ export function install(app) {
   }
   pop.addEventListener("click", (e) => {
     if (e.target.closest("[data-lang]")) return document.getElementById("btn-lang").click();
+    const big = e.target.closest("[data-big]");
+    if (big) { setBigText(!bigText()); big.setAttribute("aria-pressed", String(bigText())); return; }
     const go = e.target.closest("[data-go]")?.dataset.go;
     if (go) { hide(); parts.get(go).open(); }
   });
   pop.addEventListener("keydown", (e) => {
     if (e.key === "Escape") { e.stopPropagation(); hide(); btn?.focus(); }
-    const rows = [...pop.querySelectorAll("button")], step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+    const rows = [...pop.querySelectorAll("button")].filter((b) => b.offsetParent), step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
     if (step) { e.preventDefault(); rows[(rows.indexOf(document.activeElement) + step + rows.length) % rows.length].focus(); }
   });
   document.addEventListener("pointerdown", (e) => { if (!pop.hidden && !pop.contains(e.target) && !btn?.contains(e.target)) hide(); });
@@ -73,6 +83,8 @@ export function install(app) {
     for (const p of parts.values()) if (p.isOpen) { p.close(); return true; }
     return false;
   });
+  // A link opened during a quiz (an address pasted, Back) shows what it names, not a map without names.
+  window.addEventListener("hashchange", () => { if (parts.get("quiz").isOpen) parts.get("quiz").close(); });
   app.on("mode", ({ name }) => { if (name) closeOthers(null); }); // the City View and the advisors take the screen
   app.explore = Object.fromEntries(parts);
 }

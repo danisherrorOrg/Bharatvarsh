@@ -1,0 +1,76 @@
+"""The district card, "near this place", CSV and "cite this" (web/js/app/around.js, cite.js, ui/facts.js, provenance.js; needs Node)."""
+
+import json
+import shutil
+import subprocess
+import unittest
+from pathlib import Path
+
+SCRIPT = Path(__file__).parent / "js" / "panel_cases.mjs"
+
+
+@unittest.skipUnless(shutil.which("node"), "Node is not installed")
+class PanelsJs(unittest.TestCase):
+    maxDiff = None
+
+    @classmethod
+    def setUpClass(cls):
+        run = subprocess.run(["node", str(SCRIPT)], capture_output=True, text=True)
+        assert run.returncode == 0, run.stderr
+        cls.got = json.loads(run.stdout)
+
+    def test_near(self):
+        near = dict(self.got["near"])
+        self.assertEqual(self.got["unknownKinds"], [])
+        self.assertTrue(self.got["sorted"])
+        self.assertEqual(near["World Heritage Sites"][0], ["Fatehpur Sikri", 35])
+        self.assertNotIn("Taj Mahal", [n for items in near.values() for n, _ in items])
+        self.assertEqual(self.got["km"], ["under 1 km", "3.1 km", "42 km"])
+        self.assertRegex(self.got["maps"], r"^https://www\.google\.com/maps/search/\?api=1&query=27\.17\d*,78\.04\d*$")
+
+    def test_what_is_in_a_district(self):
+        agra = {g: names for g, _, names in self.got["agra"]}
+        self.assertIn("Taj Mahal", sum(agra.values(), []))
+
+    def test_facts_say_their_year_and_their_estimates(self):
+        j, u, r = self.got["jaipur"], self.got["palghar"], self.got["rajasthan"]
+        self.assertEqual(j["literacy"], ["75.5%", "2011", False, None])
+        self.assertEqual(j["tap_water"][1:3], ["2010", False])
+        self.assertTrue(u["literacy"][2])  # its borders changed
+        self.assertEqual((u["population"][2], self.got["jangaon"]["population"][2]), (False, True))  # counted; a mandal was divided
+        self.assertFalse(u["mpi_poor"][2])  # NITI's own figure
+        self.assertEqual(r["mpi_poor"], ["15.3%", "2019–21", False, "15.0%"])  # NITI Aayog: 15.31% and 14.96%
+        self.assertEqual(self.got["years"], ["2010", "2019–21"])
+        self.assertIsNone(self.got["own"])
+        self.assertIn("carved from", self.got["parent"])
+
+    def test_lens_in_a_district(self):
+        own, mean, most, none = self.got["lens"]
+        self.assertEqual((own["value"], own["own"]), (0.7551, True))
+        self.assertEqual((mean["value"], mean["hexes"]), (2, 2))
+        self.assertEqual(most["value"], 1)
+        self.assertIsNone(none)
+
+    def test_csv(self):
+        head, jaipur, palghar, odd, end = self.got["csv"]
+        self.assertTrue(head.startswith("\ufeffCode,District,State,"))
+        self.assertIn("2011", head)
+        self.assertIn("Literacy: estimate", head)
+        self.assertIn("apportioned", palghar)
+        self.assertNotIn("apportioned", jaipur)
+        self.assertIn('"\'=SUM(A1), ""x"""', odd)  # never run as a formula
+        self.assertEqual(end, "")
+
+    def test_cite(self):
+        self.assertEqual(self.got["cite"], "Literacy. Data: P, T, 2011. Shown by Bharatvarsh, https://x.example/#lens=literacy (seen 23 December 2026).")
+
+    def test_hindi(self):
+        self.assertEqual(self.got["hindiMissing"], [])  # every name, unit, note, category and description of the lenses
+        self.assertEqual(self.got["hindiFacts"], ["1631 में शुरू या बना · इस्लामी वास्तुकला, मुग़ल वास्तुकला · संस्थापक: Shah Jahan",
+                                                  "2015 में चालू; 2018 में 5,562 GWh बिजली बनाई", "जनसंख्या 2026 ≈", None])  # nothing half translated
+        self.assertEqual(self.got["hindi"], ["≈ मराठी 82%, हिंदी 10%, उर्दू 7%", "सोयाबीन 47%, चना 30%", "793 मिमी सालाना",
+                                             "राजस्थान के ज़िलों का क्रम", "प्रति 1,000 पुरुषों पर महिलाएं"])
+
+
+if __name__ == "__main__":
+    unittest.main()

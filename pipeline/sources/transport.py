@@ -8,6 +8,7 @@ Service once (December 2026), and kept what lies inside India's official outline
 from __future__ import annotations
 
 import csv
+import re
 import sys
 
 from ..core.source import Source, SourceInfo
@@ -46,10 +47,16 @@ class WikidataStations(Source):
         copy_manual(self, FOLDER, {"stations.csv": WIKIDATA_URL}, force, transcribed_from="extract (make_transport.py)")
 
     def process(self):
-        rows = [{"id": r["id"], "name": r["name"], "code": r["code"], "sitelinks": int(r["sitelinks"]), "lon": float(r["lon"]),
+        rows = [{"id": r["id"], "name": station_name(r["name"]), "code": r["code"], "sitelinks": int(r["sitelinks"]), "lon": float(r["lon"]),
                  "lat": float(r["lat"])} for r in _read(self.raw_dir / "stations.csv")]
         print(f"    {len(rows)} stations, {sum(r['sitelinks'] >= 5 for r in rows)} in 5 or more Wikipedias")
         return {"vintage": "Wikidata, December 2026", "_files": ["stations.csv"], "stations": rows}
+
+
+def station_name(name: str) -> str:
+    """A Wikidata label without "railway station" and what follows it, which some labels keep: "Tuni railway station, Andhra
+    Pradesh", "Godavari railway station ([[Rajamahendravaram]]) Rajahmundry)"."""
+    return re.sub(r"\s+railway station\b.*$", "", name)
 
 
 class OsmTransport(Source):

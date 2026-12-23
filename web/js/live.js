@@ -4,14 +4,19 @@
 
 export const LIVE_GROUP = { id: "live", name: "Live now" };
 
-// India's National AQI categories (CPCB), green to maroon.
+// India's National AQI categories (CPCB), green to maroon. `health` is CPCB's own wording of the likely health impacts:
+// https://static.pib.gov.in/WriteReadData/userfiles/NAAQS.pdf
 export const AQI_CATEGORIES = [
-  { id: "good", name: "Good", color: "#2e9a47", range: "0–50" },
-  { id: "satisfactory", name: "Satisfactory", color: "#9ccc3c", range: "51–100" },
-  { id: "moderate", name: "Moderately polluted", color: "#f2d02e", range: "101–200" },
-  { id: "poor", name: "Poor", color: "#f08c24", range: "201–300" },
-  { id: "very_poor", name: "Very poor", color: "#d9301e", range: "301–400" },
-  { id: "severe", name: "Severe", color: "#7d1426", range: "401–500" },
+  { id: "good", name: "Good", color: "#2e9a47", range: "0–50", health: "Minimal impact." },
+  { id: "satisfactory", name: "Satisfactory", color: "#9ccc3c", range: "51–100", health: "May cause minor breathing discomfort to sensitive people." },
+  { id: "moderate", name: "Moderately polluted", color: "#f2d02e", range: "101–200",
+    health: "May cause breathing discomfort to people with lung disease such as asthma, and discomfort to people with heart disease, children and older adults." },
+  { id: "poor", name: "Poor", color: "#f08c24", range: "201–300",
+    health: "May cause breathing discomfort to people on prolonged exposure, and discomfort to people with heart disease." },
+  { id: "very_poor", name: "Very poor", color: "#d9301e", range: "301–400",
+    health: "May cause respiratory illness to the people on prolonged exposure. Effect may be more pronounced in people with lung and heart diseases." },
+  { id: "severe", name: "Severe", color: "#7d1426", range: "401–500",
+    health: "May cause respiratory effects even on healthy people and serious health impacts on people with lung/heart diseases. The health impacts may be experienced even during light physical activity." },
 ];
 
 const WAIT = "Not fetched yet: the map asks Open-Meteo for the cities' values while this lens is on.";
@@ -33,7 +38,7 @@ export function liveLenses(size) {
     {
       id: "live_aqi", group: LIVE_GROUP.id, name: "Air quality now", icon: "l-air", emoji: "🌫️",
       unit: null, format: "category", scale: "linear", higher_is: "lower", domain: [0, AQI_CATEGORIES.length - 1],
-      categories: AQI_CATEGORIES.map(({ id, name, color, range }) => ({ id, name, color, description: `AQI ${range}` })),
+      categories: AQI_CATEGORIES.map(({ id, name, color, range, health }) => ({ id, name, color, description: `AQI ${range}. ${health}` })),
       ramp: AQI_CATEGORIES.map((c) => c.color),
       source: "open_meteo", source_label: "Open-Meteo.com, CAMS (CC BY 4.0) · AQI by the CPCB method, now", live: "air",
       description: `India's National Air Quality Index (CPCB method) in each city now, worked out from the CAMS
