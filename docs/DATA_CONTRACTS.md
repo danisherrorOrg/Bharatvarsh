@@ -880,6 +880,18 @@ Hindi names of places (`pipeline/build/names_hi.py`), from Wikidata's Hindi labe
  "places": {"Q9141": "ताजमहल"}}            // every other row of search.json that has an id and a Hindi name, by id
 ```
 
+### place_facts.json (when the first card of a place opens)
+
+Written facts about the best known places (`pipeline/build/place_facts.py`), from `data/manual/place_facts/facts.csv`. The other facts on
+a card (ranks, comparisons, the nearest city) are worked out in the browser from the layer files (`web/js/app/placeFacts.js`).
+
+```jsonc
+{"version": 1, "vintage": "December 2026",
+ "facts": {"dams:Q69091": {                // map layer and id, as in a #site= link
+   "en": ["…"], "hi": ["…"],               // the same facts, as many in each language
+   "url": "https://en.wikipedia.org/wiki/Tehri_Dam"}}}  // the page they were read from
+```
+
 ### outlines.json (when the map to print is opened)
 
 The real borders of districts, states and India (`pipeline/build/outlines.py`), from geoBoundaries' districts, for paper. The map itself never uses them.

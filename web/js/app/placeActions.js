@@ -14,7 +14,7 @@ const ESTIMATED = (d) => `This district was made or changed after 2011. ${d.peop
 // Where the figures and the place of a card come from: its map layer's sources (sources.json ids).
 const LAYER_SOURCES = {
   heritage: ["wikidata_heritage"], capitals: ["capitals"], towns: ["geonames_cities"], peaks: ["wikidata_mountains"], stations: ["wikidata_stations"],
-  harbours: ["osm_transport"], lakes: ["hydrolakes"], dams: ["dams"], falls: ["osm_canals_falls"], wildlife: ["osm_nature"], zoos: ["osm_nature"],
+  harbours: ["osm_transport"], lakes: ["hydrolakes"], dams: ["dams"], falls: ["osm_canals_falls"], canals: ["osm_canals_falls"], metro: ["osm_transport"], forests: ["osm_nature"], ranges: ["natural_earth_regions"], wildlife: ["osm_nature"], zoos: ["osm_nature"],
 };
 export function siteSources({ layer, item }, data = {}) {
   if (item?.kind === "river") return ["osm_rivers"];

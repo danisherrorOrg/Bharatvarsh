@@ -113,7 +113,7 @@ export function makeWaterLayers(m, on, stateName = () => "", damsOn = () => true
       const l = m().lakeAt(x, y, 4 / s);
       if (l && l.area * s * s >= MIN_PX2) return { kind: "lake", data: l };
       const r = Rpx >= 9 ? m().riverAt(x, y, 4 / s, Rpx) : null;
-      return r ? { kind: "river", data: r } : null;
+      return r ? { kind: "river", data: r, at: [x, y] } : null;
     },
     tooltip: (it) => (it.kind === "lake" ? lakeTip(it.data, stateName(it.data.state)) : riverTip(it.data, stateName)),
     find: (id) => {
@@ -121,9 +121,13 @@ export function makeWaterLayers(m, on, stateName = () => "", damsOn = () => true
       if (r) return { kind: "river", data: r, picked: true };
       const l = m()?.lakes.find((x) => String(x.id) === String(id)); return l ? { kind: "lake", data: l } : null;
     },
-    // Only a lake with a name, or a river picked by name, has a card: a click on a river or an unnamed tank opens the district, as on any land.
-    card: (it) => ((it.kind === "lake" && it.data.name) || it.picked ? { id: it.data.id, x: it.data.x, y: it.data.y, district: it.data.district, box: it.data.bbox,
-      links: it.data.facts ? [{ label: "Wikipedia", url: it.data.facts.url }] : it.data.figures ? [{ label: "Wikipedia", url: it.data.figures.source }] : [] } : null), // a river: its whole course is marked while the card is open
+    // A river clicked on: the card is of its whole course, the pin where the click was.
+    card: (it) => {
+      if (it.at) it.data = m().riverById(it.data.id) || it.data;
+      const [x, y] = it.at || [it.data.x, it.data.y];
+      return { id: it.data.id, x, y, district: it.data.district, box: it.data.bbox,
+        links: it.data.facts ? [{ label: "Wikipedia", url: it.data.facts.url }] : it.data.figures ? [{ label: "Wikipedia", url: it.data.figures.source }] : [] };
+    },
     R: 16,
   };
 

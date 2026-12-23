@@ -4,7 +4,7 @@
 import { esc, int } from "../../format.js";
 import { LABEL_FONT } from "../../world.js";
 import { PRIO, weight } from "../../render/labels.js";
-import { RANGES } from "../../app/regionCards.js";
+import { RANGES, slug } from "../../app/regionCards.js";
 import { lang, pick, placeOf } from "../../i18n/index.js";
 import { lazyData } from "../lazy.js";
 import { passFact } from "./passFacts.js";
@@ -176,6 +176,18 @@ export function install(app) {
     id: "passes", label: "Mountain passes", icon: "hills", title: "The mountain passes alone (Wikidata); with Mountains on, the peaks too",
     get: () => passes,
     set: (v) => { passes = !!v; if (passes) load(); app.requestDraw(); },
+  });
+  // A click on the name of a range opens its card. The name is as wide as ranges.draw() writes it, near enough.
+  app.on("mapclick", (ev) => {
+    if (!model || !on || app.mode || ev.city) return false;
+    const [x, y] = app.cam.toWorld(ev.x, ev.y), s = app.cam.scale;
+    const r = model.ranges.find((g) => {
+      const len = g.length_km * s, px = Math.max(10, Math.min(30, len / 22)), wide = g.name.length * px * 1.05, c = Math.cos(g.angle), q = Math.sin(g.angle), dx = (x - g.x) * s, dy = (y - g.y) * s;
+      return wide <= len * 1.15 && len <= app.cam.w * 6 && Math.abs(dx * c + dy * q) <= wide / 2 && Math.abs(dy * c - dx * q) <= px * 0.75;
+    });
+    if (!r) return false;
+    app.openSite("ranges", slug(r.name));
+    return true;
   });
   app.on("escape", () => (view3d.isOpen() ? (view3d.close(), true) : false));
 }

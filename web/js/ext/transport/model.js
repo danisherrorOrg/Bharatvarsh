@@ -39,7 +39,7 @@ export function createTransport(data) {
         b[0] = Math.min(b[0], p[k]); b[2] = Math.max(b[2], p[k]);
         b[1] = Math.min(b[1], p[k + 1]); b[3] = Math.max(b[3], p[k + 1]);
       }
-      const line = { ...l, parts, metro };
+      const line = { ...l, id: `${m.name}/${metro.lines.length + 1}`, parts, metro };
       metro.lines.push(line);
       lines.push(line);
     }
