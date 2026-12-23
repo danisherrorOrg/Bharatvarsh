@@ -5,6 +5,7 @@ import { CHAPTERS } from "../../web/js/ext/study/chapters.js";
 import { createCards, mixed } from "../../web/js/ext/study/cards.js";
 import { CUTS, LOOKS } from "../../web/js/ext/india3d/content.js";
 import { hasIcon } from "../../web/js/icons.js";
+import { project } from "../../web/js/ext/live/model.js";
 import { prepareWorld } from "../../web/js/world.js";
 import { regionItems } from "../../web/js/app/regionCards.js";
 import { cellsOf, DIVISIONS, divisions } from "../../web/js/app/physio.js";
@@ -45,6 +46,11 @@ for (const c of CHAPTERS) {
     for (const l of [s.lens, s.lens2]) if (l && !lensIds.has(l)) bad.push(`${at}: no lens ${l}`);
     for (const l of s.layers || []) if (!LAYERS.includes(l)) bad.push(`${at}: no switch ${l}`);
     if (s.mark && !regionItems(raw.projection).some((r) => r.id === s.mark)) bad.push(`${at}: no line ${s.mark}`);
+    for (const n of s.names || []) pair(`${at}: ${n[0]}`, n.slice(0, 2));
+    for (const [lon, lat] of [...(s.names || []).map((n) => n.slice(2)), ...(s.arrows || []).flat()]) {
+      const q = project(raw.projection, lon, lat);
+      if (!(q.x > -400 && q.x < raw.width + 400 && q.y > -400 && q.y < raw.height + 400)) bad.push(`${at}: ${lon}, ${lat} is far off the map`);
+    }
     const v = s.see3d;
     if (v && !(v.mode === "land" ? (!v.look || LOOKS.some((x) => x.id === v.look)) && (!v.section || CUTS.some((x) => x.id === v.section)) : v.mode === "figures" && lensIds.has(v.lens))) bad.push(`${at}: 3D ${JSON.stringify(v)}`);
     if (!s.src?.length || !s.src.every((u) => /^https:\/\/\S+$/.test(u))) bad.push(`${at}: no source`);

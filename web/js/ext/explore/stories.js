@@ -104,7 +104,7 @@ export const STORIES = [
     ],
   },
   {
-    id: "peaks", icon: "hills", t: p("The roof of India", "भारत की छत"), about: p("Peaks and a pass, from K2 to Anamudi.", "K2 से अनामुडी तक, चोटियां और एक दर्रा।"),
+    id: "peaks", icon: "hills", t: p("The roof of India", "भारत की छत"), about: p("Peaks and a pass, from K2 to Anamudi.", "K2 से अनाइमुडी तक, चोटियां और एक दर्रा।"),
     steps: [
       { t: p("K2", "K2"), site: ["peaks", "Q43512"], at: [1300, 297, 3.6], layers: ["mountains"],
         text: p("The highest peak within India's official boundary is K2 in the Karakoram, 8,611 m. Open its card and choose “See it in 3D”.", "भारत की आधिकारिक सीमा के भीतर सबसे ऊंची चोटी काराकोरम की K2 है, 8,611 मी। उसका कार्ड खोलकर “3D में देखें” चुनें।") },
@@ -114,8 +114,8 @@ export const STORIES = [
         text: p("Nanda Devi, 7,816 m, stands in Uttarakhand inside a ring of other peaks.", "7,816 मी ऊंची नंदा देवी उत्तराखंड में दूसरी चोटियों के घेरे के बीच खड़ी है।") },
       { t: p("Kanchenjunga", "कंचनजंगा"), site: ["peaks", "Q82019"], at: [2415, 1191, 3.6], layers: ["mountains"],
         text: p("Far to the east, on Sikkim's border with Nepal, is Kanchenjunga, 8,586 m: the third-highest mountain in the world.", "दूर पूर्व में, नेपाल से लगी सिक्किम की सीमा पर कंचनजंगा है, 8,586 मी: दुनिया का तीसरा सबसे ऊंचा पर्वत।") },
-      { t: p("Anamudi", "अनामुडी"), site: ["peaks", "Q485550"], at: [1268, 3155, 3.6], layers: ["mountains", "protected"],
-        text: p("The south has heights too. Anamudi in Keralam, 2,695 m, is the highest point of the Western Ghats.", "दक्षिण में भी ऊंचाइयां हैं। केरलम की अनामुडी, 2,695 मी, पश्चिमी घाट की सबसे ऊंची चोटी है।") },
+      { t: p("Anamudi", "अनाइमुडी"), site: ["peaks", "Q485550"], at: [1268, 3155, 3.6], layers: ["mountains", "protected"],
+        text: p("The south has heights too. Anamudi in Keralam, 2,695 m, is the highest point of the Western Ghats.", "दक्षिण में भी ऊंचाइयां हैं। केरलम की अनाइमुडी, 2,695 मी, पश्चिमी घाट की सबसे ऊंची चोटी है।") },
     ],
   },
   {

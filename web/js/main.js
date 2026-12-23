@@ -228,7 +228,8 @@ async function main() {
     const site = siteCard?.current;
     return site && !site.info.ring ? [...at.toScreen(site.info.x, site.info.y), site.labelW * textScale()] : null;
   }
-  const stepBack = (s) => state.physical && !state.lens && w.grid.R * s < 8;
+  // The names of cities step back where the map writes others: the rivers and ranges of the whole country, or what a lesson speaks of (ext/explore/stepMarks.js).
+  const stepBack = (s) => state.lessonNames || state.physical && !state.lens && w.grid.R * s < 8;
   // Where the city banners stand on the static layer `vp` (css px of its canvas), so no name is written under one.
   function bannerBoxes(vp) {
     if (state.clean) return [];
@@ -1779,11 +1780,11 @@ async function main() {
       return idx >= 0 ? selectState(idx, { fly, district }) : clearSelection();
     },
     clearSelection,
-    setLens(ref) {
+    setLens(ref, { remember = true } = {}) { // remember: false leaves the row of recent lenses alone
       const lens = ref == null ? null : typeof ref === "string" ? lensById.get(ref) || null : ref;
       if (lens !== state.lens) setLens(lens);
       // A mode's own lens (an advisor colouring the map) shows on the lens button but does not take a quick slot.
-      if (lens && !modes.mode) dock.remember(lens.id);
+      if (lens && remember && !modes.mode) dock.remember(lens.id);
     },
     setBand,
     /** Show a second lens on the right-hand part of the map (null: off); at: where it starts, 0..1 of the width. */

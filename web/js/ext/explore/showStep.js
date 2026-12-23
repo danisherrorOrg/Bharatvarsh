@@ -1,5 +1,6 @@
 // What a step of a story (stories.js) or a lesson (ext/study) does to the map: {site: [layer, id], at: [x, y, css px per km] | home: true, lens, lens2,
-// layers: [switches], circuit, mark: a line of app/regionCards.js to draw, resources: false to hide the mines, plants and factories}. And the map as it was before, to put back.
+// layers: [switches], circuit, mark: a line of app/regionCards.js to draw, names and arrows: stepMarks.js, resources: false to hide the mines, plants and factories}. And the map as it was before, to put back.
+import { installMarks } from "./stepMarks.js";
 import { beside, frameBox, frameIndia } from "./touch.js";
 
 /** The panel's stylesheets, which a link to a step may be faster than: without them the panel has not its place and width yet. */
@@ -14,8 +15,9 @@ export async function showStep(app, el, s, live) {
   app.siteCard.close();
   app.circuit?.clear();
   app.regions?.mark(s.mark || null);
+  (app.stepMarks ??= installMarks(app))(s);
   if (app.explore?.split.isOpen && !s.lens2) app.explore.split.close();
-  app.setLens(s.lens || null);
+  app.setLens(s.lens || null, { remember: false }); // the row of lenses stays the visitor's own
   app.ui.setMapLayers(s.layers || []);
   if (s.resources != null) app.setShowResources(s.resources);
   app.hash.update();
@@ -40,6 +42,7 @@ export function keepMap(app) {
     app.siteCard.close();
     app.circuit?.clear();
     app.regions?.mark(null);
+    app.stepMarks?.();
     if (app.explore?.split.isOpen) app.explore.split.close();
     app.setLens(lens);
     app.ui.setMapLayers(layers);

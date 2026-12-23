@@ -1441,6 +1441,33 @@ Asked for 2026-12-23: whatever one clicks on the map should say something about 
 
 ---
 
+## Phase 19: Study material and India in 3D
+
+Asked for 2026-12-23: look at the site as new and as long-time visitors, mend what they find, and make it cleaner, more interesting, 3D and
+good to study with. Ten simulated visitors (Claude, not real people): eight before the work (6.0 to 7.5, average 6.9), two others after it
+(7 and 7.5). Different people, so the two numbers are not a before and after. Report: `docs/feedback/2026-12-24-study-and-3d.md`.
+
+- [x] **Study** (`web/js/ext/study`): eight chapters, each with a lesson of 6 or 7 steps on the map, memory cards, questions with reasons and
+      notes to print, in English and Hindi. `tests/test_study_js.py` checks every lens, place, switch and source, and that both languages
+      give the same figures. Names and arrows on the map: `web/js/ext/explore/stepMarks.js`.
+- [x] **India in 3D** (`web/js/ext/india3d`): the relief of the country, five views, three cuts, and states or districts as columns.
+- [x] A lens of the six physical divisions, worked out from height and place (`web/js/app/physio.js`); its edges are rough and it says so.
+- [x] Quizzes: name the place, which is higher, which animal am I, practise my mistakes.
+- [x] The search box finds the words of school books (drainage, bhabar, kharif, rain shadow …) and opens their chapter.
+- [x] The faults the eight visitors found: wrong facts on cards, Hindi, search words, the tablet layout and others (see the report).
+- [x] A panel on the left no longer hides the west of India: lessons, stories and quizzes frame the map in the room beside it.
+- [ ] `web/data/names_hi.json` was changed by hand to match `pipeline/build/names_hi.py`, and its line in `pipeline/build/stamps.json` too,
+      because the raw Wikidata files were not there. Run `uv run python -m pipeline build names_hi` where they are, and compare.
+- [ ] A Hindi reader's check of the chapters and of the names of about 24 rivers and peaks that were written by ear.
+- [ ] A geography teacher's check of the chapters. They were checked against Wikipedia and a few other pages, not against the NCERT books.
+- [ ] India in 3D on a real phone, with two fingers: only tried in a cloud browser without a graphics card.
+- [ ] More chapters: transport and trade; history and heritage; hazards. A soil map is still missing (no open data found).
+- [ ] Nepal and Tibet are flat in the 3D model, because the heights cover India only.
+
+**Done when:** the readers' checks and the phone test are done, and the open chapters are written or dropped here with the reason.
+
+---
+
 ## Milestones at a glance
 
 1. **Map only** (Phases 1–3): terrain, states, districts and rivers for India. *Estimate: 2–4 days.*

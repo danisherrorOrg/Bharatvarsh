@@ -5,8 +5,8 @@ export default {
   id: "people", icon: "l-people", t: p("People", "लोग"), about: p("Where people live, growth, literacy, languages and towns.", "लोग कहां रहते हैं, वृद्धि, साक्षरता, भाषाएं और शहर।"),
   steps: [
     { t: p("How many, and where", "कितने, और कहां"), home: true, lens: "density", layers: [],
-      text: (h) => p(`The census of 2011 counted about 121 crore people. They live very unevenly: ${h.density("BR")} to the square kilometre in Bihar, ${h.density("RJ")} in Rajasthan and ${h.density("AR")} in Arunachal Pradesh.`,
-        `2011 की जनगणना में लगभग 121 करोड़ लोग गिने गए। वे बहुत असमान बसे हैं: बिहार में एक वर्ग किलोमीटर में ${h.density("BR")}, राजस्थान में ${h.density("RJ")} और अरुणाचल प्रदेश में ${h.density("AR")}।`),
+      text: p("The census of 2011 counted about 121 crore people. They live very unevenly: 1,102 to the square kilometre in Bihar, 382 in India as a whole and 17 in Arunachal Pradesh.",
+        "2011 की जनगणना में लगभग 121 करोड़ लोग गिने गए। वे बहुत असमान बसे हैं: बिहार में एक वर्ग किलोमीटर में 1,102, पूरे भारत में 382 और अरुणाचल प्रदेश में 17।"),
       keep: [p("Density of population = people ÷ area.", "जनसंख्या घनत्व = लोग ÷ क्षेत्रफल।"), p("Flat land, good soil and water draw people; high mountains and deserts hold few.", "समतल ज़मीन, अच्छी मिट्टी और पानी लोगों को खींचते हैं; ऊंचे पहाड़ों और मरुस्थल में कम लोग रहते हैं।")],
       see3d: { mode: "figures", lens: "density" }, src: [W + "2011_census_of_India"] },
     { t: p("Growth", "वृद्धि"), home: true, lens: "decadal_growth", layers: [],

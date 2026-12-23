@@ -2,6 +2,7 @@
 // when they are due (cards.js), five or so questions, and a page of notes to print. What was learnt is kept in this browser (app/studyLog.js).
 // The address: #study=physical (the chapter), physical.3 (the third step), physical.check.
 import { esc } from "../../format.js";
+import { formatLensTick } from "../../ui/lenses.js";
 import { icon } from "../../ui/icon.js";
 import { printPage } from "../../ui/brief.js";
 import { refocus } from "../../ui/infoPanel.js";
@@ -18,6 +19,9 @@ const say = (pair) => pair[lang() === "hi" ? 1 : 0];
 const cardIds = (c) => c.terms.map((_, i) => `${c.id}.${i}`);
 const logKind = (c) => `study:${c.id}`;
 const reads = () => { try { return JSON.parse(localStorage.getItem(READ)) || {}; } catch { return {}; } };
+
+// Where the right answer stands on the printed page: a fixed order that does not run A, B, C, D.
+const PLACE = [2, 0, 3, 1, 0, 2, 1, 3];
 
 /** What a source is called: the page of Wikipedia, or the site. */
 const sourceName = (u) => (u.includes("wikipedia.org") ? decodeURIComponent(u.split("/").pop()).replace(/_/g, " ") : new URL(u).hostname.replace(/^www\./, ""));
@@ -36,6 +40,9 @@ export function setup(app, { opened }) {
   const h = helpers(app), shut = closeButton(["Close Study", "पढ़ाई बंद करें"]);
   let isOpen = false, chapter = null, page = "home", k = 0, restore = null, token = 0, run = null, showing = () => {};
   const textOf = (s) => say(typeof s.text === "function" ? s.text(h) : s.text);
+  /** The colours of a step's lens in short: on a phone the map's legend has no room beside the lesson. */
+  const keyOf = (l) => `<div class="st-colours"><b>${esc(l.name)}</b>${l.format === "category" ? (l.id === "divisions" ? l.categories.map((x) => `<span><i style="background:${esc(x.color)}"></i>${esc(x.name)}</span>`).join("") : "")
+    : `<span>${esc(formatLensTick(l, 0, 0))}</span><i class="ramp" style="background:linear-gradient(90deg, ${l.ramp.map(esc).join(",")})"></i><span>${esc(formatLensTick(l, 1))}</span>`}</div>`;
   const btn = (attrs, text, cls = "btn") => `<button type="button" class="${cls}" ${attrs}>${text}</button>`;
   const back = (to, text) => `<button type="button" class="st-back" data-page="${to}">‹ ${esc(text)}</button>`;
   /** Fill the panel, and put the focus on its heading so that a screen reader begins there. */
@@ -58,7 +65,7 @@ export function setup(app, { opened }) {
         <i class="st-bar" aria-hidden="true"><i style="width:${Math.round((seen / n) * 100)}%"></i></i></span><span class="st-state">${done ? `<span title="${pick("Read and checked", "पढ़ा और जांचा")}">✓</span>` : `${seen}/${n}`}<span class="sr-only"> ${pick("steps read", "क़दम पढ़े")}</span></span></button>`;
     };
     fill(`<div class="gd-kind">${pick("The map as a school book", "नक्शा, किताब की तरह")}</div><h2>${pick("Study", "पढ़ाई")}</h2>
-      ${st.days || wait || miss ? `<div class="st-today">${st.days ? `<span><b>${st.days}</b> ${st.days === 1 ? pick("day", "दिन") : pick("days in a row", "दिन लगातार")}</span>` : ""}
+      ${st.days || wait || miss ? `<div class="st-today">${st.days ? `<span><b>${st.days}</b> ${st.days === 1 ? pick("day of study", "दिन की पढ़ाई") : pick("days in a row", "दिन लगातार")}</span>` : ""}
         ${wait ? btn("data-cards", `${pick("Cards due today", "आज के कार्ड")}: <b>${wait}</b>`) : ""}${miss ? btn("data-mistakes", `${pick("My mistakes", "मेरी ग़लतियां")}: <b>${miss}</b>`) : ""}</div>` : ""}
       ${CHAPTERS.map(row).join("")}
       <p class="st-note muted">${pick("Your progress stays in this browser. Nothing is sent.", "आपकी प्रगति इसी ब्राउज़र में रहती है। कुछ भेजा नहीं जाता।")}${st.today || Object.keys(read).length ? ` <button type="button" class="st-link" data-forget>${pick("Forget it", "मिटाएं")}</button>` : ""}</p>`);
@@ -81,11 +88,11 @@ export function setup(app, { opened }) {
     k = Math.max(0, Math.min(chapter.steps.length - 1, i));
     const s = chapter.steps[k], n = chapter.steps.length, me = ++token;
     try { const r = reads(); r[chapter.id] = Math.max(r[chapter.id] || 0, k + 1); localStorage.setItem(READ, JSON.stringify(r)); } catch { /* storage blocked */ }
-    fill(`${back("chapter", say(chapter.t))}<div class="gd-kind">${k + 1} / ${n}</div><h2>${esc(say(s.t))}</h2><p>${textOf(s)}</p>
+    fill(`${back("chapter", say(chapter.t))}<div class="gd-kind">${k + 1} / ${n}</div><h2>${esc(say(s.t))}</h2><p>${textOf(s)}</p>${s.lens && !s.lens2 ? keyOf(app.lensById.get(s.lens)) : ""}
       ${s.keep?.length ? `<div class="st-keep"><b>${pick("Remember", "याद रखें")}</b><ul>${s.keep.map((x) => `<li>${esc(say(x))}</li>`).join("")}</ul></div>` : ""}
       <div class="sc-row st-nav">${btn(`data-go="-1" ${k ? "" : "disabled"}`, pick("Back", "पीछे"))}${k + 1 < n ? btn('data-go="1"', pick("Next", "आगे"), "btn st-main") : btn("data-check", pick("Check yourself", "ख़ुद को जांचें"), "btn st-main")}
         ${s.see3d && app.india3d ? btn("data-3d", pick("See it in 3D", "3D में देखें")) : ""}</div>
-      ${s.src?.length ? `<p class="st-src muted">${pick("Read more", "और पढ़ें")}: ${s.src.map((u) => `<a href="${esc(u)}" target="_blank" rel="noopener" data-en>${esc(sourceName(u))}</a>`).join(", ")}</p>` : ""}`);
+      ${s.src?.length ? `<p class="st-src muted">${pick("Read more", "और पढ़ें (अंग्रेज़ी में)")}: ${s.src.map((u) => `<a href="${esc(u)}" target="_blank" rel="noopener" data-en>${esc(sourceName(u))}</a>`).join(", ")}</p>` : ""}`);
     showing = () => showStep(app, el, { resources: false, ...s }, () => me === token && isOpen);
     showing();
   }
@@ -163,13 +170,13 @@ export function setup(app, { opened }) {
 
   // --- notes to print ----------------------------------------------------------------------------------------------
   function print() {
-    const c = chapter, letter = "ABCD", turn = (i) => { const a = c.ask[i].a.map((x, j) => ({ x, j })); return [...a.slice(4 - (i % 4)), ...a.slice(0, 4 - (i % 4))]; }; // the right answer is not always A
+    const c = chapter, letter = "ABCD", turn = (i) => { const a = c.ask[i].a.map((x, j) => ({ x, j })); const right = a.shift(); a.splice(PLACE[(i + c.id.length) % PLACE.length], 0, right); return a; };
     printPage(pick(`Notes: ${c.t[0]}`, `नोट: ${c.t[1]}`), `<article class="br-page st-page"><header><small>${pick("Bharatvarsh · Study notes", "भारतवर्ष · पढ़ाई के नोट")}</small><h1>${esc(say(c.t))}</h1></header>
       ${c.steps.map((s) => `<section><h2>${esc(say(s.t))}</h2><p>${textOf(s)}</p>${s.keep?.length ? `<ul>${s.keep.map((x) => `<li>${esc(say(x))}</li>`).join("")}</ul>` : ""}</section>`).join("")}
       <section><h2>${pick("Words to know", "ज़रूरी शब्द")}</h2><dl>${c.terms.map((t) => `<dt>${esc(say(t.t))}</dt><dd>${esc(say(t.d))}</dd>`).join("")}</dl></section>
-      <section><h2>${pick("Questions", "सवाल")}</h2><ol>${c.ask.map((q, i) => `<li>${esc(say(q.q))}<br>${turn(i).map((a, j) => `<span class="st-opt">${letter[j]}. ${esc(say(a.x))}</span>`).join(" ")}</li>`).join("")}</ol>
-      <p class="st-key">${pick("Answers", "जवाब")}: ${c.ask.map((_, i) => `${i + 1} ${letter[turn(i).findIndex((a) => a.j === 0)]}`).join(", ")}</p></section>
-      <footer><p>${pick("Checked against", "इनसे मिलाया गया")}: <span data-en>${[...new Set(c.steps.flatMap((s) => s.src || []))].map((u) => esc(decodeURIComponent(u.split("/").pop()).replace(/_/g, " "))).join(", ")} (Wikipedia)</span></p><p data-en>${esc(location.origin)}/#study=${c.id}</p></footer></article>`);
+      <section><h2>${pick("Questions", "सवाल")}</h2><ol>${c.ask.map((q, i) => `<li>${esc(say(q.q))}<br>${turn(i).map((a, j) => `<span class="st-opt">${letter[j]}. ${esc(say(a.x))}</span>`).join(" ")}</li>`).join("")}</ol></section>
+      <section class="st-key"><h2>${pick("Answers, to cut off or fold back", "जवाब, काटने या मोड़ने के लिए")}</h2><p>${c.ask.map((_, i) => `${i + 1} ${letter[turn(i).findIndex((a) => a.j === 0)]}`).join(", ")}</p></section>
+      <footer><p>${pick("Checked against", "इनसे मिलाया गया")}: <span data-en>${[...new Set(c.steps.flatMap((s) => s.src || []))].map((u) => esc(sourceName(u))).filter((x, i, all) => all.indexOf(x) === i).join(", ")}</span></p><p data-en>${esc(location.origin)}/#study=${c.id}</p></footer></article>`);
   }
 
   el.addEventListener("click", (e) => {

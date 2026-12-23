@@ -2,6 +2,14 @@
 .study { width: 340px; max-height: calc(100vh - var(--topbar-h) - 24px); }
 body.study-on #minimap-wrap, body.study-on .i3-alone { display: none; } /* the panel reaches the foot of the window */
 body.study-on .site-card { left: 364px; }
+/* The legend is short beside a lesson, so that it does not lie over the east of India; its + opens it. */
+@media (min-width: 701px) {
+  body.study-on #legend:not(.expanded) { width: 240px; padding: 7px 10px 6px; }
+  body.study-on #legend:not(.expanded) :is(.desc, .lg-note, .lg-hist, .lg-meta, .lg-hint, .lg-nodata, .lg-pat) { display: none; }
+  body.study-on #legend:not(.expanded) .band-mark { top: -3px; }
+  body.study-on #legend:not(.expanded) .ticks span:nth-child(2n) { display: none; }
+  body.study-on #legend:not(.expanded) .lg-unit { display: block; }
+}
 .st-back { display: inline-block; margin: 0 0 4px; padding: 4px 0; color: var(--gold-bright); background: none; border: 0; cursor: pointer; font-size: 12.5px; }
 .st-link { padding: 4px 0; text-align: left; color: var(--gold-bright); background: none; border: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(201,164,92,.45); font: inherit; }
 .st-today { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 10px; }
@@ -32,9 +40,15 @@ body.study-on .site-card { left: 364px; }
 .st-page dt { font-weight: 700; }
 .st-page dd { margin: 0 0 5px; }
 .st-opt { display: inline-block; margin-right: 16px; }
-.st-key { margin-top: 12px; font-size: 11px; }
+.st-key { margin-top: 24px; border-top: 1px dashed #888; font-size: 11px; }
+.st-colours { display: none; }
 @media (max-width: 1000px) { body.study-on .site-card { display: none; } }
 @media (max-width: 700px) {
   .study { width: auto; max-height: 54vh; }
+  .st-colours { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 9px; margin: 6px 0 8px; font-size: 11.5px; color: var(--ink-dim); }
+  .st-colours b { color: var(--gold-bright); font: normal 13px var(--serif); }
+  .st-colours span { display: inline-flex; align-items: center; gap: 4px; }
+  .st-colours span i { width: 11px; height: 11px; border-radius: 2px; }
+  .st-colours .ramp { flex: 1; min-width: 70px; height: 9px; border-radius: 2px; }
 }
 @media (prefers-reduced-motion: reduce) { .st-card.turned { animation: none; } }
