@@ -9,6 +9,7 @@ import { aliasOf } from "../../app/aliases.js";
 const LEVEL = { s: "states", d: "districts", c: "cities" };
 const COLORS = ["#ffcf4d", "#6fd0ff"];
 const START = ["s:JK", "s:KL"];
+const DISTRICT = "the mix of work of the district the city is in";
 const norm = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const GROUPS = ["People", "Economy", "Prosperity", "Knowledge", "Homes", "Health", "Farming", "Land", "Energy", "Hazards", "Religion", "Language", "Other"];
 
@@ -23,7 +24,7 @@ export function setup(app, { opened }) {
 
   async function load() {
     if (data) return;
-    const [m, f, p] = await Promise.all([import("../advisors/core/data.js"), import("../advisors/core/fmt.js"), import("../advisors/core/provenance.js"), app.loadCounties()]);
+    const [m, f, p] = await Promise.all([import("../advisors/core/data.js"), import("../advisors/core/fmt.js"), import("../advisors/core/provenance.js"), app.loadCounties(), app.loadData("citizens"), app.loadData("infrastructure")]);
     data = m.buildData(app);
     kit = f;
     prov = p;
@@ -55,20 +56,43 @@ export function setup(app, { opened }) {
     return places.filter((p) => p.n.includes(t)).sort((a, b) => (b.n.startsWith(t) - a.n.startsWith(t)) || a.rank - b.rank || b.pop - a.pop).slice(0, 7);
   };
 
+  const yearOf = (f, row) => (f.own ? f.year : prov.yearOf(f, row, data.nat.gdp_year));
+  /** What only cities have: the age, schooling and work of their people (citizens.json), and the airport near them. */
+  function cityRows(a, b) {
+    const people = app.data.citizens?.cities || {}, one = (p) => people[p.ref.slice(2)] || {};
+    const port = (p) => {
+      const c = app.data.cities.find((x) => x.id === p.ref.slice(2));
+      return (app.data.infrastructure?.airports || []).filter((x) => x.passengers != null && Math.hypot(x.x - c.x, x.y - c.y) <= 60).sort((x, y) => y.passengers - x.passengers)[0]?.passengers ?? null;
+    };
+    const own = (key, label, group, format, get, description, year = "2011", why = null) => ({ f: { own: true, why, key, label, group, format, unit: null, description, year }, va: get(a) ?? null, vb: get(b) ?? null });
+    const job = (k) => (p) => one(p).workforce?.shares?.[k];
+    return [
+      own("median_age", "Median age", "People", "float", (p) => one(p).age?.median, "Half of the people are younger than this"),
+      own("young", "Aged 15 to 29", "People", "pct", (p) => one(p).age?.shares?.young, "Share of the people"),
+      own("graduates", "Graduates", "Knowledge", "pct", (p) => one(p).education?.graduates, "Share of the people of 25 and over with a degree"),
+      own("office", "Work in offices, IT and finance", "Economy", "pct", job("office"), "Share of the workers", "2011", DISTRICT),
+      own("maker", "Work in factories and workshops", "Economy", "pct", job("maker"), "Share of the workers", "2011", DISTRICT),
+      own("trader", "Work in trade", "Economy", "pct", job("trader"), "Share of the workers", "2011", DISTRICT),
+      own("airport", "Airport passengers a year", "Economy", "int", port, "The busiest airport within 60 km of the city", app.data.infrastructure?.airports?.[0]?.year || ""),
+    ].filter((r) => r.va != null || r.vb != null);
+  }
+
   function table(a, b) {
     const other = (f) => (b.level === a.level ? f : b.level.field(f.key));
     const rows = a.level.fields.filter((f) => f.group !== "Name" && other(f)).map((f) => ({ f, va: a.level.value(a.row, f.key), vb: b.level.value(b.row, f.key) }))
-      .filter((r) => (r.va != null && r.va !== "") || (r.vb != null && r.vb !== ""));
+      .filter((r) => (r.va != null && r.va !== "") || (r.vb != null && r.vb !== ""))
+      .filter((r) => r.f.group !== "Energy" || r.va || r.vb); // no power plant in either place says nothing
     const order = (g) => { const k = GROUPS.indexOf(g); return k < 0 ? GROUPS.length : k; };
+    if (a.ref[0] === "c" && b.ref[0] === "c") rows.push(...cityRows(a, b));
     const groups = [...new Set(rows.map((r) => r.f.group))].sort((x, y) => order(x) - order(y));
     const cell = (f, v, w, side, row) => {
-      const why = prov.approxOf(f, row), year = prov.yearOf(f, row, data.nat.gdp_year);
+      const why = f.own ? f.why : prov.approxOf(f, row), year = yearOf(f, row);
       return `<td class="cmp-v ${side}${v == null ? " none" : ""}"${why ? ` title="≈ ${esc(why)}"` : ""}><span>${why ? "≈ " : ""}${esc(kit.fmtValue(f.format, v, f.unit))}</span>${
         year && v != null && perRow(f) ? ` <small>${esc(year)}</small>` : ""}${w == null ? "" : `<i style="width:${(w * 100).toFixed(1)}%"></i>`}</td>`;
     };
     // Crop years and state accounts can differ between the two places: then the year stands by each value.
-    const perRow = (f) => prov.yearOf(f, a.row, data.nat.gdp_year) !== prov.yearOf(f, b.row, data.nat.gdp_year);
-    const year = (f) => (perRow(f) ? "" : prov.yearOf(f, a.row, data.nat.gdp_year));
+    const perRow = (f) => yearOf(f, a.row) !== yearOf(f, b.row);
+    const year = (f) => (perRow(f) ? "" : yearOf(f, a.row));
     return groups.map((g) => `<tbody><tr><th colspan="3" scope="colgroup">${esc(g)}</th></tr>${rows.filter((r) => r.f.group === g).map(({ f, va, vb }) => {
       const num = f.format !== "text" && Number.isFinite(va) && Number.isFinite(vb), max = num ? Math.max(Math.abs(va), Math.abs(vb)) : 0;
       return `<tr title="${esc([f.unit, f.description].filter(Boolean).join(". "))}">${cell(f, va, max ? Math.abs(va) / max : null, "l", a.row)}
@@ -79,6 +103,7 @@ export function setup(app, { opened }) {
   function render() {
     const [a, b] = refs.map(at);
     if (!a || !b) return;
+    el.classList.remove("cmp-typing"); // the figures are these two places' now
     const box = (p, k) => `<div class="cmp-side" style="--c:${COLORS[k]}"><input type="search" data-k="${k}" value="${esc(p.label)}" autocomplete="off" spellcheck="false"
       role="combobox" aria-expanded="false" aria-controls="cmp-list-${k}" aria-label="${k ? "Second place" : "First place"}">
       <div class="cmp-list panel" id="cmp-list-${k}" role="listbox" hidden></div></div>`;

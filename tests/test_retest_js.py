@@ -12,7 +12,7 @@ NODE = shutil.which("node")
 
 # People counted on 1 March 2011, as the census publishes them (table A-1 and the District Census Handbooks).
 COUNTED = {("North Twenty Four Parganas", "WB"): 10_009_781, ("South Twenty Four Parganas", "WB"): 8_161_961, ("Kota", "RJ"): 1_951_014,
-           ("Patna", "BR"): 5_838_465, ("Bangalore Rural", "KA"): 990_923, ("East Jaintia Hills", "ML"): 122_939,
+           ("Patna", "BR"): 5_838_465, ("Bengaluru Rural", "KA"): 990_923, ("East Jaintia Hills", "ML"): 122_939,
            ("West Jaintia Hills", "ML"): 272_185, ("Dibang Valley", "AR"): 8_004}
 
 
@@ -53,7 +53,7 @@ class Retest(unittest.TestCase):
 
     def test_other_names(self):
         a = self.got["alias"]
-        for text, name in zip(a, ("Prayagraj", "Ballari", "Gurugram", "Bengaluru", "बनारस")):
+        for text, name in zip(a, ("Allahabad", "Bellary", "Gurgaon", "Bangalore", "बनारस")):
             self.assertIn(name, text)
         self.assertEqual(a[5], "")
 

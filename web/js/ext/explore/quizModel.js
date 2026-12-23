@@ -73,6 +73,23 @@ export function questions(w, cities, kind, n, rnd = Math.random, file = null) {
   return shuffled(all, rnd).slice(0, n);
 }
 
+/** A random() that gives the same numbers for the same text (mulberry32 on a hash of it). */
+export function seeded(text) {
+  let a = 2166136261;
+  for (const c of text) a = Math.imul(a ^ c.codePointAt(0), 16777619);
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+/** The questions of a day ("2026-12-23"): four states, four cities and two districts, the same for everybody. */
+export function dailyQuestions(w, cities, n, day) {
+  const rnd = seeded(day), d = Math.round(n / 5), c = Math.floor((n - d) / 2);
+  return [...questions(w, cities, "states", n - d - c, rnd), ...questions(w, cities, "cities", c, rnd), ...questions(w, cities, "districts", d, rnd)];
+}
+
 /** A click on hex `cell`: {ok, km (to the place's nearest hex, null: not on Indian land), clicked (the name of what was hit)}. */
 export function judge(w, q, cell) {
   const { owner, county, counties, states } = w.raw, g = w.grid;

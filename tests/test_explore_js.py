@@ -34,6 +34,12 @@ class ExploreJs(unittest.TestCase):
                 self.assertFalse(q["sea"])
         self.assertEqual(self.got["miss"], {"ok": False, "far": True, "clicked": "Punjab"})
 
+    def test_the_quiz_of_the_day_is_the_same_for_everybody(self):
+        first, again, tomorrow = self.got["daily"]
+        self.assertEqual(first, again)
+        self.assertNotEqual(first, tomorrow)
+        self.assertEqual(len(set(first)), 10)
+
     def test_map_to_print(self):
         p = self.got["print"]
         self.assertEqual((p["closed"], p["onLand"], p["noNaN"]), (True, True, True))
@@ -44,7 +50,7 @@ class ExploreJs(unittest.TestCase):
         self.assertEqual(self.got["statesWithout"], [])
         self.assertEqual(self.got["untranslated"], [])
         self.assertEqual(self.got["repeat"], [])  # translating a translation again would never end
-        self.assertEqual(self.got["hindi"], ["साझा करें", "केरल", "≈ केरल", "केरल, पंजाब", None, None, None])
+        self.assertEqual(self.got["hindi"], ["साझा करें", "केरलम", "≈ केरलम", "केरलम, पंजाब", None, None, None])
 
     def test_landmarks(self):
         lm = self.got["landmarks"]

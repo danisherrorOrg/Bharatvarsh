@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import { STORIES, helpers } from "../../web/js/ext/explore/stories.js";
 import { outlineMap } from "../../web/js/ext/explore/printModel.js";
-import { judge, NEEDS, questions } from "../../web/js/ext/explore/quizModel.js";
+import { dailyQuestions, judge, NEEDS, questions } from "../../web/js/ext/explore/quizModel.js";
 import { toHindi } from "../../web/js/i18n/index.js";
 import { HI_NAMES } from "../../web/js/i18n/names.hi.js";
 import { UI_HI } from "../../web/js/i18n/ui.hi.js";
@@ -42,7 +42,7 @@ for (const kind of ["states", "districts", "cities", "rivers", "parks", "ports",
     sea: all.some((q) => judge(w, q, sea).ok),
   };
 }
-const kerala = questions(w, cities, "states", 1e4).find((q) => q.name === "Kerala");
+const kerala = questions(w, cities, "states", 1e4).find((q) => q.name === "Keralam");
 const inPunjab = raw.owner.indexOf(raw.states.findIndex((s) => s.name === "Punjab"));
 const miss = judge(w, kerala, inPunjab);
 
@@ -59,9 +59,10 @@ console.log(JSON.stringify({
   print: { names: outline.places.length, numbered: outline.places.filter((p) => p.number != null).length, closed: (outline.outline.match(/M/g) || []).length > 300,
     onLand: outline.places.every((p) => raw.owner[w.grid.cellAt(p.x, p.y)] >= 0), noNaN: !/NaN|undefined/.test(outline.outline + outline.borders + outline.box) },
   bad, steps: STORIES.map((s) => s.steps.length), quiz, miss: { ok: miss.ok, far: miss.km > 1500, clicked: miss.clicked },
+  daily: ["2026-12-23", "2026-12-23", "2026-12-24"].map((d) => dailyQuestions(w, cities, 10, d).map((q) => `${q.kind}:${q.name}`)),
   strange: Object.keys(HI_NAMES).filter((n) => !known.has(n)), statesWithout: states.filter((s) => !HI_NAMES[s.name]).map((s) => s.name),
   untranslated: Object.entries({ ...UI_HI, ...HI_NAMES }).filter(([, v]) => !/[\u0900-\u097F]/.test(v)).map(([k]) => k),
-  hindi: ["Share", " Kerala ", "≈ Kerala", "Kerala, Punjab", "Kerala, nowhere known", "123", "केरल"].map(toHindi),
+  hindi: ["Share", " Keralam ", "≈ Keralam", "Keralam, Punjab", "Keralam, nowhere known", "123", "केरल"].map(toHindi),
   repeat: [...Object.values(UI_HI), ...Object.values(HI_NAMES)].filter((v) => { const t = toHindi(v); return t && t !== v; }),
   landmarks: { drawn: drawn.every(Boolean), depth, cities: withArt.map((c) => c.name).sort(), used: new Set(withArt.map(landmarkOf)).size, all: LANDMARKS.length, spill: landmarkOf({ name: "Delhi", of: {} }) },
 }));

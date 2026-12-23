@@ -22,6 +22,8 @@ class NatureJs(unittest.TestCase):
             "zoosFar": ["a"],  # B stands on A; the park waits for a closer zoom
             "zoosClose": ["a", "b", "c"],
             "nearest": "a", "thinKeepsFirst": [1],
+            "homesMissing": [],  # every park named as an animal's home is on the map
+            "seen": ["few sightings on record", "seen in 1 protected area", "seen in 3 protected areas"],
         }
         for key, value in want.items():
             with self.subTest(key):

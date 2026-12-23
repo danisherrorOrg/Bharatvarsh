@@ -99,6 +99,8 @@ Per-cell arrays have length `grid.cols * grid.rows`, with index `row * cols + co
 * **`states`**: the 36 states and union territories, sorted by name. `code` is the ISO 3166-2:IN code, `abbr` its part
   after `IN-`, `type` is `"state"` or `"ut"`. Every state/UT owns at least one hex (small UTs and island groups are forced
   onto the map, see `tables.notes.water`).
+* **Names** of `states` and `counties` (and of the rows of states.json and counties.json) are today's official ones
+  (`pipeline/build/official_names.py`): Keralam, Prayagraj. Inside the pipeline the boundary file's own names are used.
 * **`counties`**: the 735 districts (geoBoundaries ADM2, 2021) as 736 records, sorted by state code then name. The
   source's one polygon over Gilgit-Baltistan and Pakistan-occupied Kashmir is two records with the same outline,
   "Gilgit-Baltistan (no district data)" in Ladakh (code = its shapeID) and "Pakistan-occupied Kashmir (no district
@@ -711,7 +713,7 @@ change them: `world.json` `water` alone says which hexes are water.
   "rules": {"lakes": "…", "rivers": "…", "dams": "…", "canals": "…", "falls": "…", "seas": "…"},
   "lake_columns": ["id", "name", "kind", "area_km2", "volume_mcm", "depth_m", "elev_m", "state", "x", "y", "district", "rings"],
   "lakes": [[<one value per column>], …],                      // largest first (the browser stops at the first too small to see)
-  "rivers": [{"name": "Godavari", "length_km": 1400, "rank": 3, "source": "osm_rivers", "parts": [[…], …]}],
+  "rivers": [{"name": "Godavari", "length_km": 1400, "full_km": 1465, "rank": 3, "source": "osm_rivers", "parts": [[…], …]}],
   "dams": [{"id": "Q1815211", "name": "Indirasagar Dam", "x": 1246.5, "y": 1817.9, "state": "MP", "height_m": 91.4, "length_m": null,
             "opened": null, "river": "Narmada", "building": false, "lake": -2810519}],     // most prominent first
   "canals": [{"name": "Indira Gandhi Canal", "length_km": 836, "parts": [[…], …]}],          // longest first
@@ -729,7 +731,8 @@ change them: `world.json` `water` alone says which hexes are water.
   `state` = the state/UT abbr at `x`, `y`, a point on the water.
 * **`rivers`**: `rank` as in world.json (3 the greatest … 10), from the mapped length for `osm_rivers`. `length_km` is the
   mapped course from end to end, null for unnamed rivers and for `natural_earth` (the pieces of world.json `rivers` that no
-  OpenStreetMap river follows). OpenStreetMap parts run downstream.
+  OpenStreetMap river follows). OpenStreetMap parts run downstream. `full_km` (only on the 29 rivers of `data/manual/river_lengths/`): the
+  published length from source to mouth, the same on every piece of that river; pieces of a namesake far away have none.
 * **`dams`**: `x`, `y` the true position; `lake` = the `id` of the lake it holds back, or null; a dam without a name (null) always
   has one. `building` true = under construction. Heights, lengths and opening years are null where no source gives them.
   Their switch is `dams`.
@@ -881,7 +884,7 @@ browser need not load those files to find a name. `check` fails when it no longe
   nature.json area kinds, `forest`, `reserved_forest`, `zoo`, `safari`, `botanical_garden`, `city_park`, `animal`; `station`, `metro`,
   `small_port`, `harbour`, `fishing_harbour`; `town`; the heritage.json site kinds and `circuit`; `major_port`, `airport`;
   `world_heritage`, `wonder_park`, `university`; `r:<resources.json type>`. `web/js/app/searchIndex.js` says how each reads.
-* `id`: the thing's id in its own file (for `r:` its index in resources.json `items`; for a river `river:<name>`, and `river:<name>:<n>` for
+* `id`: the thing's id in its own file (for `r:` its index in resources.json `items`; for a river `river:<name>`; a river with a `full_km` is one row, at its longest piece; and `river:<name>:<n>` for
   the n-th of a name in waters.json), null where that file has none.
 * `size`: its measure, null when not known: km (river, canal, range, metro), km² (lakes, areas, forests, zoos), m (dam, waterfall, peak,
   pass), people (town), tonnes (major_port), passengers (airport), Wikipedias with an article (station, heritage sites), protected areas

@@ -180,8 +180,7 @@ export const TOWNS_HI = {
   "Yahiapur": "यहियापुर", "Yenamalakuduru": "यनमलकुदुरु", "Yenugonda": "येनुगोंडा", "Zamin Uthukuli": "ज़मीन ऊत्तुकुली", "Zuzuvadi": "जूजूवाडी",
   "Maunath Bhanjan": "मऊनाथ भंजन", "Ambala Cantonment": "अंबाला छावनी", "Ambala City": "अंबाला शहर", "Pt. Deen Dayal Upadhyaya Nagar": "पं. दीन दयाल उपाध्याय नगर",
   "Nagaon": "नगांव", "Barabanki": "बाराबंकी", "Bhimavaram": "भीमावरम", "Dehri": "डेहरी", "Neemuch": "नीमच", "Ballia": "बलिया", "Chilakaluripet": "चिलकलुरिपेट",
-  "Bathinda": "बठिंडा",
-  "Warangal (R)": "वारंगल (ग्रामीण)",
+  "Bathinda": "बठिंडा", "Mysore": "मैसूर", "Gurgaon": "गुड़गांव", "Ahmadnagar": "अहमदनगर",
 };
 
 export const SITES_HI = {

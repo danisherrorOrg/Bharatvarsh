@@ -21,6 +21,8 @@ const search = initSearch({
   loadPlaces: async () => entriesFrom(read("search"), { stateName: (a) => w.states.find((s) => s.abbr === a)?.name || a, resourceType: (id) => types.get(id) || null, districtName: (k) => w.counties[k]?.name || "" }),
   onPick() {},
 });
+const { topicEntries } = await import("../../web/js/app/topics.js");
+search.add(topicEntries(w.projection));
 els["search-input"].value = "विदिशा";
 search.loadPlaces();
 search.loadNames();

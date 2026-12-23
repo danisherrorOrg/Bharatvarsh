@@ -49,6 +49,10 @@ class SearchJs(unittest.TestCase):
             # in Hindi: a town, a river, a crop inside a group, an everyday word, lenses, a place with its kind, a kind of thing
             "विदिशा": "city:Vidisha", "बेतवा": "river:Betwa", "सोयाबीन": "lens:Oilseeds", "बारिश": "lens:Rainfall", "गेहूँ": "lens:Wheat",
             "सूखा": "lens:Rainfall", "वर्षा": "lens:Rainfall", "बेतवा नदी": "river:Betwa", "ताजमहल": "tomb:Taj Mahal", "झरना": "waterfall:Elephant Falls",
+            # a district with its word, an everyday word, regions, topics, old names, and words that no single thing has
+            "गया जिला": "district:Gaya", "कुपोषण": "lens:Stunting", "थार": "region:Thar Desert", "siachen": "region:Siachen Glacier", "baga beach": "region:Baga Beach",
+            "ganges": "river:Ganga", "cauvery": "river:Kaveri", "gdp": "topic:GDP and income", "unesco": "topic:World Heritage Sites", "bharat": "topic:India",
+            "kerala": "state:Keralam", "gurgaon": "city:Gurugram", "literacy rate bihar": "lens:Literacy", "train from delhi to agra": "state:Delhi",
             # other names, and the better-known thing first
             "golden temple": "gurdwara:Harmandir Sahib", "vijayanagara": "monument:Hampi", "devagiri": "fort:Daulatabad Fort", "sohra": "town:Cherrapunji",
             "mahabaleshwar": "town:Mahabaleshwar", "omkareshwar": "temple:Omkareshwar Temple", "elephant": "animal:Asian elephant",

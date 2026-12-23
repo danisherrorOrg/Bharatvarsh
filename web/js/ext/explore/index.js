@@ -18,12 +18,12 @@ import * as animals from "./animals.js";
 import * as printMap from "./printMap.js";
 
 const ITEMS = [
-  { id: "stories", icon: "pedia", name: "Guided stories", text: "Follow the Ganga, chase the monsoon, climb the peaks.", mod: stories },
+  { id: "stories", icon: "pedia", name: "Guided stories", text: "Trips and tales: the Ganga, the Golden Triangle, the monsoon.", mod: stories },
   { id: "quiz", icon: "help", name: "Quiz: find the place", text: "Ten questions on states, cities, rivers, parks and more.", mod: quiz },
   { id: "compare", icon: "l-sex-ratio", name: "Compare two places", text: "Any two states, districts or cities, side by side.", mod: compare },
   { id: "split", icon: "layers", name: "Two lenses side by side", text: "Drag a line between, say, literacy and poverty.", mod: split },
   { id: "animals", icon: "l-forest", name: "Find the animals", text: "For children: press an animal, see where it has been seen.", mod: animals },
-  { id: "print", icon: "copy", name: "Map to print", text: "A white outline map for a class, with names or blank.", mod: printMap },
+  { id: "print", icon: "print", name: "Map to print", text: "A white outline map for a class, with names or blank.", mod: printMap },
 ];
 
 export function install(app) {

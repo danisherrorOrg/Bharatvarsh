@@ -11,6 +11,8 @@ import { LABEL_FONT } from "../../world.js";
 import { PRIO, weight } from "../../render/labels.js";
 import { lazyData } from "../lazy.js";
 import { areaText } from "../waters/index.js";
+import { lang, placeName } from "../../i18n/index.js";
+import { HOMES, seenText } from "./homes.js";
 import { createNature, AREA_KIND, ZOO_KIND } from "./model.js";
 
 const muted = (s) => `<span class="muted">${s}</span>`;
@@ -69,7 +71,9 @@ function areaTip(a, stateName) {
   if (a.animals.length) {
     lines.push(muted("Seen here:"));
     lines.push(a.animals.map((s) => `${s.sign} ${esc(s.name)}`).join("<br>"));
-  } else lines.push(muted("None of the map's animals has a record here"));
+  } else if (!a.home.length) lines.push(muted("None of the map's animals has a record here"));
+  const home = a.home.filter((s) => !a.animals.includes(s));
+  if (home.length) lines.push(muted("Known home of:"), home.map((s) => `${s.sign} ${esc(s.name)}`).join("<br>"));
   lines.push(muted("Outline: © OpenStreetMap contributors · Animals: GBIF.org"));
   return lines.join("<br>");
 }
@@ -281,7 +285,8 @@ export function install(app) {
     app.requestDraw();
     if (!a) return;
     app.ui.setMapToggle("protected", true);
-    app.ui.toast?.(`${a.sign} ${a.name}: ${int(a.records)} records, seen in ${int(a.areas)} protected areas. Esc clears it.`);
+    app.ui.toast?.(lang() === "hi" ? `${a.sign} ${placeName(a.name)}: ${int(a.records)} रिकॉर्ड, ${a.areas ? `${int(a.areas)} संरक्षित क्षेत्रों में देखा गया` : "किसी संरक्षित क्षेत्र के भीतर नहीं"}। Esc से हटाएं।`
+      : `${a.sign} ${a.name}: ${int(a.records)} record${a.records === 1 ? "" : "s"}, ${a.areas ? seenText(a.areas) : "none inside a mapped park"}.${a.areas ? "" : ` It is best known from ${HOMES[a.id]?.slice(0, 2).join(" and ") || "other places"}.`} Esc clears it.`);
     if (fly) {
       const xs = a.cells.map((c) => c[0]), ys = a.cells.map((c) => c[1]), pad = 30;
       app.fitBounds(Math.min(...xs) - pad, Math.min(...ys) - pad, Math.max(...xs) + pad, Math.max(...ys) + pad);

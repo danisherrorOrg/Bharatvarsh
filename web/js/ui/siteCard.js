@@ -83,7 +83,10 @@ export function initSiteCard(app, { visibleArea, flyTo, openDistrict, near, maps
       b.setAttribute("aria-expanded", "true");
       box.innerHTML = `<p class="muted">Looking through the places on the map…</p>`;
       const groups = await near(info.x, info.y, info.id);
-      if (open === was) fillNear(box, groups, (e) => { close(); pickPlace(app, e); });
+      if (open !== was) return;
+      fillNear(box, groups, (e) => { close(); pickPlace(app, e); });
+      // On a phone the list opens below the edge of the card, where nobody would see it.
+      el.scrollTo({ top: el.scrollTop + box.getBoundingClientRect().top - el.getBoundingClientRect().top - 44, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     } });
     if (cite) actions.push({ label: "Cite this", icon: "pedia", run: () => cite() });
     const place = openDistrict.at(info.x, info.y, info.district);
@@ -166,6 +169,7 @@ export function initSiteCard(app, { visibleArea, flyTo, openDistrict, near, maps
     const layer = app.staticLayers().find((l) => l.id === layerId);
     const item = layer?.find?.(id);
     if (!item) return false;
+    if (layerId === "wonders" && /Natural|Mixed/.test(item.data?.metrics?.category)) app.ensure?.("nature");
     const sw = layerId === "hubs" ? (item.kind === "port" ? "ports" : "airports") : home[0];
     if (sw) app.ui.setMapToggle(sw, true);
     const info = layer.card?.(item);
@@ -189,6 +193,7 @@ export function initSiteCard(app, { visibleArea, flyTo, openDistrict, near, maps
   });
   app.on("layer", (name) => { // the list of peaks with a 3D view arrives after the peaks
     if (name === "terrain3d" && open?.layer === "peaks") show(app.staticLayers().find((l) => l.id === "peaks"), open.item);
+    if (name === "nature" && open?.layer === "wonders") show(app.staticLayers().find((l) => l.id === "wonders"), open.item); // now with its animals
   });
   app.on("mode", ({ name }) => { if (name) close(); });
   return { show, showResource: (item) => show(resourceLayer, item), close, openSite, get isOpen() { return !!open; }, get current() { return open; } };

@@ -29,8 +29,10 @@ function lakeTip(l, stateName) {
 }
 function riverTip(r) {
   const lines = [`<b>${esc(r.name)}</b> ${muted("River")}`];
-  if (r.length != null) lines.push(`About ${int(r.length)} km as mapped`);
-  lines.push(muted("© OpenStreetMap contributors"));
+  if (r.full) lines.push(`About ${int(r.full)} km long`);
+  // The mapped length only where it is the shorter one: a course that is mapped bend by bend can come out longer.
+  if (r.length != null && !(r.full && r.length > r.full * 0.97)) lines.push(r.full ? muted(`${int(r.length)} km of it are mapped here`) : `About ${int(r.length)} km as mapped`);
+  lines.push(muted(r.full ? "© OpenStreetMap contributors; length from Wikipedia" : "© OpenStreetMap contributors"));
   return lines.join("<br>");
 }
 
@@ -97,7 +99,7 @@ export function makeWaterLayers(m, on, stateName = () => "", damsOn = () => true
     },
     tooltip: (it) => (it.kind === "lake" ? lakeTip(it.data, stateName(it.data.state)) : riverTip(it.data)),
     find: (id) => {
-      const r = String(id).startsWith("river:") && m()?.rivers.find((x) => x.id === id);
+      const r = String(id).startsWith("river:") && m()?.riverById(id);
       if (r) return { kind: "river", data: r, picked: true };
       const l = m()?.lakes.find((x) => String(x.id) === String(id)); return l ? { kind: "lake", data: l } : null;
     },

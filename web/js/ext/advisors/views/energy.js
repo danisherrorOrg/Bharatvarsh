@@ -15,6 +15,16 @@ const GROUPS = [
   { id: "fields", label: "Oil & gas fields", types: ["oil", "gas"] },
 ];
 
+// The whole country's installed capacity, GW, beside the older database behind the mapped sites. Renewables, large hydro and
+// nuclear on 30 November 2026: MNRE's figures at https://www.saurenergy.com/solar-energy-news/india-adds-30-gw-solar-capacity-in-8-months-of-fy27-re-additions-reach-35-gw-12897635
+// (biomass there: 9.82 + 1.05 from waste). Coal with lignite, and gas, for 2025-26: https://en.wikipedia.org/wiki/Electricity_sector_in_India
+export const INSTALLED = [
+  { id: "coal_plant", label: "Coal and lignite", gw: 228.6, when: "2025–26" }, { id: "solar", label: "Solar", gw: 180.54, when: "Nov 2026" },
+  { id: "wind", label: "Wind", gw: 59.77, when: "Nov 2026" }, { id: "hydro", label: "Hydro, large and small", gw: 57.5, when: "Nov 2026" },
+  { id: "gas_plant", label: "Gas", gw: 20.1, when: "2025–26" }, { id: null, label: "Biomass and waste", gw: 10.87, when: "Nov 2026", color: "#9bbf5a" },
+  { id: "nuclear", label: "Nuclear", gw: 8.78, when: "Nov 2026" },
+];
+
 export function mount(ctx) {
   const { app, data, el, link } = ctx;
   const res = app.data.resources;
@@ -44,13 +54,22 @@ export function mount(ctx) {
   const sites = mwTypes.reduce((a, t) => a + (nat[t.id]?.count || 0), 0);
   const top = el.appendChild(document.createElement("div"));
   top.innerHTML = tiles([
-    { label: "Mapped power", value: mw(totalMW), sub: `${int(sites)} sites` },
+    { label: "Mapped power", value: mw(totalMW), sub: `${int(sites)} sites, about 2019` },
     { label: "Mines", value: int(groups.find((g) => g.id === "mines")?.types.reduce((a, t) => a + (nat[t]?.count || 0), 0) || 0), sub: "coalfields and major metal mines" },
     { label: "Oil & gas", value: int((nat.oil?.count || 0) + (nat.gas?.count || 0)), sub: "producing areas" },
   ]) + `<p class="cn-callout">${esc(res.summary?.note || "Totals of the mapped sites only.")}</p>`;
 
+  // --- the country today ------------------------------------------------------------------------------------------
+  const nowBody = section(el, { title: "Installed capacity today", kicker: "The whole country, 2026", note: "Every power plant, small ones and rooftop solar too. The sites on the map below come from an older list (about 2019), so solar and wind there are far smaller." });
+  const nowTotal = INSTALLED.reduce((a, r) => a + r.gw, 0);
+  barList(nowBody, {
+    rows: INSTALLED.map((r) => ({ key: r.label, label: r.label, value: r.gw, color: r.color || typeById.get(r.id)?.color, text: `${r.gw.toFixed(1)} GW`, sub: `${Math.round((r.gw / nowTotal) * 100)}% · ${r.when}` })),
+    ariaLabel: "Installed capacity by type, 2026",
+  });
+  nowBody.insertAdjacentHTML("beforeend", `<p class="cn-note">Sources: Ministry of New and Renewable Energy, 30 November 2026; coal and gas from Wikipedia, 2025–26.</p>`);
+
   // --- national mix ---------------------------------------------------------------------------------------------
-  const mixBody = section(el, { title: "The national power mix", kicker: "Mapped sites above thresholds", note: "Capacity of the power sites on the map, by type. Small plants are not mapped, so this is <b>not</b> the country's total generating capacity: it shows where the large sites are and what they run on." });
+  const mixBody = section(el, { title: "Power sites on the map", kicker: "Mapped sites above thresholds, about 2019", note: "Capacity of the power sites on the map, by type. Small plants are not mapped, so this is <b>not</b> the country's total generating capacity: it shows where the large sites are and what they run on." });
   const mixParts = mwTypes.map((t) => ({ key: t.id, label: t.name, value: nat[t.id]?.value || 0, color: t.color, text: mw(nat[t.id]?.value), icon: glyph(t, 14) })).sort((a, b) => b.value - a.value);
   const mixHover = (p) => {
     if (!p) { link.hover(null); bubbles.setSelected(null); return; }

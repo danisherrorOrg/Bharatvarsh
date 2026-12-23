@@ -33,7 +33,7 @@ const g = load("world").projection;
 console.log(JSON.stringify({
   views, link, back: read(link), setup,
   odd: [read("nonsense|x"), read(""), read("districts|population,made_up|made_up~gt~3|made_up~asc")],
-  alias: [aliasOf("Allahabad"), aliasOf("Bellary"), aliasOf("Gurgaon"), aliasOf("Bangalore"), hindiAliasOf("Varanasi"), hindiAliasOf("Nowhere")],
+  alias: [aliasOf("Prayagraj"), aliasOf("Ballari"), aliasOf("Gurugram"), aliasOf("Bengaluru Urban"), hindiAliasOf("Varanasi"), hindiAliasOf("Nowhere")],
   sources: [siteSources({ layer: "lakes", item: { kind: "river" } }), siteSources({ layer: "resources", item: { type: "steel" } }, { resources: { types: [{ id: "steel", source: "steel_plants" }] } }),
     siteSources({ layer: "heritage", item: { kind: "tomb" } }), siteSources({ layer: "nothing", item: {} })],
   rivers: rivers.length, far: rivers.filter((r) => spread(r) > 90).map((r) => r.name), kaveriNorth: Math.min(...xs.map((p) => p[1])), kaveriNamesakes: waters.rivers.filter((r) => r.name === "Kaveri").length, h: load("world").height, g,

@@ -135,7 +135,7 @@ const metrics = new Map(); // `${city.id}|${layout}` -> measured layout (fonts a
 function measure(ctx, city, yields, nation, L) {
   const key = `${city.id}|${L.name}`;
   let m = metrics.get(key);
-  if (m && m.nation === nation && m.yields === yields && m.cityRef === city.name + city.population) return m;
+  if (m && m.nation === nation && m.yields === yields && m.cityRef === placeName(city.name) + city.population) return m;
   ctx.save();
   const runs = smallCapRuns(placeName(city.name));
   let nameW = 0;
@@ -168,7 +168,7 @@ function measure(ctx, city, yields, nation, L) {
   const tierW = parts.length ? Math.ceil(yieldsW + 18) : 0;
   m = {
     runs, nameW, capital, pop, popW, chevW, capW, parts, yieldsW, tierW, spec, specW, plateW,
-    growth, growthTxt, growthW, nation, yields, cityRef: city.name + city.population,
+    growth, growthTxt, growthW, nation, yields, cityRef: placeName(city.name) + city.population,
   };
   metrics.set(key, m);
   return m;

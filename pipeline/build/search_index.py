@@ -29,7 +29,7 @@ STRAY = 0.1  # a river piece shorter than this share of the longest river of its
 KNOWN_DISTRICTS = [
     ("mosque", "Jama Masjid, Fatehpur Sikri", "UP", "Agra"), ("temple", "Lotus Temple", "DL", "South East"),
     ("fort", "Raigad Fort", "MH", "Raigarh"), ("small_port", "Hazira Port", "GJ", "Surat"), ("peak", "Anamudi", "KL", "Idukki"),
-    ("tomb", "Taj Mahal", "UP", "Agra"), ("temple", "Ajanta Caves", "MH", "Aurangabad"),
+    ("tomb", "Taj Mahal", "UP", "Agra"), ("temple", "Ajanta Caves", "MH", "Chhatrapati Sambhajinagar"),
 ]
 # Other names people know a place by: heritage site, town or port id → names (column `also`), from the places' own Wikipedia articles.
 OTHER_NAMES = {
@@ -80,11 +80,18 @@ def rows_of(files: dict) -> list[list]:
         if r["name"]:
             longest[r["name"]] = max(longest.get(r["name"], 0), r["length_km"] or 0)
     nth: dict[str, int] = {}
+    whole: dict[str, list] = {}  # a river whose pieces are known to be one (`full_km`) is one row, at its longest piece
     for r in waters["rivers"]:
         if r["name"]:  # the id web/js/ext/waters/model.js gives it too: river:<name>, river:<name>:2 …
             nth[r["name"]] = n = nth.get(r["name"], 0) + 1
-        if r["name"] and (r["length_km"] or 0) >= longest[r["name"]] * STRAY:
+        if r.get("full_km"):
+            whole.setdefault(r["name"], []).append((r, n))
+        elif r["name"] and (r["length_km"] or 0) >= longest[r["name"]] * STRAY:
             out.append(row("river", f"river:{r['name']}" + (f":{n}" if n > 1 else ""), r["name"], None, r["length_km"], 0, 0, boxes(r["parts"], u)))
+    for name, pieces in whole.items():
+        r, n = max(pieces, key=lambda p: p[0]["length_km"] or 0)
+        out.append(row("river", f"river:{name}" + (f":{n}" if n > 1 else ""), name, None, r["full_km"], 0, 0,
+                       boxes([p for q, _ in pieces for p in q["parts"]], u)))
     for lk in table(waters["lakes"], waters["lake_columns"]):
         if lk["name"]:
             out.append(row(LAKE_KINDS.get(lk["kind"], "water"), lk["id"], lk["name"], lk["state"], lk["area_km2"], 0, 0, boxes(lk["rings"], u), district=lk["district"]))

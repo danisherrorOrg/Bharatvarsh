@@ -142,6 +142,25 @@ const TESTS = {
     await until("a new request", () => asked > before);
     return p;
   },
+  async "Compare shows the figures of a place that was just picked"() {
+    const p = await open(), x = p.app.explore;
+    x.compare.open();
+    await until("the figures", () => p.$(".cmp-body td"));
+    const box = p.$('.cmp-panel input[data-k="0"]');
+    box.focus();
+    box.value = "Pune";
+    box.dispatchEvent(new p.win.Event("input", { bubbles: true }));
+    box.dispatchEvent(new p.win.KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    await until("Pune in the box", () => /^Pune/.test(p.$('.cmp-panel input[data-k="0"]').value) && !p.$(".cmp-typing"));
+    assert(p.win.getComputedStyle(p.$(".cmp-body")).opacity === "1", "the figures are faded");
+    return p;
+  },
+  async "on a phone a lens with many categories leaves the map in sight"() {
+    const p = await open("", "#lens=language", 375);
+    await until("the legend", () => p.$("#legend .lg-cat"));
+    assert(p.$("#legend").offsetHeight < 170, `the legend is ${p.$("#legend").offsetHeight} px high`);
+    return p;
+  },
   async "the page opens in Hindi, on a phone"() {
     const p = await open("?lang=hi", "#lens=rainfall", 375);
     await until("the legend in Hindi", () => /वर्षा/.test(p.text("#legend")));

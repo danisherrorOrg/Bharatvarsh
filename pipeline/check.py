@@ -49,7 +49,7 @@ INDIA = {
     "state_names": [
         "Andaman and Nicobar Islands", "Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chandigarh", "Chhattisgarh",
         "Dadra and Nagar Haveli and Daman and Diu", "Delhi", "Goa", "Gujarat", "Haryana", "Himachal Pradesh",
-        "Jammu and Kashmir", "Jharkhand", "Karnataka", "Kerala", "Ladakh", "Lakshadweep", "Madhya Pradesh", "Maharashtra",
+        "Jammu and Kashmir", "Jharkhand", "Karnataka", "Keralam", "Ladakh", "Lakshadweep", "Madhya Pradesh", "Maharashtra",
         "Manipur", "Meghalaya", "Mizoram", "Nagaland", "Odisha", "Puducherry", "Punjab", "Rajasthan", "Sikkim", "Tamil Nadu",
         "Telangana", "Tripura", "Uttar Pradesh", "Uttarakhand", "West Bengal"],
     "no_gsdp": {"DH", "LD"},  # RBI has no GSDP for these two
@@ -836,7 +836,7 @@ def quality_district_people(r: Report, counties, pca: dict | None, published: li
     by_name = {(f"IN-{x[at['state']]}", x[at["name"]]): x for x in rows}
     gaps = []
     for p in published:
-        x = by_name.get((p["state"], p["district"]))
+        x = by_name.get((p["state"], official_names.district_name(p["state"], p["district"])))
         if x is None:
             wrong.append(f"no district {p['district']}")
         elif p["people"]:

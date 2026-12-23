@@ -4,6 +4,7 @@ import { esc, int } from "../../format.js";
 import { icon } from "../../ui/icon.js";
 import { refocus } from "../../ui/infoPanel.js";
 import { pick, placeName } from "../../i18n/index.js";
+import { HOMES } from "../nature/homes.js";
 
 export function setup(app, { opened }) {
   const el = document.createElement("section");
@@ -13,7 +14,7 @@ export function setup(app, { opened }) {
   el.setAttribute("aria-label", "Find the animals");
   el.setAttribute("aria-live", "polite");
   document.body.appendChild(el);
-  let isOpen = false, animals = [], parks = new Map();
+  let isOpen = false, animals = [], parks = new Map(), homes = new Map(), shown = [];
   const head = `<button type="button" class="icon-btn sc-close" data-close aria-label="Close (Esc)">${icon("close", "✕", { size: 12 })}</button>`;
 
   function menu() {
@@ -23,15 +24,19 @@ export function setup(app, { opened }) {
     el.querySelector("[data-animal]")?.focus({ preventScroll: true });
   }
   async function show(id) {
-    const a = animals.find((x) => x.id === id), list = parks.get(id) || [];
+    const a = animals.find((x) => x.id === id), list = parks.get(id) || [], home = homes.get(id) || [];
     app.home();
     await app.pickers?.animal?.(id);
     if (!isOpen) return;
-    const n = list.length, name = esc(placeName(a.name));
+    const known = home.filter((p) => !list.some((q) => q.name === p.name));
+    const n = list.length, seen = list.slice(0, Math.max(3, 6 - known.length)), name = esc(placeName(a.name));
+    shown = [...seen, ...known];
+    const button = (p) => `<button type="button" class="wl-step" data-park="${shown.indexOf(p)}"><span><b>${esc(placeName(p.name))}</b></span></button>`;
     el.innerHTML = `${head}<h2><span aria-hidden="true">${a.sign}</span> ${name}</h2>
-      <p>${n ? pick(`People have seen it in ${int(n)} parks and sanctuaries of India. The dots on the map are the places.`, `लोगों ने इसे भारत के ${int(n)} उद्यानों और अभयारण्यों में देखा है। नक्शे के बिंदु वही जगहें हैं।`)
-        : pick("No park on this map has a record of it, but the dots show where people have seen it.", "इस नक्शे के किसी उद्यान में इसका रिकॉर्ड नहीं है, पर बिंदु दिखाते हैं कि लोगों ने इसे कहां देखा।")}</p>
-      ${n ? `<p><b>${pick("Fly to a park:", "किसी उद्यान पर चलें:")}</b></p>${list.slice(0, 6).map((p, i) => `<button type="button" class="wl-step" data-park="${i}"><span><b>${esc(placeName(p.name))}</b></span></button>`).join("")}` : ""}
+      <p>${n ? pick(`People have seen it in ${int(n)} ${n === 1 ? "park or sanctuary" : "parks and sanctuaries"} of India. The dots on the map are the places.`, `लोगों ने इसे भारत के ${int(n)} उद्यानों और अभयारण्यों में देखा है। नक्शे के बिंदु वही जगहें हैं।`)
+        : pick(`It is hard to see: only ${int(a.records)} sighting${a.records === 1 ? " is" : "s are"} on record here, outside the parks. The dots show where.`, `यह मुश्किल से दिखता है: यहां इसके केवल ${int(a.records)} रिकॉर्ड हैं, उद्यानों के बाहर। बिंदु वही जगहें दिखाते हैं।`)}</p>
+      ${n ? `<p><b>${pick("Fly to a park:", "किसी उद्यान पर चलें:")}</b></p>${seen.map(button).join("")}` : ""}
+      ${known.length ? `<p><b>${pick("Parks known for it:", "इसके लिए जाने जाने वाले उद्यान:")}</b></p>${known.map(button).join("")}` : ""}
       <div class="sc-row"><button type="button" class="btn" data-menu>${pick("Another animal", "दूसरा जानवर")}</button></div>
       <p class="muted">${pick("From sightings people reported since 2000 (GBIF). An animal can live where nobody has reported it.", "2000 से लोगों की दी गई सूचनाओं से (GBIF)। जहां किसी ने सूचना नहीं दी, वहां भी जानवर हो सकता है।")}</p>`;
     el.dataset.animal = id;
@@ -43,7 +48,7 @@ export function setup(app, { opened }) {
     if ("close" in b.dataset) close();
     else if ("menu" in b.dataset) menu();
     else if (b.dataset.animal) show(b.dataset.animal);
-    else if (b.dataset.park) { const p = parks.get(el.dataset.animal)[+b.dataset.park]; app.fitBounds(p.x - 130, p.y - 130, p.x + 130, p.y + 130); }
+    else if (b.dataset.park) { const p = shown[+b.dataset.park]; app.fitBounds(p.x - 130, p.y - 130, p.x + 130, p.y + 130); }
   });
   async function open() {
     opened();
@@ -61,6 +66,7 @@ export function setup(app, { opened }) {
     animals = d.animals;
     const at = Object.fromEntries(d.area_columns.map((c, i) => [c, i]));
     parks = new Map(animals.map((a) => [a.id, d.areas.filter((r) => r[at.animals].includes(a.id)).map((r) => ({ name: r[at.name], x: r[at.x], y: r[at.y] }))])); // largest first
+    homes = new Map(animals.map((a) => [a.id, (HOMES[a.id] || []).map((n) => d.areas.find((r) => r[at.name] === n)).filter(Boolean).map((r) => ({ name: r[at.name], x: r[at.x], y: r[at.y] }))]));
     menu();
   }
   function close() {

@@ -10,6 +10,7 @@ import { HI_NAMES } from "../i18n/names.hi.js";
 import { UI_HI } from "../i18n/ui.hi.js";
 import { lang } from "../i18n/index.js";
 import { aliasOf, hindiAliasOf } from "./aliases.js";
+import { noDataOn } from "./topics.js";
 
 // Hindi is written with a half nasal letter or a dot (इन्दौर, इंदौर; मुम्बई, मुंबई): both are read as the dot.
 const norm = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f\u093c\u200c\u200d]/g, "").replace(/\u0901/g, "\u0902")
@@ -26,6 +27,8 @@ const LENS_WORDS = {
   crop_rice: "paddy dhan धान चावल", crop_wheat: "gehu गेहूं", crop_millets: "bajra jowar ragi बाजरा ज्वार रागी मोटा अनाज", crop_pulses: "dal gram chana tur arhar moong urad lentil दाल चना अरहर तूर मूंग उड़द मसूर",
   crop_oilseeds: "soybean soyabean soya groundnut mustard sesame sunflower सोयाबीन सोया मूंगफली सरसों तिल सूरजमुखी", crop_cotton: "kapas कपास रुई", crop_sugarcane: "ganna ईख गन्ना",
   main_crop: "farming agriculture फसल खेती", rainfall: "drought dry सूखा rain बारिश बरसात वर्षा", monsoon: "rain बारिश बरसात मानसून", floods: "flood बाढ़", temperature: "weather heat तापमान मौसम", warming: "climate change global warming जलवायु बदलाव गर्मी", rainfall_change: "climate change drought जलवायु बदलाव सूखा", rainfall_recent: "rain बारिश", temperature_recent: "weather heat मौसम", hottest: "summer heat गर्मी लू", coldest: "winter frost सर्दी ठंड",
+  stunting: "malnutrition nutrition hunger children health undernourished कुपोषण पोषण भूख बच्चे स्वास्थ्य", literacy: "education school read reading शिक्षा पढ़ाई", language: "languages speak spoken mother tongue भाषा बोली", religion: "religions faith धर्म", urban: "urbanisation urbanization cities शहरीकरण", decadal_growth: "population growth जनसंख्या वृद्धि",
+  phone: "mobile internet फोन मोबाइल", electricity: "power light बिजली", banking: "bank account बैंक", clean_fuel: "lpg gas cylinder ujjwala गैस", institutional_births: "hospital births maternal health अस्पताल", st: "tribal adivasi आदिवासी जनजाति", sc: "dalit अनुसूचित जाति", sex_ratio: "gender women लिंगानुपात महिला",
   forest: "tree cover trees jungle जंगल पेड़", tap_water: "drinking water पानी", latrine: "toilet शौचालय", sanitation: "toilet शौचालय", mpi_poor: "poor गरीब गरीबी", density: "people आबादी", earthquakes: "भूकंप", cyclones: "storm तूफान",
 };
 
@@ -62,12 +65,12 @@ export function initSearch(opts) {
   for (const e of entries) {
     const st = e.kind === "district" ? e.state : null;
     e.alias = norm(`${aliasOf(e.name, st)} ${hindiAliasOf(e.name, st)}`);
-    e.also2 = hindiAliasOf(e.name, st).split(" ").join(",");
+    e.also2 = [aliasOf(e.name, st), ...hindiAliasOf(e.name, st).split(" ")].join(",");
   }
   // Every entry also knows its state, so "aurangabad bihar" and "taj mahal uttar pradesh" find the right one.
   const stateNames = new Map((opts.states || []).filter(Boolean).map((s) => [s.abbr, s.name]));
   let names = null; // names_hi.json, once loaded
-  const hindiName = (e) => HI_NAMES[e.name] || (e.kind === "lens" ? UI_HI[e.name] : null) || (!names ? null
+  const hindiName = (e) => e.hiName || HI_NAMES[e.name] || (e.kind === "lens" ? UI_HI[e.name] : null) || (!names ? null
     : e.kind === "district" ? names.districts[e.index] : e.kind === "city" ? names.cities[e.city.id]
       : e.place?.kind === "river" || e.place?.kind === "canal" ? names.rivers[e.name] : e.id != null && !e.place?.resource ? names.places[e.id] : null) || null;
   const finish = (e, more = e.more || "") => {
@@ -89,7 +92,7 @@ export function initSearch(opts) {
       if (d) for (const e of entries) finish(e);
     }).catch((err) => console.warn("the Hindi names failed to load", err)).finally(loaded);
   }
-  for (const e of entries) finish(e, e.kind === "city" ? (e.city.states || []).map((a) => stateNames.get(a) || a).join(" ") : e.kind === "district" ? `${e.state} district` : "");
+  for (const e of entries) finish(e, e.kind === "city" ? `city शहर ${(e.city.states || []).map((a) => `${stateNames.get(a) || a} ${HI_NAMES[stateNames.get(a)] || ""}`).join(" ")}` : e.kind === "district" ? `${e.state} district zila jila जिला ${HI_NAMES[e.state] || ""}` : e.kind === "state" ? "state राज्य प्रदेश" : "");
   for (const l of opts.lenses || []) {
     entries.push(finish({ kind: "lens", lens: l, icon: l.icon, name: l.name, n: norm(l.name), full: "", alias: "", pop: 0, sub: "Lens: colours the map", label: l.name }, `lens map लेंस ${LENS_WORDS[l.id] || ""}`));
   }
@@ -127,10 +130,35 @@ export function initSearch(opts) {
     const q = norm(text), out = find(q);
     if (out.length && !guessed) return out;
     const rest = q.split(" ").filter((t) => !KIND_WORDS.has(t)).join(" ");
-    if (!rest || rest === q || loading) return out;
+    if (loading) return out;
+    if (!rest || rest === q) {
+      const parts = byWord(q);
+      if (parts.length) { guessed = "parts"; return parts; }
+      guessed = out.length > 0;
+      return out;
+    }
     const more = find(rest), near = guessed;
     guessed = more.length > 0 || out.length > 0;
-    return more.length && !near ? more : out.length ? out : more;
+    if (more.length && !near) return more;
+    // "literacy rate bihar", "train from Delhi to Agra": nothing has all the words, so what each of them names.
+    const parts = byWord(q);
+    if (parts.length) { guessed = "parts"; return parts; }
+    guessed = more.length > 0 || out.length > 0;
+    return out.length ? out : more;
+  }
+
+  const FILLER = new Set("rate rates map of the in from to for and by near nearby where is are what which how many much best top list all train trains bus flight route road distance between with on at a an show me my का की के में से तक और कहां क्या है दर नक्शा सबसे".split(" "));
+  function byWord(q) {
+    const words = q.split(" ").filter((t) => (t.length > 2 || entries.some((e) => e.abbr === t)) && !FILLER.has(t));
+    if (q.split(" ").length < 2) return [];
+    const out = [];
+    for (const t of words) {
+      const hits = [];
+      for (const e of entries) { const s = score(e, t, [t]); if (s === 0 || (s <= 1 && s > 0 && e.kind !== "place")) hits.push([s, e]); }
+      hits.sort((a, b) => a[0] - b[0] || KIND[a[1].kind] - KIND[b[1].kind] || b[1].pop - a[1].pop);
+      out.push(...hits.slice(0, 2).map((x) => x[1]).filter((e) => !out.includes(e)));
+    }
+    return out.slice(0, MAX);
   }
 
   function find(q) {
@@ -169,6 +197,7 @@ export function initSearch(opts) {
   const typed = () => esc(input.value.trim());
   const labelOf = (e) => ((lang() === "hi" || isHindi(input.value)) && e.hiLabel) || e.label;
   const subOf = (e) => (labelOf(e) === e.label ? e.sub : [e.label, e.sub.split(" · ").map((p) => UI_HI[p] || HI_NAMES[p] || p).join(" · ")].filter(Boolean).join(" · "));
+  const noNote = () => { const n = noDataOn(input.value.toLowerCase()); return n && say(n[0], n[1]); };
   function render() {
     if (!results.length && loading && input.value.trim()) {
       box.innerHTML = `<div class="sr-empty">${say("Looking through the places on the map…", "नक्शे की जगहों में खोज रहे हैं…")}</div>`;
@@ -177,7 +206,7 @@ export function initSearch(opts) {
       return;
     }
     if (!results.length) {
-      box.innerHTML = input.value.trim() ? `<div class="sr-empty" data-en>${say(`Nothing here matches “${typed()}”. You can search for ${WHERE}.`,
+      box.innerHTML = input.value.trim() ? `<div class="sr-empty" data-en>${noNote() || say(`Nothing here matches “${typed()}”. You can search for ${WHERE}.`,
         `“${typed()}” से मिलता यहां कुछ नहीं है। आप राज्य, शहर, कस्बा, ज़िला, लेंस, नदी, झील, बांध, चोटी, उद्यान, स्टेशन, मंदिर, किला या कोई और जगह खोज सकते हैं।`)}</div>` : "";
       box.hidden = !input.value.trim();
       input.setAttribute("aria-expanded", String(!box.hidden));
@@ -185,8 +214,9 @@ export function initSearch(opts) {
       if (!box.hidden) position();
       return;
     }
-    const gone = GONE.test(norm(input.value)) ? `<div class="sr-guess" role="note">${say(NO_DROUGHT[0], NO_DROUGHT[1])}</div>` : "";
-    box.innerHTML = gone + (guessed ? `<div class="sr-guess" role="presentation">${say(`Nothing is spelled “${typed()}”. Did you mean:`, `“${typed()}” नाम का कुछ नहीं मिला। क्या आप यह खोज रहे हैं:`)}</div>` : "") + results
+    const none = noNote();
+    const gone = GONE.test(norm(input.value)) ? `<div class="sr-guess" role="note">${say(NO_DROUGHT[0], NO_DROUGHT[1])}</div>` : none ? `<div class="sr-guess" role="note">${none}</div>` : "";
+    box.innerHTML = gone + (guessed === "parts" ? `<div class="sr-guess" role="presentation">${say("Nothing has all these words. What each one finds:", "इन सब शब्दों वाला कुछ नहीं है। हर शब्द से यह मिलता है:")}</div>` : guessed ? `<div class="sr-guess" role="presentation">${say(`Nothing is spelled “${typed()}”. Did you mean:`, `“${typed()}” नाम का कुछ नहीं मिला। क्या आप यह खोज रहे हैं:`)}</div>` : "") + results
       .map((e, i) => `<div class="sr-item ${i === sel ? "sel" : ""}" role="option" id="sr-${i}" aria-selected="${i === sel}" data-i="${i}">
         <span class="sr-ic">${e.kind !== "city" ? icon(e.icon || "terrain", "🗺️", { size: 16 }) : icon("pop", "🏙️", { size: 16 })}</span>
         <span class="sr-main"><b>${esc(labelOf(e))}</b><span class="sr-sub">${esc(subOf(e))}</span></span>
@@ -288,9 +318,9 @@ export function initSearch(opts) {
   if (lang() === "hi") loadNames();
 
   return {
-    /** Add places of an extension's own: [{name, sub, size, pick(app)}]. */
+    /** Add entries of an extension's own: [{name, hiName, sub, size, otherNames (commas between), pick(app)}]. */
     add(list) {
-      for (const e of list) entries.push(finish({ ...e, kind: "place", place: e, n: norm(e.name), full: "", alias: "", pop: 0.3, label: e.name }, e.sub));
+      for (const e of list) entries.push(finish({ ...e, kind: "place", place: e, n: norm(e.name), full: "", alias: norm(e.otherNames), also2: e.otherNames, pop: e.size ?? 0.3, label: e.name }, e.sub));
     },
     loadPlaces,
     loadNames,

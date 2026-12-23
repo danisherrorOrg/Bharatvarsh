@@ -33,8 +33,10 @@ import { withFloodColumn, withFloodLens } from "./floods.js";
 import { withLiveLenses } from "./live.js";
 import { initHelp } from "./app/help.js";
 import { initWelcome } from "./app/welcome.js";
-import { addNames, initI18n, lang, pick, setLang } from "./i18n/index.js";
+import { addNames, drawn, initI18n, lang, pick, setLang } from "./i18n/index.js";
 import { pickPlace } from "./app/searchIndex.js";
+import { aliasOf } from "./app/aliases.js";
+import { topicEntries } from "./app/topics.js";
 import { initSiteCard } from "./ui/siteCard.js";
 
 const { drawStatic, drawOverlay, OCEAN_BG } = mapRender;
@@ -613,7 +615,10 @@ async function main() {
       reopenPanel();
       panelEl.scrollTop = top;
     }
-    if (changed) events.emit("lens", lens);
+    if (changed) {
+      events.emit("lens", lens);
+      announce(lens ? pick(`Map coloured by ${lens.name}`, `नक्शा अब ${drawn(lens.name)} दिखा रहा है`) + (lens.unit ? `, ${drawn(lens.unit)}` : "") : pick("Lens off, showing terrain", "लेंस बंद, भूभाग दिख रहा है"));
+    }
   }
 
   function setBand(band) {
@@ -767,7 +772,9 @@ async function main() {
     const k = stateIndex(w, t.toUpperCase());
     if (k >= 0) return k;
     const name = t.toLowerCase().replace(/[_+]/g, " ");
-    return w.raw.states.findIndex((st, i) => (states?.[i]?.name || st.name || "").toLowerCase() === name);
+    const called = (st, i) => (states?.[i]?.name || st.name || "");
+    const now = w.raw.states.findIndex((st, i) => called(st, i).toLowerCase() === name);
+    return now >= 0 ? now : w.raw.states.findIndex((st, i) => aliasOf(called(st, i)).toLowerCase() === name); // "Kerala", "Orissa"
   }
   let stateHashRef = null; // {idx, raw}: the form of the #state value the current selection came from
   const url = createHashState({
@@ -865,6 +872,8 @@ async function main() {
       focusPanel();
     },
   });
+
+  search.add(topicEntries(w.raw.projection));
 
   const toastEl = document.getElementById("toast");
   let toastTimer = 0;
@@ -1643,7 +1652,9 @@ async function main() {
   if (lang() === "hi") {
     loadData("names_hi").then((n) => {
       if (!n) return;
+      // The names already drawn on the map are measured and kept: they are made again.
       addNames([...w.raw.counties.map((c, i) => [c.name, n.districts[i]]), ...cities.map((c) => [c.name, n.cities[c.id]])]);
+      app.invalidate();
       loadData("towns").then((t) => t && addNames(t.towns.map((r) => [r[1], n.places[r[0]]])));
       loadData("waters").then((d) => d && addNames(Object.entries(n.rivers)));
     });

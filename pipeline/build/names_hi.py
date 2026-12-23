@@ -15,6 +15,7 @@ from ..core.geo import MapProjection
 from ..core.paths import WEB_DATA
 from ..core.store import load_interim, load_interim_payload, write_web
 from .district_names import match
+from .official_names import DISTRICTS as RENAMED
 from .health import norm
 
 REQUIRES = ["_world", "wikidata_hindi_names", "geonames_cities", "osm_nature", "osm_canals_falls", "cities.json", "search.json"]
@@ -25,12 +26,12 @@ BY_HAND = {
     ("Anantapur", "IN-AP"): "अनंतपुर", ("Nagaon", "IN-AS"): "नगांव", ("Central", "IN-DL"): "मध्य दिल्ली", ("East", "IN-DL"): "पूर्वी दिल्ली",
     ("North", "IN-DL"): "उत्तरी दिल्ली", ("North East", "IN-DL"): "उत्तर पूर्वी दिल्ली", ("North West", "IN-DL"): "उत्तर पश्चिमी दिल्ली",
     ("South", "IN-DL"): "दक्षिणी दिल्ली", ("South East", "IN-DL"): "दक्षिण पूर्वी दिल्ली", ("South West", "IN-DL"): "दक्षिण पश्चिमी दिल्ली",
-    ("West", "IN-DL"): "पश्चिमी दिल्ली", ("Bhiwani", "IN-HR"): "भिवानी", ("Palwal", "IN-HR"): "पलवल", ("Bangalore Rural", "IN-KA"): "बेंगलुरु ग्रामीण",
-    ("Bijapur", "IN-KA"): "बीजापुर", ("Gulbarga", "IN-KA"): "गुलबर्गा", ("Mumbai", "IN-MH"): "मुंबई शहर", ("Hnahthial", "IN-MZ"): "ह्नाथियाल",
+    ("West", "IN-DL"): "पश्चिमी दिल्ली", ("Bhiwani", "IN-HR"): "भिवानी", ("Palwal", "IN-HR"): "पलवल",
+    ("Mumbai", "IN-MH"): "मुंबई शहर", ("Hnahthial", "IN-MZ"): "ह्नाथियाल",
     ("Khawzawl", "IN-MZ"): "खॉज़ॉल", ("Saitual", "IN-MZ"): "सैतुअल", ("Mahe", "IN-PY"): "माहे", ("Yanam", "IN-PY"): "यानम",
     ("Ganganagar", "IN-RJ"): "श्रीगंगानगर", ("Jayashankar", "IN-TS"): "जयशंकर भूपालपल्ली", ("Komaram Bheem", "IN-TS"): "कोमरम भीम आसिफ़ाबाद",
-    ("Warangal (U)", "IN-TS"): "हनमकोंडा",
 }
+BY_HAND.update({(name, state): hi for (state, _), (name, hi) in RENAMED.items()})
 CITY_KM = 15.0  # a GeoNames place of the city's name this near it is the city
 # Known names: `check` fails when one is lost or wrong. (list, key: a district and its state, else the id or the name)
 KNOWN = [("districts", ("Vidisha", "IN-MP"), "विदिशा"), ("rivers", "Betwa", "बेतवा"), ("places", "Q9141", "ताजमहल")]

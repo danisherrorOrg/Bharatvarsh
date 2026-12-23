@@ -1,6 +1,8 @@
 // Turns search.json (every name on the map but states, districts and cities; docs/DATA_CONTRACTS.md) into search entries:
 // what each kind is called, which icon it has, how its size reads, and what picking one does. No DOM: tested in Node.
 import { compact, int } from "../format.js";
+import { seenText } from "../ext/nature/homes.js";
+import { riverAliasOf } from "./aliases.js";
 
 const km = (v) => `about ${int(v)} km`, m = (v) => `${int(v)} m`;
 const area = (a) => (a >= 10 ? `${int(a)} km²` : a >= 1 ? `${a.toFixed(1)} km²` : `${Math.round(a * 100)} hectares`);
@@ -29,7 +31,7 @@ export const KINDS = {
   safari: { label: "Safari park", icon: "l-forest", layer: "zoos", toggle: "zoos", base: 0.3 },
   botanical_garden: { label: "Botanical garden", icon: "l-forest", layer: "zoos", toggle: "zoos", base: 0.2 },
   city_park: { label: "City park", icon: "l-forest", layer: "zoos", toggle: "zoos" },
-  animal: { label: "Animal", icon: "l-forest", text: (v) => `seen in ${int(v)} protected areas`, base: 0.9, picker: "animal" },
+  animal: { label: "Animal", icon: "l-forest", text: seenText, base: 0.9, picker: "animal" },
   station: { label: "Railway station", words: "junction jn जंक्शन", icon: "t-rail", layer: "stations", toggle: "stations", top: 40 },
   metro: { label: "Metro", icon: "t-rail", toggle: "metro", text: km, base: 0.5, top: 400 },
   small_port: { label: "Port", icon: "t-port", layer: "harbours", toggle: "harbours", base: 0.1 },
@@ -67,7 +69,7 @@ export function entriesFrom(index, { stateName = (a) => a, resourceType = () => 
     const base = k.base ?? 0;
     const weight = base + (1 - base) * (size > 0 && k.top ? Math.min(1, Math.log1p(size) / Math.log1p(k.top)) : 0) * 0.99;
     out.push({
-      kind, id: get("id"), name: kind === "station" && also ? `${get("name")} (${also})` : get("name"), icon: k.icon, also: OTHER.has(kind) ? null : also, otherNames: OTHER.has(kind) ? also : null, weight, x, y,
+      kind, id: get("id"), name: kind === "station" && also ? `${get("name")} (${also})` : get("name"), icon: k.icon, also: OTHER.has(kind) ? null : also, otherNames: OTHER.has(kind) ? also : kind === "river" ? riverAliasOf(get("name")) || null : null, weight, x, y,
       box: w != null ? [x - w / 2, y - h / 2, x + w / 2, y + h / 2] : null,
       layer: k.layer || null, toggle: k.toggle || null, picker: k.picker || null, resource: !!res, scale: k.scale || 4,
       code: kind === "station" ? also : kind === "airport" ? get("id") : null, district: get("district") == null ? "" : districtName(get("district")),

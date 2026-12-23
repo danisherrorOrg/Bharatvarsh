@@ -18,7 +18,7 @@ try {
 
 export const lang = () => current;
 export const pick = (en, hi) => (current === "hi" ? hi : en);
-export const placeName = (name) => (current === "hi" && HI_NAMES[name]) || name;
+export const placeName = (name) => (current === "hi" && (HI_NAMES[name] || more.get(name))) || name;
 
 /** Switch the language: reloads the page, because every panel and the map's sprites are written in one language. */
 export function setLang(l) {

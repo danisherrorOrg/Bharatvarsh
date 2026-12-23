@@ -3,11 +3,12 @@
 //
 //   createNature(data) → {areas, forests, animals, zoos, animalById, areasAt(x, y), forestAt(x, y), signsAt(Rpx, R, size),
 //                         zoosAt(Rpx, R, size), nearest(list, x, y, padKm)}
-//   area:   {id, name, kind, area, state, x, y, wikidata, animals: [animal, …], rings: [[x0, y0, x1, y1, …], …], bbox}  (map km)
+//   area:   {id, name, kind, area, state, x, y, wikidata, animals: [animal, …] (seen here), home: [animal, …] (known for), rings: [[x0, y0, x1, y1, …], …], bbox}  (map km)
 //   forest: {id, name, reserved, area, state, x, y, rings, bbox}
 //   animal: {id, name, scientific, sign, records, areas, cells: [[x, y, records], …]}
 //   zoo:    {id, name, kind, zoo, area_km2, x, y, state, wikidata, minRpx}
 import { decodeLine, inRings } from "../waters/model.js";
+import { knownFor } from "./homes.js";
 
 export const AREA_KIND = {
   tiger_reserve: "Tiger reserve", national_park: "National park", wildlife_sanctuary: "Wildlife sanctuary",
@@ -62,6 +63,7 @@ export function createNature(data) {
   const areas = rows(data.area_columns, data.areas, (g) => ({
     id: g("id"), name: g("name"), kind: g("kind"), area: g("area_km2"), state: g("state"), x: g("x"), y: g("y"), district: g("district"),
     wikidata: g("wikidata"), animals: g("animals").map((id) => animalById.get(id)).filter(Boolean),
+    home: knownFor(g("name")).map((id) => animalById.get(id)).filter(Boolean),
   })); // largest first
   const forests = rows(data.forest_columns, data.forests, (g) => ({
     id: g("id"), name: g("name"), reserved: g("reserved"), area: g("area_km2"), state: g("state"), x: g("x"), y: g("y"),

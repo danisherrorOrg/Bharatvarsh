@@ -19,7 +19,7 @@ from ..core.hexgrid import HexGrid
 from ..core.paths import WEB_DATA
 from ..core.store import load_interim, load_interim_payload, write_web
 from .cities import nearest_land
-from . import district_names
+from . import district_names, official_names
 from .farming import KINDS, SHARE_COLUMNS, district_crops
 from .health import match_nfhs
 from .languages import district_languages
@@ -350,7 +350,7 @@ def build() -> None:
         biggest = max(RELIGION_IDS, key=lambda k: rel[k] or 0) if c01 else None
         hm = health[code]
         row = {
-            "code": code, "name": b["name"], "state": st.removeprefix("IN-"),
+            "code": code, "name": official_names.district_name(st, b["name"]), "state": st.removeprefix("IN-"),
             "population": pop,
             "population_2026": pop * (1 + growth) if pop is not None and growth is not None else None,
             "households": econ["households"],

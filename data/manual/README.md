@@ -229,6 +229,12 @@ India snapshot of 21 December 2026 (ODbL, © OpenStreetMap contributors), with a
 * `waterfalls.csv`: every named waterfall inside India (462); `height_from` says whether a height is OpenStreetMap's or
   Wikidata's. The pipeline leaves out 22 whose name only describes a fall ("10m falls", "small Waterfall").
 
+## `river_lengths/`: how long the great rivers are
+
+`lengths.csv`: the full length of 29 rivers, source to mouth, from the Wikipedia page in `url` (read on 23 December 2026). Sources
+differ by some percent on most rivers. `pipeline/build/river_lengths.py` puts them on the map's rivers, whose own lengths are only
+those of the mapped pieces.
+
 ## `nature/`: forests, protected areas, zoos and gardens (OpenStreetMap) and wild animals (GBIF)
 
 Made on 2026-12-22 by `make_nature.py` (in the folder; its docstring gives the rules). "In India" means inside India's official

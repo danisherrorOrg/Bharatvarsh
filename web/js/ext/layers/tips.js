@@ -4,6 +4,7 @@ import { esc, compact, int, pct } from "../../format.js";
 import { WONDER_KINDS } from "../../render/art/sites.js";
 
 const muted = (s) => `<span class="muted">${s}</span>`;
+const stateOf = (m, abbr) => m?.w?.raw?.states?.find((s) => s.abbr === abbr)?.name || abbr || "";
 const num = (n, d = 1) => (n == null || !Number.isFinite(n) ? "–" : compact(n));
 const sign = (x) => (x > 0 ? "+" : x < 0 ? "−" : "±");
 
@@ -14,15 +15,15 @@ export const tips = {
   port(p, m) {
     const yr = p.year ?? "";
     const lines = [
-      `<b>${esc(p.name)}</b> ${muted(`${esc(PORT_TYPE[p.type] || "Port")}, ${esc(p.state || "")}`)}`,
+      `<b>${esc(p.name)}</b> ${muted(`${esc(PORT_TYPE[p.type] || "Port")}, ${esc(stateOf(m, p.state))}`)}`,
       `#${esc(p.rank)} of the major ports · <b>${num(p.tons)}</b> tonnes of cargo (${esc(yr)})`,
     ];
     if (p.overseas != null || p.coastal != null) lines.push(`Overseas ${num(p.overseas)} · coastal ${num(p.coastal)}`);
     lines.push(muted("Ministry of Ports, Shipping and Waterways; major ports only (private ports such as Mundra are not listed)."));
     return lines.join("<br>");
   },
-  airport(a) {
-    const lines = [`<b>${esc(a.id)} · ${esc(a.name)}</b> ${muted(esc([a.city, a.state].filter(Boolean).join(", ")))}`];
+  airport(a, m) {
+    const lines = [`<b>${esc(a.id)} · ${esc(a.name)}</b> ${muted(esc([a.city, stateOf(m, a.state)].filter(Boolean).join(", ")))}`];
     if (a.hub) lines.push(esc(HUB_NAME[a.hub] || a.hub));
     if (a.passengers != null) {
       let ch = "";
@@ -36,11 +37,12 @@ export const tips = {
     return lines.join("<br>");
   },
 
-  wonder(x, m) {
+  /** animals: those of the protected area it is, once nature.json has loaded. */
+  wonder(x, m, animals = []) {
     const k = WONDER_KINDS[x.kind]?.name || "Wonder";
     const rule = m.data.wonders?.rules?.find((r) => r.id === x.rule);
     const mt = x.metrics || {};
-    const lines = [`<b>${esc(x.name)}</b> ${muted(esc([x.state].filter(Boolean).join("")))}`];
+    const lines = [`<b>${esc(x.name)}</b> ${muted(esc(stateOf(m, x.state)))}`];
     if (x.kind === "university") {
       lines.push(`${esc(k)} · #${esc(mt.nirf_rank ?? x.rank)} in NIRF ${esc(mt.year)} (Overall)`);
       if (mt.score != null) lines.push(`Score ${esc(mt.score.toFixed(2))} / 100${mt.city ? ` ${muted(`· ${esc(mt.city)}`)}` : ""}`);
@@ -55,6 +57,7 @@ export const tips = {
       if (mt.in_danger) lines.push("<b>On the List of World Heritage in Danger</b>");
       if (Array.isArray(mt.transboundary)) lines.push(muted(`Shared with ${esc(mt.transboundary.filter((c) => c !== "India").join(", "))}`));
     }
+    if (animals.length) lines.push(muted("Animals seen or known here:"), animals.map((a) => `${a.sign} ${esc(a.name)}`).join("<br>"));
     if (rule?.text) lines.push(muted(esc(rule.text)));
     return lines.join("<br>");
   },

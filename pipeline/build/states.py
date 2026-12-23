@@ -28,6 +28,7 @@ from collections import deque
 from ..core.hexgrid import HexGrid
 from ..core.paths import WEB_DATA
 from ..core.store import load_interim, write_web
+from . import official_names
 from .economy import YIELDS, homes, jobs_from_b04, latest_gsdp, newest_common_year, profile
 from .sites import Sites
 
@@ -251,7 +252,7 @@ def build() -> None:
         states.append({
             "code": code,
             "abbr": m["abbr"],
-            "name": m["name"],
+            "name": official_names.state_name(code, m["name"]),
             "type": m["type"],
             **profile(cen["pca"], jobs_from_b04(cen["b04"]), urban=cen["urban"], gold=gold, gold_year=year),
             **homes([r["hl"] for r in census["districts"] if state_of[r["code"]] == code], mpi.get(code)),

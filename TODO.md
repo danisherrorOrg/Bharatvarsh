@@ -1339,19 +1339,41 @@ it now paints itself again when Chrome drops its canvases (`web/js/render/recove
 - [ ] Noney's 2011 people: 36,671 here, 52,509 on Wikipedia without a source. Saitual and Khawzawl have no published count. Needs the District Census Handbook
       of Tamenglong or a state publication.
 - [ ] Soil lens: ISRIC SoilGrids did not answer on 2026-12-23 (Phase 15, "Climate and farming"). Try again before looking for another source.
-- [ ] README says to run `vercel link` after each `package`. That is no longer needed: `package` keeps the link now.
+- [x] README says to run `vercel link` after each `package`. That is no longer needed: `package` keeps the link now. (done 2026-12-23; `package` also writes
+      the `.vercelignore` that keeps `.env.local` out of a deploy)
 - [ ] Try "Send a picture" and the cards on a real phone.
 
-**Wishes**, not started and not decided
+**Wishes**, not decided
 
 - [ ] Browse heritage by period or dynasty
 - [ ] A list of stops for each circuit
 - [ ] More nearby places on a card
 - [ ] Mandi prices
 - [ ] Anaemia lens
-- [ ] A list of missed answers after the quiz
+- [x] A list of missed answers after the quiz (done 2026-12-23, Phase 17)
 
 **Done when:** the new version is live and looked at, and every item under "Still open" is done or dropped here with the reason.
+
+---
+
+## Phase 17: Twelve more simulated visitors
+
+Tested 2026-12-23 on the newest code in a cloud browser, not on the live site: 6.4/10 on average.
+
+- [x] Compare: the figures stayed faded after a place was picked. Two cities now also compare age, degrees, work and airport.
+- [x] Phones: the legend of a lens with categories covered two thirds of the screen. It is one row that scrolls; + shows the rest.
+- [x] Search: Ganges, GDP, UNESCO, Siachen, beaches, regions, the Tropic of Cancer, "literacy rate Bihar"; Hindi कुपोषण and गया जिला. What the map has
+      no data on (elections, crime, rents) is said, with the nearest thing (`web/js/app/topics.js`).
+- [x] Hindi names on the map for the cities that had none (297 of 468).
+- [x] Today's names of 26 districts, and Keralam (`pipeline/build/official_names.py`); the old names still find them.
+- [x] Rivers: the full length beside the mapped one, and one search result instead of three pieces (`pipeline/build/river_lengths.py`).
+- [x] Two waterfalls with a Russian and a Chinese name are left out.
+- [x] Animals: no more "seen in 0 protected areas"; the parks known for an animal are named apart from the records (`web/js/ext/nature/homes.js`).
+- [x] Energy: the country's installed capacity of 2026 beside the mapped sites of about 2019.
+- [x] Screen reader: a change of lens and the steps of a story are read out. "Near this place" scrolls into sight.
+- [x] Wishes: three trips in Guided stories, a quiz of the day, the missed answers after a quiz, an icon for the map to print.
+
+**Done when:** a new round of simulated visitors has tried it and what they find is fixed or written down here.
 
 ---
 

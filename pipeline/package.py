@@ -102,6 +102,8 @@ def cmd_package() -> None:
     index = SITE / "index.html"
     index.write_text(_index(index.read_text(encoding="utf-8"), folder), encoding="utf-8")
     (SITE / "vercel.json").write_text(vercel_json(folder), encoding="utf-8")
+    # `vercel link` writes a login token into .env.local here: the deploy must leave it out (https://vercel.com/docs/deployments/vercel-ignore).
+    (SITE / ".vercelignore").write_text(".env*\n.vercel\n", encoding="utf-8")
 
     # 2. The whole site as one zip, for uploading.
     bundle = DIST.parent / f"{NAME}.zip"
