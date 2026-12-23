@@ -96,6 +96,14 @@ class Licences(unittest.TestCase):
         self.assertIn("Copyright (c) 2026 Andrej Karpathy", (ROOT / "LICENSE").read_text())
 
 
+class Hosting(unittest.TestCase):
+    def test_vercel_publishes_the_package_with_its_headers(self):
+        """Without vercel.json a push publishes the repository's top folder, which has no page: the whole site would be a 404."""
+        from pipeline.site_headers import repo_vercel_json
+
+        self.assertEqual(json.loads((ROOT / "vercel.json").read_text()), repo_vercel_json())
+
+
 class Provenance(unittest.TestCase):
     def test_every_source_named_in_the_data_is_in_the_almanac(self):
         ids = {s["id"] for s in load("sources.json")}

@@ -636,8 +636,8 @@ change no output. Still not caught: two districts of one state whose whole rows 
 - [x] `uv run python -m pipeline package` builds `bharatvarsh.zip` (7 MB). Fixed: the source zip left out `data/manual/`, so nobody
       could rebuild the data from it. Share images were still named `united-states-….png`; they are `bharatvarsh-….png` now.
 - [x] **Host the site:** https://bharatvarsh-seven.vercel.app (Vercel, project `bharatvarsh`, 2026-12-21), deployed from `dist/bharatvarsh/` with
-      the Vercel CLI; the commands are in the README. Not deployed on push: Vercel's Hobby plan does not connect to a private
-      repository of an organisation.
+      the Vercel CLI; the commands are in the README. Not deployed on push at first; since 2026-12-23 the repository is public and
+      connected to Vercel, and a push to `main` goes live (`vercel.json`).
 - [x] The boundary on the live site was checked again (2026-12-21), with a share image downloaded from it.
 
 A second agent checked Phase 9 (2026-12-21) and its findings were fixed the same day: the licence file missed four files with ODbL

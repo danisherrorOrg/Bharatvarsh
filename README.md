@@ -126,8 +126,9 @@ uv run python -m pipeline package      # → bharatvarsh.zip: one file to upload
 `bharatvarsh.zip` unzips to a `bharatvarsh/` folder: `web/` without the dev pages, plus the code's licence. The in-app help
 links to the source code on GitHub, https://github.com/danisherrorOrg/Bharatvarsh. If you host it at another address,
 put that address in `web/index.html` (the social-card tags), in `SITE_URL` in `web/js/app/share.js` (printed on share images) and in
-`web/dev/trailer/storyboard.js`, and package again. The live site is on Vercel, deployed by hand
-from the package (Vercel keeps its own files there; `package` leaves them, and writes a `.vercelignore` so that its login token is not uploaded):
+`web/dev/trailer/storyboard.js`, and package again. The live site is on Vercel, which builds the package
+and publishes it on every push to `main`, and a preview of every pull request (`vercel.json`, `pipeline/vercel_build.sh`). It runs `check` but not the
+tests: merge only what GitHub's tests have passed. To deploy by hand, from the package (Vercel keeps its own files there; `package` leaves them, and writes a `.vercelignore` so that its login token is not uploaded):
 
 ```bash
 cd dist/bharatvarsh
@@ -135,7 +136,7 @@ vercel link --yes --project bharatvarsh   # only the first time: `package` keeps
 vercel deploy --prod
 ```
 
-`package` first runs `check` and the tests, and makes nothing if either fails. In the package the code and the data are in a folder
+`python -m pipeline package` first runs `check` and the tests, and makes nothing if either fails. In the package the code and the data are in a folder
 named by their content (`v/<hash>/`), which browsers may keep for a year; only `index.html` is asked for again. `vercel.json` in the
 package sets that and the security headers (`pipeline/site_headers.py`).
 
@@ -147,7 +148,7 @@ git tag -a v1.1 -m "What changed"
 git push origin v1.1
 ```
 
-If a deploy is bad, `vercel rollback` puts the previous one back at once (https://vercel.com/docs/instant-rollback). To go back
+If a deploy is bad, `vercel rollback` puts the previous one back at once (https://vercel.com/docs/instant-rollback); revert the commit on `main` too. To go back
 further, check out an older tag, run `package` and deploy that.
 
 To rebuild the data from the original publishers:
