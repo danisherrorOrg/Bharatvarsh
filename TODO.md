@@ -1421,6 +1421,23 @@ Tested 2026-12-23 on the newest code in a cloud browser, not on the live site: 6
 
 ---
 
+## Phase 18: Facts on every card
+
+Asked for 2026-12-23: whatever one clicks on the map should say something about itself.
+
+- [x] A "Facts" list on every card: rank on the map and in the state, comparisons, what stands on a river, the nearest city, the position. Worked
+      out from the map's own files (`web/js/app/placeFacts.js`), so a gap in the data gives no fact.
+- [x] A card for what had none: rivers, unnamed lakes, canals, metro lines, named forests, protected areas (a click inside) and the names of mountain
+      ranges. The district is a button on the card.
+- [x] "Did you know?": written facts in English and Hindi with their source, for 153 of the best known places (`data/manual/place_facts/facts.csv`).
+- [ ] Written facts for the rest of the famous places (most World Heritage Sites, forts, stations, airports, ports, tiger reserves).
+- [ ] Roads, railway lines and the names of seas have no card.
+- [ ] A Hindi reader's check of the written facts.
+
+**Done when:** the famous places of every layer have written facts, and a Hindi reader has looked at them.
+
+---
+
 ## Milestones at a glance
 
 1. **Map only** (Phases 1–3): terrain, states, districts and rivers for India. *Estimate: 2–4 days.*

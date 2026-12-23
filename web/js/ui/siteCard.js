@@ -11,6 +11,7 @@
 //   links           [{label, url}]; actions [{label, icon, run()}]; city: the id of a census city it stands for
 // The text is the layer's own tooltip.
 import { esc } from "../format.js";
+import { placeFacts } from "../app/placeFacts.js";
 import { icon } from "./icon.js";
 import { refocus } from "./infoPanel.js";
 import { pick } from "../i18n/index.js";
@@ -119,12 +120,13 @@ export function initSiteCard(app, { visibleArea, flyTo, openDistrict, near, maps
     if (!open) restore = document.activeElement;
     open = { layer: layer.id, item, info, name: "", labelW: 0, src: layer };
     el.innerHTML = `<div class="cp-bar"><span class="cp-bar-name" aria-hidden="true"></span><button type="button" class="icon-btn sc-close" aria-label="${matchMedia("(pointer: coarse)").matches ? "Close the card" : "Close the card (Esc)"}">${icon("close", "✕", { size: 12 })}</button></div>
-      <div class="sc-text">${text}</div>${info.list?.length ? `<div class="here sc-list">${info.list.map((m, k) => `<button type="button" class="chip" data-m="${k}">${esc(m.label)}</button>`).join("")}${info.more ? ` <span class="muted">${pick(`and ${info.more} more on the map`, `और ${info.more} नक्शे पर`)}</span>` : ""}</div>` : ""}
+      <div class="sc-text">${text}</div><div class="sc-facts" hidden></div>${info.list?.length ? `<div class="here sc-list">${info.list.map((m, k) => `<button type="button" class="chip" data-m="${k}">${esc(m.label)}</button>`).join("")}${info.more ? ` <span class="muted">${pick(`and ${info.more} more on the map`, `और ${info.more} नक्शे पर`)}</span>` : ""}</div>` : ""}
       <div class="sc-row">${actions.map((a, k) => `<button type="button" class="btn sc-btn" data-a="${k}">${icon(a.icon, "•", { size: 14 })}${esc(a.label)}</button>`).join("")}
         ${links.map(link).join("")}</div><div class="sc-near" hidden></div>`;
     el.querySelectorAll("[data-a]").forEach((b) => (b.onclick = () => actions[+b.dataset.a].run(b)));
     el.querySelectorAll("[data-m]").forEach((b) => (b.onclick = () => info.list[+b.dataset.m].run()));
     el.querySelector(".sc-close").onclick = () => close();
+    showFacts();
     const name = el.querySelector(".sc-text b")?.textContent || "Place";
     open.name = name;
     open.labelW = nameWidth(name);
@@ -151,6 +153,24 @@ export function initSiteCard(app, { visibleArea, flyTo, openDistrict, near, maps
     return true;
   }
 
+  // The facts under the text: the written ones first (place_facts.json, loaded with the first card), then those worked out from the map's files.
+  let written = null, asked = false;
+  function showFacts() {
+    const box = el.querySelector(".sc-facts"), { layer, item, info } = open;
+    if (!asked) {
+      asked = true;
+      app.loadData("place_facts").then((d) => { written = d?.facts || {}; if (open) showFacts(); }, () => { asked = false; });
+    }
+    const raw = app.w.raw, w = written?.[`${layer}:${info.id}`];
+    const worked = placeFacts(layer, item, { state: (abbr) => raw.states.find((s) => s.abbr === abbr)?.name || "", cities: app.data.cities, projection: raw.projection, year: new Date().getFullYear(),
+      data: app.data, waters: app.waters, canals: app.canals, mountains: app.mountains, heritage: app.heritage, transport: app.transport, nature: app.nature, towns: app.towns,
+      infrastructure: app.data.infrastructure, resources: app.data.resources, wonders: app.data.wonders });
+    const list = (l) => `<ul>${l.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>`;
+    box.hidden = !w && !worked.length;
+    box.innerHTML = `${w ? `<h3>${pick("Did you know?", "क्या आप जानते हैं?")}</h3>${list(pick(w.en, w.hi))}<a class="sc-src" href="${esc(w.url)}" target="_blank" rel="noopener">${pick("Source", "स्रोत")}: ${esc(/wikipedia\.org/.test(w.url) ? pick("Wikipedia", "विकिपीडिया") : new URL(w.url).hostname.replace(/^www\./, ""))} <span aria-hidden="true">↗</span></a>` : ""}${
+      worked.length ? `<h3>${pick("Facts", "तथ्य")}</h3>${list(worked)}` : ""}`;
+  }
+
   function close() {
     if (!open) return false;
     open = null;
@@ -168,7 +188,7 @@ export function initSiteCard(app, { visibleArea, flyTo, openDistrict, near, maps
   const HOME = {
     heritage: ["heritage", "heritage"], capitals: ["capitals"], towns: ["towns", "towns"], peaks: ["mountains", "mountains"],
     stations: ["stations", "transport"], harbours: ["harbours", "transport"], lakes: ["waters", "waters"], dams: ["dams", "waters"],
-    falls: ["waters", "waters"], wildlife: ["protected", "nature"], zoos: ["zoos", "nature"], hubs: [null, "infrastructure"], wonders: ["wonders", "wonders"],
+    falls: ["waters", "waters"], canals: ["waters", "waters"], metro: ["metro", "transport"], forests: ["forests", "nature"], wildlife: ["protected", "nature"], zoos: ["zoos", "nature"], hubs: [null, "infrastructure"], wonders: ["wonders", "wonders"],
   };
 
   // The mines and plants are drawn by the map itself, not by a layer: this stands in for one.

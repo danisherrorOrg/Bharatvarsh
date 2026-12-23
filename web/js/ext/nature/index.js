@@ -138,6 +138,11 @@ export function makeNatureLayers(m, on, animal = () => null, stateName = () => "
     },
   };
 
+  // Its card opens by a click inside it (the "mapclick" below), so it has no hit().
+  forests.tooltip = (it) => { const f = it.data; return [`<b>${esc(placeOf(f.id, f.name))}</b> ${muted(f.reserved ? "Reserved or protected forest" : "Forest")}`, areaText(f.area), esc(stateName(f.state)), muted("© OpenStreetMap contributors")].filter(Boolean).join("<br>"); };
+  forests.find = (id) => { const f = m()?.forests.find((x) => x.id === id); return f ? { kind: "forest", data: f } : null; };
+  forests.card = (it) => ({ id: it.data.id, x: it.at?.[0] ?? it.data.x, y: it.at?.[1] ?? it.data.y, box: it.data.bbox });
+
   const areas = {
     id: "protected-areas", z: 58, // over roads and rail, under the city tiles
     visible: () => !!on.areas && !!m(), sig,
@@ -219,7 +224,7 @@ export function makeNatureLayers(m, on, animal = () => null, stateName = () => "
     },
     tooltip: (it) => areaTip(it.data, stateName(it.data.state)),
     find: (id) => { const a = m()?.areas.find((x) => x.id === id); return a ? { kind: "protected_area", data: a } : null; },
-    card: (it) => ({ id: it.data.id, x: it.data.x, y: it.data.y, district: it.data.district, box: it.data.bbox, wikidata: it.data.wikidata }),
+    card: (it) => ({ id: it.data.id, x: it.at?.[0] ?? it.data.x, y: it.at?.[1] ?? it.data.y, district: it.data.district, box: it.data.bbox, wikidata: it.data.wikidata }),
     R: 16,
   };
 
@@ -314,6 +319,18 @@ export function install(app) {
     if (!picked || app.siteCard?.isOpen || !matchMedia("(pointer: coarse)").matches) return false;
     pick(null);
     return true;
+  });
+  // A click inside a park or a named forest opens its card. One wider than the screen is the land one stands on, not a thing
+  // to click: there the district opens, as elsewhere.
+  app.on("mapclick", (ev) => {
+    if (!model || app.mode || ev.city || !(on.areas || on.forests)) return false;
+    const [x, y] = app.cam.toWorld(ev.x, ev.y), s = app.cam.scale;
+    const fits = (a) => { const b = a.bbox, wide = (b[2] - b[0]) * s, high = (b[3] - b[1]) * s; return Math.max(wide, high) > 14 && wide < app.cam.w && high < app.cam.h; };
+    const layer = (id) => layers.find((l) => l.id === id);
+    const a = on.areas && model.areasAt(x, y).find(fits), f = !a && on.forests && model.forestAt(x, y);
+    // the pin where the click was: the middle of a park may be out of sight
+    if (a) return app.siteCard.show(layer("wildlife"), { kind: "protected_area", data: a, at: [x, y] });
+    return !!f && fits(f) && app.siteCard.show(layer("forests"), { kind: "forest", data: f, at: [x, y] });
   });
   app.on("escape", () => {
     if (!picked) return false;

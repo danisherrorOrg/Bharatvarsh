@@ -26,14 +26,18 @@ function segDist(px, py, ax, ay, bx, by) {
 
 export function createCanals(data) {
   const unit = data.unit;
+  const seen = new Map(); // two canals of one name: "Main Canal", "Main Canal:2"
   const canals = (data.canals || []).map((c) => {
+    const nth = (seen.get(c.name) || 0) + 1;
+    seen.set(c.name, nth);
     const parts = c.parts.map((a) => decodeLine(a, unit));
     const b = [Infinity, Infinity, -Infinity, -Infinity];
     for (const p of parts) for (let k = 0; k < p.length; k += 2) {
       b[0] = Math.min(b[0], p[k]); b[2] = Math.max(b[2], p[k]);
       b[1] = Math.min(b[1], p[k + 1]); b[3] = Math.max(b[3], p[k + 1]);
     }
-    return { name: c.name, length: c.length_km, parts, bbox: b, minRpx: canalMinRpx(c.length_km) };
+    const main = parts.reduce((p, q) => (q.length > p.length ? q : p)), k = Math.floor(main.length / 4) * 2;
+    return { id: nth > 1 ? `${c.name}:${nth}` : c.name, x: main[k], y: main[k + 1], name: c.name, length: c.length_km, parts, bbox: b, minRpx: canalMinRpx(c.length_km) };
   });
   const falls = (data.falls || []).map((f, k) => ({ ...f, minRpx: fallMinRpx(f, k) }));
   let cache = { key: null, list: [] };
@@ -107,10 +111,12 @@ export function makeCanalLayers(m, on, stateName = () => "") {
     },
     hit(x, y, Rpx) {
       const c = m().canalNear(x, y, (5 * canals.R) / Rpx, Rpx);
-      return c && { kind: "canal", data: c };
+      return c && { kind: "canal", data: c, at: [x, y] };
     },
     tooltip: (it) => [`<b>${esc(it.data.name)}</b> ${muted("Canal")}`, `About ${int(it.data.length)} km as mapped`,
       muted("© OpenStreetMap contributors")].join("<br>"),
+    find: (id) => { const c = m()?.canals.find((x) => x.id === id); return c ? { kind: "canal", data: c } : null; },
+    card: (it) => ({ id: it.data.id, x: it.at?.[0] ?? it.data.x, y: it.at?.[1] ?? it.data.y, box: it.data.bbox }),
     R: 16,
   };
   const falls = {

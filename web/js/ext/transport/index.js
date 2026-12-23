@@ -112,9 +112,11 @@ export function makeTransportLayers(m, on, stateName = () => "") {
     },
     hit(x, y, Rpx) {
       const l = m().lineNear(x, y, (6 * metro.R) / Rpx);
-      return l && { kind: "metro_line", data: l };
+      return l && { kind: "metro_line", data: l, at: [x, y] };
     },
     tooltip: (it) => lineTip(it.data),
+    find: (id) => { const l = m()?.lines.find((x) => x.id === id); return l ? { kind: "metro_line", data: l } : null; },
+    card: (it) => { const p = it.data.parts[0], k = Math.floor(p.length / 4) * 2; return { id: it.data.id, x: it.at?.[0] ?? p[k], y: it.at?.[1] ?? p[k + 1] }; },
     R: 16,
   };
 

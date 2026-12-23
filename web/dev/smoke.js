@@ -54,6 +54,14 @@ const TESTS = {
     await until("the card", () => /Taj Mahal/.test(p.text("#site-card")));
     return p;
   },
+  async "a card has its facts, written and worked out, and a river has a card"() {
+    const p = await open();
+    await p.app.openSite("dams", "Q69091", { fly: true });
+    await until("the facts", () => /Did you know/.test(p.text(".sc-facts")) && /highest of the/.test(p.text(".sc-facts")));
+    await p.app.openSite("lakes", "river:Narmada", { fly: true });
+    await until("the river's", () => /longest of the/.test(p.text(".sc-facts")));
+    return p;
+  },
   async "every lens draws, with its legend"() {
     const p = await open();
     for (const l of p.app.lensById.values()) {

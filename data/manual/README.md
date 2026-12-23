@@ -302,3 +302,9 @@ Service (CC0). Labels not in Devanagari are left out, and so are words in bracke
 * `places.csv`: stations, peaks, passes, dams, waterfalls, heritage sites, parks and zoos of the other extracts, by Wikidata id, and towns
   by GeoNames id.
 * `rivers.csv`: rivers by their English name; a name whose rivers have different Hindi names is left out.
+
+## `place_facts/`: written facts about the best known places
+
+* `facts.csv`: one fact a row, in English and in Hindi, in our own words, with the page it was read from (mostly the place's English
+  Wikipedia article; read 2026-12-23). `layer` and `id` are the place's, as in a `#site=` link. Where a page contradicts itself, the fact
+  is left out. `pipeline/build/place_facts.py` turns it into `place_facts.json`.
