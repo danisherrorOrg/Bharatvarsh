@@ -5,6 +5,7 @@ import { project } from "../ext/live/model.js";
 import { esc, int } from "../format.js";
 import { CIRCUITS_HI } from "./aliases.js";
 import { lang, pick, placeOf, toHindi } from "../i18n/index.js";
+import { cellsOf } from "./physio.js";
 import { BEACHES, PVTG, REGIONS, TOWNS } from "./regionList.js";
 
 const muted = (s) => `<span class="muted">${s}</span>`;
@@ -98,7 +99,7 @@ function boxOf(it) {
   return [Math.min(...parts.map((b) => b[0])), Math.min(...parts.map((b) => b[1])), Math.max(...parts.map((b) => b[2])), Math.max(...parts.map((b) => b[3]))];
 }
 
-const rough = () => muted(pick("The ring shows roughly where it is.", "घेरा मोटे तौर पर जगह दिखाता है।"));
+const rough = () => muted(pick("The map shows roughly where it is.", "नक्शा मोटे तौर पर जगह दिखाता है।"));
 export function regionTip(it) {
   const hi = lang() === "hi", lines = [`<b>${esc(hi && it.hi ? it.hi : it.name)}</b> ${muted(esc((hi && toHindi(it.sub)) || it.sub))}`];
   if (it.text) lines.push(esc(pick(...it.text)));
@@ -109,14 +110,39 @@ export function regionTip(it) {
   return lines.join("<br>");
 }
 
+/** The hexes of a great region, lit, with a line round them and its name in the middle. */
+function drawCells(ctx, cam, it, cells) {
+  const g = it.grid, inside = new Set(cells);
+  ctx.beginPath();
+  for (const i of cells) g.corners.forEach(([dx, dy], k) => { const p = cam.toScreen(g.cx(i) + dx, g.cy(i) + dy); k ? ctx.lineTo(...p) : ctx.moveTo(...p); });
+  ctx.fillStyle = "rgba(255,207,77,.3)";
+  ctx.fill();
+  ctx.beginPath();
+  for (const i of cells) for (let k = 0; k < 6; k++) if (!inside.has(g.neighbour(i, k))) for (const [m, to] of [[k, "moveTo"], [(k + 1) % 6, "lineTo"]]) ctx[to](...cam.toScreen(g.cx(i) + g.corners[m][0], g.cy(i) + g.corners[m][1]));
+  for (const [w, c] of [[5, "rgba(10,10,14,.6)"], [2.2, "#ffcf4d"]]) { ctx.lineWidth = w; ctx.strokeStyle = c; ctx.stroke(); }
+  if (it.pieces) return; // the map writes a range's name along it
+  const name = lang() === "hi" ? it.hi : it.name, [x, y] = cam.toScreen(it.x, it.y);
+  Object.assign(ctx, { font: "600 17px Georgia, serif", textAlign: "center", lineWidth: 4, lineJoin: "round", strokeStyle: "rgba(10,10,14,.85)" });
+  ctx.strokeText(name, x, y);
+  ctx.fillStyle = "#ffe9b0";
+  ctx.fillText(name, x, y);
+}
+
+/** … and the box they fill. */
+function boxOfCells({ grid, cells }) {
+  const xs = cells.map((i) => grid.cx(i)), ys = cells.map((i) => grid.cy(i));
+  return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+}
+
 /** The stand-in for a static layer that the card needs ("regions", "ranges" or "ramsar"), and the marker of the open one. */
 export function installRegions(app) {
+  const lit = (it) => { it.grid = app.w.grid; return (it.cells ??= (!it.circuit && cellsOf(app.w, it.name)) || []); };
   if (app.regions) return app.regions;
   const items = regionItems(app.w.raw.projection);
   const MOST = 30; // the Divya Desams are 105
   const members = (it) => it.sites?.slice(0, MOST).map((s) => ({ label: placeOf(s.id, s.name), run: () => app.openSite("heritage", s.id, { fly: true, focus: true }) }));
   const story = (it) => (it.circuit && CIRCUIT_STORY[it.id] ? [{ label: "Guided story", icon: "explore", run: () => app.explore?.stories.open(CIRCUIT_STORY[it.id]) }] : []);
-  const card = (it) => ({ list: members(it), more: Math.max(0, (it.sites?.length || 0) - MOST), actions: story(it), id: it.id, x: it.x, y: it.y, district: it.district, box: boxOf(it), ring: it, links: it.wiki ? [{ label: "Wikipedia", url: wikiUrl(it.wiki) }] : [] });
+  const card = (it) => ({ list: members(it), more: Math.max(0, (it.sites?.length || 0) - MOST), actions: story(it), id: it.id, x: it.x, y: it.y, district: it.district, box: lit(it).length ? boxOfCells(it) : boxOf(it), ring: it, links: it.wiki ? [{ label: "Wikipedia", url: wikiUrl(it.wiki) }] : [] });
   const layer = (id, list) => ({ id, find: (k) => list().find((x) => x.id === k) || null, card, tooltip: regionTip });
   let ranges = null, wetlands = null;
   app.regions = {
@@ -131,6 +157,8 @@ export function installRegions(app) {
       const it = app.siteCard?.current?.info?.ring;
       if (!it || it.circuit) return; // the sites of a circuit wear their own rings and names
       const [x, y] = cam.toScreen(it.x, it.y), r = Math.max(14, (it.r || 0) * cam.scale);
+      const cells = lit(it);
+      if (cells.length) return drawCells(ctx, cam, it, cells);
       ctx.beginPath();
       if (it.line) it.line.forEach((p, k) => { const [a, b] = cam.toScreen(...p); k ? ctx.lineTo(a, b) : ctx.moveTo(a, b); });
       else if (it.pieces) for (const p of it.pieces) {

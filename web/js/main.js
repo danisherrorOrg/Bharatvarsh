@@ -35,6 +35,7 @@ import { installExtensions } from "./ext/index.js";
 import { initShare } from "./app/share.js";
 import { withFloodColumn, withFloodLens } from "./floods.js";
 import { withLiveLenses } from "./live.js";
+import { withDivisions } from "./app/physio.js";
 import { initHelp } from "./app/help.js";
 import { initWelcome } from "./app/welcome.js";
 import { addNames, addPlaceNames, drawn, initI18n, lang, pick, placeName, setLang } from "./i18n/index.js";
@@ -131,6 +132,7 @@ async function main() {
   const lensFile = lenses && Array.isArray(lenses.lenses) ? lenses : { vintage: "", groups: [], lenses: [] };
   lensFile.lenses = withFloodLens(lensFile.lenses, floods);
   const w = prepareWorld(world, cities, { resources });
+  lensFile.lenses = withDivisions(lensFile.lenses, w);
   Object.assign(lensFile, withLiveLenses(lensFile, w.grid.size)); // filled by ext/live while the map is open
   const state = {
     cities, lens: null, band: null, hoverCell: -1, selectedCity: null, selectedState: null,
@@ -1180,7 +1182,8 @@ async function main() {
     city: () => { const c = cities.find((x) => x.name === "Mumbai") || cities[0]; if (c) selectCity(c, { fly: true }); },
     lens: () => { const l = lensById.get("literacy"); if (l) { setLens(l); dock.remember(l.id); canvas.focus({ preventScroll: true }); } },
     story: () => { location.hash = "#story=ganga.1"; },
-    compare: () => extensionsIn.then(() => (app.explore?.compare ? app.explore.compare.open() : app.setMode("advisor", {}))),
+    study: () => extensionsIn.then(() => app.explore?.study.open()),
+    india3d: () => extensionsIn.then(() => app.india3d?.open()),
     animals: () => extensionsIn.then(() => app.explore?.animals.open()),
     quiz: () => extensionsIn.then(() => app.explore?.quiz.open()),
   });

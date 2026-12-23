@@ -350,7 +350,7 @@ export function createModes(app) {
 }
 
 // The word under an icon of the top bar or the toolbar on a phone, which has no room for the whole label (style.css, [data-short]).
-const SHORT = { "btn-advisors": ["Advisors", "सलाह"], "btn-states": ["States", "राज्य"], "btn-explore": ["Explore", "खोजबीन"], "btn-share": ["Share", "साझा"], "btn-help": ["Help", "मदद"], "btn-pedia": ["Almanac", "कोश"],
+const SHORT = { "btn-advisors": ["Advisors", "सलाह"], "btn-states": ["States", "राज्य"], "btn-study": ["Study", "पढ़ाई"], "btn-explore": ["Explore", "खोजबीन"], "btn-share": ["Share", "साझा"], "btn-help": ["Help", "मदद"], "btn-pedia": ["Almanac", "कोश"],
   "btn-res": ["Resources", "संसाधन"], "btn-clean": ["Clean", "साफ़"], "btn-lenses": ["Lenses", "लेंस"], "btn-maplayers": ["Map", "परतें"] };
 export function shortLabel(b) {
   if (b && SHORT[b.id]) b.dataset.short = pick(...SHORT[b.id]);

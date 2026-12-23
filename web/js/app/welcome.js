@@ -6,7 +6,7 @@ import { refocus } from "../ui/infoPanel.js";
 
 const SEEN_KEY = "bharatvarsh.welcomed", AGAIN_KEY = "bharatvarsh.welcomeAgain"; // the second: the language was changed here
 
-/** opts: {city(), lens(), story(), compare(), animals(), quiz()}: what the buttons do. */
+/** opts: {study(), city(), lens(), story(), india3d(), animals(), quiz()}: what the buttons do. */
 export function initWelcome(opts) {
   const el = document.getElementById("welcome");
   if (!el) return { open() {}, openOnce() {}, close() {}, get isOpen() { return false; } };
@@ -18,11 +18,10 @@ export function initWelcome(opts) {
     <p>This is a map to explore, not a game to win. Every number on it is real and comes from public data.</p>
     <p class="wl-set"><button type="button" class="btn wl-lang" data-en lang="${lang() === "hi" ? "en" : "hi"}">${pick("हिन्दी में देखें", "View in English")}</button>${bigTextButton()}</p>
     <h3>Start here</h3>
+    ${step("study", "l-literacy", pick("Study", "पढ़ाई"), pick("India's geography by chapters: lessons on the map, memory cards, questions.", "अध्यायों में भारत का भूगोल: नक्शे पर पाठ, याद करने के कार्ड, सवाल।"))}
     ${step("city", "pop", "Open a city", "See Mumbai's people, work and industries. Or click any city or place.")}
     ${step("lens", "l-literacy", "Colour the map", "Show literacy by district. More maps are under Lenses.")}
-    ${step("story", "pedia", "Follow a story", "Travel down the Ganga, step by step. More under Explore.")}
-    ${step("compare", "l-sex-ratio", "Compare states and cities", "Two to four, side by side. Charts and rankings are under Advisors.")}
-    <div class="wl-pair">${[["animals", "l-forest", pick("Find the animals", "जानवर खोजें")], ["quiz", "help", pick("Play a quiz", "प्रश्नोत्तरी खेलें")]]
+    <div class="wl-pair">${[["story", "pedia", pick("Follow a story", "कहानी के साथ चलें")], ["india3d", "hills", pick("India in 3D", "3D में भारत")], ["animals", "l-forest", pick("Find the animals", "जानवर खोजें")], ["quiz", "help", pick("Play a quiz", "प्रश्नोत्तरी खेलें")]]
       .map(([id, sign, text]) => `<button type="button" class="wl-step" data-go="${id}"><span class="wl-ic">${icon(sign, "•", { size: 18 })}</span><b>${text}</b></button>`).join("")}</div>
     <p class="wl-note">1 lakh = 1,00,000 and 1 crore (cr) = 1,00,00,000. People and workers are from the 2011 census, the newest. ≈ marks an estimate.</p>`;
 

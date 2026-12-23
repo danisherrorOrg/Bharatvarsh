@@ -1,4 +1,5 @@
 // "Explore": ways into the map beside looking around it. A menu in the top bar opens
+//   ../study    lessons by chapters, memory cards, questions  #study=physical.3
 //   stories.js  short guided tours, step by step              #story=ganga.2
 //   quiz.js     find, name and compare places                 (no link: every game is new)
 //   compare.js  two to four places side by side               #compare=s:MH,s:TN,s:KL
@@ -17,8 +18,10 @@ import * as compare from "./compare.js";
 import * as split from "./split.js";
 import * as animals from "./animals.js";
 import * as printMap from "./printMap.js";
+import * as study from "../study/index.js";
 
 const ITEMS = [
+  { id: "study", icon: "l-literacy", name: pick("Study", "पढ़ाई"), text: pick("Geography by chapters: lessons on the map, memory cards, questions.", "अध्यायों में भूगोल: नक्शे पर पाठ, याद करने के कार्ड, सवाल।"), mod: study },
   { id: "stories", icon: "pedia", name: "Guided stories", text: "Trips and tales: the Ganga, the Golden Triangle, the monsoon.", mod: stories },
   { id: "quiz", icon: "help", name: "Quiz: find the place", text: "Ten questions on states, cities, rivers, peaks and more.", mod: quiz },
   { id: "compare", icon: "l-sex-ratio", name: "Compare places", text: "Two to four states, districts or cities, side by side.", mod: compare },
@@ -51,6 +54,8 @@ export function install(app) {
     `<button type="button" class="wl-step ex-set" data-big aria-pressed="${bigText()}"><span><b>Bigger text</b></span></button>` +
     `<button type="button" class="wl-step ex-lang" data-lang data-en><span><b>${lang() === "hi" ? "English" : "हिन्दी में देखें"}</b></span></button>`;
   document.body.appendChild(pop);
+  app.ui.addTopButton({ id: "btn-study", icon: "l-literacy", label: pick("Study", "पढ़ाई"), title: pick("Study: lessons on the map, memory cards and questions", "पढ़ाई: नक्शे पर पाठ, याद करने के कार्ड और सवाल"),
+    onClick: () => { const s = parts.get("study"); s.isOpen ? s.close() : s.open(); } });
   const btn = app.ui.addTopButton({ id: "btn-explore", icon: "explore", label: "Explore", title: "Stories, a quiz, and ways to compare",
     onClick: (e) => { e.stopPropagation(); pop.hidden ? show() : hide(); } });
   btn?.setAttribute("aria-haspopup", "dialog");

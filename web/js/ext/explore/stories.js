@@ -8,7 +8,8 @@ import { esc, int } from "../../format.js";
 import { icon } from "../../ui/icon.js";
 import { refocus } from "../../ui/infoPanel.js";
 import { lang, pick, placeName } from "../../i18n/index.js";
-import { closeButton, frameBox, frameIndia } from "./touch.js";
+import { closeButton } from "./touch.js";
+import { keepMap, showStep } from "./showStep.js";
 
 const p = (en, hi) => [en, hi];
 export const STORIES = [
@@ -217,25 +218,7 @@ export function setup(app, { opened }) {
       <div class="sc-row"><button type="button" class="btn" data-go="-1" ${k ? "" : "disabled"}>${pick("Back", "पीछे")}</button>
       ${k + 1 < n ? `<button type="button" class="btn" data-go="1">${pick("Next", "आगे")}</button>` : `<button type="button" class="btn" data-list>${pick("More stories", "और कहानियां")}</button>`}</div>`;
     if (focus) el.querySelector("[data-go='1'], [data-list]")?.focus({ preventScroll: true });
-    app.clearSelection();
-    app.siteCard.close();
-    app.circuit?.clear();
-    if (app.explore?.split.isOpen && !s.lens2) app.explore.split.close();
-    app.setLens(s.lens || null);
-    app.ui.setMapLayers(s.layers || []);
-    app.hash.update();
-    if (s.lens2) app.explore.split.show(s.lens, s.lens2);
-    if (s.home) frameIndia(app, el);
-    if (s.at) { // to the middle of what the card leaves free
-      const [x, y, scale] = s.at;
-      app.isMobile() ? frameBox(app, el, [x, y, x, y], { maxScale: scale, ms: 1400 }) : app.flyTo(x, y, scale, 1400);
-    }
-    if (s.circuit) {
-      await app.pickers.circuit(s.circuit);
-      if (me === token && isOpen) frameIndia(app, el); // its own frame would put the southern temples under the card on a phone
-    }
-    // The pin and the card come when the flight has landed (the card itself waits for its layer's file).
-    if (s.site) { await new Promise((r) => setTimeout(r, 1500)); if (me === token && isOpen) app.openSite(...s.site); }
+    await showStep(app, el, s, () => me === token && isOpen);
   }
   el.addEventListener("click", (e) => {
     const b = e.target.closest("button");
@@ -251,7 +234,7 @@ export function setup(app, { opened }) {
   });
   function show() {
     opened();
-    if (!isOpen) before = { lens: app.state.lens?.id ?? null, layers: app.ui.mapToggles().filter((t) => t.on).map((t) => t.id) };
+    if (!isOpen) before = keepMap(app);
     isOpen = true;
     el.hidden = false;
     document.body.classList.add("guide-on");
@@ -265,12 +248,7 @@ export function setup(app, { opened }) {
     el.hidden = true;
     story = null;
     document.body.classList.remove("guide-on");
-    app.siteCard.close();
-    app.circuit?.clear();
-    if (app.explore?.split.isOpen) app.explore.split.close();
-    app.setLens(before.lens);
-    app.ui.setMapLayers(before.layers);
-    app.hash.update();
+    before();
   }
   app.hash.register("story", {
     get: () => (isOpen && story ? `${story.id}.${k + 1}` : null),

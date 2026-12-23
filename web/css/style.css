@@ -553,6 +553,8 @@ body.panel-open #lens-area { right: calc(394px + var(--dock-right, 0px)); }
 .tb-icons #topbar .btn[data-short]::after { content: attr(data-short); font: 9.5px/11px var(--sans); letter-spacing: -.02em; color: var(--ink); }
 .tb-icons #topbar .tb-buttons { gap: 4px; }
 /* Last, the yields row scrolls on its own (topbar.js marks it .clipped). */
+.tb-scroll:not(.tb-phone) .search { flex-basis: 118px; min-width: 100px; }
+.tb-scroll:not(.tb-phone) :is(#topbar, .yields) { gap: 5px; }
 .tb-scroll .yields { flex: 0 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .tb-scroll .yields::-webkit-scrollbar, .yields::-webkit-scrollbar { display: none; }
 .tb-scroll .yields.clipped, .tb-phone .yields.clipped { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 22px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 22px), transparent); }
