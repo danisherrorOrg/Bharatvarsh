@@ -123,8 +123,8 @@ PDF: https://www.niti.gov.in/sites/default/files/2023-08/India-National-Multidim
 ## `metal_mines/`: major metal-mining centres
 
 * `positions.csv`: 19 centres, compiled on 2026-12-21. `position_source` is the page the coordinate comes from (Wikipedia
-  or USGS MRDS); `evidence` is a page that says what is mined there. Barbil-Joda and Panchpatmali are placed at the towns
-  of Barbil and Damanjodi. Rampura Agucha (zinc) has no reliable published position, so it is left out.
+  or USGS MRDS); `evidence` is a page that says what is mined there. Barbil-Joda is placed at the town of Barbil,
+  Panchpatmali at the middle of its South Block lease. Rampura Agucha (zinc) has no reliable published position, so it is left out.
 
 ## `cru_ts/`: each year's rainfall and temperature over India, 1901-2025 (CRU TS 4.10, ODbL)
 
@@ -156,7 +156,8 @@ https://query.wikidata.org/. Kept: what lies inside India's official boundary an
 
 * `peaks.csv`: mountains, hills and volcanoes with a height, highest first. Anamudi's height is from
   https://en.wikipedia.org/wiki/Anamudi (Wikidata gave 2,236 m).
-* `passes.csv`: mountain passes and ghats; `elev_m` is empty where Wikidata has none.
+* `passes.csv`: mountain passes and ghats; `elev_m` is empty where Wikidata has none. Corrected by hand (`FIX` in the script, with sources): the
+  heights of Shipki La and Umling La, the positions of Shipki La and Tamhini Ghat. Khambatki Ghat is left out: no source has its position.
 
 ## `heritage/`: places of worship, forts, palaces, protected monuments and pilgrimage places (Wikidata, CC0)
 
@@ -165,7 +166,7 @@ https://query.wikidata.org/, and the English Wikipedia's API (article titles to 
 
 * `corrections.csv`: by hand (2026-12-23), read by `pipeline/sources/heritage.py`: a better `kind` for well-known sites (`shared`:
   several faiths; `leave_out`: a duplicate), a better `lon`/`lat`, and a `note` for the card where tradition names a rival place.
-  Each row has its source. The new rows of the Jain, Chishti and Saint Thomas circuits and Haji Ali were
+  Each row has its source. A site whose own position is wrong everywhere is shown at its town, and its note says so. The new rows of the Jain, Chishti and Saint Thomas circuits and Haji Ali were
   added to `sites.csv` the same day by the script's rules, without running every query again.
 * `built.csv`: read from the same query service on 2026-12-23 for the sites of `sites.csv`: `when` (P571 inception: a year, a
   decade `1650s` or a century `c13`; left empty when Wikidata gives two dates or one before the common era), `style` (P149) and `by`
@@ -213,6 +214,8 @@ downloads. Coordinates are whole 1/10,000 degrees: each line starts with a posit
   (CC BY 4.0, https://www.hydrosheds.org/products/hydrolakes); negative ids are lakes and reservoirs only OpenStreetMap has.
   `name_source` says where the name is from: `osm`, `wikidata` (CC0), `hydrolakes`, or `hand` (`NAMES` in the script).
   A `volume_mcm` or `depth_m` that is not given is empty.
+* `figures.csv`: by hand (2026-12-23): the published area of lakes whose outline above is only a part of them (Tehri, Sardar Sarovar,
+  Gobind Sagar, Vembanad, Loktak), from the Wikipedia page in `source`. `pipeline/build/water_facts.py` reads it.
 * `rivers.csv`: OpenStreetMap ways of class "river" (ODbL, © OpenStreetMap contributors), from Geofabrik's snapshot of
   1 January 2021, https://download.geofabrik.de/asia/india/india-210101-free.shp.zip, joined by name.
 
@@ -234,6 +237,15 @@ India snapshot of 21 December 2026 (ODbL, © OpenStreetMap contributors), with a
 `lengths.csv`: the full length of 29 rivers, source to mouth, from the Wikipedia page in `url` (read on 23 December 2026). Sources
 differ by some percent on most rivers. `pipeline/build/river_lengths.py` puts them on the map's rivers, whose own lengths are only
 those of the mapped pieces.
+
+`about.csv`: for the same rivers, where each starts and ends, the Indian states and union territories it crosses from source to mouth,
+and its main tributaries, from the Wikipedia page in `url` (read on 23 December 2026). The Hindi is ours. Read by `pipeline/build/water_facts.py`.
+
+## `ramsar/`: wetlands of international importance
+
+`sites.csv`: 87 of the 103 Ramsar sites of Wikipedia's *List of Ramsar sites in India* (https://en.wikipedia.org/wiki/List_of_Ramsar_sites_in_India,
+read on 23 December 2026: name, state, area, year). `position_source` says where the position is from: the Ramsar Sites Information Service's
+summary, or the outline this map has of the same place. 16 are left out because no position was found.
 
 ## `nature/`: forests, protected areas, zoos and gardens (OpenStreetMap) and wild animals (GBIF)
 
@@ -275,6 +287,7 @@ official outline. Coordinates of lines are whole 1/10,000 degrees: a position, t
   A state's first row is its main capital. Positions are GeoNames points (the same as `geonames_cities`) or, for the
   four places GeoNames' list lacks (Dispur, Porvorim, Gairsain, Kavaratti), the coordinates on their Wikipedia
   pages; the URL is on each row. Chandigarh is listed three times: for Punjab, Haryana and the UT itself.
+  Port Blair is written Sri Vijaya Puram, its name since September 2024.
 
 ## `hindi_names/`: Hindi names of places
 

@@ -76,7 +76,7 @@ const ge = (lb) => (lb ? "≥" : "");
 function lqTag(lq, lb, tip) {
   if (lq == null) return "";
   const cls = lq >= 1.25 ? "hi" : lq <= 0.75 ? "lo" : "mid";
-  return `<span class="cv-lq ${cls}" title="${esc(tip || `Location quotient: ${lq.toFixed(2)}× India's urban share of main workers`)}">×${ge(lb)}${lq.toFixed(1)}</span>`;
+  return `<span class="cv-lq ${cls}" title="${esc(tip || `Location quotient: ${lq.toFixed(2)}× India's urban share of main workers`)}">×${ge(lb)}${lq.toFixed(1)} <small>urban India</small></span>`;
 }
 
 function districtCard(d, row, ddata) {
@@ -116,7 +116,7 @@ function topTable(row, ddata) {
   const max = Math.max(...top.map((t) => t.lq || 0), 1);
   return `<h4 class="cv-h4">Most specialised industries <span class="muted">by location quotient</span></h4>
   <div class="cv-top" role="table" aria-label="Most specialised industries">
-    <div class="cv-top-r cv-top-hd" role="row"><span role="columnheader">Industry</span><span role="columnheader">Workers ≈</span><span role="columnheader">×India</span></div>
+    <div class="cv-top-r cv-top-hd" role="row"><span role="columnheader">Industry</span><span role="columnheader">Workers ≈</span><span role="columnheader">×urban India</span></div>
     ${top.map((t) => {
       const title = ddata.industries?.[t.group]?.title || t.group;
       const lb = !!t.lower_bound;

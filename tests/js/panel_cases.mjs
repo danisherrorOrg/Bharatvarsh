@@ -3,14 +3,19 @@ import { readFileSync } from "node:fs";
 import { entriesFrom } from "../../web/js/app/searchIndex.js";
 import { GROUPS, inDistrict, kmText, mapsUrl, nearby } from "../../web/js/app/around.js";
 import { citation } from "../../web/js/app/cite.js";
-import { districtFacts, lensInDistrict, stateFacts } from "../../web/js/ui/facts.js";
-import { approxOf, toCsv, yearOf } from "../../web/js/ext/advisors/core/provenance.js";
-import { toHindi, addNames, addTexts } from "../../web/js/i18n/index.js";
+import { districtFacts, lensInDistrict, peersOf, rankIn, stateFacts } from "../../web/js/ui/facts.js";
+import { approxOf, otherYear, toCsv, yearOf } from "../../web/js/ext/advisors/core/provenance.js";
+import { setStates, statesMatching } from "../../web/js/ext/advisors/core/util.js";
+import { FUELS, installedIn } from "../../web/js/ext/advisors/core/installed.js";
+import { toHindi, addNames, addPatterns, addTexts } from "../../web/js/i18n/index.js";
 import { LENS_TEXTS_HI } from "../../web/js/i18n/lenses.hi.js";
+import { ADVISORS_HI, ADVISORS_PATTERNS_HI } from "../../web/js/i18n/advisors.hi.js";
+import { CITYVIEW_HI, CITYVIEW_PATTERNS_HI } from "../../web/js/i18n/cityview.hi.js";
 import { NOTES_HI, SOURCES_HI } from "../../web/js/i18n/notes.hi.js";
 import { TOWNS_HI, SITES_HI } from "../../web/js/i18n/places.hi.js";
 
-for (const texts of [LENS_TEXTS_HI, NOTES_HI, SOURCES_HI, TOWNS_HI, SITES_HI]) addTexts(texts);
+for (const texts of [LENS_TEXTS_HI, NOTES_HI, SOURCES_HI, ADVISORS_HI, CITYVIEW_HI, TOWNS_HI, SITES_HI]) addTexts(texts);
+for (const list of [ADVISORS_PATTERNS_HI, CITYVIEW_PATTERNS_HI]) addPatterns(list);
 const NAMES_ONLY = /^(Natural Earth|GeoNames|OurAirports|HydroLAKES|India Flood Inventory|USGS|Geo\w+ cities)[^,]*$/; // names that Hindi keeps in Latin letters
 // The columns the Explorer leaves out or describes itself (ext/advisors/core/data.js), and the name.
 const NOT_SHOWN = new Set(["name", "city", "code", "cell", "census_2011", "lgd", "people_match", "nfhs_match", "nfhs_district", "mpi_match", "crops_match"]);
@@ -35,17 +40,30 @@ const cities = load("cities"), namesHi = load("names_hi");
 addNames([...world.counties.map((c, i) => [c.name, namesHi.districts[i]]), ...cities.map((c) => [c.name, namesHi.cities[c.id]])]);
 // Texts of the data with no Hindi, each named by where it is. The names from names_hi.json are added as main.js does; a city card lists 12 towns.
 const missing = (what, texts) => [...new Set(texts)].filter((t) => t && /[A-Za-z]{3}/.test(t) && !toHindi(t)).map((t) => `${what}: ${t}`);
+const cityTypes = load("districts"), citizens = load("citizens");
+setStates(world.states);
 const resources = load("resources"), infra = load("infrastructure");
 const noHindi = [
   ...load("sources").flatMap((s) => missing(`source ${s.id}`, [s.title, s.description, s.publisher, s.vintage].filter((t) => !NAMES_ONLY.test(t)))),
   ...missing("district column", counties.fields.filter((x) => !NOT_SHOWN.has(x.key)).map((x) => x.description)),
+  ...missing("industry district", cityTypes.catalog.flatMap((c) => [c.name, c.description, c.caveat])), ...missing("industry", Object.values(cityTypes.industries).map((i) => i.title)),
+  ...missing("city type", Object.values(cityTypes.cities).flatMap((c) => (c.badge ? [c.badge.label, `${c.badge.text}.`] : []))), ...missing("rule", [cityTypes.rule.text]),
+  ...missing("citizens", Object.values(citizens.groups).flat().map((g) => g.label)),
   ...missing("resource type", resources.types.map((t) => t.description)),
   ...missing("resource", resources.items.map((r) => r.name)),
   ...cities.flatMap((c) => missing(`town of ${c.name}`, (c.towns?.length > 1 ? c.towns : []).slice(0, 12))),
   ...missing("port", infra.ports.map((p) => p.name)), ...missing("airport's city", infra.airports.map((a) => a.city)),
 ];
 
+const beside = districtFacts(row("Vidisha"), counties.fields, { state: states.find((s) => s.abbr === "MP"), india: nation.nation, peers: peersOf(counties, "MP") }).flatMap((g) => g.rows);
 console.log(JSON.stringify({
+  beside: Object.fromEntries(beside.map((r) => [r.key, [r.value, r.state, r.india, r.rank && `${r.rank.n}/${r.rank.of}`]])),
+  rank: [rankIn([{ a: 3 }, { a: 5 }, { a: null }, { a: 3 }], "a", 3), rankIn([{ a: 3 }], "a", 3), rankIn([{ a: 3 }, { a: 5 }], "a", null)],
+  gdpYear: ["2023-24", "2024-25", null].map((y) => otherYear({ key: "gdp", source: "rbi_gsdp" }, { v: { gdp: 1 }, o: { gdp_year: y } }, "2024-25")),
+  installed: { states: world.states.filter((s) => !installedIn(s.abbr)).map((s) => s.abbr), off: world.states.map((s) => installedIn(s.abbr)).filter((x) => x && Math.abs(Object.values(x.parts).reduce((a, b) => a + (b || 0), 0) - x.total) > 1).length, fuels: FUELS.length },
+  find: ["मध्य", "MP", "kera", "म"].map(statesMatching),
+  colours: resources.types.filter((t) => t.unit === "MW").map((t) => t.color),
+  cityHindi: ["1 in 7 workers in Mumbai works in trade or repair (urban India: 1 in 6)", "Literacy: 5 of 10 Unknown", "about the same as India (943)", "rank 3 of 52 districts", "of people. An unknown note."].map(toHindi),
   unknownKinds: GROUPS.flatMap(([, ks]) => ks).filter((k) => !kinds.has(k)),
   near: near.map((g) => [g.group, g.items.map((e) => [e.name, Math.round(e.km)])]), sorted: near.every((g) => g.items.every((e, i, a) => !i || a[i - 1].km <= e.km)),
   agra: agra.map((g) => [g.group, g.total, g.items.map((e) => e.name)]),
@@ -57,7 +75,7 @@ console.log(JSON.stringify({
   years: [yearOf(f("tap_water")), yearOf(f("mpi_poor"))], parent: approxOf(f("mpi_poor"), { level: "districts", v: { mpi_poor: 0.1, mpi_match: "parent" } }), own: approxOf(f("mpi_poor"), { level: "districts", v: { mpi_poor: 0.1, mpi_match: "district" } }),
   jangaon: flat(districtFacts(row("Jangaon"), counties.fields)),
   csv: csv.split("\r\n"), cite: citation({ what: "Literacy", sources: [{ publisher: "P", title: "T", vintage: "2011" }], url: "https://x.example/#lens=literacy", date: new Date(2026, 11, 23) }),
-  hindiFacts: ["Begun or built 1631 · Islamic architecture, Mughal architecture · founded by Shah Jahan", "commissioned 2015; generated 5,562 GWh in 2018", "Population 2026 ≈", "Unknown sentence. Each storm counts once per hex."].map(toHindi),
+  hindiFacts: ["Begun or built 1631 · Islamic architecture, Mughal architecture · founded by Shah Jahan", "started 2015 (average year of its units); generated 5,562 GWh in 2018", "Population 2026 ≈", "Unknown sentence. Each storm counts once per hex."].map(toHindi),
   hindi: ["≈ Marathi 82%, Hindi 10%, Urdu 7%", "Soybean 47%, Chickpea (gram) 30%", "793 mm a year", "Rank the districts of Rajasthan", "Females per 1,000 males"].map(toHindi),
   noHindi, hindiNotes: ["Paradip Port: 15 करोड़ t", "Ranchi UA", "178 of the 736 districts were made or changed after 2011: their people were counted (≈ for 32), their other census figures are apportioned from the 2011 districts (≈).",
     ". Data licences:", "Open Nowhere", "Nowhere and 3 more", "Literacy, 2011"].map(toHindi),

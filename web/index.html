@@ -28,6 +28,8 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <a class="skip" href="#map" data-skip="map">Skip to the map</a>
+  <a class="skip" href="#search-input" data-skip="search-input">Skip to the search</a>
   <header id="topbar">
     <div class="brand" title="Bharatvarsh"><span class="brand-emblem" aria-hidden="true">★</span><span class="brand-text">Bharatvarsh</span></div>
     <div id="yields" class="yields" aria-label="National yields"></div>
@@ -47,7 +49,11 @@
     </div>
   </header>
 
-  <canvas id="map" role="img" tabindex="0" aria-label="Hex map of India"></canvas>
+  <main>
+    <h1 class="sr-only">Bharatvarsh: a map of India</h1>
+    <!-- "application": the arrow keys and Enter go to the map, not to the screen reader (its place is read out, main.js keyCross) -->
+    <canvas id="map" role="application" tabindex="0" aria-label="Hex map of India"></canvas>
+  </main>
 
   <div id="tooltip" class="tooltip" hidden></div>
   <aside id="city-panel" class="panel" hidden role="region" aria-label="Details"></aside>

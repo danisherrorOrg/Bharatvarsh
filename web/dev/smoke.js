@@ -77,8 +77,10 @@ const TESTS = {
     x.quiz.open();
     p.$('.quiz [data-kind="ports"]').click();
     await until("a question", () => /Find .+/.test(p.text(".quiz h2")) && p.$(".quiz [data-skip]"));
+    assert(p.$("#search-input").disabled, "the search box gives the answer away");
     await x.animals.open();
     assert(x.quiz.isOpen === false, "the quiz stayed open under the animals");
+    assert(!p.$("#search-input").disabled, "the search box stayed off after the quiz");
     assert(p.win.document.querySelectorAll(".kids [data-animal]").length > 15, "no animals");
     x.print.open();
     assert(p.win.document.querySelectorAll("#brief svg text").length > 30, "no names on the map to print");
@@ -153,6 +155,8 @@ const TESTS = {
     box.dispatchEvent(new p.win.KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
     await until("Pune in the box", () => /^Pune/.test(p.$('.cmp-panel input[data-k="0"]').value) && !p.$(".cmp-typing"));
     assert(p.win.getComputedStyle(p.$(".cmp-body")).opacity === "1", "the figures are faded");
+    p.$(".cmp-panel [data-add]").click();
+    assert(p.win.document.querySelectorAll(".cmp-panel input[data-k]").length === 3, "no box for a third place");
     return p;
   },
   async "on a phone a lens with many categories leaves the map in sight"() {

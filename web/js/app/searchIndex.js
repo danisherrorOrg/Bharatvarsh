@@ -2,7 +2,8 @@
 // what each kind is called, which icon it has, how its size reads, and what picking one does. No DOM: tested in Node.
 import { compact, int } from "../format.js";
 import { seenText } from "../ext/nature/homes.js";
-import { riverAliasOf } from "./aliases.js";
+import { CIRCUITS_HI, placeAliasOf, riverAliasOf } from "./aliases.js";
+import { RANGES, slug } from "./regionCards.js";
 
 const km = (v) => `about ${int(v)} km`, m = (v) => `${int(v)} m`;
 const area = (a) => (a >= 10 ? `${int(a)} km²` : a >= 1 ? `${a.toFixed(1)} km²` : `${Math.round(a * 100)} hectares`);
@@ -20,11 +21,12 @@ export const KINDS = {
   waterfall: { label: "Waterfall", icon: "r-hydro", layer: "falls", toggle: "waters", text: m, top: 300 },
   peak: { label: "Peak", icon: "hills", layer: "peaks", toggle: "mountains", text: m, top: 8600, scale: 3.2 },
   pass: { label: "Pass", icon: "hills", layer: "peaks", toggle: "mountains", text: m, top: 8600, scale: 3.2 },
-  range: { label: "Mountain range", icon: "hills", toggle: "mountains", text: (v) => `${km(v)} in India`, top: 2000, base: 0.5 },
-  plateau: { label: "Plateau", icon: "hills", toggle: "mountains", text: (v) => `${km(v)} in India`, top: 2000, base: 0.5 },
+  range: { label: "Mountain range", icon: "hills", layer: "ranges", toggle: "mountains", text: (v) => `${km(v)} in India`, top: 2000, base: 0.5 },
+  plateau: { label: "Plateau", icon: "hills", layer: "ranges", toggle: "mountains", text: (v) => `${km(v)} in India`, top: 2000, base: 0.5 },
   tiger_reserve: nature("Tiger reserve"), national_park: nature("National park"), wildlife_sanctuary: nature("Wildlife sanctuary"),
   biosphere_reserve: nature("Biosphere reserve"), elephant_reserve: nature("Elephant reserve"),
   conservation_reserve: nature("Conservation reserve"), community_reserve: nature("Community reserve"),
+  ramsar: { label: "Ramsar wetland", icon: "r-hydro", layer: "ramsar", toggle: "protected", text: area, top: 1e9, asks: "ramsar, ramsar site, ramsar sites, wetland, wetlands, रामसर, रामसर स्थल, आर्द्रभूमि" },
   forest: { label: "Forest", icon: "l-forest", toggle: "forests", text: area, top: 5000 },
   reserved_forest: { label: "Reserved forest", icon: "l-forest", toggle: "forests", text: area, top: 5000 },
   zoo: { label: "Zoo", icon: "l-forest", layer: "zoos", toggle: "zoos", base: 0.3 },
@@ -51,7 +53,7 @@ export const KINDS = {
 };
 
 // Kinds whose `also` holds other names of the place, not a code or a sign.
-const OTHER = new Set(["town", "small_port", "major_port", "dam", ...Object.keys(KINDS).filter((k) => KINDS[k].layer === "heritage")]);
+const OTHER = new Set(["town", "ramsar", "small_port", "major_port", "dam", ...Object.keys(KINDS).filter((k) => KINDS[k].layer === "heritage")]);
 
 /**
  * index: search.json; opts: {stateName(abbr) → name, resourceType(id) → resources.json type or null, districtName(index into world.json counties) → name}
@@ -63,16 +65,18 @@ export function entriesFrom(index, { stateName = (a) => a, resourceType = () => 
   for (const r of index?.rows || []) {
     const get = (c) => r[col[c]] ?? null;
     const kind = get("kind"), res = kind.startsWith("r:") ? resourceType(kind.slice(2)) : null;
-    const k = res ? { label: res.name, icon: res.icon, base: 0.4, text: (v) => (res.unit ? `${int(v)} ${res.unit}` : "") } : KINDS[kind];
+    const k = res ? { label: res.name, icon: res.icon, base: 0.4, text: (v) => (res.unit ? `${v < 10 ? +v.toFixed(1) : int(v)} ${res.unit}` : "") } : KINDS[kind];
     if (!k) continue;
     const size = get("size"), w = get("w"), h = get("h"), x = get("x"), y = get("y"), also = get("also");
-    const base = k.base ?? 0;
+    const base = k.base ?? 0, range = kind === "range" || kind === "plateau";
+    const other = [OTHER.has(kind) ? also : null, kind === "river" ? riverAliasOf(get("name")) : null, placeAliasOf(get("id"))].filter(Boolean).join(", ") || null;
     const weight = base + (1 - base) * (size > 0 && k.top ? Math.min(1, Math.log1p(size) / Math.log1p(k.top)) : 0) * 0.99;
     out.push({
-      kind, id: get("id"), name: kind === "station" && also ? `${get("name")} (${also})` : get("name"), icon: k.icon, also: OTHER.has(kind) ? null : also, otherNames: OTHER.has(kind) ? also : kind === "river" ? riverAliasOf(get("name")) || null : null, weight, x, y,
+      kind, id: range ? slug(get("name")) : get("id"), name: kind === "station" && also ? `${get("name")} (${also})` : get("name"), icon: k.icon, also: OTHER.has(kind) ? null : also, otherNames: other, asks: k.asks || "", weight, x, y,
       box: w != null ? [x - w / 2, y - h / 2, x + w / 2, y + h / 2] : null,
       layer: k.layer || null, toggle: k.toggle || null, picker: k.picker || null, resource: !!res, scale: k.scale || 4,
       code: kind === "station" ? also : kind === "airport" ? get("id") : null, district: get("district") == null ? "" : districtName(get("district")),
+      hiName: kind === "circuit" ? CIRCUITS_HI[get("id")] : range ? RANGES[get("name")]?.[0] : kind === "ramsar" ? String(also).split(", ")[0] : null,
       label: k.label, words: k.words || "", state: get("state") ? stateName(get("state")) : "",
       sub: [k.label, get("state") ? stateName(get("state")) : null, size != null && k.text ? k.text(size) : null,
         kind === "animal" ? also : null].filter(Boolean).join(" · "),

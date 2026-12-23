@@ -5,6 +5,8 @@ import { barList, shareBar, stackedBars, sizeLegend } from "../core/charts.js";
 import { createTable } from "../core/table.js";
 import { section, tiles, chips, sourcesHtml } from "../core/view.js";
 import { frameBox, focusPoint } from "../core/frame.js";
+import { FUELS, AS_ON, installedIn } from "../core/installed.js";
+import { pick } from "../../../i18n/index.js";
 import { glyph } from "../../../ui/icon.js";
 
 const GROUPS = [
@@ -68,8 +70,26 @@ export function mount(ctx) {
   });
   nowBody.insertAdjacentHTML("beforeend", `<p class="cn-note">Sources: Ministry of New and Renewable Energy, 30 November 2026; coal and gas from Wikipedia, 2025–26.</p>`);
 
+  // --- the states today -------------------------------------------------------------------------------------------
+  const capBody = section(el, { title: "Installed capacity by state", kicker: AS_ON, note: "What each state can draw on, in MW, by fuel: its own and private plants, and its share of the central ones, wherever they stand. Click a heading to sort, a state to fly there." });
+  const capRows = states.map((s) => ({ key: s.abbr, name: s.name, sub: s.abbr, level: "states", cap: installedIn(s.abbr) })).filter((r) => r.cap);
+  createTable(capBody, {
+    caption: "Installed capacity by state and fuel", search: "Search states", rank: true, maxHeight: 300, rows: capRows, sort: { key: "total", dir: "desc" },
+    columns: [
+      { key: "name", label: "State/UT", align: "l", width: "minmax(104px,1.5fr)", value: (r) => r.name, text: (r) => r.name },
+      { key: "total", label: "All fuels", width: "62px", value: (r) => r.cap.total, text: (r) => int(r.cap.total) },
+      ...[FUELS.at(-1), ...FUELS.slice(0, -1)].map((f) => ({ key: f.key, label: f.label, width: "76px", value: (r) => r.cap.parts[f.key], text: (r) => int(r.cap.parts[f.key]),
+        bar: { max: Math.max(...capRows.map((r) => r.cap.parts[f.key])), color: `${typeById.get(f.type)?.color || "#c9a45c"}40` } })),
+    ],
+    onHover: (r) => link.hover(r ? { states: new Set([stateIdx.get(r.key)]), dimOthers: true, label: r.name } : null),
+    onClick: (r) => setState(st.state === r.key ? null : r.key, true),
+  });
+  capBody.insertAdjacentHTML("beforeend", `<p class="cn-note">Jammu and Kashmir includes Ladakh. The source gives solar, wind, biomass and small hydro as one figure. 14,463 MW is in no state's share.</p>
+    <p class="cn-note">Source: <a href="https://cea.nic.in/wp-content/uploads/installed/2026/08/IC_Aug_2026.pdf" target="_blank" rel="noopener">Central Electricity Authority, installed capacity on 31 August 2026</a></p>`);
+
   // --- national mix ---------------------------------------------------------------------------------------------
-  const mixBody = section(el, { title: "Power sites on the map", kicker: "Mapped sites above thresholds, about 2019", note: "Capacity of the power sites on the map, by type. Small plants are not mapped, so this is <b>not</b> the country's total generating capacity: it shows where the large sites are and what they run on." });
+  const mixBody = section(el, { title: "Power sites on the map", kicker: "Mapped sites above thresholds, about 2019", note: pick("Capacity of the power sites on the map, by type. Small plants are not mapped, so this is <b>not</b> the country's total generating capacity: it shows where the large sites are and what they run on.",
+    "नक्शे के बिजलीघरों की क्षमता, प्रकार के अनुसार। छोटे बिजलीघर नक्शे में नहीं हैं, इसलिए यह देश की कुल क्षमता <b>नहीं</b> है: यह दिखाता है कि बड़े बिजलीघर कहां हैं और किससे चलते हैं।") });
   const mixParts = mwTypes.map((t) => ({ key: t.id, label: t.name, value: nat[t.id]?.value || 0, color: t.color, text: mw(nat[t.id]?.value), icon: glyph(t, 14) })).sort((a, b) => b.value - a.value);
   const mixHover = (p) => {
     if (!p) { link.hover(null); bubbles.setSelected(null); return; }
@@ -165,24 +185,38 @@ export function mount(ctx) {
   }
 
   // --- per state ------------------------------------------------------------------------------------------------
-  const sBody = section(el, { title: "Power by state", note: "Mapped capacity per state or UT, by type. Click a state to filter everything to it; click it again to clear." });
-  const stateRows = states
-    .map((s, i) => ({ key: s.abbr, label: s.name, idx: i, parts: s.energy?.by_type || {}, total: s.energy?.total || 0, text: mw(s.energy?.total) }))
-    .filter((r) => r.total > 0)
-    .sort((a, b) => b.total - a.total);
-  const stacks = stackedBars(sBody, {
-    rows: stateRows, keys: mwTypes.map((t) => ({ key: t.id, label: t.name, color: t.color })), fmt: (v) => mw(v),
-    ariaLabel: "Mapped power capacity by state",
-    onHover: (x) => {
-      if (!x) return link.hover(null);
-      const sIdx = x.row.idx;
-      const set = x.part ? new Set(items.filter((it) => it.state === x.row.key && it.type === x.part).map((it) => it.idx)) : undefined;
-      link.hover({ states: new Set([sIdx]), resources: set, dimOthers: true, label: x.part ? `${x.row.label}: ${typeById.get(x.part)?.name || x.part}` : x.row.label });
-    },
-    onClick: (x) => setState(st.state === x.row.key ? null : x.row.key, true),
-  });
-  const noPower = states.filter((s) => !(s.energy?.total > 0)).map((s) => s.abbr);
-  if (noPower.length) sBody.insertAdjacentHTML("beforeend", `<p class="cn-note">No mapped power site: ${esc(noPower.join(", "))}.</p>`);
+  const sBody = section(el, { title: "Power sites by state", note: "Mapped capacity per state or UT, by type; it follows the filters above. Click a state to filter everything to it; click it again to clear." });
+  const stackBox = sBody.appendChild(document.createElement("div"));
+  let stacks = null, stackKey = "";
+  // The sites that pass the type and size filters, summed by state: the chart follows the filters, not the chosen state.
+  function drawStates() {
+    const keys = mwTypes.filter((t) => st.on.has(t.id)), key = `${keys.map((t) => t.id)}|${st.min}`;
+    if (key !== stackKey) {
+      stackKey = key;
+      const sums = new Map();
+      for (const it of items) {
+        if (!isMW(it.type) || !st.on.has(it.type) || !fin(it.value) || it.value < st.min || !it.state) continue;
+        const p = sums.get(it.state) || sums.set(it.state, {}).get(it.state);
+        p[it.type] = (p[it.type] || 0) + it.value;
+      }
+      const rows = states.map((s, i) => { const parts = sums.get(s.abbr) || {}, total = Object.values(parts).reduce((x, y) => x + y, 0); return { key: s.abbr, label: s.name, idx: i, parts, total, text: mw(total) }; })
+        .filter((r) => r.total > 0).sort((x, y) => y.total - x.total);
+      const none = states.filter((s) => !sums.has(s.abbr)).map((s) => s.abbr);
+      stackBox.innerHTML = `<p class="cn-note cn-shown">${esc(keys.length === mwTypes.length ? "All fuels" : keys.length ? `Showing: ${keys.map((t) => t.name).join(", ")}` : "No power type is chosen in the filter above.")}</p>`;
+      stacks = !keys.length ? null : stackedBars(stackBox, {
+        rows, keys: keys.map((t) => ({ key: t.id, label: t.name, color: t.color })), fmt: (v) => mw(v),
+        ariaLabel: "Mapped power capacity by state",
+        onHover: (x) => {
+          if (!x) return link.hover(null);
+          const set = x.part ? new Set(visible().filter((it) => it.state === x.row.key && it.type === x.part).map((it) => it.idx)) : undefined;
+          link.hover({ states: new Set([x.row.idx]), resources: set, dimOthers: true, label: x.part ? `${x.row.label}: ${typeById.get(x.part)?.name || x.part}` : x.row.label });
+        },
+        onClick: (x) => setState(st.state === x.row.key ? null : x.row.key, true),
+      });
+      if (keys.length && none.length) stackBox.insertAdjacentHTML("beforeend", `<p class="cn-note">${esc(`No mapped site of these: ${none.join(", ")}.`)}</p>`);
+    }
+    stacks?.setSelected(st.state);
+  }
 
   // --- explainer ------------------------------------------------------------------------------------------------
   const eBody = section(el, { title: "What the symbols mean", note: "Each resource type, the threshold a site must pass to be mapped, and where the data comes from." });
@@ -193,11 +227,12 @@ export function mount(ctx) {
     const total = fin(s.value) ? (ty.unit === "MW" ? mw(s.value) : `${count3(s.value)} ${ty.unit}`) : "";
     return `<div class="cn-explain" style="--cc:${esc(ty.color)}"><span class="ic">${glyph(ty, 22)}</span><div>
       <b>${esc(ty.name)}</b> <span class="sub">${int(s.count || 0)} mapped${total ? ` · ${esc(total)}` : ""}${ty.unit ? ` · measured in ${esc(ty.unit)}` : " · no figure"}</span>
-      <p>${esc(ty.description)}</p><span class="src">Source: ${esc(src ? `${src.title} (${src.vintage || src.publisher})` : ty.source)}</span></div></div>`;
+      <p>${esc(ty.description)}</p><span class="src"><span>Source:</span> <span>${esc(src ? src.title : ty.source)}</span>${src ? ` (<span>${esc(src.vintage || src.publisher)}</span>)` : ""}</span></div></div>`;
   }).join("")}`).join("");
 
   el.insertAdjacentHTML("beforeend", sourcesHtml(data, ["wri_gppd", "coal_directory", "metal_mines", "ppac_oil_gas"], [
-    "Only sites above each type's threshold are mapped (e.g. coal plants of 1,000 MW or more, solar parks of 200 MW or more), so totals are <b>not</b> state or national capacity.",
+    pick("Only sites above each type's threshold are mapped (e.g. coal plants of 1,000 MW or more, solar parks of 200 MW or more), so totals are <b>not</b> state or national capacity.",
+      "नक्शे पर हर प्रकार के केवल बड़े स्थल हैं (जैसे 1,000 MW या बड़े कोयला बिजलीघर, 200 MW या बड़े सौर पार्क), इसलिए जोड़ राज्य या देश की कुल क्षमता <b>नहीं</b> है।"),
     "Capacity is installed capacity (MW), not how much electricity a site produces: a 1,000 MW solar farm generates far less in a year than a 1,000 MW nuclear plant.",
     "Power plants are as WRI's database lists them, with capacities of about 2019: solar and wind have grown several times over since.",
     "Coalfields are sized by the coal in the ground (Coal Directory of India), not by output; oil and gas areas by yearly production (PPAC). These units cannot be added to MW. Metal mines are a hand-placed list with no figures.",
@@ -221,7 +256,6 @@ export function mount(ctx) {
 
   function setState(abbr, fly = false) {
     st.state = abbr;
-    stacks.setSelected(abbr);
     apply();
     if (abbr && fly) {
       const b = app.highlightBounds({ states: new Set([stateIdx.get(abbr)]) });
@@ -233,6 +267,7 @@ export function mount(ctx) {
     const typesOn = st.min ? new Set([...st.on].filter(isMW)) : st.on;
     const all = typesOn.size === types.length && !st.min;
     ctx.setResourceFilter(all ? null : { types: new Set(typesOn), minValue: st.min || undefined });
+    drawStates();
     const vis = visible();
     table.setRows(vis);
     const mwVis = vis.filter((it) => isMW(it.type) && fin(it.value));
@@ -241,7 +276,7 @@ export function mount(ctx) {
     const sIdx = st.state ? stateIdx.get(st.state) : null;
     link.base({ dimOthers: true, states: sIdx != null ? new Set([sIdx]) : undefined });
     stateChip.innerHTML = st.state
-      ? `<span class="cn-fchip">State: <b>${esc(states[sIdx]?.name || st.state)}</b> · ${int(vis.length)} sites<button type="button" data-clear-state aria-label="Clear the state filter">✕</button></span>`
+      ? `<span class="cn-fchip"><span>State</span>: <b>${esc(states[sIdx]?.name || st.state)}</b> · ${int(vis.length)} sites<button type="button" data-clear-state aria-label="Clear the state filter">✕</button></span>`
       : "";
     const r = (v) => 24 * Math.sqrt(v / vMax);
     legendBox.innerHTML = sizeLegend([250, 1000, 4000].filter((v) => v <= vMax * 1.2), r, (v) => `${int(v)} MW`, "Circle area = capacity");

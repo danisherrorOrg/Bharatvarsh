@@ -3,9 +3,11 @@
 // plus a few of our own: money (compact ₹), signed (signed %), lq (×1.23), mw, count, ratio (×4.2).
 import { compact, count3, int, money, moneyCell, pct, rupees } from "../../../format.js";
 import { fin } from "./util.js";
+import { pick } from "../../../i18n/index.js";
 
 export { compact, count3, int, money, moneyCell, pct, rupees };
 
+const KM2 = pick("km²", "वर्ग किमी");
 export const signedPct = (g, d = 1) => (fin(g) ? `${g >= 0 ? "+" : "−"}${Math.abs(g * 100).toFixed(d)}%` : "–");
 
 export const mw = (v) => (fin(v) ? (Math.abs(v) >= 10000 ? `${(v / 1000).toFixed(v >= 1e5 ? 0 : 1)} GW` : `${int(v)} MW`) : "–");
@@ -21,9 +23,9 @@ export function fmtValue(format, v, unit) {
     case "signed": return signedPct(v);
     case "lq": return `×${v.toFixed(2)}`;
     case "ratio": return `×${v.toFixed(1)}`;
-    case "minutes": return `${v.toFixed(1)} min`;
-    case "years": return `${v.toFixed(1)} yrs`;
-    case "km2": return `${int(v)} km²`;
+    case "minutes": return `${v.toFixed(1)} ${pick("min", "मिनट")}`;
+    case "years": return `${v.toFixed(1)} ${pick("yrs", "साल")}`;
+    case "km2": return `${int(v)} ${KM2}`;
     case "mw": return mw(v);
     case "float": return Math.abs(v) >= 100 ? int(v) : Math.abs(v) >= 10 ? v.toFixed(1) : v.toFixed(2);
     default:
@@ -40,7 +42,7 @@ export function fmtCell(format, v, unit) {
   switch (format) {
     case "int": case "count": return a >= 1e5 ? count3(v) : int(v);
     case "inr": case "money": return moneyCell(v);
-    case "km2": return a >= 1e5 ? `${count3(v)} km²` : `${int(v)} km²`;
+    case "km2": return a >= 1e5 ? `${count3(v)} ${KM2}` : `${int(v)} ${KM2}`;
     case "float": return a >= 1e4 ? count3(v) : fmtValue(format, v, unit);
     default: return fmtValue(format, v, unit);
   }

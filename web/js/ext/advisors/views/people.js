@@ -5,6 +5,7 @@ import { barList, histogram, rampLegend } from "../core/charts.js";
 import { createScatter } from "../core/scatter.js";
 import { section, tiles, segmented, mapPicker, sourcesHtml, topBy, selectionInfo } from "../core/view.js";
 import { rowsHighlight, extendData } from "../core/data.js";
+import { pick } from "../../../i18n/index.js";
 import { growthLens } from "../core/lenses.js";
 
 const DISTRICT_MIN = 100000, AGE_CITY_MIN = 500000;
@@ -68,7 +69,7 @@ export async function mount(ctx) {
   if (aged.length) {
     const aBody = section(el, { title: "Young cities, old cities", note: `Median age in 2011, cities of ${count3(AGE_CITY_MIN)}+ people. Half the city is younger than this.` });
     const old = topBy(aged, (r) => r.v.cz_median_age, { n: 7, min: AGE_CITY_MIN }), young = topBy(aged, (r) => r.v.cz_median_age, { n: 7, min: AGE_CITY_MIN, asc: true });
-    const mk = (list) => list.map((x) => ({ key: x.r.key, label: x.r.name, sub: x.r.sub, value: x.v, text: `${x.v.toFixed(1)} yrs`, row: x.r }));
+    const mk = (list) => list.map((x) => ({ key: x.r.key, label: x.r.name, sub: x.r.sub, value: x.v, text: fmtValue("years", x.v), row: x.r }));
     const opts = { max: 40, onHover: (r) => link.hover(r ? rowsHighlight(cities, [r.row]) : null), onClick: (r) => cities.focus(r.row) };
     aBody.insertAdjacentHTML("beforeend", `<h4 class="cn-h4">Oldest</h4>`);
     barList(aBody, { ...opts, rows: mk(old), ariaLabel: "Oldest cities" });
@@ -87,7 +88,8 @@ export async function mount(ctx) {
   }
 
   // --- density --------------------------------------------------------------------------------------------------
-  const dBody = section(el, { title: "How crowded", note: "Districts by residents per km² (log scale). Switch to <i>people</i> to weight each district by its population. Hover a bar to see those districts; click to keep them outlined." });
+  const dBody = section(el, { title: "How crowded", note: pick("Districts by residents per km² (log scale). Switch to <i>people</i> to weight each district by its population. Hover a bar to see those districts; click to keep them outlined.",
+    "प्रति वर्ग किमी लोगों के हिसाब से ज़िले (लघुगणकीय पैमाना)। हर ज़िले को उसकी आबादी का भार देने के लिए <i>लोग</i> चुनें। ज़िले देखने के लिए पट्टी पर जाएं; उन्हें घेरे रखने के लिए क्लिक करें।") });
   const dCtl = document.createElement("div");
   dCtl.className = "cn-row";
   dBody.appendChild(dCtl);

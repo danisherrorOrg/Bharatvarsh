@@ -226,7 +226,7 @@
 .cn-legend.sw .it { display: inline-flex; align-items: center; gap: 4px; }
 .cn-legend.sw i { width: 10px; height: 10px; border-radius: 2px; }
 .cn-legend.size svg circle { fill: rgba(236,208,142,.18); stroke: rgba(236,208,142,.8); }
-.cn-legend.size svg text { fill: var(--ink-dim); font-size: 10px; }
+.cn-legend.size .it { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
 
 /* ---------- scatter ---------- */
 .cn-scatter { position: relative; width: 100%; margin: 4px 0; touch-action: none; }

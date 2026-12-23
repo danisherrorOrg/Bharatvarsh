@@ -132,7 +132,7 @@ export function shareBar(host, opts) {
   const tot = parts.reduce((a, p) => a + p.value, 0) || 1;
   const root = document.createElement("div");
   root.className = "cn-share";
-  root.innerHTML = `<div class="cn-share-bar" role="img" aria-label="${esc(parts.map((p) => `${p.label} ${((p.value / tot) * 100).toFixed(0)}%`).join(", "))}">
+  root.innerHTML = `<div class="cn-share-bar" role="img" aria-label="${esc(parts.map((p) => `${p.label} ${((p.value / tot) * 100).toFixed(0)}%`).join(" · "))}">
     ${parts.map((p) => `<i data-key="${esc(p.key)}" style="width:${((p.value / tot) * 100).toFixed(3)}%;background:${esc(p.color)}" title="${esc(`${p.label}: ${p.text ?? ""} (${((p.value / tot) * 100).toFixed(1)}%)`)}"></i>`).join("")}
   </div>
   ${opts.legend === false ? "" : `<div class="cn-swatches" role="list">${parts.map((p) => `<button type="button" role="listitem" class="cn-sw${p.key === opts.selected ? " sel" : ""}" data-key="${esc(p.key)}">
@@ -278,17 +278,13 @@ export function swatchLegend(items, label = "") {
     .map((it) => `<span class="it"><i style="background:${esc(it.color)}"></i>${esc(it.label)}</span>`).join("")}</div>`;
 }
 
-/** Circles for values (e.g. [100, 1000, 4000]) with radius fn r(v) (px). */
+/** Circles for values (e.g. [100, 1000, 4000]) with radius fn r(v) (px). Each label is text beside its own circle, so the row
+ *  wraps and nothing overlaps, whatever the numbers and the language. */
 export function sizeLegend(values, r, fmt = String, label = "") {
-  const rs = values.map((v) => Math.max(1.5, r(v)));
-  const H = Math.ceil(Math.max(...rs) * 2 + 4);
-  let x = 4;
-  const circles = values.map((v, i) => {
-    const cx = x + rs[i];
-    x += rs[i] * 2 + 26;
-    return `<circle cx="${cx.toFixed(1)}" cy="${(H - rs[i] - 2).toFixed(1)}" r="${rs[i].toFixed(1)}"/><text x="${(cx + rs[i] + 3).toFixed(1)}" y="${H - 3}">${esc(fmt(v))}</text>`;
-  }).join("");
-  return `<div class="cn-legend size">${label ? `<span class="t">${esc(label)}</span>` : ""}<svg width="${x + 20}" height="${H}" aria-hidden="true">${circles}</svg></div>`;
+  return `<div class="cn-legend size">${label ? `<span class="t">${esc(label)}</span>` : ""}${values.map((v) => {
+    const R = Math.max(1.5, r(v)), w = Math.ceil(R * 2 + 2);
+    return `<span class="it"><svg width="${w}" height="${w}" aria-hidden="true"><circle cx="${w / 2}" cy="${w / 2}" r="${R.toFixed(1)}"/></svg><span>${esc(fmt(v))}</span></span>`;
+  }).join("")}</div>`;
 }
 
 export { rampColor };

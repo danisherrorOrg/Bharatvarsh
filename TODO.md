@@ -1373,6 +1373,18 @@ Tested 2026-12-23 on the newest code in a cloud browser, not on the live site: 6
 - [x] Screen reader: a change of lens and the steps of a story are read out. "Near this place" scrolls into sight.
 - [x] Wishes: three trips in Guided stories, a quiz of the day, the missed answers after a quiz, an icon for the map to print.
 
+**Second test, twelve fresh simulated visitors, 2026-12-23: 6.8/10.** Fixed since:
+
+- [x] Hindi: all advisors, cards, City View, Compare and the print brief (`advisors.hi.js`, `cityview.hi.js`). Source names and many small temples, forts and
+      lakes have no Hindi yet.
+- [x] Compare takes two to four places, with CSV and sources. District cards show the state, India and the rank in the state.
+- [x] Keyboard and screen reader: focus follows what opens and closes, skip links, a heading, and every pick is announced.
+- [x] Facts: Vishnupad, Shipki La, Panchpatmali, the Tehri and Sardar Sarovar reservoirs, Vindhyachal and others (sources in `data/manual`).
+- [x] Energy: installed capacity by state and fuel of August 2026 (CEA).
+- [x] Cards for beaches, mountain ranges, regions, peoples, soils and 87 Ramsar wetlands; fuller river cards; district names on the map.
+- [x] Quiz: easy level, peaks and passes. Print one state. Animal facts with IUCN status.
+- [ ] 16 Ramsar wetlands and Khambatki Ghat have no sourced position. The rings of peoples and soils are placed roughly.
+
 **Done when:** a new round of simulated visitors has tried it and what they find is fixed or written down here.
 
 ---

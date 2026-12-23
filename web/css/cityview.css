@@ -88,9 +88,9 @@
 }
 .cv-tabs::-webkit-scrollbar { display: none; }
 .cv-tabs button {
-  flex: 1 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 5px 7px; cursor: pointer;
+  flex: 1 1 auto; min-width: 0; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 5px 2px; cursor: pointer;
   background: transparent; border: 1px solid transparent; border-radius: 4px; color: var(--ink-dim);
-  font: 11px var(--sans); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap;
+  font: 11.5px var(--sans); white-space: nowrap; /* the word under its icon: all six fit the narrowest dock */
 }
 .cv-tabs button:hover { color: var(--gold-bright); border-color: rgba(201,164,92,.3); }
 .cv-tabs button.on { color: var(--gold-bright); background: linear-gradient(180deg, rgba(201,164,92,.22), rgba(201,164,92,.06)); border-color: rgba(201,164,92,.55); }
@@ -178,7 +178,8 @@
 .cv-bld-n { font: 13px var(--serif); color: var(--gold-bright); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cv-bld-v { font-size: 11px; color: var(--ink); font-variant-numeric: tabular-nums; }
 .cv-bld-v small { color: var(--ink-dim); }
-.cv-bld .cv-lq { margin: 0; }
+.cv-bld .cv-med { grid-row: 1 / 3; }
+.cv-bld .cv-lq { grid-column: 2 / 4; justify-self: start; margin: -4px 0 0; }
 .cv-med {
   display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; color: #f8f0d8; flex: none;
   background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--bg) 75%, #fff 25%), var(--bg) 60%, color-mix(in srgb, var(--bg) 60%, #000));
@@ -283,7 +284,7 @@
 .cv-dc-sub .cv-lq { margin-left: 2px; }
 .cv-dc-cav { font-style: italic; }
 .cv-top { font-size: 11.5px; }
-.cv-top-r { display: grid; grid-template-columns: minmax(0, 1fr) 64px 46px; gap: 6px; align-items: center; padding: 4px 0; border-bottom: 1px dashed rgba(201,164,92,.14); font-variant-numeric: tabular-nums; }
+.cv-top-r { display: grid; grid-template-columns: minmax(0, 1fr) 64px 58px; gap: 6px; align-items: center; padding: 4px 0; border-bottom: 1px dashed rgba(201,164,92,.14); font-variant-numeric: tabular-nums; }
 .cv-top-r > span:not(:first-child) { text-align: right; }
 .cv-top-hd { font-size: 9.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-dim); border-bottom: 1px solid rgba(201,164,92,.3); }
 .cv-top-n { position: relative; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-bottom: 3px; }
@@ -389,13 +390,12 @@ button.cv-cmp-n:hover { color: #fff3cf; text-decoration-color: var(--gold); }
   .cv-medal { min-width: 34px; height: 34px; font-size: 12px; }
   .cv-sec { padding: 10px 14px 4px; }
   .cv-tabs { padding: 5px 6px; }
-  .cv-tabs button span { font-size: 10px; }
   .cv-yields { gap: 4px; }
   .cv-yield .val { font-size: 12px; }
   .cv-gdp b { font-size: 15px; }
   .cv-blds { grid-template-columns: 1fr; }
   .cv-dc-f, .cv-dc-sub, .cv-dc-cav { margin-left: 0; }
-  .cv-top-r { grid-template-columns: minmax(0, 1fr) 42px 36px 42px 42px; gap: 4px; font-size: 11px; }
+  .cv-top-r { gap: 4px; font-size: 11px; }
   .cv-cz-chip b { font-size: 15px; }
   .cv-cmp-r { grid-template-columns: minmax(0, 1.1fr) repeat(4, minmax(0, 1fr)); gap: 5px; font-size: 11px; }
   .cv-cmp-h { font-size: 8.5px; letter-spacing: 0; }
@@ -406,8 +406,4 @@ button.cv-cmp-n:hover { color: #fff3cf; text-decoration-color: var(--gold); }
   body.cv-on .minimap-toggle { display: none; }
 }
 
-/* Narrow phones: icon tabs, with the active one still spelled out, so the strip always fits. */
-@media (max-width: 480px) {
-  .cv-tabs button { flex: 1 1 auto; padding: 5px 4px; }
-  .cv-tabs button:not(.on) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-}
+

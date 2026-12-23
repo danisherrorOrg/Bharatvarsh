@@ -8,12 +8,12 @@ import { icon } from "../ui/icon.js";
 import { fuzzyDistance } from "./fuzzy.js";
 import { HI_NAMES } from "../i18n/names.hi.js";
 import { UI_HI } from "../i18n/ui.hi.js";
-import { lang } from "../i18n/index.js";
+import { lang, toHindi } from "../i18n/index.js";
 import { aliasOf, hindiAliasOf } from "./aliases.js";
-import { noDataOn } from "./topics.js";
+import { noDataOn, withoutNoData } from "./topics.js";
 
 // Hindi is written with a half nasal letter or a dot (इन्दौर, इंदौर; मुम्बई, मुंबई): both are read as the dot.
-const norm = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f\u093c\u200c\u200d]/g, "").replace(/\u0901/g, "\u0902")
+export const norm = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f\u093c\u200c\u200d]/g, "").replace(/\u0901/g, "\u0902")
   .replace(/\u0919\u094d(?=[\u0915-\u0918])|\u091e\u094d(?=[\u091a-\u091d])|\u0923\u094d(?=[\u091f-\u0922])|\u0928\u094d(?=[\u0924-\u0927])|\u092e\u094d(?=[\u092a-\u092d])/g, "\u0902").toLowerCase().replace(/[^a-z0-9\u0900-\u097f]+/g, " ").trim();
 const MAX = 8;
 // A lens that was taken out, and why (pipeline/build/lenses.py HIDDEN).
@@ -28,8 +28,8 @@ const LENS_WORDS = {
   crop_oilseeds: "soybean soyabean soya groundnut mustard sesame sunflower सोयाबीन सोया मूंगफली सरसों तिल सूरजमुखी", crop_cotton: "kapas कपास रुई", crop_sugarcane: "ganna ईख गन्ना",
   main_crop: "farming agriculture फसल खेती", rainfall: "drought dry सूखा rain बारिश बरसात वर्षा", monsoon: "rain बारिश बरसात मानसून", floods: "flood बाढ़", temperature: "weather heat तापमान मौसम", warming: "climate change global warming जलवायु बदलाव गर्मी", rainfall_change: "climate change drought जलवायु बदलाव सूखा", rainfall_recent: "rain बारिश", temperature_recent: "weather heat मौसम", hottest: "summer heat गर्मी लू", coldest: "winter frost सर्दी ठंड",
   stunting: "malnutrition nutrition hunger children health undernourished कुपोषण पोषण भूख बच्चे स्वास्थ्य", literacy: "education school read reading शिक्षा पढ़ाई", language: "languages speak spoken mother tongue भाषा बोली", religion: "religions faith धर्म", urban: "urbanisation urbanization cities शहरीकरण", decadal_growth: "population growth जनसंख्या वृद्धि",
-  phone: "mobile internet फोन मोबाइल", electricity: "power light बिजली", banking: "bank account बैंक", clean_fuel: "lpg gas cylinder ujjwala गैस", institutional_births: "hospital births maternal health अस्पताल", st: "tribal adivasi आदिवासी जनजाति", sc: "dalit अनुसूचित जाति", sex_ratio: "gender women लिंगानुपात महिला",
-  forest: "tree cover trees jungle जंगल पेड़", tap_water: "drinking water पानी", latrine: "toilet शौचालय", sanitation: "toilet शौचालय", mpi_poor: "poor गरीब गरीबी", density: "people आबादी", earthquakes: "भूकंप", cyclones: "storm तूफान",
+  phone: "mobile internet फोन मोबाइल", electricity: "power light बिजली", banking: "bank account बैंक", clean_fuel: "lpg gas cylinder ujjwala गैस", institutional_births: "hospital births maternal health अस्पताल", st: "tribal tribe tribes adivasi आदिवासी जनजाति", sc: "dalit अनुसूचित जाति", sex_ratio: "gender women लिंगानुपात महिला",
+  forest: "tree cover trees jungle जंगल पेड़", tap_water: "drinking water पानी पेयजल", latrine: "toilet शौचालय", sanitation: "toilet शौचालय", mpi_poor: "poor गरीब गरीबी", density: "people आबादी", earthquakes: "भूकंप", cyclones: "storm तूफान",
 };
 
 /**
@@ -94,18 +94,26 @@ export function initSearch(opts) {
   }
   for (const e of entries) finish(e, e.kind === "city" ? `city शहर ${(e.city.states || []).map((a) => `${stateNames.get(a) || a} ${HI_NAMES[stateNames.get(a)] || ""}`).join(" ")}` : e.kind === "district" ? `${e.state} district zila jila जिला ${HI_NAMES[e.state] || ""}` : e.kind === "state" ? "state राज्य प्रदेश" : "");
   for (const l of opts.lenses || []) {
-    entries.push(finish({ kind: "lens", lens: l, icon: l.icon, name: l.name, n: norm(l.name), full: "", alias: "", pop: 0, sub: "Lens: colours the map", label: l.name }, `lens map लेंस ${LENS_WORDS[l.id] || ""}`));
+    entries.push(finish({ kind: "lens", lens: l, icon: l.icon, name: l.name, n: norm(l.name), full: "", alias: "", asked: norm(LENS_WORDS[l.id]), pop: 0, sub: "Lens: colours the map", label: l.name }, `lens map लेंस ${LENS_WORDS[l.id] || ""}`));
   }
   const KIND = { state: 0, city: 1, lens: 2, district: 3, place: 4 };
+  // A great river (some 400 km and more) typed by its whole name comes before the district named after it: Narmada, Krishna.
+  const order = ([s, e, , q]) => (s === 0 && e.place?.kind === "river" && e.place.weight > 0.8 && (e.n === q || e.hi === q) ? 2.5 : KIND[e.kind]);
+  const asksFor = (e, q) => !!e.kindWord && (e.kindWord === q || `${e.kindWord}s` === q || `${e.kindWord}es` === q || e.kindWordHi === q || e.asks.includes(q));
 
   let results = [];
   let nearest = false; // the query names a kind of thing
   let guessed = false; // nothing matched as typed: the results are close spellings
   let sel = -1;
 
+  // "चना" is the pulse before the Chenab (चनाब), "bajra" the millet before Bajranggarh; but "dal" is Dal Lake before the lentils.
   function score(e, q, tokens) {
+    const s = byName(e, q, tokens);
+    return e.kind === "lens" && !nearest && (s < 0 || s > 1.2) && ` ${e.asked} `.includes(` ${q} `) ? 1.2 : s;
+  }
+  function byName(e, q, tokens) {
     if (e.abbr && e.abbr === q) return 0;
-    if (nearest) return e.kindWord === q || `${e.kindWord}s` === q || e.kindWordHi === q ? 0 : -1;
+    if (nearest) return asksFor(e, q) ? 0 : -1;
     // A power plant or a mine named after a place comes after the place itself.
     if (e.exact.has(q)) return e.place?.resource ? 1 : 0;
     // "elephant" is the animal before Elephanta: a whole word counts for more than the start of one.
@@ -115,7 +123,7 @@ export function initSearch(opts) {
     if (e.alias && (" " + e.alias).includes(" " + q)) return 2;
     if ((" " + e.full).includes(" " + q)) return 3;
     if (e.code && e.code === q) return 0; // a station's or an airport's code
-    if (e.hi && (" " + e.hi).includes(" " + q)) return 1;
+    if (e.hi && (" " + e.hi).includes(" " + q)) return e.kind === "place" && !` ${e.hi} `.includes(` ${q} `) ? 1.4 : 1;
     if (tokens.length > 1 && tokens.every((t) => e.words.includes(" " + t))) return 4;
     if (tokens.length === 1 && (e.kind === "place" || e.kind === "lens") && e.words.includes(" " + q)) return 5;
     if (e.n.includes(q)) return 6;
@@ -166,10 +174,10 @@ export function initSearch(opts) {
     if (!q) return [];
     const out = [], tokens = q.split(" ");
     // The name of a kind of thing ("waterfall", "झरना"): the ones nearest to the middle of the map.
-    nearest = !!opts.distance && entries.some((e) => e.kindWord && (e.kindWord === q || `${e.kindWord}s` === q || e.kindWordHi === q));
+    nearest = !!opts.distance && entries.some((e) => asksFor(e, q));
     for (const e of entries) {
       const s = score(e, q, tokens);
-      if (s >= 0) out.push([s, e]);
+      if (s >= 0) out.push([s, e, 0, q]);
     }
     if (!out.length && !loading) {
       for (const e of entries) {
@@ -179,7 +187,7 @@ export function initSearch(opts) {
       guessed = out.length > 0;
     }
     if (nearest) out.forEach((x) => { x[2] = opts.distance(x[1].place); });
-    out.sort((a, b) => nearest ? a[2] - b[2] : a[0] - b[0] || KIND[a[1].kind] - KIND[b[1].kind] || b[1].pop - a[1].pop);
+    out.sort((a, b) => nearest ? a[2] - b[2] : a[0] - b[0] || order(a) - order(b) || b[1].pop - a[1].pop);
     return out.slice(0, MAX).map((x) => x[1]);
   }
 
@@ -196,7 +204,7 @@ export function initSearch(opts) {
   const say = (en, hi) => (lang() === "hi" || isHindi(input.value) ? hi : en);
   const typed = () => esc(input.value.trim());
   const labelOf = (e) => ((lang() === "hi" || isHindi(input.value)) && e.hiLabel) || e.label;
-  const subOf = (e) => (labelOf(e) === e.label ? e.sub : [e.label, e.sub.split(" · ").map((p) => UI_HI[p] || HI_NAMES[p] || p).join(" · ")].filter(Boolean).join(" · "));
+  const subOf = (e) => (labelOf(e) === e.label ? e.sub : [e.label, e.sub.split(" · ").map((p) => HI_NAMES[p] || toHindi(p) || p).join(" · ")].filter(Boolean).join(" · "));
   const noNote = () => { const n = noDataOn(input.value.toLowerCase()); return n && say(n[0], n[1]); };
   function render() {
     if (!results.length && loading && input.value.trim()) {
@@ -254,29 +262,46 @@ export function initSearch(opts) {
     loading++;
     opts.loadPlaces().then((list) => {
       for (const e of list || []) entries.push(finish({ ...e, kind: "place", place: e, n: norm(e.name), full: "", alias: norm(e.otherNames), also2: e.otherNames, pop: e.weight, label: e.name,
-        code: norm(e.code), kindWord: norm(e.label), kindWordHi: norm(UI_HI[e.label]) }, `${e.also || ""} ${e.district || ""} ${e.state} ${HI_NAMES[e.state] || ""} ${e.label} ${UI_HI[e.label] || ""} ${e.words || ""}`));
+        code: norm(e.code), kindWord: norm(e.label), kindWordHi: norm(UI_HI[e.label]), asks: String(e.asks || "").split(",").map(norm).filter(Boolean) }, `${e.also || ""} ${e.district || ""} ${e.state} ${HI_NAMES[e.state] || ""} ${e.label} ${UI_HI[e.label] || ""} ${e.words || ""}`));
     }).catch((err) => console.warn("the search index failed to load", err)).finally(loaded);
+  }
+  // What was found, read out once the typing stops: the list itself says nothing to a screen reader until it is entered.
+  let sayT = 0;
+  function readOut() {
+    clearTimeout(sayT);
+    if (!opts.announce || !input.value.trim()) return;
+    sayT = setTimeout(() => {
+      if (loading || box.hidden || !input.value.trim()) return;
+      const n = results.length, note = box.querySelector(".sr-guess, .sr-empty")?.textContent || "";
+      opts.announce([note, n ? say(`${n} result${n === 1 ? "" : "s"}. First: ${labelOf(results[0])}.`, `${n} नतीजे। पहला: ${labelOf(results[0])}।`) : ""].filter(Boolean).join(" "));
+    }, 700);
+  }
+  function ask() {
+    results = query(input.value);
+    // No guesses at a word the map has nothing on ("jute" is not Jude's Church), only at what else was typed ("crime rate bihar").
+    if (guessed && noNote()) {
+      const rest = withoutNoData(input.value.toLowerCase());
+      results = rest && rest !== input.value.toLowerCase().trim() ? query(rest) : [];
+      if (guessed === true) results = [];
+    }
+    sel = results.length ? 0 : -1;
+    render();
+    readOut();
   }
   function loaded() {
     loading--;
     if (document.activeElement !== input || !input.value.trim()) return;
-    results = query(input.value);
-    sel = results.length ? 0 : -1;
-    render();
+    ask();
   }
   input.addEventListener("input", () => {
     loadPlaces();
     if (isHindi(input.value)) loadNames();
-    results = query(input.value);
-    sel = results.length ? 0 : -1;
-    render();
+    ask();
   });
   input.addEventListener("focus", () => {
     loadPlaces();
     if (input.value.trim()) {
-      results = query(input.value);
-      sel = results.length ? 0 : -1;
-      render();
+      ask();
     }
   });
   input.addEventListener("keydown", (e) => {
@@ -318,9 +343,10 @@ export function initSearch(opts) {
   if (lang() === "hi") loadNames();
 
   return {
-    /** Add entries of an extension's own: [{name, hiName, sub, size, otherNames (commas between), pick(app)}]. */
+    /** Add entries of an extension's own: [{name, hiName, sub, size, otherNames (commas between), pick(app); label, asks: what kind of thing it is, so that "beach" lists the nearest}]. */
     add(list) {
-      for (const e of list) entries.push(finish({ ...e, kind: "place", place: e, n: norm(e.name), full: "", alias: norm(e.otherNames), also2: e.otherNames, pop: e.size ?? 0.3, label: e.name }, e.sub));
+      for (const e of list) entries.push(finish({ ...e, kind: "place", place: e, n: norm(e.name), full: "", alias: norm(e.otherNames), also2: e.otherNames, pop: e.size ?? 0.3, label: e.name,
+        ...(e.label && { kindWord: norm(e.label), kindWordHi: norm(UI_HI[e.label]), asks: String(e.asks || "").split(",").map(norm).filter(Boolean) }) }, `${e.sub} ${e.words || ""}`));
     },
     loadPlaces,
     loadNames,

@@ -6,14 +6,16 @@
 //   const labels = createLabels()
 //   labels.add({text, x, y, font, fill, stroke, prio, …})   see add()
 //   labels.block([x0, y0, x1, y1], text?)                   a box names must keep clear of
+//   labels.soften([x0, y0, x1, y1])                    a box only the `soft` names keep clear of (the big state names)
 //   labels.flush(ctx)                                       place and draw (ctx in screen css px) → what was drawn
 //
 // PRIO: a layer adds up to 9.9 to its own number for the more important of its things.
 import { placeName } from "../i18n/index.js";
+import { textScale } from "../ui/bigText.js";
 
 export const PRIO = Object.freeze({
   SEA: 100, CAPITAL: 90, PEAK: 70, HERITAGE: 60, AREA: 55, STATION: 50, LAKE: 45, TOWN: 40, RIVER: 38, DAM: 35, FALLS: 32, HARBOUR: 30,
-  CANAL: 28, FOREST: 25, ZOO: 22, METRO: 20,
+  CANAL: 28, FOREST: 25, ZOO: 22, METRO: 20, DISTRICT: 10, DISTRICT_LENS: 57,
 });
 /** 0…9.9 on a log scale: v at `top` or more gives 9.9. */
 export const weight = (v, top) => (v > 0 ? Math.min(9.9, (Math.log1p(v) / Math.log1p(top)) * 9.9) : 0);
@@ -25,14 +27,17 @@ const key = (s) => String(s || "").normalize("NFKD").replace(/[\u0300-\u036f]/g,
 
 export function createLabels() {
   const queue = [];
-  const blocks = [];
+  const blocks = [], softBoxes = [];
   return {
     /**
      * x, y: css px on this canvas. align "center" | "left"; angle in radians (about x, y); size: the font's px, for the box.
+     * soft: true gives way to the boxes of soften() as well. "Bigger text" makes every name bigger here.
+     * said: what is written when it is not placeName(text) (i18n placeOf); `text` still tells the same place.
      * once: false lets the same name stand near itself (a long river).
      */
     add(l) { if (l.text) queue.push(l); },
     block(box, text = "") { blocks.push([box, text]); },
+    soften(box) { softBoxes.push(box); },
     get size() { return queue.length; },
     flush(ctx) {
       const grid = new Map(), names = new Map(), drawn = [];
@@ -49,6 +54,7 @@ export function createLabels() {
       };
       const hit = (b) => cells(b, (k) => (grid.get(k) || []).some((q) => b[0] < q[2] && q[0] < b[2] && b[1] < q[3] && q[1] < b[3]));
       for (const [b, text] of blocks) put(b, text, (b[0] + b[2]) / 2, (b[1] + b[3]) / 2);
+      const big = textScale();
       ctx.save();
       ctx.lineJoin = "round";
       ctx.textBaseline = "middle";
@@ -57,8 +63,8 @@ export function createLabels() {
       for (const l of queue) {
         const n = key(l.text);
         if (l.once !== false && names.get(n)?.some(([x, y]) => Math.hypot(x - l.x, y - l.y) < TWICE)) continue;
-        ctx.font = l.font;
-        const said = placeName(l.text), w = ctx.measureText(said).width, h = (l.size || 11) * 1.15;
+        ctx.font = big === 1 ? l.font : l.font.replace(/([\d.]+)px/, (_, px) => `${(px * big).toFixed(1)}px`);
+        const said = l.said || placeName(l.text), w = ctx.measureText(said).width, h = (l.size || 11) * 1.15 * big;
         let b;
         if (l.angle) {
           const c = Math.abs(Math.cos(l.angle)), s = Math.abs(Math.sin(l.angle)), bw = (w * c + h * s) / 2, bh = (w * s + h * c) / 2;
@@ -67,7 +73,7 @@ export function createLabels() {
           const x0 = l.align === "left" ? l.x : l.x - w / 2;
           b = [x0 - GAP, l.y - h / 2, x0 + w + GAP, l.y + h / 2];
         }
-        if (hit(b)) continue;
+        if (hit(b) || (l.soft && softBoxes.some((q) => b[0] < q[2] && q[0] < b[2] && b[1] < q[3] && q[1] < b[3]))) continue;
         put(b, l.text, l.x, l.y);
         ctx.textAlign = l.align || "center";
         ctx.strokeStyle = l.stroke;

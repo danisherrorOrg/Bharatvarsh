@@ -8,6 +8,7 @@ import { createTable } from "../core/table.js";
 import { createScatter } from "../core/scatter.js";
 import { section, tiles, selectBox, sourcesHtml, selectionInfo } from "../core/view.js";
 import { rowsHighlight } from "../core/data.js";
+import { otherYear } from "../core/provenance.js";
 import { icon } from "../../../ui/icon.js";
 import { hasIcon } from "../../../icons.js";
 import { DISTRICT_ICON } from "../../../ui/infoPanel.js";
@@ -76,8 +77,8 @@ export function mount(ctx) {
     caption: "States and union territories by GSDP", rank: true, maxHeight: 300, rows: states.rows, sort: { key: "gdp", dir: "desc" },
     columns: [
       { key: "name", label: "State/UT", align: "l", value: (r) => r.name, text: (r) => r.name },
-      { key: "gdp", label: "GSDP", value: (r) => r.v.gdp, text: (r) => moneyCell(r.v.gdp), tip: (r) => money(r.v.gdp), bar: { max: gMax, color: "rgba(224,181,76,.35)" } },
-      { key: "pc", label: "Income per person", value: (r) => r.v.pc_nsdp, text: (r) => moneyCell(r.v.pc_nsdp), tip: (r) => money(r.v.pc_nsdp) },
+      { key: "gdp", label: "GSDP", value: (r) => r.v.gdp, text: (r) => moneyCell(r.v.gdp) + otherYear(states.field("gdp"), r, year), tip: (r) => money(r.v.gdp), bar: { max: gMax, color: "rgba(224,181,76,.35)" } },
+      { key: "pc", label: "Income per person", value: (r) => r.v.pc_nsdp, text: (r) => moneyCell(r.v.pc_nsdp) + otherYear(states.field("pc_nsdp"), r, year), tip: (r) => money(r.v.pc_nsdp) },
       { key: "growth", label: "People 2011–26 ≈", value: (r) => r.v.growth, text: (r) => signedPct(r.v.growth) },
     ],
     onHover: (r) => { link.hover(r ? rowsHighlight(states, [r]) : null); bubbles.setHot(r ? r.key : null); scatter.setHot(r ? r.key : null); },

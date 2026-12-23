@@ -24,6 +24,7 @@ import { compact, popShort } from "../ext/cityView/fmt.js"; // format.js plus a 
 import { isCapital } from "../world.js";
 import { cityIsDot } from "./art/city.js";
 import { placeName, toHindi, lang } from "../i18n/index.js";
+import { textScale } from "../ui/bigText.js";
 
 const SERIF = '"Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif';
 const SANS = "-apple-system, system-ui, sans-serif";
@@ -319,7 +320,8 @@ function paintTab(ctx, ox, oy, W, badge) {
   ctx.textBaseline = "middle";
   const dark = luminance(col) > 0.36;
   if ("letterSpacing" in ctx) ctx.letterSpacing = "0.5px";
-  liftedText(ctx, txt, x + tw / 2, y + 1.2 + (TAB_H - 1.2) / 2 + 0.3, dark ? "#17110a" : "#fff8e6", dark);
+  // Devanagari hangs from its top line and reaches lower than capitals: drawn a little higher, clear of the plate
+  liftedText(ctx, txt, x + tw / 2, y + 1.2 + (TAB_H - 1.2) / 2 + (lang() === "hi" ? -1.2 : 0.3), dark ? "#17110a" : "#fff8e6", dark);
   ctx.restore();
 }
 
@@ -562,7 +564,7 @@ function badgeFor(badges, city) {
     rgb = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
     badgeRGB.set(b.color, rgb);
   }
-  return { label: b.label, color: b.color, rgb };
+  return { label: (lang() === "hi" && toHindi(b.label)) || b.label, color: b.color, rgb };
 }
 
 /** Population floor for a hex radius in screen px: national view shows the big metros, close zoom everything. */
@@ -582,21 +584,24 @@ function popFloor(Rpx) {
  * above the plate (the hit rect includes it).
  * bannerBounds (optional {x0, x1} css px): plates of cities near or just past those edges (default: the screen) are
  * slid inside them, with the pointer still aimed at the city.
+ * pin (optional [x, y] css px): the open card's place; no plate stands on its pin or its name.
+ * With "Bigger text" the plates are laid out as ever and painted textScale() times as large.
  * layoutOnly: work out where the plates stand and return them, without drawing.
  */
 export function drawBanners(ctx, cam, w, state, yields, nation = state.nation, { layoutOnly = false } = {}) {
   const { grid } = w;
-  const Rpx = grid.R * cam.scale;
+  const Rpx = grid.R * cam.scale, z = textScale();
   const minPop = popFloor(Rpx);
   const showYields = Rpx > 24;
   const L = Rpx < 8 ? LAYOUTS.compact : LAYOUTS.full;
   // count budget: about 0.3 plates per plate-sized patch of screen (the plates themselves stay well under that)
   const unit = L === LAYOUTS.compact ? 170 * 50 : 320 * 90;
-  const budget = Math.max(6, Math.round(((cam.w * cam.h) / unit) * 0.3));
+  const budget = Math.max(6, Math.round(((cam.w * cam.h) / (unit * z * z)) * 0.3));
   const tierMax = Math.max(3, Math.min(TIER_MAX, Math.round((cam.w * cam.h) / TIER_AREA)));
   const t = typeof ctx.getTransform === "function" ? ctx.getTransform() : null;
   const scale = t ? Math.max(0.5, Math.round(Math.hypot(t.a, t.b) * 4) / 4) : 1;
-  const placed = [];
+  const [px, py] = state.pin || [];
+  const placed = state.pin ? [{ x: px - 14, y: py - 42, w: 28, h: 46 }, { x: px, y: py - 9 * z, w: 80 * z, h: 18 * z }] : []; // the pin, and the name beside its foot
   const hits = [];
   const sel = state.selectedCity || null;
   const hov = state.hoverCell >= 0 ? w.cityByCell?.get(state.hoverCell) ?? null : null;
@@ -625,10 +630,10 @@ export function drawBanners(ctx, cam, w, state, yields, nation = state.nation, {
     const tierOk = pinned || city === hov || (focus != null ? focused : tiers < tierMax);
     let tiered = showYields && m.parts.length > 0 && tierOk;
     const badge0 = badges && showYields ? badgeFor(badges, city) : null;
-    let width, height, x, y, rect, ptr, tab;
+    let plate, width, height, x, y, rect, ptr, tab;
     const layout = () => {
-      width = Math.ceil(tiered ? Math.max(m.plateW, m.tierW + 12) : m.plateW);
-      height = L.h + (tiered ? L.yieldH - 2 : 0);
+      plate = [Math.ceil(tiered ? Math.max(m.plateW, m.tierW + 12) : m.plateW), L.h + (tiered ? L.yieldH - 2 : 0)];
+      [width, height] = plate.map((v) => v * z);
       x = Math.round(sx - width / 2);
       // A city near the screen edge keeps its whole plate on screen; the pointer still aims at the city.
       ptr = null;
@@ -636,13 +641,13 @@ export function drawBanners(ctx, cam, w, state, yields, nation = state.nation, {
         const cx = Math.max(bx0 + EDGE, Math.min(bx1 - EDGE - width, x));
         if (cx !== x) {
           x = cx;
-          ptr = Math.round(Math.max(9, Math.min(width - 9, sx - x))); // at the plate's end when the city is just off screen
+          ptr = Math.round(Math.max(9, Math.min(plate[0] - 9, (sx - x) / z))); // at the plate's end when the city is just off screen
         }
       }
       // Full city tiles (towers, the capitol dome) stand taller than a dot: lift the plate clear of them.
       y = Math.round(sy - Math.max(10, Rpx * (cityIsDot(city, Rpx) ? 0.55 : 0.75)) - height);
-      tab = tiered && badge0 ? TAB_H : 0;
-      rect = { x: x - GAP_X, y: y - GAP_Y - tab, w: width + 2 * GAP_X, h: height + POINTER + 2 * GAP_Y + tab };
+      tab = tiered && badge0 ? TAB_H * z : 0;
+      rect = { x: x - GAP_X, y: y - GAP_Y - tab, w: width + 2 * GAP_X, h: height + POINTER * z + 2 * GAP_Y + tab };
     };
     layout();
     if (blocked(rect) && tiered) {
@@ -668,18 +673,20 @@ export function drawBanners(ctx, cam, w, state, yields, nation = state.nation, {
     const badge = tab ? badge0 : null;
     const flags = { selected, showYields: tiered, ptr, badge };
     const key = `${city.id}|${L.name}|${tiered ? 1 : 0}|${selected ? 1 : 0}|${scale}|${col.join(",")}|${width}|${ptr ?? ""}|${badge ? `${badge.label}|${badge.color}` : ""}`;
-    const sp = bannerSprite(key, m, L, col, width, height, scale, flags);
+    const sp = bannerSprite(key, m, L, col, plate[0], plate[1], scale * z, flags);
     if (alpha < 1) ctx.globalAlpha = alpha;
     if (sp) {
-      let dx = x - PAD, dy = y - PAD - tab;
+      let dx = x - PAD * z, dy = y - PAD * z - tab;
       if (t && t.b === 0 && t.c === 0 && t.a > 0 && t.d > 0) {
         dx = (Math.round(t.a * dx + t.e) - t.e) / t.a;
         dy = (Math.round(t.d * dy + t.f) - t.f) / t.d;
       }
-      ctx.drawImage(sp.canvas, dx, dy, sp.cssW, sp.cssH);
+      ctx.drawImage(sp.canvas, dx, dy, sp.cssW * z, sp.cssH * z);
     } else {
       ctx.save();
-      paintBanner(ctx, x, y, width, m, L, col, flags);
+      ctx.translate(x, y);
+      ctx.scale(z, z);
+      paintBanner(ctx, 0, 0, plate[0], m, L, col, flags);
       ctx.restore();
     }
     ctx.globalAlpha = 1;

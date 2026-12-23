@@ -4,6 +4,8 @@
 import { esc, int } from "../../format.js";
 import { LABEL_FONT } from "../../world.js";
 import { PRIO, weight } from "../../render/labels.js";
+import { RANGES } from "../../app/regionCards.js";
+import { lang, placeOf } from "../../i18n/index.js";
 import { lazyData } from "../lazy.js";
 import { createMountains } from "./model.js";
 import * as view3d from "./view3d.js";
@@ -13,7 +15,7 @@ const markSize = (Rpx) => Math.max(9, Math.min(22, Rpx * 0.34)); // css px
 const ft = (m) => int(Math.round(m * 3.28084 / 10) * 10);
 
 function tip(p, stateName, has3d) {
-  const lines = [`<b>${esc(p.name)}</b> ${muted(p.kind === "peak" ? "Peak" : "Mountain pass")}`];
+  const lines = [`<b>${esc(placeOf(p.id, p.name))}</b> ${muted(p.kind === "peak" ? "Peak" : "Mountain pass")}`];
   if (p.elev_m != null) lines.push(`<b>${int(p.elev_m)} m</b> ${muted(`(${ft(p.elev_m)} ft)`)}`);
   else lines.push(muted("no height in the data"));
   if (stateName) lines.push(esc(stateName));
@@ -81,10 +83,10 @@ export function makeMountainLayers(m, on, stateName = () => "", has3d = () => fa
         const len = r.length_km * o.s; // its length on screen
         const [x, y] = o.toScreen(r.x, r.y);
         if (x < -len || y < -len || x > W + len || y > H + len) continue;
-        const text = r.name.toUpperCase();
+        const hi = lang() === "hi" ? RANGES[r.name]?.[0] : null, text = hi || r.name.toUpperCase();
         const px = Math.max(10, Math.min(30, len / 22));
         ctx.font = `600 ${px.toFixed(1)}px ${LABEL_FONT}`;
-        ctx.letterSpacing = `${(px * 0.35).toFixed(1)}px`;
+        ctx.letterSpacing = hi ? "0px" : `${(px * 0.35).toFixed(1)}px`; // letter spacing breaks Devanagari
         const tw = ctx.measureText(text).width;
         if (tw > len * 1.15 || len > W * 6) { ctx.letterSpacing = "0px"; continue; } // too small to name, or zoomed far inside it
         ctx.save();
@@ -120,7 +122,7 @@ export function makeMountainLayers(m, on, stateName = () => "", has3d = () => fa
       if (o.Rpx < 9) return;
       for (const [p, x, y] of seen) {
         const peak = p.kind === "peak";
-        o.labels.add({ text: p.elev_m != null ? `${p.name} ${int(p.elev_m)}` : p.name, x: x + size * 0.6, y, align: "left", size: 11,
+        o.labels.add({ text: p.elev_m != null ? `${p.name} ${int(p.elev_m)}` : p.name, said: `${placeOf(p.id, p.name)}${p.elev_m != null ? ` ${int(p.elev_m)}` : ""}`, x: x + size * 0.6, y, align: "left", size: 11,
           font: `${peak ? "600" : "italic 600"} 11px ${LABEL_FONT}`, fill: peak ? "#fff3d6" : "#f6dcc0", stroke: "rgba(40,26,12,.7)",
           prio: PRIO.PEAK - (peak ? 0 : 5) + (p.elev_m || 0) / 1000 });
       }

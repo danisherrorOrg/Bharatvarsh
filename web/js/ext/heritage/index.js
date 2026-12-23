@@ -2,9 +2,11 @@
 // monuments the Archaeological Survey of India protects (Wikidata), drawn as small marks coloured by faith (stone for forts
 // and monuments), the best known first. Sites on a pilgrimage circuit wear a gold ring; picking a circuit in the search
 // box shows only its sites, named (Escape shows all again). Data: heritage.json, loaded after the first frame.
+import { CIRCUITS_HI } from "../../app/aliases.js";
 import { esc, int } from "../../format.js";
 import { LABEL_FONT } from "../../world.js";
 import { PRIO, weight } from "../../render/labels.js";
+import { lang, pick, placeOf } from "../../i18n/index.js";
 import { lazyData } from "../lazy.js";
 import { builtText, createHeritage } from "./model.js";
 
@@ -79,7 +81,7 @@ export function drawSite(ctx, x, y, size, kind, group, ring = false) {
 }
 
 function tip(s, stateName, circuitName) {
-  const lines = [`<b>${esc(s.name)}</b> ${muted(esc(s.label))}`];
+  const lines = [`<b>${esc(placeOf(s.id, s.name))}</b> ${muted(esc(s.label))}`];
   if (stateName) lines.push(esc(stateName));
   for (const c of s.circuits) lines.push(`<b>${esc(circuitName(c))}</b>`);
   if (s.built) lines.push(`${esc(builtText(s.built))} ${muted("(Wikidata)")}`);
@@ -93,9 +95,9 @@ function tip(s, stateName, circuitName) {
 /** The static layer. `m()` → the model or null; `on()` → the switch; `circuit()` → the circuit picked, or null. Exported
  *  for the art gallery. */
 export function makeHeritageLayer(m, on, stateName = () => "", circuit = () => null) {
-  const circuitName = (id) => m()?.circuit(id)?.name || id;
+  const circuitName = (id) => (lang() === "hi" && CIRCUITS_HI[id]) || m()?.circuit(id)?.name || id;
   const layer = {
-    id: "heritage", z: 62, minRpx: 3, noLens: true, // over the towns, under the stations and peaks
+    id: "heritage", z: 62, get minRpx() { return circuit() ? 0 : 3; }, noLens: true, // over the towns, under the stations and peaks; a circuit also on a phone's whole country
     visible: () => on() && !!m(), sig: () => (m() ? `h1${circuit() || ""}` : ""),
     draw(ctx, vp, w, o) {
       if (o.lens) return;
@@ -105,15 +107,16 @@ export function makeHeritageLayer(m, on, stateName = () => "", circuit = () => n
       for (const s of list) {
         const [x, y] = o.toScreen(s.x, s.y);
         if (x < -size || y < -size || x > W + size || y > H + size) continue;
-        drawSite(ctx, x, y, size, s.kind, s.group, s.circuits.length > 0);
         shown.push([s, x, y]);
       }
+      // The best known last, on top; a monument that at most one Wikipedia writes about ("Mound", "Ancient Site") is a small mark.
+      for (const [s, x, y] of [...shown].reverse()) drawSite(ctx, x, y, s.sitelinks >= 2 || s.listed ? size : size * 0.65, s.kind, s.group, s.circuits.length > 0);
       if (o.Rpx < 9 && !c) return;
       for (const [s, x, y] of shown) {
         const known = s.circuits.length || s.sitelinks >= 12;
-        o.labels.add({ text: s.name, x: x + size * 0.8, y, align: "left", size: 10.5, font: `${known ? "700" : "600"} 10.5px ${LABEL_FONT}`,
+        o.labels.add({ text: s.name, said: placeOf(s.id, s.name), x: x + size * 0.8, y, align: "left", size: 10.5, font: `${known ? "700" : "600"} 10.5px ${LABEL_FONT}`,
           fill: s.circuits.length ? "#ffe7a8" : "#fff3e0", stroke: "rgba(40,26,12,.7)",
-          prio: c ? PRIO.CAPITAL : PRIO.HERITAGE + weight(s.sitelinks, 100) + (s.circuits.length ? 5 : 0) });
+          prio: c ? PRIO.CAPITAL : (s.sitelinks >= 2 || s.listed ? PRIO.HERITAGE : PRIO.ZOO) + weight(s.sitelinks, 100) + (s.circuits.length ? 5 : 0) });
       }
     },
     hit(x, y, Rpx) {
@@ -156,9 +159,17 @@ export function install(app) {
     const xs = sites.map((s) => s.x), ys = sites.map((s) => s.y), pad = 40, off = model.circuit(id).unmapped.length;
     app.requestDraw();
     app.fitBounds(Math.min(...xs) - pad, Math.min(...ys) - pad, Math.max(...xs) + pad, Math.max(...ys) + pad);
-    app.ui.toast?.(`${model.circuit(id).name}: ${int(sites.length)} sites${off ? ` (${off} not on the map)` : ""}. Esc shows all again.`);
+    const touch = matchMedia("(pointer: coarse)").matches;
+    app.ui.toast?.(pick(`${model.circuit(id).name}: ${int(sites.length)} sites${off ? ` (${off} not on the map)` : ""}. ${touch ? "Tap" : "Click"} the map${touch ? "" : " or press Esc"} to show all again.`,
+      `${CIRCUITS_HI[id] || model.circuit(id).name}: ${int(sites.length)} स्थल${off ? ` (${off} नक्शे पर नहीं)` : ""}। सब फिर देखने के लिए नक्शे पर ${touch ? "टैप करें" : "क्लिक करें या Esc दबाएं"}।`));
   });
   app.circuit = { get id() { return picked; }, clear() { picked = null; app.requestDraw(); } };
+  // A click on the map beside the sites ends it too (a touch screen has no Esc); with a card open, that click closes the card.
+  app.on("mapclick", () => {
+    if (!picked || app.siteCard?.isOpen) return false;
+    app.circuit.clear();
+    return true;
+  });
   app.on("escape", () => {
     if (!picked) return false;
     picked = null;

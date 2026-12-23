@@ -3,6 +3,7 @@
 import { esc, int } from "../../format.js";
 import { LABEL_FONT } from "../../world.js";
 import { PRIO, weight } from "../../render/labels.js";
+import { placeOf } from "../../i18n/index.js";
 import { lazyData } from "../lazy.js";
 import { createTowns } from "./model.js";
 
@@ -11,7 +12,7 @@ const SIZE = 5; // css px
 
 function tip(t, stateName) {
   const pop = t.population == null ? "Population not known" : `${int(t.population)} people`;
-  return [`<b>${esc(t.name)}</b> ${muted("Town")}`, esc(stateName || ""), pop,
+  return [`<b>${esc(placeOf(t.id, t.name))}</b> ${muted("Town")}`, esc(stateName || ""), pop,
     muted("GeoNames (mostly the Census 2011 figure)")].filter(Boolean).join("<br>");
 }
 
@@ -39,7 +40,7 @@ export function makeTownLayer(m, on, stateName = () => "", named = () => false) 
       if (o.lens) return;
       for (const [t, x, y] of shown) {
         if (named(t, o.Rpx)) continue;
-        o.labels.add({ text: t.name, x, y: y - SIZE - 5, size: 10, font: `${(t.population ?? 0) >= 50_000 ? "700" : "600"} 10px ${LABEL_FONT}`,
+        o.labels.add({ text: t.name, said: placeOf(t.id, t.name), x, y: y - SIZE - 5, size: 10, font: `${(t.population ?? 0) >= 50_000 ? "700" : "600"} 10px ${LABEL_FONT}`,
           fill: "#3a2c1c", stroke: "rgba(255,250,238,.85)", prio: PRIO.TOWN + weight((t.population ?? 0) / 1000, 100) });
       }
     },

@@ -12,10 +12,12 @@ WorldCover). Everything here keeps its own outline or position.
 
 from __future__ import annotations
 
+import csv
 import json
 from collections import defaultdict
 from pathlib import Path
 
+from ..core.paths import MANUAL
 from ..core.store import load_interim, load_interim_payload, write_web
 from .sites import Sites, district_ok
 from .waters import _line_ok, coded, inside, middle
@@ -24,6 +26,9 @@ REQUIRES = ["_world", "india_boundaries", "osm_nature", "gbif_wildlife"]
 PRODUCES = ["nature.json"]
 
 UNIT_KM = 0.05
+RAMSAR = MANUAL / "ramsar" / "sites.csv"  # by hand: data/manual/README.md
+RAMSAR_RULE = ("India's wetlands of international importance under the Ramsar Convention that have a published position, as Wikipedia lists them; "
+               "16 of the newest have none and are not here. Positions: the Ramsar Sites Information Service, else the place's own outline on this map.")
 CELL_KM = 10.0
 AREA_KINDS = ("tiger_reserve", "national_park", "wildlife_sanctuary", "biosphere_reserve", "elephant_reserve",
               "conservation_reserve", "community_reserve")
@@ -39,6 +44,19 @@ def _place(sites: Sites, rings) -> tuple[float, float, str] | None:
     if k < 0:
         k = next((s for p in rings[0] if (s := sites.state_of(*p)) >= 0), -1)
     return None if k < 0 else (x, y, sites.abbrs[k])
+
+
+def ramsar_sites(proj, district_of, abbrs) -> list[dict]:
+    """The Ramsar sites, largest first. `district_of(x, y, state)` → index or None."""
+    out = []
+    with RAMSAR.open(encoding="utf-8", newline="") as f:
+        for k, r in enumerate(csv.DictReader(f)):
+            if r["state"] not in abbrs:  # a part of India (the tests)
+                continue
+            x, y = proj(float(r["lon"]), float(r["lat"]))
+            out.append({"id": f"ramsar{k + 1}", "name": r["name"], "hi": r["hi"], "state": r["state"], "x": round(x, 1), "y": round(y, 1), "year": int(r["year"]),
+                        "area_km2": float(r["area_km2"]) if r["area_km2"] else None, "district": district_of(x, y, r["state"])})
+    return sorted(out, key=lambda r: -(r["area_km2"] or 0))
 
 
 def build() -> None:
@@ -130,9 +148,10 @@ def build() -> None:
             "animals": "Sightings since 2000 recorded in GBIF under CC0 or CC BY (not CC BY-NC), observations only, placed to "
                        f"within 10 km; pooled into {CELL_KM:g} km squares. An area lists an animal if at least one sighting "
                        "lies inside its outline. A missing record does not mean that an animal is absent.",
-            "zoos": "Zoos and safari parks, botanical gardens and named city parks of 5 hectares or more in OpenStreetMap."},
+            "zoos": "Zoos and safari parks, botanical gardens and named city parks of 5 hectares or more in OpenStreetMap.",
+            "ramsar": RAMSAR_RULE},
         "area_columns": AREA_COLUMNS, "areas": areas, "forest_columns": FOREST_COLUMNS, "forests": forests,
-        "animals": animals, "zoos": zoos})
+        "animals": animals, "zoos": zoos, "ramsar": ramsar_sites(proj, sites.district_of, sites.abbrs)})
 
 
 def check(web_dir: Path) -> list[tuple[str, str]]:
@@ -174,6 +193,9 @@ def check(web_dir: Path) -> list[tuple[str, str]]:
            and district_ok(z.get("district", -1), z["state"], w))]
     out.append(("FAIL", f"nature.json: {len(bad)} malformed zoos ({bad[:5]})") if bad
                else ("PASS", f"nature.json: {len(d.get('zoos') or [])} zoos, gardens and parks well formed"))
+    bad = [r.get("id") for r in d.get("ramsar") or [] if not (r.get("name") and r.get("hi") and r.get("state") in abbrs and on_map(r["x"], r["y"])
+           and (r["area_km2"] is None or r["area_km2"] > 0) and 1971 <= r["year"] <= 2100 and district_ok(r.get("district", -1), r["state"], w))]
+    out.append(("FAIL", f"nature.json: malformed Ramsar sites {bad[:5]}") if bad else ("PASS", f"nature.json: {len(d.get('ramsar') or [])} Ramsar sites well formed"))
     kinds = defaultdict(int)
     for r in d.get("areas") or []:
         kinds[r[2]] += 1

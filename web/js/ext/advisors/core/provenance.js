@@ -28,6 +28,12 @@ export function yearOf(field, row = null, gdpYear = null) {
   return YEAR[field.source] || "";
 }
 
+/** " (2023-24)" when this row's figure is of another year than the column's, else "". */
+export function otherYear(field, row, gdpYear) {
+  const y = field?.source === "rbi_gsdp" && gdpYear && row?.v?.[field.key] != null ? yearOf(field, row, gdpYear) : "";
+  return y && y !== gdpYear ? ` (${y})` : "";
+}
+
 const PARENT = "the figure of the district it was carved from";
 /** Why this value is an estimate or not the place's own figure, or null. */
 export function approxOf(field, row) {
@@ -44,6 +50,7 @@ export function approxOf(field, row) {
   return / ≈$/.test(field.label) ? "an estimate or projection" : null;
 }
 
+export { cell as csvCell };
 const cell = (v) => {
   let s = v == null ? "" : String(v);
   if (typeof v === "string" && /^[=+\-@\t]/.test(s)) s = `'${s}`; // a spreadsheet must not run a name as a formula

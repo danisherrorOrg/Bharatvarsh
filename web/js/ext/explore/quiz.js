@@ -1,16 +1,20 @@
 // A quiz: "Find Keralam". Ten places to find on a map without names; a click answers. After each answer the map shows the
 // right place, and how far off the click was.
 import { esc, int } from "../../format.js";
-import { icon } from "../../ui/icon.js";
 import { refocus } from "../../ui/infoPanel.js";
 import { pick, placeName } from "../../i18n/index.js";
 import { dailyQuestions, questions, judge, NEEDS } from "./quizModel.js";
+import { closeButton, frameBox, frameIndia, isTouch } from "./touch.js";
 
 const N = 10, BEST = "bharatvarsh.quizBest";
 const KINDS = [
+  { id: "rivers_easy", name: "Easy: the great rivers", text: "Ganga, Yamuna, Narmada and more; anywhere along the river counts" },
+  { id: "cities_easy", name: "Easy: the famous cities", text: "Delhi, Mumbai, Kolkata and more; within 120 km counts" },
   { id: "states", name: "States", text: "All 28 states and the larger territories" },
   { id: "cities", name: "Cities", text: "The 60 biggest; within 75 km counts" },
   { id: "rivers", name: "Rivers", text: "The longest; anywhere along the river counts" },
+  { id: "peaks", name: "Peaks", text: "The best-known ones; within 75 km counts" },
+  { id: "passes", name: "Mountain passes", text: "The best-known ones; within 75 km counts" },
   { id: "parks", name: "National parks", text: "The larger ones; within 75 km counts" },
   { id: "ports", name: "Major ports", text: "The 13 big harbours; within 75 km counts" },
   { id: "steel", name: "Steel plants", text: "Where India makes its steel; within 75 km counts" },
@@ -31,20 +35,53 @@ export function setup(app, { opened }) {
   el.setAttribute("aria-label", "Quiz");
   el.setAttribute("aria-live", "polite");
   document.body.appendChild(el);
-  let isOpen = false, game = null, before = null, missedNow = [];
-  const head = (t) => `<button type="button" class="icon-btn sc-close" data-close aria-label="Leave the quiz (Esc)">${icon("close", "✕", { size: 12 })}</button><div class="gd-kind">${t}</div>`;
+  let isOpen = false, game = null, before = null, missedNow = [], river = null; // river: the course of the river that is shown, a Path2D
+  const head = (t) => `${closeButton(["Leave the quiz", "प्रश्नोत्तरी छोड़ें"])}<div class="gd-kind">${t}</div>`;
+  /** The new heading takes the focus: what a screen reader reads next, and where the keys go on from. */
+  const toHeading = () => { const h = el.querySelector("h2"); h.tabIndex = -1; h.focus({ preventScroll: true }); };
+  // The search box finds any place at once: it is off while a question is open.
+  const box = document.getElementById("search-input");
+  let hint = null; // the box's own hint, while it is off
+  function lockSearch(on) {
+    if (!box || on === (hint != null)) return;
+    if (on) { hint = box.placeholder; app.search?.close?.(); }
+    box.disabled = on;
+    box.placeholder = on ? pick("Off: it would give the answer away", "बंद: जवाब पता चल जाएगा") : hint;
+    box.title = on ? pick("The search is off while a question is open", "सवाल के समय खोज बंद रहती है") : "";
+    if (!on) hint = null;
+  }
+  /** Show where a place is: its hexes, and for a river its line. */
+  function mark(q, color) {
+    app.setHighlight({ cells: new Set(q.cells), color, dimOthers: true });
+    river = null;
+    if (!q.lines) return;
+    const { grid, raw } = app.w, inIndia = ([x, y]) => { const c = grid.cellAt(x, y); return c >= 0 && raw.owner[c] >= 0; };
+    river = new Path2D();
+    for (const line of q.lines) line.forEach(([x, y], i) => (i && inIndia(line[i - 1]) && inIndia([x, y]) ? river.lineTo(x, y) : river.moveTo(x, y)));
+  }
+  const unmark = () => { river = null; app.setHighlight(null); };
+  app.registerOverlay({
+    id: "quiz-river", z: 41, space: "world",
+    draw(ctx, cam) {
+      if (!isOpen || !river) return;
+      ctx.lineCap = ctx.lineJoin = "round";
+      for (const [w, c] of [[7, "rgba(4,16,40,.85)"], [4, "#7fd4ff"]]) { ctx.lineWidth = w / cam.scale; ctx.strokeStyle = c; ctx.stroke(river); }
+    },
+  });
 
   function menu() {
     game = null;
-    app.setHighlight(null);
+    lockSearch(false);
+    unmark();
     const b = best();
     el.innerHTML = `${head(pick("Quiz", "प्रश्नोत्तरी"))}<h2>${pick("Find the place", "जगह खोजें")}</h2>
-      <p>${pick("The map loses its names, and you click where you think each place is.", "नक्शे से नाम हट जाते हैं; आपको जहां लगे कि वह जगह है, वहां क्लिक करें।")}</p>
+      <p>${isTouch() ? pick("The map loses its names, and you tap where you think each place is.", "नक्शे से नाम हट जाते हैं; आपको जहां लगे कि वह जगह है, वहां टैप करें।")
+        : pick("The map loses its names, and you click where you think each place is.", "नक्शे से नाम हट जाते हैं; आपको जहां लगे कि वह जगह है, वहां क्लिक करें।")}</p>
       <button type="button" class="wl-step" data-kind="daily"><span><b>${pick("Today's ten", "आज के दस")}</b><small>${pick("The same for everyone in India until midnight", "आधी रात तक भारत में सबके लिए वही सवाल")}</small></span>${
         daily() != null ? `<span class="qz-best">${pick("Today", "आज")} ${daily()}/${N}</span>` : ""}</button>
       ${KINDS.map((k) => `<button type="button" class="wl-step" data-kind="${k.id}"><span><b>${k.name}</b><small>${k.text}</small></span>${
         b[k.id] != null ? `<span class="qz-best">${pick("Best", "सर्वश्रेष्ठ")} ${b[k.id]}/${N}</span>` : ""}</button>`).join("")}`;
-    el.querySelector("[data-kind]").focus({ preventScroll: true });
+    toHeading();
   }
   async function start(kind) {
     if (NEEDS[kind] && !app.data[NEEDS[kind]]) el.querySelector("h2").textContent = pick("Loading…", "लोड हो रहा है…"); // the rivers are 5 MB
@@ -58,55 +95,65 @@ export function setup(app, { opened }) {
   function ask() {
     const q = game.list[game.i];
     game.answered = false;
-    app.setHighlight(null);
-    if (q.state == null) app.home(); // the last answer may have zoomed in: the next place can be anywhere
+    lockSearch(true);
+    unmark();
     if (q.state != null) {
       const cells = [];
       app.w.raw.owner.forEach((o, i) => { if (o === q.state) cells.push(i); });
       app.setHighlight({ cells: new Set(cells), dimOthers: true, color: "#ffe08a" });
-      const b = app.highlightBounds();
-      if (b) app.fitBounds(b.x0 - 20, b.y0 - 20, b.x1 + 20, b.y1 + 20);
     }
     const inState = q.state != null ? `<p>${pick("in", "राज्य:")} ${esc(placeName(app.w.raw.states[q.state].name))}</p>` : "";
     el.innerHTML = `${head(`${pick("Question", "प्रश्न")} ${game.i + 1} / ${game.list.length} · ${pick("Score", "अंक")} ${game.score}`)}
-      <h2>${pick("Find", "खोजें:")} ${title(q)}</h2>${inState}<p class="muted">${pick("Click it on the map. Drag and scroll to look closer.", "नक्शे पर क्लिक करें। पास से देखने के लिए खींचें और स्क्रॉल करें।")}</p>
+      <h2>${pick("Find", "खोजें:")} ${title(q)}</h2>${inState}<p class="muted">${isTouch() ? pick("Tap it on the map. Move and pinch to look closer.", "नक्शे पर टैप करें। पास से देखने के लिए खिसकाएं और दो उंगलियों से फैलाएं।")
+        : `${pick("Click it on the map. Drag and scroll to look closer.", "नक्शे पर क्लिक करें। पास से देखने के लिए खींचें और स्क्रॉल करें।")} ${pick("Keyboard: the arrows move the map, + and − zoom, Enter answers with the place under the cross.", "कीबोर्ड: तीर नक्शा खिसकाते हैं, + और − ज़ूम करते हैं, Enter निशान के नीचे की जगह को जवाब मानता है।")}`}</p><p class="qz-hint" role="alert"></p>
       <div class="sc-row"><button type="button" class="btn" data-skip>${pick("I don't know", "नहीं पता")}</button></div>`;
+    toHeading();
+    // The last answer may have zoomed in, and the next place can be anywhere. (After the text: a phone's map ends at the panel.)
+    const b = q.state != null && app.highlightBounds();
+    if (b) frameBox(app, el, [b.x0 - 20, b.y0 - 20, b.x1 + 20, b.y1 + 20]);
+    else frameIndia(app, el);
   }
   function answer(cell) {
     if (!game || game.answered) return;
     const q = game.list[game.i], r = cell == null ? { ok: false, km: null } : judge(app.w, q, cell);
-    if (cell != null && r.km == null) return; // the sea or another country: not an answer
+    if (cell != null && r.km == null) { // the sea or another country: not an answer
+      const says = el.querySelector(".qz-hint");
+      says.textContent = "";
+      setTimeout(() => { says.textContent = pick("That is outside India, try again.", "यह भारत के बाहर है, फिर कोशिश करें।"); }, 60);
+      return;
+    }
+    lockSearch(false);
     game.answered = true;
     if (r.ok) game.score++;
     else game.missed.push(q);
-    app.setHighlight({ cells: new Set(q.cells), color: r.ok ? "#8ff07c" : "#ff9a5a", dimOthers: true });
-    const b = app.highlightBounds();
-    if (b && !r.ok) app.fitBounds(b.x0 - 250, b.y0 - 250, b.x1 + 250, b.y1 + 250);
+    mark(q, r.ok ? "#8ff07c" : "#ff9a5a");
     const last = game.i + 1 === game.list.length;
     const off = r.km != null && !r.ok ? pick(`That was ${esc(r.clicked)}, about ${int(r.km)} km away.`, `वह ${esc(placeName(r.clicked))} था, लगभग ${int(r.km)} किमी दूर।`) : "";
     el.innerHTML = `${head(`${pick("Question", "प्रश्न")} ${game.i + 1} / ${game.list.length} · ${pick("Score", "अंक")} ${game.score}`)}
-      <h2 class="${r.ok ? "good" : "bad"}">${r.ok ? pick("Right!", "सही!") : pick("Not quite", "सही नहीं")}</h2>
-      <p>${r.ok ? pick(`That is ${title(q)}.`, `यही ${title(q)} है।`) : `${off} ${pick(`${title(q)} is outlined.`, `${title(q)} की सीमा दिखाई गई है।`)}`}</p>
+      <h2 class="${r.ok ? "good" : cell == null ? "" : "bad"}">${r.ok ? pick("Right!", "सही!") : cell == null ? pick("Here it is", "यह रही वह जगह") : pick("Not quite", "सही नहीं")}</h2>
+      <p>${r.ok ? pick(`That is ${title(q)}.`, `यही ${title(q)} है।`) : `${off} ${q.lines ? pick(`The blue line is the ${title(q)}.`, `नीली रेखा ${title(q)} है।`) : pick(`${title(q)} is outlined.`, `${title(q)} की सीमा दिखाई गई है।`)}`}</p>
       <div class="sc-row"><button type="button" class="btn" data-next>${last ? pick("See the score", "अंक देखें") : pick("Next", "आगे")}</button></div>`;
     el.querySelector("[data-next]").focus({ preventScroll: true });
+    const b = app.highlightBounds();
+    if (b && !r.ok) frameBox(app, el, [b.x0 - 250, b.y0 - 250, b.x1 + 250, b.y1 + 250]);
   }
   function finish() {
     const b = best(), { kind, score, list, missed } = game, record = score > (b[kind] ?? 0);
     if (kind === "daily" && daily() == null) try { localStorage.setItem(DAILY, JSON.stringify({ day: today(), score })); } catch { /* storage blocked */ }
     if (record) saveBest({ ...b, [kind]: score });
-    app.setHighlight(null);
-    app.home();
+    unmark();
     el.innerHTML = `${head(pick("Quiz", "प्रश्नोत्तरी"))}<h2>${score} / ${list.length}</h2><p>${record ? pick("Your best so far.", "अब तक का आपका सर्वश्रेष्ठ।") : `${pick("Your best is", "आपका सर्वश्रेष्ठ")} ${b[kind] ?? 0} / ${list.length}.`}</p>
       ${missed.length ? `<p><b>${pick("Look at the ones you missed:", "जो छूट गए, उन्हें देखें:")}</b></p><div class="qz-missed">${missed.map((q, i) => `<button type="button" class="chip" data-missed="${i}">${title(q)}</button>`).join("")}</div>` : `<p>${pick("All of them right!", "सब सही!")}</p>`}
       <div class="sc-row"><button type="button" class="btn" data-kind="${kind}">${pick("Play again", "फिर खेलें")}</button><button type="button" class="btn" data-menu>${pick("Another quiz", "दूसरी प्रश्नोत्तरी")}</button></div>`;
     game = null;
     missedNow = missed;
-    el.querySelector("[data-kind]").focus({ preventScroll: true });
+    toHeading();
+    frameIndia(app, el);
   }
   function lookAt(q) {
-    app.setHighlight({ cells: new Set(q.cells), color: "#ffcf4d", dimOthers: true });
+    mark(q, "#ffcf4d");
     const b = app.highlightBounds();
-    if (b) app.fitBounds(b.x0 - 200, b.y0 - 200, b.x1 + 200, b.y1 + 200);
+    if (b) frameBox(app, el, [b.x0 - 200, b.y0 - 200, b.x1 + 200, b.y1 + 200]);
   }
   el.addEventListener("click", (e) => {
     const b = e.target.closest("button");
@@ -117,6 +164,26 @@ export function setup(app, { opened }) {
     else if (b.dataset.missed) { lookAt(missedNow[+b.dataset.missed]); el.querySelectorAll("[data-missed]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); }
     else if ("skip" in b.dataset) answer(null);
     else if ("next" in b.dataset) { if (++game.i < game.list.length) ask(); else finish(); }
+  });
+  // The keyboard plays from the panel: the arrows already move the map, and Enter answers with what is under the cross.
+  const middle = () => { const a = app.visibleArea(); return [(a.x0 + a.x1) / 2, (a.y0 + (app.isMobile() ? el.getBoundingClientRect().top : a.y1)) / 2]; };
+  let keys = false; // the cross shows once a key has been used, until the mouse or a finger is
+  const asking = () => isOpen && game && !game.answered;
+  document.addEventListener("keydown", (e) => {
+    if (!asking() || !(el.contains(document.activeElement) || document.activeElement === document.body)) return;
+    if (/^Arrow|^[+=\-_]$|^Tab$/.test(e.key) && !keys) { keys = true; app.requestDraw(); }
+    if (e.key === "Enter" && !e.target.closest?.("button")) { e.preventDefault(); keys = true; answer(app.cellAt(...middle())); }
+  });
+  document.addEventListener("pointerdown", () => { if (keys) { keys = false; app.requestDraw(); } });
+  app.registerOverlay({
+    id: "quiz-cross", z: 120, space: "screen",
+    draw(ctx) {
+      if (!keys || !asking()) return;
+      const [x, y] = middle();
+      ctx.beginPath();
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { ctx.moveTo(x + dx * 5, y + dy * 5); ctx.lineTo(x + dx * 16, y + dy * 16); }
+      for (const [w, c] of [[5, "rgba(0,0,0,.8)"], [2, "#fff"]]) { ctx.lineWidth = w; ctx.strokeStyle = c; ctx.stroke(); }
+    },
   });
   // Every click on the map is an answer (or nothing): no panel, card or City View opens during the quiz.
   const onClick = (ev) => { if (game) answer(ev.cell); };
@@ -140,11 +207,12 @@ export function setup(app, { opened }) {
     if (!isOpen) return;
     isOpen = false;
     game = null;
+    lockSearch(false);
     if (el.contains(document.activeElement)) refocus(document.getElementById("btn-explore"));
     el.hidden = true;
     app.state.quiet = false;
     app.state.onClick = null;
-    app.setHighlight(null);
+    unmark();
     app.setClean(before.clean);
     if (before.lens) app.setLens(before.lens);
     document.body.classList.remove("guide-on", "quiz-on");

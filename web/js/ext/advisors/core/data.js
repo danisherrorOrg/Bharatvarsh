@@ -374,10 +374,11 @@ function extendDistricts(data, d) {
 
 // Citizens: a few telling shares of each Census row (the City View draws the whole mix as person icons).
 const CZ = [
-  ["workforce", "maker", "Industry workers"], ["workforce", "trader", "Trade workers"], ["workforce", "office", "IT & finance workers"],
-  ["workforce", "official", "Government workers"], ["workforce", "teacher", "Education & health workers"], ["workforce", "farmer", "Farm workers"],
+  // "share of workers": the counts of the same workers are columns of their own (y_production, y_science …)
+  ["workforce", "maker", "Industry, share of workers"], ["workforce", "trader", "Trade, share of workers"], ["workforce", "office", "IT & finance, share of workers"],
+  ["workforce", "official", "Government, share of workers"], ["workforce", "teacher", "Education & health, share of workers"], ["workforce", "farmer", "Farming, share of workers"],
   ["age", "child", "Children (under 15)"], ["age", "young", "Young adults (15–29)"], ["age", "elder", "60 and older"],
-  ["education", "no_schooling", "Cannot read and write (25+)"], ["education", "graduate", "Graduates (25+)"],
+  ["education", "no_schooling", "Cannot read and write (25+)"], // graduates: cz_degree below
 ];
 function extendCitizens(data, cz) {
   const { cities } = data.levels;

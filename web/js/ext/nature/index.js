@@ -11,7 +11,7 @@ import { LABEL_FONT } from "../../world.js";
 import { PRIO, weight } from "../../render/labels.js";
 import { lazyData } from "../lazy.js";
 import { areaText } from "../waters/index.js";
-import { lang, placeName } from "../../i18n/index.js";
+import { lang, placeName, placeOf } from "../../i18n/index.js";
 import { HOMES, seenText } from "./homes.js";
 import { createNature, AREA_KIND, ZOO_KIND } from "./model.js";
 
@@ -66,7 +66,7 @@ function drawSign(ctx, text, x, y, size) {
 }
 
 function areaTip(a, stateName) {
-  const lines = [`<b>${esc(a.name)}</b> ${muted(esc(AREA_KIND[a.kind] || "Protected area"))}`];
+  const lines = [`<b>${esc(placeOf(a.id, a.name))}</b> ${muted(esc(AREA_KIND[a.kind] || "Protected area"))}`];
   lines.push(`${areaText(a.area)} as mapped${stateName ? ` · ${esc(stateName)}` : ""}`);
   if (a.animals.length) {
     lines.push(muted("Seen here:"));
@@ -81,7 +81,7 @@ function areaTip(a, stateName) {
 function zooTip(z, stateName) {
   const kind = ZOO_KIND[z.kind] || "Zoo";
   const sub = z.zoo && !["yes", "safari_park"].includes(z.zoo) ? ` (${esc(z.zoo.replace(/_/g, " "))})` : "";
-  const lines = [`<b>${esc(z.name)}</b> ${muted(esc(kind) + sub)}`];
+  const lines = [`<b>${esc(placeOf(z.id, z.name))}</b> ${muted(esc(kind) + sub)}`];
   if (z.area_km2 != null) lines.push(areaText(z.area_km2));
   if (stateName) lines.push(esc(stateName));
   lines.push(muted("© OpenStreetMap contributors"));
@@ -125,7 +125,7 @@ export function makeNatureLayers(m, on, animal = () => null, stateName = () => "
         if (wide < 70) break;
         const [x, y] = o.toScreen(f.x, f.y);
         if (x < -100 || y < -20 || x > W + 100 || y > H + 20 || ctx.measureText(f.name).width + 6 > wide * 1.6) continue;
-        o.labels.add({ text: f.name, x, y, size: 11, font: ctx.font, fill: "#dff0c8", stroke: "rgba(10,36,16,.75)", prio: PRIO.FOREST + weight(f.area, 2000) });
+        o.labels.add({ text: f.name, said: placeOf(f.id, f.name), x, y, size: 11, font: ctx.font, fill: "#dff0c8", stroke: "rgba(10,36,16,.75)", prio: PRIO.FOREST + weight(f.area, 2000) });
       }
     },
   };
@@ -165,7 +165,7 @@ export function makeNatureLayers(m, on, animal = () => null, stateName = () => "
         if (wide < 60) break;
         const [x, y] = o.toScreen(a.x, a.y);
         if (x < -120 || y < -20 || x > W + 120 || y > H + 20 || ctx.measureText(a.name).width + 8 > wide * 2) continue;
-        o.labels.add({ text: a.name, x, y: y - (on.wildlife && a.animals.length ? 18 : 0), size: 12, font: ctx.font,
+        o.labels.add({ text: a.name, said: placeOf(a.id, a.name), x, y: y - (on.wildlife && a.animals.length ? 18 : 0), size: 12, font: ctx.font,
           fill: "#e8f6d4", stroke: "rgba(14,40,16,.8)", prio: PRIO.AREA + weight(a.area, 5000) });
       }
     },
@@ -234,7 +234,7 @@ export function makeNatureLayers(m, on, animal = () => null, stateName = () => "
       ctx.globalAlpha = 1;
       if (o.Rpx < 24 || o.lens) return;
       for (const [z, x, y] of named) {
-        o.labels.add({ text: z.name, x, y: y + size * 0.7 + 7, size: 11, font: `600 11px ${LABEL_FONT}`,
+        o.labels.add({ text: z.name, said: placeOf(z.id, z.name), x, y: y + size * 0.7 + 7, size: 11, font: `600 11px ${LABEL_FONT}`,
           fill: "#fff3d6", stroke: "rgba(25,18,10,.75)", prio: PRIO.ZOO + (z.kind === "park" ? 0 : 5) });
       }
     },
@@ -285,8 +285,10 @@ export function install(app) {
     app.requestDraw();
     if (!a) return;
     app.ui.setMapToggle("protected", true);
-    app.ui.toast?.(lang() === "hi" ? `${a.sign} ${placeName(a.name)}: ${int(a.records)} रिकॉर्ड, ${a.areas ? `${int(a.areas)} संरक्षित क्षेत्रों में देखा गया` : "किसी संरक्षित क्षेत्र के भीतर नहीं"}। Esc से हटाएं।`
-      : `${a.sign} ${a.name}: ${int(a.records)} record${a.records === 1 ? "" : "s"}, ${a.areas ? seenText(a.areas) : "none inside a mapped park"}.${a.areas ? "" : ` It is best known from ${HOMES[a.id]?.slice(0, 2).join(" and ") || "other places"}.`} Esc clears it.`);
+    const touch = matchMedia("(pointer: coarse)").matches;
+    const end = lang() === "hi" ? (touch ? " हटाने के लिए नक्शे पर टैप करें।" : " Esc से हटाएं।") : touch ? " Tap the map to clear it." : " Esc clears it.";
+    app.ui.toast?.(lang() === "hi" ? `${a.sign} ${placeName(a.name)}: ${int(a.records)} रिकॉर्ड, ${a.areas ? `${int(a.areas)} संरक्षित क्षेत्रों में देखा गया` : "किसी संरक्षित क्षेत्र के भीतर नहीं"}।${end}`
+      : `${a.sign} ${a.name}: ${int(a.records)} record${a.records === 1 ? "" : "s"}, ${a.areas ? seenText(a.areas) : "none inside a mapped park"}.${a.areas ? "" : ` It is best known from ${HOMES[a.id]?.slice(0, 2).join(" and ") || "other places"}.`}${end}`);
     if (fly) {
       const xs = a.cells.map((c) => c[0]), ys = a.cells.map((c) => c[1]), pad = 30;
       app.fitBounds(Math.min(...xs) - pad, Math.min(...ys) - pad, Math.max(...xs) + pad, Math.max(...ys) + pad);
@@ -295,6 +297,11 @@ export function install(app) {
   app.hash.register("animal", {
     get: () => picked?.id || null,
     set: (v) => { if (model) pick(v, { fly: false }); else { pending = v; if (v) load(); } },
+  });
+  app.on("mapclick", () => { // a touch screen has no Esc
+    if (!picked || app.siteCard?.isOpen || !matchMedia("(pointer: coarse)").matches) return false;
+    pick(null);
+    return true;
   });
   app.on("escape", () => {
     if (!picked) return false;
@@ -310,11 +317,11 @@ export function install(app) {
       if (on.areas) {
         for (const a of model.areasAt(x, y).slice(0, 2)) {
           const animals = on.wildlife && a.animals.length ? ` ${signs(a.animals, 6)}` : "";
-          lines.push(`<b>${esc(a.name)}</b> ${muted(`${esc(AREA_KIND[a.kind] || "Protected area")} · ${areaText(a.area)}`)}${animals}`);
+          lines.push(`<b>${esc(placeOf(a.id, a.name))}</b> ${muted(`${esc(AREA_KIND[a.kind] || "Protected area")} · ${areaText(a.area)}`)}${animals}`);
         }
       }
       const f = on.forests ? model.forestAt(x, y) : null;
-      if (f) lines.push(`<b>${esc(f.name)}</b> ${muted(`${f.reserved ? "Reserved or protected forest" : "Forest"} · ${areaText(f.area)}`)}`);
+      if (f) lines.push(`<b>${esc(placeOf(f.id, f.name))}</b> ${muted(`${f.reserved ? "Reserved or protected forest" : "Forest"} · ${areaText(f.area)}`)}`);
       return lines.join("<br>");
     },
   });

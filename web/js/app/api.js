@@ -12,6 +12,7 @@ import { parseHash, formatHash } from "./urlstate.js";
 import { icon } from "../ui/icon.js";
 import { hasIcon } from "../icons.js";
 import { esc } from "../format.js";
+import { pick } from "../i18n/index.js";
 
 // --- events ------------------------------------------------------------------------------------------------------
 
@@ -105,7 +106,9 @@ export function createHashState(opts) {
     if (!force && opts.busy?.()) return schedule(); // wait for the camera to settle
     const core = opts.read();
     const ex = readExtras();
-    const hash = format(core, ex);
+    // A key whose extension has not loaded yet stays in the address: a reload must not lose the comparison it names.
+    const waiting = [...params(location.hash)].filter(([k, v]) => v && !CORE_KEYS.has(k) && !extras.has(k));
+    const hash = format(core, [...ex, ...waiting]);
     if (hash === location.hash || (!hash && !location.hash)) {
       lastWritten = location.hash;
       return;
@@ -267,6 +270,12 @@ export function createModes(app) {
   };
 }
 
+// The word under a top-bar icon on a phone, which has no room for the whole label (style.css, [data-short]).
+const SHORT = { "btn-advisors": ["Advisors", "सलाह"], "btn-states": ["States", "राज्य"], "btn-explore": ["Explore", "खोजबीन"], "btn-share": ["Share", "साझा"], "btn-help": ["Help", "मदद"], "btn-pedia": ["Almanac", "कोश"] };
+export function shortLabel(b) {
+  if (b && SHORT[b.id]) b.dataset.short = pick(...SHORT[b.id]);
+}
+
 // --- UI hosts ----------------------------------------------------------------------------------------------------
 
 /**
@@ -353,6 +362,7 @@ export function createUi(app, { toast, onLayout }) {
     // Extension buttons go before the built-in ones (Share, Help, Almanac), in the order they were added.
     const firstBuiltIn = host.querySelector("#btn-lang") || host.firstChild;
     host.insertBefore(b, firstBuiltIn);
+    shortLabel(b);
     return b;
   }
 
@@ -498,6 +508,7 @@ export function createMapToggles({ dock, after, area, hash, onChange }) {
     if (pop.hidden) return;
     const at = document.activeElement?.closest?.("#map-layers-pop [data-toggle], #map-layers-pop [data-preset]");
     const back = at && (at.dataset.toggle ? `[data-toggle="${at.dataset.toggle}"]` : `[data-preset="${at.dataset.preset}"]`);
+    const hadOff = !!document.activeElement?.closest?.("#map-layers-pop [data-off]");
     const row = (t) => {
       const on = isOn(t);
       return `<button type="button" class="ml-row${on ? " on" : ""}" role="menuitemcheckbox" aria-checked="${on}" data-toggle="${esc(t.id)}"
@@ -513,6 +524,7 @@ export function createMapToggles({ dock, after, area, hash, onChange }) {
       }).join("")}</div>
       <div class="ml-body">${sections.map(([name, ts]) => `<section role="group" aria-label="${esc(name)}"><h4>${esc(name)}</h4>${ts.map(row).join("")}</section>`).join("")}</div>`;
     if (back) pop.querySelector(back)?.focus();
+    else if (hadOff) pop.querySelector("[data-off]:not([disabled]), [data-preset], [data-toggle]")?.focus(); // "Turn all off" is spent
   }
   const isPreset = (ids) => [...toggles.values()].every((t) => isOn(t) === ids.includes(t.id));
   function only(ids) {
@@ -539,7 +551,7 @@ export function createMapToggles({ dock, after, area, hash, onChange }) {
     pop.hidden = true;
     legend(false);
     btn.setAttribute("aria-expanded", "false");
-    if (restore) (restoreFocus && document.contains(restoreFocus) ? restoreFocus : btn).focus();
+    if (restore) (restoreFocus && restoreFocus !== document.body && document.contains(restoreFocus) ? restoreFocus : btn).focus();
     return true;
   }
 

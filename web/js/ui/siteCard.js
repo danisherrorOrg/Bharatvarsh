@@ -6,6 +6,7 @@
 //   id, x, y        its id in the layer and its place (map km)
 //   district        the district the place itself lies in (index into world.json counties), worked out by the pipeline
 //   wikidata        its Wikidata item (Q…); wikipedia: true when the English Wikipedia has an article on it
+//   ring            its ring or line on the map (app/regionCards.js draws it): no pin then
 //   links           [{label, url}]; actions [{label, icon, run()}]; city: the id of a census city it stands for
 // The text is the layer's own tooltip.
 import { esc } from "../format.js";
@@ -13,6 +14,7 @@ import { icon } from "./icon.js";
 import { refocus } from "./infoPanel.js";
 import { pickPlace } from "../app/searchIndex.js";
 import { fillNear } from "./nearHtml.js";
+import { installRegions } from "../app/regionCards.js";
 
 // Wikidata's own redirect from an item to its article: https://www.wikidata.org/wiki/Special:GoToLinkedPage
 const wikipediaUrl = (q) => `https://www.wikidata.org/wiki/Special:GoToLinkedPage/enwiki/${q}`;
@@ -26,13 +28,14 @@ export function initSiteCard(app, { visibleArea, flyTo, openDistrict, near, maps
   el.setAttribute("role", "region");
   document.body.appendChild(el);
   el.addEventListener("scroll", () => el.classList.toggle("scrolled", el.scrollTop > 24), { passive: true });
-  let open = null; // {layer, item, info}
+  let open = null; // {layer, item, info, name, src: the layer itself}
+  const regions = installRegions(app);
   let restore = null;
 
   app.registerOverlay({
     id: "site-ring", z: 60, space: "screen",
     draw(ctx, cam) {
-      if (!open) return;
+      if (!open || open.info.ring) return;
       const [x, y] = cam.toScreen(open.info.x, open.info.y);
       // A pin with its tip on the place: the place's own mark and name stay readable beside and under it.
       ctx.translate(x, y - 5);
@@ -90,12 +93,12 @@ export function initSiteCard(app, { visibleArea, flyTo, openDistrict, near, maps
     } });
     if (cite) actions.push({ label: "Cite this", icon: "pedia", run: () => cite() });
     const place = openDistrict.at(info.x, info.y, info.district);
-    if (place) actions.push({ label: place.label, icon: "hills", run: place.open });
+    if (place) actions.push({ label: place.label.replace(/ District district$/, " District"), icon: "hills", run: place.open });
     // The tooltip's hint to click says nothing once the card is open.
     const text = html.replace(/<br>\s*<span class="muted">Click [^<]*<\/span>/g, "");
     if (!open) restore = document.activeElement;
-    open = { layer: layer.id, item, info, name: "" };
-    el.innerHTML = `<div class="cp-bar"><span class="cp-bar-name" aria-hidden="true"></span><button type="button" class="icon-btn sc-close" aria-label="Close the card (Esc)">${icon("close", "✕", { size: 12 })}</button></div>
+    open = { layer: layer.id, item, info, name: "", src: layer };
+    el.innerHTML = `<div class="cp-bar"><span class="cp-bar-name" aria-hidden="true"></span><button type="button" class="icon-btn sc-close" aria-label="${matchMedia("(pointer: coarse)").matches ? "Close the card" : "Close the card (Esc)"}">${icon("close", "✕", { size: 12 })}</button></div>
       <div class="sc-text">${text}</div>
       <div class="sc-row">${actions.map((a, k) => `<button type="button" class="btn sc-btn" data-a="${k}">${icon(a.icon, "•", { size: 14 })}${esc(a.label)}</button>`).join("")}
         ${links.map(link).join("")}</div><div class="sc-near" hidden></div>`;
@@ -110,10 +113,11 @@ export function initSiteCard(app, { visibleArea, flyTo, openDistrict, near, maps
     el.hidden = false;
     document.body.classList.add("site-open");
     if (focus) el.querySelector(".sc-close").focus({ preventScroll: true });
+    app.emit("site", name); // read out by name (main.js)
     // Keep the place clear of the card and of the panels.
     const [sx, sy] = app.cam.toScreen(info.x, info.y), a = visibleArea(), r = el.getBoundingClientRect();
     const under = sx > r.left - 24 && sx < r.right + 24 && sy > r.top - 24 && sy < r.bottom + 24;
-    if (!app.cam.flight && (under || sx < a.x0 + 20 || sx > a.x1 - 20 || sy < a.y0 + 20 || sy > a.y1 - 20)) flyTo(info.x, info.y);
+    if (!info.ring && !app.cam.flight && (under || sx < a.x0 + 20 || sx > a.x1 - 20 || sy < a.y0 + 20 || sy > a.y1 - 20)) flyTo(info.x, info.y);
     app.hash.update();
     app.requestDraw();
     return true;
@@ -163,6 +167,15 @@ export function initSiteCard(app, { visibleArea, flyTo, openDistrict, near, maps
       if (fly) flyTo(item.x, item.y);
       return show(resourceLayer, item, { focus });
     }
+    if (regions[layerId]) {
+      const [file, sw] = { ranges: ["mountains", "mountains"], ramsar: ["nature", "protected"] }[layerId] || [];
+      if (file) await (app.lazy?.has(file) ? app.ensure(file) : app.loadData(file));
+      const item = regions[layerId].find(id), info = item && regions[layerId].card(item);
+      if (!item) return false;
+      if (sw) app.ui.setMapToggle(sw, true);
+      if (fly) app.fitBounds(...grown(info.box), { maxScale: 5 });
+      return show(regions[layerId], item, { focus });
+    }
     const home = HOME[layerId];
     if (!home) return false;
     if (home[1]) await (app.lazy?.has(home[1]) ? app.ensure(home[1]) : app.loadData(home[1]));
@@ -180,6 +193,9 @@ export function initSiteCard(app, { visibleArea, flyTo, openDistrict, near, maps
     return show(layer, item, { focus });
   }
 
+  // A box with some room round it, and never the whole sea beside it.
+  const grown = ([x0, y0, x1, y1]) => { const p = Math.max(8, (x1 - x0) * 0.17, (y1 - y0) * 0.17); return [x0 - p, y0 - p, x1 + p, y1 + p]; };
+
   let pending = null;
   app.hash.register("site", {
     get: () => (open ? `${open.layer}:${open.info.id}` : pending),
@@ -192,6 +208,7 @@ export function initSiteCard(app, { visibleArea, flyTo, openDistrict, near, maps
     },
   });
   app.on("layer", (name) => { // the list of peaks with a 3D view arrives after the peaks
+    if (name === "names" && open) return show(open.src, open.item); // in Hindi: the names came after the card
     if (name === "terrain3d" && open?.layer === "peaks") show(app.staticLayers().find((l) => l.id === "peaks"), open.item);
     if (name === "nature" && open?.layer === "wonders") show(app.staticLayers().find((l) => l.id === "wonders"), open.item); // now with its animals
   });

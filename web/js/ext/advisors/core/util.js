@@ -1,4 +1,9 @@
 // Small shared helpers for the advisor kit: numbers, scales, colour ramps, DOM.
+import { HI_NAMES } from "../../../i18n/names.hi.js";
+import { drawn } from "../../../i18n/index.js";
+import { hindiAliasOf } from "../../../app/aliases.js";
+import { norm } from "../../../app/search.js";
+
 export { esc } from "../../../format.js";
 
 export const fin = Number.isFinite;
@@ -198,12 +203,32 @@ export const setStates = (list) => { stateNames = new Map((list || []).map((s) =
 export const stateList = () => [...stateNames].map(([abbr, name]) => ({ abbr, name })).sort((a, b) => a.name.localeCompare(b.name));
 export const stateName = (abbr) => stateNames.get(abbr) || abbr;
 
+
+// The Hindi names of the districts, cities and sites, for the tables' search boxes: names_hi.json, asked for the first time
+// somebody types Hindi. Until it is there (and for states), i18n/names.hi.js alone.
+let hindi = null, hindiLoad = null, hindiAsked = false;
+const waiting = new Set();
+/** load() → promise of a function row → its Hindi names. */
+export const setHindiNames = (load) => { hindiLoad = load; };
+/** row → its Hindi names as text; `again` runs once the file is in. */
+export function hindiNamesOf(again) {
+  if (!hindi && hindiLoad) {
+    waiting.add(again);
+    if (!hindiAsked) {
+      hindiAsked = true;
+      hindiLoad().then((f) => { hindi = f; for (const w of waiting) w(); waiting.clear(); }).catch(() => { hindiAsked = false; });
+    }
+  }
+  return (r) => [r.name, r.type && r.state && stateName(r.state)].filter(Boolean).map((n) => `${HI_NAMES[n] || ""} ${hindiAliasOf(n)} ${drawn(n)}`).join(" ") + ` ${hindi?.(r) || ""}`;
+}
+
 /** The codes of the states a text means: a code exactly ("rj"), else every state whose name starts with it or has a
  *  word that does ("bihar", "pradesh"). An empty list: the text is no state. */
 export function statesMatching(text) {
   const q = String(text || "").trim().toLowerCase();
   if (!q) return [];
   if (stateNames.has(q.toUpperCase())) return [q.toUpperCase()];
+  if (/[\u0900-\u097f]/.test(q)) return norm(q).length < 2 ? [] : [...stateNames].filter(([, n]) => ` ${norm(`${HI_NAMES[n] || ""} ${hindiAliasOf(n)}`)}`.includes(` ${norm(q)}`)).map(([a]) => a);
   if (q.length < 3) return [];
   return [...stateNames].filter(([, n]) => n.toLowerCase().startsWith(q) || n.toLowerCase().includes(` ${q}`)).map(([a]) => a);
 }

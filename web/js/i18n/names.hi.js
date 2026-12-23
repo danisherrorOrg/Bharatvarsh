@@ -38,7 +38,7 @@ export const HI_NAMES = {
   Katihar: "कटिहार", Roorkee: "रुड़की", Rewa: "रीवा", Bulandshahr: "बुलंदशहर",
 
   "New Delhi": "नई दिल्ली", Gandhinagar: "गांधीनगर", Shimla: "शिमला", Gangtok: "गंगटोक", Kohima: "कोहिमा", Itanagar: "ईटानगर", Dispur: "दिसपुर",
-  Panaji: "पणजी", Leh: "लेह", Kargil: "कारगिल", Dharamshala: "धर्मशाला", Amaravati: "अमरावती", "Port Blair": "पोर्ट ब्लेयर", Kavaratti: "कवरत्ती",
+  Panaji: "पणजी", Leh: "लेह", Kargil: "कारगिल", Dharamshala: "धर्मशाला", Amaravati: "अमरावती", "Sri Vijaya Puram": "श्री विजयपुरम", Kavaratti: "कवरत्ती",
   Daman: "दमन", Gairsain: "गैरसैंण",
 
   "Taj Mahal": "ताजमहल", "Harmandir Sahib": "स्वर्ण मंदिर", "Red Fort": "लाल किला", "Qutb Minar and its Monuments, Delhi": "कुतुब मीनार",

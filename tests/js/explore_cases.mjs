@@ -1,8 +1,11 @@
 // The stories, the quiz, the Hindi texts and the city landmarks, for tests/test_explore_js.py.
 import { readFileSync } from "node:fs";
 import { STORIES, helpers } from "../../web/js/ext/explore/stories.js";
-import { outlineMap } from "../../web/js/ext/explore/printModel.js";
-import { dailyQuestions, judge, NEEDS, questions } from "../../web/js/ext/explore/quizModel.js";
+import { FACTS, STATUS } from "../../web/js/ext/explore/animalFacts.js";
+import { bars, compareCsv, findPlaces, known as knownRefs } from "../../web/js/ext/explore/compareModel.js";
+import { citySources, districtSources, stateSources } from "../../web/js/app/cite.js";
+import { outlineMap, printable, riverMap } from "../../web/js/ext/explore/printModel.js";
+import { bigRivers, dailyQuestions, EASY, judge, NEEDS, questions } from "../../web/js/ext/explore/quizModel.js";
 import { toHindi } from "../../web/js/i18n/index.js";
 import { HI_NAMES } from "../../web/js/i18n/names.hi.js";
 import { UI_HI } from "../../web/js/i18n/ui.hi.js";
@@ -33,7 +36,7 @@ for (const s of STORIES) for (const st of s.steps) {
 
 // Every question of a kind can be answered right by clicking the place, and wrong by clicking the sea.
 const sea = raw.owner.findIndex((o) => o < 0), quiz = {};
-for (const kind of ["states", "districts", "cities", "rivers", "parks", "ports", "steel"]) {
+for (const kind of ["rivers_easy", "cities_easy", "states", "districts", "cities", "rivers", "peaks", "passes", "parks", "ports", "steel"]) {
   const file = NEEDS[kind] ? read(NEEDS[kind]) : null;
   const all = questions(w, cities, kind, 1e4, () => 0.5, file);
   quiz[kind] = {
@@ -55,9 +58,35 @@ const drawn = LANDMARKS.map((id) => drawLandmark(g, id, 0, 0, 20, { detail: 2 })
 const withArt = cities.filter((c) => landmarkOf(c));
 
 const outline = outlineMap(w);
+// A state's own page, with the rivers: every district once, and every river's number on that state's land.
+const rj = raw.states.findIndex((s) => s.name === "Rajasthan"), page = outlineMap(w, rj);
+const water = riverMap(bigRivers(read("waters")), (x, y) => raw.owner[w.grid.cellAt(x, y)] === rj, { taken: page.places, gap: 60, min: 40 });
+
+// Compare: a name of both a city and a district, the bars, the refs of a link, the CSV.
+const place = (id, kind, rank, pop, ...names) => ({ id, kind, rank, pop, names, n: names.map((x) => ` ${x}`).join("") });
+const pool = [place("city", "c", 1, 1, "vidisha"), place("district", "d", 2, 9, "vidisha"), place("other", "d", 2, 99, "east vidisha")];
+const pct = { format: "pct", source: "census2011_pca" }, gsdp = { format: "inr", source: "rbi_gsdp" }, C = { level: "cities" }, S = { level: "states" };
+const compare = {
+  find: ["c", "d", null].map((k) => findPlaces(pool, "vidisha", k).map((p) => p.id)), none: findPlaces(pool, ""),
+  bars: [bars(pct, [10, 20, null, 5], [C, C, C, C]), bars(gsdp, [10, 20], [S, S]), bars(gsdp, [10, 20], [S, C]), bars(gsdp, [10, 20, 40], [S, C, S]), bars(pct, [10, null], [C, C])],
+  refs: knownRefs(["a", "b", "a", "x", "c", "d", "e"], (r) => r !== "x"),
+  csv: compareCsv([{ group: "People", label: "Growth, total", unit: "%", source: "Census", cells: [{ value: 0, year: "2011", why: "" }, { value: null, year: "2011", why: "" }] }], ["Delhi", "Pune"]),
+};
+const counties = read("counties"), at = Object.fromEntries((counties.columns || []).map((c, i) => [c, i]));
+const drow = (counties.counties || counties.districts || counties.rows || []).find((d) => (Array.isArray(d) ? d[at.name] : d.name) === "Patna");
+const patna = Array.isArray(drow) ? Object.fromEntries(Object.entries(at).map(([k, i]) => [k, drow[i]])) : drow;
+const cited = { state: stateSources(states.find((s) => s.name === "Bihar")), district: patna ? districtSources(patna, counties.fields) : null, city: citySources(cities.find((c) => c.name === "Patna")), empty: citySources({}) };
+const sourceIds = new Set(read("sources").map((s) => s.id));
 console.log(JSON.stringify({
   print: { names: outline.places.length, numbered: outline.places.filter((p) => p.number != null).length, closed: (outline.outline.match(/M/g) || []).length > 300,
     onLand: outline.places.every((p) => raw.owner[w.grid.cellAt(p.x, p.y)] >= 0), noNaN: !/NaN|undefined/.test(outline.outline + outline.borders + outline.box) },
+  statePage: { districts: page.places.length, left: page.left, all: raw.counties.filter((c) => c.state === raw.states[rj].code).length, numbered: page.places.every((p, i) => p.number === i + 1),
+    rivers: water.marks.map((m) => m.name), onLand: water.marks.every((m) => raw.owner[w.grid.cellAt(m.x, m.y)] === rj), printable: printable(w).length },
+  compare, cited, notASource: Object.values(cited).flat().filter((id) => !sourceIds.has(id)),
+  easyMissing: [["rivers_easy", bigRivers(read("waters"))], ["cities_easy", cities], ["peaks", read("mountains").peaks], ["passes", read("mountains").passes]]
+    .flatMap(([k, list]) => EASY[k].filter((n) => !list.some((x) => x.name === n))),
+  animals: { noFacts: read("nature").animals.map((a) => a.id).filter((id) => !FACTS[id]), bad: Object.entries(FACTS).filter(([, f]) => !f.wiki || !STATUS[f.iucn] || f.fact.length !== 2 || !/[\u0900-\u097F]/.test(f.fact[1])).map(([id]) => id) },
+  when: STORIES.filter((s) => s.when).map((s) => s.id), whenBad: STORIES.filter((s) => s.when && (s.when.length !== 2 || !/[\u0900-\u097F]/.test(s.when[1]))).map((s) => s.id),
   bad, steps: STORIES.map((s) => s.steps.length), quiz, miss: { ok: miss.ok, far: miss.km > 1500, clicked: miss.clicked },
   daily: ["2026-12-23", "2026-12-23", "2026-12-24"].map((d) => dailyQuestions(w, cities, 10, d).map((q) => `${q.kind}:${q.name}`)),
   strange: Object.keys(HI_NAMES).filter((n) => !known.has(n)), statesWithout: states.filter((s) => !HI_NAMES[s.name]).map((s) => s.name),

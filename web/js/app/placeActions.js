@@ -1,8 +1,8 @@
 // What a panel can do with its place: what is there and near it, rank its districts, a page to print, a citation.
 import { openBrief } from "../ui/brief.js";
-import { districtFacts, stateFacts } from "../ui/facts.js";
+import { districtFacts, peersOf, stateFacts } from "../ui/facts.js";
 import { inDistrict, nearby } from "./around.js";
-import { citation } from "./cite.js";
+import { citation, citySources, districtSources, stateSources } from "./cite.js";
 import { entriesFrom } from "./searchIndex.js";
 import { copyText } from "./share.js";
 
@@ -48,12 +48,23 @@ export function createPlaceActions({ app, w, state, states, nation, resources, f
       const d = districtRow(k), c = w.raw.counties[k];
       const [places] = await Promise.all([allPlaces()]);
       if (d.method === "estimate") notes.unshift(ESTIMATED(d));
-      openBrief({ ...base, kind: "district", name: c.name, state: stateName(idx), facts: districtFacts(d, app().data.counties.fields), places: inDistrict(places, c.name, w.raw.states[idx].name), notes });
+      openBrief({ ...base, kind: "district", name: c.name, state: stateName(idx), facts: districtFacts(d, app().data.counties.fields, { state: states[idx], india: nation.nation, peers: peersOf(app().data.counties, w.raw.states[idx].abbr) }), places: inDistrict(places, c.name, w.raw.states[idx].name), notes });
     } else openBrief({ ...base, kind: "state", name: stateName(idx), facts: stateFacts(states[idx], nation.nation), places: [], notes });
+  }
+  /** The sources of every figure on the card of the selected place (sources.json ids). */
+  function cardSources() {
+    if (state.selectedCity) return citySources(state.selectedCity); // first: the district looked at before stays selected
+    if (state.selectedDistrict != null) {
+      const d = districtRow(state.selectedDistrict);
+      if (d?.method == null) return ["india_boundaries"]; // no census data: the card shows none
+      return districtSources(d, app().data.counties.fields);
+    }
+    if (state.selectedState != null) return stateSources(states?.[state.selectedState] || {});
+    return [];
   }
   async function citeView() {
     const sources = app().data.sources || [], by = (id) => sources.find((s) => s.id === id);
-    const parts = [], ids = new Set(), site = app().siteCard?.current, table = app().advisors?.cite?.();
+    const parts = [], ids = new Set(), site = app().siteCard?.current, table = app().advisors?.cite?.() || app().explore?.compare?.cite?.();
     if (site) {
       parts.push(site.name);
       for (const id of siteSources(site, app().data)) ids.add(id);
@@ -62,14 +73,15 @@ export function createPlaceActions({ app, w, state, states, nation, resources, f
       parts.push(table.what);
       for (const id of table.sources) ids.add(id);
     }
-    if (parts.length) { /* the card or the table in front is what is cited */ } else if (state.selectedDistrict != null) parts.push(`${w.raw.counties[state.selectedDistrict].name} district, ${stateName(state.selectedState)}`);
+    if (parts.length) { /* the card or the table in front is what is cited */ } else if (state.selectedCity) parts.push(state.selectedCity.name);
+    else if (state.selectedDistrict != null) parts.push(`${w.raw.counties[state.selectedDistrict].name} district, ${stateName(state.selectedState)}`);
     else if (state.selectedState != null) parts.push(stateName(state.selectedState));
-    else if (state.selectedCity) parts.push(state.selectedCity.name);
-    if (parts.length && !ids.size) for (const id of ["census2011_pca", ...(state.selectedCity ? ["rbi_gsdp"] : ["census2011_hl", "nfhs5_districts", "niti_mpi", "rbi_gsdp"])]) ids.add(id);
-    if (state.selectedDistrict != null && !site && !table && districtRow(state.selectedDistrict)?.method === "estimate") parts[0] += ` (${ESTIMATED(districtRow(state.selectedDistrict)).replace(/\.$/, "")})`;
-    if (state.lens) { parts.push(`${state.lens.name}, ${state.lens.unit || "map"}`); ids.add(state.lens.source); }
+    if (!site && !table) for (const id of cardSources()) ids.add(id);
+    if (state.selectedDistrict != null && !state.selectedCity && !site && !table && districtRow(state.selectedDistrict)?.method === "estimate") parts[0] += ` (${ESTIMATED(districtRow(state.selectedDistrict)).replace(/\.$/, "")})`;
+    const lenses = [state.lens, state.lens2].filter(Boolean); // two with "Two lenses side by side"
+    for (const l of lenses) { parts.push(`${l.name}, ${l.unit || "map"}`); ids.add(l.source); }
     flushUrl();
-    const live = state.lens?.source_label ? [{ title: state.lens.source_label }] : [];
+    const live = lenses.filter((l) => l.source_label).map((l) => ({ title: l.source_label }));
     const text = citation({ what: parts.join("; ") || "Map of India", sources: [...[...ids].map(by).filter(Boolean), ...live], url: location.href });
     toast(await copyText(text) ? "Citation copied" : text);
   }

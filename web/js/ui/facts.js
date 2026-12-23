@@ -8,7 +8,7 @@ const names = (s) => (s ? s.replaceAll("; ", ", ") : null);
 // [group, [[column, label, format], …]]
 const DISTRICT = [
   ["People", [["population", "People", n0], ["population_2026", "People 2026 (projected)", n0], ["density", "People per km²", n0], ["urban", "Urban share", pct],
-    ["sex_ratio", "Females per 1,000 males", n0], ["literacy", "Literacy (age 7+)", pct], ["sc", "Scheduled Castes", pct], ["st", "Scheduled Tribes", pct], ["top_languages", "Languages (mother tongue)", names], ["mother_tongue", "Main mother tongue", names]]],
+    ["sex_ratio", "Females per 1,000 males", n0], ["literacy", "Literacy (age 7+)", pct], ["sc", "Scheduled Castes", pct], ["st", "Scheduled Tribes", pct], ["top_languages", "Languages (census groups)", names], ["mother_tongue", "Biggest single mother tongue", names]]],
   ["Homes and health", [["mpi_poor", "Multidimensionally poor", pct], ["tap_water", "Tap water", pct], ["latrine", "Latrine at home", pct], ["sanitation", "Improved sanitation", pct],
     ["electricity", "Electricity", pct], ["clean_fuel", "Clean cooking fuel", pct], ["two_wheeler", "Two-wheeler", pct], ["phone", "Phone", pct], ["stunting", "Children too short for their age (stunting)", pct], ["institutional_births", "Births in hospital", pct]]],
   ["Work and farming", [["employed", "Main workers", n0], ["food", "Farm workers", n0], ["top_crops", "Biggest crops", names]]],
@@ -21,13 +21,29 @@ const STATE = [
 ];
 const STATE_SOURCE = { population_2026: "population_projections", mpi_poor: "niti_mpi", tap_water: "census2011_hl", latrine: "census2011_hl", gdp: "rbi_gsdp", pc_nsdp: "rbi_gsdp" };
 
-/** A district (a counties.json row object) → [{group, rows}]; null values are left out. */
-export function districtFacts(d, fields) {
+// A district's column under its name in states.json and nation.json. The counts have no share to compare: only a rank.
+const SAME = { urban: "urban_share", sc: "sc_share", st: "st_share" };
+const COUNTS = ["population", "employed", "food"];
+/** The rows of a state's districts, for the rank in districtFacts. counties: counties.json. */
+export function peersOf(counties, abbr) {
+  const at = counties?.columns?.indexOf("state");
+  return at >= 0 ? counties.rows.filter((r) => r[at] === abbr).map((r) => Object.fromEntries(counties.columns.map((c, j) => [c, r[j]]))) : [];
+}
+/** Where a value stands among the state's districts that have one: {n, of} (1 = highest), or null. */
+export function rankIn(peers, key, v) {
+  const all = (peers || []).map((p) => p[key]).filter((x) => typeof x === "number");
+  return typeof v !== "number" || all.length < 2 ? null : { n: 1 + all.filter((x) => x > v).length, of: all.length };
+}
+
+/** A district (a counties.json row object) → [{group, rows}]; null values are left out. `beside` ({state: its states.json row,
+ *  india: nation.json's nation, peers: peersOf()}) adds the state's and India's figure and the rank, each null when there is none. */
+export function districtFacts(d, fields, beside = null) {
   const by = new Map((fields || []).map((f) => [f.key, f])), row = { level: "districts", v: d };
   return DISTRICT.map(([group, list]) => ({ group, rows: list.filter(([k]) => d[k] != null && by.has(k)).filter(([k]) => k !== "mother_tongue" || !d.top_languages?.startsWith(d.mother_tongue.replace(/ (<1|\d+)%$/, "") + " "))
     .map(([key, label, fmt]) => {
       const f = by.get(key);
-      return { key, label, value: fmt(d[key]), year: yearOf(f, row), approx: key === "population_2026" ? "a projection of its state, shared out" : approxOf(f, row), source: f.source, about: f.description };
+      const other = (o) => { const v = COUNTS.includes(key) || key === "population_2026" ? null : o?.[SAME[key] || key]; return typeof v === "number" ? fmt(v) : null; };
+      return { key, label, value: fmt(d[key]), state: other(beside?.state), india: other(beside?.india), rank: key === "population_2026" ? null : rankIn(beside?.peers, key, d[key]), year: yearOf(f, row), approx: key === "population_2026" ? "a projection of its state, shared out" : approxOf(f, row), source: f.source, about: f.description };
     }) })).filter((g) => g.rows.length);
 }
 

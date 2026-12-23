@@ -50,9 +50,19 @@ class SearchJs(unittest.TestCase):
             "विदिशा": "city:Vidisha", "बेतवा": "river:Betwa", "सोयाबीन": "lens:Oilseeds", "बारिश": "lens:Rainfall", "गेहूँ": "lens:Wheat",
             "सूखा": "lens:Rainfall", "वर्षा": "lens:Rainfall", "बेतवा नदी": "river:Betwa", "ताजमहल": "tomb:Taj Mahal", "झरना": "waterfall:Elephant Falls",
             # a district with its word, an everyday word, regions, topics, old names, and words that no single thing has
-            "गया जिला": "district:Gaya", "कुपोषण": "lens:Stunting", "थार": "region:Thar Desert", "siachen": "region:Siachen Glacier", "baga beach": "region:Baga Beach",
+            "गया जिला": "district:Gaya", "कुपोषण": "lens:Stunting", "थार": "region:Thar Desert", "siachen": "region:Siachen Glacier", "baga beach": "beach:Baga Beach",
             "ganges": "river:Ganga", "cauvery": "river:Kaveri", "gdp": "topic:GDP and income", "unesco": "topic:World Heritage Sites", "bharat": "topic:India",
             "kerala": "state:Keralam", "gurgaon": "city:Gurugram", "literacy rate bihar": "lens:Literacy", "train from delhi to agra": "state:Delhi",
+            # places, peoples and soils without borders, circuits in Hindi, and the great river before the district named after it
+            "beach": "beach:Mandarmani Beach", "समुद्र तट": "beach:Mandarmani Beach", "bodh gaya": "buddhist:Mahabodhi Temple", "बोधगया": "buddhist:Mahabodhi Temple", "gaya": "city:Gaya",
+            "चार धाम": "circuit:Char Dham", "kshipra": "river:Shipra", "longest river": "river:Ganga", "narmada": "river:Narmada", "haora": "district:Haora",
+            "zoji la": "pass:Zojila Pass", "palghat gap": "pass:Palakkad Gap Pass", "thal ghat": "pass:Kasara ghat", "bor ghat": "pass:Bhor Ghat", "bomdi la": "region:Bomdi La",
+            "western ghats": "range:Western Ghats", "पश्चिमी घाट": "range:Western Ghats", "cardamom hills": "region:Cardamom Hills", "indira point": "region:Indira Point",
+            "ten degree channel": "region:Ten Degree Channel", "konkan railway": "region:Konkan Railway", "darjeeling himalayan railway": "world_heritage:Mountain Railways of India",
+            "hinjewadi": "region:Hinjawadi", "khavda": "region:Khavda", "startups": "topic:Jobs and work", "santhal": "region:Santhal", "gond": "region:Gond", "bhil": "region:Bhil",
+            "toda": "region:Toda", "munda": "region:Munda", "oraon": "region:Oraon", "khasi": "region:Khasi", "naga": "region:Naga", "jarawa": "region:Jarawa", "laterite": "region:Laterite soil", "ramsar": "ramsar:Deepor Beel", "phumdis": "ramsar:Loktak Lake", "chilika": "lagoon:Chilika Lake",
+            # a crop or an everyday word before a place that only starts like it, but not before one of that very name
+            "चना": "lens:Pulses", "पेयजल": "lens:Tap water", "bajra": "lens:Millets", "dal": "lake:Dal Lake", "jungle": "lake:Jungle Safari Lake", "rain": "lens:Rainfall",
             # other names, and the better-known thing first
             "golden temple": "gurdwara:Harmandir Sahib", "vijayanagara": "monument:Hampi", "devagiri": "fort:Daulatabad Fort", "sohra": "town:Cherrapunji",
             "mahabaleshwar": "town:Mahabaleshwar", "omkareshwar": "temple:Omkareshwar Temple", "elephant": "animal:Asian elephant",
@@ -60,6 +70,16 @@ class SearchJs(unittest.TestCase):
         }
         got = json.loads(subprocess.run(["node", str(SCRIPT.with_name("search_box_cases.mjs")), *first], capture_output=True, text=True, check=True).stdout)
         self.assertEqual({q: r[0] if r else None for q, r in got.items()}, first)
+
+    def test_what_the_map_has_no_data_on(self):
+        words = ["jute", "peacock", "मोर", "सिंचाई", "भूजल", "मंडी भाव", "उपज", "स्कूल", "school", "crime rate bihar"]
+        quiet = ["मोरबी", "मंडी", "mandi", "भावनगर", "karikili bird sanctuary", "chenab", "delhi public school"]
+        js = "const m=await import(process.argv[1]);const a=process.argv.slice(2);console.log(JSON.stringify(a.map(q=>[!!m.noDataOn(q),m.withoutNoData(q)])))"
+        got = json.loads(subprocess.run(["node", "--input-type=module", "-e", js, str(SCRIPT.parents[2] / "web/js/app/topics.js"), *words, *quiet],
+                                        capture_output=True, text=True, check=True).stdout)
+        self.assertEqual([k for k, _ in got], [True] * len(words) + [False] * len(quiet))
+        self.assertEqual(got[words.index("crime rate bihar")][1], "rate bihar")
+        self.assertEqual(got[words.index("मंडी भाव")][1], "")
 
 
 if __name__ == "__main__":

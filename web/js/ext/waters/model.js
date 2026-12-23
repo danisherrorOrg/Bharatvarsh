@@ -3,6 +3,7 @@
 //
 //   createWaters(data) → {lakes, rivers, dams, seas, riverList, lakeAt(x, y, padKm), riverAt(x, y, padKm, Rpx)}
 //   lake:  {id, name, kind, area, volume, depth, elev, state, x, y, rings: [[x0, y0, x1, y1, …], …], bbox}   (map km)
+//   lake.figures: {area_km2, note, source} when the outline is only a part of the lake; river.facts: source, ends, states, tributaries
 //   river: {name, length (as mapped), full (source to mouth, or null), rank, minRpx, parts: [[x0, y0, …], …], bbox, x, y}
 
 /** Undo the file's coding: the first pair is a position, the rest steps, all in whole units of `unit` km. */
@@ -56,10 +57,11 @@ const BUCKET = 24; // km
 
 export function createWaters(data) {
   const unit = data.unit, col = Object.fromEntries(data.lake_columns.map((c, k) => [c, k]));
+  const figures = data.lake_figures || {}, facts = data.river_facts || {};
   const lakes = data.lakes.map((r) => {
     const rings = r[col.rings].map((a) => decodeLine(a, unit));
     return { id: r[col.id], name: r[col.name], kind: r[col.kind], area: r[col.area_km2], volume: r[col.volume_mcm], depth: r[col.depth_m],
-      elev: r[col.elev_m], state: r[col.state], x: r[col.x], y: r[col.y], district: r[col.district], rings, bbox: boxOf(rings) };
+      elev: r[col.elev_m], state: r[col.state], x: r[col.x], y: r[col.y], district: r[col.district], figures: figures[r[col.id]] || null, rings, bbox: boxOf(rings) };
   }); // largest first, as in the file
   const seen = new Map(); // the how-manieth river of its name: the id search.json has too
   const rivers = data.rivers.map((r) => {
@@ -69,7 +71,7 @@ export function createWaters(data) {
     const m = Math.floor(main.length / 4) * 2;
     const nth = (seen.get(r.name) || 0) + 1;
     if (r.name) seen.set(r.name, nth);
-    return { id: r.name ? `river:${r.name}${nth > 1 ? `:${nth}` : ""}` : null, name: r.name, length: r.length_km, full: r.full_km ?? null, rank: r.rank, minRpx: riverMinRpx(r.rank), parts, bbox: boxOf(parts), x: main[m], y: main[m + 1] };
+    return { id: r.name ? `river:${r.name}${nth > 1 ? `:${nth}` : ""}` : null, name: r.name, length: r.length_km, full: r.full_km ?? null, facts: r.full_km ? facts[r.name] || null : null, rank: r.rank, minRpx: riverMinRpx(r.rank), parts, bbox: boxOf(parts), x: main[m], y: main[m + 1] };
   });
 
   // A river whose pieces are known to be one: its whole course, for its card. Any of its pieces finds it.

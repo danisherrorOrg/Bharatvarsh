@@ -4,11 +4,15 @@ import { isCapital } from "../world.js";
 import { icon, glyph } from "./icon.js";
 import { formatLensValue } from "./lenses.js";
 import { districtFacts } from "./facts.js";
+import { AS_ON, FUELS, installedIn } from "../ext/advisors/core/installed.js";
+import { mw } from "../ext/advisors/core/fmt.js";
 import { whenSeen } from "./lazySection.js";
 import { yieldGrid, people, industries, gdpRow, popLine, growthSpan, showPanel, statRow } from "./infoPanel.js";
 
-const factRow = (r) => `<div class="stat-row" title="${esc([r.about, r.approx ? `≈ ${r.approx}` : ""].filter(Boolean).join(" "))}"><span class="sl">${esc(r.label)}${
-  r.year ? ` <small class="yr">${esc(r.year)}</small>` : ""}</span><span><b>${r.approx ? "≈ " : ""}${esc(r.value)}</b></span></div>`;
+// The state's figure, India's, and the district's rank, under its own.
+const besideText = (r, state) => [r.state != null && `${state}: ${r.state}`, r.india != null && `India: ${r.india}`, r.rank && (r.rank.n === 1 ? `highest of ${r.rank.of} districts` : r.rank.n === r.rank.of ? `lowest of ${r.rank.of} districts` : `rank ${r.rank.n} of ${r.rank.of} districts`)].filter(Boolean);
+const factRow = (r, state = "") => `<div class="stat-row" title="${esc([r.about, r.approx ? `≈ ${r.approx}` : ""].filter(Boolean).join(" "))}"><span class="sl">${esc(r.label)}${
+  r.year ? ` <small class="yr">${esc(r.year)}</small>` : ""}</span><span><b>${r.approx ? "≈ " : ""}${esc(r.value)}</b>${besideText(r, state).length ? `<small class="beside">${besideText(r, state).map((t) => `<span>${esc(t)}</span>`).join(" · ")}</small>` : ""}</span></div>`;
 
 /**
  * Opens the card of a district (d: a counties.json row object): the lens that is on, its figures, what is there.
@@ -41,7 +45,7 @@ export function openDistrictPanel(d, ctx) {
       ${lv ? `<div class="cp-lens" title="${esc(ctx.lens.description || "")}">${glyph(ctx.lens, 16)}<span>${esc(ctx.lens.name)}</span><b>${esc(formatLensValue(ctx.lens, lv.value))}</b>${
         lv.own ? "" : `<small>${ctx.lens.format === "category" ? "most of its hexes" : "mean of its hexes"}</small>`}</div>` : ""}`,
     sections: known ? [
-      ...districtFacts(d, ctx.districtFields).map((g) => ({ title: esc(g.group), html: g.rows.filter((r) => r.key !== "population").map(factRow).join("") })),
+      ...districtFacts(d, ctx.districtFields, ctx.beside).map((g) => ({ title: esc(g.group), html: g.rows.filter((r) => r.key !== "population").map((r) => factRow(r, state.name)).join("") })),
       { title: "Yields", html: `<div class="yield-grid">${yields}</div><p class="muted">${how}${d.gold != null ? " GSDP ≈ is the state's, shared out by people: no district figure is published." : ""}</p>` },
       ctx.rain && { title: "Rain, next 7 days", html: `<div class="live-box" data-rain></div>` },
       { title: "What is here", html: `<div data-here><p class="muted">Looking through the places on the map…</p></div>` },
@@ -84,6 +88,14 @@ const stateHomes = (o, n) => [
   o.tap_water != null && statRow(null, "🚰", "Homes with tap water (2010)", o.tap_water, n.tap_water, pct, true),
   o.latrine != null && statRow(null, "🚻", "Homes with a latrine (2010)", o.latrine, n.latrine, pct, true),
 ].filter(Boolean).join("");
+
+// What the state can draw on, by fuel (Central Electricity Authority).
+function statePower(abbr) {
+  const c = installedIn(abbr);
+  return `<div class="stat-row"><span class="sl">Installed capacity <small class="yr">${AS_ON}</small></span><span><b>${mw(c.total)}</b></span></div>
+    ${FUELS.filter((f) => c.parts[f.key]).sort((a, b) => c.parts[b.key] - c.parts[a.key]).map((f) => `<div class="stat-row"><span class="sl">${f.label}</span><span><b>${mw(c.parts[f.key])}</b> <small class="yr">${pct(c.parts[f.key] / c.total, 0)}</small></span></div>`).join("")}
+    <p class="muted">${c.withLadakh ? "Ladakh is counted in it. " : ""}Its own and private plants and its share of the central ones, wherever they stand (Central Electricity Authority).</p>`;
+}
 
 // How each capital's role reads (states.json capitals[].role).
 const ROLE = { capital: "Capital", summer: "Summer capital", winter: "Winter capital", joint: "Joint capital", legislature: "Legislature" };
@@ -146,6 +158,7 @@ export function openStatePanel(idx, ctx) {
       st.yields && { title: `Yields · rank among ${count} states &amp; UTs`, html: `<div class="yield-grid">${yieldGrid(nation, st.yields, st.ranks, count, gdpCount)}</div>` },
       hasEcon && { title: "People &amp; income", html: people(st, n) + gdpRow(st) },
       stateHomes(st, n) && { title: "Poverty and homes", html: stateHomes(st, n) },
+      installedIn(abbr) && { title: "Power", html: statePower(abbr) },
       st.jobs && { title: "Top industries · main workers, 2011", html: industries(st, nation, 8) },
       { title: "Biggest cities", html: cityRows },
       { title: "More", html: `<div class="city-list">${moreButton("rank", `Rank the districts of ${name}`)}${moreButton("brief", "One-page brief to print")}${moreButton("cite", "Cite these figures")}</div>` },

@@ -4,6 +4,7 @@ import { pct, int, count3 } from "../core/fmt.js";
 import { shareBar, barList, donut, smallMultiples } from "../core/charts.js";
 import { createTable } from "../core/table.js";
 import { section, tiles, segmented, lensButton, sourcesHtml, topBy, frameBtn } from "../core/view.js";
+import { drawn, pick } from "../../../i18n/index.js";
 import { LAND_KEYS, LAND_LABEL, LAND_COLOR, rowsHighlight } from "../core/data.js";
 
 const LENS_OF = { forest: "forest", crop: "farmland", developed: "developed" };
@@ -72,7 +73,8 @@ export function mount(ctx) {
     if (!k) { pinInfo.innerHTML = ""; return; }
     const n = dominant.get(k).length;
     const lens = LENS_OF[k] && app.lensById.get(LENS_OF[k]);
-    pinInfo.innerHTML = `<b>${esc(LAND_LABEL[k])}</b> is the largest cover on <b>${int(n)}</b> hexes (${pct(n / cells, 0)} of the land hexes) and covers ${pct(share[k])} of all land.
+    pinInfo.innerHTML = `${pick(`<b>${esc(LAND_LABEL[k])}</b> is the largest cover on <b>${int(n)}</b> hexes (${pct(n / cells, 0)} of the land hexes) and covers ${pct(share[k])} of all land.`,
+      `<b>${int(n)}</b> षट्भुजों (ज़मीन के षट्भुजों के ${pct(n / cells, 0)}) में सबसे ज़्यादा <b>${esc(drawn(LAND_LABEL[k]))}</b> है; यह कुल ज़मीन का ${pct(share[k])} ढकता है।`)}
       ${lens ? `<button type="button" class="cn-mini" data-lens="${lens.id}">Show the ${esc(lens.name)} lens</button>` : ""}${frameBtn()}<button type="button" class="cn-mini" data-clear>Clear</button>`;
   }
   pinInfo.addEventListener("click", (e) => {

@@ -33,6 +33,7 @@ KNOWN_DISTRICTS = [
 ]
 # Other names people know a place by: heritage site, town or port id → names (column `also`), from the places' own Wikipedia articles.
 OTHER_NAMES = {
+    "Q4513": "Bodh Gaya, Bodhgaya, Buddha Gaya, Mahabodhi Mahavihara, बोधगया, बोध गया, महाबोधि मंदिर",
     "Q180422": "Golden Temple, Swarna Mandir, Darbar Sahib", "Q26732": "Vijayanagara, Vijayanagar", "Q88667786": "Devagiri, Deogiri",
     1274406: "Sohra, Cherrapunjee",
     "Q22330289": "Shravanabelagola, Sravanabelagola, Shravanabelagola Bahubali, Gomateshwara, श्रवणबेलगोला, गोमटेश्वर",
@@ -74,7 +75,7 @@ def rows_of(files: dict) -> list[list]:
     """Every row, from the web files by name (without .json)."""
     out = []
     waters, nature, transport = files["waters"], files["nature"], files["transport"]
-    u = waters["unit"]
+    u, figures = waters["unit"], waters.get("lake_figures") or {}
     longest: dict[str, float] = {}
     for r in waters["rivers"]:
         if r["name"]:
@@ -94,7 +95,7 @@ def rows_of(files: dict) -> list[list]:
                        boxes([p for q, _ in pieces for p in q["parts"]], u)))
     for lk in table(waters["lakes"], waters["lake_columns"]):
         if lk["name"]:
-            out.append(row(LAKE_KINDS.get(lk["kind"], "water"), lk["id"], lk["name"], lk["state"], lk["area_km2"], 0, 0, boxes(lk["rings"], u), district=lk["district"]))
+            out.append(row(LAKE_KINDS.get(lk["kind"], "water"), lk["id"], lk["name"], lk["state"], (figures.get(str(lk["id"])) or lk)["area_km2"], 0, 0, boxes(lk["rings"], u), district=lk["district"]))
     for d in waters["dams"]:
         if d["name"]:
             out.append(row("dam", d["id"], d["name"], d["state"], d["height_m"], d["x"], d["y"], district=d["district"]))
@@ -110,7 +111,11 @@ def rows_of(files: dict) -> list[list]:
         out.append(row("peak", p["id"], p["name"], p["state"], p["elev_m"], p["x"], p["y"], district=p["district"]))
     for p in files["mountains"]["passes"]:
         out.append(row("pass", p["id"], p["name"], p["state"], p["elev_m"], p["x"], p["y"], district=p["district"]))
-    for r in files["mountains"]["ranges"]:
+    named = set()
+    for r in files["mountains"]["ranges"]:  # longest first: a range in two pieces is one row
+        if r["name"] in named:
+            continue
+        named.add(r["name"])
         half = r["length_km"] / 2
         out.append(row(r["kind"], None, r["name"], None, r["length_km"], 0, 0,
                        [r["x"] - half, r["y"] - half, r["x"] + half, r["y"] + half]))
@@ -122,6 +127,8 @@ def rows_of(files: dict) -> list[list]:
         out.append(row("reserved_forest" if f["reserved"] else "forest", f["id"], f["name"], f["state"], f["area_km2"], 0, 0, boxes(f["rings"], u), district=f["district"]))
     for z in nature["zoos"]:
         out.append(row("city_park" if z["kind"] == "park" else z["kind"], z["id"], z["name"], z["state"], z["area_km2"], z["x"], z["y"], district=z["district"]))
+    for r in nature.get("ramsar") or []:
+        out.append(row("ramsar", r["id"], r["name"], r["state"], r["area_km2"], r["x"], r["y"], None, r["hi"], district=r["district"]))
     for a in nature["animals"]:
         xs, ys = [c[0] for c in a["cells"]], [c[1] for c in a["cells"]]
         out.append(row("animal", a["id"], a["name"], None, a["areas"], 0, 0, [min(xs), min(ys), max(xs), max(ys)], f"{a['sign']} {a['scientific']}"))

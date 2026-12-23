@@ -10,7 +10,8 @@ import { buildData } from "./core/data.js";
 import { createLinker, createBubbles, createMapTip } from "./core/link.js";
 import { emblem } from "./core/emblems.js";
 import { frameNation } from "./core/frame.js";
-import { esc, el } from "./core/util.js";
+import { esc, el, setHindiNames } from "./core/util.js";
+import { pick } from "../../i18n/index.js";
 import { icon } from "../../ui/icon.js";
 
 export const ADVISORS = [
@@ -63,7 +64,13 @@ export function install(app) {
   const tip = createMapTip();
   const canvas = document.getElementById("map");
 
-  const ensureData = () => (dataP ??= app.loadCounties().catch(() => null).then(() => (data = buildData(app))));
+  const ensureData = () => (dataP ??= app.loadCounties().catch(() => null).then(() => {
+    setHindiNames(async () => {
+      const n = await app.loadData("names_hi"), at = new Map((app.w.raw.counties || []).map((c, i) => [c.code, i])); // in world.json's order
+      return (r) => (r.level === "districts" ? n?.districts[at.get(r.key)] : r.level === "cities" ? n?.cities[r.key] : null) || "";
+    });
+    return (data = buildData(app));
+  }));
 
   // --- top-bar button ---------------------------------------------------------------------------------------------
   const btn = app.ui.addTopButton({
@@ -162,7 +169,7 @@ export function install(app) {
       main.querySelectorAll(".cn-card").forEach((c) => c.addEventListener("click", () => switchTo(c.dataset.advisor)));
       return;
     }
-    main.innerHTML = `${titleHtml(adv)}<div class="cn-body"><div class="cn-loading">The ${esc(adv.role.toLowerCase())} is gathering the figures…</div></div>`;
+    main.innerHTML = `${titleHtml(adv)}<div class="cn-body"><div class="cn-loading">${pick(`The ${esc(adv.role.toLowerCase())} is gathering the figures…`, "आंकड़े आ रहे हैं…")}</div></div>`;
     let mod;
     try {
       [mod] = await Promise.all([adv.load(), ensureData()]);

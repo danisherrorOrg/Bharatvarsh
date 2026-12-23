@@ -252,6 +252,10 @@ def _hub(n: int) -> str:
     return "L" if n >= 10_000_000 else "M" if n >= 1_000_000 else "S"
 
 
+# Cities whose name has changed since the airport list; as cities.json has them (pipeline/build/cities.py has the source).
+CITY_NOW = {"IXZ": "Sri Vijaya Puram"}
+
+
 def build_airports(sites: Sites, src: dict) -> tuple[list[dict], list[str]]:
     """(airports, AAI names left out because no Indian land hex is within SITE_RINGS: tiny islands)."""
     out, off_map = [], []
@@ -262,7 +266,7 @@ def build_airports(sites: Sites, src: dict) -> tuple[list[dict], list[str]]:
         if at is None:
             off_map.append(f"{a['name']} ({a['passengers']:,})")
             continue
-        out.append({"id": a["id"], "name": a["name"], "city": a["city"], "aai_name": a["aai_name"],
+        out.append({"id": a["id"], "name": a["name"], "city": CITY_NOW.get(a["id"], a["city"]), "aai_name": a["aai_name"],
                     "hub": _hub(a["passengers"]), "passengers": a["passengers"],
                     "passengers_prev": a["passengers_prev"] or None, "year": src["year"], **at})
     out.sort(key=lambda a: -a["passengers"])

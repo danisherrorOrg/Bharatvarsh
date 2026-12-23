@@ -7,7 +7,7 @@ import { createTable } from "../core/table.js";
 import { createScatter } from "../core/scatter.js";
 import { section, segmented, selectBox, sourcesHtml, frameBtn } from "../core/view.js";
 import { rowsHighlight, extendData } from "../core/data.js";
-import { approxOf, yearOf, toCsv } from "../core/provenance.js";
+import { approxOf, otherYear, yearOf, toCsv } from "../core/provenance.js";
 import { saveFile } from "../../../app/share.js";
 
 const DEFAULT_COLS = {
@@ -313,7 +313,7 @@ export async function mount(ctx) {
     const sortKey = sort ? sort.key : keys.includes("population") ? "population" : keys[0] || "name";
     const maxOf = (k) => { const e = extent(lv.rows.map((r) => val(r, k))); return e ? Math.max(Math.abs(e[0]), Math.abs(e[1])) : 1; };
     // A column is as wide as its longest figure: a population cut off after five digits reads as another number.
-    const wide = (f, k) => Math.max(56, ...lv.rows.map((r) => 7.2 * (rowMark(f, r) + fmtCell(f.format, val(r, k), f.unit)).length + 6));
+    const wide = (f, k) => Math.max(56, ...lv.rows.map((r) => 7.2 * (rowMark(f, r) + fmtCell(f.format, val(r, k), f.unit) + otherYear(f, r, data.nat.gdp_year)).length + 6));
     const cols = [
       { key: "name", label: lv.field("name")?.label || "Name", align: "l", width: "minmax(92px,1.7fr)", value: (r) => r.name, html: (r) => `${esc(r.name)}${st.level !== "states" && r.sub ? ` <span class="sub">${esc(r.sub)}</span>` : ""}` },
       ...keys.map((k) => {
@@ -322,7 +322,7 @@ export async function mount(ctx) {
         const short = SHORT[k] || (k.startsWith("y_") ? esc(f.label.replace(/ workers$/, "")) : null);
         // The name column already carries the state as a suffix, so a state column goes first when space is short.
         return numeric(f)
-          ? { key: k, label: f.label, short, title, width: `minmax(${Math.ceil(wide(f, k))}px,1fr)`, value: (r) => val(r, k), text: (r) => rowMark(f, r) + fmtCell(f.format, val(r, k), f.unit), tip: (r) => tipF(f, r), bar: k === sortKey ? { max: maxOf(k), color: "rgba(154,123,201,.32)" } : null }
+          ? { key: k, label: f.label, short, title, width: `minmax(${Math.ceil(wide(f, k))}px,1fr)`, value: (r) => val(r, k), text: (r) => rowMark(f, r) + fmtCell(f.format, val(r, k), f.unit) + otherYear(f, r, data.nat.gdp_year), tip: (r) => tipF(f, r), bar: k === sortKey ? { max: maxOf(k), color: "rgba(154,123,201,.32)" } : null }
           : { key: k, label: f.label, short, title, align: "l", width: isState(k) ? "minmax(0,.55fr)" : "minmax(0,.8fr)", hideBelow: isState(k) ? 480 : 0, value: (r) => val(r, k), text: (r) => val(r, k) ?? "–", tip: isState(k) ? (r) => String(val(r, k) ?? "–").split("–").map(stateName).join(", ") : null };
       }),
     ];

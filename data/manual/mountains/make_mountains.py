@@ -48,7 +48,11 @@ BORDER_KM = 5.0
 # Wikidata ids whose height there is wrong (checked 2026-12-22): id → (metres, where the published height is).
 FIX = {
     "Q485550": (2695, "https://en.wikipedia.org/wiki/Anamudi"),  # Wikidata: 2,236 m
+    "Q547332": (3930, "https://en.wikipedia.org/wiki/Shipki_La"),  # Wikidata: 5,669 m, the height of Muling La
+    "Q86664879": (5799, "https://en.wikipedia.org/wiki/Umling_La"),  # Wikidata: 5,640 m
 }
+# Positions changed by hand in passes.csv (2026-12-23): Shipki La and Tamhini Ghat have those of their Wikipedia articles (Wikidata had
+# Bhor Ghat's for Tamhini). Khambatki Ghat is left out: Wikidata and Wikipedia both give it Amba Ghat's position, far from Khandala tehsil, where it is.
 
 
 def query(cls: str, country: str, cache: Path) -> list[dict]:

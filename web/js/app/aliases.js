@@ -25,7 +25,7 @@ const ALIASES = {
   Guwahati: "Gauhati", Sivasagar: "Sibsagar", Nagaon: "Nowgong", "Dima Hasao": "North Cachar Hills", Haora: "Howrah", Hugli: "Hooghly Chinsurah",
   Barddhaman: "Burdwan Bardhaman", "Paschim Barddhaman": "Asansol Burdwan Bardhaman", "Koch Bihar": "Cooch Behar", Darjiling: "Darjeeling",
   "English Bazar": "Malda", Maldah: "Malda", Puruliya: "Purulia", Medinipur: "Midnapore", "Paschim Medinipur": "West Midnapore", "Purba Medinipur": "East Midnapore",
-  Gaya: "Bodh Gaya", Motihari: "East Champaran", "Purba Champaran": "East Champaran Motihari", "Pashchim Champaran": "West Champaran Bettiah",
+  Motihari: "East Champaran", "Purba Champaran": "East Champaran Motihari", "Pashchim Champaran": "West Champaran Bettiah",
   Arrah: "Ara Bhojpur", Chapra: "Chhapra Saran", Munger: "Monghyr", Jamshedpur: "Tatanagar", Medininagar: "Daltonganj",
   "Purbi Singhbhum": "East Singhbhum Jamshedpur", "Pashchimi Singhbhum": "West Singhbhum Chaibasa", Panaji: "Panjim", Mormugao: "Vasco da Gama", Margao: "Madgaon",
   "Raigarh, Maharashtra": "Raigad", "Kadapa(YSR)": "Cuddapah",
@@ -50,9 +50,27 @@ const HINDI = {
 /** The other Hindi names of a city, state or district. */
 export const hindiAliasOf = (name, state = null) => (state && HINDI[`${name}, ${state}`]) || HINDI[name] || "";
 
+// Places the map has under another spelling, by id (search.json): passes and gaps, a railway, a town.
+const PLACES = {
+  Q867075: "Zoji La, Zojila, ज़ोजि ला, ज़ोजिला", Q3245982: "Palghat Gap, Palakkad Gap, पालघाट दर्रा, पालक्काड दर्रा", Q6374022: "Thal Ghat, Thul Ghat, थाल घाट, कसारा घाट", Q4902044: "Bor Ghat, Borghat, Khandala Ghat, बोर घाट, भोर घाट",
+  Q547332: "Shipkila, शिपकी ला", Q499714: "Nathula, नाथू ला, नाथुला", Q866388: "Khardungla, खारदुंग ला", Q633415: "Rohtang La, रोहतांग",
+  ramsar15: "phumdis, Loktak wetlands, लोकटक की आर्द्रभूमि, फुमदी",
+  IXZ: "Port Blair airport",
+  "whc-944": "Darjeeling Himalayan Railway, Toy train, Nilgiri Mountain Railway, Kalka Shimla Railway, दार्जिलिंग हिमालयी रेल, टॉय ट्रेन", "whc-1056": "Bodh Gaya, बोधगया",
+};
+/** The other names of a place by its id, with commas between them. */
+export const placeAliasOf = (id) => PLACES[id] || "";
+
+// The pilgrimage circuits of heritage.json in Hindi.
+export const CIRCUITS_HI = {
+  char_dham: "चार धाम", jyotirlinga: "बारह ज्योतिर्लिंग", chota_char_dham: "छोटा चार धाम", shakti: "प्रमुख शक्तिपीठ और देवी मंदिर", sapta_puri: "सप्त पुरी", panch_kedar: "पंच केदार", panch_badri: "पंच बदरी", panch_prayag: "पंच प्रयाग",
+  braj: "ब्रज (84 कोस परिक्रमा)", ashtavinayak: "अष्टविनायक", pancha_bhoota: "पंचभूत स्थल", arupadai_veedu: "अरुपडै वीडु (मुरुगन के छह धाम)", divya_desam: "दिव्य देशम", panj_takht: "पंज तख़्त", buddhist: "बौद्ध तीर्थ",
+  jain: "जैन सिद्धक्षेत्र", chishti: "चिश्ती सूफ़ियों की दरगाहें", st_thomas: "संत थॉमस के सात गिरजाघर",
+};
+
 // Rivers under the names people type; the map has OpenStreetMap's. Hindi ones where they differ too.
 const RIVERS = {
-  Ganga: "Ganges", Kaveri: "Cauvery", Tapi: "Tapti, ताप्ती", Koshi: "Kosi, कोसी", Yamuna: "Jamuna, Jumna", Son: "Sone", Narmada: "Nerbudda, Rewa", Bharathapuzha: "Nila, Bharathappuzha", Penna: "Pennar, Penner",
+  Ganga: "Ganges, longest river, longest river in India, सबसे लंबी नदी", Shipra: "Kshipra, Sipra, क्षिप्रा, शिप्रा", Kaveri: "Cauvery", Tapi: "Tapti, ताप्ती", Koshi: "Kosi, कोसी", Yamuna: "Jamuna, Jumna", Son: "Sone", Narmada: "Nerbudda, Rewa", Bharathapuzha: "Nila, Bharathappuzha", Penna: "Pennar, Penner",
   Hooghly: "Hugli, हुगली", Sharda: "Kali, Mahakali", Ghaghara: "Karnali, Gogra, सरयू, घाघरा", Indus: "Sindhu, सिंध", Sutlej: "Satluj", Jhelum: "Vitasta", Chenab: "Chandrabhaga", Ravi: "Iravati", Beas: "Vyas",
   Brahmaputra: "Tsangpo, Siang", Teesta: "Tista", Subarnarekha: "Swarnarekha", Gomti: "Gomati", Manjira: "Manjra", Damodar: "Damuda", Sabarmati: "साबरमती",
 };

@@ -32,27 +32,32 @@ body.quiz-on :is(#lens-area, #minimap-wrap, .minimap-toggle) { display: none; }
 .split-key i { display: block; height: 9px; margin-top: 5px; border-radius: 2px; }
 .split-ends { display: flex; justify-content: space-between; margin-top: 2px; font-size: 11px; color: var(--ink-dim); }
 
-/* Two places side by side */
-.cmp-panel { position: fixed; z-index: 13; top: calc(var(--topbar-h) + 12px); right: 12px; bottom: 12px; width: min(520px, calc(100vw - 24px)); padding: 14px 16px 0; display: flex; flex-direction: column; font-size: 13px; }
-.cmp-panel h2 { margin: 0 0 10px; font: normal 21px/1.2 var(--serif); color: var(--gold-bright); }
+/* Two to four places side by side: the names of the figures stay at the left while the values scroll sideways. */
+.cmp-panel { --n: 2; position: fixed; z-index: 13; top: calc(var(--topbar-h) + 12px); right: 12px; bottom: 12px; width: min(calc(280px + var(--n) * 120px), calc(100vw - 24px)); padding: 14px 16px 0; display: flex; flex-direction: column; font-size: 13px; }
+.cmp-panel[hidden] { display: none; }
+.cmp-panel:focus { outline: none; }
+.cmp-panel h2 { margin: 0 40px 10px 0; font: normal 21px/1.2 var(--serif); color: var(--gold-bright); }
 .cmp-close { position: absolute; top: 12px; right: 12px; }
-.cmp-head { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; margin-bottom: 8px; }
-.cmp-side { position: relative; min-width: 0; }
-.cmp-side input { width: 100%; padding: 6px 8px; font: 13.5px var(--sans); color: var(--ink); background: rgba(0,0,0,.35); border: 2px solid var(--c); border-radius: 5px; text-overflow: ellipsis; }
-.cmp-list { position: absolute; z-index: 3; left: 0; right: 0; top: calc(100% + 4px); padding: 4px; max-height: 300px; overflow-y: auto; }
+.cmp-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 8px; margin-bottom: 8px; }
+.cmp-side { position: relative; min-width: 0; display: flex; align-items: center; gap: 4px; }
+.cmp-side input { flex: 1; min-width: 0; width: 100%; padding: 6px 8px; font: 13.5px var(--sans); color: var(--ink); background: rgba(0,0,0,.35); border: 2px solid var(--c); border-radius: 5px; text-overflow: ellipsis; }
+.cmp-x { flex: none; width: 28px; height: 28px; font-size: 16px; }
+.cmp-add { justify-self: start; }
+.cmp-list { position: absolute; z-index: 5; left: 0; right: 0; top: calc(100% + 4px); padding: 4px; max-height: 300px; overflow-y: auto; }
 .cmp-typing .cmp-body { opacity: .25; } /* a name is being typed: the figures are still the last place's */
 .cmp-list .muted { margin: 6px 8px; }
-.cmp-body { overflow-y: auto; flex: 1; padding-bottom: 12px; margin-right: -10px; padding-right: 10px; }
-.cmp-panel table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-.cmp-panel th { padding: 10px 0 3px; font: normal 11px var(--serif); letter-spacing: .16em; text-transform: uppercase; color: var(--gold); text-align: center; }
-.cmp-panel td { padding: 4px 4px; border-bottom: 1px solid rgba(201,164,92,.16); vertical-align: middle; }
-.cmp-f { width: 36%; text-align: center; color: var(--ink-dim); font-size: 12px; line-height: 1.25; }
-.cmp-v { width: 32%; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.cmp-body { overflow: auto; flex: 1; padding-bottom: 12px; overscroll-behavior: contain; }
+.cmp-panel table { width: 100%; min-width: calc(118px + var(--n) * 92px); border-collapse: separate; border-spacing: 0; table-layout: fixed; }
+.cmp-panel thead > tr > * { position: sticky; top: 0; z-index: 2; padding: 4px 6px 6px; background: #14202c; border-bottom: 3px solid var(--c, transparent); font: 600 13px var(--sans); color: var(--ink); text-align: left; vertical-align: bottom; overflow-wrap: anywhere; }
+.cmp-panel .cmp-l { position: sticky; left: 0; z-index: 1; width: 30%; padding: 5px 6px 5px 0; background: #14202c; text-align: left; font: 400 12px/1.3 var(--sans); color: var(--ink-dim); border-bottom: 1px solid rgba(201,164,92,.16); vertical-align: top; }
+.cmp-panel thead > tr > .cmp-l { z-index: 3; border-bottom-color: transparent; }
+.cmp-g th { padding: 11px 0 3px; text-align: left; border-bottom: 1px solid rgba(201,164,92,.35); }
+.cmp-g span { position: sticky; left: 0; font: normal 11.5px var(--serif); letter-spacing: .14em; text-transform: uppercase; color: var(--gold); }
+.cmp-v { padding: 5px 6px; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; vertical-align: top; border-bottom: 1px solid rgba(201,164,92,.16); }
 .cmp-v.none { font-weight: 400; color: var(--ink-dim); }
-.cmp-v i { display: block; height: 4px; margin-top: 3px; border-radius: 2px; }
-.cmp-v.l { text-align: right; }
-.cmp-v.l i { margin-left: auto; background: var(--a); }
-.cmp-v.r i { background: var(--b); }
+.cmp-v i { display: block; height: 4px; margin-top: 3px; border-radius: 2px; background: var(--c); }
+.cmp-v .cmp-share { display: block; white-space: normal; }
+.cmp-src { font-size: 11.5px; }
 body.cmp-on #lens-area { right: 546px; }
 body.cmp-on :is(.welcome, #legend) { display: none; }
 
@@ -67,19 +72,53 @@ body.cmp-on :is(.welcome, #legend) { display: none; }
   .split-bar select { min-width: 0; flex: 1; }
   .split-key { width: 132px; }
   body.split-on :is(#legend, .minimap-toggle) { display: none; }
-  .cmp-panel { top: auto; left: 0; right: 0; bottom: 0; width: auto; height: 62dvh; border-radius: 14px 14px 0 0; z-index: 25; }
+  .cmp-panel { top: auto; left: 0; right: 0; bottom: 0; width: auto; height: 62dvh; padding: 12px 12px 0; border-radius: 14px 14px 0 0; z-index: 25; }
+  .cmp-panel .cmp-l { width: 112px; }
   body.cmp-on #lens-area { right: 0; }
 }
 
 /* Devanagari is written joined up: letter-spacing would pull its letters apart. */
 html[lang="hi"] * { letter-spacing: 0 !important; }
-.cmp-f small, .cmp-v small { font-size: 11px; font-weight: 400; color: var(--ink-dim); white-space: nowrap; }
+.cmp-l small, .cmp-v small { font-size: 11px; font-weight: 400; color: var(--ink-dim); white-space: nowrap; }
 
 /* "Find the animals": big pictures to press. */
 .kids { max-height: calc(100vh - 90px); overflow: auto; }
+.animals a, .cmp a, .quiz a { color: var(--gold-bright); }
+.kd-parks { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
+.kd-iucn { padding-left: 9px; border-left: 4px solid #8fe388; }
+.kd-iucn.VU { border-color: #ffcf4d; }
+.kd-iucn.EN { border-color: #ff9a5a; }
+.kd-iucn.CR { border-color: #ff6b5e; }
+@media (max-width: 700px) {
+  .kids { max-height: calc(100dvh - 160px); }
+  .kids.one { max-height: 33dvh; padding: 10px 12px; font-size: 13.5px; line-height: 1.4; }
+  .kids.one p { margin-bottom: 6px; }
+}
+.gd-when { padding: 6px 9px; background: rgba(201,164,92,.14); border-radius: 5px; }
+.guide h2:focus { outline: none; } /* it takes the focus so that a screen reader reads it; it is no control */
+.qz-hint { min-height: 1.2em; margin: 0; color: #ffb08a; font-weight: 600; }
+.qz-hint:empty { display: none; }
 .kd-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .kd-grid button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 2px; font: inherit; font-size: 12px; color: inherit; background: rgba(0,0,0,.25); border: 1px solid rgba(201,164,92,.35); border-radius: 6px; cursor: pointer; }
 .kd-grid button:is(:hover, :focus-visible) { background: rgba(201,164,92,.25); }
 .kd-grid span { font-size: 34px; line-height: 1.1; }
 .qz-missed { display: flex; flex-wrap: wrap; gap: 5px; margin: 0 0 8px; }
 .qz-missed .chip[aria-pressed="true"] { border-color: var(--gold-bright); color: var(--gold-bright); }
+/* The map to print (ext/explore/printMap.js); --k: how many km a mark takes, less on the page of one state. */
+.br-bar { flex-wrap: wrap; }
+.br-bar select { max-width: 190px; padding: 5px 8px; font: 14px var(--sans); color: var(--ink); background: #1b2838; border: 1px solid var(--line); border-radius: 4px; }
+.pm-page .pm-outline { stroke-width: calc(7 * var(--k, 1)); }
+.pm-page .pm-borders { stroke-width: calc(3 * var(--k, 1)); }
+.pm-page .pm-rivers { stroke-width: calc(4 * var(--k, 1)); }
+.pm-page svg text { stroke-width: calc(6 * var(--k, 1)); }
+.pm-page g > circle + text, .pm-page g > rect + text { stroke: none; }
+.pm-fill span { display: inline-block; margin: 0 8px; }
+.pm-page .pm-key { columns: auto; margin: 8px 0; }
+.pm-key h2 { margin: 6px 0 3px; font-size: 12px; }
+.pm-key ol { margin: 0; padding: 0; columns: 4 130px; column-gap: 14px; }
+.pm-key li { margin-left: 24px; break-inside: avoid; overflow-wrap: anywhere; }
+.no-key .pm-key { display: none; }
+@media screen and (max-width: 700px) {
+  .pm-page { padding: 12px 10px; }
+  .pm-page h1 { font-size: 21px; }
+}

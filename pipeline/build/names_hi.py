@@ -32,9 +32,19 @@ BY_HAND = {
     ("Ganganagar", "IN-RJ"): "श्रीगंगानगर", ("Jayashankar", "IN-TS"): "जयशंकर भूपालपल्ली", ("Komaram Bheem", "IN-TS"): "कोमरम भीम आसिफ़ाबाद",
 }
 BY_HAND.update({(name, state): hi for (state, _), (name, hi) in RENAMED.items()})
+# Wikidata gives the caves near Vidisha the Hindi name of the caves near Bhubaneswar, and those only half of theirs.
+PLACES_BY_HAND = {
+    "Q4250472": "उदयगिरि गुफाएं, विदिशा",  # https://en.wikipedia.org/wiki/Udayagiri_Caves
+    "Q3536413": "उदयगिरि और खंडगिरि गुफाएं",  # https://en.wikipedia.org/wiki/Udayagiri_and_Khandagiri_Caves
+}
 CITY_KM = 15.0  # a GeoNames place of the city's name this near it is the city
 # Known names: `check` fails when one is lost or wrong. (list, key: a district and its state, else the id or the name)
 KNOWN = [("districts", ("Vidisha", "IN-MP"), "विदिशा"), ("rivers", "Betwa", "बेतवा"), ("places", "Q9141", "ताजमहल")]
+
+
+def of_the_place(label: str) -> str:
+    """Wikidata's item of a town is now and then that of its district: "विजयपुर जिला" is the town of विजयपुर."""
+    return re.sub(r"\s+(?:जिला|ज़िला)$", "", label)
 
 
 def district_labels(rows: list[dict], counties: list[dict]) -> list[str | None]:
@@ -58,7 +68,7 @@ def city_labels(cities: list[dict], geo: list[dict], places: dict[str, str], pro
     for c in cities:
         near = [p for p, (x, y) in by_name.get(norm(c["name"]), []) if (x - c["x"]) ** 2 + (y - c["y"]) ** 2 <= CITY_KM ** 2]
         if near:
-            out[c["id"]] = places[str(max(near, key=lambda p: p["population"])["id"])]
+            out[c["id"]] = of_the_place(places[str(max(near, key=lambda p: p["population"])["id"])])
     return out
 
 
@@ -79,9 +89,9 @@ def build() -> None:
         if r[col["kind"]] in ("river", "canal") and name in data["rivers"]:
             rivers[name] = data["rivers"][name]
         elif i is not None and not r[col["kind"]].startswith("r:"):
-            hi = places.get(str(i)) or places.get(wikidata.get(i))
+            hi = PLACES_BY_HAND.get(str(i)) or places.get(str(i)) or places.get(wikidata.get(i))
             if hi:
-                ids[str(i)] = hi
+                ids[str(i)] = of_the_place(hi)
     out = {"version": 1, "vintage": payload["vintage"], "sources": ["wikidata_hindi_names"], "districts": district_labels(data["districts"], counties),
            "cities": city_labels(cities, load_interim("geonames_cities")["places"], places, MapProjection(**world["projection"])),
            "rivers": dict(sorted(rivers.items())), "places": dict(sorted(ids.items()))}

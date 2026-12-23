@@ -19,6 +19,7 @@ import { drawWater, drawRivers, strokeSegs } from "./art/water.js";
 import { lodFor } from "./art/lod.js";
 import { createLabels } from "./labels.js";
 import { lang, placeName } from "../i18n/index.js";
+import { textScale } from "../ui/bigText.js";
 
 export const OCEAN_BG = OCEAN_DEEP_CSS;
 export { cityIsDot } from "./art/city.js";
@@ -226,6 +227,7 @@ export function drawStatic(ctx, vp, w, opts) {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   if (names.size) {
     for (const b of opts.banners?.() || []) names.block([b.x - 3, b.y - 2, b.x + b.w + 3, b.y + b.h + 4], b.city.name);
+    if (opts.labels !== false) for (const l of layoutStateLabels(vp, w, Rpx)) if (l.a > 0.25) letterBoxes(l).forEach(names.soften);
     names.flush(ctx);
   }
   if (opts.labels !== false) drawStateLabels(ctx, vp, w, Rpx);
@@ -588,13 +590,10 @@ function stateCells(w) {
   return w._stateCells;
 }
 
-function drawStateLabels(ctx, vp, w, Rpx) {
+/** The state names that show in this view: [{lbl, name (Hindi) or null, a (alpha), px, abbr, sx, sy, box}]. */
+function layoutStateLabels(vp, w, Rpx) {
   const { s } = vp;
-  const spaced = "letterSpacing" in ctx;
-  const cells = stateCells(w);
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.lineJoin = "round";
+  const cells = stateCells(w), out = [];
   // Biggest labels first; a label that would collide with one already placed is dropped.
   const order = [...w.stateLabels].sort((a, b) => b.size - a.size);
   const placed = [];
@@ -604,12 +603,12 @@ function drawStateLabels(ctx, vp, w, Rpx) {
     const lbl = name ? { ...lbl0, text: name } : lbl0;
     let a = stateLabelAlpha(lbl, Rpx, s);
     if (a < 0.02) continue;
-    let px = Math.min(lbl.size * s, 110);
+    let px = Math.min(lbl.size * s * textScale(), 110);
     const abbr = lbl0.text.length <= 3;
     if (abbr) {
       // Small states (DE, RI, CT, NJ, MD, DC...): a modest postal code that must fit the state on screen.
       const extent = Math.sqrt(cells[lbl.state] || 1) * Rpx * 1.6;
-      px = Math.min(px, 15, extent * 0.42);
+      px = Math.min(px, 15 * textScale(), extent * 0.42);
       if (px < 9) continue;
       a = Math.min(a, smoothstep(9, 11, px));
     }
@@ -622,6 +621,26 @@ function drawStateLabels(ctx, vp, w, Rpx) {
     const box = [sx - bw, sy - bh, sx + bw, sy + bh];
     if (placed.some((p) => box[0] < p[2] && p[0] < box[2] && box[1] < p[3] && p[1] < box[3])) continue;
     placed.push(box);
+    out.push({ lbl, name, a, px, abbr, sx, sy, box });
+  }
+  return out;
+}
+
+/** One box per letter of a state name: the box of a whole slanting name would keep half the state free. */
+function letterBoxes({ lbl, px, sx, sy }) {
+  const n = lbl.text.length, step = px * (0.78 + LABEL_SPACING), h = px * 0.45;
+  return Array.from({ length: n }, (_, k) => {
+    const d = (k - (n - 1) / 2) * step, x = sx + d * Math.cos(lbl.angle), y = sy + d * Math.sin(lbl.angle);
+    return [x - h, y - h, x + h, y + h];
+  });
+}
+
+function drawStateLabels(ctx, vp, w, Rpx) {
+  const spaced = "letterSpacing" in ctx;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.lineJoin = "round";
+  for (const { lbl, name, a, px, abbr, sx, sy } of layoutStateLabels(vp, w, Rpx)) {
     ctx.save();
     ctx.translate(sx, sy);
     ctx.rotate(lbl.angle);

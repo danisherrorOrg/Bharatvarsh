@@ -2,6 +2,7 @@
 // towpath edge, waterfalls as a sign. Data: waters.json `canals` and `falls` (docs/DATA_CONTRACTS.md).
 //
 //   createCanals(data) → {canals, falls, fallsAt(Rpx, R, size), canalNear(x, y, padKm), nearest(list, x, y, padKm)}
+import { placeOf } from "../../i18n/index.js";
 import { esc, int } from "../../format.js";
 import { LABEL_FONT } from "../../world.js";
 import { PRIO, weight } from "../../render/labels.js";
@@ -137,7 +138,7 @@ export function makeCanalLayers(m, on, stateName = () => "") {
       }
       if (o.Rpx < 18) return;
       for (const [f, x, y] of shown) {
-        o.labels.add({ text: f.height_m != null ? `${f.name} ${f.height_m} m` : f.name, x, y: y + size * 0.7 + 6, size: 10, font: `600 10px ${LABEL_FONT}`,
+        o.labels.add({ text: f.height_m != null ? `${f.name} ${f.height_m} m` : f.name, said: placeOf(f.id, f.name) !== f.name ? `${placeOf(f.id, f.name)}${f.height_m != null ? ` ${f.height_m} मी` : ""}` : null, x, y: y + size * 0.7 + 6, size: 10, font: `600 10px ${LABEL_FONT}`,
           fill: "#1d4f7c", stroke: "rgba(240,246,252,.85)", prio: PRIO.FALLS + weight(f.height_m || 0, 320) });
       }
     },
@@ -147,7 +148,7 @@ export function makeCanalLayers(m, on, stateName = () => "") {
     },
     tooltip: (it) => {
       const f = it.data;
-      return [`<b>${esc(f.name)}</b> ${muted("Waterfall")}`, esc(stateName(f.state)),
+      return [`<b>${esc(placeOf(f.id, f.name))}</b> ${muted("Waterfall")}`, esc(stateName(f.state)),
         f.height_m != null ? `${int(f.height_m)} m high` : muted("Height not known"), muted("© OpenStreetMap contributors")].join("<br>");
     },
     find: (id) => { const f = m()?.falls.find((x) => x.id === id); return f ? { kind: "waterfall", data: f } : null; },

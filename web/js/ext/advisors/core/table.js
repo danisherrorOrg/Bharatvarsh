@@ -10,7 +10,10 @@
 //   rows, rowKey(row) = row.key, sort: {key, dir: "asc"|"desc"}, maxHeight = 340, rowH = 28,
 //   search: placeholder text (adds a name filter), searchText(row) = row.name, rank (show the position)
 //   onHover(row|null), onClick(row), caption (aria label), empty (text when no rows)
-import { esc, fin, rafThrottle, onWidth, statesMatching, inStates } from "./util.js";
+import { esc, fin, rafThrottle, onWidth, statesMatching, inStates, hindiNamesOf } from "./util.js";
+import { norm } from "../../../app/search.js";
+
+const HINDI = /[\u0900-\u097f]/;
 
 export function createTable(host, opts) {
   const rowH = opts.rowH || 28;
@@ -56,11 +59,13 @@ export function createTable(host, opts) {
 
   function compute() {
     const q = query.trim().toLowerCase();
+    // Hindi typed: a row is found by its Hindi names, in any of the usual spellings, in either language of the page.
+    const hq = HINDI.test(q) ? norm(q) : "", hi = hq ? hindiNamesOf(compute) : null;
     const txt = opts.searchText || ((r) => `${r.full || r.name || ""} ${r.name || ""} ${r.also || ""} ${r.hi || ""} ${r.sub || ""}`);
     // "rj" is the state only (not Darjiling); "rajasthan" its districts and cities, and anything with that name.
     const codes = q ? statesMatching(q) : [], byCode = q.length === 2 && codes.length === 1;
     view = q ? all.filter((r) => (r.level !== "states" && inStates(codes, r.sub)) || (r.level === "states" && codes.includes(r.sub))
-      || (!byCode && txt(r).toLowerCase().includes(q))) : [...all];
+      || (!byCode && txt(r).toLowerCase().includes(q)) || (hi && ` ${norm(hi(r))}`.includes(` ${hq}`))) : [...all];
     const c = sort && cols.find((x) => x.key === sort.key);
     if (c) {
       const dir = sort.dir === "asc" ? 1 : -1;

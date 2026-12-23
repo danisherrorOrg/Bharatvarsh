@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 
 import mini_india as mini
-from pipeline.build import waters
+from pipeline.build import water_facts, waters
 from pipeline.sources.water_bodies import decode
 from test_mini_india import build_all
 
@@ -133,6 +133,21 @@ class AllOfIndia(unittest.TestCase):
                            "Sardar Sarovar Dam": ("GJ", "Narmada", "Sardar Sarovar"), "Nagarjuna Sagar Dam": ("TS", "Krishna", "Nagarjuna Sagar")}.items():
             with self.subTest(name):
                 self.assertEqual(got[name], want)
+
+
+class Facts(unittest.TestCase):
+    def test_a_depth_no_lake_has_is_left_out(self):
+        self.assertEqual(water_facts.believable(1, 3540.0, 187.0, {}), (None, None))
+        self.assertEqual(water_facts.believable(1, 3540.0, 40.0, {}), (3540.0, 40.0))
+        self.assertEqual(water_facts.believable(15304, 3540.0, 187.0, {"15304": {}}), (3540.0, None))  # its area was the wrong part
+
+    def test_every_great_river_has_its_facts(self):
+        d = json.loads((WEB / "waters.json").read_text(encoding="utf-8"))
+        self.assertEqual(set(d["river_facts"]), {r["name"] for r in d["rivers"] if r.get("full_km")})
+        self.assertEqual(d["river_facts"], water_facts.river_facts())
+        self.assertEqual(d["lake_figures"], water_facts.lake_figures())
+        cols = d["lake_columns"]
+        self.assertFalse([r[cols.index("id")] for r in d["lakes"] if (r[cols.index("depth_m")] or 0) > water_facts.DEEPEST_MEAN_M])
 
 
 if __name__ == "__main__":

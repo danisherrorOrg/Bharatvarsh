@@ -45,6 +45,39 @@ class ExploreJs(unittest.TestCase):
         self.assertEqual((p["closed"], p["onLand"], p["noNaN"]), (True, True, True))
         self.assertEqual(p["names"], len({o for o in json.loads((WEB / "data" / "world.json").read_text())["owner"] if o >= 0}))
 
+    def test_a_state_to_print(self):
+        """Its districts are numbered 1, 2, 3 ...; the big rivers in it too, on its own land."""
+        p = self.got["statePage"]
+        self.assertEqual(p["districts"] + len(p["left"]), p["all"])
+        self.assertTrue(p["numbered"] and p["onLand"])
+        self.assertIn("Luni", p["rivers"])
+        self.assertGreater(p["printable"], 25)
+
+    def test_compare(self):
+        c = self.got["compare"]
+        # The kind of the other places first, where a name is both a city's and a district's.
+        self.assertEqual(c["find"], [["city", "district", "other"], ["district", "city", "other"], ["city", "district", "other"]])
+        self.assertEqual(c["none"], [])
+        # No bar for a missing figure, for a state's GSDP shared out to a city, or for a figure with nothing to compare it to.
+        self.assertEqual(c["bars"], [[0.5, 1, None, 0.25], [0.5, 1], [None, None], [0.25, None, 1], [None, None]])
+        self.assertEqual(c["refs"], ["a", "b", "c", "d"])
+        head, row, end = c["csv"].split("\r\n")
+        self.assertEqual(head, "\ufeffGroup,Figure,Unit,Delhi,Delhi: year,Delhi: estimate,Pune,Pune: year,Pune: estimate,Source")
+        self.assertEqual((row, end), ('People,"Growth, total",%,0,2011,,,,,Census', ""))
+
+    def test_the_sources_of_a_card(self):
+        for card in ("state", "district", "city"):
+            with self.subTest(card):
+                self.assertLessEqual({"census2011_pca", "population_projections", "census2011_b04"}, set(self.got["cited"][card]))
+        self.assertEqual(self.got["cited"]["empty"], ["census2011_pca"])
+        self.assertEqual(self.got["notASource"], [])
+
+    def test_names_and_facts_written_by_hand(self):
+        self.assertEqual(self.got["easyMissing"], [])
+        self.assertEqual(self.got["animals"], {"noFacts": [], "bad": []})
+        self.assertEqual(self.got["when"], ["triangle", "buddha", "konkan", "jyotirlingas"])
+        self.assertEqual(self.got["whenBad"], [])
+
     def test_hindi(self):
         self.assertEqual(self.got["strange"], [])  # a name spelled unlike the map's would never be used
         self.assertEqual(self.got["statesWithout"], [])

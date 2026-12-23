@@ -2,11 +2,13 @@
 // statistics in the text are worked out from the map's own data when the step opens, so they cannot drift from what the map
 // shows; a height is written out, and tests/test_explore_js.py checks it against the map's.
 // A step: {t, text: [English, Hindi] or (h) => [English, Hindi], and what the map does:
+//   (a trip also has `when`: the best months, shown on its first step)
 //   site: [layer, id], at: [x, y, css px per km] | home: true | state: "TN", lens, lens2, layers: [switches], circuit}
 import { esc, int } from "../../format.js";
 import { icon } from "../../ui/icon.js";
 import { refocus } from "../../ui/infoPanel.js";
 import { lang, pick, placeName } from "../../i18n/index.js";
+import { closeButton, frameBox, frameIndia } from "./touch.js";
 
 const p = (en, hi) => [en, hi];
 export const STORIES = [
@@ -32,6 +34,9 @@ export const STORIES = [
   },
   {
     id: "triangle", icon: "w-landmark", t: p("A trip: the Golden Triangle", "एक यात्रा: स्वर्णिम त्रिकोण"), about: p("Delhi, Agra and Jaipur, in five stops.", "दिल्ली, आगरा और जयपुर, पांच पड़ाव।"),
+    // October to March for Delhi: https://delhitourism.gov.in/delhitourism/aboutus/best_time_to_visit.jsp ; for the triangle:
+    // https://www.tourism-of-india.com/best-time-to-visit-india-golden-triangle.html ; Fridays: https://en.wikipedia.org/wiki/Taj_Mahal
+    when: p("October to March, when the weather is pleasant. The Taj Mahal is closed on Fridays.", "अक्टूबर से मार्च, जब मौसम सुहावना होता है। ताजमहल शुक्रवार को बंद रहता है।"),
     steps: [
       { t: p("Red Fort, Delhi", "लाल क़िला, दिल्ली"), site: ["heritage", "Q45957"], at: [1345, 1089, 6], layers: ["heritage", "wonders"],
         text: p("Start in Old Delhi. Shah Jahan built the Red Fort as his palace; each year on 15 August the prime minister raises the flag here.", "शुरुआत पुरानी दिल्ली से। शाहजहां ने लाल क़िला अपने महल के रूप में बनवाया; हर साल 15 अगस्त को प्रधानमंत्री यहां झंडा फहराते हैं।") },
@@ -47,6 +52,9 @@ export const STORIES = [
   },
   {
     id: "buddha", icon: "l-faith", t: p("A trip: in the Buddha's footsteps", "एक यात्रा: बुद्ध के पदचिह्नों पर"), about: p("Five places, from Bodh Gaya to Sanchi.", "बोधगया से सांची तक, पांच जगहें।"),
+    // The cool, dry season of the north (it names Varanasi): https://roughguides.com/india/when-to-go ; Gaya reaches 43 to 45 °C
+    // from April to June: https://www.incredibleindia.gov.in/en/bihar/gaya
+    when: p("November to March, the cool and dry season. From April to June the plain is very hot.", "नवंबर से मार्च, ठंडा और सूखा मौसम। अप्रैल से जून तक मैदान बहुत गर्म रहता है।"),
     steps: [
       { t: p("Bodh Gaya", "बोधगया"), site: ["heritage", "Q4513"], at: [2111, 1535, 5], layers: ["heritage", "wonders"],
         text: p("The Mahabodhi Temple stands where Siddhartha Gautama is held to have become the Buddha, under a fig tree.", "महाबोधि मंदिर वहां है जहां माना जाता है कि पीपल के नीचे सिद्धार्थ गौतम बुद्ध बने।") },
@@ -62,6 +70,8 @@ export const STORIES = [
   },
   {
     id: "konkan", icon: "t-port", t: p("A trip: down the Konkan coast", "एक यात्रा: कोंकण तट के साथ"), about: p("From Mumbai to Goa, forts and a beach.", "मुंबई से गोवा तक, क़िले और एक समुद्र तट।"),
+    // Goa's season, and the resorts that close in July: https://roughguides.com/india/when-to-go
+    when: p("November to March, Goa's season. In the monsoon, about July, most of its beach resorts close.", "नवंबर से मार्च, गोवा का मौसम। मानसून में, जुलाई के आसपास, उसके ज़्यादातर बीच रिसॉर्ट बंद रहते हैं।"),
     steps: [
       { t: p("Gateway of India, Mumbai", "गेटवे ऑफ़ इंडिया, मुंबई"), site: ["heritage", "Q864862"], at: [856, 2160, 7], layers: ["heritage", "wonders"],
         text: p("The arch on Mumbai's harbour. Boats to the Elephanta Caves leave from here.", "मुंबई के बंदरगाह का द्वार। एलिफ़ेंटा गुफाओं की नावें यहीं से चलती हैं।") },
@@ -109,6 +119,8 @@ export const STORIES = [
   },
   {
     id: "jyotirlingas", icon: "l-faith", t: p("The twelve Jyotirlingas", "बारह ज्योतिर्लिंग"), about: p("One pilgrimage across the whole country.", "पूरे देश में फैली एक तीर्थयात्रा।"),
+    // https://en.wikipedia.org/wiki/Kedarnath_Temple
+    when: p("Kedarnath sets the date: it is open only from about April to November.", "तारीख़ केदारनाथ तय करता है: वह लगभग अप्रैल से नवंबर तक ही खुला रहता है।"),
     steps: [
       { t: p("Twelve shrines", "बारह मंदिर"), circuit: "jyotirlinga", layers: ["heritage", "waters"],
         text: p("Twelve temples of Shiva, spread from the Himalaya to the southern tip. Only they are shown now, each with a gold ring.", "शिव के बारह मंदिर, हिमालय से दक्षिणी छोर तक फैले हुए। अभी केवल वही दिखाए गए हैं, हर एक सुनहरे घेरे के साथ।") },
@@ -187,7 +199,7 @@ export function setup(app, { opened }) {
   document.body.appendChild(el);
   const h = helpers(app), say = (pair) => pair[lang() === "hi" ? 1 : 0];
   let isOpen = false, story = null, k = 0, before = null, token = 0;
-  const shut = `<button type="button" class="icon-btn sc-close" data-close aria-label="Leave the story (Esc)">${icon("close", "✕", { size: 12 })}</button>`;
+  const shut = closeButton(["Leave the story", "कहानी छोड़ें"]);
 
   function list() {
     story = null;
@@ -200,7 +212,7 @@ export function setup(app, { opened }) {
     k = Math.max(0, Math.min(story.steps.length - 1, i));
     const s = story.steps[k], me = ++token, n = story.steps.length;
     const text = typeof s.text === "function" ? s.text(h) : s.text;
-    el.innerHTML = `${shut}<div class="gd-kind">${esc(say(story.t))} · ${k + 1} / ${n}</div><h2>${esc(say(s.t))}</h2><p>${say(text)}</p>
+    el.innerHTML = `${shut}<div class="gd-kind">${esc(say(story.t))} · ${k + 1} / ${n}</div><h2>${esc(say(s.t))}</h2><p>${say(text)}</p>${story.when && k === 0 ? `<p class="gd-when"><b>${pick("Best months:", "सबसे अच्छे महीने:")}</b> ${esc(say(story.when))}</p>` : ""}
       <div class="gd-dots" aria-hidden="true">${story.steps.map((_, j) => `<i class="${j === k ? "on" : ""}"></i>`).join("")}</div>
       <div class="sc-row"><button type="button" class="btn" data-go="-1" ${k ? "" : "disabled"}>${pick("Back", "पीछे")}</button>
       ${k + 1 < n ? `<button type="button" class="btn" data-go="1">${pick("Next", "आगे")}</button>` : `<button type="button" class="btn" data-list>${pick("More stories", "और कहानियां")}</button>`}</div>`;
@@ -213,9 +225,15 @@ export function setup(app, { opened }) {
     app.ui.setMapLayers(s.layers || []);
     app.hash.update();
     if (s.lens2) app.explore.split.show(s.lens, s.lens2);
-    if (s.home) app.home();
-    if (s.at) app.flyTo(...s.at, 1400);
-    if (s.circuit) await app.pickers.circuit(s.circuit);
+    if (s.home) frameIndia(app, el);
+    if (s.at) { // to the middle of what the card leaves free
+      const [x, y, scale] = s.at;
+      app.isMobile() ? frameBox(app, el, [x, y, x, y], { maxScale: scale, ms: 1400 }) : app.flyTo(x, y, scale, 1400);
+    }
+    if (s.circuit) {
+      await app.pickers.circuit(s.circuit);
+      if (me === token && isOpen) frameIndia(app, el); // its own frame would put the southern temples under the card on a phone
+    }
     // The pin and the card come when the flight has landed (the card itself waits for its layer's file).
     if (s.site) { await new Promise((r) => setTimeout(r, 1500)); if (me === token && isOpen) app.openSite(...s.site); }
   }

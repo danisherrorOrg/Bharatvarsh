@@ -103,7 +103,9 @@ export function initLensDock(opts) {
 
   function renderQuick() {
     const row = [TERRAIN, ...recent.map((id) => byId.get(id)).filter(Boolean)];
+    const at = quick.contains(document.activeElement) ? document.activeElement.dataset.id : null;
     quick.innerHTML = row.map(quickBtn).join("");
+    if (at != null) (quick.querySelector(`[data-id="${CSS.escape(at)}"]`) || moreBtn).focus(); // the pressed button was drawn anew
     const inRow = !active || recent.includes(active.id);
     moreBtn.classList.toggle("active", !inRow);
     moreBtn.innerHTML = `${icon("layers", "▤", { size: 15 })}<span>${inRow ? "Lenses" : esc(active.name)}</span><span class="caret" aria-hidden="true">▾</span>`;
@@ -177,8 +179,7 @@ export function initLensDock(opts) {
     picker.hidden = true;
     legend.classList.remove("behind");
     moreBtn.setAttribute("aria-expanded", "false");
-    if (restore && restoreFocus && document.contains(restoreFocus)) restoreFocus.focus();
-    else if (restore) moreBtn.focus();
+    if (restore) (restoreFocus && restoreFocus !== document.body && document.contains(restoreFocus) ? restoreFocus : moreBtn).focus();
   }
 
   // ---- legend ---------------------------------------------------------------------------------------------------
@@ -257,11 +258,13 @@ export function initLensDock(opts) {
       ${noDataHtml(l)}
       <div class="lg-meta"><span class="src">${sourceLine(l)}</span></div>
       <div class="lg-hint" aria-live="polite">Click a category to show only it</div>`;
-    legend.querySelector(".lg-close").onclick = () => opts.onPick(null);
+    legend.querySelector(".lg-close").onclick = () => { opts.onPick(null); moreBtn.focus(); };
     legend.classList.toggle("expanded", legendExpanded);
     legend.querySelector(".lg-more").onclick = () => {
       legendExpanded = !legendExpanded;
       renderLegend();
+      showBand();
+      legend.querySelector(".lg-more").focus();
     };
     legend.querySelector(".lg-pat").onclick = () => {
       setPatterns(!patternsOn());
@@ -326,12 +329,14 @@ export function initLensDock(opts) {
       ${l.unit ? `<div class="lg-unit">${esc(l.unit)}</div>` : ""}
       <div class="lg-meta">${hib}<span class="src">${l.unit ? `<span>${esc(l.unit)}</span> · ` : ""}${sourceLine(l)}</span></div>
       <div class="lg-hint" aria-live="polite">Hover or drag the scale to show only that range</div>`;
-    legend.querySelector(".lg-close").onclick = () => opts.onPick(null);
+    legend.querySelector(".lg-close").onclick = () => { opts.onPick(null); moreBtn.focus(); };
     legend.classList.toggle("expanded", legendExpanded);
     legend.querySelector(".lg-more").onclick = () => {
       // Beside a docked dashboard the legend is a compact strip; this expands it (and remembers it for the session).
       legendExpanded = !legendExpanded;
       renderLegend();
+      showBand();
+      legend.querySelector(".lg-more").focus();
     };
     wireScale(legend.querySelector(".lg-scale"));
     drawHist();

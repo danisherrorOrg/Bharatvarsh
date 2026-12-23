@@ -16,6 +16,7 @@ from ..core.paths import WEB_DATA
 from ..core.store import load_interim, load_interim_payload, write_web
 from .river_lengths import add_full_lengths
 from .sites import Sites, district_ok
+from .water_facts import believable, lake_figures, river_facts
 
 REQUIRES = ["_world", "india_boundaries", "hydrolakes", "osm_rivers", "dams", "osm_canals_falls", "world.json"]
 PRODUCES = ["waters.json"]
@@ -133,7 +134,7 @@ def build() -> None:
     width, height = world["width"], world["height"]
     hydro, osm = load_interim_payload("hydrolakes"), load_interim_payload("osm_rivers")
 
-    lakes = []
+    figures, lakes = lake_figures(), []
     for r in sorted(hydro["data"]["lakes"], key=lambda r: (-r["area_km2"], r["id"])):
         rings = [[proj(*p) for p in ring] for ring in r["rings"]]
         x, y = middle(rings)
@@ -143,7 +144,7 @@ def build() -> None:
         packed = [c for c in map(coded, rings) if len(c) >= 6]  # an island that rounds to a point or a line goes
         if k < 0 or not packed:
             continue
-        lakes.append([r["id"], r["name"], r["kind"], r["area_km2"], r["volume_mcm"], r["depth_m"],
+        lakes.append([r["id"], r["name"], r["kind"], r["area_km2"], *believable(r["id"], r["volume_mcm"], r["depth_m"], figures),
                       None if r["elev_m"] is None else round(r["elev_m"]), sites.abbrs[k], round(x, 1), round(y, 1),
                       sites.district_of(x, y, sites.abbrs[k]) if r["name"] else None, packed])
 
@@ -221,7 +222,8 @@ def build() -> None:
                      "The tallest show first, then those with a Wikidata item.",
             "seas": "Names from Natural Earth; the place of each label is chosen by eye."},
         "lake_columns": LAKE_COLUMNS, "lakes": lakes, "rivers": rivers, "dams": dams, "canals": canals, "falls": falls,
-        "seas": seas})
+        "seas": seas, "lake_figures": {k: f for k, f in figures.items() if int(k) in {lk[0] for lk in lakes}},
+        "river_facts": {k: f for k, f in river_facts().items() if k in {r["name"] for r in rivers}}})
 
 
 def _line_ok(a, least: int, width: float, height: float, unit: float) -> bool:
@@ -283,6 +285,11 @@ def check(web_dir: Path) -> list[tuple[str, str]]:
     off = [s["name"] for s in d["seas"] if not (0 <= s["x"] <= size[0] and 0 <= s["y"] <= size[1])]
     if off:
         out.append(("FAIL", f"waters.json: sea names off the map: {off}"))
+    ids, rivers = {str(i) for i in ids}, {r["name"] for r in d["rivers"]}
+    bad = [k for k, f in (d.get("lake_figures") or {}).items() if k not in ids or not f["area_km2"] > 0 or not f["source"].startswith("https://")]
+    bad += [k for k, f in (d.get("river_facts") or {}).items() if k not in rivers or not f["states"] or (len(abbrs) == 36 and set(f["states"]) - abbrs) or not all(f["source"] + f["ends"])
+            or not f["url"].startswith("https://")]
+    out.append(("FAIL", f"waters.json: malformed lake figures or river facts {bad}") if bad else ("PASS", "waters.json: lake figures and river facts well formed"))
     named = sum(1 for r in d["lakes"] if r[1])
     out.append(("NOTE", f"waters.json: {sum(areas):,.0f} km² of lakes, {named} named; {sum(1 for r in d['rivers'] if r['name'])} named rivers; {path.stat().st_size / 1e6:.1f} MB"))
     return out
