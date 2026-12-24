@@ -137,7 +137,7 @@ export function createHashState(opts) {
     const url = location.pathname + location.search + (hash || "");
     const s = sig(core, ex);
     try {
-      const inStory = ["story", "view3d"].some((key) => ex.some(([k]) => k === key) && params(location.hash).has(key)); // the steps, cards and layers of a story, or the lenses and looks of the 3D view, are one entry: Back closes it
+      const inStory = ["story", "view3d", "citymap"].some((key) => ex.some(([k]) => k === key) && params(location.hash).has(key)); // the steps, cards and layers of a story, the lenses and looks of the 3D view, or the cities and places of the city maps, are one entry: Back closes it
       if (s === entrySig || inStory) history.replaceState(history.state, "", url);
       else if (onPanel() && !loose().length) history.replaceState(null, "", url); // what was opened from the panel takes its entry
       else history.pushState(null, "", url);

@@ -205,6 +205,15 @@ https://query.wikidata.org/, and the English Wikipedia's API (article titles to 
 * `highways.csv`: the centre, to 0.01°, of each OpenStreetMap road whose `ref` is a current National Highway number.
   Made in December 2026 by `make_highways.py` from the Overpass API (https://wiki.openstreetmap.org/wiki/Overpass_API).
 
+## `city_maps/`: the ground and landmarks of the illustrated city maps (Overture Maps and OpenStreetMap, ODbL 1.0)
+
+* `<city>.json`: streets, railways, water, walls, parks, chosen buildings and heights of sixteen cities, in metres of the picture. Made in December
+  2026 by `make_city_maps.py` from Overture Maps' release 2026-12-16.0 (https://docs.overturemaps.org/) and the Terrain Tiles. The script needs
+  pyarrow and shapely, so it is a one-off tool, not part of the pipeline: `fetch <folder>`, then `make <folder> [city …]`.
+* `landmarks.json`: written by hand. Positions are of the buildings in OpenStreetMap; `size` is how wide the drawing is, in metres of the map;
+  `art` names the drawing in `web/js/ext/cityMap/art/`. Each fact is in our own words from the Wikipedia page in `source`, read in December 2026;
+  a place without one has `null`. After a change of `size` or position run `make` again (it clears the houses around a drawing).
+
 ## `water_bodies/`: lakes and rivers of India
 
 Two extracts made on 2026-12-21 by `make_water_bodies.py` (in the folder; its docstring gives the rules) from about 1 GB of

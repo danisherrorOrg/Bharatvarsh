@@ -282,6 +282,13 @@ def interims() -> dict[str, dict]:
             for q, top in (("Q10", 990), ("Q11", 395), ("Q12", 280))}},
         # The ground of the whole map for the 3D model, on a coarse grid: 100 m by the column, the last row sea.
         "relief_tiles": _relief(),
+        # An illustrated city map whose top is east: a drawn fort north of the middle, and a lake without a drawing or a fact.
+        "city_maps": {"cities": [{"slug": "vizag", "city": "28-802947", "en": "Vizag", "hi": "विज़ाग", "about_en": "A port.", "about_hi": "एक बंदरगाह।",
+                                  "places": [{"id": "fort", "art": "gate", "lat": 17.71, "lon": 83.2, "size": 100, "en": "Fort", "hi": "किला",
+                                              "fact_en": "A fort.", "fact_hi": "एक किला।", "source": "https://en.wikipedia.org/wiki/Fort"},
+                                             {"id": "lake", "art": None, "lat": 17.7, "lon": 83.2, "size": 0, "en": "Lake", "hi": "झील",
+                                              "fact_en": None, "fact_hi": None, "source": None}],
+                                  "ground": {"id": "vizag", "lat": 17.7, "lon": 83.2, "up": 90, "w": 4000, "h": 3000, "houses": [1, 2, 9, 9, 0, 1, 1]}}]},
         # Heritage: a temple on a circuit in Khammam, a fort a little off Visakhapatnam's coast (the nearest land hex's
         # state), a better-known mosque, and a stupa in Sri Lanka, with no Indian land near (left out).
         "wikidata_heritage": {"circuits": [{"id": "jyotirlinga", "name": "The twelve Jyotirlingas", "faith": "Hindu",

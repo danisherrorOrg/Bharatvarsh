@@ -928,6 +928,37 @@ The ground of India every 4 km and its long rivers (`pipeline/build/relief.py` f
 * A height is the mean of its cell, so a peak is lower than its summit (Kanchenjunga is 8,586 m): the view draws the peaks of `mountains.json` with their own.
 * `check` fails if a cell of India's official outline has no height, or if the grid does not cover the map of `world.json`.
 
+### citymaps.json (the list of illustrated city maps)
+
+Sixteen cities as drawn picture maps (`pipeline/build/city_maps.py` from the `city_maps` source; the screen is `web/js/ext/cityMap/`). Pictures,
+not maps to measure on. The browser has the same list in `cityMap/content.js`, so it loads only a city's file; a test compares the two.
+
+```jsonc
+{"version": 1, "vintage": "…", "sources": ["city_maps"], "rule": "…",
+ "cities": [{"slug": "jodhpur", "city": "08-501600000", "en": "Jodhpur", "hi": "जोधपुर", "places": 12}, …]}   // city: its id in cities.json, null for a town too small for that file (Jaisalmer)
+```
+
+`citymaps/<slug>.json`, one city. Every position is in whole metres from the picture's top left corner, x to the right and y **towards the reader**;
+lines and rings are flat lists `[x0, y0, x1, y1, …]`, and an area is a list of rings (outline, then holes).
+
+```jsonc
+{"version": 1, "city": "08-501600000", "en": "Jodhpur", "hi": "जोधपुर", "about_en": "…", "about_hi": "…",
+ "id": "jodhpur", "lat": 26.2915, "lon": 73.0262,  // the middle of the picture; the id is also the seed of what is made up
+ "up": 0, "w": 5000, "h": 4300,                    // the compass bearing at the top (Udaipur 90, Varanasi 302); size in metres
+ "step": 100, "heights": [[231, …], …],            // metres above the sea every `step` metres, rows from the far edge to the near one
+ "core": […],                                      // the old town, one ring
+ "main": […], "through": […], "lanes": […], "rail": […], "streams": […], "walls": […],   // lines
+ "water": […], "greens": […], "woods": […],        // areas
+ "houses": [x, y, a, b, turn, floors, old, …],     // in sevens: middle, sides (m, as drawn), degrees, floors (0: not known), 1 in the old town
+ "places": [{"id": "mehrangarh", "art": "mehrangarh", "size": 600,   // the drawing's name and width in metres; null and 0: only a number
+             "lat": 26.2981, "lon": 73.0186, "x": 1741, "y": 1419, "en": "…", "hi": "…",
+             "fact_en": "…", "fact_hi": "…", "source": "https://…"}]}   // all three null where we have no fact with a source
+```
+
+* Real: streets, railways, water, city walls, parks, heights, and where and how large the chosen houses are (small ones are enlarged; most are left out).
+* Made up, with a fixed seed: the colours of houses, trees, people, animals, boats and kites. The landmarks are our own drawings, much enlarged.
+* `check` fails if a city that is not null is missing from `cities.json`, a place lies outside its picture, or a fact lacks Hindi or a source.
+
 ### search.json (when the search box is first used)
 
 The names of everything on the map but states, districts and cities (`pipeline/build/search_index.py`), copied from the layer files, so the
@@ -1091,7 +1122,8 @@ saved by `download_prefix()` has a `partial` note in the manifest, and its `sha2
 
 Extensions live in `web/js/ext/<name>/index.js` and export `install(app)`; `ext/index.js` loads `cityView`, `advisors`,
 `layers` (roads, rail, ports, airports and wonders), `waters` (lakes, rivers, sea names), `mountains`, `nature`
-(forests, protected areas, wildlife, zoos), `transport` (railway stations, metros, harbours), `towns`, `india3d`
+(forests, protected areas, wildlife, zoos), `transport` (railway stations, metros, harbours), `towns`, `cityMap`
+(`app.cityMap.open(slug, place)`: an illustrated city map, `#citymap=jodhpur.clock-tower`), `india3d`
 (`app.india3d.open({mode, look, section, lens, level})`: India as a relief model) and `live` (the weather and air now, see "Live data"). The API:
 
 **Data.**

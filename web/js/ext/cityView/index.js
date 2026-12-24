@@ -60,6 +60,8 @@ export async function install(app) {
     b.title = `Open ${city.name} in the City View: its hexes on the map, citizens, economy, workforce, resources and peers`;
     b.onclick = () => openCityView(city);
     head.appendChild(b);
+    const drawn = app.cityMap?.button(city.id); // the cities with an illustrated map
+    if (drawn) head.appendChild(drawn);
     addDistrictsLink(panel, city);
   }
 
@@ -139,6 +141,8 @@ export async function install(app) {
           app.requestDraw();
         },
       });
+      const drawn = app.cityMap?.button(city.id);
+      if (drawn) cv.dock.querySelector(".cv-head")?.append(drawn);
       installSwipe(cv.dock);
     }
     if (cv.section) {

@@ -224,6 +224,14 @@ class MiniIndiaTest(unittest.TestCase):
         self.assertEqual(doc["h"][0], 100 * doc["india"][first][0])
         self.assertEqual((doc["land"][0], doc["land"][-1]), ([0, doc["cols"]], []))
 
+    def test_city_maps(self):
+        self.assertEqual(self.doc["citymaps"]["cities"], [{"slug": "vizag", "city": "28-802947", "en": "Vizag", "hi": "विज़ाग", "places": 2}])
+        d = json.loads((self.web / "citymaps" / "vizag.json").read_text(encoding="utf-8"))
+        fort, lake = d["places"]
+        self.assertEqual((lake["x"], lake["y"]), (2000, 1500))
+        self.assertEqual((fort["x"], fort["y"]), (2000 - 1107, 1500))  # the top is east, so north is to the left
+        self.assertIsNone(lake["fact_en"])
+
     def test_nature(self):
         doc = self.doc["nature"]
         col = {c: k for k, c in enumerate(doc["area_columns"])}
