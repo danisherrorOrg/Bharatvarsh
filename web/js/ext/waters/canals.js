@@ -2,7 +2,7 @@
 // towpath edge, waterfalls as a sign. Data: waters.json `canals` and `falls` (docs/DATA_CONTRACTS.md).
 //
 //   createCanals(data) → {canals, falls, fallsAt(Rpx, R, size), canalNear(x, y, padKm), nearest(list, x, y, padKm)}
-import { placeOf } from "../../i18n/index.js";
+import { pick, placeOf } from "../../i18n/index.js";
 import { esc, int } from "../../format.js";
 import { LABEL_FONT } from "../../world.js";
 import { PRIO, weight } from "../../render/labels.js";
@@ -23,6 +23,13 @@ function segDist(px, py, ax, ay, bx, by) {
   const t = q === 0 ? 0 : Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / q));
   return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
 }
+
+// Where the line OpenStreetMap draws under a canal's name is longer than the canal that is meant by it: the published length.
+// 204 km of feeder from Harike and 445 km of main canal, which ends at Mohangarh; the mapped line runs on along the Sagarmal
+// Gopa branch towards Gadra Road. https://en.wikipedia.org/wiki/Indira_Gandhi_Canal
+const PUBLISHED = { "Indira Gandhi Canal": { url: "https://en.wikipedia.org/wiki/Indira_Gandhi_Canal",
+  en: "The canal itself is about 650 km long: 204 km of feeder and 445 km of main canal, up to Mohangarh. The line on the map goes on along its branches.",
+  hi: "नहर की अपनी लंबाई लगभग 650 किमी है: 204 किमी फ़ीडर और 445 किमी मुख्य नहर, मोहनगढ़ तक। नक्शे की रेखा आगे उसकी शाखाओं पर भी चलती है।" } };
 
 export function createCanals(data) {
   const unit = data.unit;
@@ -113,10 +120,11 @@ export function makeCanalLayers(m, on, stateName = () => "") {
       const c = m().canalNear(x, y, (5 * canals.R) / Rpx, Rpx);
       return c && { kind: "canal", data: c, at: [x, y] };
     },
-    tooltip: (it) => [`<b>${esc(it.data.name)}</b> ${muted("Canal")}`, `About ${int(it.data.length)} km as mapped`,
-      muted("© OpenStreetMap contributors")].join("<br>"),
+    tooltip: (it) => [`<b>${esc(it.data.name)}</b> ${muted("Canal")}`, `About ${int(it.data.length)} km as mapped`, PUBLISHED[it.data.name] ? esc(pick(PUBLISHED[it.data.name].en, PUBLISHED[it.data.name].hi)) : "",
+      muted("© OpenStreetMap contributors")].filter(Boolean).join("<br>"),
     find: (id) => { const c = m()?.canals.find((x) => x.id === id); return c ? { kind: "canal", data: c } : null; },
-    card: (it) => ({ id: it.data.id, x: it.at?.[0] ?? it.data.x, y: it.at?.[1] ?? it.data.y, box: it.data.bbox }),
+    card: (it) => ({ id: it.data.id, x: it.at?.[0] ?? it.data.x, y: it.at?.[1] ?? it.data.y, box: it.data.bbox,
+      links: PUBLISHED[it.data.name] ? [{ label: "Wikipedia", url: PUBLISHED[it.data.name].url }] : [] }),
     R: 16,
   };
   const falls = {

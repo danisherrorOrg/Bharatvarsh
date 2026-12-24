@@ -67,6 +67,22 @@ export function drawPass(ctx, x, y, size) {
   }
 }
 
+const GREAT = ["Himalayas", "Western Ghats", "Deccan Plateau", "Eastern Ghats", "Vindhya Range", "Aravalli Range", "Satpura Range", "Karakoram", "Chota Nagpur Plateau", "Khasi Hills"];
+function greatRanges(ranges, o, W, H) {
+  GREAT.forEach((name, n) => {
+    const r = ranges.filter((g) => g.name === name).sort((a, b) => b.length_km - a.length_km)[0];
+    if (!r) return;
+    const [x, y] = o.toScreen(r.x, r.y), steep = Math.abs(r.angle) > 0.7, c = Math.cos(r.angle) * r.length_km * o.s, q = Math.sin(r.angle) * r.length_km * o.s;
+    const spots = []; // along the range: the long ones that run north to south turn with it, the others stay level
+    for (const at of [0, -0.12, 0.12, -0.24, 0.24]) for (const dy of [0, -12, 12]) {
+      const sx = x + c * at, sy = y + q * at + dy;
+      if (sx > 40 && sy > 12 && sx < W - 40 && sy < H - 12) spots.push([sx, sy, steep && r.length_km > 1000 ? r.angle : 0]);
+    }
+    const px = o.app?.isMobile?.() ? 11 : 12.5;
+    if (spots.length) o.labels.add({ text: name, said: pick(name.replace(/ Range$/, ""), RANGES[name]?.[0]), x: 0, y: 0, spots, size: px - 1, font: `700 ${px}px ${LABEL_FONT}`, fill: "#ffe7bd", stroke: "rgba(58,32,10,.92)", lw: 3.4, prio: 98.9 - n / 10 });
+  });
+}
+
 /** has3d(peak) → true if the peak has a 3D view; open3d(peak) opens it (a button on the card). */
 export function makeMountainLayers(m, on, stateName = () => "", has3d = () => false, open3d = null) {
   const visible = () => on() && !!m();
@@ -79,6 +95,8 @@ export function makeMountainLayers(m, on, stateName = () => "", has3d = () => fa
       if (o.lens) return;
       o.screen();
       const W = (vp.x1 - vp.x0) * o.s, H = (vp.y1 - vp.y0) * o.s;
+      // With "Mountains and rivers" and the whole country in view: the great ranges in one readable size, placed with the rivers' names.
+      if (o.app?.state?.physical && o.Rpx < 14) return greatRanges(m().ranges, o, W, H);
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.lineJoin = "round";
@@ -107,10 +125,10 @@ export function makeMountainLayers(m, on, stateName = () => "", has3d = () => fa
   };
 
   const marks = {
-    id: "peaks", z: 64, minRpx: 3, noLens: true, // over the city tiles, beside the dams
+    id: "peaks", z: 64, minRpx: 3, // over the city tiles, beside the dams
     visible, sig,
     draw(ctx, vp, w, o) {
-      if (o.lens) return;
+      if (o.lens) ctx.globalAlpha = 0.6; // a lens is on: the marks stay, quieter, and their names go
       const size = markSize(o.Rpx), list = m().shownAt(o.Rpx, w.grid.R, size);
       o.screen();
       const W = (vp.x1 - vp.x0) * o.s, H = (vp.y1 - vp.y0) * o.s;
@@ -122,7 +140,8 @@ export function makeMountainLayers(m, on, stateName = () => "", has3d = () => fa
         else drawPass(ctx, x, y, size);
         seen.push([p, x, y]);
       }
-      if (o.Rpx < 9) return;
+      ctx.globalAlpha = 1;
+      if (o.Rpx < 9 || o.lens) return;
       for (const [p, x, y] of seen) {
         const peak = p.kind === "peak";
         o.labels.add({ text: p.elev_m != null ? `${p.name} ${int(p.elev_m)}` : p.name, said: `${placeOf(p.id, p.name)}${p.elev_m != null ? ` ${int(p.elev_m)}` : ""}`, x: x + size * 0.6, y, align: "left", size: 11,
@@ -184,5 +203,7 @@ export function install(app) {
     app.openSite("ranges", slug(r.name));
     return true;
   });
+  // Back closes the 3D view and leaves the card behind it (ext/explore/index.js, which is installed after this).
+  app.on("extensions", () => app.explore?.addLoose({ get isOpen() { return view3d.isOpen(); }, close: view3d.close }));
   app.on("escape", () => (view3d.isOpen() ? (view3d.close(), true) : false));
 }

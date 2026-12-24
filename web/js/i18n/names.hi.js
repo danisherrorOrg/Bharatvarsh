@@ -43,7 +43,10 @@ export const HI_NAMES = {
 
   "Taj Mahal": "ताजमहल", "Harmandir Sahib": "स्वर्ण मंदिर", "Red Fort": "लाल किला", "Qutb Minar and its Monuments, Delhi": "कुतुब मीनार",
   "Vaishno Devi Temple": "वैष्णो देवी मंदिर", "Kedarnath Temple": "केदारनाथ मंदिर", "Badrinath Temple": "बद्रीनाथ मंदिर", "Kashi Vishwanath Temple": "काशी विश्वनाथ मंदिर",
+  // Asked by the quiz, and not in names_hi.json.
+  Shivling: "शिवलिंग", "Stok Kangri": "स्टोक कांगड़ी", Mullayanagiri: "मुल्लय्यनगिरि", Tapi: "तापी", Penganga: "पैनगंगा", Gandak: "गंडक", Manjira: "मांजरा", Bharathapuzha: "भारतपुझा", Ramganga: "रामगंगा", Rapti: "राप्ती",
   Ganga: "गंगा", Yamuna: "यमुना", Narmada: "नर्मदा", Godavari: "गोदावरी", Krishna: "कृष्णा", Kaveri: "कावेरी", Brahmaputra: "ब्रह्मपुत्र", Mahanadi: "महानदी",
   Himalayas: "हिमालय", "Vindhya Range": "विंध्य", "Western Ghats": "पश्चिमी घाट", "Eastern Ghats": "पूर्वी घाट",
+  "Indira Gandhi Canal": "इंदिरा गांधी नहर", "Laccadive Sea": "लक्षद्वीप सागर", "Panchet Reservoir": "पंचेत जलाशय", "Topchanchi WLS": "तोपचांची वन्यजीव अभयारण्य", "Parasnath WLS": "पारसनाथ वन्यजीव अभयारण्य", "Topchanchi Lake": "तोपचांची झील", Koel: "कोयल", "Bhimgoda Barrage": "भीमगोडा बैराज", "Pashulok Barrage": "पशुलोक बैराज",
   "Arabian Sea": "अरब सागर", "Bay of Bengal": "बंगाल की खाड़ी", "Indian Ocean": "हिंद महासागर", "Andaman Sea": "अंडमान सागर",
 };

@@ -205,7 +205,7 @@ export function install(app) {
     get: () => on[id],
     set: (v) => { on[id] = !!v; if (v) load(); app.requestDraw(); },
   });
-  toggle("stations", "Stations", "t-rail", "Railway stations with an article in the English Wikipedia; the best known show first (Wikidata)");
-  toggle("metro", "Metro", "t-rail", "Metro, monorail and regional rapid transit lines and their stations (OpenStreetMap)");
+  toggle("stations", "Stations", "t-station", "Railway stations with an article in the English Wikipedia; the best known show first (Wikidata)");
+  toggle("metro", "Metro", "t-metro", "Metro, monorail and regional rapid transit lines and their stations (OpenStreetMap)");
   toggle("harbours", "Harbours", "t-port", "Smaller ports, harbours and fishing harbours (OpenStreetMap, Wikidata)");
 }

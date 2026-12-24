@@ -10,8 +10,10 @@ import { RANGES } from "./regionCards.js";
 
 const QUTUB = 72.5; // m, https://en.wikipedia.org/wiki/Qutb_Minar
 const PITCH = 0.00714; // km², 105 m × 68 m, https://en.wikipedia.org/wiki/Football_pitch
-// Half the air of sea level at about 5,500 m: https://en.wikipedia.org/wiki/Effects_of_high_altitude_on_humans
 const EVEREST = 8849; // m, https://en.wikipedia.org/wiki/Mount_Everest
+/** The air at `m` metres as a share of the air at sea level, in the standard atmosphere (the barometric formula):
+ *  https://en.wikipedia.org/wiki/Barometric_formula . Oxygen is the same 21% of the air at every height, so a breath has this share of it. */
+export const airAt = (m) => (1 - (0.0065 * m) / 288.15) ** 5.2559;
 const nth = (n) => `${int(n)}${n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th"}`;
 const hiNth = (n) => ({ 1: "पहला", 2: "दूसरा", 3: "तीसरा", 4: "चौथा", 6: "छठा" })[n] || `${int(n)}वां`;
 const hiOf = (s) => toHindi(s) || s;
@@ -85,7 +87,7 @@ const by = {
     const range = pass ? null : rangeAt(c.mountains.ranges, p.x, p.y);
     return [ranked(rankOf(l, el, p), ["highest", "ऊंचाई"], what, ["height", "ऊंचाई"]), leads(l, el, p, ["highest", "ऊंचाई"], what, c.state),
       p.elev_m >= 1000 ? pick(`${Math.round((p.elev_m / EVEREST) * 100)}% of the height of Mount Everest (8,849 m).`, `माउंट एवरेस्ट (8,849 मी) की ऊंचाई का ${Math.round((p.elev_m / EVEREST) * 100)}%।`) : null,
-      p.elev_m >= 5500 ? pick("Each breath at the top holds about half the oxygen it does at sea level, or less.", "ऊपर हर सांस में समुद्र तल के मुक़ाबले लगभग आधी या उससे भी कम ऑक्सीजन मिलती है।") : null,
+      p.elev_m >= 3000 ? ((air) => pick(`A breath at the top has about ${air}% of the oxygen of a breath at sea level, because the air is thinner.`, `चोटी पर हवा पतली है: वहां एक सांस में समुद्र तल के मुक़ाबले लगभग ${air}% ऑक्सीजन मिलती है।`))(Math.round(airAt(p.elev_m) * 100)) : null,
       range ? pick(`In the area of the ${range}.`, `${RANGES[range]?.[0] || range} के इलाक़े में।`) : null];
   },
   heritage(s, c) {

@@ -35,6 +35,11 @@ function lakeTip(l, stateName) {
   lines.push(muted(l.id < 0 ? "© OpenStreetMap contributors" : pick("HydroLAKES: mapped outline; depth and volume are mostly modelled.", "HydroLAKES: नक्शे से ली गई आकृति; गहराई और आयतन ज़्यादातर मॉडल से।")));
   return lines.join("<br>");
 }
+// The delta: OpenStreetMap's course ends where the Ganga leaves India, and the arm that stays in India has its own name.
+// https://en.wikipedia.org/wiki/Ganges and https://en.wikipedia.org/wiki/Hooghly_River
+const ARMS = { Ganga: { note: ["The bright line is its course in India, up to the border with Bangladesh, where it goes on as the Padma. The thinner line is the Hooghly, its arm through Kolkata.",
+  "चमकती रेखा भारत में इसका रास्ता है, बांग्लादेश की सीमा तक; आगे इसका नाम पद्मा है। पतली रेखा हुगली है, इसकी वह धारा जो कोलकाता से होकर जाती है।"] } };
+
 function riverTip(r, stateName) {
   const hi = lang() === "hi", f = r.facts, link = ([en, h]) => esc(hi ? h : en);
   const lines = [`<b>${esc(placeName(r.name))}</b> ${muted("River")}`];
@@ -47,6 +52,7 @@ function riverTip(r, stateName) {
     if (f.tributaries.length) row(pick("Rivers that join it:", "सहायक नदियां:"), f.tributaries.map(link).join(", "));
   }
   // The mapped length only where it is the shorter one: a course that is mapped bend by bend can come out longer.
+  if (ARMS[r.name] && r.arm) lines.push(muted(pick(...ARMS[r.name].note)));
   if (r.length != null && !(r.full && r.length > r.full * 0.97)) lines.push(r.full ? muted(`${int(r.length)} km of it are mapped here`) : `About ${int(r.length)} km as mapped`);
   lines.push(muted(r.full ? "© OpenStreetMap contributors; facts from Wikipedia" : "© OpenStreetMap contributors"));
   return lines.join("<br>");
@@ -59,7 +65,7 @@ function damTip(d, stateName) {
   if (d.river) lines.push(pick(`On the ${esc(d.river)}`, `${esc(placeName(d.river))} नदी पर`));
   // The same area as on the reservoir's own card: the published one where the outline is too small.
   const wide = d.water && areaText(d.water.figures?.area_km2 ?? d.water.area);
-  if (d.water) lines.push(pick(`Holds back ${d.water.name ? esc(d.water.name) : "a reservoir"} (${wide})`, `${d.water.name ? esc(d.water.name === `${d.name} Reservoir` && placeOf(d.id, d.name) !== d.name ? `${placeOf(d.id, d.name)} जलाशय` : placeOf(d.water.id, d.water.name)) : "एक जलाशय"} का पानी रोकता है (${toHindi(wide) || wide})`));
+  if (d.water) lines.push(pick(`Holds back ${d.water.name ? esc(d.water.name) : "a reservoir"} (${wide})`, `${d.water.name ? esc(d.water.name.replace(/ Reservoir$/, "") === d.name.replace(/ (Dam|Barrage)$/, "") && placeOf(d.id, d.name) !== d.name ? `${placeOf(d.id, d.name).replace(/ (बांध|बाँध|बैराज)$/, "")} जलाशय` : placeOf(d.water.id, d.water.name)) : "एक जलाशय"} का पानी रोकता है (${toHindi(wide) || wide})`));
   if (d.opened) lines.push(pick(`Opened in ${esc(d.opened)}`, `${esc(d.opened)} में बना`));
   if (stateName) lines.push(esc(stateName));
   lines.push(muted(d.id.startsWith("osm") ? "© OpenStreetMap contributors" : "Wikidata"));
@@ -164,6 +170,19 @@ export function makeWaterLayers(m, on, stateName = () => "", damsOn = () => true
     card: (it) => ({ id: it.data.id, x: it.data.x, y: it.data.y, district: it.data.district, wikidata: /^Q/.test(it.data.id) ? it.data.id : null }),
   };
 
+  // The ten great rivers named once each while the whole country shows, with "Mountains and rivers": anywhere along the course that is free.
+  const GREAT = ["Krishna", "Ganga", "Brahmaputra", "Godavari", "Narmada", "Yamuna", "Mahanadi", "Kaveri", "Indus", "Tapi"];
+  const greatRivers = (o, W, H) => GREAT.forEach((name, n) => {
+    const mine = m().rivers.filter((r) => r.name === name), p = mine.flatMap((r) => r.parts).reduce((a, b) => (b.length > a.length ? b : a), []), k = p.length / 2;
+    const spots = [];
+    for (const at of [0.5, 0.6, 0.4, 0.7, 0.3, 0.8, 0.2, 0.9, 0.1, 0.97]) for (const [dx, dy] of [[0, -9], [0, 10], [0, 0], [-26, 0], [26, 0]]) {
+      const [x, y] = o.toScreen(p[Math.floor(k * at) * 2], p[Math.floor(k * at) * 2 + 1]);
+      if (x > 30 && y > 12 && x < W - 30 && y < H - 12) spots.push([x + dx, y + dy, 0]);
+    }
+    const px = o.app?.isMobile?.() ? 11 : 12.5; // a phone shows the country half as wide
+    if (spots.length) o.labels.add({ text: name, x: 0, y: 0, spots, size: px - 1, font: `italic 600 ${px}px ${LABEL_FONT}`, fill: "#d8efff", stroke: "rgba(8,38,66,.9)", lw: 3.2, prio: 97.9 - n / 10 });
+  });
+
   const names = {
     id: "water-names", z: 62, // over the city tiles, under the edge mist, icons and state names
     visible, sig,
@@ -181,6 +200,7 @@ export function makeWaterLayers(m, on, stateName = () => "", damsOn = () => true
         const px = Math.min(44, q.size * o.s);
         if (px >= 9) write(q.name, ...o.toScreen(q.x, q.y), px, PRIO.SEA, { halo: "rgba(12,34,54,.35)", ink: "rgba(196,224,242,.8)" });
       }
+      if (o.app?.state?.physical && o.Rpx < 14) greatRivers(o, W, H);
       if (o.Rpx < 12) return;
       for (const l of m().lakes) {
         const wide = Math.sqrt(l.area) * o.s; // about how wide it is on screen
@@ -231,14 +251,16 @@ export function install(app) {
     id: "river-course", z: 41, space: "world",
     draw(ctx, cam) {
       const it = app.siteCard?.current?.item;
-      if (it?.kind !== "river" || !it.data?.parts) return;
-      ctx.beginPath();
-      for (const p of it.data.parts) {
-        ctx.moveTo(p[0], p[1]);
-        for (let k = 2; k < p.length; k += 2) ctx.lineTo(p[k], p[k + 1]);
-      }
+      if ((it?.kind !== "river" && it?.kind !== "canal") || !it.data?.parts) return;
       ctx.lineJoin = ctx.lineCap = "round";
-      for (const [px, c] of [[8, "rgba(20,14,4,.55)"], [4.5, "#ffcf4d"]]) { ctx.lineWidth = px / cam.scale; ctx.strokeStyle = c; ctx.stroke(); }
+      for (const [parts, wide] of [[it.data.arm || [], 0.5], [it.data.parts, 1]]) {
+        ctx.beginPath();
+        for (const p of parts) {
+          ctx.moveTo(p[0], p[1]);
+          for (let k = 2; k < p.length; k += 2) ctx.lineTo(p[k], p[k + 1]);
+        }
+        for (const [px, c] of [[8, "rgba(20,14,4,.55)"], [4.5, "#ffcf4d"]]) { ctx.lineWidth = (px * wide) / cam.scale; ctx.strokeStyle = c; ctx.stroke(); }
+      }
     },
   });
   for (const l of layers) app.registerStaticLayer(l);

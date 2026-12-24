@@ -18,8 +18,18 @@ const placeIn = (list, e) => { const k = list.indexOf(e.name); return k < 0 ? li
 
 const SIGHTS = ["temple", "mosque", "dargah", "gurdwara", "church", "buddhist", "ashram", "shared", "jain", "synagogue", "place", "fort", "palace", "tomb", "monument"];
 const byWeight = (a, b) => b.weight - a.weight;
-// One place under two names is named once: "The Jantar Mantar, Jaipur" and "Jantar Mantar".
-const once = (list) => { const seen = []; return list.filter((e) => { const k = e.name.toLowerCase(); return !seen.some((s) => s.includes(k)) && seen.push(k); }); };
+// One place under two names is named once, the better known one: "The Jantar Mantar, Jaipur" and "Jantar Mantar", "Rani-ki-Vav (the
+// Queen's Stepwell)" and "Rani ki Vav", "Periyar National Park" and "Periyar National Park & Tiger Reserve".
+const KIND_WORDS = /\b(national park|tiger reserve|wildlife sanctuary|bird sanctuary|and)\b/g;
+export const plainName = (name) => { const s = name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/&/g, " and ").replace(/[^\p{L}\p{N}\p{M}]+/gu, " ").replace(/^ ?the /, "").trim(); return s.replace(KIND_WORDS, " ").replace(/ +/g, " ").trim() || s; };
+const SAME_KM = 40; // two parts of one park have two middles; two places of one name lie further apart
+export function once(list) {
+  const seen = [];
+  return list.filter((e) => {
+    const k = ` ${plainName(e.name)} `, close = (s) => s.x == null || e.x == null || Math.hypot(s.x - e.x, s.y - e.y) <= SAME_KM;
+    return !seen.some((s) => (e.id != null && s.id === e.id) || ((s.k.includes(k) || (s.k.trim().includes(" ") && (k.startsWith(s.k) || (e.kind === "world_heritage" && k.includes(s.k))))) && close(s))) && seen.push({ k, id: e.id, x: e.x, y: e.y });
+  });
+}
 const group = (name, all, n) => ({ group: name, total: all.length, items: all.slice(0, n), all });
 
 /** A region's states are written after " · ": "A people · Jharkhand, West Bengal and Odisha". */
@@ -50,6 +60,16 @@ export function landAndPeople(entries, regions, state) {
     group("Peoples", near.filter((r) => /^A (group of )?peoples? /.test(r.sub)), 12),
   ].filter((g) => g.total);
 }
+
+const MINED = [["Coalfields", ["coal_mine"]], ["Mines", ["iron", "bauxite", "manganese", "chromite", "copper", "lead_zinc", "gold", "uranium"]], ["Oil and gas fields", ["oil", "gas"]]];
+/** What is dug and pumped where want(item) is true: groups of resources.json items as search entries; a coalfield shared by two states is in both. */
+export function minerals(entries, items, want) {
+  const by = new Map(entries.filter((e) => e.resource).map((e) => [String(e.id), e]));
+  return MINED.map(([name, types]) => group(name, (items || []).map((it, k) => [it, by.get(String(k))]).filter(([it, e]) => e && types.includes(it.type) && want(it)).map(([, e]) => e).sort(byWeight), 8)).filter((g) => g.total);
+}
+/** Is a mine in the state? The detail of a shared field names its states: "Across West Bengal and Jharkhand (…)". */
+export const minedIn = (it, abbr, name) => it.state === abbr || (/^Across ([^(]+)/.exec(it.detail || "")?.[1].split(/, | and /).some((s) => s.trim() === name) ?? false);
+export const hasMines = (items, want) => (items || []).some((it) => MINED.some(([, t]) => t.includes(it.type)) && want(it));
 
 const byCell = new WeakMap(); // waters.json → Map(hex → Map(river id → km of it there))
 /** The named rivers through a set of hexes, by their mapped length there: [{id, name, km}]. waters: waters.json; grid: world's. */

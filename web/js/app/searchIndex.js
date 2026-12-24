@@ -17,7 +17,7 @@ const site = (label, icon = "l-faith") => ({ label, icon, layer: "heritage", tog
 // top: the size of a very important one; base: the least importance (0..1) of its kind.
 export const KINDS = {
   river: { label: "River", icon: "r-hydro", layer: "lakes", toggle: "waters", text: km, top: 1500 },
-  canal: { label: "Canal", icon: "r-hydro", toggle: "waters", text: km, top: 800 },
+  canal: { label: "Canal", icon: "r-hydro", layer: "canals", toggle: "waters", text: km, top: 800 },
   reservoir: lake("Reservoir"), lake: lake("Lake"), lagoon: lake("Lagoon"), water: lake("Lake, tank or reservoir"),
   dam: { label: "Dam", icon: "t-dam", layer: "dams", toggle: "dams", text: (v) => `${m(v)} high`, top: 260 },
   waterfall: { label: "Waterfall", icon: "r-hydro", layer: "falls", toggle: "waters", text: m, top: 300 },
@@ -54,8 +54,23 @@ export const KINDS = {
   university: { label: "University", icon: "l-degrees", layer: "wonders", toggle: "wonders", base: 0.7 },
 };
 
+// What else people type for the mines and plants of resources.json, by type: "coal", "लौह अयस्क"; top: the size of a very big one.
+const MINES = "mine, mines, mining, minerals, mineral, खनिज, खनिज संपदा, खदान, खदानें, खान, खानें, खनन";
+const RESOURCE_ASKS = {
+  coal_mine: { asks: `coal, coal mine, coal mines, coalfield, coalfields, coal field, coal fields, कोयला, कोयला खदान, कोयला खदानें, कोयला खान, कोयला खानें, कोयला क्षेत्र, ${MINES}`, top: 60_000 },
+  iron: { asks: `iron, iron ore, iron ore mine, iron ore mines, iron mines, लोहा, लौह अयस्क, लौह-अयस्क, लौह अयस्क खान, लौह अयस्क खदान, ${MINES}` },
+  bauxite: { asks: `bauxite, bauxite mines, aluminium, aluminium ore, बॉक्साइट, बाक्साइट, एल्युमिनियम, ${MINES}` },
+  manganese: { asks: `manganese, manganese ore, manganese mines, मैंगनीज, मैंगनीज़, ${MINES}` }, chromite: { asks: `chromite, chromium, क्रोमाइट, ${MINES}` },
+  copper: { asks: `copper, copper ore, copper mines, तांबा, ताँबा, ${MINES}` }, gold: { asks: `gold, gold mines, सोना, सोने की खान, ${MINES}` },
+  lead_zinc: { asks: `lead, zinc, lead and zinc, lead zinc, सीसा, जस्ता, ${MINES}` }, uranium: { asks: `uranium, uranium mines, यूरेनियम, ${MINES}` },
+  oil: { asks: "oil, crude oil, petroleum, oil fields, oilfield, पेट्रोलियम, कच्चा तेल, तेल क्षेत्र" }, gas: { asks: "natural gas, gas fields, प्राकृतिक गैस" },
+  steel: { asks: "steel, steel plants, iron and steel, इस्पात, इस्पात कारखाना, स्टील" },
+};
+
 // Kinds whose `also` holds other names of the place, not a code or a sign.
 const OTHER = new Set(["town", "ramsar", "small_port", "major_port", "dam", ...Object.keys(KINDS).filter((k) => KINDS[k].layer === "heritage")]);
+
+const canalId = (name, seen) => { const n = (seen.get(name) || 0) + 1; seen.set(name, n); return n > 1 ? `${name}:${n}` : name; };
 
 /**
  * index: search.json; opts: {stateName(abbr) → name, resourceType(id) → resources.json type or null, districtName(index into world.json counties) → name}
@@ -63,18 +78,18 @@ const OTHER = new Set(["town", "ramsar", "small_port", "major_port", "dam", ...O
  */
 export function entriesFrom(index, { stateName = (a) => a, resourceType = () => null, districtName = () => "" } = {}) {
   const col = Object.fromEntries((index?.columns || []).map((c, k) => [c, k]));
-  const out = [];
+  const out = [], canals = new Map(); // two canals of one name: "Main Canal", "Main Canal:2", as in ext/waters/canals.js
   for (const r of index?.rows || []) {
     const get = (c) => r[col[c]] ?? null;
     const kind = get("kind"), res = kind.startsWith("r:") ? resourceType(kind.slice(2)) : null;
-    const k = res ? { label: res.name, icon: res.icon, base: 0.4, text: (v) => (res.unit ? `${v < 10 ? +v.toFixed(1) : int(v)} ${res.unit}` : "") } : KINDS[kind];
+    const k = res ? { label: res.name, icon: res.icon, base: 0.4, ...RESOURCE_ASKS[res.id], text: (v) => (res.unit ? `${v < 10 ? +v.toFixed(1) : int(v)} ${res.unit}` : "") } : KINDS[kind];
     if (!k) continue;
     const size = get("size"), w = get("w"), h = get("h"), x = get("x"), y = get("y"), also = get("also");
     const base = k.base ?? 0, range = kind === "range" || kind === "plateau";
     const other = [OTHER.has(kind) ? also : null, kind === "river" ? riverAliasOf(get("name")) : null, res ? null : placeAliasOf(get("id"))].filter(Boolean).join(", ") || null;
     const weight = base + (1 - base) * (size > 0 && k.top ? Math.min(1, Math.log1p(size) / Math.log1p(k.top)) : 0) * 0.99;
     out.push({
-      kind, id: range ? slug(get("name")) : get("id"), name: kind === "station" && also ? `${get("name")} (${also})` : get("name"), icon: k.icon, also: OTHER.has(kind) ? null : also, otherNames: other, asks: [k.asks, kind === "town" && isHillTown(get("id")) ? HILL_WORDS : null, k.toggle === "protected" && tigerReserveOf(get("name")) ? "tiger reserve, tiger reserves, बाघ अभयारण्य, बाघ रिज़र्व, टाइगर रिज़र्व" : null].filter(Boolean).join(", "), weight, x, y,
+      kind, id: range ? slug(get("name")) : kind === "canal" ? canalId(get("name"), canals) : get("id"), name: kind === "station" && also ? `${get("name")} (${also})` : get("name"), icon: k.icon, also: OTHER.has(kind) ? null : also, otherNames: other, asks: [k.asks, kind === "town" && isHillTown(get("id")) ? HILL_WORDS : null, k.toggle === "protected" && tigerReserveOf(get("name")) ? "tiger reserve, tiger reserves, बाघ अभयारण्य, बाघ रिज़र्व, टाइगर रिज़र्व" : null].filter(Boolean).join(", "), weight, x, y,
       noted: k.layer === "heritage" && !!SITE_FACTS[get("id")], // a site with a sentence of its own is one of the famous
       through: kind === "river" && also ? also.split(" ") : null, // the states it runs through
       box: w != null ? [x - w / 2, y - h / 2, x + w / 2, y + h / 2] : null,

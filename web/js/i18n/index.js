@@ -50,6 +50,7 @@ export function addNames(pairs) {
   if (current === "hi" && globalThis.document?.body) translate(document.body);
 }
 
+const noMouse = !!globalThis.matchMedia?.("(hover: none)").matches; // a finger cannot "take the mouse there"
 const done = new Map(); // what toHindi has answered, until more texts arrive
 const word = (s) => UI_HI[s] ?? HI_NAMES[s] ?? more.get(s) ?? null;
 const one = (s) => {
@@ -70,7 +71,8 @@ const SENTENCE = /(?<=[.)]) (?=[A-Z'])/;
 export function toHindi(text) {
   if (!done.has(text)) {
     if (done.size > 20000) done.clear();
-    done.set(text, translated(text));
+    const hi = translated(text);
+    done.set(text, hi && noMouse ? hi.replace(/ पर माउस (?:ले जाएं|रखें)/g, " को छुएं").replace(/माउस ले जाएं/g, "छुएं") : hi);
   }
   return done.get(text);
 }

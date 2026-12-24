@@ -77,10 +77,10 @@ export function initSearch(opts) {
   }
   // Every entry also knows its state, so "aurangabad bihar" and "taj mahal uttar pradesh" find the right one.
   const stateNames = new Map((opts.states || []).filter(Boolean).map((s) => [s.abbr, s.name]));
-  let names = null; // names_hi.json, once loaded
+  let names = null, written = {}; // names_hi.json, and the Hindi names written by hand (i18n/places.hi.js), once loaded
   const hindiName = (e) => e.hiName || HI_NAMES[e.name] || (e.kind === "lens" ? UI_HI[e.name] : null) || (!names ? null
     : e.kind === "district" ? names.districts[e.index] : e.kind === "city" ? names.cities[e.city.id]
-      : e.place?.kind === "river" || e.place?.kind === "canal" ? names.rivers[e.name] : e.id != null && !e.place?.resource ? names.places[e.id] : null) || null;
+      : e.place?.kind === "river" || e.place?.kind === "canal" ? names.rivers[e.name] : e.id != null && !e.place?.resource ? names.places[e.id] : null) || (e.kind === "place" && written[e.name]) || null;
   const finish = (e, more = e.more || "") => {
     e.more = more;
     e.hiLabel = hindiName(e);
@@ -95,7 +95,8 @@ export function initSearch(opts) {
     if (namesAsked || !opts.loadNames) return;
     namesAsked = true;
     loading++;
-    opts.loadNames().then((d) => {
+    Promise.all([opts.loadNames(), import("../i18n/places.hi.js")]).then(([d, m]) => {
+      written = m.SITES_HI;
       names = d;
       if (d) for (const e of entries) finish(e);
     }).catch((err) => console.warn("the Hindi names failed to load", err)).finally(loaded);
@@ -113,8 +114,8 @@ export function initSearch(opts) {
   const HILL = HILL_WORDS.split(",").map(norm);
   for (const e of entries) if (e.kind === "city" && HILL_CITIES.has(e.name)) e.asks = HILL;
   // Temples, forts and hill stations: the famous first, not the nearest. A hill station that is a city comes first of all.
-  const fame = (e) => (e.kind === "place" ? e.pop + (e.place.noted ? 0.3 : 0) : 2 + e.pop / 1e9);
-  const byFame = (e) => e.kind !== "place" || e.place.layer === "heritage" || e.asks === HILL || e.asks?.includes(HILL[0]);
+  const fame = (e) => (e.place?.kind === "topic" ? 9 : e.kind === "place" ? e.pop + (e.place.noted ? 0.3 : 0) : 2 + e.pop / 1e9);
+  const byFame = (e) => e.kind !== "place" || e.place.layer === "heritage" || e.place.resource || e.place.kind === "topic" || e.asks === HILL || e.asks?.includes(HILL[0]);
 
   let results = [];
   let nearest = false; // the query names a kind of thing
@@ -281,7 +282,8 @@ export function initSearch(opts) {
   const say = (en, hi) => (lang() === "hi" || isHindi(input.value) ? hi : en);
   const typed = () => esc(input.value.trim());
   const labelOf = (e) => ((lang() === "hi" || isHindi(input.value)) && e.hiLabel) || e.label;
-  const subOf = (e) => (labelOf(e) === e.label ? e.sub : [e.label, e.sub.split(" · ").map((p) => HI_NAMES[p] || toHindi(p) || p).join(" · ")].filter(Boolean).join(" · "));
+  // The English name goes under the Hindi one (data-en: the page does not translate it back); a topic's says nothing more.
+  const subOf = (e) => (labelOf(e) === e.label ? esc(e.sub) : [e.place?.kind === "topic" ? null : `<span data-en>${esc(e.label)}</span>`, esc(e.sub.split(" · ").map((p) => HI_NAMES[p] || toHindi(p) || p).join(" · "))].filter(Boolean).join(" · "));
   function distanceText() {
     const [a, b] = pair, p = opts.placeAt(a), q = opts.placeAt(b), km = int(Math.hypot(p.x - q.x, p.y - q.y));
     const name = (e) => esc(labelOf(e)), middle = (e) => (e.kind === "state" || e.kind === "district");
@@ -310,7 +312,7 @@ export function initSearch(opts) {
     box.innerHTML = gone + (guessed === "pair" ? `<div class="sr-guess" role="note">${distanceText()}</div>` : guessed === "parts" ? `<div class="sr-guess" role="presentation">${say("Nothing has all these words. What each one finds:", "इन सब शब्दों वाला कुछ नहीं है। हर शब्द से यह मिलता है:")}</div>` : guessed ? `<div class="sr-guess" role="presentation">${say(`Nothing is spelled “${typed()}”. Did you mean:`, `“${typed()}” नाम का कुछ नहीं मिला। क्या आप यह खोज रहे हैं:`)}</div>` : "") + results
       .map((e, i) => `<div class="sr-item ${i === sel ? "sel" : ""}" role="option" id="sr-${i}" aria-selected="${i === sel}" data-i="${i}">
         <span class="sr-ic">${e.kind !== "city" ? icon(e.icon || "terrain", "🗺️", { size: 16 }) : icon("pop", "🏙️", { size: 16 })}</span>
-        <span class="sr-main"><b>${esc(labelOf(e))}</b><span class="sr-sub">${esc(subOf(e))}</span></span>
+        <span class="sr-main"><b>${esc(labelOf(e))}</b><span class="sr-sub">${subOf(e)}</span></span>
         <span class="sr-pop">${e.pop && e.kind !== "place" ? popShort(e.pop) : ""}</span></div>`)
       .join("");
     box.hidden = false;

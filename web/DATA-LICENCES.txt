@@ -217,6 +217,8 @@ None of these publishers endorses Bharatvarsh.
                        courtesy of the U.S. Geological Survey; global ETOPO1 terrain data U.S. National Oceanic and
                        Atmospheric Administration (attribution as asked in
                        https://github.com/tilezen/joerd/blob/master/docs/attribution.md).
+   [relief_tiles]      The ground of "India in 3D" (data/relief.json): the same Terrain Tiles, at a coarser zoom, with the
+                       same credits.
    [ibtracs_ni]        IBTrACS v04r01, NOAA NCEI (Knapp et al. 2010; Gahtan et al. 2024).
    [usgs_earthquakes]  ANSS Comprehensive Earthquake Catalog, U.S. Geological Survey.
    [aai_airports]      Airport positions: OurAirports, https://ourairports.com/data/

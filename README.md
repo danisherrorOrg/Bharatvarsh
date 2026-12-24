@@ -33,6 +33,15 @@ the same way.
   Kutch, crop patchwork on the northern plain, red soil on the Deccan, wet green mountains in the Western Ghats, mangroves
   in the Sundarbans. Coasts and lakes are smoothed. Cities grow from towns into skylines, and 13 have
   their landmark in front: India Gate, Howrah Bridge, Charminar, Hawa Mahal and others. All art is drawn in code.
+- **Study.** Geography by chapters, in English and Hindi: where India is, physical features, rivers, climate, forests, farming,
+  minerals and people. Every step of a lesson moves the map to what it speaks of, names it there and links its sources. Each chapter ends in
+  questions and has memory cards that come back after some days, notes to print and a list of your own mistakes. Progress stays in the browser.
+
+  ![A lesson: arrows on the map show the two branches of the monsoon over the rainfall of India](docs/images/study.jpg)
+- **India in 3D.** The whole country as a relief model you can turn, with five views (Himalaya, Ganga plain, North-east, Ghats, Deccan) and
+  three cuts that show the heights from side to side; or its states and districts as columns, as high as their figures.
+
+  ![India in 3D: the Himalaya above the northern plains](docs/images/india-3d.jpg)
 - **Yields.** The top bar and the city banners show Food, Production, Gold, Science and Culture. Gold is state GDP (GSDP) from
   the RBI Handbook. The others are main workers by industry from the Census of India 2011. Click a yield for a report with
   leaderboards. Money is in ₹ lakh and crore, with a switch that shows US$ beside it.
@@ -49,14 +58,14 @@ the same way.
   you zoom in.
 - **Canals and waterfalls.** 318 named canals of 20 km or more (the Indira Gandhi, Narmada and Buckingham canals …) and 440
   named waterfalls, with a height where one is known (Dudhsagar 310 m, Jog 253 m), as part of the water layer.
-- **Explore.** Guided stories; a quiz on states, cities, rivers, parks, ports, steel plants or districts; two places or two lenses side by
+- **Explore.** Guided stories; quizzes that ask you to find a place, name it, say which is higher or guess the animal, with a round of your own mistakes; two places or two lenses side by
   side; "Find the animals" for children; a white outline map of India to print, with names or blank; and bigger text for a projector.
 - **Cards you can use.** Each district and state has its own card: figures with their year and source, what is there, the rain of the next
   7 days, a one-page brief to print, a citation, and a table of the state's districts to download as CSV.
 - **Wonders.** 81 wonders, each chosen by a published rule: all 45 World Heritage Sites, the largest national parks and the top 20
   institutions of the NIRF ranking.
 - **Lenses.** Colour every district by literacy, poverty, density, growth, religion, health, household amenities, land cover,
-  floods, cyclones, earthquakes, main language, main crop, rainfall, the monsoon, heat and cold, how rain and temperature have changed since 1961–1990 and more: 50 in all. The legend is a histogram you can brush, and it states the caveats.
+  floods, cyclones, earthquakes, the six physical divisions, main language, main crop, rainfall, the monsoon, heat and cold, how rain and temperature have changed since 1961–1990 and more: 51 in all. The legend is a histogram you can brush, and it states the caveats.
 - **Mountains.** 391 named peaks and 102 passes (Khardung La, Nathu La, the ghats of the Western Ghats) with their heights, and
   the names of the ranges and plateaus written along them. Turn them on and off from the **Map** menu. Click a peak's triangle for
   its facts, and "See it in 3D" there for the ground within 18 km of it: a block you can turn and tilt, at true scale or with the heights stretched ×2 or ×3,
@@ -84,7 +93,7 @@ the same way.
 - **Explore** (the compass in the top bar).
   - Five **guided stories**: along the Ganga, the monsoon, the peaks, the twelve Jyotirlingas, and school and poverty. The
     statistics in them are worked out from the map's data.
-  - A **quiz**: find ten states, districts or cities on a map with its names hidden.
+  - **Quizzes**: find or name ten places on a map with its names hidden, compare two, guess the animal, or practise what you got wrong.
   - **Compare two places**: any two states, districts or cities, side by side.
   - **Two lenses side by side**, with a line to drag between them.
 - **Hindi.** The button हिन्दी (or `?lang=hi` in the address) turns the interface, the stories, the Almanac, the notes and
@@ -253,7 +262,7 @@ since the published data was built.
 
 ## Data sources
 
-All are public and none needs an API key: 52 sources in all. The Almanac (open it from the top bar) lists the exact
+All are public and none needs an API key: 53 sources in all. The Almanac (open it from the top bar) lists the exact
 files, URLs, checksums and caveats.
 
 | Source | Publisher | Used for |

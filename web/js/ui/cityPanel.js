@@ -3,6 +3,8 @@ import { esc } from "../format.js";
 import { isCapital } from "../world.js";
 import { whenSeen } from "./lazySection.js";
 import { fillNear } from "./nearHtml.js";
+import { fillPlaces, hasMines, minerals } from "./placesHere.js";
+import { pick, placeName } from "../i18n/index.js";
 import { yieldGrid, people, industries, gdpRow, popLine, growthSpan, showPanel, hidePanel } from "./infoPanel.js";
 
 /**
@@ -18,11 +20,13 @@ export function openCityPanel(city, ctx) {
   const states = (city.states || [])
     .map((abbr) => ({ abbr, i: w.raw.states.findIndex((s) => s.abbr === abbr) }))
     .map(({ abbr, i }) => (i >= 0 && ctx.onState
-      ? `<button class="chip" data-state="${i}" title="Open ${esc(w.raw.states[i].name)}">${esc(abbr)}</button>`
+      ? `<button class="chip" data-state="${i}" title="Open ${esc(w.raw.states[i].name)}">${esc(pick(abbr, placeName(w.raw.states[i].name)))}</button>`
       : `<span class="chip">${esc(abbr)}</span>`))
     .join("");
 
   const growth = growthSpan(city, n);
+  // The mines of the city's own district (the hex it stands in): Dhanbad's are the Jharia coalfield.
+  const district = city.cell != null ? w.raw.county?.[city.cell] : null, dug = (it) => it.cbsa === city.id || (it.district != null && it.district === district);
 
   showPanel({
     kind: "city",
@@ -34,6 +38,7 @@ export function openCityPanel(city, ctx) {
     sections: [
       { title: "People", html: people(city, n) + gdpRow(city) },
       ctx.near && { title: "Near this place", html: `<div data-near><p class="muted">Looking through the places on the map…</p></div>` },
+      ctx.entries && hasMines(ctx.resources, dug) && { title: "Minerals and mines", html: `<div data-mines></div>` },
       { title: `Industries · main workers, 2011${city.jobs_estimated ? " ≈" : ""}`, html: industries(city, nation) + `<i data-weather hidden></i>` }, // the live weather goes under this (ext/live)
       { title: "Yields", html: `<div class="yield-grid">${yieldGrid(nation, city.yields, null, 0, 0, city.gdp_estimated)}</div>` },
       city.towns?.length > 1 && { title: "Member towns", html: `<p class="muted">${esc(city.towns.slice(0, 12).join(", "))}${city.towns.length > 12 ? ` and ${city.towns.length - 12} more` : ""}</p>` },
@@ -48,7 +53,9 @@ export function openCityPanel(city, ctx) {
       panel.querySelectorAll("[data-state]").forEach((b) => (b.onclick = () => ctx.onState(+b.dataset.state)));
       panel.querySelector("[data-more=cite]")?.addEventListener("click", () => ctx.onCite());
       const near = panel.querySelector("[data-near]");
-      whenSeen(near, () => ctx.near(city.x, city.y, null).then((g) => near.isConnected && fillNear(near, g, ctx.onPlaceEntry)));
+      whenSeen(near, () => ctx.near(city.x, city.y, null).then((g) => near.isConnected && fillNear(near, g, ctx.onPlaceEntry, true)));
+      const mines = panel.querySelector("[data-mines]");
+      whenSeen(mines, () => ctx.entries().then((list) => mines.isConnected && fillPlaces(mines, minerals(list, ctx.resources, dug), ctx.onPlaceEntry)));
     },
   });
 }

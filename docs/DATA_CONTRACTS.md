@@ -910,6 +910,24 @@ The real borders of districts, states and India (`pipeline/build/outlines.py`), 
 * Simplified by at most a thousandth of the longer side of the smallest state they touch (0.03–0.8 km). Islets under 0.5 km² are left out, unless a
   district has nothing larger. `check` fails if India's outline misses a boundary point or is more than 0.5% off the official area.
 
+### relief.json (when "India in 3D" is opened)
+
+The ground of India every 4 km and its long rivers (`pipeline/build/relief.py` from the `relief_tiles` source, `outlines.json` and `waters.json`); drawn by
+`web/js/ext/india3d/`, which takes the borders from `outlines.json`. It changes no hex.
+
+```jsonc
+{"version": 1, "vintage": "Terrain Tiles, zoom 7", "sources": ["relief_tiles", "india_boundaries", "osm_rivers"], "rule": "…",
+ "step_km": 4, "cols": 934, "rows": 933,   // cells of the map from its north-west corner; the centre of (col, row) is ((col + .5) * step_km, (row + .5) * step_km)
+ "india": [[], [270, 3], …],               // a row: [first cell, how many, …] of the cells that have a height: India's official outline and 2 cells around it
+ "h": [4812, -35, 120, …],                 // their heights, row by row: metres, each the step from the one before (the first from 0); the sea by the coast is 0
+ "land": [[0, 214], …],                    // a row: the cells of land of any country, only to draw the coast of the neighbours, which have no heights, names or borders
+ "highest_m": 7314,
+ "rivers": [{"name": "Ganga", "km": 2002, "parts": [[x0, y0, x1, y1, …]]}, …]}   // named rivers of 300 km or more, where they are in India; map km
+```
+
+* A height is the mean of its cell, so a peak is lower than its summit (Kanchenjunga is 8,586 m): the view draws the peaks of `mountains.json` with their own.
+* `check` fails if a cell of India's official outline has no height, or if the grid does not cover the map of `world.json`.
+
 ### search.json (when the search box is first used)
 
 The names of everything on the map but states, districts and cities (`pipeline/build/search_index.py`), copied from the layer files, so the
@@ -1073,8 +1091,8 @@ saved by `download_prefix()` has a `partial` note in the manifest, and its `sha2
 
 Extensions live in `web/js/ext/<name>/index.js` and export `install(app)`; `ext/index.js` loads `cityView`, `advisors`,
 `layers` (roads, rail, ports, airports and wonders), `waters` (lakes, rivers, sea names), `mountains`, `nature`
-(forests, protected areas, wildlife, zoos), `transport` (railway stations, metros, harbours), `towns` and `live`
-(the weather and air now, see "Live data"). The API:
+(forests, protected areas, wildlife, zoos), `transport` (railway stations, metros, harbours), `towns`, `india3d`
+(`app.india3d.open({mode, look, section, lens, level})`: India as a relief model) and `live` (the weather and air now, see "Live data"). The API:
 
 **Data.**
 * `app.data.<name>`: the core files (`world`, `cities`, `states`, `nation`, `lenses`, `resources`, `sources`) are loaded

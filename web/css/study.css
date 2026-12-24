@@ -1,0 +1,54 @@
+/* Study (js/ext/study): chapters, lessons, memory cards and questions, in the panel of the guided stories (explore.css .guide). */
+.study { width: 340px; max-height: calc(100vh - var(--topbar-h) - 24px); }
+body.study-on #minimap-wrap, body.study-on .i3-alone { display: none; } /* the panel reaches the foot of the window */
+body.study-on .site-card { left: 364px; }
+/* The legend is short beside a lesson, so that it does not lie over the east of India; its + opens it. */
+@media (min-width: 701px) {
+  body.study-on #legend:not(.expanded) { width: 240px; padding: 7px 10px 6px; }
+  body.study-on #legend:not(.expanded) :is(.desc, .lg-note, .lg-hist, .lg-meta, .lg-hint, .lg-nodata, .lg-pat) { display: none; }
+  body.study-on #legend:not(.expanded) .band-mark { top: -3px; }
+  body.study-on #legend:not(.expanded) .ticks span:nth-child(2n) { display: none; }
+  body.study-on #legend:not(.expanded) .lg-unit { display: block; }
+}
+.st-back { display: inline-block; margin: 0 0 4px; padding: 4px 0; color: var(--gold-bright); background: none; border: 0; cursor: pointer; font-size: 12.5px; }
+.st-link { padding: 4px 0; text-align: left; color: var(--gold-bright); background: none; border: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(201,164,92,.45); font: inherit; }
+.st-today { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 10px; }
+.st-ch > span:nth-child(2) { flex: 1; min-width: 0; }
+.st-state { flex: none; font-size: 11.5px; color: var(--ink-dim); font-variant-numeric: tabular-nums; }
+.st-bar { display: block; height: 3px; margin-top: 5px; border-radius: 2px; background: rgba(201,164,92,.18); overflow: hidden; }
+.st-bar i { display: block; height: 100%; background: var(--gold); }
+.st-toc { margin: 10px 0; padding-left: 22px; }
+.st-ok { color: #9be88f; }
+.study .sc-row { flex-wrap: wrap; }
+.btn.st-main { background: linear-gradient(180deg, #5a4a24, #3a2f15); border-color: var(--gold-bright); }
+.st-keep { margin: 8px 0 10px; padding: 8px 10px; background: rgba(201,164,92,.12); border-left: 3px solid var(--gold); border-radius: 0 5px 5px 0; }
+.st-keep b { color: var(--gold-bright); font: normal 13px var(--serif); }
+.st-keep ul { margin: 4px 0 0; padding-left: 16px; }
+.st-keep li { margin-bottom: 4px; }
+.st-src, .st-note { margin-top: 10px !important; font-size: 11.5px; line-height: 1.5; }
+.st-card { display: grid; align-content: center; min-height: 150px; margin: 8px 0 12px; padding: 16px; text-align: center; border: 1px solid var(--gold); border-radius: 8px; background: rgba(0,0,0,.28); }
+.st-card.turned { background: rgba(201,164,92,.13); animation: st-turn .22s ease-out; }
+@keyframes st-turn { from { transform: rotateX(70deg); opacity: .3; } }
+.st-answers { display: grid; gap: 7px; margin: 10px 0; }
+.btn.st-answer { justify-content: space-between; width: 100%; min-height: 40px; padding: 8px 12px; text-align: left; white-space: normal; line-height: 1.35; font-size: 13.5px; }
+.guide .btn.st-answer[disabled] { opacity: .65; }
+.guide .btn.st-answer.right { opacity: 1; border-color: #7fd070; background: rgba(80,160,70,.3); }
+.guide .btn.st-answer.wrong { opacity: 1; border-color: #e08a63; background: rgba(170,70,40,.3); }
+.st-wrong { padding-left: 18px; }
+.st-wrong li { margin-bottom: 6px; }
+.st-page section { break-inside: avoid; }
+.st-page dt { font-weight: 700; }
+.st-page dd { margin: 0 0 5px; }
+.st-opt { display: inline-block; margin-right: 16px; }
+.st-key { margin-top: 24px; border-top: 1px dashed #888; font-size: 11px; }
+.st-colours { display: none; }
+@media (max-width: 1000px) { body.study-on .site-card { display: none; } }
+@media (max-width: 700px) {
+  .study { width: auto; max-height: 54vh; }
+  .st-colours { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 9px; margin: 6px 0 8px; font-size: 11.5px; color: var(--ink-dim); }
+  .st-colours b { color: var(--gold-bright); font: normal 13px var(--serif); }
+  .st-colours span { display: inline-flex; align-items: center; gap: 4px; }
+  .st-colours span i { width: 11px; height: 11px; border-radius: 2px; }
+  .st-colours .ramp { flex: 1; min-width: 70px; height: 9px; border-radius: 2px; }
+}
+@media (prefers-reduced-motion: reduce) { .st-card.turned { animation: none; } }

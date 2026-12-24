@@ -12,9 +12,10 @@
 // The text is the layer's own tooltip.
 import { esc } from "../format.js";
 import { placeFacts } from "../app/placeFacts.js";
+import { factContext } from "../app/didYouKnow.js";
 import { icon } from "./icon.js";
 import { refocus } from "./infoPanel.js";
-import { pick } from "../i18n/index.js";
+import { drawn, pick, placeName } from "../i18n/index.js";
 import { pickPlace } from "../app/searchIndex.js";
 import { fillNear } from "./nearHtml.js";
 import { textScale } from "./bigText.js";
@@ -120,14 +121,14 @@ export function initSiteCard(app, { visibleArea, flyTo, openDistrict, near, maps
     if (!open) restore = document.activeElement;
     open = { layer: layer.id, item, info, name: "", labelW: 0, src: layer };
     el.innerHTML = `<div class="cp-bar"><span class="cp-bar-name" aria-hidden="true"></span><button type="button" class="icon-btn sc-close" aria-label="${matchMedia("(pointer: coarse)").matches ? "Close the card" : "Close the card (Esc)"}">${icon("close", "✕", { size: 12 })}</button></div>
-      <div class="sc-text">${text}</div><div class="sc-facts" hidden></div>${info.list?.length ? `<div class="here sc-list">${info.list.map((m, k) => `<button type="button" class="chip" data-m="${k}">${esc(m.label)}</button>`).join("")}${info.more ? ` <span class="muted">${pick(`and ${info.more} more on the map`, `और ${info.more} नक्शे पर`)}</span>` : ""}</div>` : ""}
+      <div class="sc-text">${text}</div>${info.list?.length ? `<div class="here sc-list">${info.list.map((m, k) => `<button type="button" class="chip" data-m="${k}">${esc(m.label)}</button>`).join("")}${info.more ? ` <span class="muted">${pick(`and ${info.more} more on the map`, `और ${info.more} नक्शे पर`)}</span>` : ""}</div>` : ""}
       <div class="sc-row">${actions.map((a, k) => `<button type="button" class="btn sc-btn" data-a="${k}">${icon(a.icon, "•", { size: 14 })}${esc(a.label)}</button>`).join("")}
-        ${links.map(link).join("")}</div><div class="sc-near" hidden></div>`;
+        ${links.map(link).join("")}</div><div class="sc-near" hidden></div><div class="sc-facts" hidden></div>`;
     el.querySelectorAll("[data-a]").forEach((b) => (b.onclick = () => actions[+b.dataset.a].run(b)));
     el.querySelectorAll("[data-m]").forEach((b) => (b.onclick = () => info.list[+b.dataset.m].run()));
     el.querySelector(".sc-close").onclick = () => close();
     showFacts();
-    const name = el.querySelector(".sc-text b")?.textContent || "Place";
+    const said = el.querySelector(".sc-text b")?.textContent || "Place", name = drawn(placeName(said)); // the pin's name is painted, where i18n cannot reach it
     open.name = name;
     open.labelW = nameWidth(name);
     el.querySelector(".cp-bar-name").textContent = name;
@@ -147,7 +148,11 @@ export function initSiteCard(app, { visibleArea, flyTo, openDistrict, near, maps
     const { cam } = app, f = cam.flight;
     const [sx, sy] = f ? [(info.x - f.x1) * f.s1 + cam.w / 2, (info.y - f.y1) * f.s1 + cam.h / 2] : cam.toScreen(info.x, info.y), a = visibleArea(), r = el.getBoundingClientRect();
     const under = sx > r.left - 24 && sx < r.right + 24 && sy > r.top - 24 && sy < r.bottom + 24;
-    if (!info.ring && (under || sx < a.x0 + 20 || sx > a.x1 - 20 || sy < a.y0 + 20 || sy > a.y1 - 20)) flyTo(info.x, info.y, f?.s1);
+    // On a phone a region, a lake or a river that was framed before the card came is framed again in what the card leaves free.
+    const at = (px, py) => (f ? [(px - f.x1) * f.s1 + cam.w / 2, (py - f.y1) * f.s1 + cam.h / 2] : cam.toScreen(px, py));
+    const box = app.isMobile() && (f || info.ring) && info.box, [bx0, by0] = box ? at(box[0], box[1]) : [], [bx1, by1] = box ? at(box[2], box[3]) : [];
+    if (box && (bx0 < a.x0 || by0 < a.y0 || bx1 > a.x1 || by1 > a.y1)) app.fitBounds(...grown(box), { maxScale: 5 });
+    else if (!info.ring && (under || sx < a.x0 + 20 || sx > a.x1 - 20 || sy < a.y0 + 20 || sy > a.y1 - 20)) flyTo(info.x, info.y, f?.s1);
     app.hash.update();
     app.requestDraw();
     return true;
@@ -161,12 +166,9 @@ export function initSiteCard(app, { visibleArea, flyTo, openDistrict, near, maps
       asked = true;
       app.loadData("place_facts").then((d) => { written = d?.facts || {}; if (open) showFacts(); }, () => { asked = false; });
     }
-    const raw = app.w.raw;
     // A river known to be one is drawn in pieces ("river:Indus:4"); its written facts are under the first ("river:Indus").
     const id = item.kind === "river" && item.data.full ? String(info.id).replace(/:\d+$/, "") : info.id, w = written?.[`${layer}:${id}`];
-    const worked = placeFacts(layer, item, { state: (abbr) => raw.states.find((s) => s.abbr === abbr)?.name || "", cities: app.data.cities, projection: raw.projection, year: new Date().getFullYear(),
-      data: app.data, waters: app.waters, canals: app.canals, mountains: app.mountains, heritage: app.heritage, transport: app.transport, nature: app.nature, towns: app.towns,
-      infrastructure: app.data.infrastructure, resources: app.data.resources, wonders: app.data.wonders });
+    const worked = placeFacts(layer, item, factContext(app));
     const list = (l) => `<ul>${l.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>`;
     box.hidden = !w && !worked.length;
     box.innerHTML = `${w ? `<h3>${pick("Did you know?", "क्या आप जानते हैं?")}</h3>${list(pick(w.en, w.hi))}<a class="sc-src" href="${esc(w.url)}" target="_blank" rel="noopener">${pick("Source", "स्रोत")}: ${esc(/wikipedia\.org/.test(w.url) ? pick("Wikipedia", "विकिपीडिया") : new URL(w.url).hostname.replace(/^www\./, ""))} <span aria-hidden="true">↗</span></a>` : ""}${

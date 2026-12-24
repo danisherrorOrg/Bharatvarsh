@@ -34,6 +34,25 @@ class ExploreJs(unittest.TestCase):
                 self.assertFalse(q["sea"])
         self.assertEqual(self.got["miss"], {"ok": False, "far": True, "clicked": "Punjab"})
 
+    def test_answers_to_choose_from(self):
+        """Different options, the right one among them, other questions in the next round, and every missed place can be asked again."""
+        for kind, c in self.got["choices"].items():
+            with self.subTest(kind):
+                self.assertEqual(c["n"], [10, 10])
+                self.assertEqual(c["options"], [2 if "_" in kind and not kind.startswith("name_") else 4])
+                self.assertTrue(c["right"])
+                self.assertEqual(c["lost"], 0)
+                if kind in ("name_states", "name_districts", "whoami"):
+                    self.assertEqual(c["repeats"], 0)
+        self.assertEqual(self.got["lostFinds"], [])
+        self.assertEqual(self.got["telltale"], [])  # a riddle does not name its animal
+        self.assertLessEqual(set(self.got["near"]), {"Keralam", "Tamil Nadu", "Karnataka", "Goa", "Andhra Pradesh", "Telangana", "Puducherry"})
+        self.assertEqual(self.got["files"], [["counties"], ["waters"], []])
+
+    def test_a_park_and_the_reserve_around_it_are_one(self):
+        """The parks known for the animal first, then national parks; the two Pench of two states stay two."""
+        self.assertEqual(self.got["parks"], [4, 3, 5, 8, 2, 6])
+
     def test_the_answers_of_the_quiz(self):
         """A mine is named with its state, and the way from the guess to the place is given."""
         m = self.got["mineCheck"]

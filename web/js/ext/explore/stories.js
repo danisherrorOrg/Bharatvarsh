@@ -8,7 +8,8 @@ import { esc, int } from "../../format.js";
 import { icon } from "../../ui/icon.js";
 import { refocus } from "../../ui/infoPanel.js";
 import { lang, pick, placeName } from "../../i18n/index.js";
-import { closeButton, frameBox, frameIndia } from "./touch.js";
+import { closeButton } from "./touch.js";
+import { keepMap, showStep } from "./showStep.js";
 
 const p = (en, hi) => [en, hi];
 export const STORIES = [
@@ -103,7 +104,7 @@ export const STORIES = [
     ],
   },
   {
-    id: "peaks", icon: "hills", t: p("The roof of India", "भारत की छत"), about: p("Peaks and a pass, from K2 to Anamudi.", "K2 से अनामुडी तक, चोटियां और एक दर्रा।"),
+    id: "peaks", icon: "hills", t: p("The roof of India", "भारत की छत"), about: p("Peaks and a pass, from K2 to Anamudi.", "K2 से अनाइमुडी तक, चोटियां और एक दर्रा।"),
     steps: [
       { t: p("K2", "K2"), site: ["peaks", "Q43512"], at: [1300, 297, 3.6], layers: ["mountains"],
         text: p("The highest peak within India's official boundary is K2 in the Karakoram, 8,611 m. Open its card and choose “See it in 3D”.", "भारत की आधिकारिक सीमा के भीतर सबसे ऊंची चोटी काराकोरम की K2 है, 8,611 मी। उसका कार्ड खोलकर “3D में देखें” चुनें।") },
@@ -113,8 +114,8 @@ export const STORIES = [
         text: p("Nanda Devi, 7,816 m, stands in Uttarakhand inside a ring of other peaks.", "7,816 मी ऊंची नंदा देवी उत्तराखंड में दूसरी चोटियों के घेरे के बीच खड़ी है।") },
       { t: p("Kanchenjunga", "कंचनजंगा"), site: ["peaks", "Q82019"], at: [2415, 1191, 3.6], layers: ["mountains"],
         text: p("Far to the east, on Sikkim's border with Nepal, is Kanchenjunga, 8,586 m: the third-highest mountain in the world.", "दूर पूर्व में, नेपाल से लगी सिक्किम की सीमा पर कंचनजंगा है, 8,586 मी: दुनिया का तीसरा सबसे ऊंचा पर्वत।") },
-      { t: p("Anamudi", "अनामुडी"), site: ["peaks", "Q485550"], at: [1268, 3155, 3.6], layers: ["mountains", "protected"],
-        text: p("The south has heights too. Anamudi in Keralam, 2,695 m, is the highest point of the Western Ghats.", "दक्षिण में भी ऊंचाइयां हैं। केरलम की अनामुडी, 2,695 मी, पश्चिमी घाट की सबसे ऊंची चोटी है।") },
+      { t: p("Anamudi", "अनाइमुडी"), site: ["peaks", "Q485550"], at: [1268, 3155, 3.6], layers: ["mountains", "protected"],
+        text: p("The south has heights too. Anamudi in Keralam, 2,695 m, is the highest point of the Western Ghats.", "दक्षिण में भी ऊंचाइयां हैं। केरलम की अनाइमुडी, 2,695 मी, पश्चिमी घाट की सबसे ऊंची चोटी है।") },
     ],
   },
   {
@@ -217,25 +218,7 @@ export function setup(app, { opened }) {
       <div class="sc-row"><button type="button" class="btn" data-go="-1" ${k ? "" : "disabled"}>${pick("Back", "पीछे")}</button>
       ${k + 1 < n ? `<button type="button" class="btn" data-go="1">${pick("Next", "आगे")}</button>` : `<button type="button" class="btn" data-list>${pick("More stories", "और कहानियां")}</button>`}</div>`;
     if (focus) el.querySelector("[data-go='1'], [data-list]")?.focus({ preventScroll: true });
-    app.clearSelection();
-    app.siteCard.close();
-    app.circuit?.clear();
-    if (app.explore?.split.isOpen && !s.lens2) app.explore.split.close();
-    app.setLens(s.lens || null);
-    app.ui.setMapLayers(s.layers || []);
-    app.hash.update();
-    if (s.lens2) app.explore.split.show(s.lens, s.lens2);
-    if (s.home) frameIndia(app, el);
-    if (s.at) { // to the middle of what the card leaves free
-      const [x, y, scale] = s.at;
-      app.isMobile() ? frameBox(app, el, [x, y, x, y], { maxScale: scale, ms: 1400 }) : app.flyTo(x, y, scale, 1400);
-    }
-    if (s.circuit) {
-      await app.pickers.circuit(s.circuit);
-      if (me === token && isOpen) frameIndia(app, el); // its own frame would put the southern temples under the card on a phone
-    }
-    // The pin and the card come when the flight has landed (the card itself waits for its layer's file).
-    if (s.site) { await new Promise((r) => setTimeout(r, 1500)); if (me === token && isOpen) app.openSite(...s.site); }
+    await showStep(app, el, s, () => me === token && isOpen);
   }
   el.addEventListener("click", (e) => {
     const b = e.target.closest("button");
@@ -251,7 +234,7 @@ export function setup(app, { opened }) {
   });
   function show() {
     opened();
-    if (!isOpen) before = { lens: app.state.lens?.id ?? null, layers: app.ui.mapToggles().filter((t) => t.on).map((t) => t.id) };
+    if (!isOpen) before = keepMap(app);
     isOpen = true;
     el.hidden = false;
     document.body.classList.add("guide-on");
@@ -265,12 +248,7 @@ export function setup(app, { opened }) {
     el.hidden = true;
     story = null;
     document.body.classList.remove("guide-on");
-    app.siteCard.close();
-    app.circuit?.clear();
-    if (app.explore?.split.isOpen) app.explore.split.close();
-    app.setLens(before.lens);
-    app.ui.setMapLayers(before.layers);
-    app.hash.update();
+    before();
   }
   app.hash.register("story", {
     get: () => (isOpen && story ? `${story.id}.${k + 1}` : null),

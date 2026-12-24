@@ -686,6 +686,10 @@ export const SOURCES_HI = {
   "Mapzen / Linux Foundation Terrain Tiles on the Registry of Open Data on AWS; SRTM and GMTED2010 courtesy of the U.S. Geological Survey, ETOPO1 of the U.S. National Oceanic and Atmospheric Administration": "Mapzen / Linux Foundation के Terrain Tiles, AWS की Registry of Open Data पर; SRTM और GMTED2010 अमेरिकी भूवैज्ञानिक सर्वेक्षण से, ETOPO1 अमेरिकी NOAA से",
   "Terrain Tiles, zoom 9": "Terrain Tiles, ज़ूम 9",
   "Elevation tiles at zoom 9 (a pixel is ~250-300 m in India), mostly from NASA's Shuttle Radar Topography Mission. Sampled every 0.5 km on a 36 km square around each named peak for its 3D view. A pixel averages its area, so a model summit is a little below the surveyed height.": "ज़ूम 9 की ऊंचाई की टाइलें (भारत में एक पिक्सेल ~250–300 मीटर), ज़्यादातर NASA के शटल रडार मिशन से। 3D दृश्य के लिए हर नामी चोटी के आसपास 36 किमी के वर्ग में हर 0.5 किमी पर ली गईं। पिक्सेल अपने क्षेत्र का औसत है, इसलिए मॉडल की चोटी नापी हुई ऊंचाई से कुछ नीची है।",
+  // relief_tiles
+  "Terrain Tiles for the 3D model of India (SRTM, GMTED2010 and ETOPO1)": "भारत के 3D मॉडल के लिए Terrain Tiles (SRTM, GMTED2010 और ETOPO1)",
+  "Terrain Tiles, zoom 7": "Terrain Tiles, ज़ूम 7",
+  "Elevation tiles at zoom 7 (a pixel is ~1.1 km in India), averaged over squares of 4 km for the 3D model of the whole country. A square is the mean of its ground, so a peak in the model is lower than its summit.": "ज़ूम 7 की ऊंचाई की टाइलें (भारत में एक पिक्सेल ~1.1 किमी), पूरे देश के 3D मॉडल के लिए 4 किमी के चौकोरों पर औसत की गईं। हर चौकोर अपनी ज़मीन का औसत है, इसलिए मॉडल में चोटी अपने शिखर से कुछ नीची है।",
   // unesco_whc
   "UNESCO World Heritage List (India's sites)": "यूनेस्को विश्व धरोहर सूची (भारत के स्थल)",
   "UNESCO World Heritage Centre": "यूनेस्को विश्व धरोहर केंद्र",

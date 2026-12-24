@@ -12,15 +12,20 @@ export const closeButton = (label, cls = "sc-close", attr = "data-close") =>
 /** The room the panel `el` takes from the foot of the map: nothing beside it on a desktop, its height on a phone. */
 export const under = (app, el) => (app.isMobile() && !el.hidden ? Math.max(24, innerHeight - el.getBoundingClientRect().top - 56 + 12) : 24);
 
+/** The room it takes from the left side: its width on a desktop, where it stands there; nothing on a phone. */
+export function beside(app, el) {
+  const b = app.isMobile() || el.hidden ? null : el.getBoundingClientRect();
+  return b?.width && b.left < innerWidth / 4 && innerWidth - b.right > 400 ? b.right : 0;
+}
+
 /** Fly to a box of the map (km), clear of the panel. */
 export function frameBox(app, el, [x0, y0, x1, y1], opts = {}) {
-  app.fitBounds(x0, y0, x1, y1, { padBottom: under(app, el), ...opts });
+  app.fitBounds(x0, y0, x1, y1, { padBottom: under(app, el), padLeft: beside(app, el) + 24, ...opts });
 }
 
 let land = null;
 /** The whole of India, clear of the panel. */
 export function frameIndia(app, el) {
-  if (!app.isMobile()) return app.home();
   if (!land) {
     const g = app.w.grid;
     land = [Infinity, Infinity, -Infinity, -Infinity];
@@ -28,5 +33,5 @@ export function frameIndia(app, el) {
       if (o >= 0) land = [Math.min(land[0], g.cx(i)), Math.min(land[1], g.cy(i)), Math.max(land[2], g.cx(i)), Math.max(land[3], g.cy(i))];
     });
   }
-  frameBox(app, el, land, { padLeft: 6, padRight: 6, padTop: 6 });
+  frameBox(app, el, land, app.isMobile() ? { padLeft: 6, padRight: 6, padTop: 6 } : { padTop: 12, padBottom: 12 });
 }

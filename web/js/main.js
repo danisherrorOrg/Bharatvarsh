@@ -35,6 +35,7 @@ import { installExtensions } from "./ext/index.js";
 import { initShare } from "./app/share.js";
 import { withFloodColumn, withFloodLens } from "./floods.js";
 import { withLiveLenses } from "./live.js";
+import { withDivisions } from "./app/physio.js";
 import { initHelp } from "./app/help.js";
 import { initWelcome } from "./app/welcome.js";
 import { addNames, addPlaceNames, drawn, initI18n, lang, pick, placeName, setLang } from "./i18n/index.js";
@@ -131,9 +132,14 @@ async function main() {
   const lensFile = lenses && Array.isArray(lenses.lenses) ? lenses : { vintage: "", groups: [], lenses: [] };
   lensFile.lenses = withFloodLens(lensFile.lenses, floods);
   const w = prepareWorld(world, cities, { resources });
+  lensFile.lenses = withDivisions(lensFile.lenses, w);
   Object.assign(lensFile, withLiveLenses(lensFile, w.grid.size)); // filled by ext/live while the map is open
   const state = {
-    cities, lens: null, band: null, hoverCell: -1, selectedCity: null, selectedState: null, showResources: !!w.resources,
+    cities, lens: null, band: null, hoverCell: -1, selectedCity: null, selectedState: null,
+    // Only the land is asked for (the preset "Mountains and rivers"): far out the city banners and state names step back for its names.
+    get physical() { const on = (ui?.mapToggles?.() || []).filter((t) => t.on).map((t) => t.id); return on.includes("mountains") && on.includes("waters") && on.every((id) => ["mountains", "waters", "dams", "passes"].includes(id)); },
+    get capitals() { return this.selectedState == null ? [] : (states?.[this.selectedState]?.capitals || []).map((c) => cityById.get(c.city)).filter(Boolean); }, // their banners always show
+    showResources: !!w.resources,
     highlight: null, // {cells?, cities?, states?, resources?, dimOthers?, color?} (render/overlays.js)
     resourceFilter: null, // {types?: Set<typeId>, minValue?: number}, set by advisors
     resourceExclude: new Set(), // resource types that the Map menu hides (hideResources)
@@ -215,13 +221,15 @@ async function main() {
   }).join(";");
   const cacheKey = () =>
     `${state.lens?.id ?? "terrain"}|${state.lens2?.id ?? ""}|${state.band ? state.band.join(",") : ""}|${showRes() ? 1 : 0}|${state.clean ? 1 : 0}|${dpr}|${cam.w}x${cam.h}` +
-    `|${state.selectedCity?.id ?? ""}|${siteCard?.current ? `${siteCard.current.layer}:${siteCard.current.info.id}` : ""}|${resourceFilterSig(effectiveResourceFilter(state.resourceFilter, state.resourceExclude))}|${layersSig()}`;
+    `|${state.selectedCity?.id ?? ""}|${state.selectedState ?? ""}|${siteCard?.current ? `${siteCard.current.layer}:${siteCard.current.info.id}` : ""}|${resourceFilterSig(effectiveResourceFilter(state.resourceFilter, state.resourceExclude))}|${layersSig()}`;
 
   // The open card's pin on a camera: [x, y, width of the name beside it] in css px, or null (a region has a ring instead).
   function pinAt(at) {
     const site = siteCard?.current;
     return site && !site.info.ring ? [...at.toScreen(site.info.x, site.info.y), site.labelW * textScale()] : null;
   }
+  // The names of cities step back where the map writes others: the rivers and ranges of the whole country, or what a lesson speaks of (ext/explore/stepMarks.js).
+  const stepBack = (s) => state.lessonNames || state.physical && !state.lens && w.grid.R * s < 8;
   // Where the city banners stand on the static layer `vp` (css px of its canvas), so no name is written under one.
   function bannerBoxes(vp) {
     if (state.clean) return [];
@@ -230,7 +238,7 @@ async function main() {
     const pin = pinAt(at), z = textScale();
     // The opened pin writes its own name (ui/siteCard.js): the layer does not write it once more.
     const named = pin ? [{ x: pin[0] - 12, y: pin[1] - 40 * z, w: pin[2] + 26, h: 40 * z, city: { name: siteCard.current.item?.data?.name ?? siteCard.current.item?.name ?? "" } }] : [];
-    return [...named, ...drawBanners(ctx, at, w, { ...state, hoverCell: -1, bannerBounds: null, pin }, nation.yields, nation, { layoutOnly: true })];
+    return [...named, ...drawBanners(ctx, at, w, { ...state, ...(stepBack(vp.s) && { cities: [] }), hoverCell: -1, bannerBounds: null, pin }, nation.yields, nation, { layoutOnly: true })];
   }
 
   // lead: [-1|0|1, -1|0|1], the direction a pan ran off the cache; the new cache reaches further that way (and less
@@ -254,7 +262,7 @@ async function main() {
     drawStatic(cctx, vp, w, {
       lens: state.lens, showResources: showRes(), resourceFilter: effectiveResourceFilter(state.resourceFilter, state.resourceExclude),
       selectedCity: state.selectedCity, hits: hitsOut, layers: shownLayers(), app,
-      cities: !state.clean, labels: !state.clean, banners: () => bannerBoxes(vp),
+      cities: !state.clean, labels: !state.clean && !stepBack(s), banners: () => bannerBoxes(vp),
     });
     cache.hits = { resources: hitsOut.resources || [] };
     if (state.lens2) {
@@ -346,7 +354,7 @@ async function main() {
     const d = isMobile() ? null : dockState();
     state.bannerBounds = d && d.open ? { x0: d.l, x1: cam.w - d.r } : null;
     state.pin = pinAt(cam);
-    hits = state.clean ? [] : drawBanners(ctx, cam, w, state, nation.yields, nation);
+    hits = state.clean ? [] : drawBanners(ctx, cam, w, stepBack(s) ? { ...state, cities: [] } : state, nation.yields, nation);
     if (overlays.length) drawOverlays(ctx, cam, overlays, app, { dpr, zMin: 100 });
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     minimap.draw();
@@ -657,15 +665,19 @@ async function main() {
     requestDraw();
     url.schedule();
     if (lens && Object.values(DISTRICT_LENS).includes(lens.id)) loadData("counties").then(() => app.rehover?.()); // the tooltip shows the district's own figure
-    if (changed && state.selectedDistrict != null && reopenPanel && !panelEl.hidden) {
-      const top = panelEl.scrollTop;
-      reopenPanel();
-      panelEl.scrollTop = top;
-    }
+    if (changed) redrawDistrict();
     if (changed) {
       events.emit("lens", lens);
       announce(lens ? pick(`Map coloured by ${lens.name}`, `नक्शा अब ${drawn(lens.name)} दिखा रहा है`) + (lens.unit ? `, ${drawn(lens.unit)}` : "") : pick("Lens off, showing terrain", "लेंस बंद, भूभाग दिख रहा है"));
     }
+  }
+
+  /** The open district's card once more, whose head has the figures of the lenses that are on. */
+  function redrawDistrict() {
+    if (state.selectedDistrict == null || !reopenPanel || panelEl.hidden) return;
+    const top = panelEl.scrollTop;
+    reopenPanel();
+    panelEl.scrollTop = top;
   }
 
   function setBand(band) {
@@ -702,7 +714,7 @@ async function main() {
   }
 
   const panelCtx = () => ({
-    w, nation, states, cities,
+    w, nation, states, cities, resources: resources?.items,
     onClose: () => clearSelection(),
     onPedia: () => pedia.open("Yields"),
     onState: (idx) => selectState(idx, { fly: true }),
@@ -794,6 +806,7 @@ async function main() {
       const mine = new Set(districtCells(kd, d)); // of the small districts, those on this district's own hexes
       const at = Number.isInteger(d.cell) ? d.cell : districtCells(kd, d)[0]; // a hex near its middle
       app.panels.district(d, { ...ctx, smallDistricts: ctx.smallDistricts.filter((s) => mine.has(districtRow(s.k)?.cell)), stateIdx: idx, lens, lensValue: lensOfDistrict(kd, d),
+        lens2: state.lens2, lensValue2: state.lens2 ? lensOfDistrict(kd, d, state.lens2) : null,
         rainYear: lensInDistrict(lensById.get("rainfall"), d, districtCells(kd, d), null)?.value ?? null,
         rivers: () => loadData("waters").then((f) => riverEntries(riversIn(f, w.grid, districtCells(kd, d)))),
         rain: at == null ? null : async (el) => {
@@ -957,7 +970,7 @@ async function main() {
         if (state.selectedCity || state.selectedState != null) clearSelection();
         canvas.focus({ preventScroll: true }); // until a card takes it
         keyCross(false); // else it reads out what the middle of the map crosses on the way ("Outside India")
-        announceSelected(placeName(r.place.name)); // a river or a lens has no card to say it
+        announceSelected(pick(r.place.name, r.place.hi || placeName(r.place.name))); // a river or a lens has no card to say it
         lend(() => pickPlace(app, r.place));
         return;
       }
@@ -1001,7 +1014,7 @@ async function main() {
   const failures = new Map(); // what failed → how to try again
   const FILE_WORDS = { counties: "the district figures", cities: "the cities", nation: "India's totals", states: "the state figures", lenses: "the lenses", resources: "the mines and plants",
     sources: "the list of sources", floods: "the flood figures", waters: "the rivers and lakes", mountains: "the mountains", nature: "the forests and parks", transport: "the stations and ports",
-    towns: "the towns", heritage: "the temples and forts", infrastructure: "the roads and railways", wonders: "the World Heritage Sites", search: "the names for the search box", names_hi: "the Hindi names", outlines: "the outlines to print", place_facts: "the facts of the places" };
+    towns: "the towns", heritage: "the temples and forts", infrastructure: "the roads and railways", wonders: "the World Heritage Sites", search: "the names for the search box", names_hi: "the Hindi names", outlines: "the exact borders", relief: "the heights of the ground", place_facts: "the facts of the places" };
   function loadFailed(what, retry) {
     failures.set(what, retry);
     clearTimeout(toastTimer);
@@ -1060,7 +1073,7 @@ async function main() {
     };
     snap.x = inside(cx, fw, world.width);
     snap.y = inside(cy - 14 / snap.scale, fh, world.height); // nudged up: banners stand above their cities
-    const shot = { ...state, hoverCell: -1 };
+    const shot = { ...state, ...(stepBack(snap.scale) && { cities: [] }), hoverCell: -1 };
     const c = target.getContext("2d");
     c.fillStyle = OCEAN_BG;
     c.fillRect(0, 0, W, H);
@@ -1170,7 +1183,8 @@ async function main() {
     city: () => { const c = cities.find((x) => x.name === "Mumbai") || cities[0]; if (c) selectCity(c, { fly: true }); },
     lens: () => { const l = lensById.get("literacy"); if (l) { setLens(l); dock.remember(l.id); canvas.focus({ preventScroll: true }); } },
     story: () => { location.hash = "#story=ganga.1"; },
-    compare: () => extensionsIn.then(() => (app.explore?.compare ? app.explore.compare.open() : app.setMode("advisor", {}))),
+    study: () => extensionsIn.then(() => app.explore?.study.open()),
+    india3d: () => extensionsIn.then(() => app.india3d?.open()),
     animals: () => extensionsIn.then(() => app.explore?.animals.open()),
     quiz: () => extensionsIn.then(() => app.explore?.quiz.open()),
   });
@@ -1766,18 +1780,20 @@ async function main() {
       return idx >= 0 ? selectState(idx, { fly, district }) : clearSelection();
     },
     clearSelection,
-    setLens(ref) {
+    setLens(ref, { remember = true } = {}) { // remember: false leaves the row of recent lenses alone
       const lens = ref == null ? null : typeof ref === "string" ? lensById.get(ref) || null : ref;
       if (lens !== state.lens) setLens(lens);
       // A mode's own lens (an advisor colouring the map) shows on the lens button but does not take a quick slot.
-      if (lens && !modes.mode) dock.remember(lens.id);
+      if (lens && remember && !modes.mode) dock.remember(lens.id);
     },
     setBand,
     /** Show a second lens on the right-hand part of the map (null: off); at: where it starts, 0..1 of the width. */
     setSplit(ref, at = state.split) {
+      const was = state.lens2;
       state.lens2 = ref == null ? null : lensById.get(typeof ref === "string" ? ref : ref.id) || null;
       state.split = Math.max(0.05, Math.min(0.95, at));
       if (!state.lens2) { second.cv.width = second.cv.height = 1; second.lens = null; }
+      if (state.lens2 !== was) redrawDistrict();
       requestDraw();
     },
     setClean,
@@ -1796,7 +1812,7 @@ async function main() {
     registerMode: modes.registerMode,
     setMode: modes.setMode,
     hasMode: modes.hasMode,
-    hash: { register: url.register, update: url.schedule, soon: url.soon, flush: url.flush, value: url.value, panels: url.panels },
+    hash: { register: url.register, update: url.schedule, soon: url.soon, flush: url.flush, hold: url.hold, release: url.release, value: url.value, panels: url.panels },
     // DOM hosts; panels can be replaced by an extension (e.g. the City view)
     ui,
     panels: { city: openCityPanel, state: openStatePanel, district: openDistrictPanel, close: closeCityPanel, element: panelEl },
@@ -1856,7 +1872,7 @@ async function main() {
   setLens(null);
   dock.render(null, null);
   const plainVisit = location.hash.length < 2; // a shared link opens on its own view, without the welcome
-  url.mapFirst(["advisor", "compare", "story"]);
+  url.mapFirst(["advisor", "compare", "story", "view3d"]);
   url.applyCurrent(true); // after the home fit, so "at" zoom is relative to it
   document.getElementById("loading").remove();
   // Small optional map-layer files load once the first frame is on screen (extensions can await app.loadData).

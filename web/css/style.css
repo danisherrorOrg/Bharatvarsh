@@ -306,7 +306,8 @@ body.dock-open .welcome { display: none; }
 .chip { font: 11px var(--sans); letter-spacing: .06em; padding: 1px 7px; border-radius: 9px; border: 1px solid rgba(201,164,92,.5); background: rgba(0,0,0,.25); color: var(--gold-bright); }
 button.chip { cursor: pointer; }
 button.chip:hover { background: rgba(201,164,92,.2); }
-.cp-pop { margin-top: 8px; font-size: 13px; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.cp-pop { margin-top: 8px; font-size: 13px; display: flex; align-items: center; gap: 2px 8px; flex-wrap: wrap; }
+.cp-cap { display: block; }
 .cp-pop svg { color: var(--ink-dim); }
 .cp-pop b { font-size: 16px; }
 .cp-pop .growth { white-space: nowrap; }
@@ -440,7 +441,7 @@ body.panel-open #lens-area { right: calc(394px + var(--dock-right, 0px)); }
 .map-layers-btn { position: relative; }
 .map-layers-btn .ml-count { min-width: 15px; height: 15px; padding: 0 3px; border-radius: 8px; background: var(--gold); color: #1a1208;
   font-size: 10px; line-height: 15px; text-align: center; }
-.map-layers-pop { align-self: flex-end; width: 430px; max-width: calc(100vw - 16px); max-height: calc(100vh - 150px); overflow-y: auto; padding: 4px 0 8px; }
+.map-layers-pop { align-self: flex-end; width: 430px; max-width: min(100vw - 16px, 100cqw); /* 100cqw: what an open panel leaves of the map (#lens-area) */ max-height: calc(100vh - 150px); overflow-y: auto; padding: 4px 0 8px; }
 .ml-head { display: flex; justify-content: space-between; align-items: center; padding: 4px 12px 6px; font: normal 11px var(--serif); letter-spacing: .18em; text-transform: uppercase; color: var(--gold);
   border-bottom: 1px solid var(--line); margin-bottom: 3px; }
 .ml-off { background: none; border: 0; padding: 2px 4px; cursor: pointer; font: 11.5px var(--sans); letter-spacing: 0; text-transform: none; color: var(--gold-bright); text-decoration: underline; }
@@ -449,7 +450,7 @@ body.panel-open #lens-area { right: calc(394px + var(--dock-right, 0px)); }
 .ml-preset { display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 12px; cursor: pointer; font-size: 12px; color: var(--ink); background: rgba(0,0,0,.25); border: 1px solid rgba(201,164,92,.4); }
 .ml-preset:hover { border-color: var(--gold-bright); }
 .ml-preset.on { background: #5a4a24; border-color: var(--gold-bright); color: var(--gold-bright); }
-.ml-body { columns: 2; column-gap: 6px; }
+.ml-body { columns: 2 160px; column-gap: 6px; }
 .ml-body section { break-inside: avoid; }
 .ml-body h4 { margin: 6px 12px 1px; font: normal 10.5px var(--serif); letter-spacing: .16em; text-transform: uppercase; color: var(--gold); }
 .ml-row { display: flex; align-items: center; gap: 9px; width: 100%; padding: 4px 12px; min-height: 30px; cursor: pointer; text-align: left;
@@ -552,6 +553,8 @@ body.panel-open #lens-area { right: calc(394px + var(--dock-right, 0px)); }
 .tb-icons #topbar .btn[data-short]::after { content: attr(data-short); font: 9.5px/11px var(--sans); letter-spacing: -.02em; color: var(--ink); }
 .tb-icons #topbar .tb-buttons { gap: 4px; }
 /* Last, the yields row scrolls on its own (topbar.js marks it .clipped). */
+.tb-scroll:not(.tb-phone) .search { flex-basis: 118px; min-width: 100px; }
+.tb-scroll:not(.tb-phone) :is(#topbar, .yields) { gap: 5px; }
 .tb-scroll .yields { flex: 0 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .tb-scroll .yields::-webkit-scrollbar, .yields::-webkit-scrollbar { display: none; }
 .tb-scroll .yields.clipped, .tb-phone .yields.clipped { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 22px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 22px), transparent); }
@@ -580,7 +583,7 @@ body.panel-open #lens-area { right: calc(394px + var(--dock-right, 0px)); }
   .yields { order: 1; flex: 1 0 100%; gap: 14px; padding: 0 5px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
   .btn .lbl, .turn { display: none; }
   /* A short word under each icon; while the search box is in use it has the whole line. */
-  #topbar .btn[data-short] { flex-direction: column; justify-content: center; gap: 1px; width: 42px; min-height: 40px; padding: 2px 0; }
+  #topbar .btn[data-short] { flex-direction: column; justify-content: center; gap: 1px; min-width: 42px; min-height: 40px; padding: 2px 3px; }
   #topbar .btn[data-short]::after { content: attr(data-short); font: 9.5px/12px var(--sans); letter-spacing: -.02em; color: var(--ink); }
   #topbar .tb-buttons { gap: 3px; }
   #topbar .search:focus-within ~ .tb-buttons { display: none; }
@@ -758,7 +761,16 @@ body.panel-open #lens-area { right: calc(394px + var(--dock-right, 0px)); }
 /* Two lenses: their menus and the key stand at the top of the map. */
 body.split-on :is(.toast, .map-hint) { top: calc(var(--topbar-h) + 144px); }
 .map-hint .btn { padding: 3px 10px; white-space: nowrap; }
-.whole-btn { position: fixed; left: calc(12px + var(--dock-left, 0px)); bottom: 262px; z-index: 11; padding: 6px 10px; }
+/* At the top left, beside the card or the guide that is open there: nothing of the toolbar, the lists above it or the minimap comes so far up. */
+.whole-btn { position: fixed; left: calc(12px + var(--dock-left, 0px)); top: calc(var(--topbar-h) + 12px); z-index: 11; padding: 6px 10px; }
+@media (min-width: 701px) {
+  body:is(.site-open, .guide-on, .quiz-on) .whole-btn { left: calc(342px + var(--dock-left, 0px)); }
+  body.split-on .whole-btn { top: calc(var(--topbar-h) + 144px); }
+}
+@media (min-width: 701px) and (max-width: 1000px) {
+  body.site-open.panel-open .whole-btn { display: none; } /* no map is left between the two */
+  body:has(.whole-btn:not([hidden])) .map-hint { top: calc(var(--topbar-h) + 54px); }
+}
 .whole-btn[hidden] { display: none; }
 body.dock-open .whole-btn { display: none; }
 .lg-pat { margin: 4px 0 0; padding: 2px 8px; font-size: 11px; }
@@ -796,7 +808,7 @@ body.dock-open .whole-btn { display: none; }
 }
 @media (max-width: 700px) {
   /* At the top right of the map, where no card, panel or legend hides it. */
-  .whole-btn { min-height: 34px; padding: 3px 9px; bottom: auto; left: auto; right: 8px; top: calc(var(--topbar-h) + 8px + var(--legend-h, 0px)); }
+  .whole-btn { min-height: 34px; padding: 3px 9px; left: auto; right: 8px; top: calc(var(--topbar-h) + 8px + var(--legend-h, 0px)); }
   body:is(.dock-open, .guide-on.panel-open) .whole-btn { display: inline-flex; }
   .map-hint { width: max-content; top: calc(var(--topbar-h) + 8px + var(--legend-h, 0px)); }
   body:has(.whole-btn:not([hidden])) .map-hint { top: calc(var(--topbar-h) + 54px + var(--legend-h, 0px)); }
