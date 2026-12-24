@@ -25,7 +25,7 @@ class CityMaps(Source):
         homepage="https://docs.overturemaps.org/attribution/",
         license="Open Database License (ODbL) 1.0; attribution: © OpenStreetMap contributors, Overture Maps Foundation. "
         "Some buildings: Microsoft (ODbL) and Google Open Buildings (CC BY 4.0). The facts about landmarks: Wikipedia, CC BY-SA 4.0",
-        description="Streets, railways, water, city walls and buildings of eight cities from Overture Maps' release of December 2026, "
+        description="Streets, railways, water, city walls and buildings of sixteen cities from Overture Maps' release of December 2026, "
         "thinned to what a picture can show, with the ground's height every 100 m. Landmarks were placed by hand.",
         used_for=["Illustrated city maps"],
     )

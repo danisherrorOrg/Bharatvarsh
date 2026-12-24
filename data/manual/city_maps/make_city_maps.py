@@ -1,6 +1,6 @@
 """One-off: the ground of the illustrated city maps → <city>.json. Not part of the pipeline (needs pyarrow and shapely).
 
-  uv run --no-project --with pyarrow --with shapely python make_city_maps.py fetch <empty folder>
+  uv run --no-project --with pyarrow --with shapely python make_city_maps.py fetch <empty folder> [city ...]
   uv run --no-project --with pyarrow --with shapely python make_city_maps.py make <folder> [city ...]
 
 `fetch` reads, from the public Overture Maps release (https://docs.overturemaps.org/getting-data/), only the parts of its
@@ -57,6 +57,24 @@ CITIES = {
         (78.1120, 9.9240), (78.1250, 9.9250), (78.1265, 9.9180), (78.1255, 9.9120), (78.1120, 9.9120)]),
     "kochi": dict(lat=9.9600, lon=76.2535, up=0, w=4700, h=3700, house=31, core=[
         (76.2370, 9.9690), (76.2520, 9.9700), (76.2620, 9.9620), (76.2625, 9.9530), (76.2400, 9.9530), (76.2370, 9.9620)]),
+    "delhi": dict(lat=28.6385, lon=77.2350, up=0, w=5600, h=6400, house=33, core=[
+        (77.2185, 28.6572), (77.2225, 28.6640), (77.2300, 28.6672), (77.2350, 28.6660), (77.2365, 28.6590), (77.2385, 28.6500),
+        (77.2400, 28.6412), (77.2330, 28.6412), (77.2215, 28.6460)]),
+    "agra": dict(lat=27.1870, lon=78.0270, up=0, w=5200, h=5200, house=31, core=[
+        (78.0040, 27.1950), (78.0200, 27.1960), (78.0255, 27.1900), (78.0190, 27.1820), (78.0130, 27.1760), (78.0030, 27.1780)]),
+    "mumbai": dict(lat=18.9330, lon=72.8285, up=0, w=5200, h=5200, house=32, core=[
+        (72.8290, 18.9250), (72.8370, 18.9230), (72.8400, 18.9330), (72.8390, 18.9560), (72.8200, 18.9560), (72.8245, 18.9430), (72.8280, 18.9350)]),
+    "kolkata": dict(lat=22.5645, lon=88.3465, up=0, w=5200, h=5600, house=32, core=[
+        (88.3460, 22.5660), (88.3560, 22.5640), (88.3700, 22.5650), (88.3710, 22.5895), (88.3530, 22.5895), (88.3475, 22.5800)]),
+    "lucknow": dict(lat=26.8545, lon=80.9230, up=0, w=5800, h=5400, house=33, core=[
+        (80.8980, 26.8760), (80.9100, 26.8700), (80.9160, 26.8640), (80.9290, 26.8560), (80.9330, 26.8480), (80.9250, 26.8420),
+        (80.9100, 26.8480), (80.8980, 26.8600)]),
+    "mysuru": dict(lat=12.2960, lon=76.6640, up=180, w=6600, h=6400, house=36, core=[
+        (76.6480, 12.3150), (76.6600, 12.3180), (76.6620, 12.3090), (76.6600, 12.3000), (76.6480, 12.3000), (76.6455, 12.3080)]),
+    "jaisalmer": dict(lat=26.9135, lon=70.9140, up=0, w=2600, h=2100, house=17, core=[
+        (70.9065, 26.9175), (70.9120, 26.9195), (70.9180, 26.9180), (70.9190, 26.9130), (70.9160, 26.9105), (70.9110, 26.9105), (70.9070, 26.9130)]),
+    "puducherry": dict(lat=11.9325, lon=79.8290, up=270, w=3200, h=2800, house=21, core=[
+        (79.8335, 11.9250), (79.8270, 11.9280), (79.8255, 11.9340), (79.8290, 11.9420), (79.8365, 11.9430), (79.8360, 11.9330)]),
 }
 TYPES = {"building": ("buildings", ["geometry", "names", "height", "class"]), "segment": ("transportation", ["geometry", "subtype", "class", "names"]),
          **{t: ("base", ["geometry", "subtype", "class", "names"]) for t in ("infrastructure", "water", "land_use", "land")}}
@@ -110,11 +128,11 @@ def bounds(c):
     return c["lon"] - dx, c["lat"] - dy, c["lon"] + dx, c["lat"] + dy
 
 
-def fetch(folder: Path):
+def fetch(folder: Path, names=()):
     import pyarrow as pa
     import pyarrow.parquet as pq
 
-    boxes = {k: bounds(c) for k, c in CITIES.items()}
+    boxes = {k: bounds(c) for k, c in CITIES.items() if not names or k in names}
     folder.mkdir(parents=True, exist_ok=True)
 
     def files(t):
@@ -279,7 +297,7 @@ def make(folder: Path, name: str):
     kind = {"motorway": 0, "trunk": 0, "primary": 0, "secondary": 0, "tertiary": 1, "unclassified": 1, "pedestrian": 1, "residential": 2, "living_street": 2}
     ways, rail = [[], [], []], []
     for r in rows("segment"):
-        if r["subtype"] == "rail" and r["class"] in ("standard_gauge", "broad_gauge", "narrow_gauge", "unknown"):
+        if r["subtype"] == "rail" and r["class"] in ("standard_gauge", "broad_gauge", "narrow_gauge"):  # not the metro, nor "unknown", which are planned lines
             rail.append(r["g"])
         elif r["class"] in kind:
             ways[kind[r["class"]]].append(r["g"])
@@ -345,8 +363,8 @@ def make(folder: Path, name: str):
         half = (a + b) / 4
         if wet and wet.contains(Point(x, y)) or railway and railway.contains(Point(x, y)):
             continue
-        # the drawn picture is squeezed from far to near, and a tall landmark hides what is behind it
-        if any(abs(x - mx) < s * 0.5 + half * 0.8 and -s * 0.42 - half < y - my < s * 0.16 + half for mx, my, s in clear):
+        # the drawn picture is squeezed from far to near, and a tall landmark hides what is behind it; its lawn or steps lie in front
+        if any(abs(x - mx) < s * 0.5 + half * 0.8 and -s * 0.42 - half < y - my < s * 0.3 + half for mx, my, s in clear):
             continue
         if any(road[i][0].distance(Point(x, y)) < road[i][1] + half * (0.62 if old else 0.8) for i in tree.query(Point(x, y).buffer(half + 14))):
             continue
@@ -381,7 +399,7 @@ def make(folder: Path, name: str):
 if __name__ == "__main__":
     what, where, *names = sys.argv[1:]
     if what == "fetch":
-        fetch(Path(where))
+        fetch(Path(where), names)
     else:
         for n in names or CITIES:
             make(Path(where), n)

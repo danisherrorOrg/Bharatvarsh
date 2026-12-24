@@ -207,7 +207,7 @@ https://query.wikidata.org/, and the English Wikipedia's API (article titles to 
 
 ## `city_maps/`: the ground and landmarks of the illustrated city maps (Overture Maps and OpenStreetMap, ODbL 1.0)
 
-* `<city>.json`: streets, railways, water, walls, parks, chosen buildings and heights of eight cities, in metres of the picture. Made in December
+* `<city>.json`: streets, railways, water, walls, parks, chosen buildings and heights of sixteen cities, in metres of the picture. Made in December
   2026 by `make_city_maps.py` from Overture Maps' release 2026-12-16.0 (https://docs.overturemaps.org/) and the Terrain Tiles. The script needs
   pyarrow and shapely, so it is a one-off tool, not part of the pipeline: `fetch <folder>`, then `make <folder> [city …]`.
 * `landmarks.json`: written by hand. Positions are of the buildings in OpenStreetMap; `size` is how wide the drawing is, in metres of the map;

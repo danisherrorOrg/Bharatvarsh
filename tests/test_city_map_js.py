@@ -26,7 +26,7 @@ class CityMapJs(unittest.TestCase):
     def test_every_city_is_drawn_without_a_bad_number(self):
         for slug, c in self.got["cities"].items():
             with self.subTest(slug):
-                self.assertGreater(c["items"], 2000)
+                self.assertGreater(c["items"], 1500)  # Jaisalmer is a small town
                 self.assertGreater(c["calls"], 20_000)
                 self.assertEqual((c["bad"], c["noArt"], c["outside"]), (0, [], []))
                 self.assertEqual(c["marks"], c["drawn"])

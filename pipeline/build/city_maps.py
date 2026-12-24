@@ -80,7 +80,8 @@ def check(web_dir: Path) -> list[tuple[str, str]]:
             bad.append(f"{c['slug']}: file missing")
             continue
         d = json.loads(file.read_text(encoding="utf-8"))
-        if c["city"] not in cities or d["city"] != c["city"]:
+        # null: a town with an illustrated map that is too small for cities.json
+        if (c["city"] is not None and c["city"] not in cities) or d["city"] != c["city"]:
             bad.append(f"{c['slug']}: {c['city']} is not its city in cities.json")
         if len(d["places"]) != c["places"] or len({p["id"] for p in d["places"]}) != c["places"]:
             bad.append(f"{c['slug']}: not the {c['places']} places of the list")

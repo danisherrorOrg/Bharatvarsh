@@ -38,7 +38,7 @@ None of these publishers endorses Bharatvarsh.
 
    What is derived from them is made available under the ODbL 1.0 as well:
      * world.json           the district of each hex ("county", "counties")
-     * citymaps/            the streets, water, walls and buildings of eight cities
+     * citymaps/            the streets, water, walls and buildings of sixteen cities
      * outlines.json        the borders of the districts, and of the states and India made from them
      * counties.json        the list of districts, their codes, names, hexes and areas
      * districts.json       the district codes in "counties"

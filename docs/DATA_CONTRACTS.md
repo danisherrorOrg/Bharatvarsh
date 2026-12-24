@@ -930,12 +930,12 @@ The ground of India every 4 km and its long rivers (`pipeline/build/relief.py` f
 
 ### citymaps.json (the list of illustrated city maps)
 
-Eight cities as drawn picture maps (`pipeline/build/city_maps.py` from the `city_maps` source; the screen is `web/js/ext/cityMap/`). Pictures,
+Sixteen cities as drawn picture maps (`pipeline/build/city_maps.py` from the `city_maps` source; the screen is `web/js/ext/cityMap/`). Pictures,
 not maps to measure on. The browser has the same list in `cityMap/content.js`, so it loads only a city's file; a test compares the two.
 
 ```jsonc
 {"version": 1, "vintage": "…", "sources": ["city_maps"], "rule": "…",
- "cities": [{"slug": "jodhpur", "city": "08-501600000", "en": "Jodhpur", "hi": "जोधपुर", "places": 12}, …]}   // city: its id in cities.json
+ "cities": [{"slug": "jodhpur", "city": "08-501600000", "en": "Jodhpur", "hi": "जोधपुर", "places": 12}, …]}   // city: its id in cities.json, null for a town too small for that file (Jaisalmer)
 ```
 
 `citymaps/<slug>.json`, one city. Every position is in whole metres from the picture's top left corner, x to the right and y **towards the reader**;
@@ -957,7 +957,7 @@ lines and rings are flat lists `[x0, y0, x1, y1, …]`, and an area is a list of
 
 * Real: streets, railways, water, city walls, parks, heights, and where and how large the chosen houses are (small ones are enlarged; most are left out).
 * Made up, with a fixed seed: the colours of houses, trees, people, animals, boats and kites. The landmarks are our own drawings, much enlarged.
-* `check` fails if a city is not in `cities.json`, a place lies outside its picture, or a fact lacks Hindi or a source.
+* `check` fails if a city that is not null is missing from `cities.json`, a place lies outside its picture, or a fact lacks Hindi or a source.
 
 ### search.json (when the search box is first used)
 

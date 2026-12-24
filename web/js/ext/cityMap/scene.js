@@ -80,7 +80,7 @@ export function createScene(data, style) {
     houses.push({ x, y, a, b, turn, floors, old });
     for (let u = -a / 2; u <= a / 2; u += 12) for (let v = -b / 2; v <= b / 2; v += 12) put(x + u, y + v, HOUSE);
   }
-  for (const p of data.places) if (p.size) for (let u = -0.52; u <= 0.52; u += 0.04) for (let v = -0.5; v <= 0.2; v += 0.04) put(p.x + u * p.size, p.y + v * p.size, MARK);
+  for (const p of data.places) if (p.size) for (let u = -0.52; u <= 0.52; u += 0.04) for (let v = -0.5; v <= 0.36; v += 0.04) put(p.x + u * p.size, p.y + v * p.size, MARK);
 
   // ---- what stands ----------------------------------------------------------------------------------------------
   const items = []; // {y: ground, sx, sy, r: reach, draw(kit, scale)}
@@ -265,7 +265,7 @@ export function createScene(data, style) {
     for (let x = 0; x <= W; x += step / 2) { if (!x) c.lineTo(-50, Y(0, 0)); c.lineTo(x, Y(x, 0)); }
     c.lineTo(W + 50, Y(W, 0)); c.lineTo(W + 50, bottom + 50); c.closePath(); c.fillStyle = land; c.fill();
     k.stroke(Array.from({ length: nx * 2 - 1 }, (_, i) => [(i * step) / 2, Y((i * step) / 2, 0)]).flat(), shade(land, -0.35), 1);
-    const g = 25, tones = style.tones || [0.2, 0.13, 0.06, 0, -0.07, -0.14, -0.21, -0.28];
+    const g = Math.min(25, W / 200), tones = style.tones || [0.2, 0.13, 0.06, 0, -0.07, -0.14, -0.21, -0.28];
     for (let y = 0; y < H; y += g) for (let x = 0; x < W; ) {
       const v = toneAt(x, y);
       let to = x + g;
@@ -359,6 +359,8 @@ export function createScene(data, style) {
 const LIFE = {
   auto: (k, x, y, s, v) => k.auto(x, y + 4, s, v < 0.5 ? "#f0c02c" : "#5f9a54"),
   taxi: (k, x, y, s) => k.auto(x, y + 4, s, "#f0c02c"),
+  cab: (k, x, y, s) => k.cab(x, y + 4, s),
+  tram: (k, x, y, s, v) => k.tram(x, y + 6, s, v < 0.5 ? "#e9dfca" : "#f2d27a"),
   bus: (k, x, y, s, v) => k.bus(x, y + 6, s, v < 0.5 ? "#c8443c" : "#3f7f8f"),
   camel: (k, x, y, s, v) => k.camel(x, y, s, v < 0.5 ? "#d29a58" : "#c08a4e"),
   cow: (k, x, y, s, v) => k.cow(x, y, s, v < 0.5 ? "#efe6d6" : "#b98c66"),

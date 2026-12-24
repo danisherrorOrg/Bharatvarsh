@@ -1473,15 +1473,16 @@ good to study with. Ten simulated visitors (Claude, not real people): eight befo
 Asked for 2026-12-24, after a photo of a drawn wall map of Jodhpur: the same idea for our cities, Jodhpur first. The photographed map belongs to
 its makers, so nothing is copied from it: streets are open data and every drawing is our own.
 
-- [x] Eight cities: Jodhpur, Jaipur, Udaipur, Varanasi, Amritsar, Hyderabad, Madurai, Kochi (`web/js/ext/cityMap`, `#citymap=jodhpur`). Real
-      streets, water, hills and walls (Overture Maps, OpenStreetMap); 102 places, 94 of them drawn, with 78 different drawings.
-- [x] Facts in English and Hindi with a source for 89 of the places; ways in from the Explore menu, the search box and the city's card.
+- [x] Sixteen cities: Jodhpur, Jaipur, Udaipur, Varanasi, Amritsar, Hyderabad, Madurai, Kochi, then Delhi, Agra, Mumbai, Kolkata, Lucknow,
+      Mysuru, Jaisalmer, Puducherry (`web/js/ext/cityMap`, `#citymap=jodhpur`). Real streets, water, hills and walls (Overture Maps,
+      OpenStreetMap); 206 places, 189 of them drawn, with 159 different drawings.
+- [x] Facts in English and Hindi with a source for 176 of the places; ways in from the Explore menu, the search box and the city's card.
 - [x] Save as a picture with the list of places.
-- [ ] Facts for the 13 places without one (Gaitor, Isarlat, Namo Ghat, Bastion Bungalow and others): no page we could read.
+- [ ] Facts for the 30 places without one (Gaitor, Isarlat, Namo Ghat, the havelis of Jaisalmer, Raj Nivas in Puducherry and others): no page we could read.
 - [ ] A look by people who know the cities: which houses of Jodhpur are blue is a guess, and the landmarks are simplified.
 - [ ] A Hindi reader's check of the facts and names.
 - [ ] On a real phone: only tried in a cloud browser.
-- [ ] More cities, for example Kolkata, Mumbai, Delhi, Lucknow, Mysuru. A city needs a frame in `make_city_maps.py`, landmarks and a style.
+- [ ] More cities, for example Chennai, Ahmedabad, Bhopal, Pune, Srinagar. A city needs a frame in `make_city_maps.py`, landmarks and a style.
 
 **Done when:** the checks by readers and on a phone are done, and more cities are added or dropped here with the reason.
 

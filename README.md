@@ -42,7 +42,8 @@ the same way.
   three cuts that show the heights from side to side; or its states and districts as columns, as high as their figures.
 
   ![India in 3D: the Himalaya above the northern plains](docs/images/india-3d.jpg)
-- **Illustrated city maps.** Jodhpur, Jaipur, Udaipur, Varanasi, Amritsar, Hyderabad, Madurai and Kochi as drawn picture maps: their real streets,
+- **Illustrated city maps.** Jodhpur, Jaipur, Udaipur, Varanasi, Amritsar, Hyderabad, Madurai, Kochi, Delhi, Agra,
+  Mumbai, Kolkata, Lucknow, Mysuru, Jaisalmer and Puducherry as drawn picture maps: their real streets,
   water, hills and walls (OpenStreetMap, Overture Maps), our own drawings of the landmarks, and what each one is, with its source.
 
   ![The illustrated map of Jodhpur: blue houses under Mehrangarh Fort, with numbered landmarks](docs/images/city-map.jpg)
@@ -305,7 +306,7 @@ files, URLs, checksums and caveats.
 | Terrain Tiles, zoom 9 (SRTM, GMTED2010, ETOPO1) | AWS Open Data; USGS, NOAA | The 3D view of each peak |
 | CRU TS 4.10 monthly precipitation and temperature, 1901–2025 | Climatic Research Unit, University of East Anglia (ODbL) | Rain and temperature of 1991–2020 and their change; a droughts lens that is worked out but not shown (the grid misses most dry years) |
 | Canals and waterfalls | © OpenStreetMap contributors (ODbL), Wikidata (CC0) | Canals, waterfalls |
-| Streets, water, walls and buildings of eight cities, December 2026 | © OpenStreetMap contributors, Overture Maps Foundation (ODbL) | Illustrated city maps |
+| Streets, water, walls and buildings of sixteen cities, December 2026 | © OpenStreetMap contributors, Overture Maps Foundation (ODbL) | Illustrated city maps |
 | Railway stations with an Indian Railways code | Wikidata (CC0) | Stations |
 | Places of worship, forts, palaces, ASI monuments; pilgrimage circuits | Wikidata (CC0); circuits from Wikipedia's lists | Pilgrimage and heritage |
 | Metro lines and stations, ports and harbours | © OpenStreetMap contributors (ODbL), Wikidata (CC0) | Metros, harbours |

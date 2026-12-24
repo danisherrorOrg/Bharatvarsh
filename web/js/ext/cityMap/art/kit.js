@@ -186,6 +186,8 @@ export function createKit(ctx, { ink = "#3b2a1e", line = 0.45 } = {}) {
     for (let i = -2; i <= 2; i++) k.finial(x + i * t * 0.36, y1 - r * 1.08, h * 0.05);
   };
   k.flag = (x, y, h, fill) => { k.stroke([x, y, x, y - h], k.ink, 1.1); k.poly([x, y - h, x + h * 0.62, y - h * 0.84, x, y - h * 0.62], fill); };
+  /** India's flag on a pole; the wheel is only a dot at this size. */
+  k.tricolour = (x, y, h, w = h * 0.42) => { k.stroke([x, y, x, y - h], k.ink, 1.6); ["#f29a3a", "#fffaf0", "#4f9a54"].forEach((c, i) => k.rect(x, y - h + w * 0.22 * (i + 1), w, w * 0.22, c, false)); k.oval(x + w / 2, y - h + w * 0.33, w * 0.08, w * 0.08, "#2f5f9e", false); };
   k.pediment = (x, y, w, h, fill) => { k.poly([x - w / 2, y, x + w / 2, y, x, y - h], fill); k.poly([x - w * 0.34, y - h * 0.14, x + w * 0.34, y - h * 0.14, x, y - h * 0.78], shade(fill, -0.12)); };
   k.columns = (x, y, w, h, n, fill) => { const s = w / (n - 1), t = Math.min(s * 0.4, h * 0.2); for (let i = 0; i < n; i++) k.rect(x + i * s - t / 2, y, t, h, fill); };
   k.steps = (x, y, w, h, n, fill, spread = 0) => { for (let i = 0; i < n; i++) { const e = spread * (1 - i / n); k.rect(x - e, y - (i * h) / n, w + 2 * e, h / n, i % 2 ? shade(fill, -0.1) : fill); } };
@@ -249,6 +251,9 @@ export function createKit(ctx, { ink = "#3b2a1e", line = 0.45 } = {}) {
     for (const d of [-0.28, 0.36]) k.oval(x + s * d, y - s * 0.08, s * 0.1, s * 0.1, "#333333");
   };
   k.bus = (x, y, s, fill = "#c8443c") => { k.box(x - s / 2, y - s * 0.08, s, s * 0.36, fill, s * 0.12); k.windows(x - s * 0.47, y - s * 0.2, s * 0.94, s * 0.22, 6, 1, "#dff0f2", "round", 0.74); for (const d of [-0.3, 0.3]) k.oval(x + s * d, y - s * 0.07, s * 0.08, s * 0.08, "#333333"); };
+  /** Mumbai's black and yellow taxi. */
+  k.cab = (x, y, s) => { k.poly([x - s * 0.24, y - s * 0.28, x + s * 0.2, y - s * 0.28, x + s * 0.12, y - s * 0.5, x - s * 0.18, y - s * 0.5], "#f0c02c"); k.rect(x - s * 0.13, y - s * 0.3, s * 0.24, s * 0.14, "#dff0f2", false); k.rect(x - s * 0.46, y - s * 0.08, s * 0.92, s * 0.22, "#33302c"); for (const d of [-0.28, 0.28]) k.oval(x + s * d, y - s * 0.07, s * 0.09, s * 0.09, "#5c6a77"); };
+  k.tram = (x, y, s, fill = "#e9dfca") => { k.stroke([x, y - s * 0.5, x + s * 0.12, y - s * 0.62], k.ink, 1.2); k.box(x - s / 2, y - s * 0.06, s, s * 0.17, "#3f7a8f", 0); k.box(x - s / 2, y - s * 0.22, s, s * 0.2, fill, s * 0.08); k.windows(x - s * 0.48, y - s * 0.2, s * 0.96, s * 0.2, 9, 1, "#5c4a3a", "round", 0.7); for (const d of [-0.32, -0.2, 0.2, 0.32]) k.oval(x + s * d, y - s * 0.04, s * 0.045, s * 0.045, "#333333"); };
   k.boat = (x, y, s, fill = "#a9683c", { sail = null, roof = null, people = 0 } = {}) => {
     for (let i = 0; i < people; i++) k.person(x - s * 0.28 + (i * s * 0.5) / people, y - s * 0.12, s * 0.28, ["#e4574c", "#f2b134", "#4f7ec0", "#f6ead0"][i % 4]);
     if (roof) { k.columns(x - s * 0.24, y - s * 0.12, s * 0.48, s * 0.2, 4, "#f6ead0"); k.poly([x - s * 0.32, y - s * 0.3, x + s * 0.32, y - s * 0.3, x + s * 0.24, y - s * 0.42, x - s * 0.24, y - s * 0.42], roof); }

@@ -2,6 +2,9 @@
 // They are our own drawings of what the buildings look like from the front, simplified; not plans, and not to scale.
 import { shade, DARK } from "./kit.js";
 import { NORTH } from "./north.js";
+import { PALACES } from "./palaces.js";
+import { PLAINS } from "./plains.js";
+import { PORTS } from "./ports.js";
 import { RAJASTHAN } from "./rajasthan.js";
 import { SOUTH } from "./south.js";
 
@@ -29,7 +32,7 @@ function gateOf(k, c) {
   k.merlons(-22, -42, 44, c, 5.5); k.chhatri(0, -46, 15, shade(c, 0.3), c); for (const s of [-1, 1]) k.chhatri(s * 32, -49, 13, shade(c, 0.3), c);
 }
 
-const ART = { ...COMMON, ...RAJASTHAN, ...NORTH, ...SOUTH };
+const ART = { ...COMMON, ...RAJASTHAN, ...NORTH, ...SOUTH, ...PLAINS, ...PORTS, ...PALACES };
 export const LANDMARKS = Object.keys(ART);
 /** style: the city's (styles.js); it may have a colour for its gates. */
 export function drawLandmark(k, name, style) { if (name === "gate") ART.gate(k, style?.gate); else ART[name](k); }
