@@ -26,6 +26,7 @@ const ITEMS = [
   { id: "quiz", icon: "help", name: "Quiz: find the place", text: "Ten questions on states, cities, rivers, peaks and more.", mod: quiz },
   { id: "compare", icon: "l-sex-ratio", name: "Compare places", text: "Two to four states, districts or cities, side by side.", mod: compare },
   { id: "3d", icon: "hills", name: pick("India in 3D", "3D में भारत"), text: pick("The land as a model to turn, figures as heights, and cuts across the country.", "घुमाकर देखने का मॉडल, ऊंचाई में आंकड़े, और देश की काट।"), mod: { setup: (app) => ({ open: () => app.india3d?.open(), close() {}, isOpen: false }) } }, // ext/india3d: its address closes it
+  { id: "citymaps", icon: "map", name: pick("Illustrated city maps", "चित्रों वाले शहर के नक्शे"), text: pick("Jodhpur, Jaipur, Varanasi and five more, drawn with their landmarks.", "जोधपुर, जयपुर, वाराणसी और पांच और शहर, उनकी मशहूर जगहों के साथ।"), mod: { setup: (app) => ({ open: () => app.cityMap?.open(), close() {}, isOpen: false }) } }, // ext/cityMap: its address closes it
   { id: "split", icon: "layers", name: "Two lenses side by side", text: "Drag a line between, say, literacy and poverty.", mod: split },
   { id: "animals", icon: "l-forest", name: "Find the animals", text: "For children: press an animal, see where it has been seen.", mod: animals },
   { id: "print", icon: "print", name: "Map to print", text: "A white outline map of India or a state, with names or blank.", mod: printMap },

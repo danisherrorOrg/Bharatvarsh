@@ -1872,7 +1872,7 @@ async function main() {
   setLens(null);
   dock.render(null, null);
   const plainVisit = location.hash.length < 2; // a shared link opens on its own view, without the welcome
-  url.mapFirst(["advisor", "compare", "story", "view3d"]);
+  url.mapFirst(["advisor", "compare", "story", "view3d", "citymap"]);
   url.applyCurrent(true); // after the home fit, so "at" zoom is relative to it
   document.getElementById("loading").remove();
   // Small optional map-layer files load once the first frame is on screen (extensions can await app.loadData).

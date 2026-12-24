@@ -1,0 +1,354 @@
+// The screen of the illustrated city maps (index.js opens it): the picture to move and zoom, its numbered places and what they are.
+//
+// The whole picture is drawn once and kept. While the reader moves, that copy is shown; closer than its own sharpness, the part on
+// the screen is drawn again as soon as the hand rests. Nothing is drawn while nothing changes.
+import { lang, pick } from "../../i18n/index.js";
+import { esc } from "../../format.js";
+import { icon } from "../../ui/icon.js";
+import { CITIES } from "./content.js";
+import { makePoster } from "./poster.js";
+import { createScene, TILT } from "./scene.js";
+import { STYLES } from "./styles.js";
+
+const FINEST = 3.4; // px to the metre: the closest look
+const REST_MS = 140;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const files = new Map(); // slug → its scene, kept while the page is open
+
+async function sceneOf(slug) {
+  if (!files.has(slug)) {
+    const r = await fetch(new URL(`../../../data/citymaps/${slug}.json`, import.meta.url));
+    if (!r.ok) throw new Error(`citymaps/${slug}.json: ${r.status}`);
+    files.set(slug, createScene(await r.json(), STYLES[slug]));
+  }
+  return files.get(slug);
+}
+
+/** Where each place's number stands: under its drawing, or on the spot where nothing is drawn. */
+export function spotsOf(scene) {
+  return scene.data.places.map((place) => {
+    const [x, y] = scene.project(place.x, place.y);
+    return { place, x, y: y + place.size * (0.14 * TILT + 0.1), top: y - place.size * 0.6 };
+  });
+}
+
+export function createView(app, { onClose, onChange }) {
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches, opener = document.activeElement;
+  const state = { slug: null, place: null };
+  const at = { x: 0, y: 0, s: 1 }; // the middle of the free part of the screen, in metres of the picture; px to the metre
+  let scene = null, spots = [], whole = null, sharp = null, alive = true, turn = 0, raf = 0, flight = null, rest = 0, W = 1, H = 1, dpr = 1, dirty = false;
+
+  // ---------------------------------------------------------------- the page
+  const el = document.createElement("section");
+  el.id = "citymap";
+  el.className = "cm";
+  el.dataset.en = ""; // every text here is in both languages already
+  el.setAttribute("role", "dialog");
+  el.setAttribute("aria-modal", "true");
+  el.setAttribute("aria-label", pick("Illustrated city maps", "चित्रों वाले शहर के नक्शे"));
+  el.innerHTML = `
+    <canvas class="cm-map" tabindex="0" role="application" aria-label="${pick("The picture map. Arrow keys move it, plus and minus zoom. The places are buttons and a list.", "चित्रों वाला नक्शा। तीर वाली कुंजियां इसे खिसकाती हैं, + और − से पास-दूर होता है। जगहें बटन और सूची में हैं।")}"></canvas>
+    <div class="cm-pins"></div>
+    <header class="cm-head">
+      <h2 tabindex="-1">${pick("City maps", "शहरों के नक्शे")}</h2>
+      <nav class="cm-cities" aria-label="${pick("Cities", "शहर")}">${CITIES.map((c) => `<button type="button" class="chip" data-city="${c.slug}" aria-pressed="false">${esc(pick(c.en, c.hi))}</button>`).join("")}</nav>
+      <button type="button" class="icon-btn cm-close" aria-label="${pick("Close the city map", "शहर का नक्शा बंद करें")}" title="${pick("Back to the map (Esc)", "नक्शे पर वापस (Esc)")}">${icon("close", "✕", { size: 13 })}</button>
+    </header>
+    <aside class="cm-side panel" aria-label="${pick("Places on this map", "इस नक्शे की जगहें")}">
+      <button type="button" class="cm-fold" aria-expanded="false" aria-controls="cm-body"><b></b><i aria-hidden="true">▴</i></button>
+      <div id="cm-body"><p class="cm-about"></p><ol class="cm-list"></ol>
+      <p class="cm-note">${pick("Streets, water, hills and walls are real. Only some of the houses are drawn, and the landmarks are much larger than they are.", "सड़कें, पानी, पहाड़ियां और दीवारें असली हैं। कुछ ही घर बनाए गए हैं, और मशहूर जगहें असल से बहुत बड़ी हैं।")}</p></div>
+    </aside>
+    <article class="cm-card panel" hidden aria-live="polite"></article>
+    <div class="cm-tools" role="group" aria-label="${pick("The view", "दृश्य")}">
+      <button type="button" data-do="in" aria-label="${pick("Closer", "पास")}" title="${pick("Closer (+)", "पास (+)")}">+</button>
+      <button type="button" data-do="out" aria-label="${pick("Farther", "दूर")}" title="${pick("Farther (−)", "दूर (−)")}">−</button>
+      <button type="button" data-do="home" aria-label="${pick("The whole map", "पूरा नक्शा")}" title="${pick("The whole map (H)", "पूरा नक्शा (H)")}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+      <button type="button" data-do="save" aria-label="${pick("Save as a picture", "तस्वीर सेव करें")}" title="${pick("Save as a picture, with the list of places", "जगहों की सूची के साथ तस्वीर सेव करें")}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></button>
+    </div>
+    <p class="cm-wait" role="status"></p>
+    <p class="cm-credit">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, <a href="https://docs.overturemaps.org/attribution/" target="_blank" rel="noopener">Overture Maps Foundation</a> · ${pick("Heights", "ऊंचाई")}: Terrain Tiles · ${pick("Not to scale", "पैमाने पर नहीं")}</p>`;
+  const $ = (s) => el.querySelector(s), canvas = $(".cm-map"), ctx = canvas.getContext("2d"), pins = $(".cm-pins"), card = $(".cm-card"), side = $(".cm-side"), wait = $(".cm-wait");
+  document.body.append(el);
+  document.body.classList.add("cm-on");
+  const behind = [...document.body.children].filter((c) => c !== el && c.id !== "toast" && c.id !== "announce" && !c.inert);
+  for (const c of behind) c.inert = true;
+  $(".cm-head h2").focus({ preventScroll: true });
+  const phone = () => matchMedia("(max-width: 700px), (max-width: 1000px) and (orientation: portrait)").matches;
+  const say = (text) => { wait.hidden = !text; wait.textContent = text || ""; };
+
+  // ---------------------------------------------------------------- the camera
+  /** The part of the screen that no panel covers. */
+  function free() {
+    const top = $(".cm-head").offsetHeight;
+    return phone() ? { l: 0, r: W, t: top, b: H - 58 } : { l: side.offsetLeft + side.offsetWidth + 10, r: W, t: top, b: H - 22 };
+  }
+  const least = () => { const f = free(); return Math.min((f.r - f.l) / scene.W, (f.b - f.t) / scene.height); };
+  /** The usual view: the whole picture, or a little closer where that fills the screen; on a tall phone the whole height, on the first place. */
+  function home() {
+    const f = free(), fills = Math.max((f.r - f.l) / scene.W, (f.b - f.t) / scene.height), s = phone() ? fills : Math.min(fills, least() * 1.14), first = spots[0];
+    return { x: phone() ? first.x : scene.W / 2, y: scene.top, s };
+  }
+  /** Keeps the picture on the screen: as far as it is larger than the free part it can move, else it stays in the middle. */
+  function limit(v) {
+    const f = free();
+    v.s = clamp(v.s, least(), FINEST);
+    const hw = (f.r - f.l) / 2 / v.s, hh = (f.b - f.t) / 2 / v.s, mid = scene.top + scene.height / 2;
+    v.x = hw * 2 >= scene.W ? scene.W / 2 : clamp(v.x, hw, scene.W - hw);
+    v.y = hh * 2 >= scene.height ? mid : clamp(v.y, scene.top + hh, scene.bottom - hh);
+    return v;
+  }
+  const corner = (v = at) => { const f = free(); return { x0: v.x - (f.l + f.r) / 2 / v.s, y0: v.y - (f.t + f.b) / 2 / v.s }; };
+  const toMap = (px, py) => { const c = corner(); return [c.x0 + px / at.s, c.y0 + py / at.s]; };
+  function zoomAt(px, py, k) {
+    const f = free(), [mx, my] = toMap(px, py), s = clamp(at.s * k, least(), FINEST);
+    Object.assign(at, limit({ s, x: mx - (px - (f.l + f.r) / 2) / s, y: my - (py - (f.t + f.b) / 2) / s }));
+    moved();
+  }
+  function fly(to, ms = 650) {
+    limit(to);
+    if (reduce || !ms) { flight = null; Object.assign(at, to); return moved(); }
+    flight = { from: { ...at }, to, t0: performance.now(), ms };
+    request();
+  }
+
+  // ---------------------------------------------------------------- the picture
+  const request = () => { if (!raf && alive) raf = requestAnimationFrame(frame); };
+  function moved() { dirty = true; clearTimeout(rest); request(); }
+  function frame(now) {
+    raf = 0;
+    if (!scene || !whole) return;
+    if (flight) {
+      const t = clamp((now - flight.t0) / flight.ms, 0, 1), e = t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2, a = flight.from, b = flight.to;
+      at.s = a.s * (b.s / a.s) ** e; at.x = a.x + (b.x - a.x) * e; at.y = a.y + (b.y - a.y) * e;
+      dirty = true;
+      if (t < 1) request(); else flight = null;
+    }
+    if (dirty) { dirty = false; clearTimeout(rest); if (!flight) rest = setTimeout(sharpen, REST_MS); }
+    paint();
+  }
+  function paint() {
+    const { x0, y0 } = corner(), k = at.s * dpr;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = "#17202a"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    const put = (b) => ctx.drawImage(b.c, (b.x0 - x0) * k, (b.y0 - y0) * k, (b.c.width / b.k) * k, (b.c.height / b.k) * k);
+    put(whole);
+    if (sharp && sharp.k > whole.k) put(sharp);
+    placePins(x0, y0);
+  }
+  function drawn(x0, y0, k, width, height) {
+    const c = document.createElement("canvas");
+    c.width = Math.max(1, Math.round(width)); c.height = Math.max(1, Math.round(height));
+    scene.draw(c.getContext("2d"), { x0, y0, scale: k, width: c.width, height: c.height });
+    return { c, x0, y0, k };
+  }
+  /** Draws what is on the screen as sharp as the screen can show it, if the kept picture is not. */
+  function sharpen() {
+    if (!alive || !scene || at.s * dpr <= whole.k * 1.12) return;
+    const { x0, y0 } = corner(), k = at.s * dpr, x = Math.max(0, x0), y = Math.max(scene.top, y0);
+    sharp = drawn(x, y, k, Math.min(canvas.width, (scene.W - x) * k), Math.min(canvas.height, (scene.bottom - y) * k));
+    request();
+  }
+
+  // ---------------------------------------------------------------- the numbers on the picture
+  let marks = [];
+  function makePins() {
+    pins.innerHTML = spots.map((s, i) => `<button type="button" class="cm-pin" data-place="${s.place.id}" aria-label="${i + 1}. ${esc(pick(s.place.en, s.place.hi))}"><i>${i + 1}</i><span>${esc(pick(s.place.en, s.place.hi))}</span></button>`).join("");
+    marks = [...pins.children].map((n) => ({ n, w: n.offsetWidth, on: null }));
+  }
+  function placePins(x0, y0) {
+    const taken = [], order = spots.map((s, i) => i).sort((a, b) => (spots[b].place.id === state.place) - (spots[a].place.id === state.place) || a - b);
+    const boxes = spots.map((s) => { const x = (s.x - x0) * at.s, y = (s.y - y0) * at.s; return [x - 13, y - 13, x + 13, y + 13]; });
+    const hits = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+    for (const i of order) { // a name shows, to the right or else to the left, where it covers no other name or number
+      const m = marks[i], [l, t, r, b] = boxes[i];
+      const clear = (box) => box[0] > 0 && box[2] < W && !taken.some((o) => hits(box, o)) && !boxes.some((o, j) => j !== i && hits(box, o));
+      const right = [l, t, l + m.w, b], left = [r - m.w, t, r, b], on = clear(right) ? "right" : clear(left) ? "left" : "bare";
+      if (on !== "bare") taken.push(on === "left" ? left : right);
+      if (m.on !== on) { m.on = on; m.n.classList.toggle("bare", on === "bare"); m.n.classList.toggle("left", on === "left" || (on === "bare" && l + m.w > W && r - m.w > 0)); }
+      m.n.style.transform = m.n.classList.contains("left") ? `translate(${r.toFixed(1)}px, ${t.toFixed(1)}px) translateX(-100%)` : `translate(${l.toFixed(1)}px, ${t.toFixed(1)}px)`;
+      m.n.style.visibility = l < -m.w || l > W || t < -30 || t > H ? "hidden" : "";
+    }
+  }
+
+  // ---------------------------------------------------------------- the list and the card
+  function fillSide() {
+    const d = scene.data, name = pick(d.en, d.hi);
+    $(".cm-fold b").textContent = `${name}: ${pick(`${spots.length} places`, `${spots.length} जगहें`)}`;
+    $(".cm-about").textContent = pick(d.about_en, d.about_hi);
+    $(".cm-list").innerHTML = spots.map((s, i) => `<li><button type="button" data-place="${s.place.id}"><i aria-hidden="true">${i + 1}</i><span>${esc(pick(s.place.en, s.place.hi))}</span></button></li>`).join("");
+    el.querySelectorAll("[data-city]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.city === state.slug)));
+    $(`[data-city="${state.slug}"]`)?.scrollIntoView({ block: "nearest", inline: "center" });
+  }
+  function fold(open) { side.classList.toggle("open", open); $(".cm-fold").setAttribute("aria-expanded", String(open)); }
+  function choose(id, { move = true, focus = false } = {}) {
+    const i = spots.findIndex((s) => s.place.id === id), s = spots[i];
+    state.place = s ? id : null;
+    el.classList.toggle("cm-picked", Boolean(s));
+    el.querySelectorAll("[data-place]").forEach((b) => { const on = b.dataset.place === state.place; b.classList.toggle("on", on); on ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current"); });
+    card.hidden = !s;
+    onChange();
+    request();
+    if (!s) return;
+    fold(false);
+    const p = s.place, from = p.source && /wikipedia\.org/.test(p.source) ? "Wikipedia" : pick("Source", "स्रोत");
+    card.innerHTML = `<button type="button" class="icon-btn cm-x" aria-label="${pick("Close this card", "यह कार्ड बंद करें")}">${icon("close", "✕", { size: 12 })}</button>
+      <h3 tabindex="-1"><i aria-hidden="true">${i + 1}</i>${esc(pick(p.en, p.hi))}</h3><p class="cm-other" lang="${lang() === "hi" ? "en" : "hi"}">${esc(pick(p.hi, p.en))}</p>
+      <p>${p.fact_en ? esc(pick(p.fact_en, p.fact_hi)) : pick("We have no checked fact about this place yet.", "इस जगह के बारे में अभी कोई जांचा हुआ तथ्य नहीं है।")}</p>
+      <div class="cm-row">${p.source ? `<a href="${esc(p.source)}" target="_blank" rel="noopener">${from} ↗</a>` : "<span></span>"}
+        <span><button type="button" class="btn" data-step="-1" aria-label="${pick("Previous place", "पिछली जगह")}">‹</button> <button type="button" class="btn" data-step="1" aria-label="${pick("Next place", "अगली जगह")}">›</button></span></div>`;
+    if (focus) card.querySelector("h3").focus({ preventScroll: true });
+    if (move) {
+      const s1 = Math.max(at.s, Math.min(FINEST, (phone() ? 150 : 230) / Math.max(150, p.size)));
+      const lift = phone() ? card.offsetHeight / 2 / s1 : 0; // the card covers the lower part
+      fly({ x: s.x, y: (s.top + s.y) / 2 + lift, s: s1 });
+    }
+  }
+  const step = (n) => { const i = spots.findIndex((s) => s.place.id === state.place); choose(spots[(i + n + spots.length) % spots.length].place.id, { focus: false }); };
+
+  // ---------------------------------------------------------------- opening a city
+  async function show(slug, place = null) {
+    if (slug === state.slug && scene) { if (place !== state.place) choose(place); return; }
+    const mine = ++turn;
+    state.slug = slug; state.place = place;
+    scene = null; whole = sharp = null; flight = null;
+    pins.innerHTML = ""; card.hidden = true; marks = [];
+    el.classList.remove("cm-ready", "cm-picked");
+    const c = CITIES.find((x) => x.slug === slug);
+    say(pick(`Drawing ${c.en}…`, `${c.hi} का चित्र बन रहा है…`));
+    onChange();
+    await new Promise((r) => setTimeout(r, 30)); // the words above come first: the drawing holds the page for a moment
+    let got;
+    try { got = await sceneOf(slug); } catch (err) {
+      console.error("citymap", err);
+      if (mine === turn && alive) { state.slug = null; say(pick("This map could not be loaded. Check your connection and choose the city again.", "यह नक्शा लोड नहीं हो सका। इंटरनेट देखकर शहर फिर चुनें।")); }
+      return;
+    }
+    if (mine !== turn || !alive) return;
+    scene = got;
+    spots = spotsOf(scene);
+    fillSide();
+    makePins();
+    resize(false);
+    Object.assign(at, limit(home()));
+    const k = Math.min(Math.max(at.s, least() * 1.25) * dpr, 2600 / scene.W);
+    whole = drawn(0, scene.top, k, scene.W * k, scene.height * k);
+    say(null);
+    el.classList.add("cm-ready");
+    moved();
+    if (state.place) choose(state.place, { move: true });
+  }
+  function resize(again = true) {
+    W = el.clientWidth; H = el.clientHeight; dpr = Math.min(2, devicePixelRatio || 1);
+    canvas.width = W * dpr; canvas.height = H * dpr;
+    for (const m of marks) { m.n.classList.remove("bare"); m.w = m.n.offsetWidth; m.on = null; }
+    if (again && scene && whole) { Object.assign(at, limit({ ...at })); sharp = null; moved(); }
+  }
+
+  function save() {
+    if (!scene) return;
+    say(pick("Making the picture…", "तस्वीर बन रही है…"));
+    setTimeout(() => makePoster(scene, spots).toBlob((blob) => {
+      say(null);
+      if (!blob) return app.ui.toast(pick("The picture could not be made on this device.", "इस डिवाइस पर तस्वीर नहीं बन सकी।"));
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob); a.download = `bharatvarsh-${state.slug}.jpg`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 20000);
+    }, "image/jpeg", 0.92), 30);
+  }
+
+  // ---------------------------------------------------------------- hands and keys
+  const middle = () => { const f = free(); return [(f.l + f.r) / 2, (f.t + f.b) / 2]; };
+  const ACTS = { in: () => zoomAt(...middle(), 1.5), out: () => zoomAt(...middle(), 1 / 1.5), home: () => fly(home()), save };
+  const hands = new Map();
+  let drag = null;
+  canvas.addEventListener("pointerdown", (e) => {
+    if (!scene || (e.pointerType === "mouse" && e.button)) return;
+    canvas.setPointerCapture(e.pointerId);
+    hands.set(e.pointerId, [e.clientX, e.clientY]);
+    flight = null;
+    drag = hands.size === 1 ? { x: e.clientX, y: e.clientY, far: false } : null;
+  });
+  canvas.addEventListener("pointermove", (e) => {
+    const was = hands.get(e.pointerId);
+    if (!was || !scene) return;
+    const to = [e.clientX, e.clientY];
+    if (hands.size === 1) {
+      if (drag && Math.hypot(to[0] - drag.x, to[1] - drag.y) > 5) drag.far = true;
+      Object.assign(at, limit({ s: at.s, x: at.x - (to[0] - was[0]) / at.s, y: at.y - (to[1] - was[1]) / at.s }));
+      moved();
+    } else if (hands.size === 2) {
+      const other = [...hands].find(([id]) => id !== e.pointerId)[1], a = Math.hypot(was[0] - other[0], was[1] - other[1]), b = Math.hypot(to[0] - other[0], to[1] - other[1]);
+      at.x -= (to[0] - was[0]) / 2 / at.s; at.y -= (to[1] - was[1]) / 2 / at.s;
+      if (a > 10 && b > 10) zoomAt((to[0] + other[0]) / 2, (to[1] + other[1]) / 2, b / a);
+    }
+    hands.set(e.pointerId, to);
+  });
+  const up = (e) => {
+    if (!hands.delete(e.pointerId)) return;
+    if (e.type === "pointerup" && drag && !drag.far && scene) { // a tap on a drawing is a tap on its number
+      const [x, y] = toMap(e.clientX, e.clientY);
+      const hit = spots.filter((s) => s.place.size && Math.abs(x - s.x) < s.place.size * 0.48 && y > s.top && y < s.y).sort((a, b) => Math.abs(x - a.x) - Math.abs(x - b.x))[0];
+      if (hit) choose(hit.place.id, { move: false }); else if (state.place) choose(null);
+    }
+    drag = null;
+  };
+  canvas.addEventListener("pointerup", up);
+  canvas.addEventListener("pointercancel", up);
+  el.addEventListener("wheel", (e) => {
+    if (e.target.closest(".cm-side, .cm-card, .cm-head")) return;
+    e.preventDefault();
+    if (scene && whole) { flight = null; zoomAt(e.clientX, e.clientY, Math.exp(-clamp(e.deltaY * (e.deltaMode ? 30 : 1), -240, 240) * (e.ctrlKey ? 0.01 : 0.0022))); }
+  }, { passive: false });
+  canvas.addEventListener("dblclick", (e) => scene && zoomAt(e.clientX, e.clientY, 1.8));
+
+  function onKey(e) {
+    if (e.key === "Escape") {
+      e.preventDefault();
+      if (state.place) { choose(null); canvas.focus({ preventScroll: true }); }
+      else if (side.classList.contains("open")) fold(false);
+      else close();
+    } else if (e.key === "Tab") return; // what is behind is inert
+    else if (scene && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target.closest?.("a")) {
+      const by = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+      if (by && !e.target.closest?.(".cm-side, .cm-head")) { e.preventDefault(); flight = null; Object.assign(at, limit({ s: at.s, x: at.x + (by[0] * 90) / at.s, y: at.y + (by[1] * 90) / at.s })); moved(); }
+      else if (e.key === "+" || e.key === "=") ACTS.in();
+      else if (e.key === "-" || e.key === "_") ACTS.out();
+      else if (e.key === "h" || e.key === "H") ACTS.home();
+    }
+    e.stopPropagation(); // the map behind has keys of its own
+  }
+  el.addEventListener("keydown", onKey);
+  const onPage = (e) => { if (e.target === document.body) onKey(e); }; // after a click on what is no control
+  document.addEventListener("keydown", onPage, true);
+  el.addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    const d = b.dataset;
+    if (b.matches(".cm-close")) close();
+    else if (b.matches(".cm-fold")) fold(!side.classList.contains("open"));
+    else if (b.matches(".cm-x")) { choose(null); canvas.focus({ preventScroll: true }); }
+    else if (d.city) show(d.city);
+    else if (d.place) choose(d.place, { move: !b.matches(".cm-pin"), focus: true });
+    else if (d.step) { step(+d.step); card.querySelector(`[data-step="${d.step}"]`)?.focus({ preventScroll: true }); }
+    else if (d.do && scene) ACTS[d.do]();
+  });
+
+  const watch = new ResizeObserver(() => resize());
+  watch.observe(el);
+  function close() {
+    if (!alive) return;
+    alive = false;
+    cancelAnimationFrame(raf);
+    clearTimeout(rest);
+    watch.disconnect();
+    document.removeEventListener("keydown", onPage, true);
+    for (const c of behind) c.inert = false;
+    document.body.classList.remove("cm-on");
+    el.remove();
+    (opener?.isConnected && opener !== document.body ? opener : document.getElementById("map"))?.focus({ preventScroll: true });
+    onClose();
+  }
+  return { show, close, state };
+}

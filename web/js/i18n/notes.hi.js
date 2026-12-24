@@ -686,6 +686,12 @@ export const SOURCES_HI = {
   "Mapzen / Linux Foundation Terrain Tiles on the Registry of Open Data on AWS; SRTM and GMTED2010 courtesy of the U.S. Geological Survey, ETOPO1 of the U.S. National Oceanic and Atmospheric Administration": "Mapzen / Linux Foundation के Terrain Tiles, AWS की Registry of Open Data पर; SRTM और GMTED2010 अमेरिकी भूवैज्ञानिक सर्वेक्षण से, ETOPO1 अमेरिकी NOAA से",
   "Terrain Tiles, zoom 9": "Terrain Tiles, ज़ूम 9",
   "Elevation tiles at zoom 9 (a pixel is ~250-300 m in India), mostly from NASA's Shuttle Radar Topography Mission. Sampled every 0.5 km on a 36 km square around each named peak for its 3D view. A pixel averages its area, so a model summit is a little below the surveyed height.": "ज़ूम 9 की ऊंचाई की टाइलें (भारत में एक पिक्सेल ~250–300 मीटर), ज़्यादातर NASA के शटल रडार मिशन से। 3D दृश्य के लिए हर नामी चोटी के आसपास 36 किमी के वर्ग में हर 0.5 किमी पर ली गईं। पिक्सेल अपने क्षेत्र का औसत है, इसलिए मॉडल की चोटी नापी हुई ऊंचाई से कुछ नीची है।",
+  // city_maps
+  "The ground of the illustrated city maps": "चित्रों वाले शहर के नक्शों की ज़मीन",
+  "© OpenStreetMap contributors, Overture Maps Foundation; heights: Terrain Tiles": "© OpenStreetMap contributors, Overture Maps Foundation; ऊंचाई: Terrain Tiles",
+  "Streets, railways, water, city walls and buildings of eight cities from Overture Maps' release of December 2026, thinned to what a picture can show, with the ground's height every 100 m. Landmarks were placed by hand.": "Overture Maps के दिसंबर 2026 के संस्करण से आठ शहरों की सड़कें, रेल लाइनें, पानी, शहर की दीवारें और इमारतें, उतनी ही जितनी चित्र में दिख सकें, और हर 100 मीटर पर ज़मीन की ऊंचाई। मशहूर जगहें हाथ से रखी गई हैं।",
+  "Overture Maps 2026-12-16; OpenStreetMap, December 2026": "Overture Maps 2026-12-16; OpenStreetMap, दिसंबर 2026",
+  "Illustrated city maps": "चित्रों वाले शहर के नक्शे",
   // relief_tiles
   "Terrain Tiles for the 3D model of India (SRTM, GMTED2010 and ETOPO1)": "भारत के 3D मॉडल के लिए Terrain Tiles (SRTM, GMTED2010 और ETOPO1)",
   "Terrain Tiles, zoom 7": "Terrain Tiles, ज़ूम 7",

@@ -9,8 +9,9 @@
 // capitals/: the state and UT capitals on the map, and the States & UTs list in the top bar.
 // explore/: stories, the quiz, comparing two places and two lenses side by side (the "Explore" menu).
 // india3d/: India as a relief model, and figures as heights, full screen (its files load when it is opened).
+// cityMap/: eight cities as drawn picture maps, full screen (its files load when one is opened; before cityView, which shows its button).
 // live/: the weather and air of each city now (after cityView, whose city panel it adds to).
-const MODULES = ["./cityView/index.js", "./advisors/index.js", "./layers/index.js", "./waters/index.js", "./mountains/index.js",
+const MODULES = ["./cityMap/index.js", "./cityView/index.js", "./advisors/index.js", "./layers/index.js", "./waters/index.js", "./mountains/index.js",
   "./nature/index.js", "./towns/index.js", "./heritage/index.js", "./transport/index.js", "./capitals/index.js", "./live/index.js", "./india3d/index.js", "./explore/index.js"];
 
 export async function installExtensions(app, list = MODULES) {
