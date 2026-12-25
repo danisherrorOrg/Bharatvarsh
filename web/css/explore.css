@@ -235,6 +235,28 @@ body:has(.story.tall:not([hidden])) #minimap-wrap { display: none; }
   .gd-stops button { height: 32px; }
 }
 
+/* A boat down a river (sail.js): the city it stops at, the river as a slider with its stops, and the buttons. */
+.sail.tall { max-height: calc(100vh - var(--topbar-h) - 24px); }
+body:has(.sail.tall:not([hidden])) #minimap-wrap { display: none; }
+.sl-line { color: var(--ink-dim); font-size: 12.5px; }
+.sl-way { position: relative; height: 28px; margin: 8px 6px 0; }
+.sl-way input { -webkit-appearance: none; appearance: none; position: absolute; inset: 0 -8px; width: calc(100% + 16px); height: 28px; margin: 0; background: none; cursor: pointer; }
+.sl-way input::-webkit-slider-runnable-track { height: 5px; border-radius: 3px; background: linear-gradient(90deg, #ffcf4d var(--at, 0%), #3a8fc4 var(--at, 0%)); }
+.sl-way input::-moz-range-track { height: 5px; border-radius: 3px; background: linear-gradient(90deg, #ffcf4d var(--at, 0%), #3a8fc4 var(--at, 0%)); }
+.sl-way input::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; margin-top: -6.5px; border-radius: 50%; background: var(--gold-bright); border: 2px solid #2a1a06; }
+.sl-way input::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--gold-bright); border: 2px solid #2a1a06; }
+.sl-marks { position: absolute; inset: 0; pointer-events: none; }
+.sl-marks i { position: absolute; top: 10px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: #fff; border: 1.5px solid #0d3350; }
+.sl-marks i.past { background: #ffcf4d; }
+.sl-km { font-size: 12px; font-variant-numeric: tabular-nums; }
+.sail .gd-nav { flex-wrap: nowrap; }
+.sail .gd-nav [data-play] { flex: 1; }
+.sail .gd-nav [data-go="1"] { flex: 1; white-space: nowrap; }
+@media (max-width: 700px) {
+  .sail.tall { max-height: calc(100vh - var(--topbar-h) - 76px); max-height: calc(100dvh - var(--topbar-h) - 76px); }
+  .sail .gd-nav .btn { min-height: 38px; }
+}
+
 /* "Show me around" (siteTour.js): a card in the middle, clear of the controls it speaks of, and a ring round the control. */
 .tour { position: fixed; z-index: 45; left: 50%; bottom: 76px; width: 370px; transform: translateX(-50%); padding: 14px 16px; font-size: 14px; line-height: 1.5; box-shadow: 0 8px 34px rgba(0,0,0,.6); }
 .tour > .sc-close { position: static; float: right; margin: -4px -6px 4px 8px; }

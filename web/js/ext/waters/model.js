@@ -173,12 +173,12 @@ export function createWaters(data) {
       }
       return [...best.values()].sort((a, b) => a.km - b.km);
     },
-    /** The nearest named river drawn at this zoom within padKm of a point, or null. */
-    riverAt(x, y, padKm, Rpx) {
+    /** The nearest named river drawn at this zoom within padKm of a point, or null. known: only those with a published length, the great ones. */
+    riverAt(x, y, padKm, Rpx, known = false) {
       if (!riversReady) indexRivers();
       let best = null, bestD = padKm * padKm;
       for (const [rv, p, k] of near(riverGrid, x, y, padKm)) {
-        if (!rv.name || Rpx < rv.minRpx) continue;
+        if (!rv.name || Rpx < rv.minRpx || (known && !rv.full)) continue;
         const d = segDist2(x, y, p[k], p[k + 1], p[k + 2], p[k + 3]);
         if (d <= bestD) { bestD = d; best = rv; }
       }
