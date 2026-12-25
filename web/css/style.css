@@ -161,6 +161,10 @@ kbd {
 /* The welcome stands where the small map is on a low window; the whole country is in view then anyway. */
 @media (max-height: 840px) { body:has(.welcome:not([hidden])) #minimap-wrap { display: none; } }
 .wl-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+.wl-tour { margin-top: 10px; padding: 10px; border-color: var(--gold-bright); background: linear-gradient(180deg, #5a4a24, #3a2f15); }
+.wl-tour b { font-size: 16px; }
+.wl-tour small { color: var(--ink); }
+.wl-pair .wl-step { margin-bottom: 0; }
 .welcome .wl-note { margin-top: 8px; font-size: 11.5px; color: var(--ink-dim); }
 body.dock-open .welcome { display: none; }
 
@@ -777,7 +781,7 @@ body.dock-open .whole-btn { display: none; }
 .lg-cat i { background-position: center; }
 
 /* Bigger text (ui/bigText.js). The contents grow, not the boxes, so the panels stay on the screen. */
-.big-text :is(#city-panel, .site-card, .cmp-panel, .legend, .lens-picker, .map-layers-pop, .welcome, .ex-pop, .guide, .yield-report, #pedia-body, .help-card) > *:not(.sheet-grip) { zoom: 1.3; }
+.big-text :is(#city-panel, .site-card, .cmp-panel, .legend, .lens-picker, .map-layers-pop, .welcome, .ex-pop, .guide, .tour, .yield-report, #pedia-body, .help-card) > *:not(.sheet-grip) { zoom: 1.3; }
 .big-text .lens-picker { width: 780px; }
 .big-text .lp-nm { min-width: 0; hyphens: auto; overflow-wrap: break-word; }
 .big-text .lp-body { columns: 1; }

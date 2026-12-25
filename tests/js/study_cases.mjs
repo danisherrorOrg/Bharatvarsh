@@ -1,6 +1,6 @@
 // The chapters of Study, its memory cards and the physical divisions, for tests/test_study_js.py.
 import { readFileSync, readdirSync } from "node:fs";
-import { helpers } from "../../web/js/ext/explore/stories.js";
+import { helpers } from "../../web/js/ext/explore/storyData.js";
 import { CHAPTERS } from "../../web/js/ext/study/chapters.js";
 import { createCards, mixed } from "../../web/js/ext/study/cards.js";
 import { CUTS, LOOKS } from "../../web/js/ext/india3d/content.js";

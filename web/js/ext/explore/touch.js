@@ -35,3 +35,15 @@ export function frameIndia(app, el) {
   }
   frameBox(app, el, land, app.isMobile() ? { padLeft: 6, padRight: 6, padTop: 6 } : { padTop: 12, padBottom: 12 });
 }
+
+/** A finger that wipes the panel sideways: go(1) to the left, go(-1) to the right. Scrolling up and down stays the browser's (css touch-action). */
+export function onWipe(el, go) {
+  let from = null;
+  el.addEventListener("touchstart", (e) => { from = e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
+  el.addEventListener("touchend", (e) => {
+    if (!from) return;
+    const t = e.changedTouches[0], dx = t.clientX - from[0], dy = t.clientY - from[1];
+    from = null;
+    if (Math.abs(dx) > 56 && Math.abs(dx) > 1.8 * Math.abs(dy)) go(dx < 0 ? 1 : -1);
+  }, { passive: true });
+}

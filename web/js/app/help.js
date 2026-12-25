@@ -1,6 +1,7 @@
 // Keyboard & mouse cheat-sheet.
 import { icon } from "../ui/icon.js";
 import { bigTextButton } from "../ui/bigText.js";
+import { pick } from "../i18n/index.js";
 
 const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || "");
 const MOD = isMac ? "⌘" : "Ctrl";
@@ -48,7 +49,7 @@ export function initHelp() {
       <section><h3>${title}</h3>${rows.map(([keys, what]) => `
         <div class="help-row"><span class="keys">${keys.map((k) => `<kbd>${k}</kbd>`).join("")}</span><span>${what}</span></div>`).join("")}
       </section>`).join("")}</div>
-    <p class="help-foot"><button type="button" class="btn" data-welcome>Show the welcome card</button></p>
+    <p class="help-foot"><button type="button" class="btn st-main" data-tour>${pick("Show me around", "साइट की सैर")}</button> <button type="button" class="btn" data-welcome>Show the welcome card</button></p>
     <p class="help-foot">Every number traces back to public data: open the <b>Almanac</b> for sources.
       The link in the address bar always reopens this exact view.
       Source code: <a href="https://github.com/danisherrorOrg/Bharatvarsh" target="_blank" rel="noopener">github.com/danisherrorOrg/Bharatvarsh</a> (MIT; run it with uv, see its README).

@@ -1,6 +1,9 @@
 // The stories, the quiz, the Hindi texts and the city landmarks, for tests/test_explore_js.py.
 import { readFileSync } from "node:fs";
-import { STORIES, helpers } from "../../web/js/ext/explore/stories.js";
+import { GROUPS, STORIES, helpers } from "../../web/js/ext/explore/storyData.js";
+import { boxOfStops, stopsOf } from "../../web/js/ext/explore/route.js";
+import { project } from "../../web/js/ext/live/model.js";
+import { voiceFor } from "../../web/js/ui/voice.js";
 import { FACTS, STATUS } from "../../web/js/ext/explore/animalFacts.js";
 import { bars, beside, compareCsv, findPlaces, known as knownRefs, neighbour, rowsOf, startFrom, stateFromDistricts, twice } from "../../web/js/ext/explore/compareModel.js";
 import { citySources, shortCitation, districtSources, stateSources } from "../../web/js/app/cite.js";
@@ -35,6 +38,18 @@ for (const s of STORIES) for (const st of s.steps) {
   const figures = (t) => (t.match(/\d[\d,.–]*\d|\d/g) || []).sort().join(" ");
   if (figures(text[0]) !== figures(text[1])) bad.push(`${at}: the two languages give different figures: ${figures(text[0])} | ${figures(text[1])}`);
 }
+
+// The way of a story: a stop without a card stands where its name is written; every story has a group and a question with three different answers.
+for (const s of STORIES) {
+  if (!GROUPS[s.group]) bad.push(`${s.id}: no group`);
+  if (s.ask?.a.length !== 3 || [0, 1].some((l) => new Set(s.ask.a.map((x) => x[l])).size !== 3)) bad.push(`${s.id}: its question`);
+  for (const stop of stopsOf(s)) {
+    const st = s.steps[stop.k], n = st.names?.[0], at = n && project(raw.projection, n[2], n[3]);
+    if (!st.site && (!at || Math.hypot(at.x - stop.x, at.y - stop.y) > 5)) bad.push(`${s.id}: ${st.t[0]} stands elsewhere`);
+  }
+}
+const voices = [{ lang: "en-IN", localService: false }, { lang: "en-US", localService: true }, { lang: "en_IN", localService: true }, { lang: "hi-IN", localService: false }];
+const storyWay = { ganga: stopsOf(STORIES[0]).map((s) => s.k), none: boxOfStops(stopsOf(STORIES.find((s) => s.id === "monsoon"))), voices: ["en", "hi"].map((l) => voices.indexOf(voiceFor(voices, l))) };
 
 // Every question of a kind can be answered right by clicking the place, and wrong by clicking the sea.
 const sea = raw.owner.findIndex((o) => o < 0), quiz = {};
@@ -122,7 +137,7 @@ console.log(JSON.stringify({
     .flatMap(([k, list]) => EASY[k].filter((n) => !list.some((x) => x.name === n))),
   animals: { noFacts: read("nature").animals.map((a) => a.id).filter((id) => !FACTS[id]), bad: Object.entries(FACTS).filter(([, f]) => !f.wiki || !STATUS[f.iucn] || f.fact.length !== 2 || !/[\u0900-\u097F]/.test(f.fact[1])).map(([id]) => id) },
   when: STORIES.filter((s) => s.when).map((s) => s.id), whenBad: STORIES.filter((s) => s.when && (s.when.length !== 2 || !/[\u0900-\u097F]/.test(s.when[1]))).map((s) => s.id),
-  bad, steps: STORIES.map((s) => s.steps.length), quiz, miss: { ok: miss.ok, far: miss.km > 1500, clicked: miss.clicked },
+  bad, storyWay, steps: STORIES.map((s) => s.steps.length), quiz, miss: { ok: miss.ok, far: miss.km > 1500, clicked: miss.clicked },
   daily: ["2026-12-23", "2026-12-23", "2026-12-24"].map((d) => dailyQuestions(w, cities, 10, d).map((q) => `${q.kind}:${q.name}`)),
   strange: Object.keys(HI_NAMES).filter((n) => !known.has(n)), statesWithout: states.filter((s) => !HI_NAMES[s.name]).map((s) => s.name),
   untranslated: Object.entries({ ...UI_HI, ...HI_NAMES }).filter(([, v]) => !/[\u0900-\u097F]/.test(v)).map(([k]) => k),

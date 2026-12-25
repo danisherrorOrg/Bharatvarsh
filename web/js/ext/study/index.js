@@ -2,15 +2,16 @@
 // when they are due (cards.js), five or so questions, and a page of notes to print. What was learnt is kept in this browser (app/studyLog.js).
 // The address: #study=physical (the chapter), physical.3 (the third step), physical.check.
 import { esc } from "../../format.js";
-import { formatLensTick } from "../../ui/lenses.js";
 import { icon } from "../../ui/icon.js";
 import { printPage } from "../../ui/brief.js";
 import { refocus } from "../../ui/infoPanel.js";
 import { lang, pick } from "../../i18n/index.js";
+import { canSpeak, hush, onVoices, speak } from "../../ui/voice.js";
 import { studyLog } from "../../app/studyLog.js";
-import { closeButton } from "../explore/touch.js";
-import { keepMap, showStep } from "../explore/showStep.js";
-import { helpers } from "../explore/stories.js";
+import { closeButton, onWipe } from "../explore/touch.js";
+import { keepMap, lensKey, showStep } from "../explore/showStep.js";
+import { helpers } from "../explore/storyData.js";
+import { SEEN } from "../explore/stories.js";
 import { cards, mixed } from "./cards.js";
 import { CHAPTERS } from "./chapters.js";
 
@@ -38,15 +39,13 @@ export function setup(app, { opened }) {
   el.setAttribute("aria-label", pick("Study", "पढ़ाई"));
   document.body.appendChild(el);
   const h = helpers(app), shut = closeButton(["Close Study", "पढ़ाई बंद करें"]);
-  let isOpen = false, chapter = null, page = "home", k = 0, restore = null, token = 0, run = null, showing = () => {};
+  let isOpen = false, chapter = null, page = "home", k = 0, restore = null, token = 0, run = null, showing = () => {}, listening = false;
   const textOf = (s) => say(typeof s.text === "function" ? s.text(h) : s.text);
-  /** The colours of a step's lens in short: on a phone the map's legend has no room beside the lesson. */
-  const keyOf = (l) => `<div class="st-colours"><b>${esc(l.name)}</b>${l.format === "category" ? (l.id === "divisions" ? l.categories.map((x) => `<span><i style="background:${esc(x.color)}"></i>${esc(x.name)}</span>`).join("") : "")
-    : `<span>${esc(formatLensTick(l, 0, 0))}</span><i class="ramp" style="background:linear-gradient(90deg, ${l.ramp.map(esc).join(",")})"></i><span>${esc(formatLensTick(l, 1))}</span>`}</div>`;
   const btn = (attrs, text, cls = "btn") => `<button type="button" class="${cls}" ${attrs}>${text}</button>`;
   const back = (to, text) => `<button type="button" class="st-back" data-page="${to}">‹ ${esc(text)}</button>`;
   /** Fill the panel, and put the focus on its heading so that a screen reader begins there. */
   function fill(html, focus = "h2") {
+    hush();
     el.innerHTML = shut + html;
     el.scrollTop = 0;
     el.querySelector("h2")?.setAttribute("tabindex", "-1");
@@ -88,14 +87,23 @@ export function setup(app, { opened }) {
     k = Math.max(0, Math.min(chapter.steps.length - 1, i));
     const s = chapter.steps[k], n = chapter.steps.length, me = ++token;
     try { const r = reads(); r[chapter.id] = Math.max(r[chapter.id] || 0, k + 1); localStorage.setItem(READ, JSON.stringify(r)); } catch { /* storage blocked */ }
-    fill(`${back("chapter", say(chapter.t))}<div class="gd-kind">${k + 1} / ${n}</div><h2>${esc(say(s.t))}</h2><p>${textOf(s)}</p>${s.lens && !s.lens2 ? keyOf(app.lensById.get(s.lens)) : ""}
+    fill(`${back("chapter", say(chapter.t))}<div class="gd-kind">${k + 1} / ${n}</div><h2>${esc(say(s.t))}</h2><p>${textOf(s)}</p>${s.lens && !s.lens2 ? lensKey(app.lensById.get(s.lens)) : ""}
       ${s.keep?.length ? `<div class="st-keep"><b>${pick("Remember", "याद रखें")}</b><ul>${s.keep.map((x) => `<li>${esc(say(x))}</li>`).join("")}</ul></div>` : ""}
       <div class="sc-row st-nav">${btn(`data-go="-1" ${k ? "" : "disabled"}`, pick("Back", "पीछे"))}${k + 1 < n ? btn('data-go="1"', pick("Next", "आगे"), "btn st-main") : btn("data-check", pick("Check yourself", "ख़ुद को जांचें"), "btn st-main")}
-        ${s.see3d && app.india3d ? btn("data-3d", pick("See it in 3D", "3D में देखें")) : ""}</div>
+        ${s.see3d && app.india3d ? btn("data-3d", pick("See it in 3D", "3D में देखें")) : ""}
+        ${btn(`data-listen ${canSpeak() ? "" : "hidden"}`, `${icon("listen", "♪", { size: 14 })}${pick("Listen", "सुनें")}`)}</div>
       ${s.src?.length ? `<p class="st-src muted">${pick("Read more", "और पढ़ें (अंग्रेज़ी में)")}: ${s.src.map((u) => `<a href="${esc(u)}" target="_blank" rel="noopener" data-en>${esc(sourceName(u))}</a>`).join(", ")}</p>` : ""}`);
     showing = () => showStep(app, el, { resources: false, ...s }, () => me === token && isOpen);
     showing();
+    if (listening) read();
   }
+  /** The step aloud, and the next ones too until the button is pressed again. */
+  function read() {
+    const s = chapter.steps[k];
+    el.querySelector("[data-listen]")?.setAttribute("aria-pressed", String(listening));
+    if (listening) speak([say(s.t), textOf(s).replace(/<[^>]+>/g, ""), ...(s.keep || []).map(say)].join(". ")); else hush();
+  }
+  onVoices(() => { const b = el.querySelector("[data-listen]"); if (b) b.hidden = !canSpeak(); });
 
   // --- memory cards ------------------------------------------------------------------------------------------------
   function startCards(list) {
@@ -189,6 +197,7 @@ export function setup(app, { opened }) {
     else if ("learn" in d) { const seen = reads()[chapter.id] || 0; step(seen < chapter.steps.length ? seen : 0); }
     else if (d.step) step(+d.step);
     else if (d.go) step(k + +d.go);
+    else if ("listen" in d) { listening = !listening; read(); }
     else if ("3d" in d) app.india3d.open(chapter.steps[k].see3d);
     else if ("cards" in d) startCards(chapter ? [chapter] : CHAPTERS);
     else if ("turn" in d) card(true);
@@ -202,7 +211,7 @@ export function setup(app, { opened }) {
     else if ("forget" in d) {
       if (!d.sure) { d.sure = "1"; b.textContent = pick("Press again to forget all progress", "सारी प्रगति मिटाने को फिर दबाएं"); return; }
       studyLog.clear(); cards.clear();
-      try { localStorage.removeItem(READ); } catch { /* storage blocked */ }
+      try { localStorage.removeItem(READ); localStorage.removeItem(SEEN); } catch { /* storage blocked */ }
       home();
     }
   });
@@ -210,6 +219,7 @@ export function setup(app, { opened }) {
     const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
     if (d && page === "step") { e.preventDefault(); if (k + d >= 0 && k + d < chapter.steps.length) step(k + d); }
   });
+  onWipe(el, (d) => { if (page === "step" && k + d >= 0 && k + d < chapter.steps.length) step(k + d); });
 
   function show() {
     opened();
@@ -230,6 +240,7 @@ export function setup(app, { opened }) {
   function close() {
     if (!isOpen) return;
     isOpen = false;
+    hush();
     token++;
     const had = el.contains(document.activeElement);
     el.hidden = true;

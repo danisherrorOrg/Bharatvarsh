@@ -2,7 +2,7 @@
 //
 // A chapter, as chapters/physical.js has it. Every text is [English, Hindi].
 //   id, icon, t, about
-//   steps  the lesson: [{t, text: [en, hi] or (h) => [en, hi] with figures of the map (../explore/stories.js helpers), what the map shows (../explore/showStep.js),
+//   steps  the lesson: [{t, text: [en, hi] or (h) => [en, hi] with figures of the map (../explore/storyData.js helpers), what the map shows (../explore/showStep.js),
 //          and resources: true where the mines, plants and factories should show (they are hidden in a lesson)),
 //          keep: [points to remember], see3d: what app.india3d.open() takes, src: [the pages it was checked against]}]
 //   terms  the memory cards: [{t: the word, d: what it means}]
