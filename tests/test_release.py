@@ -103,6 +103,11 @@ class Hosting(unittest.TestCase):
 
         self.assertEqual(json.loads((ROOT / "vercel.json").read_text()), repo_vercel_json())
 
+    def test_only_named_sites_may_show_the_map_inside_their_page(self):
+        from pipeline.site_headers import SECURITY
+
+        self.assertTrue(SECURITY["Content-Security-Policy"].endswith("frame-ancestors 'self' https://earthciv.org"))
+
 
 class Provenance(unittest.TestCase):
     def test_every_source_named_in_the_data_is_in_the_almanac(self):

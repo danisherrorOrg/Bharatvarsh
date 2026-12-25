@@ -6,12 +6,16 @@ from __future__ import annotations
 import json
 
 OPEN_METEO = ("https://api.open-meteo.com", "https://air-quality-api.open-meteo.com")  # web/js/ext/live: the only outside service
+# Other sites that may show the map inside their own page. EarthCiv lists maps made in the style of usaciv and opens each one under a
+# bar with its maker's name (https://github.com/danisherrorOrg/Bharatvarsh/issues/7).
+MAY_EMBED = ("https://earthciv.org",)
 
 # Scripts only from the site itself (it has no inline script), so a stray <script> in a name or a note cannot run. Styles are
 # also set inline by the panels. blob: and data: are the share pictures and the small icons.
 CSP = "; ".join([
     "default-src 'self'", "script-src 'self'", "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob:",
-    f"connect-src 'self' {' '.join(OPEN_METEO)}", "object-src 'none'", "base-uri 'none'", "form-action 'none'", "frame-ancestors 'self'",
+    f"connect-src 'self' {' '.join(OPEN_METEO)}", "object-src 'none'", "base-uri 'none'", "form-action 'none'",
+    f"frame-ancestors 'self' {' '.join(MAY_EMBED)}",
 ])
 SECURITY = {
     "Content-Security-Policy": CSP,
