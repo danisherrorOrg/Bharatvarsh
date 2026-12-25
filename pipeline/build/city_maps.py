@@ -7,11 +7,12 @@ it. The browser fetches a city's file when its map is opened (web/js/ext/cityMap
 
 from __future__ import annotations
 
+import csv
 import json
 import math
 from pathlib import Path
 
-from ..core.paths import WEB_DATA
+from ..core.paths import MANUAL, WEB_DATA
 from ..core.store import atomic_write_text, load_interim_payload, write_web
 
 REQUIRES = ["city_maps"]
@@ -30,13 +31,21 @@ def place(ground: dict, lat: float, lon: float) -> tuple[int, int]:
     return round(x), round(y)
 
 
-def make(city: dict) -> dict:
+def city_facts() -> dict[str, dict]:
+    """The written fact about each city: place_facts/facts.csv, by its id in cities.json."""
+    with (MANUAL / "place_facts" / "facts.csv").open(encoding="utf-8", newline="") as f:
+        return {r["id"]: {"fact_en": r["fact"], "fact_hi": r["fact_hi"], "source": r["url"]} for r in csv.DictReader(f) if r["layer"] == "cities"}
+
+
+def make(city: dict, facts: dict[str, dict]) -> dict:
     ground = city["ground"]
     places = []
     for p in city["places"]:
         x, y = place(ground, p["lat"], p["lon"])
-        places.append({**p, "x": x, "y": y})
-    return {"version": 1, **{k: city[k] for k in ("city", "en", "hi", "about_en", "about_hi")}, **ground, "places": places}
+        places.append({"kind": None, **p, "x": x, "y": y})
+    # a town too small for cities.json has its fact beside its landmarks
+    fact = facts.get(city["city"]) or {k: city.get(k) for k in ("fact_en", "fact_hi", "source")}
+    return {"version": 1, **{k: city[k] for k in ("city", "en", "hi", "state", "about_en", "about_hi")}, **fact, **ground, "places": places}
 
 
 def build() -> None:
@@ -47,9 +56,9 @@ def build() -> None:
     for old in folder.glob("*.json"):
         if old.stem not in {c["slug"] for c in cities}:
             old.unlink()
-    size = 0
+    size, facts = 0, city_facts()
     for c in cities:
-        text = json.dumps(make(c), ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+        text = json.dumps(make(c, facts), ensure_ascii=False, separators=(",", ":"), allow_nan=False)
         atomic_write_text(folder / f"{c['slug']}.json", text)
         size += len(text.encode())
     print(f"    → web/data/{FOLDER}/ ({len(cities)} files, {size / 1e6:.1f} MB)")
@@ -58,8 +67,8 @@ def build() -> None:
         "vintage": payload.get("vintage"),
         "sources": ["city_maps"],
         "rule": "Real streets, water, walls and heights; about one building in five to fifteen is drawn, larger than it is. Landmarks are our own "
-                "drawings, much larger than they are. Colours of houses, trees, people and boats are made up.",
-        "cities": [{"slug": c["slug"], "city": c["city"], "en": c["en"], "hi": c["hi"], "places": len(c["places"])} for c in cities],
+                "drawings, much larger than they are; only the cities marked own have drawings of the buildings themselves, the others one drawing for every kind of place. Colours of houses, trees, people and boats are made up.",
+        "cities": [{"slug": c["slug"], "city": c["city"], "en": c["en"], "hi": c["hi"], "state": c["state"], "places": len(c["places"]), "own": c["own"]} for c in cities],
     })
 
 
@@ -85,6 +94,8 @@ def check(web_dir: Path) -> list[tuple[str, str]]:
             bad.append(f"{c['slug']}: {c['city']} is not its city in cities.json")
         if len(d["places"]) != c["places"] or len({p["id"] for p in d["places"]}) != c["places"]:
             bad.append(f"{c['slug']}: not the {c['places']} places of the list")
+        if not all(d[k] for k in ("fact_en", "fact_hi", "source")):
+            bad.append(f"{c['slug']}: no fact about the city in English and Hindi with its source")
         if len(d["houses"]) % 7:
             bad.append(f"{c['slug']}: houses are not in sevens")
         for p in d["places"]:
@@ -93,10 +104,12 @@ def check(web_dir: Path) -> list[tuple[str, str]]:
             facts += told[0] is not None
             if not (0 < p["x"] < d["w"] and 0 < p["y"] < d["h"]):
                 bad.append(f"{c['slug']}/{p['id']}: outside the picture")
-            if any(told) and not all(told):
+            if any(told[:2]) and not all(told):  # a source alone is a page to read on
                 bad.append(f"{c['slug']}/{p['id']}: a fact needs English, Hindi and a source")
             if bool(p["art"]) != bool(p["size"]):
                 bad.append(f"{c['slug']}/{p['id']}: a drawing needs a size, and a size a drawing")
+    without = cities - {c["city"] for c in doc["cities"]}
     if bad:
         return [("FAIL", f"citymaps: {len(bad)} fault(s): " + "; ".join(bad[:4]))]
-    return [("PASS", f"citymaps.json: {len(doc['cities'])} cities, {places} places, {facts} with a sourced fact")]
+    return [("PASS", f"citymaps.json: {len(doc['cities'])} cities, {places} places, {facts} with a sourced fact"),
+            ("NOTE", f"citymaps.json: {len(without)} cities of cities.json have no map ({sorted(without)[:3]})") if without else ("PASS", "citymaps.json: every city of cities.json has a map")]

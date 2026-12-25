@@ -689,7 +689,7 @@ export const SOURCES_HI = {
   // city_maps
   "The ground of the illustrated city maps": "चित्रों वाले शहर के नक्शों की ज़मीन",
   "© OpenStreetMap contributors, Overture Maps Foundation; heights: Terrain Tiles": "© OpenStreetMap contributors, Overture Maps Foundation; ऊंचाई: Terrain Tiles",
-  "Streets, railways, water, city walls and buildings of sixteen cities from Overture Maps' release of December 2026, thinned to what a picture can show, with the ground's height every 100 m. Landmarks were placed by hand.": "Overture Maps के दिसंबर 2026 के संस्करण से सोलह शहरों की सड़कें, रेल लाइनें, पानी, शहर की दीवारें और इमारतें, उतनी ही जितनी चित्र में दिख सकें, और हर 100 मीटर पर ज़मीन की ऊंचाई। मशहूर जगहें हाथ से रखी गई हैं।",
+  "Streets, railways, water, city walls and buildings of all the site's cities from Overture Maps' release of December 2026, thinned to what a picture can show, with the ground's height every 100 m. The landmarks of sixteen cities were placed by hand, those of the others chosen by rule.": "Overture Maps के दिसंबर 2026 के संस्करण से साइट के सभी शहरों की सड़कें, रेल लाइनें, पानी, शहर की दीवारें और इमारतें, उतनी ही जितनी चित्र में दिख सकें, और हर 100 मीटर पर ज़मीन की ऊंचाई। सोलह शहरों की मशहूर जगहें हाथ से रखी गई हैं, बाकी शहरों की नियम से चुनी गई हैं।",
   "Overture Maps 2026-12-16; OpenStreetMap, December 2026": "Overture Maps 2026-12-16; OpenStreetMap, दिसंबर 2026",
   "Illustrated city maps": "चित्रों वाले शहर के नक्शे",
   // relief_tiles

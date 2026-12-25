@@ -2,6 +2,11 @@
 
   uv run --no-project --with pyarrow --with shapely python make_city_maps.py fetch <empty folder> [city ...]
   uv run --no-project --with pyarrow --with shapely python make_city_maps.py make <folder> [city ...]
+  python make_city_maps.py bundle <folder>
+
+The first sixteen cities are framed below and have a file each here. The others have their frames and places in
+more_places.json (choose_places.py); `make` leaves their files in <folder>/made/, and `bundle` puts them together by state,
+as more_<state>.json.gz.
 
 `fetch` reads, from the public Overture Maps release (https://docs.overturemaps.org/getting-data/), only the parts of its
 files that touch our cities: buildings, roads, railways, water, parks and city walls. They are OpenStreetMap's, with
@@ -14,6 +19,7 @@ real building stands and is turned as it is, but it is drawn larger, so only som
 """
 
 import concurrent.futures as cf
+import gzip
 import io
 import json
 import math
@@ -76,8 +82,13 @@ CITIES = {
     "puducherry": dict(lat=11.9325, lon=79.8290, up=270, w=3200, h=2800, house=21, core=[
         (79.8335, 11.9250), (79.8270, 11.9280), (79.8255, 11.9340), (79.8290, 11.9420), (79.8365, 11.9430), (79.8360, 11.9330)]),
 }
+MORE = HERE / "more_places.json"
+OWN = set(CITIES)  # the cities with a file and landmarks of their own
+if MORE.exists():
+    CITIES.update({k: v["frame"] for k, v in json.loads(MORE.read_text(encoding="utf-8")).items()})
 TYPES = {"building": ("buildings", ["geometry", "names", "height", "class"]), "segment": ("transportation", ["geometry", "subtype", "class", "names"]),
-         **{t: ("base", ["geometry", "subtype", "class", "names"]) for t in ("infrastructure", "water", "land_use", "land")}}
+         **{t: ("base", ["geometry", "subtype", "class", "names"]) for t in ("infrastructure", "water", "land_use", "land")},
+         "place": ("places", ["geometry", "names", "basic_category", "confidence", "operating_status"])}  # only for choose_places.py
 
 
 # ------------------------------------------------------------------ fetch
@@ -332,8 +343,8 @@ def make(folder: Path, name: str):
             walls += [LineString(p.exterior) if p.geom_type == "Polygon" else p for p in parts(r["g"]) if p.geom_type in ("Polygon", "LineString")]
 
     # houses: real buildings, the largest first, each kept if its drawn size has room beside those already kept
-    marks = json.loads((HERE / "landmarks.json").read_text(encoding="utf-8"))[name]["places"]
-    clear = [(*fr.xy(p["lon"], p["lat"]), p["size"]) for p in marks]
+    marks = json.loads((HERE / "landmarks.json" if name in OWN else MORE).read_text(encoding="utf-8"))[name]["places"]
+    clear = [(*fr.xy(p["lon"], p["lat"]), p["size"]) for p in marks if p["size"]]
     tree, near_core = STRtree([g for g, _ in road]), prep(core)
     wet = prep(sea.buffer(7)) if not sea.is_empty else None
     railway = prep(unary_union([pairs(t) for t in tracks]).buffer(24)) if tracks else None
@@ -391,15 +402,31 @@ def make(folder: Path, name: str):
         "walls": lines(walls, 5, 40), "houses": [v for h in houses for v in h],
     }
     text = json.dumps(out, separators=(",", ":"))
-    (HERE / f"{name}.json").write_text(text + "\n", encoding="utf-8")
+    file = (HERE if name in OWN else folder / "made") / f"{name}.json"
+    file.parent.mkdir(exist_ok=True)
+    file.write_text(text + "\n", encoding="utf-8")
     print(name, len(text) // 1024, "KB;", len(real), "buildings,", len(houses), "drawn;", {k: len(out[k]) for k in ("main", "through", "lanes", "rail", "water", "walls")},
           "heights", rnd(min(map(min, high))), rnd(max(map(max, high))))
+
+
+def bundle(folder: Path):
+    """The made cities by state, packed: a third of the size, and few files."""
+    by = {}
+    for slug, c in json.loads(MORE.read_text(encoding="utf-8")).items():
+        by.setdefault(c["state"], []).append(f'"{slug}":' + (folder / "made" / f"{slug}.json").read_text(encoding="utf-8").strip())
+    for old in HERE.glob("more_*.json.gz"):
+        old.unlink()
+    for state, cities in sorted(by.items()):
+        (HERE / f"more_{state}.json.gz").write_bytes(gzip.compress(("{" + ",\n".join(cities) + "}").encode(), 9, mtime=0))
+    print(sum(map(len, by.values())), "cities of", len(by), "states,", sum(f.stat().st_size for f in HERE.glob("more_*.json.gz")) // 1024, "KB")
 
 
 if __name__ == "__main__":
     what, where, *names = sys.argv[1:]
     if what == "fetch":
         fetch(Path(where), names)
+    elif what == "bundle":
+        bundle(Path(where))
     else:
-        for n in names or CITIES:
-            make(Path(where), n)
+        with cf.ProcessPoolExecutor(3) as ex:
+            list(ex.map(make, [Path(where)] * len(names or CITIES), names or CITIES))

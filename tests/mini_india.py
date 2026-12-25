@@ -283,7 +283,7 @@ def interims() -> dict[str, dict]:
         # The ground of the whole map for the 3D model, on a coarse grid: 100 m by the column, the last row sea.
         "relief_tiles": _relief(),
         # An illustrated city map whose top is east: a drawn fort north of the middle, and a lake without a drawing or a fact.
-        "city_maps": {"cities": [{"slug": "vizag", "city": "28-802947", "en": "Vizag", "hi": "विज़ाग", "about_en": "A port.", "about_hi": "एक बंदरगाह।",
+        "city_maps": {"cities": [{"slug": "vizag", "city": "28-802947", "en": "Vizag", "hi": "विज़ाग", "state": "AP", "own": True, "about_en": "A port.", "about_hi": "एक बंदरगाह।",
                                   "places": [{"id": "fort", "art": "gate", "lat": 17.71, "lon": 83.2, "size": 100, "en": "Fort", "hi": "किला",
                                               "fact_en": "A fort.", "fact_hi": "एक किला।", "source": "https://en.wikipedia.org/wiki/Fort"},
                                              {"id": "lake", "art": None, "lat": 17.7, "lon": 83.2, "size": 0, "en": "Lake", "hi": "झील",

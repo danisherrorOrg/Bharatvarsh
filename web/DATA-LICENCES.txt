@@ -19,7 +19,9 @@ None of these publishers endorses Bharatvarsh.
    [city_maps]         The ground of the illustrated city maps (data/citymaps/): (c) OpenStreetMap contributors, Overture Maps
                        Foundation (release of 16 December 2026). Some buildings: Global ML Building Footprints, Microsoft (ODbL),
                        and Google Open Buildings (CC BY 4.0). https://docs.overturemaps.org/attribution/
-                       Heights: Terrain Tiles (see [terrain_tiles]). Facts about landmarks: Wikipedia, CC BY-SA 4.0, each with its page.
+                       Some places: Overture Maps places from Meta and Microsoft (CDLA Permissive 2.0) and Foursquare
+                       (Apache 2.0), and Wikidata (CC0).
+                       Heights: Terrain Tiles (see [terrain_tiles]). Facts about cities and landmarks: Wikipedia, CC BY-SA 4.0, each with its page.
                        The drawings of the landmarks are our own.
    [osm_rivers]        Rivers, some lakes, and the names of many lakes: (c) OpenStreetMap contributors (Geofabrik's India extract).
                        https://www.openstreetmap.org/copyright
@@ -38,7 +40,7 @@ None of these publishers endorses Bharatvarsh.
 
    What is derived from them is made available under the ODbL 1.0 as well:
      * world.json           the district of each hex ("county", "counties")
-     * citymaps/            the streets, water, walls and buildings of sixteen cities
+     * citymaps/            the streets, water, walls and buildings of the cities
      * outlines.json        the borders of the districts, and of the states and India made from them
      * counties.json        the list of districts, their codes, names, hexes and areas
      * districts.json       the district codes in "counties"

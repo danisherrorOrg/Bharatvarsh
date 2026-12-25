@@ -3,6 +3,7 @@
   "city": "08-501600000",
   "en": "Jodhpur",
   "hi": "जोधपुर",
+  "state": "RJ",
   "about_en": "The Blue City under Mehrangarh Fort. Which houses are blue here is our guess, not a survey.",
   "about_hi": "मेहरानगढ़ किले के नीचे बसी नीली नगरी। कौन से घर नीले हैं, यह यहाँ अंदाज़ा है, सर्वे नहीं।",
   "places": [
@@ -156,6 +157,7 @@
   "city": "08-800522",
   "en": "Jaipur",
   "hi": "जयपुर",
+  "state": "RJ",
   "about_en": "The Pink City, laid out in straight streets inside its wall, with forts on the hills behind.",
   "about_hi": "दीवार के अंदर सीधी सड़कों पर बसी गुलाबी नगरी, जिसके पीछे की पहाड़ियों पर किले हैं।",
   "places": [
@@ -333,6 +335,7 @@
   "city": "08-502800000",
   "en": "Udaipur",
   "hi": "उदयपुर",
+  "state": "RJ",
   "about_en": "The city of lakes, seen from across Lake Pichola. East is at the top of this map.",
   "about_hi": "झीलों का शहर, पिछोला झील के पार से देखा हुआ। इस नक्शे में ऊपर पूर्व दिशा है।",
   "places": [
@@ -522,6 +525,7 @@
   "city": "09-506200000",
   "en": "Varanasi",
   "hi": "वाराणसी",
+  "state": "UP",
   "about_en": "The ghats of Varanasi, seen from across the Ganga. North-west is at the top of this map.",
   "about_hi": "गंगा के पार से दिखते वाराणसी के घाट। इस नक्शे में ऊपर उत्तर-पश्चिम दिशा है।",
   "places": [
@@ -699,6 +703,7 @@
   "city": "03-501500000",
   "en": "Amritsar",
   "hi": "अमृतसर",
+  "state": "PB",
   "about_en": "The old city around the Golden Temple and its pool.",
   "about_hi": "स्वर्ण मंदिर और उसके सरोवर के चारों ओर बसा पुराना शहर।",
   "places": [
@@ -840,6 +845,7 @@
   "city": "28-501400000",
   "en": "Hyderabad",
   "hi": "हैदराबाद",
+  "state": "TS",
   "about_en": "The old city around the Charminar and the Musi river.",
   "about_hi": "चारमीनार और मूसी नदी के आसपास का पुराना शहर।",
   "places": [
@@ -1005,6 +1011,7 @@
   "city": "33-501800000",
   "en": "Madurai",
   "hi": "मदुरै",
+  "state": "TN",
   "about_en": "The old city, built in rings of streets around the Meenakshi temple.",
   "about_hi": "मीनाक्षी मंदिर के चारों ओर सड़कों के घेरों में बसा पुराना शहर।",
   "places": [
@@ -1146,6 +1153,7 @@
   "city": "32-501100000",
   "en": "Kochi",
   "hi": "कोच्चि",
+  "state": "KL",
   "about_en": "Fort Kochi, Mattancherry and Willingdon Island at the mouth of the harbour.",
   "about_hi": "बंदरगाह के मुहाने पर फ़ोर्ट कोच्चि, मट्टनचेरी और विलिंगडन द्वीप।",
   "places": [
@@ -1299,6 +1307,7 @@
   "city": "07-500100000",
   "en": "Delhi",
   "hi": "दिल्ली",
+  "state": "DL",
   "about_en": "Old Delhi behind the Red Fort, and the New Delhi of Connaught Place and India Gate to its south.",
   "about_hi": "लाल क़िले के पीछे पुरानी दिल्ली, और उसके दक्षिण में कनॉट प्लेस और इंडिया गेट वाली नई दिल्ली।",
   "places": [
@@ -1512,6 +1521,7 @@
   "city": "09-502300000",
   "en": "Agra",
   "hi": "आगरा",
+  "state": "UP",
   "about_en": "The Taj Mahal, the fort and the Mughal gardens and tombs along the Yamuna.",
   "about_hi": "यमुना के किनारे ताजमहल, क़िला और मुग़लों के बाग़ और मक़बरे।",
   "places": [
@@ -1641,6 +1651,7 @@
   "city": "27-501300000",
   "en": "Mumbai",
   "hi": "मुंबई",
+  "state": "MH",
   "about_en": "The south of the city, between the harbour and the bay of Marine Drive.",
   "about_hi": "बंदरगाह और मरीन ड्राइव की खाड़ी के बीच शहर का दक्षिणी हिस्सा।",
   "places": [
@@ -1818,6 +1829,7 @@
   "city": "19-503400000",
   "en": "Kolkata",
   "hi": "कोलकाता",
+  "state": "WB",
   "about_en": "The heart of the city, with the Maidan and two great bridges over the Hooghly.",
   "about_hi": "शहर का दिल, मैदान और हुगली के दो बड़े पुलों के साथ।",
   "places": [
@@ -2043,6 +2055,7 @@
   "city": "09-503400000",
   "en": "Lucknow",
   "hi": "लखनऊ",
+  "state": "UP",
   "about_en": "The city of the Nawabs of Awadh, along the Gomti.",
   "about_hi": "गोमती के किनारे बसा अवध के नवाबों का शहर।",
   "places": [
@@ -2220,6 +2233,7 @@
   "city": "29-501800000",
   "en": "Mysuru",
   "hi": "मैसूरु",
+  "state": "KA",
   "about_en": "The city of palaces, with Chamundi Hill behind it. South is at the top of this map.",
   "about_hi": "महलों का शहर, पीछे चामुंडी पहाड़ी। इस नक्शे में ऊपर दक्षिण है।",
   "places": [
@@ -2373,8 +2387,12 @@
   "city": null,
   "en": "Jaisalmer",
   "hi": "जैसलमेर",
+  "state": "RJ",
   "about_en": "The Golden City of yellow sandstone, around its hill fort in the Thar desert.",
   "about_hi": "थार मरुस्थल में पहाड़ी क़िले के चारों ओर बसी पीले बलुआ पत्थर की स्वर्ण नगरी।",
+  "fact_en": "Founded in 1156 by Rawal Jaisal, it stands on a ridge of yellow sandstone in the Thar Desert. That colour gave it the name Golden City.",
+  "fact_hi": "1156 में रावल जैसल का बसाया यह शहर थार रेगिस्तान में पीले बलुआ पत्थर की पहाड़ी पर है। इसी रंग से इसे स्वर्ण नगरी कहते हैं।",
+  "source": "https://en.wikipedia.org/wiki/Jaisalmer",
   "places": [
    {
     "id": "fort",
@@ -2454,6 +2472,7 @@
   "city": "34-500100000",
   "en": "Puducherry",
   "hi": "पुदुच्चेरी",
+  "state": "PY",
   "about_en": "The old French town, seen from the sea. West is at the top of this map.",
   "about_hi": "समुद्र की ओर से दिखता पुराना फ़्रांसीसी शहर। इस नक्शे में ऊपर पश्चिम है।",
   "places": [
