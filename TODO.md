@@ -1476,9 +1476,9 @@ its makers, so nothing is copied from it: streets are open data and every drawin
 - [x] Sixteen cities: Jodhpur, Jaipur, Udaipur, Varanasi, Amritsar, Hyderabad, Madurai, Kochi, then Delhi, Agra, Mumbai, Kolkata, Lucknow,
       Mysuru, Jaisalmer, Puducherry (`web/js/ext/cityMap`, `#citymap=jodhpur`). Real streets, water, hills and walls (Overture Maps,
       OpenStreetMap); 206 places, 189 of them drawn, with 159 different drawings.
-- [x] Facts in English and Hindi with a source for 176 of the places; ways in from the Explore menu, the search box and the city's card.
+- [x] Facts in English and Hindi with a source for 192 of the places; ways in from the Explore menu, the search box and the city's card.
 - [x] Save as a picture with the list of places.
-- [ ] Facts for the 30 places without one (Gaitor, Isarlat, Namo Ghat, the havelis of Jaisalmer, Raj Nivas in Puducherry and others): no page we could read.
+- [ ] Facts for the 14 places without one (Gaitor, Isarlat, Namo Ghat, Ranisar and others): no page we could read says anything of them.
 - [ ] A look by people who know the cities: which houses of Jodhpur are blue is a guess, and the landmarks are simplified.
 - [ ] A Hindi reader's check of the facts and names.
 - [ ] On a real phone: only tried in a cloud browser.
@@ -1487,8 +1487,11 @@ its makers, so nothing is copied from it: streets are open data and every drawin
       kind of place; colours by region (`cityMap/regions.js`).
 - [x] A fact in English and Hindi with its Wikipedia page for each of the 469 cities (`place_facts/facts.csv`, layer `cities`), shown beside the map and in
       the city's panel, with its figures; a searchable list of the cities by state.
-- [ ] Places chosen by rule: a local's look at whether they are the best known ones (15 small towns have fewer than five), and Hindi names for the
-      quarter that show in English (`hindi_words.txt`).
+- [x] The maps and facts checked and corrected (asked for 2026-12-25), against Wikipedia, Wikidata and OpenStreetMap. All 469 city facts read
+      again, eight reworded or corrected. On the 453 maps chosen by rule: 217 wrong, closed or doubled places out, 154 known sights in (Marina Beach, Vidhana
+      Soudha, Lingaraja Temple and others), 19 frames moved, names and kinds corrected, and a year told only where the article confirms it.
+      The changes are in `data/manual/city_maps/corrections.json`; Hindi names for all but 11 places. How to use the maps: README.
+- [ ] Places chosen by rule: a local's look at whether they are the best known ones (small towns have few).
 - [ ] Drawings of their own for the famous buildings of the other cities, for example the Brihadeeswarar Temple and the Gol Gumbaz.
 
 **Done when:** the checks by readers and on a phone are done, and the open drawings are made or dropped here with the reason.

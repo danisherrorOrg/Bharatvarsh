@@ -515,9 +515,9 @@
     "size": 230,
     "en": "Udaipur City Station",
     "hi": "उदयपुर सिटी स्टेशन",
-    "fact_en": null,
-    "fact_hi": null,
-    "source": null
+    "fact_en": "The station is about 2.5 km from the centre of the city.",
+    "fact_hi": "यह स्टेशन शहर के बीच से लगभग 2.5 किमी दूर है।",
+    "source": "https://en.wikipedia.org/wiki/Udaipur_City_railway_station"
    }
   ]
  },
@@ -681,9 +681,9 @@
     "size": 110,
     "en": "Nepali Temple",
     "hi": "नेपाली मंदिर",
-    "fact_en": null,
-    "fact_hi": null,
-    "source": null
+    "fact_en": "The kings of Nepal built this Shiva temple in the 19th century from terracotta, stone and wood.",
+    "fact_hi": "नेपाल के राजाओं ने 19वीं सदी में मिट्टी, पत्थर और लकड़ी से यह शिव मंदिर बनवाया।",
+    "source": "https://en.wikipedia.org/wiki/Nepali_Mandir"
    },
    {
     "id": "ganga",
@@ -1225,9 +1225,9 @@
     "size": 220,
     "en": "Aspinwall House",
     "hi": "ऐस्पिनवॉल हाउस",
-    "fact_en": null,
-    "fact_hi": null,
-    "source": null
+    "fact_en": "One of the places where the Kochi-Muziris Biennale, a great art exhibition, is held.",
+    "fact_hi": "कोच्चि-मुज़िरिस बिएनाले नाम की बड़ी कला प्रदर्शनी की जगहों में से एक।",
+    "source": "https://en.wikipedia.org/wiki/Kochi-Muziris_Biennale"
    },
    {
     "id": "bastion",
@@ -1249,9 +1249,9 @@
     "size": 140,
     "en": "Dutch Cemetery",
     "hi": "डच क़ब्रिस्तान",
-    "fact_en": null,
-    "fact_hi": null,
-    "source": null
+    "fact_en": "Founded in 1724, it was the main burial ground of Dutch officials and soldiers here.",
+    "fact_hi": "1724 में बना यह यहाँ के डच अफ़सरों और सैनिकों का मुख्य क़ब्रिस्तान था।",
+    "source": "https://en.wikipedia.org/wiki/Dutch_Cemetery,_Fort_Kochi"
    },
    {
     "id": "jew-town",
@@ -1379,9 +1379,9 @@
     "size": 200,
     "en": "Ajmeri Gate",
     "hi": "अजमेरी गेट",
-    "fact_en": null,
-    "fact_hi": null,
-    "source": null
+    "fact_en": "Built in 1644 on the south-west side of Shahjahanabad, it is one of four old city gates that still stand.",
+    "fact_hi": "1644 में शाहजहानाबाद के दक्षिण-पश्चिम में बना यह दरवाज़ा शहर के बचे हुए चार पुराने दरवाज़ों में से है।",
+    "source": "https://en.wikipedia.org/wiki/Gates_of_Delhi"
    },
    {
     "id": "delhi-gate",
@@ -1533,8 +1533,8 @@
     "size": 800,
     "en": "Taj Mahal",
     "hi": "ताजमहल",
-    "fact_en": "Shah Jahan had this marble tomb built for his wife Mumtaz Mahal. It was begun in 1631 and finished in 1648.",
-    "fact_hi": "शाहजहाँ ने संगमरमर का यह मक़बरा अपनी बेगम मुमताज़ महल के लिए बनवाया। काम 1631 में शुरू हुआ और 1648 में पूरा हुआ।",
+    "fact_en": "Shah Jahan had this marble tomb built for his wife Mumtaz Mahal. It was begun in 1632 and finished in 1648.",
+    "fact_hi": "शाहजहाँ ने संगमरमर का यह मक़बरा अपनी बेगम मुमताज़ महल के लिए बनवाया। काम 1632 में शुरू हुआ और 1648 में पूरा हुआ।",
     "source": "https://en.wikipedia.org/wiki/Taj_Mahal"
    },
    {
@@ -2187,9 +2187,9 @@
     "size": 260,
     "en": "Aminabad",
     "hi": "अमीनाबाद",
-    "fact_en": null,
-    "fact_hi": null,
-    "source": null
+    "fact_en": "It is part of the central business district of Lucknow, with Hazratganj and Chowk.",
+    "fact_hi": "हज़रतगंज और चौक के साथ यह लखनऊ के मुख्य कारोबारी इलाके का हिस्सा है।",
+    "source": "https://en.wikipedia.org/wiki/Lucknow"
    },
    {
     "id": "vidhan-bhavan",
@@ -2365,9 +2365,9 @@
     "size": 380,
     "en": "Mysuru Junction",
     "hi": "मैसूरु जंक्शन",
-    "fact_en": null,
-    "fact_hi": null,
-    "source": null
+    "fact_en": "The railway to Bengaluru once had a narrower, metre-gauge track. Today it has two electric broad-gauge lines.",
+    "fact_hi": "बेंगलुरु की रेल लाइन पहले कम चौड़ी मीटर गेज थी। अब यह बिजली वाली दोहरी ब्रॉड गेज लाइन है।",
+    "source": "https://en.wikipedia.org/wiki/Mysore_Junction_railway_station"
    },
    {
     "id": "crawford-hall",
@@ -2377,9 +2377,9 @@
     "size": 340,
     "en": "University of Mysore",
     "hi": "मैसूर विश्वविद्यालय",
-    "fact_en": null,
-    "fact_hi": null,
-    "source": null
+    "fact_en": "The University of Mysore opened on 27 July 1916, in the reign of Krishnaraja Wadiyar IV.",
+    "fact_hi": "मैसूर विश्वविद्यालय 27 जुलाई 1916 को कृष्णराज वोडेयार चतुर्थ के राज में खुला।",
+    "source": "https://en.wikipedia.org/wiki/University_of_Mysore"
    }
   ]
  },
@@ -2414,9 +2414,9 @@
     "size": 0,
     "en": "Jain temples in the fort",
     "hi": "किले के जैन मंदिर",
-    "fact_en": null,
-    "fact_hi": null,
-    "source": null
+    "fact_en": "Seven Jain temples of yellow sandstone, built between the 12th and 16th centuries.",
+    "fact_hi": "पीले बलुआ पत्थर के सात जैन मंदिर, जो 12वीं से 16वीं सदी के बीच बने।",
+    "source": "https://en.wikipedia.org/wiki/Jaisalmer_Fort"
    },
    {
     "id": "patwon-ki-haveli",
@@ -2426,9 +2426,9 @@
     "size": 210,
     "en": "Patwon ki Haveli",
     "hi": "पटवों की हवेली",
-    "fact_en": null,
-    "fact_hi": null,
-    "source": null
+    "fact_en": "The first of the great mansions of Jaisalmer: a row of five houses, begun in 1805 by the rich trader Guman Chand Patwa.",
+    "fact_hi": "जैसलमेर की पहली बड़ी हवेली: पाँच मकानों की क़तार, जिसे अमीर व्यापारी गुमान चंद पटवा ने 1805 में बनवाना शुरू किया।",
+    "source": "https://en.wikipedia.org/wiki/Haveli"
    },
    {
     "id": "nathmal-ki-haveli",
@@ -2438,9 +2438,9 @@
     "size": 150,
     "en": "Nathmal ki Haveli",
     "hi": "नथमल की हवेली",
-    "fact_en": null,
-    "fact_hi": null,
-    "source": null
+    "fact_en": "One of the three most impressive mansions of Jaisalmer.",
+    "fact_hi": "जैसलमेर की तीन सबसे शानदार हवेलियों में से एक।",
+    "source": "https://en.wikipedia.org/wiki/Haveli"
    },
    {
     "id": "salim-singh-ki-haveli",
@@ -2450,9 +2450,9 @@
     "size": 150,
     "en": "Salim Singh ki Haveli",
     "hi": "सालिम सिंह की हवेली",
-    "fact_en": null,
-    "fact_hi": null,
-    "source": null
+    "fact_en": "One of the three most impressive mansions of Jaisalmer.",
+    "fact_hi": "जैसलमेर की तीन सबसे शानदार हवेलियों में से एक।",
+    "source": "https://en.wikipedia.org/wiki/Haveli"
    },
    {
     "id": "gadisar",
@@ -2484,9 +2484,9 @@
     "size": 200,
     "en": "Gandhi Statue",
     "hi": "गांधी प्रतिमा",
-    "fact_en": null,
-    "fact_hi": null,
-    "source": null
+    "fact_en": "A statue of Mahatma Gandhi on Promenade Beach, the seafront of the city.",
+    "fact_hi": "शहर के समुद्र किनारे, प्रोमेनेड तट पर महात्मा गांधी की मूर्ति।",
+    "source": "https://en.wikipedia.org/wiki/Promenade_Beach"
    },
    {
     "id": "old-lighthouse",
@@ -2496,9 +2496,9 @@
     "size": 170,
     "en": "Old Lighthouse",
     "hi": "पुराना लाइटहाउस",
-    "fact_en": null,
-    "fact_hi": null,
-    "source": null
+    "fact_en": "Built by the French, it first shone on 1 September 1836.",
+    "fact_hi": "इसे फ़्रांसीसियों ने बनाया और यह पहली बार 1 सितंबर 1836 को जला।",
+    "source": "https://en.wikipedia.org/wiki/Pondicherry_Lighthouse"
    },
    {
     "id": "raj-nivas",
@@ -2508,9 +2508,9 @@
     "size": 220,
     "en": "Raj Nivas",
     "hi": "राज निवास",
-    "fact_en": null,
-    "fact_hi": null,
-    "source": null
+    "fact_en": "The house of the Lieutenant Governor. The French governors once lived here.",
+    "fact_hi": "उपराज्यपाल का निवास। पहले यहाँ फ़्रांसीसी गवर्नर रहते थे।",
+    "source": "https://en.wikipedia.org/wiki/Raj_Nivas,_Pondicherry"
    },
    {
     "id": "bharathi-park",
@@ -2556,9 +2556,9 @@
     "size": 200,
     "en": "Our Lady of Angels Church",
     "hi": "आवर लेडी ऑफ़ एंजल्स गिरजाघर",
-    "fact_en": null,
-    "fact_hi": null,
-    "source": null
+    "fact_en": "Built in 1855. Mass is said here in French, Tamil and English.",
+    "fact_hi": "यह 1855 में बना। यहाँ फ़्रेंच, तमिल और अंग्रेज़ी में प्रार्थना होती है।",
+    "source": "https://en.wikipedia.org/wiki/Our_Lady_of_Angels_Church,_Puducherry"
    },
    {
     "id": "cathedral",

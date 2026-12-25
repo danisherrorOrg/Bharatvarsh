@@ -216,7 +216,12 @@ https://query.wikidata.org/, and the English Wikipedia's API (article titles to 
 * `more_places.json` and `more_<state>.json.gz`: the same for the other 453 cities, chosen by rule. `choose_places.py` picks the frame, the old
   town and up to twelve places a city from OpenStreetMap and the Overture places in the extract, Wikidata and our heritage list; `name_places.py`
   adds the drawing and the Hindi name, word by word from `hindi_words.txt` (null when a word is not in it). Then `make <folder> <city …>` and
-  `bundle <folder>`, which packs the ground by state. A wrong place is best left out with `WRONG` in `choose_places.py`.
+  `bundle <folder>`, which packs the ground by state.
+* `corrections.json`: what a reading of all 453 maps on 25 December 2026 found wrong in that choice, city by city: moved frames, places dropped,
+  fields changed, and known sights added with their position in Wikidata and a fact from their Wikipedia article. **To correct a place, write it here**
+  and run `correct_places.py`, which applies the file to `more_places.json` and fills in Hindi names; it gives the same answer however often it is run.
+  A year is told only when it is confirmed in the place's Wikipedia article (`how`: founded, opened or built). Then `make` and `bundle` as above
+  (`fetch` first where the frame moved), and `python -m pipeline fetch city_maps`, `process city_maps` and `build city_maps`.
 
 ## `water_bodies/`: lakes and rivers of India
 
