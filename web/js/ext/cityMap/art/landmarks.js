@@ -1,5 +1,6 @@
 // The landmarks of the illustrated city maps, one drawing each: 100 units wide around x = 0, the foot at y = 0 (kit.js).
 // They are our own drawings of what the buildings look like from the front, simplified; not plans, and not to scale.
+import { GENERIC } from "./generic.js";
 import { shade, DARK } from "./kit.js";
 import { NORTH } from "./north.js";
 import { PALACES } from "./palaces.js";
@@ -34,5 +35,13 @@ function gateOf(k, c) {
 
 const ART = { ...COMMON, ...RAJASTHAN, ...NORTH, ...SOUTH, ...PLAINS, ...PORTS, ...PALACES };
 export const LANDMARKS = Object.keys(ART);
-/** style: the city's (styles.js); it may have a colour for its gates. */
-export function drawLandmark(k, name, style) { if (name === "gate") ART.gate(k, style?.gate); else ART[name](k); }
+/** The names of the general drawings, as a place has them in `art`: "any:temple". */
+export const KINDS = Object.keys(GENERIC).map((k) => `any:${k}`);
+/** style: the city's (styles.js); it may have a colour for its gates. id: the place's, for the colour and form of a general drawing. */
+export function drawLandmark(k, name, style, id = "") {
+  if (name.startsWith("any:")) {
+    const { colours, draw } = GENERIC[name.slice(4)], n = [...id].reduce((a, c) => (a * 33 + c.charCodeAt(0)) >>> 0, 5);
+    draw(k, colours[n % colours.length], (n >>> 8) % 3);
+  } else if (name === "gate") ART.gate(k, style?.gate);
+  else ART[name](k);
+}

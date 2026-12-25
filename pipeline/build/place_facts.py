@@ -27,6 +27,7 @@ IDS = {
     "heritage": ("heritage", lambda d: (r[0] for r in d["sites"])), "stations": ("transport", lambda d: (r[0] for r in d["stations"])),
     "harbours": ("transport", lambda d: (x["id"] for x in d["harbours"])), "wonders": ("wonders", lambda d: (x["id"] for x in d["wonders"])),
     "wildlife": ("nature", lambda d: (r[0] for r in d["areas"])), "zoos": ("nature", lambda d: (x["id"] for x in d["zoos"])),
+    "cities": ("cities", lambda d: (c["id"] for c in d)),
     "hubs": ("infrastructure", lambda d: (x["id"] for x in [*d["ports"], *d["airports"]])),
 }
 

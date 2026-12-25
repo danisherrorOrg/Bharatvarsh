@@ -24,11 +24,11 @@ export function makePoster(scene, spots, width = 3000) {
     const x = (2.4 + ((i / rows) | 0) * (97 / cols)) * u, y = high + (2.6 + (i % rows) * 2.5) * u;
     disc(x, y, i + 1, u * 0.85);
     ctx.textAlign = "left"; ctx.fillStyle = "#3b2a1e";
-    const name = pick(s.place.en, s.place.hi);
+    const name = pick(s.place.en, s.place.hi || s.place.en);
     fitted(name, u * 1.35, "600", (97 / cols - 3) * u); ctx.fillText(name, x + u * 1.5, y);
   });
   ctx.fillStyle = "#6d5a49";
-  const y = high + foot - u * 3.4, about = pick(scene.data.about_en, scene.data.about_hi);
+  const y = high + foot - u * 3.4, d = scene.data, about = d.about_en ? pick(d.about_en, d.about_hi) : pick(d.fact_en || "", d.fact_hi || "");
   fitted(about, u * 1.25, "italic 400", width - u * 4); ctx.fillText(about, u * 2, y);
   const last = `${pick("A picture, not to scale: the landmarks are drawn much larger than they are.", "यह चित्र है, पैमाने पर नहीं: मशहूर जगहें असल से बहुत बड़ी बनाई गई हैं।")}  ${CREDIT} · Bharatvarsh`;
   fitted(last, u * 1.05, "400", width - u * 4); ctx.fillText(last, u * 2, y + u * 1.9);

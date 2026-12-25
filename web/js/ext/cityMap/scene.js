@@ -118,7 +118,7 @@ export function createScene(data, style) {
       const c = k.ctx;
       c.save(); c.translate(p.x, Y(p.x, p.y) + p.size * 0.14 * TILT); c.scale(u, u);
       const line = k.line; k.line = line / u;
-      drawLandmark(k, p.art, style);
+      drawLandmark(k, p.art, style, p.id);
       k.line = line; c.restore();
     } });
   }

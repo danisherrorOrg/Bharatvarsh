@@ -930,19 +930,22 @@ The ground of India every 4 km and its long rivers (`pipeline/build/relief.py` f
 
 ### citymaps.json (the list of illustrated city maps)
 
-Sixteen cities as drawn picture maps (`pipeline/build/city_maps.py` from the `city_maps` source; the screen is `web/js/ext/cityMap/`). Pictures,
-not maps to measure on. The browser has the same list in `cityMap/content.js`, so it loads only a city's file; a test compares the two.
+Every city of cities.json, and Jaisalmer, as drawn picture maps (`pipeline/build/city_maps.py` from the `city_maps` source; the screen is
+`web/js/ext/cityMap/`). Pictures, not maps to measure on. The browser loads this list with the first map, and of the maps only those opened.
 
 ```jsonc
 {"version": 1, "vintage": "…", "sources": ["city_maps"], "rule": "…",
- "cities": [{"slug": "jodhpur", "city": "08-501600000", "en": "Jodhpur", "hi": "जोधपुर", "places": 12}, …]}   // city: its id in cities.json, null for a town too small for that file (Jaisalmer)
+ "cities": [{"slug": "jodhpur", "city": "08-501600000", "en": "Jodhpur", "hi": "जोधपुर", "state": "RJ", "places": 12, "own": true}, …]}
+ // city: its id in cities.json, null for a town too small for that file (Jaisalmer); own: its landmarks were placed by hand and drawn one by one
 ```
 
 `citymaps/<slug>.json`, one city. Every position is in whole metres from the picture's top left corner, x to the right and y **towards the reader**;
 lines and rings are flat lists `[x0, y0, x1, y1, …]`, and an area is a list of rings (outline, then holes).
 
 ```jsonc
-{"version": 1, "city": "08-501600000", "en": "Jodhpur", "hi": "जोधपुर", "about_en": "…", "about_hi": "…",
+{"version": 1, "city": "08-501600000", "en": "Jodhpur", "hi": "जोधपुर", "state": "RJ",
+ "about_en": "…", "about_hi": "…",                 // a line above the list; null for the cities that are not own
+ "fact_en": "…", "fact_hi": "…", "source": "https://…",   // the fact about the city: facts.csv, layer cities
  "id": "jodhpur", "lat": 26.2915, "lon": 73.0262,  // the middle of the picture; the id is also the seed of what is made up
  "up": 0, "w": 5000, "h": 4300,                    // the compass bearing at the top (Udaipur 90, Varanasi 302); size in metres
  "step": 100, "heights": [[231, …], …],            // metres above the sea every `step` metres, rows from the far edge to the near one
@@ -950,14 +953,15 @@ lines and rings are flat lists `[x0, y0, x1, y1, …]`, and an area is a list of
  "main": […], "through": […], "lanes": […], "rail": […], "streams": […], "walls": […],   // lines
  "water": […], "greens": […], "woods": […],        // areas
  "houses": [x, y, a, b, turn, floors, old, …],     // in sevens: middle, sides (m, as drawn), degrees, floors (0: not known), 1 in the old town
- "places": [{"id": "mehrangarh", "art": "mehrangarh", "size": 600,   // the drawing's name and width in metres; null and 0: only a number
+ "places": [{"id": "mehrangarh", "art": "mehrangarh", "size": 600,   // the drawing's name ("any:temple": the general one of a kind) and width in metres; null and 0: only a number
+             "kind": null,                         // what a place chosen by rule is (KIND_NAMES in cityMap/content.js); null for one placed by hand
              "lat": 26.2981, "lon": 73.0186, "x": 1741, "y": 1419, "en": "…", "hi": "…",
-             "fact_en": "…", "fact_hi": "…", "source": "https://…"}]}   // all three null where we have no fact with a source
+             "fact_en": "…", "fact_hi": "…", "source": "https://…"}]}   // no fact: null; a source without a fact is a page to read on. hi may be null for a place chosen by rule
 ```
 
 * Real: streets, railways, water, city walls, parks, heights, and where and how large the chosen houses are (small ones are enlarged; most are left out).
 * Made up, with a fixed seed: the colours of houses, trees, people, animals, boats and kites. The landmarks are our own drawings, much enlarged.
-* `check` fails if a city that is not null is missing from `cities.json`, a place lies outside its picture, or a fact lacks Hindi or a source.
+* `check` fails if a city that is not null is missing from `cities.json`, a place lies outside its picture, a fact lacks Hindi or a source, or a city has no fact.
 
 ### search.json (when the search box is first used)
 

@@ -207,12 +207,16 @@ https://query.wikidata.org/, and the English Wikipedia's API (article titles to 
 
 ## `city_maps/`: the ground and landmarks of the illustrated city maps (Overture Maps and OpenStreetMap, ODbL 1.0)
 
-* `<city>.json`: streets, railways, water, walls, parks, chosen buildings and heights of sixteen cities, in metres of the picture. Made in December
+* `<city>.json`: streets, railways, water, walls, parks, chosen buildings and heights of the first sixteen cities, in metres of the picture. Made in December
   2026 by `make_city_maps.py` from Overture Maps' release 2026-12-16.0 (https://docs.overturemaps.org/) and the Terrain Tiles. The script needs
   pyarrow and shapely, so it is a one-off tool, not part of the pipeline: `fetch <folder>`, then `make <folder> [city …]`.
 * `landmarks.json`: written by hand. Positions are of the buildings in OpenStreetMap; `size` is how wide the drawing is, in metres of the map;
   `art` names the drawing in `web/js/ext/cityMap/art/`. Each fact is in our own words from the Wikipedia page in `source`, read in December 2026;
   a place without one has `null`. After a change of `size` or position run `make` again (it clears the houses around a drawing).
+* `more_places.json` and `more_<state>.json.gz`: the same for the other 453 cities, chosen by rule. `choose_places.py` picks the frame, the old
+  town and up to twelve places a city from OpenStreetMap and the Overture places in the extract, Wikidata and our heritage list; `name_places.py`
+  adds the drawing and the Hindi name, word by word from `hindi_words.txt` (null when a word is not in it). Then `make <folder> <city …>` and
+  `bundle <folder>`, which packs the ground by state. A wrong place is best left out with `WRONG` in `choose_places.py`.
 
 ## `water_bodies/`: lakes and rivers of India
 

@@ -2,24 +2,39 @@
 //
 // The whole picture is drawn once and kept. While the reader moves, that copy is shown; closer than its own sharpness, the part on
 // the screen is drawn again as soon as the hand rests. Nothing is drawn while nothing changes.
-import { lang, pick } from "../../i18n/index.js";
+import { lang, pick, placeName } from "../../i18n/index.js";
+import { aliasOf, hindiAliasOf } from "../../app/aliases.js";
 import { esc } from "../../format.js";
 import { icon } from "../../ui/icon.js";
-import { CITIES } from "./content.js";
+import { cityFigures } from "./about.js";
+import { cityOf, findCities, KIND_NAMES } from "./content.js";
 import { makePoster } from "./poster.js";
+import { styleOf } from "./regions.js";
 import { createScene, TILT } from "./scene.js";
-import { STYLES } from "./styles.js";
 
 const FINEST = 3.4; // px to the metre: the closest look
 const REST_MS = 140;
+const nameOf = (x) => pick(x.en, x.hi || x.en);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const files = new Map(); // slug → its scene, kept while the page is open
+const files = new Map(); // slug → its scene: the last few, kept while the page is open
+let index = null; // the list of the cities, once loaded
+
+async function listOf() {
+  if (!index) {
+    const r = await fetch(new URL("../../../data/citymaps.json", import.meta.url));
+    if (!r.ok) throw new Error(`citymaps.json: ${r.status}`);
+    index = (await r.json()).cities;
+  }
+  return index;
+}
 
 async function sceneOf(slug) {
   if (!files.has(slug)) {
     const r = await fetch(new URL(`../../../data/citymaps/${slug}.json`, import.meta.url));
     if (!r.ok) throw new Error(`citymaps/${slug}.json: ${r.status}`);
-    files.set(slug, createScene(await r.json(), STYLES[slug]));
+    const data = await r.json();
+    files.set(slug, createScene(data, styleOf(data)));
+    if (files.size > 6) files.delete(files.keys().next().value);
   }
   return files.get(slug);
 }
@@ -51,13 +66,19 @@ export function createView(app, { onClose, onChange }) {
     <div class="cm-pins"></div>
     <header class="cm-head">
       <h2 tabindex="-1">${pick("City maps", "शहरों के नक्शे")}</h2>
-      <nav class="cm-cities" aria-label="${pick("Cities", "शहर")}">${CITIES.map((c) => `<button type="button" class="chip" data-city="${c.slug}" aria-pressed="false">${esc(pick(c.en, c.hi))}</button>`).join("")}</nav>
+      <button type="button" class="cm-pick" aria-expanded="false" aria-controls="cm-picker" title="${pick("Choose another city (/)", "दूसरा शहर चुनें (/)")}"><b>${pick("Choose a city", "शहर चुनें")}</b><i aria-hidden="true">▾</i></button>
+      <nav class="cm-cities" aria-label="${pick("Cities whose landmarks are drawn one by one", "शहर जिनकी मशहूर जगहें एक-एक करके बनाई गई हैं")}"></nav>
       <button type="button" class="icon-btn cm-close" aria-label="${pick("Close the city map", "शहर का नक्शा बंद करें")}" title="${pick("Back to the map (Esc)", "नक्शे पर वापस (Esc)")}">${icon("close", "✕", { size: 13 })}</button>
     </header>
+    <div id="cm-picker" class="panel" role="group" aria-label="${pick("Choose a city", "शहर चुनें")}" hidden>
+      <input type="search" autocomplete="off" spellcheck="false" aria-label="${pick("Find a city or a state", "शहर या राज्य खोजें")}" placeholder="${pick("Find a city or a state", "शहर या राज्य खोजें")}">
+      <div class="cm-found"></div>
+    </div>
     <aside class="cm-side panel" aria-label="${pick("Places on this map", "इस नक्शे की जगहें")}">
       <button type="button" class="cm-fold" aria-expanded="false" aria-controls="cm-body"><b></b><i aria-hidden="true">▴</i></button>
-      <div id="cm-body"><p class="cm-about"></p><ol class="cm-list"></ol>
-      <p class="cm-note">${pick("Streets, water, hills and walls are real. Only some of the houses are drawn, and the landmarks are much larger than they are.", "सड़कें, पानी, पहाड़ियां और दीवारें असली हैं। कुछ ही घर बनाए गए हैं, और मशहूर जगहें असल से बहुत बड़ी हैं।")}</p></div>
+      <div id="cm-body"><p class="cm-about"></p><h3>${pick("Places", "जगहें")}</h3><ol class="cm-list"></ol>
+      <h3>${pick("About the city", "शहर के बारे में")}</h3><p class="cm-fact"></p><ul class="cm-figures"></ul>
+      <p class="cm-note"></p></div>
     </aside>
     <article class="cm-card panel" hidden aria-live="polite"></article>
     <div class="cm-tools" role="group" aria-label="${pick("The view", "दृश्य")}">
@@ -153,7 +174,7 @@ export function createView(app, { onClose, onChange }) {
   // ---------------------------------------------------------------- the numbers on the picture
   let marks = [];
   function makePins() {
-    pins.innerHTML = spots.map((s, i) => `<button type="button" class="cm-pin" data-place="${s.place.id}" aria-label="${i + 1}. ${esc(pick(s.place.en, s.place.hi))}"><i>${i + 1}</i><span>${esc(pick(s.place.en, s.place.hi))}</span></button>`).join("");
+    pins.innerHTML = spots.map((s, i) => `<button type="button" class="cm-pin" data-place="${s.place.id}" aria-label="${i + 1}. ${esc(nameOf(s.place))}"><i>${i + 1}</i><span>${esc(nameOf(s.place))}</span></button>`).join("");
     marks = [...pins.children].map((n) => ({ n, w: n.offsetWidth, on: null }));
   }
   function placePins(x0, y0) {
@@ -173,13 +194,42 @@ export function createView(app, { onClose, onChange }) {
 
   // ---------------------------------------------------------------- the list and the card
   function fillSide() {
-    const d = scene.data, name = pick(d.en, d.hi);
+    const d = scene.data, name = nameOf(d), own = index.find((c) => c.slug === d.id)?.own;
     $(".cm-fold b").textContent = `${name}: ${pick(`${spots.length} places`, `${spots.length} जगहें`)}`;
-    $(".cm-about").textContent = pick(d.about_en, d.about_hi);
-    $(".cm-list").innerHTML = spots.map((s, i) => `<li><button type="button" data-place="${s.place.id}"><i aria-hidden="true">${i + 1}</i><span>${esc(pick(s.place.en, s.place.hi))}</span></button></li>`).join("");
+    $(".cm-about").textContent = d.about_en ? pick(d.about_en, d.about_hi) : "";
+    $(".cm-fact").innerHTML = d.fact_en ? `${esc(pick(d.fact_en, d.fact_hi))} <a href="${esc(d.source)}" target="_blank" rel="noopener">${pick("Wikipedia", "विकिपीडिया")} ↗</a>` : "";
+    $(".cm-figures").innerHTML = cityFigures(app, d).map((t) => `<li>${esc(t)}</li>`).join("");
+    $(".cm-note").textContent = `${pick("Streets, water, hills and walls are real. Only some of the houses are drawn, and the places are much larger than they are.", "सड़कें, पानी, पहाड़ियां और दीवारें असली हैं। कुछ ही घर बनाए गए हैं, और जगहें असल से बहुत बड़ी हैं।")} ${own ? "" : pick("In this city each drawing shows what kind of place it is, not what the building itself looks like. The places were chosen by rule from open maps.", "इस शहर में हर चित्र बताता है कि जगह किस तरह की है, यह नहीं कि इमारत असल में कैसी दिखती है। जगहें खुले नक्शों से नियम के अनुसार चुनी गई हैं।")}`;
+    $("#cm-body").scrollTop = 0;
+    $(".cm-pick b").textContent = name;
+    $(".cm-list").innerHTML = spots.map((s, i) => `<li><button type="button" data-place="${s.place.id}"><i aria-hidden="true">${i + 1}</i><span>${esc(nameOf(s.place))}</span></button></li>`).join("");
     el.querySelectorAll("[data-city]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.city === state.slug)));
-    $(`[data-city="${state.slug}"]`)?.scrollIntoView({ block: "nearest", inline: "center" });
+    $(`.cm-cities [data-city="${state.slug}"]`)?.scrollIntoView({ block: "nearest", inline: "center" });
   }
+
+  // ---------------------------------------------------------------- choosing a city
+  const picker = $("#cm-picker"), field = $("#cm-picker input"), found = $(".cm-found");
+  const stateOf = (abbr) => { const name = app.w.raw.states.find((x) => x.abbr === abbr)?.name || abbr; return pick(name, placeName(name)); };
+  const words = (c) => `${aliasOf(c.en, stateOf(c.state))} ${hindiAliasOf(c.en)} ${app.cityById?.get(c.city)?.full || ""} ${app.w.raw.states.find((x) => x.abbr === c.state)?.name || ""} ${stateOf(c.state)}`;
+  const chip = (c) => `<button type="button" class="chip" data-city="${c.slug}" aria-pressed="${c.slug === state.slug}">${esc(nameOf(c))}</button>`;
+  function fillPicker() {
+    const typed = field.value.trim(), got = findCities(index, typed, words);
+    if (typed) found.innerHTML = got.length ? `<p>${pick(`${got.length} of ${index.length} cities`, `${index.length} में से ${got.length} शहर`)}</p><div>${got.slice(0, 60).map(chip).join("")}</div>` : `<p>${pick("No city on this list has that name.", "इस सूची में इस नाम का कोई शहर नहीं है।")}</p>`;
+    else {
+      const by = new Map();
+      for (const c of index) { const name = stateOf(c.state); by.has(name) ? by.get(name).push(c) : by.set(name, [c]); }
+      found.innerHTML = [...by].sort((a, b) => a[0].localeCompare(b[0], lang())).map(([name, list]) => `<h3>${esc(name)} <small>${list.length}</small></h3><div>${list.sort((a, b) => nameOf(a).localeCompare(nameOf(b), lang())).map(chip).join("")}</div>`).join("");
+    }
+    found.scrollTop = 0;
+  }
+  function choosing(open) {
+    if (open === !picker.hidden || (open && !index)) return;
+    picker.hidden = !open;
+    $(".cm-pick").setAttribute("aria-expanded", String(open));
+    if (open) { fold(false); field.value = ""; fillPicker(); field.focus({ preventScroll: true }); } else if (picker.contains(document.activeElement)) $(".cm-pick").focus({ preventScroll: true });
+  }
+  field.addEventListener("input", fillPicker);
+  field.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); found.querySelector("[data-city]")?.click(); } }); // else the same key would press the button that gets the focus
   function fold(open) { side.classList.toggle("open", open); $(".cm-fold").setAttribute("aria-expanded", String(open)); }
   function choose(id, { move = true, focus = false } = {}) {
     const i = spots.findIndex((s) => s.place.id === id), s = spots[i];
@@ -191,10 +241,11 @@ export function createView(app, { onClose, onChange }) {
     request();
     if (!s) return;
     fold(false);
-    const p = s.place, from = p.source && /wikipedia\.org/.test(p.source) ? "Wikipedia" : pick("Source", "स्रोत");
+    const p = s.place, from = !p.source ? "" : /wikipedia\.org/.test(p.source) ? pick("Wikipedia", "विकिपीडिया") : /wikidata\.org/.test(p.source) ? pick("Wikidata", "विकिडेटा") : pick("Source", "स्रोत");
+    const kind = KIND_NAMES[p.kind], text = [kind && `${pick(...kind)}.`, p.fact_en && pick(p.fact_en, p.fact_hi)].filter(Boolean).join(" ") || pick("We have no checked fact about this place yet.", "इस जगह के बारे में अभी कोई जांचा हुआ तथ्य नहीं है।");
     card.innerHTML = `<button type="button" class="icon-btn cm-x" aria-label="${pick("Close this card", "यह कार्ड बंद करें")}">${icon("close", "✕", { size: 12 })}</button>
-      <h3 tabindex="-1"><i aria-hidden="true">${i + 1}</i>${esc(pick(p.en, p.hi))}</h3><p class="cm-other" lang="${lang() === "hi" ? "en" : "hi"}">${esc(pick(p.hi, p.en))}</p>
-      <p>${p.fact_en ? esc(pick(p.fact_en, p.fact_hi)) : pick("We have no checked fact about this place yet.", "इस जगह के बारे में अभी कोई जांचा हुआ तथ्य नहीं है।")}</p>
+      <h3 tabindex="-1"><i aria-hidden="true">${i + 1}</i>${esc(nameOf(p))}</h3>${p.hi ? `<p class="cm-other" lang="${lang() === "hi" ? "en" : "hi"}">${esc(pick(p.hi, p.en))}</p>` : ""}
+      <p>${esc(text)}</p>
       <div class="cm-row">${p.source ? `<a href="${esc(p.source)}" target="_blank" rel="noopener">${from} ↗</a>` : "<span></span>"}
         <span><button type="button" class="btn" data-step="-1" aria-label="${pick("Previous place", "पिछली जगह")}">‹</button> <button type="button" class="btn" data-step="1" aria-label="${pick("Next place", "अगली जगह")}">›</button></span></div>`;
     if (focus) card.querySelector("h3").focus({ preventScroll: true });
@@ -208,14 +259,24 @@ export function createView(app, { onClose, onChange }) {
 
   // ---------------------------------------------------------------- opening a city
   async function show(slug, place = null) {
-    if (slug === state.slug && scene) { if (place !== state.place) choose(place); return; }
     const mine = ++turn;
+    choosing(false);
+    let c;
+    try { c = cityOf(await listOf(), slug); } catch (err) {
+      console.error("citymap", err);
+      if (mine === turn && alive) say(pick("The list of cities could not be loaded. Check your connection and open it again.", "शहरों की सूची लोड नहीं हो सकी। इंटरनेट देखकर फिर खोलें।"));
+      return;
+    }
+    if (mine !== turn || !alive) return;
+    if (!$(".cm-cities").childElementCount) $(".cm-cities").innerHTML = index.filter((x) => x.own).map(chip).join("");
+    if (!c) { say(pick("There is no illustrated map with this address. Choose a city above.", "इस पते का कोई चित्रों वाला नक्शा नहीं है। ऊपर से शहर चुनें।")); return choosing(true); }
+    slug = c.slug;
+    if (slug === state.slug && scene) { if (place !== state.place) choose(place); return; }
     state.slug = slug; state.place = place;
     scene = null; whole = sharp = null; flight = null;
     pins.innerHTML = ""; card.hidden = true; marks = [];
     el.classList.remove("cm-ready", "cm-picked");
-    const c = CITIES.find((x) => x.slug === slug);
-    say(pick(`Drawing ${c.en}…`, `${c.hi} का चित्र बन रहा है…`));
+    say(pick(`Drawing ${c.en}…`, `${nameOf(c)} का चित्र बन रहा है…`));
     onChange();
     await new Promise((r) => setTimeout(r, 30)); // the words above come first: the drawing holds the page for a moment
     let got;
@@ -297,7 +358,7 @@ export function createView(app, { onClose, onChange }) {
   canvas.addEventListener("pointerup", up);
   canvas.addEventListener("pointercancel", up);
   el.addEventListener("wheel", (e) => {
-    if (e.target.closest(".cm-side, .cm-card, .cm-head")) return;
+    if (e.target.closest(".cm-side, .cm-card, .cm-head, #cm-picker")) return;
     e.preventDefault();
     if (scene && whole) { flight = null; zoomAt(e.clientX, e.clientY, Math.exp(-clamp(e.deltaY * (e.deltaMode ? 30 : 1), -240, 240) * (e.ctrlKey ? 0.01 : 0.0022))); }
   }, { passive: false });
@@ -306,11 +367,13 @@ export function createView(app, { onClose, onChange }) {
   function onKey(e) {
     if (e.key === "Escape") {
       e.preventDefault();
-      if (state.place) { choose(null); canvas.focus({ preventScroll: true }); }
+      if (!picker.hidden) choosing(false);
+      else if (state.place) { choose(null); canvas.focus({ preventScroll: true }); }
       else if (side.classList.contains("open")) fold(false);
       else close();
     } else if (e.key === "Tab") return; // what is behind is inert
-    else if (scene && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target.closest?.("a")) {
+    else if (e.key === "/" && e.target !== field) { e.preventDefault(); choosing(true); }
+    else if (scene && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target.closest?.("a, #cm-picker")) {
       const by = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
       if (by && !e.target.closest?.(".cm-side, .cm-head")) { e.preventDefault(); flight = null; Object.assign(at, limit({ s: at.s, x: at.x + (by[0] * 90) / at.s, y: at.y + (by[1] * 90) / at.s })); moved(); }
       else if (e.key === "+" || e.key === "=") ACTS.in();
@@ -324,9 +387,11 @@ export function createView(app, { onClose, onChange }) {
   document.addEventListener("keydown", onPage, true);
   el.addEventListener("click", (e) => {
     const b = e.target.closest("button");
+    if (!picker.hidden && !e.target.closest("#cm-picker, .cm-pick")) choosing(false);
     if (!b) return;
     const d = b.dataset;
     if (b.matches(".cm-close")) close();
+    else if (b.matches(".cm-pick")) choosing(picker.hidden);
     else if (b.matches(".cm-fold")) fold(!side.classList.contains("open"));
     else if (b.matches(".cm-x")) { choose(null); canvas.focus({ preventScroll: true }); }
     else if (d.city) show(d.city);

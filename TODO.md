@@ -1482,9 +1482,16 @@ its makers, so nothing is copied from it: streets are open data and every drawin
 - [ ] A look by people who know the cities: which houses of Jodhpur are blue is a guess, and the landmarks are simplified.
 - [ ] A Hindi reader's check of the facts and names.
 - [ ] On a real phone: only tried in a cloud browser.
-- [ ] More cities, for example Chennai, Ahmedabad, Bhopal, Pune, Srinagar. A city needs a frame in `make_city_maps.py`, landmarks and a style.
+- [x] All the other cities (asked for 2026-12-25): 453 more, so every city of cities.json has a map. Their frame and up to twelve places are chosen by
+      rule (`data/manual/city_maps/choose_places.py`: OpenStreetMap, Overture places, Wikidata, our heritage list); 31 general drawings, one for each
+      kind of place; colours by region (`cityMap/regions.js`).
+- [x] A fact in English and Hindi with its Wikipedia page for each of the 469 cities (`place_facts/facts.csv`, layer `cities`), shown beside the map and in
+      the city's panel, with its figures; a searchable list of the cities by state.
+- [ ] Places chosen by rule: a local's look at whether they are the best known ones (15 small towns have fewer than five), and Hindi names for the
+      quarter that show in English (`hindi_words.txt`).
+- [ ] Drawings of their own for the famous buildings of the other cities, for example the Brihadeeswarar Temple and the Gol Gumbaz.
 
-**Done when:** the checks by readers and on a phone are done, and more cities are added or dropped here with the reason.
+**Done when:** the checks by readers and on a phone are done, and the open drawings are made or dropped here with the reason.
 
 ---
 

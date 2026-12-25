@@ -1,6 +1,8 @@
 /* The illustrated city maps (js/ext/cityMap): the button that opens one, and the full-screen view. */
 .cm-open { margin-top: 7px; }
 .cv-dock .cm-open { margin: 8px 0 0; }
+.cm-entry-fact { margin: 9px 0 0; line-height: 1.45; }
+.cm-entry-fact a, .cm-fact a { color: var(--gold-bright); white-space: nowrap; }
 
 .cm { position: fixed; inset: 0; z-index: 90; overflow: hidden; background: #17202a; color: var(--ink); font-family: var(--sans); font-size: 14px; user-select: none; -webkit-user-select: none; }
 body.cm-on { overflow: hidden; }
@@ -13,6 +15,22 @@ body.cm-on #toast { z-index: 95; }
 
 .cm-head { position: absolute; left: 0; right: 0; top: 0; display: flex; align-items: center; gap: 14px; min-height: 52px; padding: 7px 12px; background: rgba(20, 14, 9, .95); border-bottom: 1px solid var(--gold); }
 .cm-head h2 { margin: 0; font: 600 20px/1.2 var(--serif); color: var(--gold-bright); white-space: nowrap; outline: none; }
+.cm-pick { flex: none; display: flex; align-items: center; gap: 9px; max-width: 52vw; min-height: 36px; padding: 5px 13px; border: 1px solid var(--gold); border-radius: 9px; background: #3a2914; color: var(--gold-bright); font: 600 16px/1.2 var(--sans); cursor: pointer; }
+.cm-pick b { overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.cm-pick i { font-style: normal; }
+.cm-pick:is(:hover, :focus-visible, [aria-expanded="true"]) { background: #4a3419; color: #fff2cf; }
+#cm-picker { position: absolute; z-index: 3; left: 12px; top: 60px; display: flex; flex-direction: column; width: min(560px, calc(100vw - 24px)); max-height: calc(100% - 100px); padding: 12px; background: rgba(24, 17, 10, .98); }
+#cm-picker input { width: 100%; min-height: 42px; padding: 8px 12px; border: 1px solid var(--gold); border-radius: 8px; background: #120d08; color: var(--ink); font: 16px var(--sans); }
+.cm-found { flex: 1; min-height: 0; margin-top: 10px; overflow-y: auto; }
+.cm-found div { display: flex; flex-wrap: wrap; gap: 6px; }
+.cm-found p { margin: 2px 0 9px; color: #d3c6a6; }
+.cm-found h3, #cm-body h3 { margin: 13px 0 7px; font: 600 15px/1.3 var(--serif); color: var(--gold-bright); }
+.cm-found h3:first-child { margin-top: 0; }
+.cm-found small { color: #d3c6a6; font: 12px var(--sans); }
+.cm-found .chip { min-height: 34px; padding: 6px 12px; cursor: pointer; }
+.cm-fact { margin: 0; line-height: 1.45; user-select: text; -webkit-user-select: text; }
+.cm-figures { margin: 7px 0 0; padding-left: 17px; line-height: 1.45; user-select: text; -webkit-user-select: text; }
+.cm-figures li { margin-top: 4px; }
 .cm-cities { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
 .cm-cities .chip { flex: none; min-height: 32px; padding: 5px 12px; cursor: pointer; }
 .cm .chip[aria-pressed="true"] { background: var(--gold-bright); border-color: var(--gold-bright); color: #22160a; font-weight: 600; }
@@ -38,6 +56,7 @@ body.cm-on #toast { z-index: 95; }
 .cm-fold { display: block; padding: 0 0 6px; border: 0; background: none; color: var(--gold-bright); font: 600 17px/1.3 var(--serif); text-align: left; pointer-events: none; }
 .cm-fold b { font-weight: 600; }
 .cm-fold i { display: none; font-style: normal; }
+.cm-about:empty { display: none; }
 .cm-about { margin: 0 0 9px; line-height: 1.45; }
 .cm-list { margin: 0; padding: 0; list-style: none; }
 .cm-list button { display: flex; align-items: center; gap: 9px; width: 100%; min-height: 36px; padding: 4px 5px; border: 0; border-radius: 7px; background: none; color: inherit; font: inherit; line-height: 1.25; text-align: left; cursor: pointer; }
@@ -72,6 +91,9 @@ body.cm-on #toast { z-index: 95; }
   .cm-head { gap: 9px; padding: 6px 7px 6px 10px; }
   .cm-head h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .cm-cities .chip { min-height: 38px; padding: 7px 13px; }
+  .cm-pick { min-height: 40px; }
+  #cm-picker { left: 8px; top: 58px; width: calc(100vw - 16px); max-height: calc(100% - 90px); }
+  .cm-found .chip { min-height: 40px; }
   .cm-close { width: 40px; height: 40px; }
   .cm-side, .big-text .cm-side { left: 8px; right: 8px; top: auto; bottom: 24px; width: auto; max-height: 62%; padding: 0; }
   .cm-side:not(.open) #cm-body { display: none; }

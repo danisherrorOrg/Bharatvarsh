@@ -280,9 +280,9 @@ const run = async ([name, fn]) => {
     return { name, ok: false, why: err.message };
   }
 };
-// Frames share one focus, so a card opened in one frame takes it from the search box in another: that test runs first, alone.
+// Frames share one focus, so a card opened in one frame takes it from the search box or the story in another: those tests run first, alone.
 // They share one history too: "Back" in one frame may undo the newest step of another.
-const alone = ([name]) => name.startsWith("search") || name.includes("Back");
+const alone = ([name]) => name.startsWith("search") || name.includes("keyboard") || name.includes("Back");
 const results = [];
 for (const t of chosen.filter(alone)) results.push(await run(t));
 const rest = chosen.filter((t) => !alone(t)); // four pages at a time

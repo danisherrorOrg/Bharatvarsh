@@ -20,14 +20,22 @@ class CityMapJs(unittest.TestCase):
         cls.index = json.loads((DATA / "citymaps.json").read_text(encoding="utf-8"))
         cls.files = {c["slug"]: json.loads((DATA / "citymaps" / f"{c['slug']}.json").read_text(encoding="utf-8")) for c in cls.index["cities"]}
 
-    def test_the_menu_has_the_cities_of_the_data(self):
-        self.assertEqual(self.got["list"], [{k: c[k] for k in ("slug", "city", "en", "hi")} for c in self.index["cities"]])
+    def test_the_list_finds_cities(self):
+        self.assertEqual(self.got["find"]["pune"][0], "pune")
+        self.assertEqual(self.got["find"]["hindi"][0], "pune")
+        self.assertIn("jaipur", self.got["find"]["start"])
+        self.assertTrue(self.got["find"]["state"])
+        self.assertEqual(self.got["find"]["none"], [])
+        self.assertEqual(self.got["byId"], ["jodhpur", "jodhpur", None])
+
+    def test_every_state_has_colours_of_its_region(self):
+        self.assertEqual({s for s, r in self.got["regions"].items() if r == "centre"}, {"MP"})  # centre is also what an unknown state gets
 
     def test_every_city_is_drawn_without_a_bad_number(self):
         for slug, c in self.got["cities"].items():
             with self.subTest(slug):
-                self.assertGreater(c["items"], 1500)  # Jaisalmer is a small town
-                self.assertGreater(c["calls"], 20_000)
+                self.assertGreater(c["items"], 250)  # the smallest towns
+                self.assertGreater(c["calls"], 5_000)
                 self.assertEqual((c["bad"], c["noArt"], c["outside"]), (0, [], []))
                 self.assertEqual(c["marks"], c["drawn"])
                 self.assertTrue(c["same"], "the same city gives another picture")
@@ -39,13 +47,18 @@ class CityMapJs(unittest.TestCase):
 
     def test_every_drawing_is_used(self):
         used = {p["art"] for d in self.files.values() for p in d["places"]}
-        self.assertEqual(set(self.got["art"]) - used, set())
+        self.assertEqual(set(self.got["landmarks"]) - used, set())
+        self.assertEqual({a for a in used if a} - set(self.got["art"]), set())
+
+    def test_every_kind_has_a_name(self):
+        self.assertEqual({p["kind"] for d in self.files.values() for p in d["places"] if p["kind"]} - set(self.got["names"]), set())
 
     def test_both_languages_give_the_same_figures(self):
         digits = lambda s: sorted(re.findall(r"\d[\d,.]*\d|\d", s))  # noqa: E731
         for slug, d in self.files.items():
-            for p in d["places"]:
-                self.assertRegex(p["hi"], "[ऀ-ॿ]")
+            for p in [{**d, "id": "the city"}, *d["places"]]:
+                if p["hi"] is not None:  # some names of places are not in Hindi yet: the page shows the English one
+                    self.assertRegex(p["hi"], "[ऀ-ॿ]", f"{slug}/{p['id']}")
                 if p["fact_en"]:
                     self.assertRegex(p["fact_hi"], "[ऀ-ॿ]")
                     self.assertTrue(p["source"].startswith("https://"), p["id"])
