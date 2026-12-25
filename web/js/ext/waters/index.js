@@ -12,9 +12,12 @@ import { lazyData } from "../lazy.js";
 import { LAKE_RGB } from "../../render/art/water.js";
 import { drawDam } from "../../render/art/sites.js";
 import { createWaters } from "./model.js";
-import { createCanals, makeCanalLayers } from "./canals.js";
+import { createCanals, makeCanalLayers, segDist } from "./canals.js";
+import { drawGlow, GLOW_MS } from "./glow.js";
 
 const KIND = { reservoir: "Reservoir", lake: "Lake", lagoon: "Lagoon", unknown: "Lake, tank or reservoir" };
+const PICK_RPX = 3.2; // the great rivers can be clicked from this hex radius on (css px): on a desktop the whole country
+const reach = () => (globalThis.matchMedia?.("(pointer: coarse)").matches ? 8 : 5); // css px
 const MIN_PX2 = 3.5; // a lake is drawn from this size on screen (css px²): all of them at the closest zoom
 const muted = (s) => `<span class="muted">${s}</span>`;
 export const areaText = (a) => (a >= 10 ? `${int(a)} km²` : a >= 1 ? `${a.toFixed(1)} km²` : `${Math.round(a * 100)} hectares`);
@@ -73,8 +76,8 @@ function damTip(d, stateName) {
 }
 const damSize = (Rpx) => Math.max(12, Math.min(46, Rpx * 0.62)); // css px
 
-/** The static layers. `on()` → bool; `m()` → the model or null. Exported for the art gallery. */
-export function makeWaterLayers(m, on, stateName = () => "", damsOn = () => true) {
+/** The static layers. `on()` → bool; `m()` → the model or null; sail(river) → the card's action for a boat down it, or null. Exported for the art gallery. */
+export function makeWaterLayers(m, on, stateName = () => "", damsOn = () => true, sail = () => null) {
   const visible = () => on() && !!m();
   const sig = () => (m() ? "w1" : "");
   const seen = (b, vp, pad) => b[2] >= vp.x0 - pad && b[0] <= vp.x1 + pad && b[3] >= vp.y0 - pad && b[1] <= vp.y1 + pad;
@@ -118,7 +121,8 @@ export function makeWaterLayers(m, on, stateName = () => "", damsOn = () => true
       const s = Rpx / lakes.R;
       const l = m().lakeAt(x, y, 4 / s);
       if (l && l.area * s * s >= MIN_PX2) return { kind: "lake", data: l };
-      const r = Rpx >= 9 ? m().riverAt(x, y, 4 / s, Rpx) : null;
+      // Farther out only the great rivers can be picked, so that a state is not hard to hit; a finger need not be so exact.
+      const r = (Rpx >= 9 && m().riverAt(x, y, 4 / s, Rpx)) || (Rpx >= PICK_RPX && m().riverAt(x, y, reach() / s, Rpx, true)) || null;
       return r ? { kind: "river", data: r, at: [x, y] } : null;
     },
     tooltip: (it) => (it.kind === "lake" ? lakeTip(it.data, stateName(it.data.state)) : riverTip(it.data, stateName)),
@@ -131,7 +135,8 @@ export function makeWaterLayers(m, on, stateName = () => "", damsOn = () => true
     card: (it) => {
       if (it.at) it.data = m().riverById(it.data.id) || it.data;
       const [x, y] = it.at || [it.data.x, it.data.y];
-      return { id: it.data.id, x, y, district: it.data.district, box: it.data.bbox,
+      const boat = it.kind === "river" && sail(it.data);
+      return { id: it.data.id, x, y, district: it.data.district, box: it.data.bbox, ...(boat && { actions: [boat] }),
         links: it.data.facts ? [{ label: "Wikipedia", url: it.data.facts.url }] : it.data.figures ? [{ label: "Wikipedia", url: it.data.figures.source }] : [] };
     },
     R: 16,
@@ -245,23 +250,41 @@ export function install(app) {
     app.canals = canals;
     sync();
   });
-  const layers = makeWaterLayers(() => model, () => on, (abbr) => w.raw.states.find((s) => s.abbr === abbr)?.name || "", () => damsOn);
+  const layers = makeWaterLayers(() => model, () => on, (abbr) => w.raw.states.find((s) => s.abbr === abbr)?.name || "", () => damsOn, (r) => app.explore?.sail?.action(r));
   layers[0].R = w.grid.R;
+  let shown = null, since = 0; // the river or canal whose card is open, and from when: it shimmers for a moment, then only glows
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
   app.registerOverlay({
     id: "river-course", z: 41, space: "world",
     draw(ctx, cam) {
       const it = app.siteCard?.current?.item;
-      if ((it?.kind !== "river" && it?.kind !== "canal") || !it.data?.parts) return;
-      ctx.lineJoin = ctx.lineCap = "round";
-      for (const [parts, wide] of [[it.data.arm || [], 0.5], [it.data.parts, 1]]) {
-        ctx.beginPath();
-        for (const p of parts) {
-          ctx.moveTo(p[0], p[1]);
-          for (let k = 2; k < p.length; k += 2) ctx.lineTo(p[k], p[k + 1]);
-        }
-        for (const [px, c] of [[8, "rgba(20,14,4,.55)"], [4.5, "#ffcf4d"]]) { ctx.lineWidth = (px * wide) / cam.scale; ctx.strokeStyle = c; ctx.stroke(); }
-      }
+      if ((it?.kind !== "river" && it?.kind !== "canal") || !it.data?.parts) { shown = null; return; }
+      if (shown !== it.data) { shown = it.data; since = performance.now(); }
+      const t = performance.now() - since, moving = t < GLOW_MS && !still.matches;
+      if (it.data.arm) drawGlow(ctx, cam.scale, it.data.arm, { wide: 0.55, t: moving ? t : null });
+      drawGlow(ctx, cam.scale, it.data.parts, { t: moving ? t : null });
+      if (moving) app.requestDraw();
     },
+  });
+  // With the switch off the map still draws its few great rivers (world.json): a click on one opens its card, as with the switch on.
+  const GREAT = new Set(["Ganga", "Yamuna", "Brahmaputra", "Indus", "Sutlej", "Chenab", "Narmada", "Godavari", "Krishna", "Mahanadi"]);
+  app.on("mapclick", (ev) => {
+    const s = app.cam.scale;
+    if (on || app.mode || ev.city || ev.resource || ev.state == null || s * w.grid.R < PICK_RPX) return false;
+    const [x, y] = app.cam.toWorld(ev.x, ev.y);
+    let name = null, best = reach() / s;
+    for (const r of w.raw.rivers) if (GREAT.has(r.name)) for (let k = 2; k < r.pts.length; k += 2) {
+      const d = segDist(x, y, r.pts[k - 2], r.pts[k - 1], r.pts[k], r.pts[k + 1]);
+      if (d < best) { best = d; name = r.name; }
+    }
+    if (!name) return false;
+    load().then(() => { // the card with its pin where the click was, and the map as it stands
+      const data = model?.riverById(`river:${name}`);
+      if (!data) return;
+      app.ui.setMapToggle("waters", true);
+      app.siteCard.show(layers[0], { kind: "river", data, at: [x, y] });
+    });
+    return true;
   });
   for (const l of layers) app.registerStaticLayer(l);
   for (const l of makeCanalLayers(() => canals, () => on, (abbr) => w.raw.states.find((s) => s.abbr === abbr)?.name || "")) {

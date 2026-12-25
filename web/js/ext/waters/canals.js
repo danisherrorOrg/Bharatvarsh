@@ -18,7 +18,8 @@ export const fallMinRpx = (f, k) => (f.wikidata || FAMOUS.test(f.name) ? (k < 12
 const EMOJI_FONT = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
 const muted = (s) => `<span class="muted">${s}</span>`;
 
-function segDist(px, py, ax, ay, bx, by) {
+/** km from a point to a line from a to b. */
+export function segDist(px, py, ax, ay, bx, by) {
   const dx = bx - ax, dy = by - ay, q = dx * dx + dy * dy;
   const t = q === 0 ? 0 : Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / q));
   return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));

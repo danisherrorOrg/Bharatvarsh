@@ -8,7 +8,7 @@
 //   wikidata        its Wikidata item (Q…); wikipedia: true when the English Wikipedia has an article on it
 //   ring            its ring or line on the map (app/regionCards.js draws it): no pin then
 //   list            [{label, run()}]: its members, as buttons (a pilgrimage circuit); more: how many are left out
-//   links           [{label, url}]; actions [{label, icon, run()}]; city: the id of a census city it stands for
+//   links           [{label, url}]; actions [{label, icon, run(), main: true for the one under the name}]; city: the id of a census city it stands for
 // The text is the layer's own tooltip.
 import { esc } from "../format.js";
 import { placeFacts } from "../app/placeFacts.js";
@@ -118,11 +118,14 @@ export function initSiteCard(app, { visibleArea, flyTo, openDistrict, near, maps
     if (place) actions.push({ label: place.label.replace(/ District district$/, " District"), icon: "hills", run: place.open });
     // The tooltip's hint to click says nothing once the card is open.
     const text = html.replace(/<br>\s*<span class="muted">Click [^<]*<\/span>/g, "");
+    // The main thing to do here stands right under the name, where a phone shows it without scrolling.
+    const act = (a) => `<button type="button" class="btn sc-btn${a.main ? " st-main" : ""}" data-a="${actions.indexOf(a)}">${icon(a.icon, "•", { size: 14 })}${esc(a.label)}</button>`;
+    const main = actions.filter((a) => a.main).map(act).join("");
     if (!open) restore = document.activeElement;
     open = { layer: layer.id, item, info, name: "", labelW: 0, src: layer };
     el.innerHTML = `<div class="cp-bar"><span class="cp-bar-name" aria-hidden="true"></span><button type="button" class="icon-btn sc-close" aria-label="${matchMedia("(pointer: coarse)").matches ? "Close the card" : "Close the card (Esc)"}">${icon("close", "✕", { size: 12 })}</button></div>
-      <div class="sc-text">${text}</div>${info.list?.length ? `<div class="here sc-list">${info.list.map((m, k) => `<button type="button" class="chip" data-m="${k}">${esc(m.label)}</button>`).join("")}${info.more ? ` <span class="muted">${pick(`and ${info.more} more on the map`, `और ${info.more} नक्शे पर`)}</span>` : ""}</div>` : ""}
-      <div class="sc-row">${actions.map((a, k) => `<button type="button" class="btn sc-btn" data-a="${k}">${icon(a.icon, "•", { size: 14 })}${esc(a.label)}</button>`).join("")}
+      <div class="sc-text">${main ? text.replace("<br>", () => `<div class="sc-row sc-main">${main}</div>`) : text}</div>${info.list?.length ? `<div class="here sc-list">${info.list.map((m, k) => `<button type="button" class="chip" data-m="${k}">${esc(m.label)}</button>`).join("")}${info.more ? ` <span class="muted">${pick(`and ${info.more} more on the map`, `और ${info.more} नक्शे पर`)}</span>` : ""}</div>` : ""}
+      <div class="sc-row">${actions.filter((a) => !a.main).map(act).join("")}
         ${links.map(link).join("")}</div><div class="sc-near" hidden></div><div class="sc-facts" hidden></div>`;
     el.querySelectorAll("[data-a]").forEach((b) => (b.onclick = () => actions[+b.dataset.a].run(b)));
     el.querySelectorAll("[data-m]").forEach((b) => (b.onclick = () => info.list[+b.dataset.m].run()));
@@ -152,7 +155,7 @@ export function initSiteCard(app, { visibleArea, flyTo, openDistrict, near, maps
     const at = (px, py) => (f ? [(px - f.x1) * f.s1 + cam.w / 2, (py - f.y1) * f.s1 + cam.h / 2] : cam.toScreen(px, py));
     const box = app.isMobile() && (f || info.ring) && info.box, [bx0, by0] = box ? at(box[0], box[1]) : [], [bx1, by1] = box ? at(box[2], box[3]) : [];
     if (box && (bx0 < a.x0 || by0 < a.y0 || bx1 > a.x1 || by1 > a.y1)) app.fitBounds(...grown(box), { maxScale: 5 });
-    else if (!info.ring && (under || sx < a.x0 + 20 || sx > a.x1 - 20 || sy < a.y0 + 20 || sy > a.y1 - 20)) flyTo(info.x, info.y, f?.s1);
+    else if (!info.ring && (under || sx < a.x0 + 20 || sx > a.x1 - 20 || sy < a.y0 + 20 || sy > a.y1 - 20)) flyTo(info.x, info.y, f?.s1 ?? (info.box ? cam.scale : undefined)); // a river or a lake is not zoomed into
     app.hash.update();
     app.requestDraw();
     return true;

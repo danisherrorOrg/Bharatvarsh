@@ -142,6 +142,7 @@ kbd {
 .sc-src { font-size: 12px; color: inherit; opacity: .8; }
 .sc-close { position: absolute; top: 10px; right: 10px; }
 .sc-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.sc-row.sc-main { margin: 6px 0 8px; }
 .sc-btn { text-decoration: none; font-size: 12.5px; }
 
 /* first-visit card (app/welcome.js): over the empty west of the map, so India stays in view */

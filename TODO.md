@@ -1524,6 +1524,23 @@ Asked for 2026-12-25: go on, mend other things, and make the tour and the use of
 
 ---
 
+## Phase 22: Boat journeys down the rivers
+
+Asked for 2026-12-25: click a river, it glows, a boat follows its path, and the cities it passes light up or show their card.
+
+- [x] The river whose card is open glows, with light that runs downstream for a moment (`ext/waters/glow.js`). The great rivers can be clicked from
+      farther out, by a finger less exactly, and also while the switch "Water bodies" is off.
+- [x] "Sail this river" on the card, and "Sail down a river" in Explore (`explore/sail.js`, address `#sail=Ganga`): the boat, Play and Pause, Next
+      and Back, twice as fast, a slider. It waits when the map is touched; with reduced motion it does not set out by itself.
+- [x] The course (`ext/waters/course.js`): the pieces of a river joined where they are no more than 60 km apart, cut to the part in India. The Ganga
+      goes on by the Hooghly to the sea. Stops: cities within 5 to 14 km by their size, and bigger towns where no city is near.
+- [ ] A real phone, and a Hindi reader's check of the new texts.
+- [ ] Facts for the towns on the way: only the cities have one.
+
+**Done when:** the check on a phone and by a reader are done.
+
+---
+
 ## Milestones at a glance
 
 1. **Map only** (Phases 1–3): terrain, states, districts and rivers for India. *Estimate: 2–4 days.*
