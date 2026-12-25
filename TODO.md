@@ -1541,6 +1541,15 @@ Asked for 2026-12-25: click a river, it glows, a boat follows its path, and the 
 
 ---
 
+## Phase 23: Shown on other sites
+
+Asked for 2026-12-25, after https://github.com/danisherrorOrg/Bharatvarsh/issues/7.
+
+- [x] EarthCiv (https://earthciv.org), a world map that lists maps in the style of usaciv, may open Bharatvarsh inside its own page. The security
+      headers of 2026-12-23 had stopped that. The sites that may do so are `MAY_EMBED` in `pipeline/site_headers.py`; all others are still refused.
+
+---
+
 ## Milestones at a glance
 
 1. **Map only** (Phases 1–3): terrain, states, districts and rivers for India. *Estimate: 2–4 days.*
