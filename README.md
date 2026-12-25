@@ -176,13 +176,22 @@ publishers serve only as PDF, or that block scripts, are transcribed in `data/ma
 
 ## How to use the illustrated city maps
 
+On a computer ([video, MP4](docs/videos/city-maps-computer.mp4)):
+
+![Video: opening the city maps on a computer, choosing Srinagar, moving, zooming, reading about a place and the city](docs/videos/city-maps-computer.gif)
+
+On a phone ([video, MP4](docs/videos/city-maps-phone.mp4)):
+
+![Video: the same on a phone, with taps, a drag, a two-finger zoom and the list at the bottom](docs/videos/city-maps-phone.gif)
+
 1. **Open one.** On the live site, https://bharatvarsh-seven.vercel.app, choose Explore → Illustrated city maps. Or type "city map" in the
    search box, or click a city on the map and press "Illustrated map".
 2. **Choose a city.** Press the city's name at the top (key `/`), type a city or a state, in English or Hindi, and press Enter. There are 469 cities.
 3. **Move about.** Drag to move. Zoom with the wheel, with two fingers, or with `+` and `−`. The arrow keys move the map too, and `H` shows all of it.
+   On a phone there are no `+` and `−` buttons: use two fingers, and the square button to see all of it.
 4. **Read about a place.** Press a number on the picture or a name in the list. The card has the name in both languages, a fact where we have
    a checked one, and the page it comes from. `‹` and `›` go to the previous and the next place.
-5. **Read about the city.** Below the list of places are a fact about the city, with its source, and its figures.
+5. **Read about the city.** On a phone, first tap the bar at the bottom to open the list. Below the list of places are a fact about the city, with its source, and its figures.
 6. **Keep it.** The save button makes a picture of the whole map with the list of its places.
 7. **Share it.** The address names the city and the place: `#citymap=jodhpur`, `#citymap=jodhpur.clock-tower`.
 8. **Close it** with ✕ or `Esc`.

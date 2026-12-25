@@ -172,6 +172,17 @@
     "wiki": "https://en.wikipedia.org/wiki/Visvesvaraya_Industrial_and_Technological_Museum",
     "fact_en": "A science museum in memory of the engineer Sir M. Visvesvaraya.",
     "fact_hi": "इंजीनियर सर एम. विश्वेश्वरैया की याद में बना विज्ञान संग्रहालय।"
+   },
+   {
+    "en": "M. Chinnaswamy Stadium",
+    "hi": "एम. चिन्नास्वामी स्टेडियम",
+    "kind": "stadium",
+    "lat": 12.97882,
+    "lon": 77.59959,
+    "item": "Q1861907",
+    "wiki": "https://en.wikipedia.org/wiki/M._Chinnaswamy_Stadium",
+    "fact_en": "The city's cricket ground, run by the Karnataka State Cricket Association; building began in 1970.",
+    "fact_hi": "शहर का क्रिकेट मैदान, जिसे कर्नाटक राज्य क्रिकेट संघ चलाता है; इसका निर्माण 1970 में शुरू हुआ।"
    }
   ]
  },
@@ -289,8 +300,26 @@
     "wiki": "https://en.wikipedia.org/wiki/Sabarmati_Riverfront",
     "fact_en": "A long public walk on the Sabarmati. Its construction began in 2005.",
     "fact_hi": "साबरमती के किनारे लोगों के टहलने की लंबी जगह। इसका निर्माण 2005 में शुरू हुआ।"
+   },
+   {
+    "en": "Hutheesing Jain Temple",
+    "hi": "हठीसिंह जैन मंदिर",
+    "kind": "jain",
+    "lat": 23.0411,
+    "lon": 72.58938,
+    "item": "Q2776493",
+    "wiki": "https://en.wikipedia.org/wiki/Hutheesing_Jain_Temple",
+    "fact_en": "Built in 1848 by the Hutheesing family and dedicated to Dharmanatha, the 15th Jain Tirthankara.",
+    "fact_hi": "1848 में हठीसिंह परिवार का बनवाया मंदिर, जो 15वें जैन तीर्थंकर धर्मनाथ को समर्पित है।"
    }
-  ]
+  ],
+  "frame": {
+   "lat": 23.02406,
+   "lon": 72.58006,
+   "w": 4600,
+   "h": 4600,
+   "house": 50
+  }
  },
  "pune": {
   "fix": {
@@ -381,6 +410,17 @@
     "wiki": "https://en.wikipedia.org/wiki/Sarasbaug",
     "fact_en": "A park of 25 acres, where there was once a small lake.",
     "fact_hi": "25 एकड़ का बाग़, जहाँ पहले एक छोटी झील थी।"
+   },
+   {
+    "en": "Vishrambaug Wada",
+    "hi": "विश्रामबाग वाड़ा",
+    "kind": "palace",
+    "lat": 18.51383,
+    "lon": 73.85336,
+    "item": "Q7936017",
+    "wiki": "https://en.wikipedia.org/wiki/Vishrambaug_Wada",
+    "fact_en": "A mansion built in 1807 for Baji Rao II, the last Peshwa, known for its carved wooden balcony.",
+    "fact_hi": "1807 में अंतिम पेशवा बाजीराव द्वितीय के लिए बनी हवेली, जो नक़्क़ाशीदार लकड़ी की बालकनी के लिए जानी जाती है।"
    }
   ]
  },
@@ -430,7 +470,38 @@
     "year": 1995,
     "how": "founded"
    }
-  }
+  },
+  "frame": {
+   "lat": 26.46764,
+   "lon": 80.32698,
+   "w": 5000,
+   "h": 4000,
+   "house": 50
+  },
+  "add": [
+   {
+    "en": "Green Park Stadium",
+    "hi": "ग्रीन पार्क स्टेडियम",
+    "kind": "stadium",
+    "lat": 26.4821,
+    "lon": 80.34777,
+    "item": "Q5602959",
+    "wiki": "https://en.wikipedia.org/wiki/Green_Park_Stadium",
+    "fact_en": "An international cricket ground beside the Ganga, with room for about 32,000 people.",
+    "fact_hi": "गंगा के पास अंतरराष्ट्रीय क्रिकेट मैदान, जहाँ लगभग 32,000 लोग बैठ सकते हैं।"
+   },
+   {
+    "en": "Moti Jheel",
+    "hi": "मोती झील",
+    "kind": "lake",
+    "lat": 26.47911,
+    "lon": 80.31789,
+    "item": "osm:kanpur:Moti Jheel",
+    "wiki": null,
+    "fact_en": null,
+    "fact_hi": null
+   }
+  ]
  },
  "nagpur": {
   "fix": {
@@ -641,8 +712,26 @@
     "wiki": "https://en.wikipedia.org/wiki/Gandhi_Sangrahalaya,_Patna",
     "fact_en": "A museum about Mahatma Gandhi's life and his work in Bihar.",
     "fact_hi": "महात्मा गांधी के जीवन और बिहार में उनके काम का संग्रहालय।"
+   },
+   {
+    "en": "Gandhi Maidan",
+    "hi": "गांधी मैदान",
+    "kind": "park",
+    "lat": 25.61735,
+    "lon": 85.14515,
+    "item": "Q5520700",
+    "wiki": "https://en.wikipedia.org/wiki/Gandhi_Maidan",
+    "fact_en": "A historic ground near the Ganga where many meetings of the freedom movement were held.",
+    "fact_hi": "गंगा के पास का ऐतिहासिक मैदान, जहाँ आज़ादी के आंदोलन की कई सभाएँ हुईं।"
    }
-  ]
+  ],
+  "frame": {
+   "lat": 25.60932,
+   "lon": 85.1259,
+   "w": 4600,
+   "h": 4000,
+   "house": 50
+  }
  },
  "kozhikode": {
   "drop": [
@@ -886,6 +975,17 @@
     "wiki": "https://en.wikipedia.org/wiki/Kirti_Mandir,_Vadodara",
     "fact_en": "The memorial of the Gaekwad rulers, built by Sayajirao Gaekwad III.",
     "fact_hi": "गायकवाड़ राजाओं का स्मारक, जिसे सयाजीराव गायकवाड़ तृतीय ने बनवाया।"
+   },
+   {
+    "en": "Nyay Mandir",
+    "hi": "न्याय मंदिर",
+    "kind": "civic",
+    "lat": 22.29955,
+    "lon": 73.20595,
+    "item": "Q7070955",
+    "wiki": "https://en.wikipedia.org/wiki/Nyay_Mandir",
+    "fact_en": "Its name means \"temple of justice\". Opened in 1896, it long served as the city's court.",
+    "fact_hi": "नाम का अर्थ है न्याय का मंदिर। 1896 में खुली यह इमारत लंबे समय तक शहर की अदालत रही।"
    }
   ]
  },
@@ -1174,7 +1274,20 @@
     "year": 1969,
     "how": "founded"
    }
-  }
+  },
+  "add": [
+   {
+    "en": "Ram Kund",
+    "hi": "राम कुंड",
+    "kind": "lake",
+    "lat": 20.0078,
+    "lon": 73.79119,
+    "item": "osm:nashik:Ram Kund",
+    "wiki": null,
+    "fact_en": null,
+    "fact_hi": null
+   }
+  ]
  },
  "vijayawada": {
   "drop": [
@@ -1402,11 +1515,15 @@
     "year": 2009,
     "how": "founded"
    }
-  }
+  },
+  "drop": [
+   "madan-mahal-fort"
+  ]
  },
  "srinagar": {
   "drop": [
-   "ghanta-ghar"
+   "ghanta-ghar",
+   "salim-ali-national-park"
   ],
   "fix": {
    "salim-ali-national-park": {
@@ -1469,8 +1586,37 @@
     "wiki": "https://en.wikipedia.org/wiki/Lal_Chowk",
     "fact_en": "The main square of Srinagar. Its name, Red Square, was inspired by the Russian Revolution.",
     "fact_hi": "श्रीनगर का मुख्य चौक। इसका नाम रूसी क्रांति से प्रेरित है।"
+   },
+   {
+    "en": "Jamia Masjid",
+    "hi": "जामिया मस्जिद",
+    "kind": "mosque",
+    "lat": 34.09846,
+    "lon": 74.80966,
+    "item": "Q2031965",
+    "wiki": "https://en.wikipedia.org/wiki/Jamia_Masjid,_Srinagar",
+    "fact_en": "The great Friday mosque of the old city, ordered by Sultan Sikandar in 1394 and finished in 1402.",
+    "fact_hi": "पुराने शहर की बड़ी जामा मस्जिद, जिसे सुल्तान सिकंदर ने 1394 में शुरू कराया और जो 1402 में पूरी हुई।"
+   },
+   {
+    "en": "Hari Parbat Fort",
+    "hi": "हरि पर्वत किला",
+    "kind": "fort",
+    "lat": 34.10582,
+    "lon": 74.81623,
+    "item": "Q52152668",
+    "wiki": "https://en.wikipedia.org/wiki/Hari_Parbat",
+    "fact_en": "The present fort on this hill dates from 1808; Akbar had an outer wall built here in 1590.",
+    "fact_hi": "इस पहाड़ी का मौजूदा किला 1808 का है; अकबर ने 1590 में यहाँ बाहरी दीवार बनवाई थी।"
    }
-  ]
+  ],
+  "frame": {
+   "lat": 34.08655,
+   "lon": 74.82261,
+   "w": 4600,
+   "h": 5200,
+   "house": 50
+  }
  },
  "asansol": {
   "drop": [
@@ -1578,8 +1724,37 @@
     "wiki": "https://en.wikipedia.org/wiki/Prayag_Sangeet_Samiti",
     "fact_en": "A school of Hindustani music, set up in 1926.",
     "fact_hi": "हिंदुस्तानी संगीत की संस्था, जो 1926 में बनी।"
+   },
+   {
+    "en": "Anand Bhavan",
+    "hi": "आनंद भवन",
+    "kind": "museum",
+    "lat": 25.45942,
+    "lon": 81.86004,
+    "item": "Q4751243",
+    "wiki": "https://en.wikipedia.org/wiki/Anand_Bhavan",
+    "fact_en": "The home of the Nehru family, given to the nation in 1970 and now a museum.",
+    "fact_hi": "नेहरू परिवार का घर, जो 1970 में राष्ट्र को दिया गया और अब संग्रहालय है।"
+   },
+   {
+    "en": "Chandra Shekhar Azad Park",
+    "hi": "चंद्रशेखर आज़ाद पार्क",
+    "kind": "park",
+    "lat": 25.45354,
+    "lon": 81.84788,
+    "item": "osm:prayagraj:Chandra Shekhar Azad Park",
+    "wiki": "https://en.wikipedia.org/wiki/Chandra_Shekhar_Azad_Park",
+    "fact_en": "The biggest park in the city, laid out in 1870. The revolutionary Chandra Shekhar Azad died here in 1931.",
+    "fact_hi": "शहर का सबसे बड़ा पार्क, जो 1870 में बना। क्रांतिकारी चंद्रशेखर आज़ाद 1931 में यहीं शहीद हुए।"
    }
-  ]
+  ],
+  "frame": {
+   "lat": 25.44496,
+   "lon": 81.84081,
+   "w": 4600,
+   "h": 4000,
+   "house": 50
+  }
  },
  "dhanbad": {
   "drop": [
@@ -1883,7 +2058,10 @@
    "jama-masjid": {
     "wiki": "https://en.wikipedia.org/wiki/Jama_Mosque,_Bhilai"
    }
-  }
+  },
+  "drop": [
+   "bhilai-institute-of-technology"
+  ]
  },
  "tiruchirappalli": {
   "drop": [
@@ -2274,6 +2452,26 @@
   },
   "drop": [
    "bilaali-masjid"
+  ],
+  "frame": {
+   "lat": 27.89408,
+   "lon": 78.07419,
+   "w": 3900,
+   "h": 3400,
+   "house": 42
+  },
+  "add": [
+   {
+    "en": "Aligarh Muslim University",
+    "hi": "अलीगढ़ मुस्लिम विश्वविद्यालय",
+    "kind": "college",
+    "lat": 27.90637,
+    "lon": 78.07341,
+    "item": "Q196544",
+    "wiki": "https://en.wikipedia.org/wiki/Aligarh_Muslim_University",
+    "fact_en": "It grew out of the college that Sir Syed Ahmad Khan set up in 1875 and became a university in 1920.",
+    "fact_hi": "यह सर सैयद अहमद ख़ाँ के 1875 में खोले गए कॉलेज से बना और 1920 में विश्वविद्यालय हुआ।"
+   }
   ]
  },
  "gurugram": {
@@ -2521,7 +2719,20 @@
     "year": 1899,
     "how": "opened"
    }
-  }
+  },
+  "add": [
+   {
+    "en": "Clock Tower",
+    "hi": "घंटाघर",
+    "kind": "clocktower",
+    "lat": 30.32432,
+    "lon": 78.04187,
+    "item": "osm:dehradun:Clock Tower",
+    "wiki": "https://en.wikipedia.org/wiki/Dehradun",
+    "fact_en": "One of the old landmarks still standing in the city.",
+    "fact_hi": "शहर के उन पुराने स्थलों में से एक जो आज भी खड़े हैं।"
+   }
+  ]
  },
  "siliguri": {
   "fix": {
@@ -2580,6 +2791,9 @@
     "fact_en": "Founded in 1923, it prints Hindu religious books in very large numbers.",
     "fact_hi": "1923 में बना यह प्रेस बहुत बड़ी संख्या में हिंदू धर्म की किताबें छापता है।"
    }
+  ],
+  "drop": [
+   "gorakhpur-zoo"
   ]
  },
  "guntur": {
@@ -2637,14 +2851,45 @@
     "year": null,
     "how": null
    }
-  }
+  },
+  "frame": {
+   "lat": 20.46906,
+   "lon": 85.88393,
+   "w": 4600,
+   "h": 4400,
+   "house": 42
+  },
+  "add": [
+   {
+    "en": "Barabati Fort",
+    "hi": "बाराबती किला",
+    "kind": "fort",
+    "lat": 20.48537,
+    "lon": 85.86496,
+    "item": "Q3635691",
+    "wiki": "https://en.wikipedia.org/wiki/Barabati_Fort",
+    "fact_en": "A ruined medieval fort. Its moat, its gate and the earthen mound of a nine-storey palace remain.",
+    "fact_hi": "मध्यकालीन किले के खंडहर। इसकी खाई, द्वार और नौ मंज़िला महल का मिट्टी का टीला बचा है।"
+   },
+   {
+    "en": "Barabati Stadium",
+    "hi": "बाराबती स्टेडियम",
+    "kind": "stadium",
+    "lat": 20.48094,
+    "lon": 85.86857,
+    "item": "Q4858084",
+    "wiki": "https://en.wikipedia.org/wiki/Barabati_Stadium",
+    "fact_en": "The home ground of the Odisha cricket team, also used for football and hockey.",
+    "fact_hi": "ओडिशा क्रिकेट टीम का घरेलू मैदान, जहाँ फ़ुटबॉल और हॉकी भी होते हैं।"
+   }
+  ]
  },
  "jammu": {
   "frame": {
-   "lat": 32.71766,
+   "lat": 32.72218,
    "lon": 74.86236,
    "w": 3900,
-   "h": 3800,
+   "h": 4600,
    "house": 42
   },
   "drop": [
@@ -2685,6 +2930,17 @@
     "wiki": "https://en.wikipedia.org/wiki/Raghunath_Temple",
     "fact_en": "Maharaja Gulab Singh began it in 1835, and his son Ranbir Singh completed it in 1860.",
     "fact_hi": "महाराजा गुलाब सिंह ने इसे 1835 में शुरू किया और उनके बेटे रणबीर सिंह ने 1860 में पूरा किया।"
+   },
+   {
+    "en": "Mubarak Mandi Palace",
+    "hi": "मुबारक मंडी महल",
+    "kind": "palace",
+    "lat": 32.7389,
+    "lon": 74.8742,
+    "item": "Q6930853",
+    "wiki": "https://en.wikipedia.org/wiki/Mubarak_Mandi_Palace",
+    "fact_en": "The palace complex of the Dogra rulers, begun in 1824 above the Tawi river; it was their main seat until 1925.",
+    "fact_hi": "डोगरा शासकों का महल परिसर, जो 1824 से तवी नदी के ऊपर बनना शुरू हुआ और 1925 तक उनका मुख्य निवास रहा।"
    }
   ]
  },
@@ -2710,7 +2966,20 @@
     "year": null,
     "how": null
    }
-  }
+  },
+  "add": [
+   {
+    "en": "Ambadevi Temple",
+    "hi": "अंबादेवी मंदिर",
+    "kind": "temple",
+    "lat": 20.92722,
+    "lon": 77.74884,
+    "item": "osm:amravati:Ambadevi Temple",
+    "wiki": "https://en.wikipedia.org/wiki/Amravati",
+    "fact_en": "A historic temple; Amravati is said to have taken its name from it.",
+    "fact_hi": "ऐतिहासिक मंदिर; माना जाता है कि अमरावती का नाम इसी से पड़ा।"
+   }
+  ]
  },
  "bikaner": {
   "fix": {
@@ -2870,7 +3139,20 @@
     "year": 1885,
     "how": "opened"
    }
-  }
+  },
+  "add": [
+   {
+    "en": "Takhteshwar Temple",
+    "hi": "तख्तेश्वर मंदिर",
+    "kind": "temple",
+    "lat": 21.7658,
+    "lon": 72.14579,
+    "item": "osm:bhavnagar:Takhteshwar Temple",
+    "wiki": "https://en.wikipedia.org/wiki/Bhavnagar",
+    "fact_en": "Built in 1893 on a hill, with a wide view over Bhavnagar.",
+    "fact_hi": "1893 में एक पहाड़ी पर बना मंदिर, जहाँ से पूरा भावनगर दिखता है।"
+   }
+  ]
  },
  "firozabad": {
   "fix": {
@@ -3001,8 +3283,37 @@
     "wiki": "https://en.wikipedia.org/wiki/Bhavani_Mandap",
     "fact_en": "The old court of the kings of Kolhapur, beside the Mahalakshmi Temple.",
     "fact_hi": "कोल्हापुर के राजाओं का पुराना दरबार, जो महालक्ष्मी मंदिर के पास है।"
+   },
+   {
+    "en": "New Palace",
+    "hi": "न्यू पैलेस",
+    "kind": "palace",
+    "lat": 16.71937,
+    "lon": 74.23169,
+    "item": "Q7503478",
+    "wiki": "https://en.wikipedia.org/wiki/New_Palace,_Kolhapur",
+    "fact_en": "Built between 1877 and 1884 in black polished stone, with a clock tower in the middle.",
+    "fact_hi": "1877 से 1884 के बीच पॉलिश किए काले पत्थर से बना महल, जिसके बीच में घड़ी वाली मीनार है।"
+   },
+   {
+    "en": "Rankala Lake",
+    "hi": "रंकाला झील",
+    "kind": "lake",
+    "lat": 16.6888,
+    "lon": 74.21163,
+    "item": "Q7293225",
+    "wiki": "https://en.wikipedia.org/wiki/Rankala_Lake",
+    "fact_en": "A large freshwater lake, said to fill what was once a stone quarry.",
+    "fact_hi": "मीठे पानी की बड़ी झील; कहते हैं कि यहाँ पहले पत्थर की खदान थी।"
    }
-  ]
+  ],
+  "frame": {
+   "lat": 16.70307,
+   "lon": 74.23019,
+   "w": 4600,
+   "h": 4400,
+   "house": 42
+  }
  },
  "nellore": {
   "fix": {
@@ -3022,7 +3333,27 @@
     "year": null,
     "how": null
    }
-  }
+  },
+  "frame": {
+   "lat": 14.45349,
+   "lon": 79.98684,
+   "w": 3900,
+   "h": 3400,
+   "house": 42
+  },
+  "add": [
+   {
+    "en": "Ranganatha Temple",
+    "hi": "रंगनाथ मंदिर",
+    "kind": "gopuram",
+    "lat": 14.46578,
+    "lon": 79.98511,
+    "item": "osm:nellore:Ranganatha Temple",
+    "wiki": null,
+    "fact_en": null,
+    "fact_hi": null
+   }
+  ]
  },
  "rourkela": {
   "drop": [
@@ -3197,7 +3528,31 @@
    "mahakaleshwar-jyotirlinga": {
     "wiki": "https://en.wikipedia.org/wiki/Mahakaleshwar_Jyotirlinga"
    }
-  }
+  },
+  "add": [
+   {
+    "en": "Harsiddhi Temple",
+    "hi": "हरसिद्धि मंदिर",
+    "kind": "temple",
+    "lat": 23.18463,
+    "lon": 75.76496,
+    "item": "osm:ujjain:Harsiddhi Temple",
+    "wiki": null,
+    "fact_en": null,
+    "fact_hi": null
+   },
+   {
+    "en": "Ram Ghat",
+    "hi": "राम घाट",
+    "kind": "monument",
+    "lat": 23.18648,
+    "lon": 75.76406,
+    "item": "osm:ujjain:Ram Ghat",
+    "wiki": null,
+    "fact_en": null,
+    "fact_hi": null
+   }
+  ]
  },
  "sangli": {
   "fix": {
@@ -3393,6 +3748,17 @@
     "wiki": "https://en.wikipedia.org/wiki/Mangla_Gauri_Temple",
     "fact_en": "A temple of the goddess Gauri. The present building dates from the 15th century.",
     "fact_hi": "देवी गौरी का मंदिर। आज की इमारत 15वीं सदी की है।"
+   },
+   {
+    "en": "Vishnupad Temple",
+    "hi": "विष्णुपद मंदिर",
+    "kind": "temple",
+    "lat": 24.77732,
+    "lon": 85.00933,
+    "item": "Q7935996",
+    "wiki": "https://en.wikipedia.org/wiki/Vishnupad_Temple,_Gaya",
+    "fact_en": "The temple stands over a footprint in stone worshipped as that of Vishnu. Ahilyabai Holkar of Indore had it rebuilt in 1787.",
+    "fact_hi": "यह मंदिर पत्थर पर बने उस पदचिह्न पर खड़ा है जिसे विष्णु का मानकर पूजा जाता है। इंदौर की अहिल्याबाई होलकर ने 1787 में इसे फिर से बनवाया।"
    }
   ]
  },
@@ -3429,7 +3795,20 @@
     "year": 1962,
     "how": "founded"
    }
-  }
+  },
+  "add": [
+   {
+    "en": "Govindaraja Temple",
+    "hi": "गोविंदराज मंदिर",
+    "kind": "gopuram",
+    "lat": 13.6298,
+    "lon": 79.4197,
+    "item": "Q24945876",
+    "wiki": "https://en.wikipedia.org/wiki/Govindaraja_Temple,_Tirupati",
+    "fact_en": "A large Vishnu temple in the heart of the city, consecrated in 1130 by Ramanuja; the town grew up around it.",
+    "fact_hi": "शहर के बीच बना विशाल विष्णु मंदिर, जिसकी प्रतिष्ठा 1130 में रामानुज ने की; शहर इसी के चारों ओर बसा।"
+   }
+  ]
  },
  "jalgaon": {
   "drop": [
@@ -3475,7 +3854,20 @@
     "year": null,
     "how": null
    }
-  }
+  },
+  "add": [
+   {
+    "en": "Vishram Ghat",
+    "hi": "विश्राम घाट",
+    "kind": "monument",
+    "lat": 27.50476,
+    "lon": 77.68636,
+    "item": "Q7936013",
+    "wiki": "https://en.wikipedia.org/wiki/Vishram_Ghat",
+    "fact_en": "A bathing place on the Yamuna. By tradition Krishna rested here after killing Kamsa, and the name means \"ghat of rest\".",
+    "fact_hi": "यमुना पर स्नान का घाट। मान्यता है कि कंस को मारने के बाद कृष्ण ने यहाँ विश्राम किया था, इसी से यह नाम पड़ा।"
+   }
+  ]
  },
  "cherthala": {
   "drop": [
@@ -3583,8 +3975,11 @@
     "kind": "park"
    },
    "kakinada-port-railway-station": {
-    "year": 2011,
-    "how": "opened"
+    "lat": 16.9558,
+    "lon": 82.2405,
+    "year": null,
+    "fact_en": "The present station opened in 2011; the first one here dates from 1882.",
+    "fact_hi": "आज का स्टेशन 2011 में खुला; यहाँ का पहला स्टेशन 1882 का है।"
    }
   }
  },
@@ -3614,7 +4009,8 @@
  },
  "kayamkulam": {
   "drop": [
-   "chetana"
+   "chetana",
+   "kayamkulam-lake"
   ],
   "fix": {
    "sree-vitoba-devasthan": {
@@ -3691,6 +4087,17 @@
     "wiki": "https://en.wikipedia.org/wiki/Lok_Bhavan,_Imphal",
     "fact_en": "The house of Manipur's governor. The present building was completed in 1898.",
     "fact_hi": "मणिपुर के राज्यपाल का निवास। आज की इमारत 1898 में पूरी हुई।"
+   },
+   {
+    "en": "Manipur State Museum",
+    "hi": "मणिपुर राज्य संग्रहालय",
+    "kind": "museum",
+    "lat": 24.80521,
+    "lon": 93.93711,
+    "item": "Q110501212",
+    "wiki": "https://en.wikipedia.org/wiki/Manipur_State_Museum",
+    "fact_en": "It shows the art, history and natural history of Manipur.",
+    "fact_hi": "यहाँ मणिपुर की कला, इतिहास और प्रकृति की चीज़ें रखी हैं।"
    }
   ]
  },
@@ -3851,7 +4258,27 @@
     "year": 1969,
     "how": "founded"
    }
-  }
+  },
+  "frame": {
+   "lat": 18.39696,
+   "lon": 76.56883,
+   "w": 3900,
+   "h": 3400,
+   "house": 42
+  },
+  "add": [
+   {
+    "en": "Ganj Golai",
+    "hi": "गंज गोलाई",
+    "kind": "market",
+    "lat": 18.39948,
+    "lon": 76.58434,
+    "item": "osm:latur:Ganj Golai",
+    "wiki": null,
+    "fact_en": null,
+    "fact_hi": null
+   }
+  ]
  },
  "ahilyanagar": {
   "fix": {
@@ -4160,6 +4587,40 @@
     "year": 2012,
     "how": "founded"
    }
+  },
+  "add": [
+   {
+    "en": "City Palace",
+    "hi": "सिटी पैलेस",
+    "kind": "palace",
+    "lat": 27.56984,
+    "lon": 76.5942,
+    "item": "osm:alwar:City Palace",
+    "wiki": "https://en.wikipedia.org/wiki/Alwar",
+    "fact_en": "Also called Vinay Vilas Mahal, built in 1793 by Raja Bakhtawar Singh.",
+    "fact_hi": "इसे विनय विलास महल भी कहते हैं; इसे 1793 में राजा बख्तावर सिंह ने बनवाया।"
+   },
+   {
+    "en": "Bala Quila (Alwar Fort)",
+    "hi": "बाला क़िला (अलवर किला)",
+    "kind": "fort",
+    "lat": 27.57444,
+    "lon": 76.58778,
+    "item": "osm:alwar:Bala Quila",
+    "wiki": "https://en.wikipedia.org/wiki/Bala_Quila",
+    "fact_en": "A hill fort about 5 km long, rebuilt in 1521 by Hasan Khan Mewati. It looks down on the city from 340 metres above it.",
+    "fact_hi": "पहाड़ी पर लगभग 5 किमी लंबा किला, जिसे 1521 में हसन ख़ाँ मेवाती ने फिर से बनवाया। यह शहर से 340 मीटर ऊपर है।"
+   }
+  ],
+  "drop": [
+   "alwar-fort"
+  ],
+  "frame": {
+   "lat": 27.57001,
+   "lon": 76.60653,
+   "w": 4400,
+   "h": 3400,
+   "house": 42
   }
  },
  "anantapur": {
@@ -4206,7 +4667,38 @@
    "andu-masjid": {
     "wiki": "https://en.wikipedia.org/wiki/Andu_Masjid"
    }
-  }
+  },
+  "frame": {
+   "lat": 16.8243,
+   "lon": 75.72072,
+   "w": 4600,
+   "h": 3400,
+   "house": 42
+  },
+  "add": [
+   {
+    "en": "Ibrahim Rauza",
+    "hi": "इब्राहिम रौज़ा",
+    "kind": "tomb",
+    "lat": 16.82696,
+    "lon": 75.70235,
+    "item": "Q66363313",
+    "wiki": "https://en.wikipedia.org/wiki/Ibrahim_Rauza",
+    "fact_en": "The tomb of Sultan Ibrahim Adil Shah II and a mosque facing it, built in 1626-27.",
+    "fact_hi": "सुल्तान इब्राहिम आदिल शाह द्वितीय का मक़बरा और उसके सामने की मस्जिद, जो 1626-27 में बने।"
+   },
+   {
+    "en": "Malik-e-Maidan",
+    "hi": "मलिक-ए-मैदान",
+    "kind": "monument",
+    "lat": 16.83176,
+    "lon": 75.70891,
+    "item": "Q106201258",
+    "wiki": "https://en.wikipedia.org/wiki/Malik-E-Maidan",
+    "fact_en": "A huge bell-metal cannon cast in 1549, 4.45 metres long. Its name means \"lord of the battlefield\".",
+    "fact_hi": "1549 में ढली काँसे की विशाल तोप, 4.45 मीटर लंबी। नाम का अर्थ है \"मैदान का मालिक\"।"
+   }
+  ]
  },
  "ichalkaranji": {
   "drop": [
@@ -4319,8 +4811,26 @@
     "wiki": "https://en.wikipedia.org/wiki/Junagadh_rock_inscription_of_Rudradaman",
     "fact_en": "A Sanskrit text of King Rudradaman I, cut into the rock shortly after 150 CE.",
     "fact_hi": "राजा रुद्रदामन प्रथम का संस्कृत लेख, जो 150 ईस्वी के कुछ बाद चट्टान पर खोदा गया।"
+   },
+   {
+    "en": "Damodar Kund",
+    "hi": "दामोदर कुंड",
+    "kind": "lake",
+    "lat": 21.52561,
+    "lon": 70.48655,
+    "item": "Q2760711",
+    "wiki": "https://en.wikipedia.org/wiki/Damodar_Kund",
+    "fact_en": "A sacred lake at the foot of Girnar, 78 metres long.",
+    "fact_hi": "गिरनार की तलहटी का पवित्र कुंड, 78 मीटर लंबा।"
    }
-  ]
+  ],
+  "frame": {
+   "lat": 21.51793,
+   "lon": 70.4687,
+   "w": 4400,
+   "h": 3400,
+   "house": 42
+  }
  },
  "english-bazar": {
   "drop": [
@@ -5183,7 +5693,20 @@
     "year": null,
     "how": null
    }
-  }
+  },
+  "add": [
+   {
+    "en": "Mani Mandir",
+    "hi": "मणि मंदिर",
+    "kind": "palace",
+    "lat": 22.8223,
+    "lon": 70.8369,
+    "item": "osm:morvi:Mani Mandir",
+    "wiki": null,
+    "fact_en": null,
+    "fact_hi": null
+   }
+  ]
  },
  "eluru": {
   "drop": [
@@ -5335,7 +5858,20 @@
     "year": null,
     "how": null
    }
-  }
+  },
+  "add": [
+   {
+    "en": "Vizianagaram Fort",
+    "hi": "विजयनगरम किला",
+    "kind": "fort",
+    "lat": 18.11095,
+    "lon": 83.411,
+    "item": "Q24705966",
+    "wiki": "https://en.wikipedia.org/wiki/Vizianagaram_Fort",
+    "fact_en": "A square fort built in 1713 by Vijaya Rama Raju, the Maharaja of Vizianagaram.",
+    "fact_hi": "1713 में विजयनगरम के महाराजा विजय राम राजू का बनवाया चौकोर किला।"
+   }
+  ]
  },
  "dhulian": {
   "drop": [
@@ -5806,7 +6342,38 @@
     "year": 1888,
     "how": "opened"
    }
-  }
+  },
+  "frame": {
+   "lat": 21.64203,
+   "lon": 69.6108,
+   "w": 3200,
+   "h": 3400,
+   "house": 35
+  },
+  "add": [
+   {
+    "en": "Sudama Temple",
+    "hi": "सुदामा मंदिर",
+    "kind": "temple",
+    "lat": 21.6415,
+    "lon": 69.6057,
+    "item": "osm:porbandar:Sudama Temple",
+    "wiki": "https://en.wikipedia.org/wiki/Porbandar",
+    "fact_en": "One of the few temples in India dedicated to Sudama, the friend of Krishna.",
+    "fact_hi": "भारत के उन गिने-चुने मंदिरों में से एक जो कृष्ण के मित्र सुदामा को समर्पित हैं।"
+   },
+   {
+    "en": "Huzoor Palace",
+    "hi": "हुज़ूर पैलेस",
+    "kind": "palace",
+    "lat": 21.62913,
+    "lon": 69.61373,
+    "item": "osm:porbandar:Huzoor Palace",
+    "wiki": null,
+    "fact_en": null,
+    "fact_hi": null
+   }
+  ]
  },
  "bidar": {
   "fix": {
@@ -6406,7 +6973,8 @@
  },
  "adoni": {
   "drop": [
-   "amba-bhawani-temple"
+   "amba-bhawani-temple",
+   "adoni-fort"
   ],
   "fix": {
    "shahi-jamia-masjid": {
@@ -6422,7 +6990,27 @@
     "en": "Deewane Shah Qadri Dargah",
     "hi": "दीवाने शाह क़ादरी दरगाह"
    }
-  }
+  },
+  "frame": {
+   "lat": 15.63178,
+   "lon": 77.27906,
+   "w": 3200,
+   "h": 3400,
+   "house": 35
+  },
+  "add": [
+   {
+    "en": "Adoni Fort",
+    "hi": "अदोनी किला",
+    "kind": "fort",
+    "lat": 15.64216,
+    "lon": 77.27697,
+    "item": "Q17986860",
+    "wiki": "https://en.wikipedia.org/wiki/Adoni",
+    "fact_en": "Adoni was a fort town of the Vijayanagara Empire. Aurangzeb took the fort in 1690.",
+    "fact_hi": "अदोनी विजयनगर साम्राज्य का क़िलेबंद शहर था। औरंगज़ेब ने 1690 में यह किला लिया।"
+   }
+  ]
  },
  "modinagar": {
   "drop": [
@@ -6498,7 +7086,10 @@
     "en": "Boodhe Balaji Mandir",
     "hi": "बूढ़े बालाजी मंदिर"
    }
-  }
+  },
+  "drop": [
+   "bajrangarh-fort"
+  ]
  },
  "jaunpur": {
   "fix": {
@@ -6738,7 +7329,20 @@
     "year": 1904,
     "how": "founded"
    }
-  }
+  },
+  "add": [
+   {
+    "en": "Gaiety Theatre",
+    "hi": "गेयटी थिएटर",
+    "kind": "theatre",
+    "lat": 31.10467,
+    "lon": 77.17375,
+    "item": "Q96379018",
+    "wiki": "https://en.wikipedia.org/wiki/Gaiety_Theatre,_Shimla",
+    "fact_en": "Opened on 30 May 1887 on Mall Road, in the Gothic Revival style.",
+    "fact_hi": "माल रोड पर 30 मई 1887 को खुला थिएटर, जो गोथिक पुनरुद्धार शैली में बना है।"
+   }
+  ]
  },
  "valsad": {
   "fix": {
@@ -7496,7 +8100,30 @@
     "en": "District Court",
     "hi": "ज़िला न्यायालय"
    }
-  }
+  },
+  "drop": [
+   "ajinkyatara-fort"
+  ],
+  "frame": {
+   "lat": 17.68272,
+   "lon": 74.0004,
+   "w": 3200,
+   "h": 3000,
+   "house": 35
+  },
+  "add": [
+   {
+    "en": "Ajinkyatara",
+    "hi": "अजिंक्यतारा",
+    "kind": "fort",
+    "lat": 17.67236,
+    "lon": 73.99539,
+    "item": "Q4699755",
+    "wiki": "https://en.wikipedia.org/wiki/Ajinkyatara",
+    "fact_en": "A hill fort of the 12th century that looks down on Satara. Shivaji took it from the Bijapur Sultanate in 1673.",
+    "fact_hi": "12वीं सदी का पहाड़ी किला, जहाँ से सतारा दिखता है। शिवाजी ने 1673 में इसे बीजापुर सल्तनत से जीता।"
+   }
+  ]
  },
  "nagaon": {
   "fix": {
@@ -7808,7 +8435,27 @@
     "en": "Government Music College",
     "hi": "राजकीय संगीत कॉलेज"
    }
-  }
+  },
+  "frame": {
+   "lat": 24.06595,
+   "lon": 75.06558,
+   "w": 3200,
+   "h": 2800,
+   "house": 35
+  },
+  "add": [
+   {
+    "en": "Pashupatinath Temple",
+    "hi": "पशुपतिनाथ मंदिर",
+    "kind": "temple",
+    "lat": 24.05533,
+    "lon": 75.0729,
+    "item": "Q7142072",
+    "wiki": "https://en.wikipedia.org/wiki/Pashupatinath_Temple,_Mandsaur",
+    "fact_en": "A Shiva temple on the Shivna river, known for its lingam with eight faces.",
+    "fact_hi": "शिवना नदी के किनारे शिव मंदिर, जो आठ मुखों वाले शिवलिंग के लिए प्रसिद्ध है।"
+   }
+  ]
  },
  "palanpur": {
   "fix": {
@@ -8123,7 +8770,20 @@
     "en": "Government PG College",
     "hi": "राजकीय पीजी कॉलेज"
    }
-  }
+  },
+  "add": [
+   {
+    "en": "Navagraha Temple",
+    "hi": "नवग्रह मंदिर",
+    "kind": "temple",
+    "lat": 21.83059,
+    "lon": 75.60477,
+    "item": "osm:khargone:Navagraha Temple",
+    "wiki": "https://en.wikipedia.org/wiki/Khargone",
+    "fact_en": "An old temple of the nine planets on the Kunda river. Khargone is called the city of Navagraha after it.",
+    "fact_hi": "कुंदा नदी के किनारे नौ ग्रहों का पुराना मंदिर। इसी से खरगोन को नवग्रह की नगरी कहते हैं।"
+   }
+  ]
  },
  "lalitpur": {
   "fix": {
@@ -8150,7 +8810,10 @@
     "en": "Kund and Shiva Temple",
     "hi": "कुंड और शिव मंदिर"
    }
-  }
+  },
+  "drop": [
+   "shergarh-fort"
+  ]
  },
  "gondiya": {
   "fix": {
@@ -8266,8 +8929,26 @@
     "wiki": "https://en.wikipedia.org/wiki/Observatory_Hill,_Darjeeling",
     "fact_en": "On a clear day the snow peaks, Kanchenjunga among them, can be seen from here.",
     "fact_hi": "साफ़ मौसम में यहाँ से कंचनजंगा समेत बर्फ़ीली चोटियाँ दिखती हैं।"
+   },
+   {
+    "en": "Himalayan Mountaineering Institute",
+    "hi": "हिमालयन पर्वतारोहण संस्थान",
+    "kind": "school",
+    "lat": 27.0587,
+    "lon": 88.25329,
+    "item": "Q5765015",
+    "wiki": "https://en.wikipedia.org/wiki/Himalayan_Mountaineering_Institute",
+    "fact_en": "Set up on 4 November 1954, the year after Tenzing Norgay and Edmund Hillary first climbed Everest.",
+    "fact_hi": "4 नवंबर 1954 को स्थापित, तेनज़िंग नोर्गे और एडमंड हिलेरी के पहली बार एवरेस्ट पर चढ़ने के एक साल बाद।"
    }
-  ]
+  ],
+  "frame": {
+   "lat": 27.0424,
+   "lon": 88.26658,
+   "w": 4000,
+   "h": 4400,
+   "house": 35
+  }
  },
  "botad": {
   "fix": {
@@ -8494,7 +9175,27 @@
     "en": "Indira Stadium",
     "hi": "इंदिरा स्टेडियम"
    }
-  }
+  },
+  "frame": {
+   "lat": 19.07836,
+   "lon": 82.02488,
+   "w": 3200,
+   "h": 3600,
+   "house": 35
+  },
+  "add": [
+   {
+    "en": "Bastar Palace",
+    "hi": "बस्तर महल",
+    "kind": "palace",
+    "lat": 19.09138,
+    "lon": 82.0223,
+    "item": "osm:jagdalpur:Bastar Palace",
+    "wiki": null,
+    "fact_en": null,
+    "fact_hi": null
+   }
+  ]
  },
  "gudiyatham": {
   "fix": {
@@ -9029,6 +9730,17 @@
     "wiki": "https://en.wikipedia.org/wiki/Kalika_Mata_Temple,_Chittorgarh_Fort",
     "fact_en": "It was first a temple of the Sun, from the 8th century.",
     "fact_hi": "यह पहले 8वीं सदी का सूर्य मंदिर था।"
+   },
+   {
+    "en": "Rana Kumbha Palace",
+    "hi": "राणा कुंभा महल",
+    "kind": "palace",
+    "lat": 24.8918,
+    "lon": 74.64357,
+    "item": "osm:chittaurgarh:Rana Kumbha Palace",
+    "wiki": "https://en.wikipedia.org/wiki/Chittor_Fort",
+    "fact_en": "The ruined palace of Rana Kumbha, near the Vijaya Stambha.",
+    "fact_hi": "राणा कुंभा के महल के खंडहर, विजय स्तंभ के पास।"
    }
   ]
  },
@@ -9450,7 +10162,27 @@
    "firozpur-fort": {
     "wiki": "https://en.wikipedia.org/wiki/Firozpur_Fort"
    }
-  }
+  },
+  "frame": {
+   "lat": 30.94944,
+   "lon": 74.61135,
+   "w": 3200,
+   "h": 4100,
+   "house": 35
+  },
+  "add": [
+   {
+    "en": "Saragarhi Gurdwara",
+    "hi": "सारागढ़ी गुरुद्वारा",
+    "kind": "gurdwara",
+    "lat": 30.93374,
+    "lon": 74.61208,
+    "item": "osm:firozpur:Saragarhi Gurdwara",
+    "wiki": "https://en.wikipedia.org/wiki/Firozpur",
+    "fact_en": "It remembers the 21 Sikh soldiers who died defending the Saragarhi post on 12 September 1897. It opened in 1904.",
+    "fact_hi": "यह उन 21 सिख सैनिकों की याद में है जो 12 सितंबर 1897 को सारागढ़ी चौकी की रक्षा करते हुए शहीद हुए। यह 1904 में खुला।"
+   }
+  ]
  },
  "sehore": {
   "fix": {
@@ -9589,7 +10321,38 @@
     "year": 2012,
     "how": "founded"
    }
-  }
+  },
+  "frame": {
+   "lat": 26.32237,
+   "lon": 89.45568,
+   "w": 4000,
+   "h": 2800,
+   "house": 35
+  },
+  "add": [
+   {
+    "en": "Cooch Behar Palace",
+    "hi": "कूचबिहार महल",
+    "kind": "palace",
+    "lat": 26.3271,
+    "lon": 89.43843,
+    "item": "Q5166812",
+    "wiki": "https://en.wikipedia.org/wiki/Cooch_Behar_Palace",
+    "fact_en": "Built in 1887 under Maharaja Nripendra Narayan in the Italian Renaissance style; now a museum.",
+    "fact_hi": "1887 में महाराजा नृपेंद्र नारायण के समय इतालवी पुनर्जागरण शैली में बना महल, जो अब संग्रहालय है।"
+   },
+   {
+    "en": "Sagar Dighi",
+    "hi": "सागर दिघी",
+    "kind": "lake",
+    "lat": 26.32127,
+    "lon": 89.44002,
+    "item": "osm:koch-bihar:Sagar Dighi",
+    "wiki": null,
+    "fact_en": null,
+    "fact_hi": null
+   }
+  ]
  },
  "suryapet": {
   "drop": [
@@ -9970,6 +10733,17 @@
     "wiki": "https://en.wikipedia.org/wiki/Parmarth_Niketan",
     "fact_en": "An ashram on the bank of the Ganga, founded in 1942.",
     "fact_hi": "गंगा के किनारे का आश्रम, जो 1942 में बना।"
+   },
+   {
+    "en": "Triveni Ghat",
+    "hi": "त्रिवेणी घाट",
+    "kind": "monument",
+    "lat": 30.10328,
+    "lon": 78.30211,
+    "item": "Q18354616",
+    "wiki": "https://en.wikipedia.org/wiki/Triveni_Ghat",
+    "fact_en": "The largest and best known ghat in Rishikesh, famous for the Ganga aarti in the evening.",
+    "fact_hi": "ऋषिकेश का सबसे बड़ा और सबसे प्रसिद्ध घाट, जो शाम की गंगा आरती के लिए जाना जाता है।"
    }
   ]
  },

@@ -1491,6 +1491,11 @@ its makers, so nothing is copied from it: streets are open data and every drawin
       again, eight reworded or corrected. On the 453 maps chosen by rule: 217 wrong, closed or doubled places out, 154 known sights in (Marina Beach, Vidhana
       Soudha, Lingaraja Temple and others), 19 frames moved, names and kinds corrected, and a year told only where the article confirms it.
       The changes are in `data/manual/city_maps/corrections.json`; Hindi names for all but 11 places. How to use the maps: README.
+- [x] A second check (asked for 2026-12-25), for what the first could not see: famous sights that Wikidata has in the wrong spot, and places without a
+      Wikidata item. 47 known sights in (Vishnupad Temple in Gaya, Jamia Masjid and Hari Parbat in Srinagar, Barabati Fort, Cooch Behar Palace, Ibrahim
+      Rauza and others); the forts of Alwar, Satara and Adoni and the Kakinada Port station moved to where they stand; seven places out that stand
+      elsewhere; a wildlife sanctuary by Junagadh no longer drawn as a lake; the facts of Jhunjhunu, Hindaun, the Taj Mahal and Udaipur's City Palace reworded.
+- [x] How to use the maps, as two short videos, on a computer and on a phone (`docs/videos/`, shown in the README).
 - [ ] Places chosen by rule: a local's look at whether they are the best known ones (small towns have few).
 - [ ] Drawings of their own for the famous buildings of the other cities, for example the Brihadeeswarar Temple and the Gol Gumbaz.
 

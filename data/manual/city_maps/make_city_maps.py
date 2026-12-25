@@ -329,7 +329,8 @@ def make(folder: Path, name: str):
     water, streams = [], []
     for r in rows("water"):
         if r["g"].geom_type in ("Polygon", "MultiPolygon") and r["class"] not in ("swimming_pool", "fountain", "drain", "wastewater"):
-            water.append(r["g"])
+            if not re.search(r"\bWLS\b|Sanctuary|Forest", named(r) or ""):  # OpenStreetMap has the whole Girnar wildlife sanctuary by Junagadh as a pond
+                water.append(r["g"])
         elif r["class"] in ("river", "canal", "stream") and "Line" in r["g"].geom_type:
             streams.append(r["g"])
     sea = unary_union(water) if water else Polygon()

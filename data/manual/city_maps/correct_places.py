@@ -10,7 +10,7 @@ for each city:
   drop    ids of places that are not there, are there twice, or are nobody's landmark
   fix     id → the fields that change. `year` is kept only where the place's Wikipedia article says the same, and `how` is
           what happened in it (founded, opened or built); see told() in pipeline/sources/city_maps.py
-  add     known sights that the rule left out, with the position of Wikidata and a fact from the Wikipedia article
+  add     known sights that the rule left out, with the position of Wikidata or OpenStreetMap and a fact from a Wikipedia article
 
 The drawing of an added place needs room: a place chosen by rule that stands under it goes, and an added one further down
 the list gives way to the ones before it. After this, fetch the cities with a new frame again, and `make` and `bundle` them
