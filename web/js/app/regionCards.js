@@ -81,7 +81,7 @@ export const wetlandItems = (nature, stateName) => (nature?.ramsar || []).map((r
   text: [`On the Ramsar Convention's list of wetlands of international importance since ${r.year}. India had 103 such sites in October 2026; ${nature.ramsar.length} are on this map.`,
     `${r.year} से अंतरराष्ट्रीय महत्व की आर्द्रभूमियों की रामसर सूची में। अक्टूबर 2026 में भारत में ऐसे 103 स्थल थे; ${nature.ramsar.length} इस नक्शे पर हैं।`] }));
 
-// The guided story of a circuit (ext/explore/stories.js), where there is one.
+// The guided story of a circuit (ext/explore/storyData.js), where there is one.
 const CIRCUIT_STORY = { jyotirlinga: "jyotirlingas", buddhist: "buddha" };
 /** The pilgrimage circuits of heritage.json, each with its sites as a list of buttons on the card. */
 export const circuitItems = (app) => (app.heritage?.circuits || []).map((c) => {

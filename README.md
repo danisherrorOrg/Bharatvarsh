@@ -96,8 +96,10 @@ the same way.
   each linked both ways with the map. The **Explorer** turns any column of states, cities or 736 districts into
   a table and a scatter plot, and highlights your selection on the map.
 - **Explore** (the compass in the top bar).
-  - Five **guided stories**: along the Ganga, the monsoon, the peaks, the twelve Jyotirlingas, and school and poverty. The
-    statistics in them are worked out from the map's data.
+  - **Show me around**: six short steps on how the map works, each with something to try.
+  - Ten **guided stories**: four trips, the Ganga, the monsoon, the peaks, school and poverty, the road to freedom, and temples
+    carved out of rock. The way is drawn on the map with numbered stops; a story can play by itself and be read aloud by a voice of
+    the device (English or Hindi, where it has one), and ends with a question. The statistics in them are worked out from the map's data.
   - **Quizzes**: find or name ten places on a map with its names hidden, compare two, guess the animal, or practise what you got wrong.
   - **Compare two places**: any two states, districts or cities, side by side.
   - **Two lenses side by side**, with a line to drag between them.

@@ -1,6 +1,7 @@
 // "Explore": ways into the map beside looking around it. A menu in the top bar opens
+//   siteTour.js six steps that show how the site works         (no link)
 //   ../study    lessons by chapters, memory cards, questions  #study=physical.3
-//   stories.js  short guided tours, step by step              #story=ganga.2
+//   stories.js  short guided tours, step by step              #story=ganga, ganga.2
 //   quiz.js     find, name and compare places                 (no link: every game is new)
 //   compare.js  two to four places side by side               #compare=s:MH,s:TN,s:KL
 //   split.js    two lenses with a divider to drag             #lens=literacy&lens2=mpi_poor
@@ -12,6 +13,7 @@ import { icon } from "../../ui/icon.js";
 import { esc } from "../../format.js";
 import { bigText, setBigText } from "../../ui/bigText.js";
 import { lang, pick } from "../../i18n/index.js";
+import * as siteTour from "./siteTour.js";
 import * as stories from "./stories.js";
 import * as quiz from "./quiz.js";
 import * as compare from "./compare.js";
@@ -21,8 +23,9 @@ import * as printMap from "./printMap.js";
 import * as study from "../study/index.js";
 
 const ITEMS = [
+  { id: "tour", icon: "gate", name: pick("Show me around", "साइट की सैर"), text: pick("How this map works, in six short steps.", "यह नक्शा कैसे चलता है, छह छोटे क़दमों में।"), mod: siteTour },
   { id: "study", icon: "l-literacy", name: pick("Study", "पढ़ाई"), text: pick("Geography by chapters: lessons on the map, memory cards, questions.", "अध्यायों में भूगोल: नक्शे पर पाठ, याद करने के कार्ड, सवाल।"), mod: study },
-  { id: "stories", icon: "pedia", name: "Guided stories", text: "Trips and tales: the Ganga, the Golden Triangle, the monsoon.", mod: stories },
+  { id: "stories", icon: "pedia", name: "Guided stories", text: pick("Trips and tales: the Ganga, the road to freedom, the monsoon.", "यात्राएं और कहानियां: गंगा, आज़ादी की राह, मानसून।"), mod: stories },
   { id: "quiz", icon: "help", name: "Quiz: find the place", text: "Ten questions on states, cities, rivers, peaks and more.", mod: quiz },
   { id: "compare", icon: "l-sex-ratio", name: "Compare places", text: "Two to four states, districts or cities, side by side.", mod: compare },
   { id: "3d", icon: "hills", name: pick("India in 3D", "3D में भारत"), text: pick("The land as a model to turn, figures as heights, and cuts across the country.", "घुमाकर देखने का मॉडल, ऊंचाई में आंकड़े, और देश की काट।"), mod: { setup: (app) => ({ open: () => app.india3d?.open(), close() {}, isOpen: false }) } }, // ext/india3d: its address closes it
@@ -108,7 +111,7 @@ export function install(app) {
   /** Have Back close a view that the address does not name: addLoose({get isOpen(), close()}) → remove(). Coming and going as a child of
    *  <body>, or by a class of <body>, is noticed; a view that shows in another way calls app.hash.panels() when it opens and closes. */
   app.explore.addLoose = (view) => { views.add(view); return () => { views.delete(view); if (order.includes(view)) order.splice(order.indexOf(view), 1); }; };
-  app.explore.loose = () => { const v = onTop(); return page.isOpen ? [page] : v ? [v] : ["quiz", "animals", "stories"].map((id) => parts.get(id)).filter((p) => p.isOpen && !p.inStory); };
+  app.explore.loose = () => { const v = onTop(); return page.isOpen ? [page] : v ? [v] : ["quiz", "animals", "stories", "tour"].map((id) => parts.get(id)).filter((p) => p.isOpen && !p.inStory); };
   // They and the Almanac show by a class of the page or by coming and going in it.
   const seen = new MutationObserver(() => { onTop(); app.hash.panels(); });
   seen.observe(document.body, { attributes: true, attributeFilter: ["class"], childList: true });

@@ -127,6 +127,35 @@ const TESTS = {
     await until("the focus on Next", () => p.win.document.activeElement?.closest(".guide [data-go='1']"));
     return p;
   },
+  async "a story is followed from its first page to its question"() {
+    const p = await open("?lang=en");
+    p.app.explore.stories.open("rock");
+    await until("the first page", () => /Bhimbetka/.test(p.text(".story")) && p.$(".story [data-play]"));
+    p.$('.story [data-step="5"]').click();
+    await until("the last step", () => /6 \/ 6/.test(p.text(".story")));
+    p.app.hash.flush?.();
+    assert(/story=rock\.6/.test(p.win.location.hash), `the address is ${p.win.location.hash}`);
+    p.$('.story [data-go="1"]').click();
+    [...p.win.document.querySelectorAll(".story [data-answer]")].find((b) => /one rock/.test(b.innerText)).click();
+    await until("the answer", () => /Right\./.test(p.text(".story")));
+    p.$(".story [data-close]").click();
+    assert(!p.app.explore.stories.isOpen && !p.app.ui.mapToggles().some((t) => t.on), "the map is not as it was");
+    return p;
+  },
+  async "the tour of the site notices what is tried, and gives the map back"() {
+    const p = await open("?lang=en");
+    p.app.setLens(p.app.lensById.get("rainfall"));
+    p.app.explore.tour.open();
+    const next = () => p.$('.tour [data-go="1"]').click();
+    next(); next(); next();
+    await until("the ring", () => /Colour the map/.test(p.text(".tour")) && !p.$(".tour-ring").hidden);
+    p.app.setLens(p.app.lensById.get("literacy"));
+    await until("its praise", () => p.$(".tour-ask.good") && p.$(".tour-ring").hidden);
+    next(); next();
+    p.$(".tour .gd-nav [data-close]").click();
+    assert(p.app.state.lens?.id === "rainfall" && p.$(".tour").hidden, "the lens of before is not back");
+    return p;
+  },
   async "a wrong answer in the quiz names both places and the way"() {
     const p = await open("?lang=en");
     p.app.explore.quiz.open();

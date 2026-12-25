@@ -25,6 +25,10 @@ class ExploreJs(unittest.TestCase):
         self.assertEqual(self.got["bad"], [])
         self.assertTrue(all(3 <= n <= 13 for n in self.got["steps"]))
 
+    def test_the_way_of_a_story(self):
+        """Its stops are the steps with a place; a story of views has no way. Only voices of the device read aloud, Indian ones first."""
+        self.assertEqual(self.got["storyWay"], {"ganga": [0, 1, 2, 3, 5], "none": None, "voices": [2, -1]})
+
     def test_quiz(self):
         for kind, q in self.got["quiz"].items():
             with self.subTest(kind):

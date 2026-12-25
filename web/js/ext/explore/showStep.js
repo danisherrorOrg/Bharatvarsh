@@ -1,5 +1,7 @@
-// What a step of a story (stories.js) or a lesson (ext/study) does to the map: {site: [layer, id], at: [x, y, css px per km] | home: true, lens, lens2,
+// What a step of a story (stories.js) or a lesson (ext/study) does to the map: {site: [layer, id], at: [x, y, css px per km] | home: true | box: [x0, y0, x1, y1], lens, lens2,
 // layers: [switches], circuit, mark: a line of app/regionCards.js to draw, names and arrows: stepMarks.js, resources: false to hide the mines, plants and factories}. And the map as it was before, to put back.
+import { esc } from "../../format.js";
+import { formatLensTick } from "../../ui/lenses.js";
 import { installMarks } from "./stepMarks.js";
 import { beside, frameBox, frameIndia } from "./touch.js";
 
@@ -23,6 +25,7 @@ export async function showStep(app, el, s, live) {
   app.hash.update();
   if (s.lens2) { app.explore.split.show(s.lens, s.lens2); app.explore.split.clearOf(beside(app, el)); }
   if (s.home) frameIndia(app, el);
+  if (s.box) frameBox(app, el, s.box, { maxScale: 3, ms: 1200 });
   if (s.at) { // to the middle of what the card leaves free
     const [x, y, scale] = s.at;
     frameBox(app, el, [x, y, x, y], { maxScale: scale, ms: 1400 });
@@ -34,6 +37,10 @@ export async function showStep(app, el, s, live) {
   // The pin and the card come when the flight has landed (the card itself waits for its layer's file).
   if (s.site) { await new Promise((r) => setTimeout(r, 1500)); if (live()) app.openSite(...s.site); }
 }
+
+/** The colours of a step's lens in short: on a phone the map's legend has no room beside the panel (study.css shows it there only). */
+export const lensKey = (l) => `<div class="st-colours"><b>${esc(l.name)}</b>${l.format === "category" ? (l.id === "divisions" ? l.categories.map((x) => `<span><i style="background:${esc(x.color)}"></i>${esc(x.name)}</span>`).join("") : "")
+  : `<span>${esc(formatLensTick(l, 0, 0))}</span><i class="ramp" style="background:linear-gradient(90deg, ${l.ramp.map(esc).join(",")})"></i><span>${esc(formatLensTick(l, 1))}</span>`}</div>`;
 
 /** The lens and the layers as they are now; call what it returns to have them back. */
 export function keepMap(app) {

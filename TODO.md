@@ -1503,6 +1503,27 @@ its makers, so nothing is copied from it: streets are open data and every drawin
 
 ---
 
+## Phase 21: Easier to explore
+
+Asked for 2026-12-25: go on, mend other things, and make the tour and the use of the site more comfortable, interesting and easy to understand.
+
+- [x] **Show me around** (`explore/siteTour.js`): six steps that point at the controls, ask to try each, and notice when it was done. First on the
+      welcome card, in Explore, in Help and in the search box. The map is given back as it was.
+- [x] The welcome card is shorter: the tour, then eight short buttons, now with the city pictures.
+- [x] **Guided stories** (`stories.js`, data in `storyData.js`): a first page with the whole way on the map, numbered stops to press, a wipe with the
+      finger, "Play" (goes on by itself, stops when the map is touched), "Listen" (only voices of the device: `ui/voice.js`), a question at the end
+      with the next story, and a mark on what was followed. The list is in three groups. Study has "Listen" and the wipe too.
+- [x] On a phone a story never showed the card of its place, so the facts, and the 3D view that the K2 step told people to open, could not be
+      reached. Now "More about this place" and "See it in 3D", a small India that shows where the stop is, and the colours of a lens.
+- [x] The Explore menu ran off the foot of small screens; it scrolls now.
+- [x] Two new stories: The road to freedom, and Carved out of rock. Checked against Wikipedia (pages named in `storyDataMore.js`).
+- [ ] "Listen" with the voices of a real phone: only tried with a stand-in, because the cloud browser has none.
+- [ ] A Hindi reader's check of the new texts.
+
+**Done when:** both checks are done.
+
+---
+
 ## Milestones at a glance
 
 1. **Map only** (Phases 1–3): terrain, states, districts and rivers for India. *Estimate: 2–4 days.*

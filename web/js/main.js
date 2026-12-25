@@ -1182,7 +1182,9 @@ async function main() {
   welcome = initWelcome({
     city: () => { const c = cities.find((x) => x.name === "Mumbai") || cities[0]; if (c) selectCity(c, { fly: true }); },
     lens: () => { const l = lensById.get("literacy"); if (l) { setLens(l); dock.remember(l.id); canvas.focus({ preventScroll: true }); } },
-    story: () => { location.hash = "#story=ganga.1"; },
+    tour: () => extensionsIn.then(() => app.explore?.tour.open()),
+    story: () => extensionsIn.then(() => app.explore?.stories.open()),
+    citymaps: () => extensionsIn.then(() => app.cityMap?.open()),
     study: () => extensionsIn.then(() => app.explore?.study.open()),
     india3d: () => extensionsIn.then(() => app.india3d?.open()),
     animals: () => extensionsIn.then(() => app.explore?.animals.open()),
@@ -1207,9 +1209,10 @@ async function main() {
     });
   }
   document.getElementById("help").addEventListener("click", (e) => {
-    if (!e.target.closest("[data-welcome]")) return;
+    const tour = e.target.closest("[data-tour]");
+    if (!tour && !e.target.closest("[data-welcome]")) return;
     help.close();
-    welcome.open();
+    tour ? extensionsIn.then(() => { welcome.close(false); app.explore?.tour.open(); }) : welcome.open();
   });
 
   document.getElementById("btn-help").onclick = () => help.toggle();
@@ -1286,6 +1289,11 @@ async function main() {
   ui.addMapToggle = mapToggles.add;
   ui.mapToggles = mapToggles.list;
   ui.setMapToggle = mapToggles.set;
+  ui.closeMenus = () => { // whatever hangs open from the bars
+    if (dock.pickerOpen) dock.closePicker(false);
+    if (mapToggles.isOpen) mapToggles.close(false);
+    if (search.isOpen) search.close();
+  };
   ui.setMapLayers = mapToggles.only; // exactly these switches on, the others off
 
   // Mines apart: while a switch of theirs is on, the map shows only those of the resources (and the power plants, by their switch).
