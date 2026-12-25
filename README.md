@@ -174,6 +174,22 @@ uv run python -m pipeline all          # download (cached) → process → build
 The first full run downloads about 470 MB into `data/raw/` (not in the repository). Later runs reuse the cache. A few tables that their
 publishers serve only as PDF, or that block scripts, are transcribed in `data/manual/`; its README says how each was made.
 
+## How to use the illustrated city maps
+
+1. **Open one.** On the live site, https://bharatvarsh-seven.vercel.app, choose Explore → Illustrated city maps. Or type "city map" in the
+   search box, or click a city on the map and press "Illustrated map".
+2. **Choose a city.** Press the city's name at the top (key `/`), type a city or a state, in English or Hindi, and press Enter. There are 469 cities.
+3. **Move about.** Drag to move. Zoom with the wheel, with two fingers, or with `+` and `−`. The arrow keys move the map too, and `H` shows all of it.
+4. **Read about a place.** Press a number on the picture or a name in the list. The card has the name in both languages, a fact where we have
+   a checked one, and the page it comes from. `‹` and `›` go to the previous and the next place.
+5. **Read about the city.** Below the list of places are a fact about the city, with its source, and its figures.
+6. **Keep it.** The save button makes a picture of the whole map with the list of its places.
+7. **Share it.** The address names the city and the place: `#citymap=jodhpur`, `#citymap=jodhpur.clock-tower`.
+8. **Close it** with ✕ or `Esc`.
+
+The maps are pictures, not maps to find your way with: streets, water, hills and walls are real, but only some of the houses are drawn, and the places
+are drawn much larger than they are. If a place is wrong, correct it in `data/manual/city_maps/` (`data/manual/README.md` says how).
+
 ## How it works
 
 ```

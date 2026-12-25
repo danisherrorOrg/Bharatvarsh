@@ -17,6 +17,7 @@ from ._manual import copy_manual
 
 FOLDER = "city_maps"
 LANDMARKS, MORE = "landmarks.json", "more_places.json"
+CORRECTIONS = "corrections.json"  # already applied to more_places.json by correct_places.py
 
 
 class CityMaps(Source):
@@ -28,12 +29,12 @@ class CityMaps(Source):
         license="Open Database License (ODbL) 1.0; attribution: © OpenStreetMap contributors, Overture Maps Foundation. "
         "Some buildings: Microsoft (ODbL) and Google Open Buildings (CC BY 4.0). Some places: Overture Maps places from Meta and Microsoft (CDLA Permissive 2.0) and Foursquare (Apache 2.0), and Wikidata (CC0). The facts about landmarks: Wikipedia, CC BY-SA 4.0",
         description="Streets, railways, water, city walls and buildings of all the site's cities from Overture Maps' release of December 2026, "
-        "thinned to what a picture can show, with the ground's height every 100 m. The landmarks of sixteen cities were placed by hand, those of the others chosen by rule.",
+        "thinned to what a picture can show, with the ground's height every 100 m. The landmarks of sixteen cities were placed by hand, those of the others chosen by rule and then corrected by hand.",
         used_for=["Illustrated city maps"],
     )
 
     def fetch(self, force=False):
-        names = sorted(p.name for p in (MANUAL / FOLDER).iterdir() if p.name.endswith((".json", ".json.gz")))
+        names = sorted(p.name for p in (MANUAL / FOLDER).iterdir() if p.name.endswith((".json", ".json.gz")) and p.name != CORRECTIONS)
         copy_manual(self, FOLDER, {n: "https://docs.overturemaps.org/" for n in names}, force,
                     transcribed_from="Overture Maps extract (make_city_maps.py)")
 
@@ -53,9 +54,20 @@ class CityMaps(Source):
                 "_files": [LANDMARKS, *(f"{s}.json" for s in marks), *([MORE] if more else []), *(f.name for f in packed)], "cities": cities}
 
 
+HAPPENED = {
+    "founded": ("It was founded in {}.", "इसकी स्थापना {} में हुई।"),
+    "opened": ("It opened in {}.", "इसका उद्घाटन {} में हुआ।"),
+    "built": ("It was built in {}.", "इसका निर्माण {} में हुआ।"),
+}
+
+
 def told(p: dict) -> dict:
-    """The one thing we can say of a place chosen by rule: its year in Wikidata. Else its Wikipedia article, if it has one, to read on."""
-    if p["year"] and p["item"]:
-        return {"fact_en": f"Wikidata gives {p['year']} as the year it began.", "fact_hi": f"विकिडेटा के अनुसार इसकी शुरुआत {p['year']} में हुई।",
-                "source": f"https://www.wikidata.org/wiki/{p['item']}"}
+    """What we can say of a place in more_places.json, with its Wikipedia article as the source: the fact written for it in
+    corrections.json, or its year, if that article confirms it (`how` says what happened then). Else only the article, to read on.
+    """
+    if p.get("fact_en"):
+        return {"fact_en": p["fact_en"], "fact_hi": p["fact_hi"], "source": p["wiki"]}
+    if p["year"] and p.get("how") and p["wiki"]:
+        en, hi = HAPPENED[p["how"]]
+        return {"fact_en": en.format(p["year"]), "fact_hi": hi.format(p["year"]), "source": p["wiki"]}
     return {"fact_en": None, "fact_hi": None, "source": p["wiki"]}
