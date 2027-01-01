@@ -83,6 +83,12 @@ const TESTS = {
     await until("the card", () => /How far to the nearest/i.test(p.text("#city-panel")) && /Hospital\s*[\d.]+ km[^]*Airport\s*Jodhpur\s*\d+ km/.test(p.text("#city-panel")));
     return p;
   },
+  async "work in 2025: the unemployment lens, and the state's card beside India"() {
+    const p = await open("?lang=en", "#lens=unemployment&state=IN-KL");
+    await until("the legend", () => /Unemployment/.test(p.text("#legend")));
+    await until("the card", () => /Unemployment\s*4\.4%\s*▲ India 3\.1%/.test(p.text("#city-panel")));
+    return p;
+  },
   async "every advisor opens with something in it"() {
     const p = await open();
     for (const id of ["energy", "economy", "people", "prosperity", "knowledge", "land", "commerce", "culture", "beyond", "explorer"]) {

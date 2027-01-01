@@ -380,6 +380,15 @@ Service (CC0). Labels not in Devanagari are left out, and so are words in bracke
   (English Wikipedia, 1 January 2027). Five storms from before names were given carry the name they are known by. IBTrACS's double names
   (`MAHASEN:VIYARU`) are cut to the one in use. `pipeline/build/cyclones.py` fails if a storm with a name is missing here.
 
+## `plfs_2025/`: work figures of the states
+
+- `states.csv`: percentages from the annual report of the Periodic Labour Force Survey, January to December 2025 (National Statistics Office, read
+  1 January 2027; the address of the PDF is in `pipeline/sources/plfs.py`). Usual status (principal and subsidiary), villages and towns together.
+  Taken from the PDF's text layer with `pdftotext -layout`: table 16.0 (labour force), 17.0 (people at work) and 18.0 (unemployment) for ages 15 and
+  over, 18.0 for ages 15 to 29, and table 27 (industry of the people at work: farming, forestry and fishing; factories).
+- Checked: the shares of table 27 add up to 100 in every state, and unemployment is 1 − people at work ÷ labour force within the rounding of the
+  tables. `pipeline/sources/plfs.py` repeats the second check on every run.
+
 ## `eras/`: India's history in sixteen eras
 
 * `eras.json`: the texts in English and Hindi, in our own words, and the realms of each era with outlines in longitude and latitude. The outlines were

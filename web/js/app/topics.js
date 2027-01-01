@@ -78,7 +78,6 @@ const TOPICS = [
 const NO_DATA = [
   [/\b(elections?|votes?|voting|politics|political|party|parties|mp|mla|chief minister|parliament|constituency)\b|चुनाव|राजनीति|मुख्यमंत्री|सांसद|विधायक/, "elections and politics", "People and Economy, in Advisors, are the nearest.", "चुनाव और राजनीति", "सलाहकारों में लोग और अर्थव्यवस्था सबसे पास हैं।"],
   [/\b(crimes?|murders?|theft|safety|police)\b|अपराध|पुलिस|सुरक्षा/, "crime", "A place's card has its people, homes and schools.", "अपराध", "जगह के कार्ड में लोग, घर और शिक्षा के आंकड़े हैं।"],
-  [/\b(unemployment|unemployed|jobless)\b|बेरोज़?गारी/, "unemployment", "What people work at is in the Economy advisor.", "बेरोज़गारी", "लोग क्या काम करते हैं, यह अर्थव्यवस्था सलाहकार में है।"],
   [/\b(hospitals?|doctors?|clinics?|medical)\b|अस्पताल|डॉक्टर/, "hospitals", "The nearest lenses are Institutional births, Stunting and Improved sanitation.", "अस्पताल", "सबसे पास के लेंस संस्थागत प्रसव, ठिगनापन और बेहतर शौचालय हैं।"],
   [/\b(rents?|salary|salaries|wages?|house prices?|property|cost of living)\b|किराया|वेतन|तनख़?्वाह/, "rents or wages", "Compare two places shows what the open data has on cities.", "किराया या वेतन", "दो जगहों की तुलना में शहरों के उपलब्ध आंकड़े हैं।"],
   [/\b(festivals?|food|cuisine|recipes?|dance|music|hotels?|restaurants?)\b|त्योहार|त्यौहार|खाना|नृत्य|संगीत|होटल/, "festivals, food or hotels", "The Culture advisor and Guided stories are the nearest.", "त्योहार, खाना या होटल", "संस्कृति सलाहकार और कहानियां सबसे पास हैं।"],

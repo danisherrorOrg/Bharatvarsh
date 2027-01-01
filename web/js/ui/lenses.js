@@ -3,6 +3,7 @@
 import { drawn, pick as said } from "../i18n/index.js";
 import { patternsOn, setPatterns, swatch } from "./patterns.js";
 import { compact, esc, points } from "../format.js";
+import { NEWER_SHORT } from "../newer.js";
 import { lensScale, NO_DATA_CSS } from "../world.js";
 import { rampColor, parseHex } from "../color.js";
 import { icon, glyph } from "./icon.js";
@@ -103,7 +104,7 @@ export function initLensDock(opts) {
     : l.ramp.map(esc).join(","));
   const isActive = (l) => (l.id ?? null) === (active?.id ?? null);
   // The word under the icon on a phone (style.css, [data-short]): one word of the name.
-  const SHORT = { density: ["People", "आबादी"], religion: ["Religion", "धर्म"], language: ["Language", "भाषा"], main_crop: ["Crops", "फ़सल"],
+  const SHORT = { ...NEWER_SHORT, density: ["People", "आबादी"], religion: ["Religion", "धर्म"], language: ["Language", "भाषा"], main_crop: ["Crops", "फ़सल"],
     stunting_change: ["Stunting", "बौनापन"], institutional_births: ["Births", "प्रसव"], institutional_births_change: ["Births", "प्रसव"] };
   const short = (l) => (SHORT[l.id] ? said(...SHORT[l.id]) : drawn(l.name).split(" ")[0]);
   const quickBtn = (l) =>

@@ -1658,8 +1658,9 @@ Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/17. Every figu
 - [ ] Puducherry district: read its sheet by hand (https://www.nfhsiips.in/nfhsuser/publication.php, guest login).
 - [ ] Delhi (six districts), Mahoba and Mahrajganj: their NFHS-5 figures stand under a neighbour's name in either the older or the newer sheets. Find out which; our
       clean fuel and sanitation figures there may be swapped.
-- [ ] 2025 population: GHS-POP (https://human-settlement.emergency.copernicus.eu/), whose download server was unavailable on 2027-01-01.
-- [ ] Work figures by state from PLFS 2025 (with issue 25).
+- [x] 2025 population by district and hex from GHS-POP, read from its copy on AWS (https://registry.opendata.aws/ghs-pop/), because the JRC's own server was
+      unavailable. A modelled estimate: most states are within 8% of the official projection, but Keralam is 27% above it, and small districts can be far off.
+- [x] Work figures by state from PLFS 2025 (`pipeline/build/newer.py`, `web/data/newer.json`, `web/js/newer.js`).
 
 ---
 
@@ -1674,7 +1675,7 @@ Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/25. 17 lenses,
 - [x] Income per person, and irrigated farmland and groundwater used up (the water stress of the issue), by state.
 - [x] People under 15 and over 60, by district (NFHS-6).
 - [x] Women in paid work, by state (NFHS-6).
-- [ ] Unemployment and the labour force survey's own rate of women at work (PLFS 2025): RBI's table 8 has the villages only; the state tables are on www.mospi.gov.in.
+- [x] Unemployment and the labour force survey's own rate of women at work (PLFS 2025): done with issue 17, in `web/data/newer.json`.
 - [ ] Night lights: a yearly satellite picture whose licence allows reuse (figshare.com holds candidates; to be checked).
 - [ ] Landslides: NASA's Global Landslide Catalog, on data.nasa.gov.
 - [ ] Graduates, and the population pyramid: Census tables C-08 and C-13/C-14, on censusindia.gov.in, which drops connections from the cloud.
