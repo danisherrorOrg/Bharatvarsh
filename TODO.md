@@ -1917,6 +1917,8 @@ Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/41, after http
 
 ## Checks across the issues
 
+- [x] The Explore menu had grown to 33 entries in one list. It has six headings now: three columns on a wide screen, folded on a phone. The cyclones, the boat and
+      the raindrop stand only under "Things that move". A new part goes into `COLUMNS` in `web/js/ext/explore/index.js`; a browser test fails if it is in no menu.
 - [x] The table of a lens and the Explorer's table both used `table=` in the address, so a link to one of them could be lost. The lens's is `list=1` now, and
       `app.hash.register` refuses a key that is taken.
 - [x] Back closed the card of a peak with its 3D view, when the view was opened while the map was still flying there. The card now has its own

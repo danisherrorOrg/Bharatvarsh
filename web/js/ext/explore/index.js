@@ -102,6 +102,17 @@ const ITEMS = [
   { id: "offline", icon: "l-phone", name: pick("Use without internet", "बिना इंटरनेट के"), text: pick("Put the map on your home screen and keep it on this device.", "नक्शा होम स्क्रीन पर लगाएं और इसी डिवाइस पर रखें।"), mod: offline },
 ];
 
+// The menu: three columns of two headings each on a wide screen; on a phone the headings fold, one open at a time. What is in ITEMS and not here
+// (the cyclones, the boat, the raindrop) is in the menu of "Things that move", and the search box finds it.
+const COLUMNS = [
+  [[pick("Learn", "सीखें"), ["tour", "study", "stories", "lives", "eras", "drift"]],
+    [pick("See and hear", "देखें और सुनें"), ["moving", "3d", "citymaps", "hear"]]],
+  [[pick("Play", "खेलें"), ["quiz", "mystery", "games", "animals"]],
+    [pick("For you", "आपके लिए"), ["today", "surprise", "mine", "mystate", "suit", "future"]]],
+  [[pick("Compare", "तुलना करें"), ["compare", "size", "world", "split", "two", "table"]],
+    [pick("Take it with you", "साथ ले जाएं"), ["print", "picture", "offline", "kiosk"]]],
+];
+
 export function install(app) {
   if (!document.getElementById("explore-css")) {
     const l = document.createElement("link");
@@ -120,10 +131,25 @@ export function install(app) {
   pop.hidden = true;
   pop.setAttribute("role", "dialog");
   pop.setAttribute("aria-label", "Explore");
-  pop.innerHTML = ITEMS.map((it) => `<button type="button" class="wl-step" data-go="${it.id}"><span class="wl-ic">${icon(it.icon, "•", { size: 18 })}</span>
-    <span><b>${esc(it.name)}</b><small>${esc(it.text)}</small></span></button>`).join("") +
-    `<button type="button" class="wl-step ex-set" data-big aria-pressed="${bigText()}"><span><b>Bigger text</b></span></button>` +
-    `<button type="button" class="wl-step ex-lang" data-lang data-en><span><b>${lang() === "hi" ? "English" : "हिन्दी में देखें"}</b></span></button>`;
+  const row = (it) => `<button type="button" class="wl-step" data-go="${it.id}"><span class="wl-ic">${icon(it.icon, "•", { size: 18 })}</span>
+    <span><b>${esc(it.name)}</b><small>${esc(it.text)}</small></span></button>`;
+  const group = ([name, ids]) => `<section class="ex-group"><h3 data-en><button type="button" data-fold>${esc(name)}</button></h3>
+    <div class="ex-items">${ids.map((id) => row(ITEMS.find((it) => it.id === id))).join("")}</div></section>`;
+  pop.innerHTML = `<div class="ex-cols">${COLUMNS.map((c) => `<div>${c.map(group).join("")}</div>`).join("")}</div>
+    <div class="ex-foot"><button type="button" class="wl-step ex-set" data-big aria-pressed="${bigText()}"><span><b>Bigger text</b></span></button>` +
+    `<button type="button" class="wl-step ex-lang" data-lang data-en><span><b>${lang() === "hi" ? "English" : "हिन्दी में देखें"}</b></span></button></div>`;
+  const narrow = matchMedia("(max-width: 720px)"), groups = [...pop.querySelectorAll(".ex-group")];
+  let unfolded = groups[0];
+  const fold = () => {
+    for (const g of groups) {
+      const head = g.querySelector("[data-fold]"), on = !narrow.matches || g === unfolded;
+      head.disabled = !narrow.matches; // a plain heading where nothing folds
+      narrow.matches ? head.setAttribute("aria-expanded", String(on)) : head.removeAttribute("aria-expanded");
+      g.querySelector(".ex-items").hidden = !on;
+    }
+  };
+  narrow.addEventListener("change", fold);
+  fold();
   document.body.appendChild(pop);
   app.ui.addTopButton({ id: "btn-study", icon: "l-literacy", label: pick("Study", "पढ़ाई"), title: pick("Study: lessons on the map, memory cards and questions", "पढ़ाई: नक्शे पर पाठ, याद करने के कार्ड और सवाल"),
     onClick: () => { const s = parts.get("study"); s.isOpen ? s.close() : s.open(); } });
@@ -137,7 +163,7 @@ export function install(app) {
     const b = btn?.getBoundingClientRect();
     pop.style.top = `${(document.getElementById("topbar")?.offsetHeight || 40) + 6}px`;
     pop.style.left = `${Math.max(8, Math.min(innerWidth - pop.offsetWidth - 8, b ? b.left : 8))}px`;
-    pop.querySelector("button").focus();
+    pop.querySelector("button:enabled").focus();
   }
   function hide() {
     if (pop.hidden) return;
@@ -146,6 +172,8 @@ export function install(app) {
   }
   pop.addEventListener("click", (e) => {
     if (e.target.closest("[data-lang]")) return document.getElementById("btn-lang").click();
+    const head = e.target.closest("[data-fold]");
+    if (head) { const g = head.closest(".ex-group"); unfolded = g === unfolded ? null : g; fold(); g.scrollIntoView({ block: "nearest" }); return; }
     const big = e.target.closest("[data-big]");
     if (big) { setBigText(!bigText()); big.setAttribute("aria-pressed", String(bigText())); return; }
     const go = e.target.closest("[data-go]")?.dataset.go;
@@ -153,7 +181,7 @@ export function install(app) {
   });
   pop.addEventListener("keydown", (e) => {
     if (e.key === "Escape") { e.stopPropagation(); hide(); btn?.focus(); }
-    const rows = [...pop.querySelectorAll("button")].filter((b) => b.offsetParent), step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+    const rows = [...pop.querySelectorAll("button")].filter((b) => b.offsetParent && !b.disabled), step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
     if (step) { e.preventDefault(); rows[(rows.indexOf(document.activeElement) + step + rows.length) % rows.length].focus(); }
   });
   document.addEventListener("pointerdown", (e) => { if (!pop.hidden && !pop.contains(e.target) && !btn?.contains(e.target)) hide(); });

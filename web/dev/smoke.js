@@ -631,6 +631,26 @@ const TESTS = {
     await until("the lens's table", () => p.win.document.querySelectorAll(".lt-panel tbody tr").length > 700);
     return p;
   },
+  async "the Explore menu has each part once, under a heading, and folds on a phone"() {
+    const p = await open();
+    p.$("#btn-explore").click();
+    const at = (q, s) => [...q.win.document.querySelectorAll(`#explore-pop ${s}`)], ids = at(p, "[data-go]").map((b) => b.dataset.go);
+    assert(new Set(ids).size === ids.length, "a part is there twice");
+    const moving = [...p.win.document.querySelectorAll("[data-thing]")].map((b) => b.dataset.thing), parts = Object.keys(p.app.explore).filter((k) => p.app.explore[k]?.open);
+    const lost = parts.filter((id) => !ids.includes(id) && !moving.includes(id));
+    assert(!lost.length, `in neither menu: ${lost}`);
+    assert(at(p, "[data-go]").every((b) => b.offsetParent) && p.$("#explore-pop").scrollHeight <= p.$("#explore-pop").clientHeight + 1, "the menu does not fit a 1200 × 800 window");
+    p.close();
+    const q = await open("?lang=hi", "", 390);
+    q.$("#btn-explore").click();
+    const open1 = () => at(q, "[data-go]").filter((b) => b.offsetParent).map((b) => b.dataset.go);
+    assert(open1().length === 6 && open1()[0] === "tour", `unfolded: ${open1()}`);
+    at(q, "[data-fold]")[2].click();
+    assert(open1()[0] === "quiz" && open1().length === 4, `after a press: ${open1()}`);
+    q.$('#explore-pop [data-go="games"]').click();
+    await until("the games", () => q.app.explore.games.isOpen && q.$("#explore-pop").hidden);
+    return q;
+  },
   async "left running, the map changes by itself and waits for a visitor"() {
     const p = await open("", "#running=1");
     await until("the first scene", () => /Rainfall/.test(p.text(".ki-say")) && p.app.state.lens?.id === "rainfall");
