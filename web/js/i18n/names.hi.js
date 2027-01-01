@@ -11,7 +11,7 @@ export const HI_NAMES = {
   Punjab: "पंजाब", Rajasthan: "राजस्थान", Sikkim: "सिक्किम", "Tamil Nadu": "तमिलनाडु", Telangana: "तेलंगाना", Tripura: "त्रिपुरा",
   "Uttar Pradesh": "उत्तर प्रदेश", Uttarakhand: "उत्तराखंड", "West Bengal": "पश्चिम बंगाल",
 
-  Mumbai: "मुंबई", Kolkata: "कोलकाता", Chennai: "चेन्नई", Bengaluru: "बेंगलुरु", Hyderabad: "हैदराबाद", Ahmedabad: "अहमदाबाद", Pune: "पुणे",
+  Mumbai: "मुंबई", "Navi Mumbai Panvel Raigarh": "नवी मुंबई पनवेल रायगढ़", Kolkata: "कोलकाता", Chennai: "चेन्नई", Bengaluru: "बेंगलुरु", Hyderabad: "हैदराबाद", Ahmedabad: "अहमदाबाद", Pune: "पुणे",
   Surat: "सूरत", Jaipur: "जयपुर", Kanpur: "कानपुर", Lucknow: "लखनऊ", Nagpur: "नागपुर", Ghaziabad: "गाज़ियाबाद", Indore: "इंदौर",
   Coimbatore: "कोयंबटूर", Kochi: "कोच्चि", Patna: "पटना", Kozhikode: "कोझिकोड", Bhopal: "भोपाल", Thrissur: "त्रिशूर", Vadodara: "वडोदरा",
   Agra: "आगरा", Visakhapatnam: "विशाखापत्तनम", Malappuram: "मलप्पुरम", Thiruvananthapuram: "तिरुवनंतपुरम", Kannur: "कन्नूर", Ludhiana: "लुधियाना",

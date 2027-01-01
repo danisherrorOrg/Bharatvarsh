@@ -3,6 +3,7 @@ import { css } from "../color.js";
 import { compact, esc, int, money, pct, popShort, yieldCounts } from "../format.js";
 import { isCapital } from "../world.js";
 import { icon, glyph } from "./icon.js";
+import { pageRow } from "../app/placePage.js";
 import { formatLensValue } from "./lenses.js";
 import { WORK_TITLE, workHtml } from "../newer.js";
 import { NEAREST_TITLE, nearestHtml } from "../nearest.js";
@@ -74,7 +75,7 @@ export function openDistrictPanel(d, ctx) {
       section("Scheduled Castes and Tribes", rows("People", isCaste)),
       stateMoney && { title: "State income", html: `${stateMoney}<p class="muted">These are the state's own figures. None is published for a district.</p>` },
       small && { title: "Small districts", html: small },
-      { title: "More", html: `<div class="city-list">${moreButton("state", `All of ${state.name}`)}${moreButton("rank", `Rank the districts of ${state.name}`)}${moreButton("brief", "One-page brief to print")}${moreButton("poster", pick("Poster to send", "भेजने लायक पोस्टर"))}${moreButton("cite", "Cite these figures")}</div>` },
+      { title: "More", html: `<div class="city-list">${moreButton("state", `All of ${state.name}`)}${moreButton("rank", `Rank the districts of ${state.name}`)}${moreButton("brief", "One-page brief to print")}${moreButton("poster", pick("Poster to send", "भेजने लायक पोस्टर"))}${moreButton("cite", "Cite these figures")}${pageRow("district", state.name, d.name)}</div>` },
     ] : [{ title: "Data", html: `<p class="muted">No census data: the Census of India could not count here.</p>` }, small && { title: "Small districts", html: small }],
     foot: `Sources: Census of India 2011 (houses: 2010), NFHS-5 and NFHS-6, NITI Aayog MPI 2023, DES crop statistics, CRU CL 2.0 (rain). Districts as they were in 2021: states have made new ones since.`,
     onClose: ctx.onClose,
@@ -192,7 +193,7 @@ export function openStatePanel(idx, ctx) {
       installedIn(abbr) && { title: "Power", html: statePower(abbr) },
       st.jobs && { title: "Top industries · main workers, 2011", html: industries(st, nation, 8) },
       { title: "Biggest cities", html: cityRows },
-      { title: "More", html: `<div class="city-list">${moreButton("rank", `Rank the districts of ${name}`)}${moreButton("brief", "One-page brief to print")}${moreButton("cite", "Cite these figures")}</div>` },
+      { title: "More", html: `<div class="city-list">${moreButton("rank", `Rank the districts of ${name}`)}${moreButton("brief", "One-page brief to print")}${moreButton("cite", "Cite these figures")}${pageRow("state", name)}</div>` },
       !hasEcon && { title: "Data", html: `<p class="muted">State statistics are not in this data build (states.json is missing).</p>` },
     ],
     foot: `Source: ${esc(nation.vintage)} (on the borders of 2021)${nation.gdp_vintage ? `; GSDP: ${esc(nation.gdp_vintage)}` : ""}${
