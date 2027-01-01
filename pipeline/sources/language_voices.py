@@ -13,10 +13,12 @@ import csv
 import html
 import json
 import re
+import sys
 import time
 import urllib.error
 import urllib.parse
 
+from ..core.fetch import USER_AGENT
 from ..core.source import Source, SourceInfo
 from ._manual import copy_manual
 
@@ -24,6 +26,8 @@ API = "https://commons.wikimedia.org/w/api.php"
 WORDS = "words.csv"
 BATCH = 20  # titles in one question: their addresses are long
 TRIES = 8
+# Commons asks a client for its name, a contact (an address or a page) and its library (https://phabricator.wikimedia.org/T400119).
+CONTACT = {"User-Agent": f"{USER_AGENT} (https://github.com/danisherrorOrg/Bharatvarsh) Python-urllib/{sys.version_info.major}.{sys.version_info.minor}"}
 PAUSE = 0.5  # seconds between two downloads
 FREE = re.compile(r"^(CC0|CC BY(-SA)? [1-4]\.\d|Public domain)", re.I)  # licences that let us keep a copy on the site
 
@@ -64,7 +68,7 @@ class LanguageVoices(Source):
     def _patiently(self, *args, **kw):
         for n in range(TRIES):
             try:
-                return self.download(*args, **kw)
+                return self.download(*args, headers=CONTACT, **kw)
             except urllib.error.HTTPError as exc:
                 if exc.code != 429 or n == TRIES - 1:
                     raise
