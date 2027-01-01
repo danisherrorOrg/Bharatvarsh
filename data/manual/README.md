@@ -140,6 +140,11 @@ are behind a guest form that asks for a name, phone number and e-mail, so they w
 * Its four tables named "Dadra & Nagar Haveli And Daman & Diu" are the union territory and its three districts, told apart by their NFHS-5 figures.
 * It lacks one of the 715 districts surveyed: Puducherry (its parser took it for the union territory's own table).
 
+## `landslide_atlas/`: districts by exposure to landslides (issue 25)
+
+`exposure_rank.csv` is table 3 (pages 60 and 61) of NRSC/ISRO's *Landslide Atlas of India*, 2023, https://www.isro.gov.in/media_isro/pdf/LandslideAtlas_2023.pdf, read from
+the PDF's text layer on 2027-01-01: every rank from 1 to 147 once. Names are as printed; of the states, "Uttaranchal", "J&K" and "Karnatka" are written in full.
+
 ## `state_lenses/`: figures that exist for whole states only (issue 25)
 
 Four tables of RBI's *Handbook of Statistics on Indian States*. RBI's server refuses scripts, so on 2027-01-01 they were read through a web page reader, not from

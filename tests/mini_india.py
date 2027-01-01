@@ -255,6 +255,7 @@ def interims() -> dict[str, dict]:
         "lgd": {"districts": [{"state": "IN-TS", "name": "Khammam", "lgd": 697}]},
         "niti_mpi": {"districts": [{"state": "IN-TS", "name": "Khammam", "headcount": 4.0}],
                      "states": {"IN-TS": 5.88, "IN-AP": 6.06}, "nation": 14.96},
+        "landslide_atlas": {"districts": [{"state": "IN-TS", "name": "Khammam", "rank": 4}]},
         "flood_severity": {"districts": [{"state": "IN-TS", "name": "Khammam", "dfsi": 9.0},
                                          {"state": "IN-AP", "name": "Visakhapatnam", "dfsi": 14.5}]},
         # Projections: 1 °C more around 2050 than now, 20 more hot days, and the measured rain.

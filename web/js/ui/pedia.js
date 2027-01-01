@@ -261,6 +261,7 @@ export function initPedia(data) {
       <p>Natural Earth, OurAirports, ETOPO1, IBTrACS and the USGS earthquake catalogue are in the public domain.</p>
       <h4>Non-commercial data</h4>
       <p>The <b>flood severity</b> figures (India Flood Inventory, IIT Delhi) are <b>CC BY-NC 4.0</b>: no commercial use. They are all in <code>data/floods.json</code>; the map works without that file.</p>
+      <p>The <b>landslide ranks</b> (Landslide Atlas of India, NRSC/ISRO, 2023) may be reproduced for <b>educational or non-profit</b> purposes with the citation: no commercial use. They are all in <code>data/landslides.json</code>; the map works without that file.</p>
       <p class="muted">None of these publishers endorses this map.</p>`,
     Sources: () => `
       ${h2("pedia", "📖", "Sources")}

@@ -77,5 +77,7 @@ export const pagesHi = (data, { h2, esc, glyph, USD_NOTE, USD_RATE }) => ({
     <h4>ग़ैर-व्यावसायिक आंकड़े</h4>
     <p><b>बाढ़ की गंभीरता</b> के आंकड़े (India Flood Inventory, IIT दिल्ली) <b>CC BY-NC 4.0</b> पर हैं: व्यावसायिक उपयोग नहीं। वे सब
     <code>data/floods.json</code> में हैं; नक्शा उस फ़ाइल के बिना भी चलता है।</p>
+    <p><b>भूस्खलन के क्रमांक</b> (Landslide Atlas of India, NRSC/ISRO, 2023) केवल <b>पढ़ाई या बिना मुनाफ़े के</b> काम के लिए, स्रोत का नाम देकर, छापे जा सकते हैं: व्यावसायिक उपयोग नहीं। वे सब
+    <code>data/landslides.json</code> में हैं; नक्शा उस फ़ाइल के बिना भी चलता है।</p>
     <p class="muted">इनमें से कोई प्रकाशक इस नक्शे का समर्थन नहीं करता।</p>`,
 });

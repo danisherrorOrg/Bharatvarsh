@@ -1,5 +1,6 @@
 // data/floods.json holds the flood lens and the districts' flood column apart from the rest, for its licence (CC BY-NC 4.0:
-// no commercial use). These put them where the app expects them; without the file the app simply has no flood data.
+// no commercial use), and data/landslides.json those of landslides, for its terms. Both have one shape. These put them where the app
+// expects them; without the file the app simply has no such data.
 
 /** lenses.json's lenses with the floods lens in its place, first of the hazard event lenses. */
 export function withFloodLens(lenses, floods) {

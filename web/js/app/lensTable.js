@@ -47,7 +47,7 @@ function mean(rows, weight) {
 /** India's figure for a lens: {value, own: true} as published, {value, own: false, how} for an average made here, or null. nation: nation.json's;
  *  people: {state code: how many}; owner: the state of each hex (world.json). */
 export function indiaOf(lens, rows, { nation, districts, people = {}, owner = [] }) {
-  if (isCategory(lens)) return null;
+  if (isCategory(lens) || lens.id === "landslides") return null; // an average of ranks would say nothing
   const made = (value, how) => (value == null ? null : { value, own: false, how });
   const own = nation?.[NATION[lens.id] || lens.id] ?? (lens.source === "nfhs6_districts" ? null : indiaShare(lens.id));
   if (own != null) return { value: own, own: true };
@@ -70,11 +70,13 @@ export function indiaOf(lens, rows, { nation, districts, people = {}, owner = []
 /** Where a value stands on the lens's colours, 0 to 1. */
 export const placeOn = (lens, v) => Math.max(0, Math.min(1, lensScale(lens)(v)));
 
+/** A lens of ranks: 1 is the top, so the smallest figure counts as the highest. */
+const topOf = (lens) => (lens?.id === "landslides" ? -1 : 1);
 /** The `n` highest and the `n` lowest places: {high, low}, each {rows, more}: where more than `n` share the same figure as it is shown, `rows` is
  *  the first of them and `more` how many others there are. say(value): the figure as text. null for a lens of kinds. */
 export function endsOf(lens, rows, say, n = 3) {
   if (isCategory(lens)) return null;
-  const up = rows.filter((r) => r.value != null && r.ends).sort((a, b) => a.value - b.value);
+  const up = rows.filter((r) => r.value != null && r.ends).sort((a, b) => topOf(lens) * (a.value - b.value));
   const cut = (list) => {
     const same = list.filter((r) => say(r.value) === say(list[0].value)).length;
     return same > n ? { rows: [list[0]], more: same - 1 } : { rows: list.slice(0, n), more: 0 };
@@ -90,9 +92,9 @@ export function sorted(rows, { key, down }, text, lang = "en") {
     : sign * by.compare(text[key](a), text[key](b)) || by.compare(text.name(a), text.name(b))));
 }
 /** The place of each value among all, 1 the highest; equal values share it: Map(value → n). */
-export function placesOf(rows) {
+export function placesOf(rows, lens = null) {
   const places = new Map();
-  rows.map((r) => r.value).filter((v) => v != null).sort((a, b) => b - a).forEach((v, i) => { if (!places.has(v)) places.set(v, i + 1); });
+  rows.map((r) => r.value).filter((v) => v != null).sort((a, b) => topOf(lens) * (b - a)).forEach((v, i) => { if (!places.has(v)) places.set(v, i + 1); });
   return places;
 }
 

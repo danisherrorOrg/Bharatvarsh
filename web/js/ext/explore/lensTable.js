@@ -101,11 +101,11 @@ export function setup(app, { opened }) {
       <button type="button" class="btn" data-csv>${pick("Download CSV", "CSV डाउनलोड करें")}</button></div><p class="sr-only" role="status"></p>
       <div class="lt-body" tabindex="0" role="region" aria-label="${pick("The table", "तालिका")}"><table data-en lang="${lang()}"><thead><tr><th scope="col" class="n">${isCategory(lens) ? "" : "#"}</th>${heads(lens).map(([k, h]) =>
         `<th scope="col" class="${k === "value" ? "v" : ""}" aria-sort="${sort.key === k ? (sort.down ? "descending" : "ascending") : "none"}"><button type="button" data-sort="${k}">${esc(h)} <span aria-hidden="true">${sort.key === k ? (sort.down ? "▼" : "▲") : ""}</span></button></th>`).join("")}</tr></thead><tbody></tbody></table>
-      <p class="muted">${isCategory(lens) ? "" : pick("1 is the highest figure, not always the best. ", "1 सबसे ऊंचा आंकड़ा है, हमेशा सबसे अच्छा नहीं। ")}${pick("≈ marks an estimate; point at it to read why.", "≈ अनुमान है; कारण पढ़ने के लिए उस पर माउस ले जाएं।")} ${src ? `${pick("Source", "स्रोत")}: <a href="${esc(src.homepage)}" target="_blank" rel="noopener">${esc(src.title)}</a>` : ""}</p></div>`;
+      <p class="muted">${isCategory(lens) ? "" : lens.id === "landslides" ? pick("1 is the most exposed district. ", "1 सबसे ज़्यादा ख़तरे वाला ज़िला है। ") : pick("1 is the highest figure, not always the best. ", "1 सबसे ऊंचा आंकड़ा है, हमेशा सबसे अच्छा नहीं। ")}${pick("≈ marks an estimate; point at it to read why.", "≈ अनुमान है; कारण पढ़ने के लिए उस पर माउस ले जाएं।")} ${src ? `${pick("Source", "स्रोत")}: <a href="${esc(src.homepage)}" target="_blank" rel="noopener">${esc(src.title)}</a>` : ""}</p></div>`;
     fill();
   }
   function fill() {
-    const { rows } = madeOf(shown), [list, html] = rowsHtml(shown, rows, placesOf(rows));
+    const { rows } = madeOf(shown), [list, html] = rowsHtml(shown, rows, placesOf(rows, shown));
     el.querySelector("tbody").innerHTML = html || `<tr><td></td><td colspan="3">${pick("No place has this name.", "इस नाम की कोई जगह नहीं।")}</td></tr>`;
     const say2 = el.querySelector("[role=status]");
     clearTimeout(left);
