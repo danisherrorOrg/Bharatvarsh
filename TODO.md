@@ -1662,10 +1662,27 @@ Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/25. 17 lenses,
 - [x] People under 15 and over 60, by district (NFHS-6).
 - [x] Women in paid work, by state (NFHS-6).
 - [ ] Unemployment and the labour force survey's own rate of women at work (PLFS 2025): RBI's table 8 has the villages only; the state tables are on www.mospi.gov.in.
-- [ ] Night lights: a yearly satellite picture under an open licence (figshare.com has one, CC BY 4.0).
+- [ ] Night lights: a yearly satellite picture whose licence allows reuse (figshare.com holds candidates; to be checked).
 - [ ] Landslides: NASA's Global Landslide Catalog, on data.nasa.gov.
 - [ ] Graduates, and the population pyramid: Census tables C-08 and C-13/C-14, on censusindia.gov.in, which drops connections from the cloud.
 - [ ] Tourism: visits by state, Ministry of Tourism.
+
+---
+
+## Issue 15: India in the world
+
+Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/15, after EarthCiv's page on India.
+
+- [x] `india_world.json`: ten measures of every country from the World Bank's API (`pipeline/sources/world_bank.py`, `pipeline/build/india_world.py`).
+      `uv run python -m pipeline fetch world_bank --force`, then `process` and `build india_world`, brings newer figures.
+- [x] "India in the world" (`web/js/ext/explore/indiaWorld.js`, `#world=all`): India's rank, its figure, its share of the world, and the highest, the
+      average and the lowest country. A press on a measure lists every country in order. English and Hindi.
+- [x] It opens from Explore, the search box, the national reports of the top bar (India has no other card) and three lessons of Study.
+
+All countries are compared in the same year. A newer one waits until at least 90% as many countries have a figure as in the years before, and for totals until the ten highest do:
+in December 2026 the exports of 2025 still lacked the United States and Japan, which would have put India 8th instead of 11th.
+
+---
 
 ## Issue 26: Follow a raindrop to the sea
 
@@ -1689,6 +1706,18 @@ Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/42, after http
 - [x] The nine colours stay apart for the three kinds of colour blindness (measured in `tests/test_two_js.py`), and each has a pattern of its own.
 
 Lenses of categories (religion, language, main crop) and the live weather cannot be cut into thirds, so they are not offered.
+
+---
+
+## Issue 34: Where would suit you?
+
+Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/34, after https://spainciv.djinnfoundry.com/, https://soneifos.github.io/tunisiaciv/ and https://fixedoxygen.github.io/CHINACIV/.
+
+- [x] Fifteen things to choose, each from "not at all" to "a lot" (`web/js/ext/explore/suit.js`, `#suit=summer3,rain-2`); rain, winters and crowds can be
+      asked for either way. The map is coloured by the match, and the ten best districts are listed and numbered on it.
+- [x] A missing figure is left out, never counted as zero; each district says how many of the figures it has. Under two thirds of the weight: grey, not ranked.
+- [x] The page says what is not covered (rents, jobs, safety, air, schools) and that it is not advice. Religion, caste and language are left out on purpose.
+- [ ] A Hindi reader's check of the new texts.
 
 ---
 

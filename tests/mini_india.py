@@ -260,6 +260,9 @@ def interims() -> dict[str, dict]:
         "ppac_oil_gas": {"years": ["2024-25", "2025-26"], "crude_tmt": {}, "positions": {"KG offshore": {
             "name": "Krishna–Godavari offshore", "state": "AP", "lon": 82.4, "lat": 16.6, "offshore": True, "note": None}},
                          "gas_mmscm": {"KG offshore": {"kind": "offshore", "2024-25": 11000.0, "2025-26": 10500.0}}},
+        "world_bank": {"countries": {"IND": {"code": "IN", "name": "India"}, "LKA": {"code": "LK", "name": "Sri Lanka"}},
+                       "indicators": {k: {"2024": {"IND": 60.0, "LKA": 40.0, "WLD": 50.0 if k in ("life", "gdp_person", "internet") else 100.0}} for k in
+                                      ("population", "life", "gdp", "gdp_person", "exports", "imports", "articles", "internet", "area", "cereals")}},
         "metal_mines": {"mines": [{"type": "bauxite", "name": "Araku", "state": "Andhra Pradesh", "lon": 82.9, "lat": 18.2}]},
         # The last road is in Sri Lanka and must not be drawn.
         "natural_earth_roads": {"roads": [road("Major Highway", 3, (80.0, 17.3), (81.5, 17.5), (83.2, 17.7)),
