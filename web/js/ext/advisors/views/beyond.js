@@ -8,7 +8,7 @@ import { createScatter } from "../core/scatter.js";
 import { section, segmented, mapPicker, sourcesHtml, frameBtn } from "../core/view.js";
 import { rowsHighlight } from "../core/data.js";
 import { pick, drawn } from "../../../i18n/index.js";
-import { CHECKS, CLASSES, expect, gapLens, ranked } from "../core/beyondModel.js";
+import { CHECKS as ALL, CLASSES, expect, gapLens, ranked, withSource } from "../core/beyondModel.js";
 
 const LISTED = 12;
 const whole = (v) => pct(v, 0);
@@ -18,6 +18,7 @@ const results = new WeakMap(); // the data model → {check id: {res, lens, rows
 export async function mount(ctx) {
   const { app, data, el, link } = ctx, level = data.levels.districts;
   if (!level) { el.insertAdjacentHTML("beforeend", `<p class="cn-empty pad">${pick("The districts' figures did not load.", "ज़िलों के आंकड़े नहीं आ पाए।")}</p>`); return {}; }
+  const CHECKS = ALL.map((c) => withSource(c, level.fields));
   if (!results.has(data)) results.set(data, {});
   const at = [];
   for (const r of level.rows) at[r.ref] = r;

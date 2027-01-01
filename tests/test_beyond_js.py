@@ -24,11 +24,9 @@ class BeyondJs(unittest.TestCase):
             run = subprocess.run(["node", str(SCRIPT), lang], capture_output=True, text=True)
             assert run.returncode == 0, run.stderr
             cls.got[lang] = json.loads(run.stdout)
-        file = json.loads((ROOT / "web/data/counties.json").read_text())
-        cls.rows = [dict(zip(file["columns"], r)) for r in file["rows"]]
 
     def checks(self):
-        return [(c, [(r, o) for r, o in zip(self.rows, c["of"]) if o]) for c in self.got["en"]["checks"]]
+        return [(c, [(r, o) for r, o in zip(self.got["en"]["rows"][c["table"]], c["of"]) if o]) for c in self.got["en"]["checks"]]
 
     def test_the_line(self):
         for got, want in zip(self.got["en"]["line"], [5, 2, -1]):
@@ -37,7 +35,7 @@ class BeyondJs(unittest.TestCase):
     def test_the_fit(self):
         for c, known in self.checks():
             self.assertEqual(len(known), c["n"])
-            self.assertEqual(c["n"] + c["left"], len(self.rows))
+            self.assertEqual(c["n"] + c["left"], len(self.got["en"]["rows"][0]))
             self.assertGreater(c["explained"], 0.2)
             # a least-squares line leaves nothing that goes with a condition (before the cut at 0 and 100%)
             b0, b1, b2 = c["line"]
@@ -53,9 +51,18 @@ class BeyondJs(unittest.TestCase):
                 if c["key"] == "literacy":
                     self.assertEqual(r["method"], "exact")
                 else:
-                    self.assertIn(r["nfhs_match"], ("district", "merged"))
+                    self.assertIn(r["nfhs6_match" if c["source"] == "nfhs6_districts" else "nfhs_match"], ("district", "merged"))
                 self.assertEqual(o["approx"], r["method"] == "estimate")
                 self.assertTrue(0 <= o["expected"] <= 1)
+
+    def test_the_survey_in_use_is_named(self):
+        year = {(c["key"], c["table"]): (c["source"], c["year"]) for c, _ in self.checks()}
+        self.assertEqual(year["stunting", 0], ("nfhs5_districts", "2019–21"))
+        self.assertEqual(year["stunting", 1], ("nfhs6_districts", "2023–24"))
+        self.assertEqual(year["institutional_births", 1], ("nfhs6_districts", "2023–24"))
+        self.assertEqual(year["clean_fuel", 1], ("nfhs5_districts", "2019–21"))
+        for c, _ in self.checks():
+            self.assertIn(c["year"], c["says"])
 
     def test_lists(self):
         for c, known in self.checks():
