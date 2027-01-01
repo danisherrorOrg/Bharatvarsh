@@ -34,9 +34,9 @@ class IBTrACS(Source):
         homepage="https://www.ncei.noaa.gov/products/international-best-track-archive",
         license="Public domain (U.S. Government work); cite Knapp et al. (2010), IBTrACS, and Gahtan et al. (2024)",
         description="Positions and winds every 3 hours of every storm of the Bay of Bengal and Arabian Sea. Kept: "
-        f"the {FIRST_SEASON}-{LAST_SEASON} seasons, the track points where IMD's maximum sustained wind was "
-        f"{CYCLONIC_KT} knots or more (a cyclonic storm or stronger). IMD's winds are 3-minute means.",
-        used_for=["Cyclones lens"],
+        f"the storms of the {FIRST_SEASON}-{LAST_SEASON} seasons whose maximum sustained wind reached {CYCLONIC_KT} knots by IMD's "
+        "figures (a cyclonic storm or stronger), with every point IMD gives. IMD's winds are 3-minute means.",
+        used_for=["Cyclones lens", "Cyclones year by year"],
     )
 
     def fetch(self, force=False):
@@ -67,6 +67,7 @@ class IBTrACS(Source):
             if max(p[2] for p in pts) < CYCLONIC_KT:
                 continue
             s["points"] = [p[:3] for p in pts]
+            s["times"] = [p[3] for p in pts]  # "1999-10-25 00:00:00", UTC
             out.append(s)
         out.sort(key=lambda s: s["sid"])
         print(f"    {len(out)} cyclonic storms, {FIRST_SEASON}-{LAST_SEASON}")
