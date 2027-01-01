@@ -8,6 +8,7 @@
 //   split.js    two lenses with a divider to drag             #lens=literacy&lens2=mpi_poor
 //   animals.js  for children: where each animal has been seen   (no link; #animal=tiger shows one)
 //   printMap.js a white outline map, with names or blank      (no link)
+//   surprise.js a district that stands out, another each time  (no link: its card has one)
 // Each exports setup(app, ui) → {open(), close(), isOpen}; only one is open at a time. close(true): another one takes its place.
 // app.explore has them by name (app.explore.quiz.open("states") starts a round) and addLoose(), below.
 import { icon } from "../../ui/icon.js";
@@ -22,6 +23,7 @@ import * as compare from "./compare.js";
 import * as split from "./split.js";
 import * as animals from "./animals.js";
 import * as printMap from "./printMap.js";
+import * as surprise from "./surprise.js";
 import * as study from "../study/index.js";
 
 const ITEMS = [
@@ -29,6 +31,7 @@ const ITEMS = [
   { id: "study", icon: "l-literacy", name: pick("Study", "पढ़ाई"), text: pick("Geography by chapters: lessons on the map, memory cards, questions.", "अध्यायों में भूगोल: नक्शे पर पाठ, याद करने के कार्ड, सवाल।"), mod: study },
   { id: "stories", icon: "pedia", name: "Guided stories", text: pick("Trips and tales: the Ganga, the road to freedom, the monsoon.", "यात्राएं और कहानियां: गंगा, आज़ादी की राह, मानसून।"), mod: stories },
   { id: "sail", icon: "boat", name: pick("Sail down a river", "नाव से नदी की यात्रा"), text: pick("A boat follows the river and stops at the cities on its banks.", "नाव नदी के साथ चलती है और किनारे के शहरों पर रुकती है।"), mod: sail },
+  { id: "surprise", icon: "die", name: pick("Surprise me", "चौंकाइए"), text: pick("Jump to a district that stands out, and see why.", "किसी ख़ास ज़िले पर पहुंचिए और देखिए कि वह ख़ास क्यों है।"), mod: surprise },
   { id: "quiz", icon: "help", name: "Quiz: find the place", text: "Ten questions on states, cities, rivers, peaks and more.", mod: quiz },
   { id: "compare", icon: "l-sex-ratio", name: "Compare places", text: "Two to four states, districts or cities, side by side.", mod: compare },
   { id: "3d", icon: "hills", name: pick("India in 3D", "3D में भारत"), text: pick("The land as a model to turn, figures as heights, and cuts across the country.", "घुमाकर देखने का मॉडल, ऊंचाई में आंकड़े, और देश की काट।"), mod: { setup: (app) => ({ open: () => app.india3d?.open(), close() {}, isOpen: false }) } }, // ext/india3d: its address closes it
