@@ -383,6 +383,10 @@ def interims() -> dict[str, dict]:
             {"id": "Q1", "name": "Visakhapatnam Junction", "code": "VSKP", "sitelinks": 9, "lon": 83.29, "lat": 17.72},
             {"id": "Q2", "name": "Khammam", "code": "KMT", "sitelinks": 3, "lon": 80.15, "lat": 17.25},
             {"id": "Q3", "name": "Colombo Fort", "code": "CMB", "sitelinks": 12, "lon": 79.85, "lat": 6.93}]},
+        "wikidata_all_stations": {"stations": [{"id": "Q2", "name": "Khammam", "code": "KMT", "lon": 80.15, "lat": 17.25},
+                                               {"id": "Q4", "name": "Araku", "code": "ARK", "lon": 82.9, "lat": 18.2}]},
+        "flight_airports": {"airports": [{"iata": "VTZ", "id": "Q5", "place": "Visakhapatnam", "name": "Visakhapatnam Airport", "lon": 83.22, "lat": 17.72}]},
+        "more_seaports": {"ports": [{"id": "Q6", "place": "Far Port", "lon": 93.0, "lat": 11.0}]},
         "osm_transport": {
             "lines": [{"network": "Vizag Metro", "ref": "1", "name": "Blue Line", "kind": "subway", "colour": "blue",
                        "length_km": 15.0, "parts": [[[83.15, 17.75], [83.25, 17.75], [83.3, 17.75]]]},
