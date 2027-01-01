@@ -4,6 +4,7 @@
 //   stories.js  short guided tours, step by step              #story=ganga, ganga.2
 //   sail.js     a boat down a river, from city to city         #sail=Ganga
 //   quiz.js     find, name and compare places                 (no link: every game is new)
+//   mystery.js  one hidden district a day, six guesses        #mystery=today
 //   compare.js  two to four places side by side               #compare=s:MH,s:TN,s:KL
 //   myState.js  a state's rank on every measure                #ranks=KL, KL,literacy
 //   split.js    two lenses with a divider to drag             #lens=literacy&lens2=mpi_poor
@@ -20,6 +21,7 @@ import * as siteTour from "./siteTour.js";
 import * as stories from "./stories.js";
 import * as sail from "./sail.js";
 import * as quiz from "./quiz.js";
+import * as mystery from "./mystery.js";
 import * as compare from "./compare.js";
 import * as mystate from "./myState.js";
 import * as split from "./split.js";
@@ -36,6 +38,7 @@ const ITEMS = [
   { id: "sail", icon: "boat", name: pick("Sail down a river", "नाव से नदी की यात्रा"), text: pick("A boat follows the river and stops at the cities on its banks.", "नाव नदी के साथ चलती है और किनारे के शहरों पर रुकती है।"), mod: sail },
   { id: "surprise", icon: "die", name: pick("Surprise me", "चौंकाइए"), text: pick("Jump to a district that stands out, and see why.", "किसी ख़ास ज़िले पर पहुंचिए और देखिए कि वह ख़ास क्यों है।"), mod: surprise },
   { id: "quiz", icon: "help", name: "Quiz: find the place", text: "Ten questions on states, cities, rivers, peaks and more.", mod: quiz },
+  { id: "mystery", icon: "search", name: pick("Mystery district of the day", "आज का रहस्यमय ज़िला"), text: pick("One hidden district, six guesses, a clue after each miss.", "एक छिपा ज़िला, छह कोशिशें, हर चूक पर एक सुराग।"), mod: mystery },
   { id: "compare", icon: "l-sex-ratio", name: "Compare places", text: "Two to four states, districts or cities, side by side.", mod: compare },
   { id: "mystate", icon: "podium", name: pick("My state's ranks", "मेरे राज्य के स्थान"), text: pick("Choose your state and see where it stands on everything.", "अपना राज्य चुनें और देखें कि वह हर बात में कहां खड़ा है।"), mod: mystate },
   { id: "3d", icon: "hills", name: pick("India in 3D", "3D में भारत"), text: pick("The land as a model to turn, figures as heights, and cuts across the country.", "घुमाकर देखने का मॉडल, ऊंचाई में आंकड़े, और देश की काट।"), mod: { setup: (app) => ({ open: () => app.india3d?.open(), close() {}, isOpen: false }) } }, // ext/india3d: its address closes it
