@@ -7,6 +7,7 @@
 //   ../raindrop a drop of rain, from anywhere to the sea        #rain=1780.4,1753.0
 //   quiz.js     find, name and compare places                 (no link: every game is new)
 //   mystery.js  one hidden district a day, six guesses        #mystery=today
+//   games.js    battle cards, guess the topic or the number, round trip  #game=menu, cards, topic, number, trip
 //   compare.js  two to four places side by side               #compare=s:MH,s:TN,s:KL
 //   ../trueSize a state laid over another place at its true size  #size=RJ-DEU
 //   myState.js  a state's rank on every measure                #ranks=KL, KL,literacy
@@ -27,6 +28,7 @@ import * as stories from "./stories.js";
 import * as sail from "./sail.js";
 import * as quiz from "./quiz.js";
 import * as mystery from "./mystery.js";
+import * as games from "./games.js";
 import * as compare from "./compare.js";
 import * as mystate from "./myState.js";
 import * as world from "./indiaWorld.js";
@@ -51,6 +53,7 @@ const ITEMS = [
   { id: "surprise", icon: "die", name: pick("Surprise me", "चौंकाइए"), text: pick("Jump to a district that stands out, and see why.", "किसी ख़ास ज़िले पर पहुंचिए और देखिए कि वह ख़ास क्यों है।"), mod: surprise },
   { id: "quiz", icon: "help", name: "Quiz: find the place", text: "Ten questions on states, cities, rivers, peaks and more.", mod: quiz },
   { id: "mystery", icon: "search", name: pick("Mystery district of the day", "आज का रहस्यमय ज़िला"), text: pick("One hidden district, six guesses, a clue after each miss.", "एक छिपा ज़िला, छह कोशिशें, हर चूक पर एक सुराग।"), mod: mystery },
+  { id: "games", icon: "play", name: pick("Games", "खेल"), text: pick("Battle cards, guess the topic, guess the number, the shortest round trip.", "तुरुप के पत्ते, विषय पहचानें, आंकड़ा पहचानें, सबसे छोटा चक्कर।"), mod: games },
   { id: "compare", icon: "l-sex-ratio", name: "Compare places", text: "Two to four states, districts or cities, side by side.", mod: compare },
   { id: "size", icon: "overlap", name: pick("True size", "असली आकार"), text: pick("Lay your state over another state or a country.", "अपने राज्य को किसी दूसरे राज्य या देश के ऊपर रखकर देखें।"), mod: trueSize },
   { id: "mystate", icon: "podium", name: pick("My state's ranks", "मेरे राज्य के स्थान"), text: pick("Choose your state and see where it stands on everything.", "अपना राज्य चुनें और देखें कि वह हर बात में कहां खड़ा है।"), mod: mystate },
@@ -128,7 +131,7 @@ export function install(app) {
   app.on("mode", ({ name }) => { if (name) closeOthers(null); }); // the City View and the advisors take the screen
   app.explore = Object.fromEntries(parts);
   /** Something else was picked in the search box: what speaks of the last place closes. */
-  app.explore.leave = () => { for (const id of ["stories", "sail", "rain", "animals"]) if (parts.get(id).isOpen) parts.get(id).close(); };
+  app.explore.leave = () => { for (const id of ["stories", "sail", "rain", "animals", "games"]) if (parts.get(id).isOpen) parts.get(id).close(); };
   /** The open panels that the address does not name: Back closes them (app/api.js). */
   const page = { get isOpen() { return Boolean(document.getElementById("brief")); }, close: () => document.querySelector("#brief [data-close]")?.click() }; // a page to print, any
   // Full-screen views of other modules (the 3D view of a peak): the last one opened is on top, and Back closes it alone.
