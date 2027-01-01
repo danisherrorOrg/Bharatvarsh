@@ -31,6 +31,7 @@ None of these publishers endorses Bharatvarsh.
                        2026). A few waterfall heights are from Wikidata (CC0).
    [osm_transport]     Metro lines and stations, ports and harbours: (c) OpenStreetMap contributors (Geofabrik's India
                        snapshot of 21 December 2026). https://www.openstreetmap.org/copyright
+                       The distances to a seaport in nearest.json are worked out from them.
    [cru_ts_rain]       Yearly rainfall and temperature 1901-2025: CRU TS 4.10, Climatic Research Unit, University of East
                        Anglia; Harris, I., Osborn, T.J., Jones, P. and Lister, D. (2020), Version 4 of the CRU TS monthly
                        high-resolution gridded multivariate climate dataset, Scientific Data 7: 109. (ODbL)
@@ -236,6 +237,12 @@ None of these publishers endorses Bharatvarsh.
    [nfhs6_more]              The same sheets and terms: six more indicators, as printed, in more_lenses.json.
    [nfhs6_women_paid]        The same terms: women in paid work, from the state sheets, in more_lenses.json.
 
+   newer.json has figures of two sources:
+   [ghs_pop]                 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Schiavina, M., Freire, S., Carioli, A., MacManus, K. (2023):
+                             GHS-POP R2023A, European Commission, Joint Research Centre, doi:10.2905/2FF68A52-5B5B-4A22-8F40-C41DA8332CFE.
+                             Changed: its cells are added up for districts and hexes.
+   [plfs_2025]               Source: National Statistics Office, MoSPI, Periodic Labour Force Survey, annual report 2025. The report names no licence.
+
    Figures for today's districts, and district and city GDP, are this project's estimates from these tables, not the publishers' own.
 
 
@@ -266,6 +273,10 @@ None of these publishers endorses Bharatvarsh.
                        positions from those articles' coordinates.
    [wikidata_stations] Railway stations, their codes and positions: Wikidata (CC0). The ports in transport.json whose id
                        starts with "Q" are Wikidata's too.
+   [wikidata_all_stations] [more_seaports]
+                       Distances in nearest.json: the positions of stations and of four ports, Wikidata (CC0).
+   [flight_airports]   Distances in nearest.json: airports by the traffic table of the Airports Authority of India
+                       (GODL-India), positions from Wikidata (CC0).
    Most positions of coalfields, and some of parks, ports and institutions, are from Wikidata (CC0).
 
 

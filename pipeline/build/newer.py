@@ -47,10 +47,10 @@ STATE_LENSES = [
     (_lens("youth_unemployment", "work", "Unemployment, ages 15–29", "unemployment", "🧑‍🎓", "of the young who work or look for work", "pct", "bad", "plfs_2025",
            WORK_NOTE, REDS, "Unemployed people of 15 to 29, as a share of those of that age who work or look for work"
            + TABLE.format(18) + " Students who do not look for work are not counted." + STATE), "youth_unemployment"),
-    (_lens("at_work", "work", "People at work", "l-commute", "🛠️", "of people aged 15 and over", "pct", "neutral", "plfs_2025", WORK_NOTE, GOLDS,
+    (_lens("at_work", "work", "People at work", "i-construction", "🛠️", "of people aged 15 and over", "pct", "neutral", "plfs_2025", WORK_NOTE, GOLDS,
            "People of 15 and over who worked for most of the year before, or for 30 days or more beside something else, paid or on the family's farm "
            "or in its shop" + TABLE.format(17) + STATE), "wpr"),
-    (_lens("women_at_work", "work", "Women at work", "l-commute", "👩‍🌾", "of women aged 15 and over", "pct", "neutral", "plfs_2025",
+    (_lens("women_at_work", "work", "Women at work", "i-construction", "👩‍🌾", "of women aged 15 and over", "pct", "neutral", "plfs_2025",
            WORK_NOTE, PURPLES, "Women of 15 and over who worked, paid or on the family's farm or in its shop" + TABLE.format(17)
            + " Cooking, cleaning and care at home do not count as work here. 'Women in paid work' has those who were paid in cash." + STATE), "wpr_female"),
     (_lens("farm_workers", "work", "Workers on farms", "y-food", "🌾", "of people at work", "pct", "neutral", "plfs_2025", WORK_NOTE, GREENS,

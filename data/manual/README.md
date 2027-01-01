@@ -337,6 +337,15 @@ official outline. Coordinates of lines are whole 1/10,000 degrees: a position, t
 * `harbours.csv`: `harbours_osm.csv` and the ports of Wikidata that OpenStreetMap lacks (`source` says which); the pipeline
   reads this one.
 
+## `services/`: where the nearest station, airport and port are
+
+Made on 2027-01-01; the docstring of each script gives its rules. Positions are Wikidata's (CC0).
+
+* `stations.csv` (`make_stations.py`): every station with an Indian Railways code, with or without a Wikipedia article, that is not closed or being built.
+* `airports.csv` (`make_airports.py`): airports with 1,000 passengers or more in AAI's table of 2024-25, without those that lost their flights and with
+  the seven opened since; `since` is the page that says so.
+* `seaports.csv`: four ports that `transport/harbours.csv` lacks, by hand.
+
 ## `capitals/`: capitals of the states and union territories
 
 * `capitals.csv`: one row per capital of each of the 36 states and UTs, from Wikipedia's *List of state and union
@@ -363,6 +372,15 @@ Service (CC0). Labels not in Devanagari are left out, and so are words in bracke
 - `storms.csv`: IBTrACS storm id, name in English and Hindi, and for the well known ones a note in both languages with the page it was read from
   (English Wikipedia, 1 January 2027). Five storms from before names were given carry the name they are known by. IBTrACS's double names
   (`MAHASEN:VIYARU`) are cut to the one in use. `pipeline/build/cyclones.py` fails if a storm with a name is missing here.
+
+## `plfs_2025/`: work figures of the states
+
+- `states.csv`: percentages from the annual report of the Periodic Labour Force Survey, January to December 2025 (National Statistics Office, read
+  1 January 2027; the address of the PDF is in `pipeline/sources/plfs.py`). Usual status (principal and subsidiary), villages and towns together.
+  Taken from the PDF's text layer with `pdftotext -layout`: table 16.0 (labour force), 17.0 (people at work) and 18.0 (unemployment) for ages 15 and
+  over, 18.0 for ages 15 to 29, and table 27 (industry of the people at work: farming, forestry and fishing; factories).
+- Checked: the shares of table 27 add up to 100 in every state, and unemployment is 1 − people at work ÷ labour force within the rounding of the
+  tables. `pipeline/sources/plfs.py` repeats the second check on every run.
 
 ## `place_facts/`: written facts about the best known places
 

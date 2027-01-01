@@ -25,6 +25,12 @@ export const workFields = (F, lensById) => WORK.map((id) => lensById?.get(id)).f
 export const WORK_ROWS = [["at_work", "People at work, age 15+"], ["women_at_work", "Women at work, age 15+"], ["unemployment", "Unemployment"], ["youth_unemployment", "Unemployment, ages 15–29"], ["farm_workers", "Workers on farms"]]
   .map(([key, label]) => [key, label, NEWER_YEARS.plfs_2025]);
 
+/** The state card's section on work: a row of each figure beside India's. statRow, pct: the card's own. */
+export const WORK_TITLE = pick("Work in 2025", "2025 में काम");
+const ROW_LOOKS = { at_work: ["i-construction", null], women_at_work: ["i-construction", null], unemployment: ["unemployment", false], youth_unemployment: ["unemployment", false], farm_workers: ["y-food", null] };
+export const workHtml = (s, india, statRow, pct) => WORK_ROWS.filter(([key]) => s[key] != null).map(([key, label]) => statRow(ROW_LOOKS[key][0], "", label, s[key], india?.[key], pct, ROW_LOOKS[key][1])).join("")
+  + `<p class="muted">${pick("A sample survey, uncertain in small states: PLFS 2025, National Statistics Office.", "नमूना सर्वेक्षण, जो छोटे राज्यों में अनिश्चित है: PLFS 2025, राष्ट्रीय सांख्यिकी कार्यालय।")}</p>`;
+
 /** What a high and a low third is called in "Two measures in one map" (ext/explore/twoWords.js). */
 export const NEWER_WORDS = {
   density_2025: [["crowded in 2025", "thinly peopled in 2025"], ["2025 में घनी आबादी", "2025 में विरल आबादी"]],

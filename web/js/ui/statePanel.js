@@ -4,6 +4,8 @@ import { compact, esc, int, money, pct, popShort, yieldCounts } from "../format.
 import { isCapital } from "../world.js";
 import { icon, glyph } from "./icon.js";
 import { formatLensValue } from "./lenses.js";
+import { WORK_TITLE, workHtml } from "../newer.js";
+import { NEAREST_TITLE, nearestHtml } from "../nearest.js";
 import { borderNote, districtFacts, projectionNote } from "./facts.js";
 import { AS_ON, FUELS, installedIn } from "../ext/advisors/core/installed.js";
 import { mw } from "../ext/advisors/core/fmt.js";
@@ -64,6 +66,7 @@ export function openDistrictPanel(d, ctx) {
       section("Crops, rain and rivers", land),
       ctx.rain && { title: "Rain, next 7 days", html: `<div class="live-box" data-rain></div>` },
       { title: "What is here", html: `<div data-here><p class="muted">Looking through the places on the map…</p></div>` },
+      section(NEAREST_TITLE, nearestHtml(d)),
       ctx.standout?.like,
       section("People", rows("People", (k) => !isCaste(k))),
       { title: "Work", html: `<div class="yield-grid four">${yields}</div>${rows("Work and farming", (k) => k !== "top_crops")}<p class="muted">${how}</p>` },
@@ -185,6 +188,7 @@ export function openStatePanel(idx, ctx) {
       ctx.entries && mines && { title: "Minerals and mines", html: `<div data-mines></div>` },
       hasEcon && { title: "People &amp; income", html: people(st, n) + gdpRow(st) + [projectionNote(abbr), borderNote(abbr)].filter(Boolean).map((t) => `<p class="muted">${t}</p>`).join("") },
       stateHomes(st, n) && { title: "Poverty and homes", html: stateHomes(st, n) },
+      st.at_work != null && { title: WORK_TITLE, html: workHtml(st, n, statRow, pct) },
       installedIn(abbr) && { title: "Power", html: statePower(abbr) },
       st.jobs && { title: "Top industries · main workers, 2011", html: industries(st, nation, 8) },
       { title: "Biggest cities", html: cityRows },

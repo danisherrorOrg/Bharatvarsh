@@ -70,7 +70,7 @@ the same way.
 - **Wonders.** 81 wonders, each chosen by a published rule: all 45 World Heritage Sites, the largest national parks and the top 20
   institutions of the NIRF ranking.
 - **Lenses.** Colour every district by literacy, poverty, density, growth, religion, health, household amenities, land cover,
-  floods, cyclones, earthquakes, the six physical divisions, main language, main crop, rainfall, the monsoon, heat and cold, how rain and temperature have changed since 1961–1990, how child health has changed since 2019–21, schooling, vaccination, household size, life expectancy, groundwater and more: 70 in all. The legend is a histogram you can brush, and it states the caveats.
+  floods, cyclones, earthquakes, the six physical divisions, main language, main crop, rainfall, the monsoon, heat and cold, how rain and temperature have changed since 1961–1990, how child health has changed since 2019–21, schooling, vaccination, household size, life expectancy, groundwater, how far the nearest station, airport and seaport are, unemployment, women at work, the people of 2025 and more: 79 in all. The legend is a histogram you can brush, and it states the caveats.
 - **Mountains.** 391 named peaks and 102 passes (Khardung La, Nathu La, the ghats of the Western Ghats) with their heights, and
   the names of the ranges and plateaus written along them. Turn them on and off from the **Map** menu. Click a peak's triangle for
   its facts, and "See it in 3D" there for the ground within 18 km of it: a block you can turn and tilt, at true scale or with the heights stretched ×2 or ×3,
@@ -327,7 +327,7 @@ since the published data was built.
 
 ## Data sources
 
-All are public and none needs an API key: 63 sources in all. The Almanac (open it from the top bar) lists the exact
+All are public and none needs an API key: 68 sources in all. The Almanac (open it from the top bar) lists the exact
 files, URLs, checksums and caveats.
 
 | Source | Publisher | Used for |
@@ -359,6 +359,8 @@ files, URLs, checksums and caveats.
 | NFHS-6 (2023–24, provisional) fact sheets | IIPS; district sheets as CSV by [Nabin Kumar Patra](https://github.com/nabinpatra007/nfhs6-district-data-india) | Stunting, births in hospital and their change since 2019–21; age, schooling, internet, insurance, vaccination, women in paid work |
 | Census 2011 houselisting abstract, copied by [pigshell/india-census-2011](https://github.com/pigshell/india-census-2011) | Registrar General of India | One-room homes, rented homes, internet at home |
 | Handbook of Statistics on Indian States, tables 4, 7, 54, 56 and 107 | Reserve Bank of India, from SRS, the Ministry of Agriculture and CGWB | Infant deaths, life expectancy, irrigated farmland, groundwater |
+| GHS-POP R2023A, 2025 (a modelled estimate) | European Commission, Joint Research Centre | People of 2025 by district (≈) |
+| Periodic Labour Force Survey, annual report 2025 | National Statistics Office, MoSPI | Unemployment, people at work, women at work, workers on farms, by state |
 | NFHS-5 (2019–21) state fact sheets | IIPS; CSV by [Pratap Vardhan and Bhanu K](https://github.com/pratapvardhan/NFHS-5) | Health figures of the states |
 | Multidimensional Poverty Index 2023 | NITI Aayog | Poverty lens |
 | Local Government Directory (LGD) district codes | Ministry of Panchayati Raj, copy by India Data Portal | District codes in the CSV files |
@@ -374,6 +376,7 @@ files, URLs, checksums and caveats.
 | Canals and waterfalls | © OpenStreetMap contributors (ODbL), Wikidata (CC0) | Canals, waterfalls |
 | Streets, water, walls and buildings of 469 cities, December 2026 | © OpenStreetMap contributors, Overture Maps Foundation (ODbL) | Illustrated city maps |
 | Railway stations with an Indian Railways code | Wikidata (CC0) | Stations |
+| Every railway station, and airports with passenger flights | Wikidata (CC0); Airports Authority of India | How far to the nearest |
 | Places of worship, forts, palaces, ASI monuments; pilgrimage circuits | Wikidata (CC0); circuits from Wikipedia's lists | Pilgrimage and heritage |
 | Metro lines and stations, ports and harbours | © OpenStreetMap contributors (ODbL), Wikidata (CC0) | Metros, harbours |
 | Geography regions, 1:10m | Natural Earth | Names of mountain ranges and plateaus |
@@ -472,6 +475,7 @@ which is published with the site. In short:
 | Live weather and air, Open-Meteo.com and CAMS (fetched by the browser; not in `web/data`) | CC BY 4.0; Open-Meteo's free API is **non-commercial only** |
 | Census of India, NFHS-5, MoSPI and other Government of India publications | [GODL-India](https://www.data.gov.in/Godl), with credit (some name no licence themselves) |
 | RBI Handbook of Statistics on Indian States | [RBI's terms](https://www.rbi.org.in/Scripts/Disclaimer.aspx): accurate reproduction, with credit |
+| GHS-POP R2023A, European Commission, Joint Research Centre | [CC BY 4.0](https://registry.opendata.aws/ghs-pop/) |
 | NFHS-6 fact sheets, © IIPS | [IIPS's copyright policy](https://www.iipsdata.ac.in/Copyright-Policy): free and accurate reproduction, with credit |
 | NFHS-5 state tables, CSV by Pratap Vardhan and Bhanu K | [CC BY 4.0](https://github.com/pratapvardhan/NFHS-5) |
 | NFHS-5 district tables converted to CSV by volunteers | CC BY 4.0 for phase 1; none stated for phase 2 |

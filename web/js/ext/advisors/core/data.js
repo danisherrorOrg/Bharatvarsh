@@ -297,6 +297,7 @@ function groupOf(k) {
   if (["stunting", "stunting_change", "institutional_births", "institutional_births_change"].includes(k)) return "Health";
   if (k === "mpi_poor") return "Prosperity";
   if (k === "flood_severity") return "Hazards";
+  if (k.startsWith("near_")) return "Distance";
   if (["language", "language_share", "other_language", "top_languages", "mother_tongue"].includes(k)) return "Language";
   if (k === "main_crop" || k === "top_crops" || k.startsWith("crop_") || k === "crops_area" || k === "crops_year") return "Farming";
   if (["employed", "food", "production", "science", "culture", "gold"].includes(k)) return "Economy";

@@ -35,6 +35,7 @@ import { resourceFilterSig, effectiveResourceFilter, layerActive, layerError, Z 
 import { installExtensions } from "./ext/index.js";
 import { initShare } from "./app/share.js";
 import { withFloodColumn, withFloodLens } from "./floods.js";
+import { withNearestColumns, withNearestLenses } from "./nearest.js";
 import { withMoreColumns, withMoreLenses } from "./moreLenses.js";
 import { withNewerNation, withNewerStates } from "./newer.js";
 import { withSurvey6Columns, withSurvey6Lenses, withSurvey6Nation, withSurvey6States } from "./survey6.js";
@@ -127,14 +128,15 @@ function highwaysByCell(roads) {
 }
 
 async function main() {
-  const [world, citiesData, nationData, lenses, sources, resources, statesData, floods, survey6, more, newer] = await Promise.all([
-    loadJSON("world"), ...["cities", "nation", "lenses", "sources", "resources", "states", "floods", "nfhs6", "more_lenses", "newer"].map(loadOrNull),
+  const [world, citiesData, nationData, lenses, sources, resources, statesData, floods, survey6, more, newer, nearest] = await Promise.all([
+    loadJSON("world"), ...["cities", "nation", "lenses", "sources", "resources", "states", "floods", "nfhs6", "more_lenses", "newer", "nearest"].map(loadOrNull),
   ]);
   // Until Bharatvarsh's cities and yields are built (TODO.md Phase 4) the map runs without them.
   const cities = Array.isArray(citiesData) ? citiesData : [];
   const nation = withNewerNation(withSurvey6Nation(nationData, survey6), newer) || { vintage: "", year: null, gdp_vintage: null, nation: {}, yields: [], industries: {} };
   const lensFile = lenses && Array.isArray(lenses.lenses) ? withMoreLenses(withMoreLenses(lenses, more, world), newer, world) : { vintage: "", groups: [], lenses: [] };
   lensFile.lenses = withSurvey6Lenses(withFloodLens(lensFile.lenses, floods), survey6);
+  Object.assign(lensFile, withNearestLenses(lensFile, nearest));
   const w = prepareWorld(world, cities, { resources });
   lensFile.lenses = withDivisions(lensFile.lenses, w);
   Object.assign(lensFile, withLiveLenses(lensFile, w.grid.size)); // filled by ext/live while the map is open
@@ -1020,7 +1022,7 @@ async function main() {
   // "Could not load …" with a button, until it is pressed. One message for all the files that failed.
   const failures = new Map(); // what failed → how to try again
   const FILE_WORDS = { counties: "the district figures", cities: "the cities", nation: "India's totals", states: "the state figures", lenses: "the lenses", resources: "the mines and plants",
-    sources: "the list of sources", floods: "the flood figures", nfhs6: "the newest health figures", more_lenses: "some of the lenses", newer: "the figures of 2025", waters: "the rivers and lakes", mountains: "the mountains", nature: "the forests and parks", transport: "the stations and ports",
+    sources: "the list of sources", floods: "the flood figures", nfhs6: "the newest health figures", more_lenses: "some of the lenses", newer: "the figures of 2025", nearest: "the distances", waters: "the rivers and lakes", mountains: "the mountains", nature: "the forests and parks", transport: "the stations and ports",
     towns: "the towns", heritage: "the temples and forts", infrastructure: "the roads and railways", wonders: "the World Heritage Sites", search: "the names for the search box", names_hi: "the Hindi names", outlines: "the exact borders", relief: "the heights of the ground", place_facts: "the facts of the places", cyclones: "the cyclones" };
   function loadFailed(what, retry) {
     failures.set(what, retry);
@@ -1691,7 +1693,7 @@ async function main() {
         loadFailed(name, () => resolve(get()));
       }));
       dataLoads.set(name, get().then((d) => {
-        if (name === "counties") d = withMoreColumns(withMoreColumns(withSurvey6Columns(withFloodColumn(d, floods), survey6), more), newer);
+        if (name === "counties") d = withNearestColumns(withMoreColumns(withMoreColumns(withSurvey6Columns(withFloodColumn(d, floods), survey6), more), newer), nearest);
         app.data[name] = d ?? null;
         if (name === "infrastructure") w.highways = highwaysByCell(d?.roads); // for the tile tooltip
         events.emit("data", { name, data: app.data[name] });

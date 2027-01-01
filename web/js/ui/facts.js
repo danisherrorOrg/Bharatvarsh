@@ -2,6 +2,7 @@
 // one-page brief. A district's come from counties.json, a state's from states.json. No DOM.
 import { int, money, pct, points } from "../format.js";
 import { pick } from "../i18n/index.js";
+import { km } from "../nearest.js";
 import { modelled, WORK_ROWS } from "../newer.js";
 import { approxOf, yearOf } from "../ext/advisors/core/provenance.js";
 
@@ -16,6 +17,7 @@ const DISTRICT = [
   ["Homes and health", [["mpi_poor", "Multidimensionally poor", pct], ["tap_water", "Tap water", pct], ["latrine", "Latrine at home", pct], ["sanitation", "Improved sanitation", pct],
     ["electricity", "Electricity", pct], ["clean_fuel", "Clean cooking fuel", pct], ["two_wheeler", "Two-wheeler", pct], ["phone", "Phone", pct], ["stunting", "Children too short for their age (stunting)", pct], ["stunting_change", "Stunting since 2019–21", points], ["institutional_births", "Births in hospital", pct], ["institutional_births_change", "Births in hospital since 2019–21", points]]],
   ["Work and farming", [["employed", "Main workers", n0], ["food", "Farm workers", n0], ["top_crops", "Biggest crops", names]]],
+  ["How far to the nearest", [["near_hospital", "Hospital", km], ["near_station", "Railway station", km], ["near_airport", "Airport", km], ["near_port", "Seaport", km]]], // straight lines, on average
 ];
 const STATE = [
   ["People", [["population", "People", n0, "2011"], ["population_2026", "People 2026 (projected)", n0, "2026", "projection"], ["urban_share", "Urban share", pct, "2011"], ["sex_ratio", "Females per 1,000 males", n0, "2011"],
@@ -72,7 +74,7 @@ export function districtFacts(d, fields, beside = null) {
       const f = by.get(key);
       const other = (o) => { const v = COUNTS.includes(key) || key === "population_2026" ? null : o?.[SAME[key] || key]; return typeof v === "number" ? fmt(v) : null; };
       return { key, label, value: fmt(d[key]), state: other(beside?.state) ?? (key === "density" ? densityOf(beside?.peers) : BY_HOMES.includes(key) ? homesMean(beside?.peers, key) : null),
-        india: other(beside?.india) ?? (beside?.india ? (key === "density" ? densityOf(beside.all) : indiaSays(key)) : null), rank: key === "population_2026" ? null : rankIn(beside?.peers, key, d[key]), year: yearOf(f, row), approx: key === "population_2025" ? modelled() : key === "population_2026" ? "a projection of its state, shared out" : approxOf(f, row), source: f.source, from: key === "density" ? "census_by_area" : null, about: f.description };
+        india: other(beside?.india) ?? (beside?.india ? (key === "density" ? densityOf(beside.all) : indiaSays(key)) : null), rank: key === "population_2026" || key === "population_2025" ? null : rankIn(beside?.peers, key, d[key]), year: yearOf(f, row), approx: key === "population_2025" ? modelled() : key === "population_2026" ? "a projection of its state, shared out" : approxOf(f, row), source: f.source, from: key === "density" ? "census_by_area" : null, about: f.description };
     }) })).filter((g) => g.rows.length);
 }
 
