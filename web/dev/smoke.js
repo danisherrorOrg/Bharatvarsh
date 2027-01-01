@@ -341,6 +341,25 @@ const TESTS = {
     assert(p.app.siteCard.isOpen, "the card closed with it");
     return p;
   },
+  async "Back from a 3D view opened while the map still flies to the peak leaves the card"() {
+    const p = await open("?lang=en");
+    await p.app.openSite("peaks", "Q1141272"); // without a flight, so that the button is there at once
+    const button = await until("the 3D button", () => [...p.win.document.querySelectorAll("#site-card button")].find((b) => /3D/.test(b.innerText)));
+    p.app.siteCard.close();
+    await until("the address without the card", () => !/site=/.test(p.win.location.hash));
+    await p.app.openSite("peaks", "Q1141272", { fly: true });
+    assert(!/site=/.test(p.win.location.hash), "the address was written before the flight");
+    [...p.win.document.querySelectorAll("#site-card button")].find((b) => b.innerText === button.innerText).click();
+    await until("the view's own entry", () => p.$(".peak3d") && p.win.history.state?.panel);
+    await wait(2500); // the map arrives, and its address is written
+    const there = p.win.location.hash;
+    p.win.history.back();
+    await until("the view gone", () => !p.$(".peak3d"));
+    await wait(200);
+    assert(p.app.siteCard.isOpen, "the card closed with it");
+    assert(p.win.location.hash === there, `the map moved: ${there} to ${p.win.location.hash}`);
+    return p;
+  },
   async "a steel plant opens its card, from its number in the list"() {
     const p = await open(), items = (await p.app.loadData("resources")).items;
     const k = items.findIndex((r) => (r.type ?? r[0]) === "steel");
