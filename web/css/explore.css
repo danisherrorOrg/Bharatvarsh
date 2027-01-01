@@ -276,3 +276,5 @@ body.tour-on :is(.welcome, .map-hint) { display: none; }
   body.tour-on :is(#legend, .whole-btn) { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .tour-ring { animation: none; } }
+
+.lv-in { width: 100%; margin-top: 8px; } /* ext/languages: in the legend of the Main language lens */
