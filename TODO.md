@@ -1703,6 +1703,11 @@ Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/20, after the 
 
 ---
 
+## Checks across the issues
+
+- [x] Back closed the card of a peak with its 3D view, when the view was opened while the map was still flying there. The card now has its own
+      entry first (`web/js/app/api.js`), with a test in `web/dev/smoke.js`. The same race made an older browser test fail at random.
+
 ## Milestones at a glance
 
 1. **Map only** (Phases 1–3): terrain, states, districts and rivers for India. *Estimate: 2–4 days.*
