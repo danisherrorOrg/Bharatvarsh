@@ -1608,6 +1608,18 @@ mapped), and the installed capacity is used instead. Religion and caste are in t
 
 ---
 
+## Issue 26: Follow a raindrop to the sea
+
+https://github.com/danisherrorOrg/Bharatvarsh/issues/26
+
+- [x] `raindrop.json` (`pipeline/build/raindrop.py`): the way of water over the ground in squares of 2 km, and which river runs into which. Our own heights
+      and rivers; nothing of River Runner's data.
+- [x] "Follow a raindrop" in Explore, "Drop rain here" on the card of a place, address `#rain=x,y` (`web/js/ext/raindrop/`): the drop, then the boat of
+      `explore/sail.js`. Honest endings: lakes without an outflow, the Rann, dry ground, the border. The last six ways stay on the map in the colour of their sea.
+- [ ] A real phone, and a Hindi reader's check of the new texts.
+
+---
+
 ## Issue 42: Two measures in one map
 
 Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/42, after https://kankan.seolcoding.com/, a map of South Korea.
