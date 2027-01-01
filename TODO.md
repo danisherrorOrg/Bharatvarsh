@@ -1789,6 +1789,19 @@ Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/20, after the 
 
 ---
 
+## Issue 19: Small touches
+
+Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/19, after EarthCiv (https://earthciv.org).
+
+- [x] Arrows on the city plates for the growth of 2001–11, two from a quarter upwards, with the years in the tip and on the card (`web/js/ext/growth/`).
+      They are on 430 of the 468 cities. The others would tell of new borders and not of growth: Kerala's urban agglomerations, which were drawn
+      anew for 2011, and cities that more than doubled. Four have no count of 2001 that fits. The counts are from City Population (CC BY 3.0); the
+      Census's own table (A-04) could not be downloaded.
+- [x] The year of every figure in the top bar.
+- [x] "Place of the day" on the welcome card and in Explore: a city, a peak or a monument with its fact, the same for everyone until midnight in India.
+
+---
+
 ## Issue 36: How far is the nearest station, airport, port or hospital?
 
 Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/36, after https://jspinoza.github.io/mapa-servicios-chile/.

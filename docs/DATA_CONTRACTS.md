@@ -1029,6 +1029,18 @@ Outlines of India, its states and 173 countries, to lay one over another (`pipel
 * India and the states come from outlines.json, the countries from Natural Earth's India-view file. Countries under 2,000 km² are left out (but for
   Singapore, Hong Kong and Bahrain). `check` fails if India's outline misses a boundary point, if a country holds one, or if a shape's drawn area is off by 3%.
 
+### city_growth.json (soon after the start)
+
+`pipeline/build/city_growth.py` from the `city_growth` source; read by `web/js/ext/growth/`. `{"version": 1, "vintage": "…", "sources": ["city_growth"], "years": [2001, 2011],
+"people": {"27-501300000": 16434386, …}}`: the people of 2001 by the id of cities.json, whose `population` is the count of 2011. A city that is not
+there has no arrow: its count is not known, or of another area than that of 2011 (Kerala's urban agglomerations, cities that more than doubled).
+
+### place_of_day.json (when the welcome card or the Explore menu opens)
+
+`pipeline/build/place_of_day.py` from web/data's own files; read by `web/js/ext/explore/placeOfDay.js`. `{"version": 1, "vintage": "…", "places": {"city": […], "peak": […],
+"monument": […]}}`, each `{"layer": "peaks", "id": "Q1061065", "en", "hi" (or null), "state": "LA", "fact", "fact_hi"}`: the first fact of place_facts.json. The day
+chooses the kind and the place.
+
 ### gondwana.json (when "From Gondwana to the Himalaya" is opened)
 
 Where the land stood over the last 300 million years (`pipeline/build/gondwana.py` from the `plate_model` source; drawn by `web/js/ext/gondwana/`).

@@ -380,3 +380,9 @@ Service (CC0). Labels not in Devanagari are left out, and so are words in bracke
 * `facts.csv`: one fact a row, in English and in Hindi, in our own words, with the page it was read from (mostly the place's English
   Wikipedia article; read 2026-12-23). `layer` and `id` are the place's, as in a `#site=` link. Where a page contradicts itself, the fact
   is left out. `pipeline/build/place_facts.py` turns it into `place_facts.json`.
+
+## `city_growth/`: people of cities in 2001
+
+* `cities_2001.csv`: read on 2027-01-01 from the tables of City Population (CC BY 3.0, https://www.citypopulation.de/en/help/termsofuse/), one page for
+  each state, which give the census counts of 1991, 2001 and 2011 (the page is on each row). Only rows whose count of 2011 equals `population` in
+  cities.json to the last person were taken. Not there: Ranchi and Chandigarh (another count of 2011), Vasai-Virar and Greater Noida (none of 2001).

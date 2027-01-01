@@ -739,6 +739,12 @@ export const SOURCES_HI = {
   "Railway stations of India with an Indian Railways station code (Wikidata)": "भारतीय रेल के स्टेशन कोड वाले भारत के रेलवे स्टेशन (विकिडेटा)",
   "Wikidata contributors": "विकिडेटा के योगदानकर्ता",
   "Every railway station that has an Indian Railways station code (NDLS, HWH, CSMT …), a position and an article in the English Wikipedia, inside India's official boundary; queried in December 2026. The map shows first the stations that the most Wikipedias (in any language) have an article on, as a stand-in for how important a station is: Indian Railways' own station categories (NSG-1 to NSG-6) are published only zone by zone, as PDFs.": "भारत की आधिकारिक सीमा के भीतर हर रेलवे स्टेशन जिसका भारतीय रेल का कोड (NDLS, HWH, CSMT …), स्थिति और अंग्रेज़ी विकिपीडिया में लेख है; दिसंबर 2026 में लिया गया। नक्शा पहले वे स्टेशन दिखाता है जिन पर सबसे ज़्यादा विकिपीडिया (किसी भी भाषा में) में लेख है, स्टेशन के महत्व के मोटे माप के रूप में: भारतीय रेल की अपनी श्रेणियां (NSG-1 से NSG-6) केवल ज़ोन के अनुसार PDF में छपती हैं।",
+  // city_growth
+  "People of Indian cities in the censuses of 2001 and 2011": "2001 और 2011 की जनगणनाओं में भारत के शहरों के लोग",
+  "Thomas Brinkhoff: City Population, from the Census of India": "थॉमस ब्रिंकहॉफ़: City Population, भारत की जनगणना से",
+  "The census counts of 2001 and 2011 of cities and urban agglomerations. Only cities whose count of 2011 is the same as in the Census's own table are used. No growth is shown where the two counts are of different areas: for the urban agglomerations of Kerala, which were drawn anew for 2011, and for cities that more than doubled.": "शहरों और नगर समूहों की 2001 और 2011 की जनगणना की गिनती। केवल वे शहर लिए गए हैं जिनकी 2011 की गिनती जनगणना की अपनी तालिका जैसी ही है। जहां दोनों गिनतियां अलग-अलग इलाक़ों की हैं वहां वृद्धि नहीं दिखाई जाती: केरल के नगर समूह, जिनकी सीमाएं 2011 के लिए नए सिरे से खींची गईं, और वे शहर जो दोगुने से ज़्यादा हुए।",
+  "Censuses of 2001 and 2011": "2001 और 2011 की जनगणनाएं",
+  "City plates: growth 2001-2011": "शहरों की पट्टियां: 2001–2011 की वृद्धि",
   // world_bank
   "World Development Indicators": "विश्व विकास संकेतक",
   "The World Bank": "विश्व बैंक",

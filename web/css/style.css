@@ -61,6 +61,7 @@ svg.icon { display: inline-block; flex: none; }
 }
 .yv { display: flex; flex-direction: column; align-items: flex-start; line-height: 15px; }
 .yv b { font-weight: 600; }
+.yv b i { margin-left: -1px; font: 400 9.5px var(--sans); color: var(--ink-dim); } /* the year of the figure */
 .yv small { font-size: 10px; line-height: 11px; font-weight: 400; color: var(--ink-dim); }
 .yield .ico { display: inline-flex; filter: drop-shadow(0 1px 1px rgba(0,0,0,.6)); }
 /* The caret sits in the top right corner, clear of the caption under the number. */
@@ -161,6 +162,8 @@ kbd {
 .wl-step small { display: block; font-size: 11.5px; line-height: 1.35; color: var(--ink-dim); }
 /* The welcome stands where the small map is on a low window; the whole country is in view then anyway. */
 @media (max-height: 840px) { body:has(.welcome:not([hidden])) #minimap-wrap { display: none; } }
+.wl-today { display: block; min-height: 96px; } /* room for the place, which comes a moment later (ext/explore/placeOfDay.js) */
+.wl-today > span { display: block; margin-top: 3px; font-size: 12.5px; line-height: 1.4; }
 .wl-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
 .wl-tour { margin-top: 10px; padding: 10px; border-color: var(--gold-bright); background: linear-gradient(180deg, #5a4a24, #3a2f15); }
 .wl-tour b { font-size: 16px; }
@@ -546,7 +549,7 @@ body.panel-open #lens-area { right: calc(394px + var(--dock-right, 0px)); }
 .tb-short :is(#btn-share, #btn-pedia, #btn-states) .lbl { display: none; }
 .tb-short :is(#btn-share, #btn-pedia, #btn-states) { padding: 4px 7px; }
 .tb-tight #topbar { gap: 10px; }
-.tb-tight .yields { gap: 7px; }
+.tb-tight .yields { gap: 5px; }
 .tb-tight .yield { font-size: 13px; gap: 4px; }
 .tb-tight .search { flex-basis: 170px; min-width: 120px; }
 .tb-tight .search-kbd { display: none; }

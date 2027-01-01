@@ -43,6 +43,7 @@ const TOPICS = [
   ["Quiz: find the place", "प्रश्नोत्तरी: जगह खोजें", "Explore", "quiz, game, games, test, play, क्विज़, खेल, प्रश्नोत्तरी", explore("quiz")],
   ["Mystery district of the day", "आज का रहस्यमय ज़िला", "Explore", "mystery, mystery district, guess, guess the district, daily game, game, games, puzzle, globle, wordle, worldle, रहस्य, पहेली, खेल, ज़िला पहचानो", explore("mystery")],
   ["Games: battle cards and guessing", "खेल: तुरुप के पत्ते और अनुमान", "Explore", "game, games, play, battle cards, trump cards, top trumps, card game, guess the topic, guess the number, round trip, travelling salesman, खेल, तुरुप, पत्ते, अनुमान, चक्कर", explore("games")],
+  ["Place of the day", "आज की जगह", "Explore", "today, place of the day, daily, today's map, आज, रोज़, आज की जगह", explore("today")],
   ["Surprise me", "चौंकाइए", "Explore", "surprise, random, random place, random district, discover, discover something, anything, lucky, चौंकाओ, कोई भी जगह, कुछ नया", explore("surprise")],
   ["Show me around", "साइट की सैर", "How this map works", "help, how to use, how to, guide, tutorial, tour of the site, start, beginner, मदद, कैसे इस्तेमाल करें, सैर, गाइड", explore("tour")],
   ["Guided stories", "कहानियां", "Explore", "story, stories, tour, trip, trips, itinerary, tourism, travel, कहानी, कहानियां, यात्रा, घूमना, पर्यटन", explore("stories")],
