@@ -294,6 +294,21 @@ const TESTS = {
     assert(!c.isOpen && p.app.state.showResources && !/cyclones=/.test(p.win.location.hash), "the map of before is not back");
     return p;
   },
+  async "from Gondwana to the Himalaya: over a lesson, step by step, on to the 3D view, and Back to the lesson"() {
+    const p = await open("?lang=en", "#study=physical.2"), t = () => p.text(".gw-t");
+    (await until("the button of the lesson", () => p.$(".study [data-drift]"))).click();
+    await until("the step of the lesson", () => /India meets Asia/.test(t()) && /3° south/.test(p.text(".gw-lat")));
+    p.$('.gw [data-go="-1"]').click();
+    await until("the Deccan", () => /Lava builds/.test(t()) && /24° south/.test(p.text(".gw-lat")) && /drift=66/.test(p.win.location.hash));
+    assert(/estimate/i.test(p.text(".gw-words")), "it does not say that it is an estimate");
+    p.win.history.back();
+    await until("the lesson", () => !p.$(".gw") && /study=physical\.2/.test(p.win.location.hash) && /Himalaya/.test(p.text(".study h2")));
+    await p.app.explore.drift.open(0);
+    await until("today", () => /still moving/.test(t()));
+    p.$(".gw [data-3d]").click();
+    await until("the 3D view", () => !p.$(".gw") && p.app.india3d.isOpen);
+    return p;
+  },
   async "the mystery district: a miss opens a clue, the answer its card, and the address does not tell"() {
     const p = await open("?lang=en", "#mystery=today"), names = p.app.w.raw.counties;
     await until("the game", () => p.$("#my-input"));

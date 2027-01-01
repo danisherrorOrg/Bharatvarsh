@@ -53,6 +53,7 @@ for (const c of CHAPTERS) {
     }
     const v = s.see3d;
     if (v && !(v.mode === "land" ? (!v.look || LOOKS.some((x) => x.id === v.look)) && (!v.section || CUTS.some((x) => x.id === v.section)) : v.mode === "figures" && lensIds.has(v.lens))) bad.push(`${at}: 3D ${JSON.stringify(v)}`);
+    if (s.drift !== undefined && !(s.drift >= 0 && s.drift <= read("gondwana").ages.at(-1))) bad.push(`${at}: no age ${s.drift}`);
     if (s.world && !read("india_world").measures.some((m) => m.key === s.world)) bad.push(`${at}: no measure ${s.world}`);
     if (!s.src?.length || !s.src.every((u) => /^https:\/\/\S+$/.test(u))) bad.push(`${at}: no source`);
   }

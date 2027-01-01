@@ -614,6 +614,11 @@ export const SOURCES_HI = {
   "Wildlife Institute of India, ENVIS Resource Partner on Wildlife & Protected Areas (MoEFCC and State Forest Departments)": "भारतीय वन्यजीव संस्थान, वन्यजीव और संरक्षित क्षेत्रों का ENVIS केंद्र (पर्यावरण मंत्रालय और राज्य वन विभाग)",
   "WII ENVIS, February 2025": "WII ENVIS, फ़रवरी 2025",
   "Every national park of India with its state, year and notified area. The area is the park's own, not the larger tiger reserve or sanctuary around it.": "भारत का हर राष्ट्रीय उद्यान, उसके राज्य, साल और अधिसूचित क्षेत्रफल के साथ। क्षेत्रफल उद्यान का अपना है, उसके आसपास के बड़े बाघ अभयारण्य या अभयारण्य का नहीं।",
+  // plate_model
+  "Plate model of the last billion years (Merdith et al. 2021)": "पिछले एक अरब साल का प्लेट मॉडल (Merdith et al. 2021)",
+  "EarthByte Group, University of Sydney": "EarthByte समूह, सिडनी विश्वविद्यालय",
+  "From Gondwana to the Himalaya": "गोंडवाना से हिमालय तक",
+  "How each piece of the continents has moved, and today's coastlines cut into those pieces, for the globe \"From Gondwana to the Himalaya\". The last 300 million years are used, every 5 million years, simplified. Cite: Merdith, A. S. et al. (2021), Extending full-plate tectonic models into deep time: Linking the Neoproterozoic and the Phanerozoic, Earth-Science Reviews 214, 103477, https://doi.org/10.1016/j.earscirev.2020.103477. Old positions are estimates: latitudes come from the magnetism of old rocks, longitudes are less certain, and real coastlines had other shapes.": "महाद्वीपों का हर टुकड़ा कैसे खिसका, और उन्हीं टुकड़ों में कटे आज के तट, \"गोंडवाना से हिमालय तक\" ग्लोब के लिए। पिछले 30 करोड़ साल लिए गए हैं, हर 50 लाख साल पर, सरल करके। हवाला: Merdith, A. S. et al. (2021), Extending full-plate tectonic models into deep time: Linking the Neoproterozoic and the Phanerozoic, Earth-Science Reviews 214, 103477, https://doi.org/10.1016/j.earscirev.2020.103477। पुरानी जगहें अनुमान हैं: अक्षांश पुरानी चट्टानों के चुंबकत्व से पता चलते हैं, देशांतर कम पक्के हैं, और असली तटों का आकार अलग था।",
   // country_outlines
   "Natural Earth 1:10m countries of the world (India point-of-view file)": "Natural Earth 1:10m दुनिया के देश (भारत-दृष्टि वाली फ़ाइल)",
   "Natural Earth v5.1.2 (1:10m India-view countries)": "Natural Earth v5.1.2 (1:10m भारत-दृष्टि के देश)",
