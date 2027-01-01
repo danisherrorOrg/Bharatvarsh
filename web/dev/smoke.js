@@ -206,6 +206,24 @@ const TESTS = {
     await until("the two lenses again", () => p.app.explore.split.isOpen && !p.app.state.clean && p.app.state.lens?.id === "literacy" && p.app.state.split === 0.4);
     return p;
   },
+  async "two measures in one map: nine colours with their districts, and the way back"() {
+    const p = await open("?lang=en", "#two=literacy,sex_ratio"), on = () => p.app.explore.two.isOpen && p.app.state.lens?.pair;
+    await until("the square", () => on() && p.win.document.querySelectorAll(".two-cell").length === 9);
+    p.$('.two-cell[data-k="2"]').click();
+    assert(p.app.state.band && /High literacy, fewer women: \d+ districts/.test(p.text(".two-only")), `it says: ${p.text(".two-only")}`);
+    await p.app.explore.quiz.open();
+    assert(!on(), "the quiz still has the colours");
+    p.app.explore.quiz.close();
+    await until("the two again", on);
+    p.app.setLens("rainfall");
+    assert(!p.app.explore.two.isOpen && !p.$(".two"), "another lens did not end it");
+    p.app.hash.flush();
+    assert(!/two=/.test(p.win.location.hash), `the address is ${p.win.location.hash}`);
+    await p.app.explore.two.open("mpi_poor", "banking");
+    p.$(".two [data-close]").click();
+    assert(p.app.state.lens?.id === "rainfall", "the lens of before is not back");
+    return p;
+  },
   async "Back closes the 3D view of a peak and leaves its card"() {
     const p = await open("?lang=en");
     await p.app.openSite("peaks", "Q1141272", { fly: true });

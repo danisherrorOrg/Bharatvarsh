@@ -1573,6 +1573,19 @@ Religion and caste are left out of all three on purpose. A figure that is only t
 
 ---
 
+## Issue 42: Two measures in one map
+
+Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/42, after https://kankan.seolcoding.com/, a map of South Korea.
+
+- [x] Any two lenses of numbers, each cut into a low, a middle and a high third of the districts, in nine colours (`web/js/ext/explore/two.js`,
+      `#two=literacy,sex_ratio`). The legend is a square with the number of districts in each colour; its corners are said in words.
+- [x] Press a colour: only its districts stay on the map, with their names. The pointer gives both figures.
+- [x] The nine colours stay apart for the three kinds of colour blindness (measured in `tests/test_two_js.py`), and each has a pattern of its own.
+
+Lenses of categories (religion, language, main crop) and the live weather cannot be cut into thirds, so they are not offered.
+
+---
+
 ## Milestones at a glance
 
 1. **Map only** (Phases 1–3): terrain, states, districts and rivers for India. *Estimate: 2–4 days.*

@@ -110,6 +110,8 @@ the same way.
   - **Quizzes**: find or name ten places on a map with its names hidden, compare two, guess the animal, or practise what you got wrong.
   - **Compare two places**: any two states, districts or cities, side by side.
   - **Two lenses side by side**, with a line to drag between them.
+  - **Two measures in one map**: any two lenses of numbers, each in thirds of the districts, in nine colours (`#two=literacy,sex_ratio`). Press a
+    colour to see only its districts. It works with the patterns for colour-blind readers.
 - **Hindi.** The button हिन्दी (or `?lang=hi` in the address) turns the interface, the stories, the Almanac, the notes and
   sources, and the names of places, power plants, mines and factories to Hindi. The longer notes of some advisors and the
   publishers' licence texts are still in English.
