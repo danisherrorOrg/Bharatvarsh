@@ -41,6 +41,7 @@ const TOPICS = [
   ["Population: a lesson", "जनसंख्या: एक पाठ", "A chapter of Study", "population density, population growth, migration, urbanisation, urbanization, scheduled languages, eighth schedule, प्रवास, नगरीकरण, जनसंख्या घनत्व, आठवीं अनुसूची", study("people")],
   ["Quiz: find the place", "प्रश्नोत्तरी: जगह खोजें", "Explore", "quiz, game, games, test, play, क्विज़, खेल, प्रश्नोत्तरी", explore("quiz")],
   ["Mystery district of the day", "आज का रहस्यमय ज़िला", "Explore", "mystery, mystery district, guess, guess the district, daily game, game, games, puzzle, globle, wordle, worldle, रहस्य, पहेली, खेल, ज़िला पहचानो", explore("mystery")],
+  ["Surprise me", "चौंकाइए", "Explore", "surprise, random, random place, random district, discover, discover something, anything, lucky, चौंकाओ, कोई भी जगह, कुछ नया", explore("surprise")],
   ["Show me around", "साइट की सैर", "How this map works", "help, how to use, how to, guide, tutorial, tour of the site, start, beginner, मदद, कैसे इस्तेमाल करें, सैर, गाइड", explore("tour")],
   ["Guided stories", "कहानियां", "Explore", "story, stories, tour, trip, trips, itinerary, tourism, travel, कहानी, कहानियां, यात्रा, घूमना, पर्यटन", explore("stories")],
   ["Compare two places", "दो जगहों की तुलना", "Explore", "compare, comparison, vs, versus, तुलना", explore("compare")],

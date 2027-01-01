@@ -19,7 +19,7 @@ const factRow = (r, state = "") => `<div class="stat-row" title="${esc([r.about,
 /**
  * Opens the card of a district (d: a counties.json row object): the lens that is on, its figures, what is there.
  * ctx, beside openStatePanel's: {stateIdx, lens, lensValue ({value, own, hexes} or null), lens2 and lensValue2 (the second of two side by side), places (() → promise of [{group, total, items}]),
- *       onState(idx), rain(el) (fills it with the forecast) or null, onPlaceEntry(entry), onRank(), onBrief(), cite()}
+ *       standout (app/standout.js: what stands out and the districts like it), onState(idx), rain(el) (fills it with the forecast) or null, onPlaceEntry(entry), onRank(), onBrief(), cite()}
  */
 export function openDistrictPanel(d, ctx) {
   const { w, nation, districtNames2011: names2011 } = ctx;
@@ -60,9 +60,11 @@ export function openDistrictPanel(d, ctx) {
     headExtra: `${known ? `<div class="cp-pop">${icon("pop", "👥", { size: 16 })} <b>${d.people_match === "estimate" ? "≈ " : ""}${int(d.population)}</b> people (2011)</div>` : ""}
       ${lensRow(ctx.lens, ctx.lensValue)}${lensRow(ctx.lens2, ctx.lensValue2)}`,
     sections: known ? [
+      ctx.standout?.out,
       section("Crops, rain and rivers", land),
       ctx.rain && { title: "Rain, next 7 days", html: `<div class="live-box" data-rain></div>` },
       { title: "What is here", html: `<div data-here><p class="muted">Looking through the places on the map…</p></div>` },
+      ctx.standout?.like,
       section("People", rows("People", (k) => !isCaste(k))),
       { title: "Work", html: `<div class="yield-grid four">${yields}</div>${rows("Work and farming", (k) => k !== "top_crops")}<p class="muted">${how}</p>` },
       section("Homes and health", rows("Homes and health", () => true)),
@@ -76,6 +78,7 @@ export function openDistrictPanel(d, ctx) {
     onPedia: ctx.onPedia,
     wire(panel) {
       wireDistricts(panel, ctx);
+      ctx.standout?.wire(panel);
       panel.querySelector("[data-state]").onclick = () => ctx.onState(ctx.stateIdx);
       const run = { state: () => ctx.onState(ctx.stateIdx), rank: ctx.onRank, brief: ctx.onBrief, cite: ctx.onCite };
       panel.querySelectorAll("[data-more]").forEach((b) => { b.onclick = () => run[b.dataset.more]?.(); });

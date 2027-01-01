@@ -1562,6 +1562,20 @@ Asked for 2026-12-25, after https://github.com/danisherrorOrg/Bharatvarsh/issues
 
 ---
 
+## Issue 23: What stands out about a district
+
+Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/23, after Samvev, a map of Scandinavia.
+
+- [x] One sentence on every district's card: the figure in which it is farthest from the others, beside India's and with its place among the
+      districts (`web/js/app/standoutModel.js`). Worked out in the browser from files that were there already.
+- [x] "Districts like this one": up to four, the closest in land, climate, crops, people, work and homes together, with what both share, and a
+      button that compares them. At most two are from one state, and parts of one 2011 district do not count, because they share its figures.
+- [x] "Surprise me" in Explore, in the search box and on the card: another district each time.
+
+Religion and caste are left out of all three on purpose. A figure that is only the parent district's is never said to stand out.
+
+---
+
 ## Milestones at a glance
 
 1. **Map only** (Phases 1–3): terrain, states, districts and rivers for India. *Estimate: 2–4 days.*
