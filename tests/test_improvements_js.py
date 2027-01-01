@@ -52,6 +52,7 @@ class Improvements(unittest.TestCase):
         self.assertEqual((tables["literacy"]["india"]["value"], tables["literacy"]["india"]["own"]), (0.7298, True))
         self.assertFalse(tables["rainfall"]["india"]["own"])
         self.assertAlmostEqual(tables["density"]["india"]["value"], 382, delta=5)  # the census: 382 per km2
+        self.assertAlmostEqual(tables["density_2025"]["india"]["value"], 444, delta=10)  # not its other column, the people of 2025
         self.assertAlmostEqual(tables["decadal_growth"]["india"]["value"], 0.177, delta=0.003)  # the census: 17.7%
         self.assertAlmostEqual(tables["hindu"]["india"]["value"], 0.798, delta=0.003)  # the census: 79.8%
 

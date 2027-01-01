@@ -6,7 +6,8 @@ import { DISTRICT_LENS, approxOf, csvOf, yearOf } from "../ext/advisors/core/pro
 import { indiaShare, lensInDistrict } from "../ui/facts.js";
 import { lensScale } from "../world.js";
 
-const COLUMN = new Map(Object.entries(DISTRICT_LENS).map(([column, id]) => [id, column]));
+// Two columns can share a lens (the people of 2025 and their density): the one named as the lens is the figure it shows.
+const COLUMN = new Map(Object.entries(DISTRICT_LENS).filter(([column, id]) => column === id || !(id in DISTRICT_LENS)).map(([column, id]) => [id, column]));
 /** A lens that can be a table: not one that fills while the map is open (the weather), nor two in one. */
 export const canTable = (lens) => Boolean(lens) && !lens.live && !lens.pair && !lens.legend && (Array.isArray(lens.values) || Boolean(lens.states));
 export const isCategory = (lens) => lens.format === "category";
@@ -52,6 +53,7 @@ export function indiaOf(lens, rows, { nation, districts, people = {}, owner = []
   if (own != null) return { value: own, own: true };
   const d = (r) => districts[r.k] || {}, all = districts.filter((x) => x.population != null);
   if (lens.id === "density") { const l = all.filter((x) => x.land_km2); return made(sum(l, (x) => x.population) / sum(l, (x) => x.land_km2), pick("all its counted people ÷ its land", "गिने गए सभी लोग ÷ ज़मीन")); }
+  if (lens.id === "density_2025") { const l = districts.filter((x) => x.land_km2 && x.population_2025 != null); return made(sum(l, (x) => x.population_2025) / sum(l, (x) => x.land_km2), pick("all its estimated people ÷ its land", "अनुमानित सभी लोग ÷ ज़मीन")); }
   if (lens.id === "household_size") { const l = all.filter((x) => x.households); return made(sum(l, (x) => x.population) / sum(l, (x) => x.households), pick("all its people ÷ all its homes", "सभी लोग ÷ सभी घर")); }
   // The people of 2001 follow from those of 2011 and the growth between them.
   if (lens.id === "decadal_growth") { const l = all.filter((x) => x.decadal_growth != null); return made(sum(l, (x) => x.population) / sum(l, (x) => x.population / (1 + x.decadal_growth)) - 1, pick("all the districts together", "सभी ज़िले मिलाकर")); }
