@@ -152,6 +152,7 @@ export function setup(app, { css, opened, menu }) {
   /** One train by itself, from its start or from where it was pressed. */
   function select(tr, from = null) {
     pause();
+    app.clearSelection(); // a district's card would cover the way
     if (!alone) back = minute;
     alone = tr;
     t = from ?? (still.matches ? tr.length : 0);
