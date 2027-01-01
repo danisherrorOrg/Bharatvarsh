@@ -2,7 +2,7 @@
 // histogram of hex values whose ramp can be hovered or dragged to highlight a band of values on the map.
 import { drawn, pick as said } from "../i18n/index.js";
 import { patternsOn, setPatterns, swatch } from "./patterns.js";
-import { compact, esc } from "../format.js";
+import { compact, esc, points } from "../format.js";
 import { lensScale, NO_DATA_CSS } from "../world.js";
 import { rampColor, parseHex } from "../color.js";
 import { icon, glyph } from "./icon.js";
@@ -20,6 +20,7 @@ export function formatLensValue(lens, v) {
     case "category": return lens.categories?.[Math.round(v)]?.name ?? "no data";
     case "pct": return (v * 100).toFixed(v < 0.1 ? 1 : 0) + "%";
     case "signed": return (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v * 100).toFixed(Math.abs(v) < 0.1 ? 1 : 0) + "%";
+    case "points": return points(v);
     case "inr": return "₹" + compact(v);
     case "int": return intish(v) + (lens.unit?.startsWith("people") ? " /km²" : lens.unit ? " " + lens.unit : "");
     case "minutes": return v.toFixed(0) + " min";

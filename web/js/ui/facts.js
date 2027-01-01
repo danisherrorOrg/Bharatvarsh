@@ -1,6 +1,6 @@
 // The figures of a district or a state as rows of {key, label, value, year, approx, source}, for its panel and for the
 // one-page brief. A district's come from counties.json, a state's from states.json. No DOM.
-import { int, money, pct } from "../format.js";
+import { int, money, pct, points } from "../format.js";
 import { pick } from "../i18n/index.js";
 import { approxOf, yearOf } from "../ext/advisors/core/provenance.js";
 
@@ -13,18 +13,21 @@ const DISTRICT = [
   ["People", [["population", "People", n0], ["population_2026", "People 2026 (projected)", n0], ["density", "People per km², by the map's area", n0], ["urban", "Urban share", pct],
     ["sex_ratio", "Females per 1,000 males", n0], ["literacy", "Literacy (age 7+)", pct], ["sc", "Scheduled Castes", pct], ["st", "Scheduled Tribes", pct], ["top_languages", "Languages (census groups)", names], ["mother_tongue", "Biggest single mother tongue", names]]],
   ["Homes and health", [["mpi_poor", "Multidimensionally poor", pct], ["tap_water", "Tap water", pct], ["latrine", "Latrine at home", pct], ["sanitation", "Improved sanitation", pct],
-    ["electricity", "Electricity", pct], ["clean_fuel", "Clean cooking fuel", pct], ["two_wheeler", "Two-wheeler", pct], ["phone", "Phone", pct], ["stunting", "Children too short for their age (stunting)", pct], ["institutional_births", "Births in hospital", pct]]],
+    ["electricity", "Electricity", pct], ["clean_fuel", "Clean cooking fuel", pct], ["two_wheeler", "Two-wheeler", pct], ["phone", "Phone", pct], ["stunting", "Children too short for their age (stunting)", pct], ["stunting_change", "Stunting since 2019–21", points], ["institutional_births", "Births in hospital", pct], ["institutional_births_change", "Births in hospital since 2019–21", points]]],
   ["Work and farming", [["employed", "Main workers", n0], ["food", "Farm workers", n0], ["top_crops", "Biggest crops", names]]],
 ];
 const STATE = [
   ["People", [["population", "People", n0, "2011"], ["population_2026", "People 2026 (projected)", n0, "2026", "projection"], ["urban_share", "Urban share", pct, "2011"], ["sex_ratio", "Females per 1,000 males", n0, "2011"],
     ["literacy", "Literacy (age 7+)", pct, "2011"], ["sc_share", "Scheduled Castes", pct, "2011"], ["st_share", "Scheduled Tribes", pct, "2011"]]],
   ["Homes and health", [["mpi_poor", "Multidimensionally poor", pct, "2019–21"], ["tap_water", "Tap water", pct, "2010"], ["latrine", "Latrine at home", pct, "2010"], ["sanitation", "Improved sanitation", pct, "2019–21"],
-    ["clean_fuel", "Clean cooking fuel", pct, "2019–21"], ["stunting", "Children too short for their age (stunting)", pct, "2019–21"], ["institutional_births", "Births in hospital", pct, "2019–21"]]],
+    ["clean_fuel", "Clean cooking fuel", pct, "2019–21"], ["stunting", "Children too short for their age (stunting)", pct, "health"], ["stunting_change", "Stunting since 2019–21", points, "health"],
+    ["institutional_births", "Births in hospital", pct, "health"], ["institutional_births_change", "Births in hospital since 2019–21", points, "health"]]],
   ["Work and income", [["employed", "Main workers", n0, "2011"], ["gdp", "GSDP", money, "gdp"], ["pc_nsdp", "Income per person (NSDP)", money, "gdp"]]],
 ];
 const STATE_SOURCE = { population_2026: "population_projections", mpi_poor: "niti_mpi", tap_water: "census2011_hl", latrine: "census2011_hl", gdp: "rbi_gsdp", pc_nsdp: "rbi_gsdp",
-  sanitation: "nfhs5_districts", clean_fuel: "nfhs5_districts", stunting: "nfhs5_districts", institutional_births: "nfhs5_districts" };
+  sanitation: "nfhs5_districts", clean_fuel: "nfhs5_districts" };
+// The health figures are NFHS-6's where nfhs6.json has loaded (survey6.js), else NFHS-5's.
+const healthSource = (s) => (s.health_year ? "nfhs6_districts" : "nfhs5_districts");
 
 // India's own figures where nation.json has none, in whole per cents as published. The survey (NFHS-5, 2019–21):
 // https://pib.gov.in/PressReleasePage.aspx?PRID=1823047 ; the census of houses (2011):
@@ -75,7 +78,7 @@ export function districtFacts(d, fields, beside = null) {
 export function stateFacts(s, india = null) {
   return STATE.map(([group, list]) => ({ group, rows: list.filter(([k]) => s[k] != null).map(([key, label, fmt, year, approx]) => ({
     key, label, value: fmt(s[key]), india: key === "population" || key === "population_2026" || key === "employed" || key === "gdp" || !india ? null : india[key] == null ? indiaSays(key) : fmt(india[key]),
-    year: year === "gdp" ? s.gdp_year : year, approx: approx || null, source: STATE_SOURCE[key] || "census2011_pca" })) })).concat({ group: "Power stations it can draw on", rows: powerRows(s.abbr, india) }).filter((g) => g.rows.length);
+    year: year === "gdp" ? s.gdp_year : year === "health" ? s.health_year || "2019–21" : year, approx: approx || null, source: year === "health" ? healthSource(s) : STATE_SOURCE[key] || "census2011_pca" })) })).concat({ group: "Power stations it can draw on", rows: powerRows(s.abbr, india) }).filter((g) => g.rows.length);
 }
 
 // The CEA's installed capacity: the whole, then the fuels that the state has, the biggest first.

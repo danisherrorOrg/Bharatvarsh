@@ -340,7 +340,7 @@ export const UI_HI = {
   "Peoples": "जन समुदाय", "Rivers, wetlands, passes and peoples": "नदियां, आर्द्रभूमियां, दर्रे और जन समुदाय", "Crops, rain and rivers": "फ़सलें, बारिश और नदियां", "Rain in a year": "साल भर की बारिश",
   "Scheduled Castes and Tribes": "अनुसूचित जातियां और जनजातियां", "State income": "राज्य की आय", "GSDP of the whole state": "पूरे राज्य का GSDP", "Income per person in the state": "राज्य में प्रति व्यक्ति आय",
   "These are the state's own figures. None is published for a district.": "ये पूरे राज्य के आंकड़े हैं। ज़िले का ऐसा कोई आंकड़ा नहीं छपता।", "None on the map's lists.": "नक्शे की सूचियों में कोई नहीं।", "Work": "काम", "CRU CL 2.0, 1961–1990: the mean of the district's hexes": "CRU CL 2.0, 1961–1990: ज़िले के षट्भुजों का औसत",
-  "Sources: Census of India 2011 (houses: 2010), NFHS-5, NITI Aayog MPI 2023, DES crop statistics, CRU CL 2.0 (rain). Districts as they were in 2021: states have made new ones since.": "स्रोत: भारत की जनगणना 2011 (घर: 2010), NFHS-5, नीति आयोग MPI 2023, DES फ़सल आंकड़े, CRU CL 2.0 (बारिश)। ज़िले 2021 के हैं: राज्यों ने उसके बाद नए बनाए हैं।",
+  "Sources: Census of India 2011 (houses: 2010), NFHS-5 and NFHS-6, NITI Aayog MPI 2023, DES crop statistics, CRU CL 2.0 (rain). Districts as they were in 2021: states have made new ones since.": "स्रोत: भारत की जनगणना 2011 (घर: 2010), NFHS-5 और NFHS-6, नीति आयोग MPI 2023, DES फ़सल आंकड़े, CRU CL 2.0 (बारिश)। ज़िले 2021 के हैं: राज्यों ने उसके बाद नए बनाए हैं।",
 };
 
 // Texts with a name or a number in them: [pattern, (match, name) → Hindi]; name(s) gives a place's Hindi name if there is one.

@@ -274,6 +274,16 @@ class MiniIndiaTest(unittest.TestCase):
         self.assertEqual((by_code[mini.VIZAG], by_code[mini.BHADRADRI]), (14.5, 9.0))  # its own, and its 2011 parent's
         self.assertEqual(doc["lens"]["values"][self.cell(82.4, 17.6)], 14.5)
 
+    def test_the_newest_survey_has_its_own_file(self):
+        doc = self.doc["nfhs6"]
+        row = dict(zip([r[0] for r in self.doc["counties"]["rows"]], doc["rows"]))
+        self.assertEqual(row[mini.KHAMMAM], [0.2, -0.05, 0.995, 0.005, "district"])
+        self.assertEqual(row[mini.BHADRADRI], [0.3, None, 0.92, None, "district"])  # no older figure: no change
+        self.assertEqual(row[mini.VIZAG], [None] * 5)
+        self.assertEqual(doc["states"]["TS"]["institutional_births_change"], 0)  # measured, and the same
+        self.assertEqual(doc["nation"]["stunting_change"], -0.062)
+        self.assertIsNone(doc["lenses"][0]["values"][self.cell(82.4, 17.6)])
+
     def test_people_of_cities(self):
         c = self.cities["Khammam"]
         self.assertEqual((c["population"], c["population_2026"], c["employed"], c["literacy"], c["sex_ratio"]),
