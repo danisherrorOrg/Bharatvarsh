@@ -253,12 +253,13 @@ const TESTS = {
     await p.app.explore.suit.open();
     await until("the ten", () => p.win.document.querySelectorAll(".suit-top li button").length === 10 && /4 of 4 figures/.test(first()));
     await until("the address", () => /suit=summer3/.test(p.win.location.hash));
-    const before = first(), sea = p.$('.suit input[data-id="sea"]'), steps = p.win.history.length;
+    const before = first(), sea = p.$('.suit input[data-id="sea"]');
+    p.win.history.replaceState({ mark: 1 }, ""); // history.length is counted a moment late, and for all frames together
     sea.value = 3;
     sea.dispatchEvent(new p.win.Event("input", { bubbles: true }));
     await until("another ten", () => first() !== before && /sea3/.test(decodeURIComponent(p.win.location.hash)));
     assert(p.$('.suit input[data-id="sea"]') === sea, "the slider was drawn anew under the finger");
-    assert(p.win.history.length === steps, "a slider made a history entry");
+    assert(p.win.history.state?.mark === 1, "a slider made a history entry");
     p.$(".suit [data-clear]").click();
     assert(/Move a slider/.test(p.text(".suit-top")) && p.app.state.lens.values.every((v) => v == null), "nothing asked for still has a match");
     p.win.history.back();
