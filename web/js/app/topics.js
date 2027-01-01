@@ -44,6 +44,7 @@ const TOPICS = [
   ["Show me around", "साइट की सैर", "How this map works", "help, how to use, how to, guide, tutorial, tour of the site, start, beginner, मदद, कैसे इस्तेमाल करें, सैर, गाइड", explore("tour")],
   ["Guided stories", "कहानियां", "Explore", "story, stories, tour, trip, trips, itinerary, tourism, travel, कहानी, कहानियां, यात्रा, घूमना, पर्यटन", explore("stories")],
   ["Compare two places", "दो जगहों की तुलना", "Explore", "compare, comparison, vs, versus, तुलना", explore("compare")],
+  ["My state's ranks", "मेरे राज्य के स्थान", "Explore", "my state, state ranks, state ranking, rank of my state, best state, मेरा राज्य, राज्यों का क्रम, राज्य का स्थान", explore("mystate")],
   ["Find the animals", "जानवर खोजें", "Explore", "animals, animal, wildlife, जानवर, पशु, वन्यजीव", explore("animals")],
   ["Map to print", "छापने का नक्शा", "Explore", "print, outline map, blank map, worksheet, map to print, outline, छापना, प्रिंट", explore("print")],
   ["Almanac", "ज्ञानकोश", "What every number means and where it comes from", "almanac, sources, data sources, help, about, licence, स्रोत, मदद", (app) => app.pedia?.open()],

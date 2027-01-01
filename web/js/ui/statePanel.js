@@ -180,7 +180,7 @@ export function openStatePanel(idx, ctx) {
       caps.length && { title: caps.length > 1 ? "Capitals" : "Capital", html: capitalRows(caps) },
       ctx.entries && { title: "Visit", html: `<div data-visit><p class="muted">Looking through the places on the map…</p></div>` },
       small && { title: "Small districts", html: small },
-      st.yields && { title: `Yields · rank among ${count} states &amp; UTs`, html: `<div class="yield-grid">${yieldGrid(nation, st.yields, st.ranks, count, gdpCount)}</div>` },
+      st.yields && { title: `Yields · rank among ${count} states &amp; UTs`, html: `<div class="yield-grid">${yieldGrid(nation, st.yields, st.ranks, count, gdpCount)}</div>${ctx.onRanks ? `<div class="city-list">${moreButton("ranks", pick(`${name}'s rank on everything`, `हर बात में ${placeName(name)} का स्थान`))}</div>` : ""}` },
       ctx.entries && { title: "Rivers, wetlands, passes and peoples", html: `<div data-land><p class="muted">Looking through the places on the map…</p></div>` },
       ctx.entries && mines && { title: "Minerals and mines", html: `<div data-mines></div>` },
       hasEcon && { title: "People &amp; income", html: people(st, n) + gdpRow(st) + [projectionNote(abbr), borderNote(abbr)].filter(Boolean).map((t) => `<p class="muted">${t}</p>`).join("") },
@@ -211,7 +211,7 @@ export function openStatePanel(idx, ctx) {
       }));
       const dug = panel.querySelector("[data-mines]");
       whenSeen(dug, () => ctx.entries().then((list) => dug.isConnected && fillPlaces(dug, minerals(list, ctx.resources, (it) => minedIn(it, abbr, name)), ctx.onRegion)));
-      const run = { rank: ctx.onRank, brief: ctx.onBrief, cite: ctx.onCite };
+      const run = { ranks: () => ctx.onRanks(abbr), rank: ctx.onRank, brief: ctx.onBrief, cite: ctx.onCite };
       panel.querySelectorAll("[data-more]").forEach((b) => { b.onclick = () => run[b.dataset.more]?.(); });
       panel.querySelectorAll("[data-capital]").forEach((b) => {
         const c = caps[+b.dataset.capital];

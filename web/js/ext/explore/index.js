@@ -5,6 +5,7 @@
 //   sail.js     a boat down a river, from city to city         #sail=Ganga
 //   quiz.js     find, name and compare places                 (no link: every game is new)
 //   compare.js  two to four places side by side               #compare=s:MH,s:TN,s:KL
+//   myState.js  a state's rank on every measure                #ranks=KL, KL,literacy
 //   split.js    two lenses with a divider to drag             #lens=literacy&lens2=mpi_poor
 //   animals.js  for children: where each animal has been seen   (no link; #animal=tiger shows one)
 //   printMap.js a white outline map, with names or blank      (no link)
@@ -20,6 +21,7 @@ import * as stories from "./stories.js";
 import * as sail from "./sail.js";
 import * as quiz from "./quiz.js";
 import * as compare from "./compare.js";
+import * as mystate from "./myState.js";
 import * as split from "./split.js";
 import * as animals from "./animals.js";
 import * as printMap from "./printMap.js";
@@ -34,6 +36,7 @@ const ITEMS = [
   { id: "surprise", icon: "die", name: pick("Surprise me", "चौंकाइए"), text: pick("Jump to a district that stands out, and see why.", "किसी ख़ास ज़िले पर पहुंचिए और देखिए कि वह ख़ास क्यों है।"), mod: surprise },
   { id: "quiz", icon: "help", name: "Quiz: find the place", text: "Ten questions on states, cities, rivers, peaks and more.", mod: quiz },
   { id: "compare", icon: "l-sex-ratio", name: "Compare places", text: "Two to four states, districts or cities, side by side.", mod: compare },
+  { id: "mystate", icon: "podium", name: pick("My state's ranks", "मेरे राज्य के स्थान"), text: pick("Choose your state and see where it stands on everything.", "अपना राज्य चुनें और देखें कि वह हर बात में कहां खड़ा है।"), mod: mystate },
   { id: "3d", icon: "hills", name: pick("India in 3D", "3D में भारत"), text: pick("The land as a model to turn, figures as heights, and cuts across the country.", "घुमाकर देखने का मॉडल, ऊंचाई में आंकड़े, और देश की काट।"), mod: { setup: (app) => ({ open: () => app.india3d?.open(), close() {}, isOpen: false }) } }, // ext/india3d: its address closes it
   { id: "citymaps", icon: "map", name: pick("Illustrated city maps", "चित्रों वाले शहर के नक्शे"), text: pick("Every city on this map as a drawn picture, with its places and facts.", "इस नक्शे का हर शहर चित्र के रूप में, उसकी जगहों और तथ्यों के साथ।"), mod: { setup: (app) => ({ open: () => app.cityMap?.open(), close() {}, isOpen: false }) } }, // ext/cityMap: its address closes it
   { id: "split", icon: "layers", name: "Two lenses side by side", text: "Drag a line between, say, literacy and poverty.", mod: split },
