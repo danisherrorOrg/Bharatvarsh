@@ -125,6 +125,20 @@ const TESTS = {
     await until("the table", () => p.win.document.querySelectorAll(".cmp-panel thead th, .cmp-panel .cmp-head input").length >= 3);
     return p;
   },
+  async "my state's ranks: chosen once, a table, a whole list, and a mark in the other rankings"() {
+    const p = await open("?lang=en", "#ranks=BR");
+    await until("the table", () => p.win.document.querySelectorAll(".ms-panel [data-measure]").length > 50);
+    assert(p.win.localStorage.getItem("bharatvarsh.mystate") == null, "a link chose my state");
+    p.$('.ms-panel [data-mine="BR"]').click();
+    p.$('[data-measure="literacy"]').click();
+    await until("Bihar's row", () => /36[\s\S]*Bihar/.test(p.$(".ms-row.on")?.innerText));
+    assert(p.win.getComputedStyle(p.$(".ms-row.on")).borderTopColor === "rgb(111, 208, 255)", "the row is not marked");
+    p.app.setMode("advisor", { id: "economy" });
+    await until("the mark in the advisor's table", () => p.win.getComputedStyle(p.$('.cn-tr[data-key="BR"], .cn-bar[data-key="BR"]')).boxShadow !== "none");
+    assert(!p.app.explore.mystate.isOpen, "the panel stayed open");
+    p.win.localStorage.removeItem("bharatvarsh.mystate");
+    return p;
+  },
   async "the map paints itself again after its pixels are lost"() {
     const p = await open("", "#at=1500,1500,2");
     const small = p.app.minimap.canvas, colours = () => {

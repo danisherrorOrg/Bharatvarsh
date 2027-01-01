@@ -7,6 +7,7 @@ import { compact, count3, esc, int, money, moneyCell, pct, rupees, setUsdShown, 
 import { hasIcon } from "../icons.js";
 import { icon, glyph } from "./icon.js";
 import { DISTRICT_ICON } from "./infoPanel.js";
+import { myState } from "../app/myState.js";
 
 export const CITY_MIN = 250000; // cities in the specialisation and literacy rankings
 const TOP = 8;
@@ -85,7 +86,7 @@ function areas(states, cities) {
   return { st, ct };
 }
 
-// Top TOP rows by valueOf(o); null values are skipped. opts: {asc, min (population), fmt, exact (full-precision
+// Top TOP rows by valueOf(o), and my state's (app/myState.js) when it is not among them; null values are skipped. opts: {asc, min (population), fmt, exact (full-precision
 // text for the row's tooltip), subOf}
 function rank(list, valueOf, { asc = false, min = 0, fmt = count3, exact = int, subOf = null } = {}) {
   return list
@@ -93,8 +94,8 @@ function rank(list, valueOf, { asc = false, min = 0, fmt = count3, exact = int, 
     .map((r) => ({ r, v: valueOf(r.o) }))
     .filter((x) => fin(x.v))
     .sort((a, b) => (asc ? a.v - b.v : b.v - a.v))
-    .slice(0, TOP)
-    .map(({ r, v }, i) => ({ rank: i + 1, kind: r.kind, ref: r.ref, name: r.name, sub: subOf ? subOf(r.o) : r.sub, value: v, text: fmt(v), exact: exact ? exact(v) : "" }));
+    .map(({ r, v }, i) => ({ r, v, i })).filter(({ r, i }) => i < TOP || (r.kind === "state" && r.o.abbr === myState())) // the chosen state, too, at its own place
+    .map(({ r, v, i }) => ({ rank: i + 1, kind: r.kind, ref: r.ref, name: r.name, sub: subOf ? subOf(r.o) : r.sub, value: v, text: fmt(v), exact: exact ? exact(v) : "" }));
 }
 
 // Sorted [{r, v}] of every area with a value (for extremes and medians).
@@ -331,8 +332,9 @@ export function initYieldReports(opts) {
   const cityById = new Map((opts.cities || []).map((c) => [String(c.id), c]));
   const cache = new Map();
   const build = (key) => {
-    if (!cache.has(key)) cache.set(key, buildReport(key, data));
-    return cache.get(key);
+    const id = `${key} ${myState()}`;
+    if (!cache.has(id)) cache.set(id, buildReport(key, data));
+    return cache.get(id);
   };
   let current = null; // {key, btn, rep}
   let tab = opts.states?.length ? "states" : "cities"; // remembered across reports
