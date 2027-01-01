@@ -1,7 +1,7 @@
 // The texts of the distances (data/nearest.json, their entries in sources.json) in Hindi, sentence by sentence. Loaded only in the Hindi interface.
 export const NEAREST_HI = {
   // names and labels
-  "Distance": "दूरी", "Nearest railway station": "सबसे पास रेलवे स्टेशन", "Nearest airport": "सबसे पास हवाई अड्डा", "Nearest seaport": "सबसे पास समुद्री बंदरगाह",
+  "Distance": "दूरी", "Nearest hospital": "सबसे पास अस्पताल", "Hospital": "अस्पताल", "Nearest railway station": "सबसे पास रेलवे स्टेशन", "Nearest airport": "सबसे पास हवाई अड्डा", "Nearest seaport": "सबसे पास समुद्री बंदरगाह",
   "Nearest airport: which": "सबसे पास हवाई अड्डा: कौन सा", "Nearest seaport: which": "सबसे पास समुद्री बंदरगाह: कौन सा", "the distances": "दूरियां",
   "How far to the nearest": "सबसे पास कितनी दूर", "Railway station": "रेलवे स्टेशन", "Airport": "हवाई अड्डा", "Seaport": "समुद्री बंदरगाह",
   // the lenses' notes
@@ -9,7 +9,11 @@ export const NEAREST_HI = {
   "Small halts count too, and not every train stops there.": "छोटे हॉल्ट भी गिने गए हैं, और हर ट्रेन वहां नहीं रुकती।",
   "Small airports count too, though some have only a few flights a week.": "छोटे हवाई अड्डे भी गिने गए हैं, हालांकि कुछ पर हफ़्ते में कुछ ही उड़ानें हैं।",
   "Small ports count too, and a few may still be planned.": "छोटे बंदरगाह भी गिने गए हैं, और कुछ शायद अभी बने न हों।",
+  "The list is not complete: most of all in Arunachal Pradesh, Bihar, Tripura and Ladakh the real distance can be shorter.": "सूची पूरी नहीं है: ख़ासकर अरुणाचल प्रदेश, बिहार, त्रिपुरा और लद्दाख में असली दूरी कम हो सकती है।",
   // the lenses' and the columns' descriptions
+  "Distance to the nearest hospital, private or public, of 42,831: those in OpenStreetMap (October 2026), Community Health Centres included, and eight on the islands that it lacks.": "सबसे पास के अस्पताल की दूरी, निजी या सरकारी। कुल 42,831: OpenStreetMap (अक्टूबर 2026) के अस्पताल, सामुदायिक स्वास्थ्य केंद्र भी, और द्वीपों के आठ जो उसमें नहीं हैं।",
+  "Primary health centres, clinics, and hospitals for eyes, teeth or skin only or for another system of medicine are left out.": "प्राथमिक स्वास्थ्य केंद्र, क्लिनिक, और केवल आंख, दांत या त्वचा के या दूसरी चिकित्सा पद्धति के अस्पताल नहीं गिने गए।",
+  "It does not say which treatments a hospital offers, or whether it is open at night.": "यह नहीं बताता कि अस्पताल में कौन सा इलाज होता है, या वह रात में खुला है या नहीं।",
   "Distance to the nearest railway station, of the 9,432 in Wikidata with an Indian Railways code, small halts included.": "सबसे पास के रेलवे स्टेशन की दूरी: Wikidata में भारतीय रेल के कोड वाले 9,432 स्टेशन, छोटे हॉल्ट भी।",
   "The Andaman and Nicobar Islands and Lakshadweep have no railway: there it is the distance over the sea to the mainland.": "अंडमान और निकोबार द्वीपसमूह और लक्षद्वीप में रेल नहीं है: वहां यह समुद्र पार मुख्य भूमि तक की दूरी है।",
   "Distance to the nearest airport with passenger flights: those with 1,000 passengers or more in the Airports Authority of India's table for 2024–25 that still have flights, and the seven opened since (up to December 2026).": "यात्री उड़ानों वाले सबसे पास के हवाई अड्डे की दूरी: भारतीय विमानपत्तन प्राधिकरण की 2024–25 की तालिका में 1,000 या ज़्यादा यात्रियों वाले, जिन पर अब भी उड़ानें हैं, और उसके बाद खुले सात (दिसंबर 2026 तक)।",
@@ -34,9 +38,12 @@ export const NEAREST_HI = {
   "Kandla": "कांडला", "Pakyong": "पाक्योंग", "Cuddalore": "कुड्डालोर", "Colachel": "कोलाचेल", "Thoothukudi": "तूतुक्कुडि", "Nagapattinam": "नागपट्टिनम", "Pithoragarh": "पिथौरागढ़", "Cooch Behar": "कूच बिहार",
   "Kulpi": "कुल्पी", "Mundra": "मुंद्रा", "Kattupalli": "काटुपल्ली",
   // sources.json
+  "Hospitals of India in OpenStreetMap": "OpenStreetMap में भारत के अस्पताल", "OpenStreetMap contributors, Humanitarian OpenStreetMap Team": "OpenStreetMap के योगदानकर्ता, Humanitarian OpenStreetMap Team",
+  "OpenStreetMap, 9 October 2026": "OpenStreetMap, 9 अक्टूबर 2026",
+  "The 42,823 places tagged as a hospital, private and public, and the Community Health Centres, in the Humanitarian OpenStreetMap Team's \"Health Facilities of India\" of 9 October 2026. Left out, by name: hospitals for animals, primary health centres, sub-centres, dispensaries and clinics, and hospitals for eyes, teeth or skin only or for another system of medicine. Volunteers draw the map, so the list is not complete: of 1,185 hospitals that Wikidata knows, 92% have one of this list within 5 km. Eight hospitals of the Andaman and Nicobar Islands and Lakshadweep are added from the lists of their administrations, at their towns' positions.": "Humanitarian OpenStreetMap Team की 9 अक्टूबर 2026 की \"Health Facilities of India\" में अस्पताल के रूप में दर्ज 42,823 जगहें, निजी और सरकारी, और सामुदायिक स्वास्थ्य केंद्र। नाम देखकर छोड़े गए: जानवरों के अस्पताल, प्राथमिक स्वास्थ्य केंद्र, उपकेंद्र, डिस्पेंसरी और क्लिनिक, और केवल आंख, दांत या त्वचा के या दूसरी चिकित्सा पद्धति के अस्पताल। नक्शा स्वयंसेवक बनाते हैं, इसलिए सूची पूरी नहीं है: Wikidata के 1,185 अस्पतालों में से 92% के 5 किमी के भीतर इस सूची का कोई अस्पताल है। अंडमान और निकोबार द्वीपसमूह और लक्षद्वीप के आठ अस्पताल उनके प्रशासन की सूचियों से जोड़े गए हैं, उनके शहरों की स्थिति पर।",
   "Every railway station of India in Wikidata": "Wikidata में भारत का हर रेलवे स्टेशन", "Airports of India with passenger flights": "भारत के यात्री उड़ानों वाले हवाई अड्डे",
   "Four seaports that OpenStreetMap's ports do not name": "चार समुद्री बंदरगाह जो OpenStreetMap की सूची में नहीं हैं",
-  "Distance to the nearest railway station": "सबसे पास के रेलवे स्टेशन की दूरी", "Distance to the nearest airport": "सबसे पास के हवाई अड्डे की दूरी", "Distance to the nearest seaport": "सबसे पास के समुद्री बंदरगाह की दूरी",
+  "Distance to the nearest hospital": "सबसे पास के अस्पताल की दूरी", "Distance to the nearest railway station": "सबसे पास के रेलवे स्टेशन की दूरी", "Distance to the nearest airport": "सबसे पास के हवाई अड्डे की दूरी", "Distance to the nearest seaport": "सबसे पास के समुद्री बंदरगाह की दूरी",
   "Airports Authority of India; positions: Wikidata contributors": "भारतीय विमानपत्तन प्राधिकरण; स्थितियां: Wikidata के योगदानकर्ता",
   "Wikidata, 1 January 2027": "Wikidata, 1 जनवरी 2027", "AAI, April 2024–March 2025, with the changes up to December 2026": "AAI, अप्रैल 2024–मार्च 2025, दिसंबर 2026 तक के बदलावों के साथ",
   "The 9,432 places with an Indian Railways station code and a position inside India's official boundary, small halts included, whether or not a Wikipedia has an article on them; those closed or still being built are left out. Queried on 1 January 2027.": "भारत की आधिकारिक सीमा के भीतर भारतीय रेल के कोड वाले 9,432 स्टेशन, छोटे हॉल्ट भी, चाहे उन पर विकिपीडिया में लेख हो या न हो; बंद या बन रहे स्टेशन नहीं हैं। 1 जनवरी 2027 को लिए गए।",

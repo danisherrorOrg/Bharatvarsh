@@ -1778,11 +1778,15 @@ Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/20, after the 
 
 Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/36, after https://jspinoza.github.io/mapa-servicios-chile/.
 
-- [x] Three lenses and a section on each district's card: the nearest railway station, airport and seaport in a straight line (`pipeline/build/nearest.py`,
+- [x] Lenses and a section on each district's card: the nearest hospital, railway station, airport and seaport in a straight line (`pipeline/build/nearest.py`,
       `nearest.json`, `web/js/nearest.js`, `#lens=near_airport`). Also in the printed brief, the Explorer and "Two measures".
 - [x] The stations on the map are only those with a Wikipedia article (4,256); the distance counts all 9,432 that Wikidata knows. The airports are the
       124 with passenger flights at the end of 2026, not only the 85 busiest. Ports that are planned or still being built are left out, each with its page.
-- [ ] Hospitals: needs positions with a licence that allows reuse.
+- [x] Hospitals: 42,823 positions of OpenStreetMap (ODbL) and eight on the islands from official lists, from https://data.humdata.org/dataset/hotosm_ind_health_facilities, without animal,
+      eye, dental, skin and AYUSH hospitals and without the smaller health centres (`data/manual/services/make_hospitals.py`). Of 1,185 hospitals
+      in Wikidata, 92% have one within 5 km. The list is thin in Arunachal Pradesh, Bihar, Tripura and Ladakh, and the lens says so. The government's own
+      directory (https://www.data.gov.in/catalog/hospital-directory-national-health-portal) has positions too, but its file server refuses a
+      download from the cloud (403): with it, downloaded by hand, the gaps could be closed.
 - [ ] A Hindi reader's check of the new texts.
 
 ---

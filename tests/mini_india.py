@@ -384,6 +384,7 @@ def interims() -> dict[str, dict]:
             {"id": "Q3", "name": "Colombo Fort", "code": "CMB", "sitelinks": 12, "lon": 79.85, "lat": 6.93}]},
         "wikidata_all_stations": {"stations": [{"id": "Q2", "name": "Khammam", "code": "KMT", "lon": 80.15, "lat": 17.25},
                                                {"id": "Q4", "name": "Araku", "code": "ARK", "lon": 82.9, "lat": 18.2}]},
+        "osm_hospitals": {"hospitals": [{"lon": 80.15, "lat": 17.25}, {"lon": 83.3, "lat": 17.7}]},
         "flight_airports": {"airports": [{"iata": "VTZ", "id": "Q5", "place": "Visakhapatnam", "name": "Visakhapatnam Airport", "lon": 83.22, "lat": 17.72}]},
         "more_seaports": {"ports": [{"id": "Q6", "place": "Far Port", "lon": 93.0, "lat": 11.0}]},
         "osm_transport": {

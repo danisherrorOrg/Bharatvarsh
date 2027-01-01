@@ -1,5 +1,5 @@
-"""Where the nearest station and airport are: every railway station of India and every airport with passenger flights, from the
-extracts in data/manual/services/ (the scripts next to them give the rules). pipeline/build/nearest.py measures the distances."""
+"""Where the nearest hospital, station and airport are: every railway station of India, every airport with passenger flights
+and the hospitals, from the extracts in data/manual/services/ (the scripts next to them give the rules). pipeline/build/nearest.py measures the distances."""
 
 from __future__ import annotations
 
@@ -10,6 +10,7 @@ from ._manual import copy_manual
 
 FOLDER = "services"
 WIKIDATA_URL = "https://query.wikidata.org/"
+HOSPITALS_URL = "https://production-raw-data-api.s3.amazonaws.com/ISO3/IND/health_facilities/hotosm_ind_health_facilities_osm_geojson.zip"
 
 
 def rows_of(path) -> list[dict]:
@@ -78,3 +79,30 @@ class MoreSeaports(Source):
 
     def process(self):
         return {"vintage": "Wikidata, 1 January 2027", "_files": ["seaports.csv"], "ports": rows_of(self.raw_dir / "seaports.csv")}
+
+
+class Hospitals(Source):
+    info = SourceInfo(
+        id="osm_hospitals",
+        title="Hospitals of India in OpenStreetMap",
+        publisher="OpenStreetMap contributors, Humanitarian OpenStreetMap Team",
+        homepage="https://data.humdata.org/dataset/hotosm_ind_health_facilities",
+        license="ODbL 1.0",
+        description=(
+            'The 42,823 places tagged as a hospital, private and public, and the Community Health Centres, in the Humanitarian '
+            "OpenStreetMap Team's \"Health Facilities of India\" of 9 October 2026. Left out, by name: hospitals for animals, primary "
+            'health centres, sub-centres, dispensaries and clinics, and hospitals for eyes, teeth or skin only or for another '
+            'system of medicine. Volunteers draw the map, so the list is not complete: of 1,185 hospitals that Wikidata knows, 92% '
+            'have one of this list within 5 km. Eight hospitals of the Andaman and Nicobar Islands and Lakshadweep are added from the '
+            "lists of their administrations, at their towns' positions."
+        ),
+        used_for=["Distance to the nearest hospital"],
+    )
+
+    def fetch(self, force=False):
+        copy_manual(self, FOLDER, {"hospitals.csv": HOSPITALS_URL}, force, transcribed_from="extract (make_hospitals.py)")
+
+    def process(self):
+        rows = rows_of(self.raw_dir / "hospitals.csv")
+        print(f"    {len(rows)} hospitals")
+        return {"vintage": "OpenStreetMap, 9 October 2026", "_files": ["hospitals.csv"], "hospitals": rows}
