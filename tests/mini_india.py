@@ -15,6 +15,10 @@ and Visakhapatnam (544) is unchanged. So the fixture has an apportioned pair ("e
 
 from __future__ import annotations
 
+import base64
+import zlib
+from array import array
+
 SOUTH, NORTH = 16.9, 18.3
 LON = {"TS1": (79.9, 80.5), "TS2": (80.5, 81.4), "AP1": (81.4, 83.4)}
 KHAMMAM, BHADRADRI, VIZAG = "TS1", "TS2", "AP1"  # district codes
@@ -241,12 +245,24 @@ def interims() -> dict[str, dict]:
                                                 for kind in ("rural", "urban", "total")} for d in ("541", "544")}},
         "rbi_social": {"infant_deaths": {"IN": 24.0, "IN-TS": 17.0, "IN-AP": 18.0}, "life_expectancy": {"IN-TS": 70.8, "IN-JK": 74.4},
                        "irrigated": {"IN-TS": 0.66, "IN-AP": 0.5}, "groundwater": {"IN-TS": 45.9, "IN-AP": 29.8}},
+        # Issue 17: cells of 0.1° with 100 people each, and a survey without a figure for Andhra Pradesh.
+        "ghs_pop": {"west": 79.0, "north": 19.0, "step": 0.1, "cols": 60, "scale": 100,
+                    "rows": [base64.b64encode(zlib.compress(array("I", [10_000] * 60).tobytes())).decode()] * 40},
+        "plfs_2025": {"states": {"IN-TS": {"unemployment": 0.04, "youth_unemployment": 0.13, "wpr": 0.6, "wpr_female": 0.45, "farm_share": 0.4}},
+                      "nation": {"unemployment": 0.031, "youth_unemployment": 0.099, "wpr": 0.574, "wpr_female": 0.388, "farm_share": 0.4303}},
         "nfhs6_women_paid": {"women_paid": {"IN": 0.308, "IN-TS": 0.532}},
         "lgd": {"districts": [{"state": "IN-TS", "name": "Khammam", "lgd": 697}]},
         "niti_mpi": {"districts": [{"state": "IN-TS", "name": "Khammam", "headcount": 4.0}],
                      "states": {"IN-TS": 5.88, "IN-AP": 6.06}, "nation": 14.96},
         "flood_severity": {"districts": [{"state": "IN-TS", "name": "Khammam", "dfsi": 9.0},
                                          {"state": "IN-AP", "name": "Visakhapatnam", "dfsi": 14.5}]},
+        # Projections: 1 °C more around 2050 than now, 20 more hot days, and the measured rain.
+        "climate_2050": {"cells": (squares := [[i, j] for i in range(64, 77) for j in range(316, 337)]), "fields": {
+            f"{v}.{when}.{p}": [[n + k * step + (10 if "2040" in when else 0) * step] * len(squares) for n in row]
+            for v, row, step in (("hd35", [100], 2), ("tr26", [50], 2), ("prpercnt", [10], 1), ("tas", [250], 1), ("tasmax", [250, 350, 330, 300], 1),
+                                 ("tasmin", [150, 250, 250, 200], 1), ("pr", [40, 40, 700, 100], 0))
+            for when in ("historical.1995-2014", "ssp126.2020-2039", "ssp126.2040-2059", "ssp370.2020-2039", "ssp370.2040-2059")
+            for k, p in enumerate(("p10", "median", "p90"))}},
         "ibtracs_ni": {"first_season": 1990, "last_season": 2025, "cyclonic_kt": 34, "storms": [
             {"sid": "2014279N11096", "season": 2014, "name": "HUDHUD", "points": [[85.0, 16.5, 95], [83.3, 17.7, 100], [82.5, 18.7, 50]],
              "times": ["2014-10-12 00:00:00", "2014-10-12 06:00:00", "2014-10-12 12:00:00"]}]},
@@ -261,6 +277,7 @@ def interims() -> dict[str, dict]:
         "ppac_oil_gas": {"years": ["2024-25", "2025-26"], "crude_tmt": {}, "positions": {"KG offshore": {
             "name": "Krishna–Godavari offshore", "state": "AP", "lon": 82.4, "lat": 16.6, "offshore": True, "note": None}},
                          "gas_mmscm": {"KG offshore": {"kind": "offshore", "2024-25": 11000.0, "2025-26": 10500.0}}},
+        "city_growth": {"cities": {}},
         "world_bank": {"countries": {"IND": {"code": "IN", "name": "India"}, "LKA": {"code": "LK", "name": "Sri Lanka"}},
                        "indicators": {k: {"2024": {"IND": 60.0, "LKA": 40.0, "WLD": 50.0 if k in ("life", "gdp_person", "internet") else 100.0}} for k in
                                       ("population", "life", "gdp", "gdp_person", "exports", "imports", "articles", "internet", "area", "cereals")}},
@@ -317,6 +334,8 @@ def interims() -> dict[str, dict]:
                                              {"id": "lake", "art": None, "lat": 17.7, "lon": 83.2, "size": 0, "en": "Lake", "hi": "झील",
                                               "fact_en": None, "fact_hi": None, "source": None}],
                                   "ground": {"id": "vizag", "lat": 17.7, "lon": 83.2, "up": 90, "w": 4000, "h": 3000, "houses": [1, 2, 9, 9, 0, 1, 1]}}]},
+        # Recordings are files, which this India has none of.
+        "language_voices": {"words": []},
         # Heritage: a temple on a circuit in Khammam, a fort a little off Visakhapatnam's coast (the nearest land hex's
         # state), a better-known mosque, and a stupa in Sri Lanka, with no Indian land near (left out).
         "wikidata_heritage": {"circuits": [{"id": "jyotirlinga", "name": "The twelve Jyotirlingas", "faith": "Hindu",

@@ -9,6 +9,7 @@
 import { fin, ratio, setStates } from "./util.js";
 import { frameBox } from "./frame.js";
 import { DISTRICT_LENS } from "./provenance.js";
+import { WORK, workFields } from "../../../newer.js";
 import { CEA, FUELS, installedIn } from "./installed.js";
 import { aliasOf } from "../../../app/aliases.js";
 import { yieldCounts } from "../../../format.js";
@@ -102,6 +103,7 @@ export function buildData(app) {
     F("urban_share", "Urban share", "pct", { unit: "of people", source: PCA, group: "People", description: "People living in towns, 2011.", lens: "urban" }),
     F("pc_nsdp", "Income per person", "money", { unit: "₹ per year, NSDP", higher_is: "good", source: "rbi_gsdp", group: "Prosperity", description: `Per capita Net State Domestic Product, current prices, ${nat.gdp_year || "latest year"} (RBI). An average of output, not what a typical person earns.` }),
     F("mpi_poor", "Multidimensionally poor", "pct", { unit: "of people", higher_is: "bad", source: "niti_mpi", group: "Prosperity", lens: "mpi_poor", description: "People whose home is deprived in at least a third of 12 weighted measures of health, schooling and living standards: NITI Aayog's own figure for the state, MPI Progress Review 2023, from the NFHS-5 survey of 2019–21. Not an income measure." }),
+    ...workFields(F, app.lensById),
   ];
 
   // --- districts → states ---------------------------------------------------------------------------------------
@@ -167,7 +169,7 @@ export function buildData(app) {
     key: s.abbr, name: s.name, also: aliasOf(s.name), sub: s.abbr, level: "states", ref: idx, o: s,
     v: {
       name: s.name, abbr: s.abbr, type: s.type === "ut" ? "Union territory" : "State", ...commonValues(s),
-      growth: s.growth ?? null, urban_share: s.urban_share ?? null, pc_nsdp: s.pc_nsdp ?? null, mpi_poor: s.mpi_poor ?? null, ...rolled(s.abbr), ...Object.fromEntries(OWN.filter((k) => s[k] != null).map((k) => [k, s[k]])),
+      growth: s.growth ?? null, urban_share: s.urban_share ?? null, pc_nsdp: s.pc_nsdp ?? null, mpi_poor: s.mpi_poor ?? null, ...Object.fromEntries(WORK.map((k) => [k, s[k] ?? null])), ...rolled(s.abbr), ...Object.fromEntries(OWN.filter((k) => s[k] != null).map((k) => [k, s[k]])),
       ...Object.fromEntries(LAND_KEYS.map((k) => [`land_${k}`, s.land?.[k] ?? null])),
       energy_mw: s.energy ? s.energy.total : null,
       ...ceaValues(s.abbr),

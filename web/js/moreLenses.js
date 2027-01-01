@@ -19,7 +19,7 @@ export function withMoreLenses(file, more, raw) {
     return { ...lens, values: raw.owner.map((o) => (o < 0 ? null : (land ? land[n++] : lens.states[abbr[o]]) ?? null)) };
   };
   const groups = [...file.groups];
-  for (const { after, ...g } of more.groups) groups.splice(groups.findIndex((x) => x.id === after) + 1 || groups.length, 0, g);
+  for (const { after, ...g } of more.groups) if (!groups.some((x) => x.id === g.id)) groups.splice(groups.findIndex((x) => x.id === after) + 1 || groups.length, 0, g);
   return { ...file, groups, lenses: [...file.lenses, ...more.lenses.map(full)] };
 }
 

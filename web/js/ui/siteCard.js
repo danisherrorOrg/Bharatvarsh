@@ -194,7 +194,7 @@ export function initSiteCard(app, { visibleArea, flyTo, openDistrict, near, maps
 
   // Which switch (Map menu) shows a layer, and which file holds it.
   const HOME = {
-    heritage: ["heritage", "heritage"], capitals: ["capitals"], towns: ["towns", "towns"], peaks: ["mountains", "mountains"],
+    heritage: ["heritage", "heritage"], capitals: ["capitals"], cricket: ["cricket"], towns: ["towns", "towns"], peaks: ["mountains", "mountains"],
     stations: ["stations", "transport"], harbours: ["harbours", "transport"], lakes: ["waters", "waters"], dams: ["dams", "waters"],
     falls: ["waters", "waters"], canals: ["waters", "waters"], metro: ["metro", "transport"], forests: ["forests", "nature"], wildlife: ["protected", "nature"], zoos: ["zoos", "nature"], hubs: [null, "infrastructure"], wonders: ["wonders", "wonders"],
   };

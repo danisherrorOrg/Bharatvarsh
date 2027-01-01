@@ -70,7 +70,7 @@ the same way.
 - **Wonders.** 81 wonders, each chosen by a published rule: all 45 World Heritage Sites, the largest national parks and the top 20
   institutions of the NIRF ranking.
 - **Lenses.** Colour every district by literacy, poverty, density, growth, religion, health, household amenities, land cover,
-  floods, cyclones, earthquakes, the six physical divisions, main language, main crop, rainfall, the monsoon, heat and cold, how rain and temperature have changed since 1961–1990, how child health has changed since 2019–21, schooling, vaccination, household size, life expectancy, groundwater, how far the nearest hospital, station, airport and seaport are, and more: 74 in all. The legend is a histogram you can brush, and it states the caveats.
+  floods, cyclones, earthquakes, the six physical divisions, main language, main crop, rainfall, the monsoon, heat and cold, how rain and temperature have changed since 1961–1990, how child health has changed since 2019–21, schooling, vaccination, household size, life expectancy, groundwater, how far the nearest hospital, station, airport and seaport are, unemployment, women at work, the people of 2025 and more: 80 in all. The legend is a histogram you can brush, and it states the caveats.
 - **Mountains.** 391 named peaks and 102 passes (Khardung La, Nathu La, the ghats of the Western Ghats) with their heights, and
   the names of the ranges and plateaus written along them. Turn them on and off from the **Map** menu. Click a peak's triangle for
   its facts, and "See it in 3D" there for the ground within 18 km of it: a block you can turn and tilt, at true scale or with the heights stretched ×2 or ×3,
@@ -127,10 +127,17 @@ the same way.
   - **Games** (`#game=menu`): battle cards of states, cities or districts against the computer, guess what a coloured map shows, guess a number with a
     slider, and put eight cities into the shortest round trip.
   - **Compare two places**: any two states, districts or cities, side by side.
+  - **Your city in 2050**: hot days, warm nights, mean temperature and rain in the past, now and around 2050, if emissions fall fast or keep rising,
+    always with the range of the climate models, and the city whose climate today is most like it: Delhi's becomes like Agra's (`#future=hot,rise,2050`).
   - **Things that move** (`#moving=1`): a menu of what plays over time. Its own are the **trains through a day**: some 4,900 trains by the timetable of
     2016, with a clock, three speeds and the way of each train (`#trains=08:30`, `#trains=12301`).
   - **Cyclones year by year**: the 148 cyclones of both seas since 1990 move over the map, at three speeds. Pull the slider to a year, or follow a
     well-known one such as Phailin or Amphan (`#cyclones=2020`).
+  - **Hear the languages**: press a place to hear hello, water and the name of its state in the language most people there speak, each written in its own
+    script, or play one word in every language in turn. Volunteers of Lingua Libre recorded them; where a language has no free recording, the page says so (`#hear=telugu`).
+  - **Cricket grounds** (Map menu, off at first): 30 grounds in use for international matches, with the year of the first and the seats.
+  - **India through the ages**: sixteen eras from the Indus cities to the Republic, each with its realms, capitals and the sites of its time. The old
+    borders are drawn by hand from written descriptions and are approximate (`#era=mauryas`).
   - **From Gondwana to the Himalaya**: a globe to turn, on which India leaves the South Pole's neighbourhood, crosses the ocean and meets Asia, in nine
     steps that explain the coal, the Deccan and the earthquakes (`#drift=66`, an age in million years). Also in Study. Positions are estimates.
   - **True size**: lay a state over another state, India or any of 173 countries, both at one scale, then drag and turn it, and send the
@@ -332,7 +339,7 @@ since the published data was built.
 
 ## Data sources
 
-All are public and none needs an API key: 68 sources in all. The Almanac (open it from the top bar) lists the exact
+All are public and none needs an API key: 73 sources in all. The Almanac (open it from the top bar) lists the exact
 files, URLs, checksums and caveats.
 
 | Source | Publisher | Used for |
@@ -364,14 +371,18 @@ files, URLs, checksums and caveats.
 | NFHS-6 (2023–24, provisional) fact sheets | IIPS; district sheets as CSV by [Nabin Kumar Patra](https://github.com/nabinpatra007/nfhs6-district-data-india) | Stunting, births in hospital and their change since 2019–21; age, schooling, internet, insurance, vaccination, women in paid work |
 | Census 2011 houselisting abstract, copied by [pigshell/india-census-2011](https://github.com/pigshell/india-census-2011) | Registrar General of India | One-room homes, rented homes, internet at home |
 | Handbook of Statistics on Indian States, tables 4, 7, 54, 56 and 107 | Reserve Bank of India, from SRS, the Ministry of Agriculture and CGWB | Infant deaths, life expectancy, irrigated farmland, groundwater |
+| GHS-POP R2023A, 2025 (a modelled estimate) | European Commission, Joint Research Centre | People of 2025 by district (≈) |
+| Periodic Labour Force Survey, annual report 2025 | National Statistics Office, MoSPI | Unemployment, people at work, women at work, workers on farms, by state |
 | NFHS-5 (2019–21) state fact sheets | IIPS; CSV by [Pratap Vardhan and Bhanu K](https://github.com/pratapvardhan/NFHS-5) | Health figures of the states |
 | Multidimensional Poverty Index 2023 | NITI Aayog | Poverty lens |
 | Local Government Directory (LGD) district codes | Ministry of Panchayati Raj, copy by India Data Portal | District codes in the CSV files |
 | District Flood Severity Index (1967–2023) | IIT Delhi, from IMD records | Flood lens |
+| Lingua Libre recordings, on Wikimedia Commons | The speakers, each named on the page | Hear the languages |
 | Indian Railways timetable of 2016: stations, trains, schedules | DataMeet (CC0) | Trains through a day |
 | IBTrACS v04r01, North Indian Ocean | NOAA NCEI, from IMD best tracks | Cyclone lens, cyclones year by year |
 | Earthquake catalogue (ComCat), M5+ | U.S. Geological Survey | Earthquake lens |
 | Crop area, production and yield (APY), 2017-18 to 2022-23 | Directorate of Economics & Statistics, MoA&FW, via India Data Portal (ODC-By 1.0) | Crop lenses, biggest crops of each district |
+| CMIP6 0.25-degree climate projections, from NASA NEX-GDDP-CMIP6 | World Bank Climate Change Knowledge Portal (CC BY 4.0) | Your city in 2050 |
 | CRU CL 2.0, 1961–1990 climate means | Climatic Research Unit, University of East Anglia (ODbL) | Rainfall, monsoon and temperature lenses |
 | Hindi names of districts, towns, rivers, stations and sites | Wikidata (CC0) | Hindi search and interface |
 | Peaks and mountain passes | Wikidata (CC0) | Peaks and passes |
@@ -405,8 +416,8 @@ temperature (with feels-like, humidity, rain and wind) and air quality (India's 
 browser fetches them, and the rain forecast of the next 7 days on the card of a city or district, from [Open-Meteo](https://open-meteo.com/) while the map is open. Open-Meteo needs no key and allows
 browser requests from any site.
 
-- **Privacy.** Open-Meteo is the only outside service the site contacts, and only for this. It sees the visitor's IP
-  address. It does not run until a city is hovered or opened, a district's card is opened, or a live lens is turned on.
+- **Privacy.** Open-Meteo is used only for this, and sees the visitor's IP address. The only other outside service is
+  Wikimedia Commons, when a visitor plays a sound of Hear the languages. It does not run until a city is hovered or opened, a district's card is opened, or a live lens is turned on.
 - **Model values, not stations.** The weather comes from forecast models, and the air from CAMS (Copernicus) model values
   about 45 km apart. The AQI is worked out in the browser with CPCB's method and breakpoints
   ([CPCB 2019 report, p. 83](https://static.pib.gov.in/WriteReadData/userfiles/NAAQS.pdf)). The station feeds, OpenAQ and
@@ -480,6 +491,7 @@ which is published with the site. In short:
 | Live weather and air, Open-Meteo.com and CAMS (fetched by the browser; not in `web/data`) | CC BY 4.0; Open-Meteo's free API is **non-commercial only** |
 | Census of India, NFHS-5, MoSPI and other Government of India publications | [GODL-India](https://www.data.gov.in/Godl), with credit (some name no licence themselves) |
 | RBI Handbook of Statistics on Indian States | [RBI's terms](https://www.rbi.org.in/Scripts/Disclaimer.aspx): accurate reproduction, with credit |
+| GHS-POP R2023A, European Commission, Joint Research Centre | [CC BY 4.0](https://registry.opendata.aws/ghs-pop/) |
 | NFHS-6 fact sheets, © IIPS | [IIPS's copyright policy](https://www.iipsdata.ac.in/Copyright-Policy): free and accurate reproduction, with credit |
 | NFHS-5 state tables, CSV by Pratap Vardhan and Bhanu K | [CC BY 4.0](https://github.com/pratapvardhan/NFHS-5) |
 | NFHS-5 district tables converted to CSV by volunteers | CC BY 4.0 for phase 1; none stated for phase 2 |

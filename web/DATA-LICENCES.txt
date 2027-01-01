@@ -94,6 +94,13 @@ None of these publishers endorses Bharatvarsh.
                               Changed: only India's; outlines simplified; names from OpenStreetMap and Wikidata (CC0).
    [wri_gppd]                 Global Power Plant Database v1.3, World Resources Institute. CC BY 4.0.
                               Changed: only large plants in India; one position corrected.
+   [climate_2050]             "Your city in 2050": The World Bank, Climate Change Knowledge Portal, Projected Climate Data, CMIP6
+                              0.25-Degree, https://doi.org/10.57966/b54h-7s87. CC BY 4.0. Made from NASA's NEX-GDDP-CMIP6 (CC0;
+                              Thrasher et al. 2022, https://doi.org/10.1038/s41597-022-01393-4). We acknowledge the World Climate
+                              Research Programme and the climate modelling groups of CMIP6. Changed: India's squares only, means
+                              by city and district, rounded; the twin cities are ours.
+   [city_growth]              The people of cities in 2001: Thomas Brinkhoff: City Population, https://www.citypopulation.de/en/india/cities/,
+                              from the Census of India. CC BY 3.0. Changed: cities with new borders are left out.
    [world_bank]               "India in the world": The World Bank, World Development Indicators,
                               https://datacatalog.worldbank.org/search/dataset/0037712. CC BY 4.0.
                               Changed: one year for each measure, rounded to six figures; ranks and averages are ours.
@@ -240,7 +247,19 @@ None of these publishers endorses Bharatvarsh.
    [nfhs6_more]              The same sheets and terms: six more indicators, as printed, in more_lenses.json.
    [nfhs6_women_paid]        The same terms: women in paid work, from the state sheets, in more_lenses.json.
 
+   newer.json has figures of two sources:
+   [ghs_pop]                 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Schiavina, M., Freire, S., Carioli, A., MacManus, K. (2023):
+                             GHS-POP R2023A, European Commission, Joint Research Centre, doi:10.2905/2FF68A52-5B5B-4A22-8F40-C41DA8332CFE.
+                             Changed: its cells are added up for districts and hexes.
+   [plfs_2025]               Source: National Statistics Office, MoSPI, Periodic Labour Force Survey, annual report 2025. The report names no licence.
+
    Figures for today's districts, and district and city GDP, are this project's estimates from these tables, not the publishers' own.
+
+
+   Recordings, each under its own licence:
+   [language_voices]         The sounds of "Hear the languages": words recorded by volunteers of Lingua Libre (https://lingualibre.org/), played whole
+                             from Wikimedia Commons, in its own conversion to MP3; no copy is kept here. CC BY-SA 4.0, CC BY 4.0 or CC0: data/voices.json has the
+                             address, speaker, licence and page of every recording, and the page "Hear the languages" shows them.
 
 
 6. PUBLIC DOMAIN (credit given as a courtesy)

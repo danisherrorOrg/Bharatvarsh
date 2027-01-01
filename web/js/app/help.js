@@ -58,7 +58,7 @@ export function initHelp() {
     <p class="help-foot"><b>Live weather and air.</b> A city's tooltip and panel, and the <b>Live now</b> lenses, show its
       weather and air now. Your browser fetches these straight from
       <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>, an outside service that sees your IP
-      address. It is the only outside service the site contacts. They are model estimates, not station readings. Nothing older
+      address. The only other outside service is Wikimedia Commons, for the sounds of Hear the languages, when you play one. They are model estimates, not station readings. Nothing older
       than 2 hours is shown. The card of a city or district also asks it for the rain of the next 7 days, a model's forecast. Data by Open-Meteo.com and CAMS (CC BY 4.0).</p>`;
 
   const close = () => {

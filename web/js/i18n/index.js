@@ -136,6 +136,7 @@ export function initI18n() {
     import("./survey6.hi.js").then((m) => addTexts(m.SURVEY6_HI)),
     import("./nearest.hi.js").then((m) => addTexts(m.NEAREST_HI)),
     import("./moreLenses.hi.js").then((m) => addTexts(m.MORE_LENSES_HI)),
+    import("./newer.hi.js").then((m) => addTexts(m.NEWER_HI)),
     import("./notes.hi.js").then((m) => { addTexts(m.SOURCES_HI); addTexts(m.NOTES_HI); }),
     import("./advisors.hi.js").then((m) => { addTexts(m.ADVISORS_HI); addPatterns(m.ADVISORS_PATTERNS_HI); }),
     import("./cityview.hi.js").then((m) => { addTexts(m.CITYVIEW_HI); addPatterns(m.CITYVIEW_PATTERNS_HI); }),

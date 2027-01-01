@@ -401,6 +401,15 @@ columns after those of counties.json.
 The ids of the lenses with `land` are `columns`, in that order. Format `years` is a number of years. In the browser a lens with `states` says the state's figure
 for each of its districts, and its card says so.
 
+## newer.json
+
+Built by `pipeline/build/newer.py` (issue 17) from `ghs_pop` and `plfs_2025`. Shaped like more_lenses.json and optional too; `web/js/newer.js` and
+`web/js/moreLenses.js` put it in. What differs:
+
+- `columns` are `density_2025` (people per km², the lens of that id) and `population_2025` (people, no lens). Both are modelled estimates.
+- The other lenses (`unemployment`, `youth_unemployment`, `at_work`, `women_at_work`, `farm_workers`) have `states`.
+- `nation` holds India's figure of each of these five, and `population_2025`. India's are the report's own, not averages of the states.
+
 ## resources.json
 
 Built by `pipeline/build/resources.py` from `wri_gppd` (power plants), `coal_directory` (coalfields),
@@ -974,6 +983,61 @@ Every cyclone of the Bay of Bengal and the Arabian Sea, 1990–2025, hour by hou
 * Between two points more than `gap_h` hours apart the storm had died down: nothing is drawn there.
 * `over` is as exact as a hex (16 km): islets without a hex of their own are missing, so an empty list does not say that India was spared.
 
+### climate_2050.json (when "Your city in 2050" is opened)
+
+What climate models say of each city and district (`pipeline/build/climate_2050.py`), from the source `climate_2050` (the extract in
+`data/manual/climate_2050/`). Shown by `web/js/ext/explore/future.js`.
+
+```jsonc
+{"version": 1, "vintage": "…", "sources": ["climate_2050", "cru_cl2"],   // cru_cl2: the measured rain the models are held against
+ "periods": [[1995, 2014], [2020, 2039], [2040, 2059]],                  // every figure is a mean of twenty years
+ "models": {"fall": 27, "rise": 24},       // at least so many climate models are behind a figure
+ "close": 1.5, "far": 2.5, "apart_km": 100,
+ "city_ids": ["27-501300000", …],          // the cities of cities.json, in that order
+ "cities": {"27-501300000": {
+   // four rows: 1995–2014; now; around 2050 if emissions fall fast (SSP1-2.6); if they keep rising (SSP3-7.0). In each row the 10th percentile
+   // of the models, their median and the 90th. "Now" is the mean of the two ways.
+   "hot": [[0, 0, 2], …],                  // days a year of 35 °C and more
+   "warm": [[51, 68, 80], …],              // nights a year that stay at 26 °C and more
+   "temp": [[26.9, 27.0, 27.1], …],        // °C, mean of the year
+   "rain": [[-10, 18, 54], …],             // % more or less than in 1995–2014: three rows, the first is now
+   "twin": {"fall": {                      // the city whose climate now is nearest to this place's around 2050; "rise" likewise
+     "at": [[272, 1.4], [272, 2.1], null], // [index in city_ids, distance in °C] by the low end, the median and the high end of the models; null: none within `far`
+     "own": 1.1}, "rise": {…}}}},          // distance to the place's own climate now. Up to `close` two climates are much alike
+ "districts": [{…}, …]}                    // the same for each district, in the order of world.json's `counties`; null without a figure
+```
+
+* `twin` is `null` where the models' rain of 1995–2014 is over 1.6 times the measured rain or under 1/1.6 of it. Such cities are nobody's twin either.
+* How the distance is worked out stands at the top of the builder. A twin is at least `apart_km` away.
+
+### eras.json (when "India through the ages" is opened)
+
+Sixteen eras of India's history (`pipeline/build/eras.py`), from `data/manual/eras/eras.json` (texts, and outlines drawn by hand in longitude and latitude), heritage.json and
+wonders.json. Shown by `web/js/ext/explore/eras.js`.
+
+```jsonc
+{"version": 1, "sources": ["wikidata_heritage", "unesco_whc"],
+ "eras": [{                                 // the oldest first; `years` never overlap
+   "id": "mauryas", "name": ["Mauryas", "मौर्य"], "when": ["320–185 BCE", "…"],   // texts are [English, Hindi]
+   "shown": ["about 250 BCE, under Ashoka", "…"],                                // the time of the outlines
+   "years": [-320, -185],                   // a site built in these years is of this era; BCE is negative
+   "text": ["…", "…"], "src": ["https://en.wikipedia.org/wiki/Maurya_Empire"],
+   "powers": [{
+     "name": ["Mauryas", "मौर्य"], "short": ["…", "…"],   // short: for the map, where the name is long (optional)
+     "sure": "rough",                       // how well the outline is known: "finds" (where towns were dug up), "guess", "rough", "fair"
+     "at": [1439, 1793],                    // where the name stands, map km
+     "capital": [["Pataliputra", "पाटलिपुत्र"], 2124, 1419],   // missing where none is shown
+     "area": [[x0, y0, x1, y1, …], …],      // closed rings, already rounded; they run out to sea, so clip them to land
+     "edge": [[x0, y0, …], …],              // the parts of the rings over land, outside `states`: the lines to draw
+     "states": ["JK"],                      // today's states whose hexes belong to it as well ([]: none)
+     "over": true, "quiet": true}],         // over: lies on top of the realm before it; quiet: no name on the map (both optional)
+   "places": [[["Taxila", "तक्षशिला"], 1022, 428], …],
+   "sites": [["heritage", "Q181123", "Sanchi Stupa", 1190, 1700, "MP", null], …]}]}  // layer, id, name, x, y, state, when (as in heritage.json `built`)
+```
+
+* The outlines are approximate and the page must say so. Where a realm's border is India's official boundary of today, `states` gives it, never a hand-drawn line.
+* `sites`: first those named by hand for the era, then every heritage site with a date in `years`, the best known first.
+
 ### trains.json (when "Trains through a day" is opened)
 
 Every train of the timetable of 2016 with its way, minute by minute (`pipeline/build/trains.py`), from the source `train_timetable`. Played by
@@ -1028,6 +1092,35 @@ Outlines of India, its states and 173 countries, to lay one over another (`pipel
 * `km2` is the area of the outline before it is simplified, inland waters included. Official areas differ by a few per cent.
 * India and the states come from outlines.json, the countries from Natural Earth's India-view file. Countries under 2,000 km² are left out (but for
   Singapore, Hong Kong and Bahrain). `check` fails if India's outline misses a boundary point, if a country holds one, or if a shape's drawn area is off by 3%.
+
+### voices.json (when "Hear the languages" is opened)
+
+Words spoken in the languages of India (`pipeline/build/language_voices.py`); read by `web/js/ext/languages/model.js`.
+
+```jsonc
+{"version": 1, "vintage": "…", "sources": ["language_voices"],
+ "words": [{"id": "hello", "en": "Hello", "hi": "नमस्ते", "shared": 1}, …],   // in the order shown; shared: offered for "One word, all over India"
+ "licences": {"CC BY-SA 4.0": "https://…", "CC0": "https://…"},
+ "languages": [{"id": "telugu", "en": "Telugu", "hi": "तेलुगु", "own": "తెలుగు",   // id: as `language` in counties.json
+   "words": {"hello": {"text": "నమస్కారం", "latin": "namaskāram", "sound": "https://upload.wikimedia.org/…/….wav.mp3", "voice": "V Bhavya", "licence": "CC0", "page": "https://commons…"}},
+   "states": {"TS": {…}}}]}   // the names of states, by abbr
+```
+
+* A word or a language without a free recording is left out; the page says so. `check` fails if an address, a speaker or a licence is missing.
+* `sound` is the MP3 that Wikimedia Commons makes of the recording. The browser plays it from there, so the Content-Security-Policy
+  (`pipeline/site_headers.py`) allows that one host.
+
+### city_growth.json (soon after the start)
+
+`pipeline/build/city_growth.py` from the `city_growth` source; read by `web/js/ext/growth/`. `{"version": 1, "vintage": "…", "sources": ["city_growth"], "years": [2001, 2011],
+"people": {"27-501300000": 16434386, …}}`: the people of 2001 by the id of cities.json, whose `population` is the count of 2011. A city that is not
+there has no arrow: its count is not known, or of another area than that of 2011 (Kerala's urban agglomerations, cities that more than doubled).
+
+### place_of_day.json (when the welcome card or the Explore menu opens)
+
+`pipeline/build/place_of_day.py` from web/data's own files; read by `web/js/ext/explore/placeOfDay.js`. `{"version": 1, "vintage": "…", "places": {"city": […], "peak": […],
+"monument": […]}}`, each `{"layer": "peaks", "id": "Q1061065", "en", "hi" (or null), "state": "LA", "fact", "fact_hi"}`: the first fact of place_facts.json. The day
+chooses the kind and the place.
 
 ### gondwana.json (when "From Gondwana to the Himalaya" is opened)
 
@@ -1378,11 +1471,16 @@ hash), e.g. an advisor's "show roads and rail" button; false if no toggle has th
 * The Explore screens' hash keys: `story` (`ganga.2`, story and step), `compare` (`s:JK,s:KL`; `s:` a state, `d:` a district,
   `c:` a city) and `lens2` (the lens right of the split line, with `lens` on the left), and `two` (`literacy,sex_ratio`: two lenses in one map, without `lens`) and `suit` (`summer3,rain-2`: "Where would suit you?", what matters and how much, 1 to 3, with a minus for the opposite; `none` for nothing yet). The language is not in the hash but
   in the query (`?lang=hi`).
+* `future`: `hot,rise,2050,33-500100000` ("Your city in 2050": `hot`, `warm`, `temp` or `rain`; `fall` or `rise`; `past`, `now` or `2050`; a city id or the code of a district, or none).
 * `moving=1`: the menu "Things that move" (`ext/moving`). `trains`: `08:30` (all trains at that time) or `12301` (one train, by its number in trains.json).
 * `cyclones`: `1999` (a year, all its storms) or `1999298N12099` (one storm, by its id in cyclones.json).
+* `layers=cricket` and `site=cricket:Q2035004`: the cricket grounds, by Wikidata item. They are not a data file: `web/js/ext/cricket/grounds.js`.
+* `era`: `mauryas`, an era of eras.json ("India through the ages").
 * `mine=1`: the page "My India" (`ext/myIndia`). The marks are never in the address or in a file, only in the browser (`localStorage`
   `bharatvarsh.been`: `{v: 1, been: [{k, n, s, x, y, w}]}`, see `ext/myIndia/model.js`).
 * `world=all`, or the key of a measure (`world=gdp`): "India in the world" (`ext/explore/indiaWorld.js`), the table or every country in order.
+* `hear=telugu`, `hear=telugu.TS` (with a state) or `hear=all`: "Hear the languages" (`ext/languages`), by the ids of voices.json.
+
 * `drift=66`: "From Gondwana to the Himalaya" (`ext/gondwana`), at an age in million years (0 to 300). It may stand over a lesson of Study.
 * `size=RJ-DEU`: "True size" (`ext/trueSize`), the place that is moved and the one it lies on, by their ids in true_size.json.
 * When the hash is written: during a fly-to the link names the **destination** right away (within one 350 ms debounce

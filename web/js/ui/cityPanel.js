@@ -5,7 +5,7 @@ import { whenSeen } from "./lazySection.js";
 import { fillNear } from "./nearHtml.js";
 import { fillPlaces, hasMines, minerals } from "./placesHere.js";
 import { pick, placeName } from "../i18n/index.js";
-import { yieldGrid, people, industries, gdpRow, popLine, growthSpan, showPanel, hidePanel } from "./infoPanel.js";
+import { yieldGrid, people, industries, gdpRow, popLine, showPanel, hidePanel } from "./infoPanel.js";
 
 /**
  * ctx: {w, nation, onClose, onPedia, onState(stateIndex)}
@@ -24,7 +24,7 @@ export function openCityPanel(city, ctx) {
       : `<span class="chip">${esc(abbr)}</span>`))
     .join("");
 
-  const growth = growthSpan(city, n);
+  const growth = `<span data-grown="${esc(city.id)}">${window.__app?.cityGrowth?.(city) || ""}</span>`; // ext/growth, which fills it when its file comes later
   // The mines of the city's own district (the hex it stands in): Dhanbad's are the Jharia coalfield.
   const district = city.cell != null ? w.raw.county?.[city.cell] : null, dug = (it) => it.cbsa === city.id || (it.district != null && it.district === district);
 

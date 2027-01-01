@@ -162,6 +162,11 @@ the PDF's text layer, and each was read twice with different questions; both rea
   or USGS MRDS); `evidence` is a page that says what is mined there. Barbil-Joda is placed at the town of Barbil,
   Panchpatmali at the middle of its South Block lease. Rampura Agucha (zinc) has no reliable published position, so it is left out.
 
+## `climate_2050/`: the climate of the past, now and around 2050 over India (CC BY 4.0)
+
+`grid.json.gz`, made on 2027-01-01 by `make_grid.py` (in the folder; its docstring has the addresses and the licences) from 86 files of the World
+Bank's Climate Change Knowledge Portal: for each 0.25-degree square under the map's land, hot days, warm nights, temperatures and rain.
+
 ## `cru_ts/`: each year's rainfall and temperature over India, 1901-2025 (CRU TS 4.10, ODbL)
 
 Made on 2026-12-22 by `make_rain.py` (in the folder; its docstring gives the file's layout and the checks) from the 210 MB
@@ -375,8 +380,39 @@ Service (CC0). Labels not in Devanagari are left out, and so are words in bracke
   (English Wikipedia, 1 January 2027). Five storms from before names were given carry the name they are known by. IBTrACS's double names
   (`MAHASEN:VIYARU`) are cut to the one in use. `pipeline/build/cyclones.py` fails if a storm with a name is missing here.
 
+## `plfs_2025/`: work figures of the states
+
+- `states.csv`: percentages from the annual report of the Periodic Labour Force Survey, January to December 2025 (National Statistics Office, read
+  1 January 2027; the address of the PDF is in `pipeline/sources/plfs.py`). Usual status (principal and subsidiary), villages and towns together.
+  Taken from the PDF's text layer with `pdftotext -layout`: table 16.0 (labour force), 17.0 (people at work) and 18.0 (unemployment) for ages 15 and
+  over, 18.0 for ages 15 to 29, and table 27 (industry of the people at work: farming, forestry and fishing; factories).
+- Checked: the shares of table 27 add up to 100 in every state, and unemployment is 1 − people at work ÷ labour force within the rounding of the
+  tables. `pipeline/sources/plfs.py` repeats the second check on every run.
+
+## `eras/`: India's history in sixteen eras
+
+* `eras.json`: the texts in English and Hindi, in our own words, and the realms of each era with outlines in longitude and latitude. The outlines were
+  drawn by hand on 1 January 2027 from what the Wikipedia pages named in `src` (and the page of each realm) say of its extent: rivers, towns and neighbours. No map was
+  traced, and the historical-basemaps data (GPL-3.0) was not used. `sure` says how well an outline is known. `sites` are ids of heritage.json and
+  wonders.json that belong to the era but have no date in Wikidata. `pipeline/build/eras.py` turns it into `eras.json`.
+
 ## `place_facts/`: written facts about the best known places
 
 * `facts.csv`: one fact a row, in English and in Hindi, in our own words, with the page it was read from (mostly the place's English
   Wikipedia article; read 2026-12-23). `layer` and `id` are the place's, as in a `#site=` link. Where a page contradicts itself, the fact
   is left out. `pipeline/build/place_facts.py` turns it into `place_facts.json`.
+
+## `language_words/`: which recording is used for each word
+
+* `words.csv`: one row a word of a language: its ISO 639-3 code, the word (`state:TS` is the name of a state), its spelling, its sound in Latin
+  letters and the file on Wikimedia Commons. Found on 1 January 2027 by asking Lingua Libre's query service (https://lingualibre.org/sparql) for
+  the usual word, in its own script. Of several recordings the one whose speaker has most of the words was taken, so that a language is
+  mostly one voice. Languages with few recordings have other words instead. The Latin spellings and meanings are ours; no speaker has checked them.
+* Searched and not found (no recording at all): Mizo, Khasi, Dogri, Rajasthani, Marwari, Awadhi, Magahi, Sindhi, Kurukh. Kashmiri has one recording, whose
+  meaning could not be confirmed, so it is left out.
+
+## `city_growth/`: people of cities in 2001
+
+* `cities_2001.csv`: read on 2027-01-01 from the tables of City Population (CC BY 3.0, https://www.citypopulation.de/en/help/termsofuse/), one page for
+  each state, which give the census counts of 1991, 2001 and 2011 (the page is on each row). Only rows whose count of 2011 equals `population` in
+  cities.json to the last person were taken. Not there: Ranchi and Chandigarh (another count of 2011), Vasai-Virar and Greater Noida (none of 2001).

@@ -1345,7 +1345,7 @@ it now paints itself again when Chrome drops its canvases (`web/js/render/recove
 
 **Wishes**, not decided
 
-- [ ] Browse heritage by period or dynasty
+- [x] Browse heritage by period (issue 18: "India through the ages")
 - [ ] A list of stops for each circuit
 - [ ] More nearby places on a card
 - [ ] Mandi prices
@@ -1658,8 +1658,9 @@ Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/17. Every figu
 - [ ] Puducherry district: read its sheet by hand (https://www.nfhsiips.in/nfhsuser/publication.php, guest login).
 - [ ] Delhi (six districts), Mahoba and Mahrajganj: their NFHS-5 figures stand under a neighbour's name in either the older or the newer sheets. Find out which; our
       clean fuel and sanitation figures there may be swapped.
-- [ ] 2025 population: GHS-POP (https://human-settlement.emergency.copernicus.eu/), whose download server was unavailable on 2027-01-01.
-- [ ] Work figures by state from PLFS 2025 (with issue 25).
+- [x] 2025 population by district and hex from GHS-POP, read from its copy on AWS (https://registry.opendata.aws/ghs-pop/), because the JRC's own server was
+      unavailable. A modelled estimate: most states are within 8% of the official projection, but Keralam is 27% above it, and small districts can be far off.
+- [x] Work figures by state from PLFS 2025 (`pipeline/build/newer.py`, `web/data/newer.json`, `web/js/newer.js`).
 
 ---
 
@@ -1674,7 +1675,7 @@ Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/25. 17 lenses,
 - [x] Income per person, and irrigated farmland and groundwater used up (the water stress of the issue), by state.
 - [x] People under 15 and over 60, by district (NFHS-6).
 - [x] Women in paid work, by state (NFHS-6).
-- [ ] Unemployment and the labour force survey's own rate of women at work (PLFS 2025): RBI's table 8 has the villages only; the state tables are on www.mospi.gov.in.
+- [x] Unemployment and the labour force survey's own rate of women at work (PLFS 2025): done with issue 17, in `web/data/newer.json`.
 - [ ] Night lights: a yearly satellite picture whose licence allows reuse (figshare.com holds candidates; to be checked).
 - [ ] Landslides: NASA's Global Landslide Catalog, on data.nasa.gov.
 - [ ] Graduates, and the population pyramid: Census tables C-08 and C-13/C-14, on censusindia.gov.in, which drops connections from the cloud.
@@ -1776,6 +1777,21 @@ Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/34, after http
 
 ---
 
+## Issue 40: Your city in 2050
+
+Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/40, after EU Civ (https://kalfasyan.github.io/eu-civ/).
+
+- [x] Source, licence and size checked. NASA's NEX-GDDP-CMIP6 is CC0 (https://registry.opendata.aws/nex-gddp-cmip6), but daily and huge. The World Bank's
+      twenty-year means of the same models are CC BY 4.0 (https://datacatalog.worldbank.org/search/dataset/0042297): 0.6 GB read once, 0.9 MB kept.
+- [x] Hot days, warm nights, mean temperature and rain of 468 cities and 736 districts in 1995–2014, now and around 2050, for two ways emissions may go
+      (`#future=hot,rise,2050`). The range of the models stands under every figure.
+- [x] The city that has such a climate today, also by the coolest and the warmest models. The page says so when no city fits, when the place stays most like
+      itself, and when the models' rain is too far from the measured rain to say (12 cities, such as Srinagar and Shillong).
+- [x] Three steps in time, not every year: the yearly files mix the climate with one year's weather, and how the smoothed ones were made is not written down.
+- [ ] A Hindi reader's check of the new texts.
+
+---
+
 ## Issue 20: Cyclones year by year
 
 Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/20, after the map of Bangladesh (https://softonsofa.com/bgd-civ/).
@@ -1786,6 +1802,49 @@ Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/20, after the 
 - [x] A step on cyclones in the climate chapter of Study, with a button that plays the one of Odisha 1999.
 - [x] Power plants by year were checked and left out: WRI's database has an opening year for 496 of its 1,589 Indian plants, for 4 of 851
       solar and none of 108 wind plants, so the wind and the sun would seem never to have come.
+
+---
+
+## Issue 29: Hear the languages
+
+Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/29, after Radio Garden (https://en.wikipedia.org/wiki/Radio_Garden).
+
+- [x] Which languages have free recordings: 22 have some on Lingua Libre, 12 of them hello or water; each has its licence and speaker
+      (`data/manual/language_words/words.csv`). Most languages of the north-east, Kashmiri and Dogri have none, and the page says so.
+- [x] Press a place with the Main language lens on and hear hello, water and the state's name, written in its own script (`web/js/ext/languages/`).
+- [x] One word in every language in turn, with the word written over the map.
+- [x] The sounds play straight from Wikimedia Commons, the owner's choice of 2027-01-01: Commons refuses to send them to a cloud machine, even one
+      that names itself and its page, so no copy is kept on the site.
+- [ ] Keep copies on the site instead, as the issue asked: download the files named in voices.json on an ordinary computer.
+- [ ] Gujarati, Punjabi, Assamese, Nepali and Konkani lack hello and water: look again when somebody has recorded them.
+- [ ] A speaker's check of the words and their Latin spelling, language by language.
+
+---
+
+## Issue 18: India's history, era by era
+
+Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/18.
+
+- [x] The outlines: historical-basemaps is GPL-3.0 (https://github.com/aourednik/historical-basemaps), so 57 outlines of realms were drawn by hand
+      (`data/manual/eras/eras.json`). Soft edges and broken lines show that they are approximate, each says how well it is known, and the official boundary stays.
+- [x] A strip of sixteen eras along the foot of the map, each with its realms, capitals, a text in both languages and its sources (`#era=mauryas`).
+- [x] The heritage sites of each era light up and are listed: the dates come from Wikidata, and those of note without one were named by hand.
+- [ ] A historian's check of the outlines and the texts (checked against Wikipedia only).
+- [x] Cricket grounds as places with cards: 30 of the 31 in use (`web/js/ext/cricket/`, switch off at first). The new ground at Kotambi, Vadodara, waits for a
+      published position.
+
+---
+
+## Issue 19: Small touches
+
+Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/19, after EarthCiv (https://earthciv.org).
+
+- [x] Arrows on the city plates for the growth of 2001–11, two from a quarter upwards, with the years in the tip and on the card (`web/js/ext/growth/`).
+      They are on 430 of the 468 cities. The others would tell of new borders and not of growth: Kerala's urban agglomerations, which were drawn
+      anew for 2011, and cities that more than doubled. Four have no count of 2001 that fits. The counts are from City Population (CC BY 3.0); the
+      Census's own table (A-04) could not be downloaded.
+- [x] The year of every figure in the top bar.
+- [x] "Place of the day" on the welcome card and in Explore: a city, a peak or a monument with its fact, the same for everyone until midnight in India.
 
 ---
 
