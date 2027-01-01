@@ -89,7 +89,7 @@ PROJECTION_TOLERANCE = 20_000  # the table is in thousands, rounded per state
 AREA_TOLERANCE = 0.005  # Indian land hexes vs the official area (0.07% off); 25 hexes
 
 REQUIRED = ["world.json", "cities.json", "states.json", "nation.json", "lenses.json", "sources.json"]
-OPTIONAL = ["resources.json", "counties.json", "floods.json", "nfhs6.json", "more_lenses.json"]
+OPTIONAL = ["resources.json", "counties.json", "floods.json", "nfhs6.json", "more_lenses.json", "newer.json"]
 
 WATER_IDS = range(0, 4)
 RELIEF_IDS = range(0, 4)
@@ -1297,9 +1297,10 @@ def check_survey6(r: Report, doc, ctx: dict | None, source_ids: set | None, coun
         r.ok(f"nfhs6.json: {sum(row[0] is not None for row in doc['rows'])} of {len(doc['rows'])} districts, {len(doc['states'])} states ({doc['vintage']})")
 
 
-def check_more_lenses(r: Report, doc, ctx: dict | None, source_ids: set | None, counties) -> None:
-    """more_lenses.json: its lenses written out for every hex are checked like those of lenses.json; then the districts' figures."""
-    name = "more_lenses.json"
+def check_more_lenses(r: Report, doc, ctx: dict | None, source_ids: set | None, counties, name: str = "more_lenses.json",
+                      extra: tuple = (), most: float = 100, terms: tuple = ("provisional", "Copyright-Policy")) -> None:
+    """more_lenses.json and newer.json: the lenses written out for every hex are checked like those of lenses.json; then the districts' figures.
+    extra: the columns that no lens shows; most: the largest figure that is not a share; terms: what the terms must say."""
     if not need_keys(r, name, doc, ["vintage", "terms", "groups", "columns", "fields", "rows", "lenses"]):
         return
     before, owner = r.count("FAIL"), (ctx or {}).get("owner") or []
@@ -1324,16 +1325,16 @@ def check_more_lenses(r: Report, doc, ctx: dict | None, source_ids: set | None, 
     for level, msg in inner.lines:
         if level in ("WARN", "FAIL"):
             (r.warn if level == "WARN" else r.fail)(msg.replace("lenses.json", name))
-    if doc["columns"] != [lens["id"] for lens in doc["lenses"] if "land" in lens] or [f.get("key") for f in doc["fields"]] != doc["columns"]:
-        r.fail(f"{name}: columns and fields must be the ids of the lenses with land, in their order")
+    if doc["columns"] != [lens["id"] for lens in doc["lenses"] if "land" in lens] + list(extra) or [f.get("key") for f in doc["fields"]] != doc["columns"]:
+        r.fail(f"{name}: columns and fields must be the ids of the lenses with land, in their order, then {list(extra)}")
     else:
-        most = [1 if f["format"] == "pct" else {"household_size": 20, "night_lights": 100}.get(f["key"], 0) for f in doc["fields"]]
-        if any(len(row) != len(most) or any(v is not None and not (is_num(v) and 0 <= v <= m) for v, m in zip(row, most)) for row in doc["rows"]):
-            r.fail(f"{name} rows: shares must be 0..1, people per home up to 20, night lights up to 100, or null")
+        limits = [1 if f["format"] == "pct" else {"household_size": 20}.get(f["key"], most) for f in doc["fields"]]
+        if any(len(row) != len(limits) or any(v is not None and not (is_num(v) and 0 <= v <= m) for v, m in zip(row, limits)) for row in doc["rows"]):
+            r.fail(f"{name} rows: shares must be 0..1, people per home up to 20, other figures up to {most}, or null")
     if isinstance(counties, dict) and len(doc["rows"]) != len(counties.get("rows") or []):
         r.fail(f"{name}: needs one row for each counties.json row")
-    if "provisional" not in doc["terms"] or "Copyright-Policy" not in doc["terms"]:
-        r.fail(f"{name}: needs IIPS's terms and the word provisional")
+    if not all(t in doc["terms"] for t in terms):
+        r.fail(f"{name}: the terms must say {' and '.join(terms)}")
     if r.count("FAIL") == before:
         r.ok(f"{name}: {len(doc['columns'])} lenses with a figure per district, {len(doc['lenses']) - len(doc['columns'])} per state")
 
@@ -1470,6 +1471,9 @@ def run(web_dir: Path = WEB_DATA, interim_dir: Path = INTERIM, quiet: bool = Fal
         _guard(r, "nfhs6.json", check_survey6, docs["nfhs6.json"], ctx, source_ids, docs["counties.json"])
     if docs["more_lenses.json"] is not None:
         _guard(r, "more_lenses.json", check_more_lenses, docs["more_lenses.json"], ctx, source_ids, docs["counties.json"])
+    if docs["newer.json"] is not None:
+        _guard(r, "newer.json", check_more_lenses, docs["newer.json"], ctx, source_ids, docs["counties.json"], "newer.json",
+               ("population_2025",), 2e7, ("CC BY 4.0", "National Statistics"))
     if docs["floods.json"] is not None:
         _guard(r, "floods.json", check_floods, docs["floods.json"], ctx, source_ids, docs["counties.json"], india)
     _guard(r, "growth", check_growth, docs)

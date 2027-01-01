@@ -15,6 +15,10 @@ and Visakhapatnam (544) is unchanged. So the fixture has an apportioned pair ("e
 
 from __future__ import annotations
 
+import base64
+import zlib
+from array import array
+
 SOUTH, NORTH = 16.9, 18.3
 LON = {"TS1": (79.9, 80.5), "TS2": (80.5, 81.4), "AP1": (81.4, 83.4)}
 KHAMMAM, BHADRADRI, VIZAG = "TS1", "TS2", "AP1"  # district codes
@@ -242,6 +246,11 @@ def interims() -> dict[str, dict]:
         "night_lights": {"districts": {"541": {"name": "Khammam", "light": 1.2}, "544": {"name": "Visakhapatnam", "light": 3.0}}},
         "rbi_social": {"infant_deaths": {"IN": 24.0, "IN-TS": 17.0, "IN-AP": 18.0}, "life_expectancy": {"IN-TS": 70.8, "IN-JK": 74.4},
                        "irrigated": {"IN-TS": 0.66, "IN-AP": 0.5}, "groundwater": {"IN-TS": 45.9, "IN-AP": 29.8}},
+        # Issue 17: cells of 0.1° with 100 people each, and a survey without a figure for Andhra Pradesh.
+        "ghs_pop": {"west": 79.0, "north": 19.0, "step": 0.1, "cols": 60, "scale": 100,
+                    "rows": [base64.b64encode(zlib.compress(array("I", [10_000] * 60).tobytes())).decode()] * 40},
+        "plfs_2025": {"states": {"IN-TS": {"unemployment": 0.04, "youth_unemployment": 0.13, "wpr": 0.6, "wpr_female": 0.45, "farm_share": 0.4}},
+                      "nation": {"unemployment": 0.031, "youth_unemployment": 0.099, "wpr": 0.574, "wpr_female": 0.388, "farm_share": 0.4303}},
         "nfhs6_women_paid": {"women_paid": {"IN": 0.308, "IN-TS": 0.532}},
         "lgd": {"districts": [{"state": "IN-TS", "name": "Khammam", "lgd": 697}]},
         "niti_mpi": {"districts": [{"state": "IN-TS", "name": "Khammam", "headcount": 4.0}],

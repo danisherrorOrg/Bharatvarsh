@@ -247,6 +247,12 @@ None of these publishers endorses Bharatvarsh.
    [nfhs6_more]              The same sheets and terms: six more indicators, as printed, in more_lenses.json.
    [nfhs6_women_paid]        The same terms: women in paid work, from the state sheets, in more_lenses.json.
 
+   newer.json has figures of two sources:
+   [ghs_pop]                 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Schiavina, M., Freire, S., Carioli, A., MacManus, K. (2023):
+                             GHS-POP R2023A, European Commission, Joint Research Centre, doi:10.2905/2FF68A52-5B5B-4A22-8F40-C41DA8332CFE.
+                             Changed: its cells are added up for districts and hexes.
+   [plfs_2025]               Source: National Statistics Office, MoSPI, Periodic Labour Force Survey, annual report 2025. The report names no licence.
+
    Figures for today's districts, and district and city GDP, are this project's estimates from these tables, not the publishers' own.
 
 

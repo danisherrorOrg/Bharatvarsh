@@ -401,6 +401,15 @@ columns after those of counties.json.
 The ids of the lenses with `land` are `columns`, in that order. Format `years` is a number of years. In the browser a lens with `states` says the state's figure
 for each of its districts, and its card says so.
 
+## newer.json
+
+Built by `pipeline/build/newer.py` (issue 17) from `ghs_pop` and `plfs_2025`. Shaped like more_lenses.json and optional too; `web/js/newer.js` and
+`web/js/moreLenses.js` put it in. What differs:
+
+- `columns` are `density_2025` (people per km², the lens of that id) and `population_2025` (people, no lens). Both are modelled estimates.
+- The other lenses (`unemployment`, `youth_unemployment`, `at_work`, `women_at_work`, `farm_workers`) have `states`.
+- `nation` holds India's figure of each of these five, and `population_2025`. India's are the report's own, not averages of the states.
+
 ## resources.json
 
 Built by `pipeline/build/resources.py` from `wri_gppd` (power plants), `coal_directory` (coalfields),

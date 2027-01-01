@@ -301,6 +301,15 @@ class MiniIndiaTest(unittest.TestCase):
         self.assertEqual(len(lens["rented"]["land"]), sum(o >= 0 for o in self.owner))
         self.assertEqual(lens["women_paid"]["states"], {"AP": None, "TS": 0.532})
 
+    def test_newer_figures_have_their_own_file(self):
+        doc = self.doc["newer"]
+        for row, d in zip(doc["rows"], self.doc["counties"]["rows"]):
+            self.assertAlmostEqual(row[0], 0.85, delta=0.16, msg=d[0])  # 100 people in a cell of 11 x 10.6 km
+        lens = {x["id"]: x for x in doc["lenses"]}
+        self.assertEqual(lens["unemployment"]["states"], {"AP": None, "TS": 0.04})
+        self.assertEqual(doc["nation"]["women_at_work"], 0.388)
+        self.assertEqual(len(lens["density_2025"]["land"]), sum(o >= 0 for o in self.owner))
+
     def test_people_of_cities(self):
         c = self.cities["Khammam"]
         self.assertEqual((c["population"], c["population_2026"], c["employed"], c["literacy"], c["sex_ratio"]),
