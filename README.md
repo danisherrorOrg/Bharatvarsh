@@ -312,13 +312,14 @@ since the published data was built.
 
 ## Data sources
 
-All are public and none needs an API key: 54 sources in all. The Almanac (open it from the top bar) lists the exact
+All are public and none needs an API key: 55 sources in all. The Almanac (open it from the top bar) lists the exact
 files, URLs, checksums and caveats.
 
 | Source | Publisher | Used for |
 |---|---|---|
 | States/UTs and districts (ADM1, ADM2) | geoBoundaries, from DataMeet India and Pathways Data | Land vs. water, state borders, district lookup |
 | Countries (India point-of-view file), lakes, rivers | Natural Earth | Neighbouring countries, lakes, rivers |
+| Countries of the world, 1:10m (India point-of-view file) | Natural Earth | True size: countries to compare with |
 | HydroLAKES v1.0 | HydroSHEDS (CC BY 4.0) | Every lake, tank and reservoir of 10 hectares or more |
 | Dams and barrages | Wikidata (CC0), © OpenStreetMap contributors (ODbL) | Dams |
 | Rivers, snapshot of 1 January 2021 | © OpenStreetMap contributors (ODbL) | Rivers and lake names |
