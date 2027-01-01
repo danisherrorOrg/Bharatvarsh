@@ -1,7 +1,7 @@
-"""Seventeen more lenses (issue 25) in a file of their own: more_lenses.json.
+"""Eighteen more lenses (issue 25) in a file of their own: more_lenses.json.
 
-Eleven have a figure for each district: age, schooling, internet, insurance, vaccination (NFHS-6), anaemia (NFHS-5), and household size,
-one-room homes, rented homes and internet at home (Census 2011). Six have one figure for a whole state: income per person, women in paid
+Twelve have a figure for each district: age, schooling, internet, insurance, vaccination (NFHS-6), anaemia (NFHS-5), and household size,
+one-room homes, rented homes and internet at home (Census 2011), and night lights (satellite, 2024). Six have one figure for a whole state: income per person, women in paid
 work, infant deaths, life expectancy, irrigated farmland and groundwater. web/js/moreLenses.js puts them among the other lenses and
 the district figures among those of counties.json; without the file the map has the lenses it had.
 
@@ -10,7 +10,8 @@ state lens only the states' figures (`states`).
 
 Census figures of a district made since 2011: its 2011 district's rural and urban rates, in the proportion of its own people in towns. Where
 it was made from two districts, the share of each is the one that best gives back its electricity, latrine, banking, asset and two-wheeler figures
-in counties.json; from three, each counts the same. Of an unchanged district the figure is the census's own.
+in counties.json; from three, each counts the same. Of an unchanged district the figure is the census's own. Night lights have no rural and urban figure: such a district has the
+figure of its 2011 district, or the mean of them.
 """
 
 from __future__ import annotations
@@ -24,7 +25,7 @@ from . import district_names
 from .health import match_nfhs
 from .lenses import APPROX, CENSUS_NOTE, DOMAIN_NOTE, HL_NOTE, NFHS_NOTE, SPREAD, percentile_domain, spread_mean, spread_population
 
-REQUIRES = ["_world", "india_boundaries", "nfhs6_more", "nfhs5_anaemia", "census2011_houses", "rbi_social", "nfhs6_women_paid",
+REQUIRES = ["_world", "india_boundaries", "nfhs6_more", "nfhs5_anaemia", "census2011_houses", "night_lights", "rbi_social", "nfhs6_women_paid",
             "counties.json", "states.json"]
 PRODUCES = ["more_lenses.json"]
 
@@ -45,6 +46,9 @@ GREENS = ["#0b2a2e", "#165a5c", "#2f8f83", "#7cc29a", "#d4ecb0", "#ffffe0"]
 GOLDS = ["#3a1c0b", "#7a4413", "#b8781f", "#e3b23c", "#f6e27f", "#fffbe0"]
 REDS = ["#fbe6c5", "#f5ba98", "#ee8a82", "#dc7176", "#a8577e", "#5e3c63"]  # the dark end is the bad one
 GREYS = ["#121218", "#2c2c3c", "#4b4b66", "#727294", "#a3a3c2", "#e2e2f0"]
+
+LIGHTS = ["#05070f", "#14203f", "#3b3f6b", "#a0703a", "#f2b73c", "#fff6c8"]  # a dark land with its lamps
+LOG_NOTE = " Each step of the colours is a multiple of the last." + DOMAIN_NOTE
 
 
 def _lens(id, group, name, icon, emoji, unit, fmt, higher_is, source, note, ramp, description):
@@ -84,6 +88,11 @@ DISTRICT_LENSES = [
     _lens("internet_home", "homes", "Internet at home", "l-broadband", "🌐", "of homes", "pct", "good", "census2011_houses",
           HL_NOTE + " Phones with internet, which came later, are not in it: see 'Women who have used the internet'.", BLUES,
           "Homes with a computer or laptop that is connected to the internet, 2010 (Census houselisting)." + CENSUS),
+    {**_lens("night_lights", "homes", "Night lights", "l-electricity", "🌃", "units of light", "float", "neutral", "night_lights",
+             "Seen by satellite, 2024. Bright means many lamps close together, not a better life. Even dark land shows about 0.3, the faint glow of the sky.", LIGHTS,
+             "Light going up at night, averaged over the whole district: the middle one of the 12 monthly pictures of 2024 (VIIRS satellite camera). "
+             "The unit is a nanowatt per square centimetre and steradian. Fires and gas flares count too. A district made since 2011 has the figure of the district it was carved from, or the mean of them, ≈." + SPREAD.replace("the Census and NFHS could not count there", "the districts are the Census's, which could not count there") + LOG_NOTE),
+     "scale": "log"},
 ]
 STATE_LENSES = [
     _lens("income_per_person", "work", "Income per person", "l-income", "💰", "a year, in rupees", "inr", "good", "rbi_gsdp",
@@ -149,6 +158,11 @@ def houses_of(row: dict, census: dict[str, dict], keys: tuple[str, ...]) -> dict
     return {k: round(sum(s * rate_of_part(p, row["urban"], k) for s, p in zip(shares, parents)), 4) for k in keys}
 
 
+def lights_of(row: dict, light: dict[str, dict]) -> list[float]:
+    """Night light of each 2011 district that one of today's districts was made from."""
+    return [light[c]["light"] for c in row["census_2011"].split(";") if c in light] if row["method"] else []
+
+
 def _survey(rows: list[dict], bounds: dict, parent_name: dict, table: list[dict], keys) -> dict[str, list]:
     """{figure: a value per district} from a fact sheet table."""
     m = district_names.match(table, [bounds[r["code"]] for r in rows], parent_name)
@@ -190,6 +204,8 @@ def build() -> None:
     if worst["exact"] > SAME or worst["estimate"] > CLOSE:
         raise ValueError(f"the copy of the houses table does not agree with the Census's own: {dict(worst)}")
     figures |= {k: [h[k] for h in houses] for k in keys}
+    light = load_interim("night_lights")["districts"]
+    figures["night_lights"] = [round(sum(v) / len(v), 2) if (v := lights_of(r, light)) else None for r in rows]
     figures["household_size"] = [round(r["population"] / r["households"], 2) if r["population"] and r["households"] else None for r in rows]
 
     owner = world["owner"]
@@ -198,7 +214,7 @@ def build() -> None:
     lenses, fields = [], []
     for lens in DISTRICT_LENSES:
         hexes = spread_mean(weights, figures[lens["id"]], 2 if lens["format"] == "float" else 3)
-        lenses.append({**lens, "domain": percentile_domain(hexes, False), "land": [hexes[i] for i in land]})
+        lenses.append({**lens, "domain": percentile_domain(hexes, lens["scale"] == "log"), "land": [hexes[i] for i in land]})
         about = lens["description"].split(" A hex covering")[0]
         fields.append({"key": lens["id"], "label": lens["name"], "format": lens["format"], "unit": lens["unit"],
                        "higher_is": lens["higher_is"], "source": lens["source"], "group": GROUP_NAMES[lens["group"]],
@@ -217,7 +233,7 @@ def build() -> None:
             continue  # nothing to draw
         lenses.append({**lens, "domain": percentile_domain(vals, False), "states": {s["abbr"]: v for s, v in zip(states, vals)}})
     write_web("more_lenses.json", {
-        "vintage": "NFHS-6 (2023–24, provisional), NFHS-5 (2019–21), Census of India 2011, RBI Handbook of Statistics on Indian States",
+        "vintage": "NFHS-6 (2023–24, provisional), NFHS-5 (2019–21), Census of India 2011, VIIRS night lights (2024), RBI Handbook of Statistics on Indian States",
         "terms": "NFHS-6: International Institute for Population Sciences (IIPS), 2023–24, provisional results, reproduced under IIPS's "
                  "copyright policy, with the source acknowledged: https://www.iipsdata.ac.in/Copyright-Policy. State tables: Reserve Bank of "
                  "India, https://www.rbi.org.in/Scripts/Disclaimer.aspx",
