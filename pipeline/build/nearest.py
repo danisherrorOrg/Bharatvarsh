@@ -1,4 +1,4 @@
-"""How far the nearest railway station, airport and seaport are, by hex and by district → nearest.json.
+"""How far the nearest hospital, railway station, airport and seaport are, by hex and by district → nearest.json.
 
 Straight lines on the globe (haversine), not ways by road. A hex's figure is measured from its centre. A district's is the mean
 over its land, sampled every STEP_KM within its own outline (closer in a small one), and the place it names is the one that is
@@ -22,7 +22,7 @@ from ..core.hexgrid import HexGrid
 from ..core.paths import WEB_DATA
 from ..core.store import load_interim, load_interim_payload, write_web
 
-REQUIRES = ["india_boundaries", "wikidata_all_stations", "flight_airports", "more_seaports", "world.json", "counties.json", "transport.json", "infrastructure.json"]
+REQUIRES = ["india_boundaries", "wikidata_all_stations", "flight_airports", "more_seaports", "osm_hospitals", "world.json", "counties.json", "transport.json", "infrastructure.json"]
 PRODUCES = ["nearest.json"]
 
 STEP_KM = 6.0
@@ -50,6 +50,12 @@ COLOURS = " Colours run from 0 to the 98th percentile of hexes; longer distances
 LOG = " Most places are close, so each step of the colours stands for a longer and longer stretch."
 DISTRICT = " The mean over the district's land, in a straight line; only places in India are counted."
 KINDS = [
+    {"id": "near_hospital", "noun": "hospital", "name": "Nearest hospital", "icon": "l-births", "emoji": "🏥", "log": True,
+     "source": "osm_hospitals", "ramp": ["#fdeee9", "#f5c3b5", "#e58f83", "#c2595f", "#8a3049", "#481a33"],
+     "note": LINE + " The list is not complete: most of all in Arunachal Pradesh, Bihar, Tripura and Ladakh the real distance can be shorter.",
+     "description": "Distance to the nearest hospital, private or public, of 42,831: those in OpenStreetMap (October 2026), Community Health Centres included, and eight on the islands that it lacks. "
+     "Primary health centres, clinics, and hospitals for eyes, teeth or skin only or for another system of medicine are left out. "
+     "It does not say which treatments a hospital offers, or whether it is open at night."},
     {"id": "near_station", "noun": "station", "name": "Nearest railway station", "icon": "t-station", "emoji": "🚉", "log": True,
      "source": "wikidata_all_stations", "ramp": ["#eef6e6", "#b9d9b0", "#77b08c", "#3f8275", "#22535a", "#14283a"],
      "note": LINE + " Small halts count too, and not every train stops there.",
@@ -148,7 +154,8 @@ def places(proj: MapProjection) -> dict[str, list[dict]]:
         lon, lat = proj.inverse(p["x"], p["y"])
         return {"lon": lon, "lat": lat, "place": short(p["name"])}
 
-    return {"near_station": [{**s, "place": s["name"]} for s in load_interim("wikidata_all_stations")["stations"]],
+    return {"near_hospital": load_interim("osm_hospitals")["hospitals"],
+            "near_station": [{**s, "place": s["name"]} for s in load_interim("wikidata_all_stations")["stations"]],
             "near_airport": load_interim("flight_airports")["airports"],
             "near_port": [*(port(p) for p in ports), *load_interim("more_seaports")["ports"]]}
 
@@ -178,7 +185,7 @@ def build() -> None:
         for pts in points:
             got = [near(x, y) for x, y in pts] if pts else []
             mean.append(rounded(sum(d for d, _ in got) / len(got)) if got else None)
-            most.append(found[Counter(k for _, k in got).most_common(1)[0][0]]["place"] if got else None)
+            most.append(found[Counter(k for _, k in got).most_common(1)[0][0]].get("place") if got else None)
         order = sorted(v for v in values if v is not None)
         top = order[int(0.98 * (len(order) - 1))]
         low = rounded(order[int(0.02 * (len(order) - 1))]) if kind.get("log") else 0
@@ -190,14 +197,14 @@ def build() -> None:
         fields.append({"key": kind["id"], "label": kind["name"], "format": "float", "unit": "km", "higher_is": "neutral", "source": kind["source"],
                        "description": kind["description"] + DISTRICT})
         cols.append(mean)
-        if kind["noun"] != "station":  # every district has many stations; only the airport and the port have a name worth saying
+        if kind["noun"] not in ("hospital", "station"):  # every district has many of them; only the airport and the port have a name worth saying
             columns.append(f"{kind['id']}_name")
             fields.append({"key": f"{kind['id']}_name", "label": f"{kind['name']}: which", "format": "text", "unit": None, "higher_is": "neutral",
                            "source": kind["source"], "description": "The one that is nearest for most of the district's land."})
             cols.append(most)
         print(f"    {kind['noun']}: {len(found)} places; median hex {order[len(order) // 2]} km, furthest {order[-1]} km")
-    vintage = {s: load_interim_payload(s)["vintage"] for s in ("wikidata_all_stations", "flight_airports")}
-    write_web("nearest.json", {"version": 1, "vintage": vintage, "sources": ["wikidata_all_stations", "flight_airports", "osm_transport", "mopsw_ports", "more_seaports"],
+    vintage = {s: load_interim_payload(s)["vintage"] for s in ("osm_hospitals", "wikidata_all_stations", "flight_airports")}
+    write_web("nearest.json", {"version": 1, "vintage": vintage, "sources": ["osm_hospitals", "wikidata_all_stations", "flight_airports", "osm_transport", "mopsw_ports", "more_seaports"],
                                "counts": counts, "group": GROUP, "lenses": lenses, "columns": columns, "fields": fields,
                                "rows": [list(r) for r in zip(*cols)]}, ascii=False)
 

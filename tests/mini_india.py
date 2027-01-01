@@ -268,6 +268,7 @@ def interims() -> dict[str, dict]:
         "ppac_oil_gas": {"years": ["2024-25", "2025-26"], "crude_tmt": {}, "positions": {"KG offshore": {
             "name": "Krishna–Godavari offshore", "state": "AP", "lon": 82.4, "lat": 16.6, "offshore": True, "note": None}},
                          "gas_mmscm": {"KG offshore": {"kind": "offshore", "2024-25": 11000.0, "2025-26": 10500.0}}},
+        "city_growth": {"cities": {}},
         "world_bank": {"countries": {"IND": {"code": "IN", "name": "India"}, "LKA": {"code": "LK", "name": "Sri Lanka"}},
                        "indicators": {k: {"2024": {"IND": 60.0, "LKA": 40.0, "WLD": 50.0 if k in ("life", "gdp_person", "internet") else 100.0}} for k in
                                       ("population", "life", "gdp", "gdp_person", "exports", "imports", "articles", "internet", "area", "cereals")}},
@@ -389,8 +390,16 @@ def interims() -> dict[str, dict]:
             {"id": "Q1", "name": "Visakhapatnam Junction", "code": "VSKP", "sitelinks": 9, "lon": 83.29, "lat": 17.72},
             {"id": "Q2", "name": "Khammam", "code": "KMT", "sitelinks": 3, "lon": 80.15, "lat": 17.25},
             {"id": "Q3", "name": "Colombo Fort", "code": "CMB", "sitelinks": 12, "lon": 79.85, "lat": 6.93}]},
+        # The timetable: a train with a station it only passes, one whose second station has no place, and a special.
+        "train_timetable": {"stations": {"VSKP": {"name": "VISAKHAPATNAM JN", "at": [83.29, 17.72]}, "AKP": {"name": "ANAKAPALLE", "at": [83.0, 17.69]},
+                                         "KMT": {"name": "KHAMMAM", "at": None}, "CMB": {"name": "COLOMBO FORT", "at": [79.85, 6.93]}},
+                            "trains": [{"number": "12001", "name": "VISAKHAPATNAM - KHAMMAM Exp", "type": "SF", "km": 360,
+                                        "calls": [["VSKP", 1, 1380.0, 1380.0], ["AKP", 1, 1410.0, 1410.0], ["KMT", 2, 300.0, 300.0]]},
+                                       {"number": "57001", "name": "Khammam Colombo Pass", "type": "Pass", "km": 900, "calls": [["KMT", 1, 60.0, 60.0], ["CMB", 2, 60.0, 60.0]]},
+                                       {"number": "02001", "name": "Special", "type": "Exp", "km": 360, "calls": [["VSKP", 1, 60.0, 60.0], ["KMT", 1, 400.0, 400.0]]}]},
         "wikidata_all_stations": {"stations": [{"id": "Q2", "name": "Khammam", "code": "KMT", "lon": 80.15, "lat": 17.25},
                                                {"id": "Q4", "name": "Araku", "code": "ARK", "lon": 82.9, "lat": 18.2}]},
+        "osm_hospitals": {"hospitals": [{"lon": 80.15, "lat": 17.25}, {"lon": 83.3, "lat": 17.7}]},
         "flight_airports": {"airports": [{"iata": "VTZ", "id": "Q5", "place": "Visakhapatnam", "name": "Visakhapatnam Airport", "lon": 83.22, "lat": 17.72}]},
         "more_seaports": {"ports": [{"id": "Q6", "place": "Far Port", "lon": 93.0, "lat": 11.0}]},
         "osm_transport": {
