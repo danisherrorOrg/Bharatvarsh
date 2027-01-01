@@ -363,18 +363,18 @@ the sheet has no older figure, because the district's borders changed. `nfhs6_ma
 
 ## nearest.json
 
-How far the nearest railway station, airport and seaport are (`pipeline/build/nearest.py`). Optional for the browser: `web/js/nearest.js` adds the
+How far the nearest hospital, railway station, airport and seaport are (`pipeline/build/nearest.py`). Optional for the browser: `web/js/nearest.js` adds the
 lenses, in a group of their own, and the columns to those of counties.json as they load.
 
 ```jsonc
 {
-  "version": 1, "vintage": {"wikidata_all_stations": "…", "flight_airports": "…"}, "sources": ["…"],
-  "counts": {"near_station": 9432, …},          // places measured to
+  "version": 1, "vintage": {"osm_hospitals": "…", "wikidata_all_stations": "…", "flight_airports": "…"}, "sources": ["…"],
+  "counts": {"near_hospital": 42831, "near_station": 9432, …},          // places measured to
   "group": {"id": "distance", "name": "Distance", "icon": "t-station"},
   "lenses": [{"id": "near_station", …}],        // like those of lenses.json: km in a straight line from the hex's centre
-  "columns": ["near_station", "near_airport", "near_airport_name", "near_port", "near_port_name"],
+  "columns": ["near_hospital", "near_station", "near_airport", "near_airport_name", "near_port", "near_port_name"],
   "fields": [{...}],                            // like counties.json `fields`
-  "rows": [[21, 73, "Jodhpur", 485, "Navlakhi"]]   // one per counties.json row: the mean over its land, and the place nearest for most of it
+  "rows": [[14, 21, 73, "Jodhpur", 485, "Navlakhi"]]   // one per counties.json row: the mean over its land, and the place nearest for most of it
 }
 ```
 
