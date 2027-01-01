@@ -1559,6 +1559,16 @@ Asked for 2027-01-01, https://github.com/danisherrorOrg/Bharatvarsh/issues/35 (`
 
 ---
 
+## Issue 33: My India, the places you have been
+
+- [x] "I have been here" on the card of every place, city, district and state, and in the City View (`web/js/ext/myIndia`).
+- [x] The page My India in Explore (`#mine=1`): the states in colour, counts of states and cities, and sets: capitals, Char Dham, the twelve
+      Jyotirlingas, World Heritage Sites, tiger reserves (the 35 of 58 on the map) and hill stations. One mark counts wherever it belongs:
+      Amber Fort for Rajasthan and for the Hill Forts of Rajasthan.
+- [x] A picture to save or share, drawn in the browser on the official borders. The marks stay in the browser (`localStorage`).
+
+---
+
 ## Issue 31: A mystery district every day
 
 - [x] One hidden district a day, the same for everyone until midnight in India; none comes twice in about 590 days (`explore/mystery.js`, rules and clues in
