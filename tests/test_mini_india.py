@@ -67,7 +67,7 @@ class MiniIndiaTest(unittest.TestCase):
 
     def test_every_web_file_is_built_and_check_passes(self):
         self.assertEqual(sorted(f"{n}.json" for n in self.doc), check.web_outputs({}))
-        checks = [(n, fn) for n, fn in check.builder_checks() if n not in ("world", "outlines", "relief")]  # the boundary and the Himalaya need all of India
+        checks = [(n, fn) for n, fn in check.builder_checks() if n not in ("world", "outlines", "relief", "true_size")]  # the boundary and the Himalaya need all of India
         rep = check.run(self.web, self.interim, quiet=True, builder_checks_=checks, india=None)
         self.assertEqual([m for lv, m in rep.lines if lv == "FAIL"], [])
         # Three things are odd on purpose: no Delhi, and no survey, MPI or crop row for Visakhapatnam (over half of this India's land).
@@ -223,6 +223,12 @@ class MiniIndiaTest(unittest.TestCase):
         first = next(i for i, r in enumerate(doc["india"]) if r)
         self.assertEqual(doc["h"][0], 100 * doc["india"][first][0])
         self.assertEqual((doc["land"][0], doc["land"][-1]), ([0, doc["cols"]], []))
+
+    def test_raindrop(self):
+        doc = self.doc["raindrop"]
+        self.assertEqual(len(doc["flow"]), sum(sum(r[1::2]) for r in doc["india"]))
+        self.assertEqual(len(doc["joins"]), sum(len(r["parts"]) for r in self.doc["waters"]["rivers"]))
+        self.assertIn("6", doc["flow"])  # the ground falls to the west
 
     def test_city_maps(self):
         self.assertEqual(self.doc["citymaps"]["cities"], [{"slug": "vizag", "city": "28-802947", "en": "Vizag", "hi": "विज़ाग", "state": "AP", "places": 2, "own": True}])

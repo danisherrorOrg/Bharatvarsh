@@ -1077,6 +1077,9 @@ const RAW = {
       F('M12 1.6a5.4 5.4 0 0 1 5.4 5.4c0 3.6-5.4 9.8-5.4 9.8S6.6 10.6 6.6 7A5.4 5.4 0 0 1 12 1.6Z' + circle(12, 7, 2)),
     ],
   },
+  overlap: { // one shape laid over another
+    paths: [T(poly([[2, 4], [14, 2.5], [16, 12], [9, 17], [3, 13]])), S("M10 8.500L21 7L22 17L15 21.500L8.500 18Z", 2.2)],
+  },
   clean: {
     paths: [
       // an eye struck out: markings hidden

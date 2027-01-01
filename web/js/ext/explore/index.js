@@ -4,9 +4,11 @@
 //   ../study    lessons by chapters, memory cards, questions  #study=physical.3
 //   stories.js  short guided tours, step by step              #story=ganga, ganga.2
 //   sail.js     a boat down a river, from city to city         #sail=Ganga
+//   ../raindrop a drop of rain, from anywhere to the sea        #rain=1780.4,1753.0
 //   quiz.js     find, name and compare places                 (no link: every game is new)
 //   mystery.js  one hidden district a day, six guesses        #mystery=today
 //   compare.js  two to four places side by side               #compare=s:MH,s:TN,s:KL
+//   ../trueSize a state laid over another place at its true size  #size=RJ-DEU
 //   myState.js  a state's rank on every measure                #ranks=KL, KL,literacy
 //   split.js    two lenses with a divider to drag             #lens=literacy&lens2=mpi_poor
 //   two.js      two lenses in one map, in nine colours         #two=literacy,sex_ratio
@@ -35,18 +37,22 @@ import * as printMap from "./printMap.js";
 import * as picture from "../picture/index.js";
 import * as surprise from "./surprise.js";
 import * as study from "../study/index.js";
+import * as raindrop from "../raindrop/index.js";
 import * as myIndia from "../myIndia/index.js";
+import * as trueSize from "../trueSize/index.js";
 
 const ITEMS = [
   { id: "tour", icon: "gate", name: pick("Show me around", "साइट की सैर"), text: pick("How this map works, in six short steps.", "यह नक्शा कैसे चलता है, छह छोटे क़दमों में।"), mod: siteTour },
   { id: "study", icon: "l-literacy", name: pick("Study", "पढ़ाई"), text: pick("Geography by chapters: lessons on the map, memory cards, questions.", "अध्यायों में भूगोल: नक्शे पर पाठ, याद करने के कार्ड, सवाल।"), mod: study },
   { id: "stories", icon: "pedia", name: "Guided stories", text: pick("Trips and tales: the Ganga, the road to freedom, the monsoon.", "यात्राएं और कहानियां: गंगा, आज़ादी की राह, मानसून।"), mod: stories },
   { id: "sail", icon: "boat", name: pick("Sail down a river", "नाव से नदी की यात्रा"), text: pick("A boat follows the river and stops at the cities on its banks.", "नाव नदी के साथ चलती है और किनारे के शहरों पर रुकती है।"), mod: sail },
+  { id: "rain", icon: "l-rain", name: pick("Follow a raindrop", "बारिश की बूंद के साथ"), text: pick("Press anywhere: a drop falls there and runs to the sea.", "कहीं भी दबाएं: वहां एक बूंद गिरती है और समुद्र तक जाती है।"), mod: raindrop },
   { id: "mine", icon: "check", name: pick("My India", "मेरा भारत"), text: pick("Mark the places you have been, and watch the map fill.", "जहां आप जा चुके हैं वहां निशान लगाएं, और नक्शा भरते देखें।"), mod: myIndia },
   { id: "surprise", icon: "die", name: pick("Surprise me", "चौंकाइए"), text: pick("Jump to a district that stands out, and see why.", "किसी ख़ास ज़िले पर पहुंचिए और देखिए कि वह ख़ास क्यों है।"), mod: surprise },
   { id: "quiz", icon: "help", name: "Quiz: find the place", text: "Ten questions on states, cities, rivers, peaks and more.", mod: quiz },
   { id: "mystery", icon: "search", name: pick("Mystery district of the day", "आज का रहस्यमय ज़िला"), text: pick("One hidden district, six guesses, a clue after each miss.", "एक छिपा ज़िला, छह कोशिशें, हर चूक पर एक सुराग।"), mod: mystery },
   { id: "compare", icon: "l-sex-ratio", name: "Compare places", text: "Two to four states, districts or cities, side by side.", mod: compare },
+  { id: "size", icon: "overlap", name: pick("True size", "असली आकार"), text: pick("Lay your state over another state or a country.", "अपने राज्य को किसी दूसरे राज्य या देश के ऊपर रखकर देखें।"), mod: trueSize },
   { id: "mystate", icon: "podium", name: pick("My state's ranks", "मेरे राज्य के स्थान"), text: pick("Choose your state and see where it stands on everything.", "अपना राज्य चुनें और देखें कि वह हर बात में कहां खड़ा है।"), mod: mystate },
   { id: "3d", icon: "hills", name: pick("India in 3D", "3D में भारत"), text: pick("The land as a model to turn, figures as heights, and cuts across the country.", "घुमाकर देखने का मॉडल, ऊंचाई में आंकड़े, और देश की काट।"), mod: { setup: (app) => ({ open: () => app.india3d?.open(), close() {}, isOpen: false }) } }, // ext/india3d: its address closes it
   { id: "citymaps", icon: "map", name: pick("Illustrated city maps", "चित्रों वाले शहर के नक्शे"), text: pick("Every city on this map as a drawn picture, with its places and facts.", "इस नक्शे का हर शहर चित्र के रूप में, उसकी जगहों और तथ्यों के साथ।"), mod: { setup: (app) => ({ open: () => app.cityMap?.open(), close() {}, isOpen: false }) } }, // ext/cityMap: its address closes it
@@ -122,7 +128,7 @@ export function install(app) {
   app.on("mode", ({ name }) => { if (name) closeOthers(null); }); // the City View and the advisors take the screen
   app.explore = Object.fromEntries(parts);
   /** Something else was picked in the search box: what speaks of the last place closes. */
-  app.explore.leave = () => { for (const id of ["stories", "sail", "cyclones", "animals"]) if (parts.get(id).isOpen) parts.get(id).close(); };
+  app.explore.leave = () => { for (const id of ["stories", "sail", "rain", "cyclones", "animals"]) if (parts.get(id).isOpen) parts.get(id).close(); };
   /** The open panels that the address does not name: Back closes them (app/api.js). */
   const page = { get isOpen() { return Boolean(document.getElementById("brief")); }, close: () => document.querySelector("#brief [data-close]")?.click() }; // a page to print, any
   // Full-screen views of other modules (the 3D view of a peak): the last one opened is on top, and Back closes it alone.
@@ -134,7 +140,7 @@ export function install(app) {
   /** Have Back close a view that the address does not name: addLoose({get isOpen(), close()}) → remove(). Coming and going as a child of
    *  <body>, or by a class of <body>, is noticed; a view that shows in another way calls app.hash.panels() when it opens and closes. */
   app.explore.addLoose = (view) => { views.add(view); return () => { views.delete(view); if (order.includes(view)) order.splice(order.indexOf(view), 1); }; };
-  app.explore.loose = () => { const v = onTop(); return page.isOpen ? [page] : v ? [v] : ["quiz", "animals", "stories", "sail", "tour"].map((id) => parts.get(id)).filter((p) => p.isOpen && !p.inStory); };
+  app.explore.loose = () => { const v = onTop(); return page.isOpen ? [page] : v ? [v] : ["quiz", "animals", "stories", "sail", "rain", "tour"].map((id) => parts.get(id)).filter((p) => p.isOpen && !p.inStory); };
   // They and the Almanac show by a class of the page or by coming and going in it.
   const seen = new MutationObserver(() => { onTop(); app.hash.panels(); });
   seen.observe(document.body, { attributes: true, attributeFilter: ["class"], childList: true });

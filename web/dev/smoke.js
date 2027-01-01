@@ -183,6 +183,16 @@ const TESTS = {
     assert(!p.app.explore.stories.isOpen && !p.app.ui.mapToggles().some((t) => t.on), "the map is not as it was");
     return p;
   },
+  async "a raindrop runs to the river, and the boat takes it to the sea"() {
+    const p = await open("?lang=en", "#rain=1780.4,1753.0"), { sail, rain } = p.app.explore;
+    await until("the drop", () => /falls here/.test(p.text(".sail")) && /Narmada/.test(p.text(".sail")) && /Arabian Sea/.test(p.text(".sail")));
+    sail.close();
+    rain.open();
+    await until("the places to begin with", () => p.$('.rain [data-spot="7"]') && p.app.state.onClick);
+    rain.close();
+    assert(!p.app.state.onClick && !p.app.ui.mapToggles().some((t) => t.on), "the map is not as it was");
+    return p;
+  },
   async "the tour of the site notices what is tried, and gives the map back"() {
     const p = await open("?lang=en");
     p.app.setLens(p.app.lensById.get("rainfall"));
@@ -371,6 +381,20 @@ const TESTS = {
     await until("the right answer", () => p.$(".study .right"));
     p.app.explore.study.close();
     await until("the map as it was", () => !p.$(".study:not([hidden])") && !p.app.state.lens && !/study/.test(at()));
+    return p;
+  },
+  async "true size: a state over a country, dragged, swapped, and closed by Back"() {
+    const p = await open("", "#size=RJ-DEU");
+    await until("the sentence", () => /Rajasthan is about as large as Germany/.test(p.text(".ts-says")));
+    const cv = p.$(".ts canvas"), lit = () => { const d = cv.getContext("2d").getImageData(0, cv.height >> 1, cv.width, 1).data; let x = 0; while (x < cv.width && d[x * 4] < 90) x++; return x; };
+    await until("the drawing", () => cv.width > 300 && lit() < cv.width);
+    const before = lit();
+    for (let i = 0; i < 9; i++) cv.dispatchEvent(new p.win.KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+    assert(lit() > before, "the state did not move");
+    p.$(".ts [data-swap]").click();
+    await until("the address", () => /size=DEU-RJ/.test(p.win.location.hash));
+    p.win.history.back();
+    await until("the map again", () => !p.$("#true-size"));
     return p;
   },
   async "My India: a mark on a card colours its state, is kept, and can be taken off"() {

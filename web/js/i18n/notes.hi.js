@@ -614,6 +614,11 @@ export const SOURCES_HI = {
   "Wildlife Institute of India, ENVIS Resource Partner on Wildlife & Protected Areas (MoEFCC and State Forest Departments)": "भारतीय वन्यजीव संस्थान, वन्यजीव और संरक्षित क्षेत्रों का ENVIS केंद्र (पर्यावरण मंत्रालय और राज्य वन विभाग)",
   "WII ENVIS, February 2025": "WII ENVIS, फ़रवरी 2025",
   "Every national park of India with its state, year and notified area. The area is the park's own, not the larger tiger reserve or sanctuary around it.": "भारत का हर राष्ट्रीय उद्यान, उसके राज्य, साल और अधिसूचित क्षेत्रफल के साथ। क्षेत्रफल उद्यान का अपना है, उसके आसपास के बड़े बाघ अभयारण्य या अभयारण्य का नहीं।",
+  // country_outlines
+  "Natural Earth 1:10m countries of the world (India point-of-view file)": "Natural Earth 1:10m दुनिया के देश (भारत-दृष्टि वाली फ़ाइल)",
+  "Natural Earth v5.1.2 (1:10m India-view countries)": "Natural Earth v5.1.2 (1:10m भारत-दृष्टि के देश)",
+  "Outlines of the countries of the world, for laying a state of India over them at its true size. They are the 1:10m India point-of-view file, so a neighbour's outline never holds land of India; India itself and its states are drawn from geoBoundaries instead. Inland waters are part of a country here. Dependencies, military bases and a few small disputed places are left out. Files are pinned to the natural-earth-vector release v5.1.2.": "दुनिया के देशों की सीमाएं, ताकि भारत का कोई राज्य असली आकार में उनके ऊपर रखा जा सके। ये 1:10m की भारत-दृष्टि वाली फ़ाइल से हैं, इसलिए किसी पड़ोसी की सीमा में भारत की ज़मीन नहीं आती; भारत और उसके राज्य geoBoundaries से बने हैं। देश के भीतर के जलाशय उसके क्षेत्रफल में शामिल हैं। आश्रित क्षेत्र, सैन्य अड्डे और कुछ छोटी विवादित जगहें शामिल नहीं हैं। फ़ाइलें natural-earth-vector के संस्करण v5.1.2 पर स्थिर हैं।",
+  "True size: countries to compare with": "असली आकार: तुलना के लिए देश",
   // natural_earth
   "Natural Earth (countries from the 1:10m India point-of-view file; 1:50m lakes and rivers)": "Natural Earth (1:10m की भारत-दृष्टि वाली फ़ाइल से देश; 1:50m झीलें और नदियां)",
   "Natural Earth v5.1.2 (1:10m India-view countries, 1:50m lakes and rivers)": "Natural Earth v5.1.2 (1:10m भारत-दृष्टि के देश, 1:50m झीलें और नदियां)",

@@ -106,6 +106,8 @@ the same way.
     boat along the slider. About 670 rivers can be sailed; Explore lists the best known (`#sail=Ganga`).
 
     ![A boat on the Ganga at Varanasi, with the city lit up and its card](docs/images/sail.jpg)
+  - **Follow a raindrop.** Press anywhere in India: a drop falls there, runs down to the nearest river, and the boat takes it on to the sea, the border, the
+    Rann or the sand. Three drops on the hill of Amarkantak go three ways (`#rain=1780.4,1753.0`). The idea is [River Runner](https://ksonda.github.io/global-river-runner)'s; the ways are worked out here.
   - Ten **guided stories**: four trips, the Ganga, the monsoon, the peaks, school and poverty, the road to freedom, and temples
     carved out of rock. The way is drawn on the map with numbered stops; a story can play by itself and be read aloud by a voice of
     the device (English or Hindi, where it has one), and ends with a question. The statistics in them are worked out from the map's data.
@@ -117,6 +119,8 @@ the same way.
   - **Compare two places**: any two states, districts or cities, side by side.
   - **Cyclones year by year**: the 148 cyclones of both seas since 1990 move over the map, at three speeds. Pull the slider to a year, or follow a
     well-known one such as Phailin or Amphan (`#cyclones=2020`).
+  - **True size**: lay a state over another state, India or any of 173 countries, both at one scale, then drag and turn it, and send the
+    picture. Rajasthan is about as large as Germany (`#size=RJ-DEU`).
   - **Two lenses side by side**, with a line to drag between them.
   - **Two measures in one map**: any two lenses of numbers, each in thirds of the districts, in nine colours (`#two=literacy,sex_ratio`). Press a
     colour to see only its districts. It works with the patterns for colour-blind readers.
@@ -312,13 +316,14 @@ since the published data was built.
 
 ## Data sources
 
-All are public and none needs an API key: 54 sources in all. The Almanac (open it from the top bar) lists the exact
+All are public and none needs an API key: 55 sources in all. The Almanac (open it from the top bar) lists the exact
 files, URLs, checksums and caveats.
 
 | Source | Publisher | Used for |
 |---|---|---|
 | States/UTs and districts (ADM1, ADM2) | geoBoundaries, from DataMeet India and Pathways Data | Land vs. water, state borders, district lookup |
 | Countries (India point-of-view file), lakes, rivers | Natural Earth | Neighbouring countries, lakes, rivers |
+| Countries of the world, 1:10m (India point-of-view file) | Natural Earth | True size: countries to compare with |
 | HydroLAKES v1.0 | HydroSHEDS (CC BY 4.0) | Every lake, tank and reservoir of 10 hectares or more |
 | Dams and barrages | Wikidata (CC0), © OpenStreetMap contributors (ODbL) | Dams |
 | Rivers, snapshot of 1 January 2021 | © OpenStreetMap contributors (ODbL) | Rivers and lake names |
