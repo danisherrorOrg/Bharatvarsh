@@ -934,6 +934,34 @@ Every cyclone of the Bay of Bengal and the Arabian Sea, 1990–2025, hour by hou
 * Between two points more than `gap_h` hours apart the storm had died down: nothing is drawn there.
 * `over` is as exact as a hex (16 km): islets without a hex of their own are missing, so an empty list does not say that India was spared.
 
+### eras.json (when "India through the ages" is opened)
+
+Sixteen eras of India's history (`pipeline/build/eras.py`), from `data/manual/eras/eras.json` (texts, and outlines drawn by hand in longitude and latitude), heritage.json and
+wonders.json. Shown by `web/js/ext/explore/eras.js`.
+
+```jsonc
+{"version": 1, "sources": ["wikidata_heritage", "unesco_whc"],
+ "eras": [{                                 // the oldest first; `years` never overlap
+   "id": "mauryas", "name": ["Mauryas", "मौर्य"], "when": ["320–185 BCE", "…"],   // texts are [English, Hindi]
+   "shown": ["about 250 BCE, under Ashoka", "…"],                                // the time of the outlines
+   "years": [-320, -185],                   // a site built in these years is of this era; BCE is negative
+   "text": ["…", "…"], "src": ["https://en.wikipedia.org/wiki/Maurya_Empire"],
+   "powers": [{
+     "name": ["Mauryas", "मौर्य"], "short": ["…", "…"],   // short: for the map, where the name is long (optional)
+     "sure": "rough",                       // how well the outline is known: "finds" (where towns were dug up), "guess", "rough", "fair"
+     "at": [1439, 1793],                    // where the name stands, map km
+     "capital": [["Pataliputra", "पाटलिपुत्र"], 2124, 1419],   // missing where none is shown
+     "area": [[x0, y0, x1, y1, …], …],      // closed rings, already rounded; they run out to sea, so clip them to land
+     "edge": [[x0, y0, …], …],              // the parts of the rings over land, outside `states`: the lines to draw
+     "states": ["JK"],                      // today's states whose hexes belong to it as well ([]: none)
+     "over": true, "quiet": true}],         // over: lies on top of the realm before it; quiet: no name on the map (both optional)
+   "places": [[["Taxila", "तक्षशिला"], 1022, 428], …],
+   "sites": [["heritage", "Q181123", "Sanchi Stupa", 1190, 1700, "MP", null], …]}]}  // layer, id, name, x, y, state, when (as in heritage.json `built`)
+```
+
+* The outlines are approximate and the page must say so. Where a realm's border is India's official boundary of today, `states` gives it, never a hand-drawn line.
+* `sites`: first those named by hand for the era, then every heritage site with a date in `years`, the best known first.
+
 ### outlines.json (when the map to print is opened)
 
 The real borders of districts, states and India (`pipeline/build/outlines.py`), from geoBoundaries' districts, for paper. The map itself never uses them.
@@ -1300,6 +1328,7 @@ hash), e.g. an advisor's "show roads and rail" button; false if no toggle has th
   `c:` a city) and `lens2` (the lens right of the split line, with `lens` on the left), and `two` (`literacy,sex_ratio`: two lenses in one map, without `lens`) and `suit` (`summer3,rain-2`: "Where would suit you?", what matters and how much, 1 to 3, with a minus for the opposite; `none` for nothing yet). The language is not in the hash but
   in the query (`?lang=hi`).
 * `cyclones`: `1999` (a year, all its storms) or `1999298N12099` (one storm, by its id in cyclones.json).
+* `era`: `mauryas`, an era of eras.json ("India through the ages").
 * `mine=1`: the page "My India" (`ext/myIndia`). The marks are never in the address or in a file, only in the browser (`localStorage`
   `bharatvarsh.been`: `{v: 1, been: [{k, n, s, x, y, w}]}`, see `ext/myIndia/model.js`).
 * `world=all`, or the key of a measure (`world=gdp`): "India in the world" (`ext/explore/indiaWorld.js`), the table or every country in order.

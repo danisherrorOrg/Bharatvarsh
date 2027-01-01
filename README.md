@@ -123,6 +123,8 @@ the same way.
   - **Compare two places**: any two states, districts or cities, side by side.
   - **Cyclones year by year**: the 148 cyclones of both seas since 1990 move over the map, at three speeds. Pull the slider to a year, or follow a
     well-known one such as Phailin or Amphan (`#cyclones=2020`).
+  - **India through the ages**: sixteen eras from the Indus cities to the Republic, each with its realms, capitals and the sites of its time. The old
+    borders are drawn by hand from written descriptions and are approximate (`#era=mauryas`).
   - **True size**: lay a state over another state, India or any of 173 countries, both at one scale, then drag and turn it, and send the
     picture. Rajasthan is about as large as Germany (`#size=RJ-DEU`).
   - **Two lenses side by side**, with a line to drag between them.

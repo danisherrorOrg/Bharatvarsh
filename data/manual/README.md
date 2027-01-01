@@ -346,6 +346,13 @@ Service (CC0). Labels not in Devanagari are left out, and so are words in bracke
   (English Wikipedia, 1 January 2027). Five storms from before names were given carry the name they are known by. IBTrACS's double names
   (`MAHASEN:VIYARU`) are cut to the one in use. `pipeline/build/cyclones.py` fails if a storm with a name is missing here.
 
+## `eras/`: India's history in sixteen eras
+
+* `eras.json`: the texts in English and Hindi, in our own words, and the realms of each era with outlines in longitude and latitude. The outlines were
+  drawn by hand on 1 January 2027 from what the Wikipedia pages named in `src` (and the page of each realm) say of its extent: rivers, towns and neighbours. No map was
+  traced, and the historical-basemaps data (GPL-3.0) was not used. `sure` says how well an outline is known. `sites` are ids of heritage.json and
+  wonders.json that belong to the era but have no date in Wikidata. `pipeline/build/eras.py` turns it into `eras.json`.
+
 ## `place_facts/`: written facts about the best known places
 
 * `facts.csv`: one fact a row, in English and in Hindi, in our own words, with the page it was read from (mostly the place's English

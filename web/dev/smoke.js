@@ -294,6 +294,19 @@ const TESTS = {
     assert(!c.isOpen && p.app.state.showResources && !/cyclones=/.test(p.win.location.hash), "the map of before is not back");
     return p;
   },
+  async "India through the ages: an era, its sites, the next one, and the map comes back"() {
+    const p = await open("?lang=en", "#era=mauryas"), e = p.app.explore.eras;
+    await until("the Mauryas", () => e.now === "mauryas" && /Pataliputra/.test(p.text(".eras")) && /approximate/.test(p.text(".eras")));
+    assert(p.win.document.querySelectorAll('.era-strip button').length === 16, "the strip has not sixteen eras");
+    p.$(".eras [data-site]").click();
+    await until("the card of Sanchi", () => p.app.siteCard.isOpen && /Sanchi/.test(p.text("#site-card")));
+    p.$('.eras [data-go="1"]').click();
+    await until("the next era and its address", () => e.now === "kushans" && /era=kushans/.test(p.win.location.hash) && !p.app.siteCard.isOpen);
+    p.$(".eras [data-close]").click();
+    p.app.hash.flush();
+    assert(!e.isOpen && !p.app.state.lessonNames && p.app.state.showResources && !/era=/.test(p.win.location.hash), "the map of before is not back");
+    return p;
+  },
   async "the mystery district: a miss opens a clue, the answer its card, and the address does not tell"() {
     const p = await open("?lang=en", "#mystery=today"), names = p.app.w.raw.counties;
     await until("the game", () => p.$("#my-input"));
