@@ -91,6 +91,7 @@ export function setup(app, { opened }) {
       ${s.keep?.length ? `<div class="st-keep"><b>${pick("Remember", "याद रखें")}</b><ul>${s.keep.map((x) => `<li>${esc(say(x))}</li>`).join("")}</ul></div>` : ""}
       <div class="sc-row st-nav">${btn(`data-go="-1" ${k ? "" : "disabled"}`, pick("Back", "पीछे"))}${k + 1 < n ? btn('data-go="1"', pick("Next", "आगे"), "btn st-main") : btn("data-check", pick("Check yourself", "ख़ुद को जांचें"), "btn st-main")}
         ${s.see3d && app.india3d ? btn("data-3d", pick("See it in 3D", "3D में देखें")) : ""}
+        ${s.cyclone && app.explore.cyclones ? btn("data-cyclone", pick("Watch one move", "एक को चलते देखें")) : ""}
         ${btn(`data-listen ${canSpeak() ? "" : "hidden"}`, `${icon("listen", "♪", { size: 14 })}${pick("Listen", "सुनें")}`)}</div>
       ${s.src?.length ? `<p class="st-src muted">${pick("Read more", "और पढ़ें (अंग्रेज़ी में)")}: ${s.src.map((u) => `<a href="${esc(u)}" target="_blank" rel="noopener" data-en>${esc(sourceName(u))}</a>`).join(", ")}</p>` : ""}`);
     showing = () => showStep(app, el, { resources: false, ...s }, () => me === token && isOpen);
@@ -198,6 +199,7 @@ export function setup(app, { opened }) {
     else if (d.step) step(+d.step);
     else if (d.go) step(k + +d.go);
     else if ("listen" in d) { listening = !listening; read(); }
+    else if ("cyclone" in d) app.explore.cyclones.open(chapter.steps[k].cyclone);
     else if ("3d" in d) app.india3d.open(chapter.steps[k].see3d);
     else if ("cards" in d) startCards(chapter ? [chapter] : CHAPTERS);
     else if ("turn" in d) card(true);
