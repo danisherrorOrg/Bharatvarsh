@@ -2,9 +2,10 @@
 // against the other districts, so they compare ("fewer women"), and read on after another one: "Many can read, fewer women".
 // A lens that is not here is said by its name: "Literacy high". tests/test_two_js.py asks for every lens of lenses.json that is a number.
 import { MORE_WORDS } from "./moreWords.js";
+import { NEWER_WORDS } from "../../newer.js";
 
 export const WORDS = {
-  ...MORE_WORDS,
+  ...MORE_WORDS, ...NEWER_WORDS,
   density: [["crowded", "thinly peopled"], ["घनी आबादी", "विरल आबादी"]],
   decadal_growth: [["fast population growth", "slow population growth"], ["आबादी तेज़ी से बढ़ी", "आबादी धीमे बढ़ी"]],
   urban: [["many live in towns", "few live in towns"], ["शहरों में ज़्यादा लोग", "शहरों में कम लोग"]],

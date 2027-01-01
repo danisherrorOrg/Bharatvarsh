@@ -2,6 +2,7 @@
 // The wide picture, 1600×900 with a caption strip, is composed here.
 import { yearOf } from "../ext/advisors/core/provenance.js";
 import { MORE_CREDITS } from "../moreLenses.js";
+import { NEWER_CREDITS } from "../newer.js";
 import { NO_DATA_CSS } from "../world.js";
 import { drawIcon, hasIcon } from "../icons.js";
 import { icon } from "../ui/icon.js";
@@ -43,7 +44,7 @@ const LENS_CREDIT = {
 // A lens names its source (sources.json id): how the picture says it.
 const SOURCE_CREDIT = {
   census2011_pca: "Census of India 2011", census2011_hl: "Census of India 2010–11 (houses)", census2011_c01: "Census of India 2011", census2011_c16: "Census of India 2011",
-  ...MORE_CREDITS,
+  ...MORE_CREDITS, ...NEWER_CREDITS,
   census2011_a02: "Census of India 2011", des_apy: "Ministry of Agriculture (DES)", nfhs5_districts: "NFHS-5, 2019–21 (IIPS)", nfhs6_districts: "NFHS-6, 2023–24, provisional (IIPS)", niti_mpi: "NITI Aayog MPI (NFHS-5, 2019–21)",
   cru_ts_rain: "CRU TS 4.10, 1901–2025, Univ. of East Anglia", cru_cl2: "CRU CL 2.0, 1961–90, Univ. of East Anglia", worldcover: "ESA WorldCover 2021", ibtracs_ni: "IBTrACS (NOAA), IMD", usgs_earthquakes: "U.S. Geological Survey", etopo: "ETOPO1 (NOAA)", census2011_cities: "Census of India 2011",
 };

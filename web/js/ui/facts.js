@@ -2,6 +2,7 @@
 // one-page brief. A district's come from counties.json, a state's from states.json. No DOM.
 import { int, money, pct, points } from "../format.js";
 import { pick } from "../i18n/index.js";
+import { modelled, WORK_ROWS } from "../newer.js";
 import { approxOf, yearOf } from "../ext/advisors/core/provenance.js";
 
 import { AS_ON, CEA, FUELS, INDIA, installedIn } from "../ext/advisors/core/installed.js";
@@ -10,7 +11,7 @@ const n0 = (v) => (v == null ? "–" : int(v));
 const names = (s) => (s ? s.replaceAll("; ", ", ") : null);
 // [group, [[column, label, format], …]]
 const DISTRICT = [
-  ["People", [["population", "People", n0], ["population_2026", "People 2026 (projected)", n0], ["density", "People per km², by the map's area", n0], ["urban", "Urban share", pct],
+  ["People", [["population", "People", n0], ["population_2025", "People 2025 (estimated)", n0], ["population_2026", "People 2026 (projected)", n0], ["density", "People per km², by the map's area", n0], ["urban", "Urban share", pct],
     ["sex_ratio", "Females per 1,000 males", n0], ["literacy", "Literacy (age 7+)", pct], ["sc", "Scheduled Castes", pct], ["st", "Scheduled Tribes", pct], ["top_languages", "Languages (census groups)", names], ["mother_tongue", "Biggest single mother tongue", names]]],
   ["Homes and health", [["mpi_poor", "Multidimensionally poor", pct], ["tap_water", "Tap water", pct], ["latrine", "Latrine at home", pct], ["sanitation", "Improved sanitation", pct],
     ["electricity", "Electricity", pct], ["clean_fuel", "Clean cooking fuel", pct], ["two_wheeler", "Two-wheeler", pct], ["phone", "Phone", pct], ["stunting", "Children too short for their age (stunting)", pct], ["stunting_change", "Stunting since 2019–21", points], ["institutional_births", "Births in hospital", pct], ["institutional_births_change", "Births in hospital since 2019–21", points]]],
@@ -22,10 +23,10 @@ const STATE = [
   ["Homes and health", [["mpi_poor", "Multidimensionally poor", pct, "2019–21"], ["tap_water", "Tap water", pct, "2010"], ["latrine", "Latrine at home", pct, "2010"], ["sanitation", "Improved sanitation", pct, "2019–21"],
     ["clean_fuel", "Clean cooking fuel", pct, "2019–21"], ["stunting", "Children too short for their age (stunting)", pct, "health"], ["stunting_change", "Stunting since 2019–21", points, "health"],
     ["institutional_births", "Births in hospital", pct, "health"], ["institutional_births_change", "Births in hospital since 2019–21", points, "health"]]],
-  ["Work and income", [["employed", "Main workers", n0, "2011"], ["gdp", "GSDP", money, "gdp"], ["pc_nsdp", "Income per person (NSDP)", money, "gdp"]]],
+  ["Work and income", [["employed", "Main workers", n0, "2011"], ...WORK_ROWS.map(([key, label, year]) => [key, label, pct, year]), ["gdp", "GSDP", money, "gdp"], ["pc_nsdp", "Income per person (NSDP)", money, "gdp"]]],
 ];
 const STATE_SOURCE = { population_2026: "population_projections", mpi_poor: "niti_mpi", tap_water: "census2011_hl", latrine: "census2011_hl", gdp: "rbi_gsdp", pc_nsdp: "rbi_gsdp",
-  sanitation: "nfhs5_districts", clean_fuel: "nfhs5_districts" };
+  sanitation: "nfhs5_districts", clean_fuel: "nfhs5_districts", ...Object.fromEntries(WORK_ROWS.map(([key]) => [key, "plfs_2025"])) };
 // The health figures are NFHS-6's where nfhs6.json has loaded (survey6.js), else NFHS-5's.
 const healthSource = (s) => (s.health_year ? "nfhs6_districts" : "nfhs5_districts");
 
@@ -50,7 +51,7 @@ const densityOf = (rows) => {
 
 // A district's column under its name in states.json and nation.json. The counts have no share to compare: only a rank.
 const SAME = { urban: "urban_share", sc: "sc_share", st: "st_share" };
-const COUNTS = ["population", "employed", "food"];
+const COUNTS = ["population", "employed", "food", "population_2025"];
 /** The rows of a state's districts, for the rank in districtFacts (abbr null: of all districts). counties: counties.json. */
 export function peersOf(counties, abbr) {
   const at = counties?.columns?.indexOf("state");
@@ -71,7 +72,7 @@ export function districtFacts(d, fields, beside = null) {
       const f = by.get(key);
       const other = (o) => { const v = COUNTS.includes(key) || key === "population_2026" ? null : o?.[SAME[key] || key]; return typeof v === "number" ? fmt(v) : null; };
       return { key, label, value: fmt(d[key]), state: other(beside?.state) ?? (key === "density" ? densityOf(beside?.peers) : BY_HOMES.includes(key) ? homesMean(beside?.peers, key) : null),
-        india: other(beside?.india) ?? (beside?.india ? (key === "density" ? densityOf(beside.all) : indiaSays(key)) : null), rank: key === "population_2026" ? null : rankIn(beside?.peers, key, d[key]), year: yearOf(f, row), approx: key === "population_2026" ? "a projection of its state, shared out" : approxOf(f, row), source: f.source, from: key === "density" ? "census_by_area" : null, about: f.description };
+        india: other(beside?.india) ?? (beside?.india ? (key === "density" ? densityOf(beside.all) : indiaSays(key)) : null), rank: key === "population_2026" ? null : rankIn(beside?.peers, key, d[key]), year: yearOf(f, row), approx: key === "population_2025" ? modelled() : key === "population_2026" ? "a projection of its state, shared out" : approxOf(f, row), source: f.source, from: key === "density" ? "census_by_area" : null, about: f.description };
     }) })).filter((g) => g.rows.length);
 }
 
