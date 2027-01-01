@@ -1690,6 +1690,18 @@ Lenses of categories (religion, language, main crop) and the live weather cannot
 
 ---
 
+## Issue 34: Where would suit you?
+
+Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/34, after https://spainciv.djinnfoundry.com/, https://soneifos.github.io/tunisiaciv/ and https://fixedoxygen.github.io/CHINACIV/.
+
+- [x] Fifteen things to choose, each from "not at all" to "a lot" (`web/js/ext/explore/suit.js`, `#suit=summer3,rain-2`); rain, winters and crowds can be
+      asked for either way. The map is coloured by the match, and the ten best districts are listed and numbered on it.
+- [x] A missing figure is left out, never counted as zero; each district says how many of the figures it has. Under two thirds of the weight: grey, not ranked.
+- [x] The page says what is not covered (rents, jobs, safety, air, schools) and that it is not advice. Religion, caste and language are left out on purpose.
+- [ ] A Hindi reader's check of the new texts.
+
+---
+
 ## Issue 20: Cyclones year by year
 
 Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/20, after the map of Bangladesh (https://softonsofa.com/bgd-civ/).
