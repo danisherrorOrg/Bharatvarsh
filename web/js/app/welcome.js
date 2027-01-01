@@ -17,6 +17,7 @@ export function initWelcome(opts) {
     <p class="wl-set"><button type="button" class="btn wl-lang" data-en lang="${lang() === "hi" ? "en" : "hi"}">${pick("हिन्दी में देखें", "View in English")}</button>${bigTextButton()}</p>
     <button type="button" class="wl-step wl-tour" data-go="tour"><span class="wl-ic">${icon("gate", "•", { size: 22 })}</span>
       <span><b>${pick("Show me around", "साइट की सैर")}</b><small>${pick("How the map works, in six short steps.", "नक्शा कैसे चलता है, छह छोटे क़दमों में।")}</small></span></button>
+    <button type="button" class="wl-step wl-today" data-go="today" data-today disabled><small>${pick("Place of the day", "आज की जगह")}</small></button>
     <h3>${pick("Or start with", "या यहां से शुरू करें")}</h3>
     <div class="wl-pair">${[["story", "pedia", pick("A guided story", "एक कहानी")], ["citymaps", "map-layers", pick("City pictures", "शहरों के चित्र")], ["study", "l-literacy", pick("Study", "पढ़ाई")], ["quiz", "help", pick("A quiz", "प्रश्नोत्तरी")],
       ["india3d", "hills", pick("India in 3D", "3D में भारत")], ["animals", "paw", pick("Find animals", "जानवर खोजें")], ["city", "pop", pick("Open Mumbai", "मुंबई खोलें")], ["lens", "layers", pick("Colour the map", "नक्शे को रंगें")]]

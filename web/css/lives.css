@@ -1,0 +1,14 @@
+/* Great lives as journeys (js/ext/explore/lives.js), in the panel of the guided stories (explore.css .guide); the slider is the boat's (.sl-way). */
+.lf-when { margin: -3px 0 6px !important; color: var(--gold-bright); font-variant-numeric: tabular-nums; }
+.guide .lf-src { margin: 0 0 4px; font-size: 11.5px; line-height: 1.45; color: var(--ink-dim); }
+.lf-way input::-webkit-slider-runnable-track { background: linear-gradient(90deg, #ffcf4d var(--at, 0%), rgba(201,164,92,.35) var(--at, 0%)); }
+.lf-way input::-moz-range-track { background: linear-gradient(90deg, #ffcf4d var(--at, 0%), rgba(201,164,92,.35) var(--at, 0%)); }
+.lf-way .sl-marks i { border-color: #2a1a06; }
+.story.lf .gd-list .st-link { text-align: left; }
+.lf-y { color: var(--ink-dim); font-variant-numeric: tabular-nums; }
+.story.lf:not(.tall) { max-height: calc(100vh - var(--topbar-h) - 24px); }
+body:has(.story.lf:not([hidden])) #minimap-wrap { display: none; } /* ten stops and a slider need the height; the card's own way is on the map */
+@media (max-width: 700px) {
+  .story.lf:not(.tall) { max-height: 50vh; max-height: 50dvh; }
+  .story.lf .gd-stops { display: none; } /* the slider has the stops */
+}

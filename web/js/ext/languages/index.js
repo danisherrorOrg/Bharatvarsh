@@ -1,6 +1,7 @@
 // "Hear the languages": with the Main language lens on, a press on a place plays hello, water and the name of its state in the language most
 // people there speak, each written in its own script. One word can also be played in every language in turn, and the map shows it written in all of them.
-// The sounds are the site's own copies of recordings by volunteers (voices.json has each one's speaker, licence and page); where nobody has
+// The sounds are recordings by volunteers, played straight from Wikimedia Commons (voices.json has each one's address, speaker, licence and
+// page), which refuses to let a cloud machine copy them. Nothing is asked of it before a press. Where nobody has
 // recorded a language the page says so. Address: #hear=all, #hear=telugu, #hear=telugu.TS. The rules are in model.js.
 import { esc } from "../../format.js";
 import { icon } from "../../ui/icon.js";
@@ -21,7 +22,7 @@ export function setup(app, { opened }) {
   let voices = null, rows = null, spoken = null, labels = null; // voices.json; the districts; state (abbr) → its language, and where its name stands
   let at = null; // what the card shows: {lang (of voices.json) or null, found (languageOf), state (abbr), place}
   let word = "water", tour = null; // the word written on the map; the languages it is being played in
-  let playing = null, timer = 0, queue = [];
+  let playing = null, timer = 0, queue = [], missed = 0; // missed: recordings in a row that did not play
   const sound = new Audio();
   sound.preload = "none";
 
@@ -34,6 +35,7 @@ export function setup(app, { opened }) {
   function play(list, done = null) {
     stop();
     queue = list.slice();
+    missed = 0;
     next(done);
   }
   function next(done) {
@@ -44,12 +46,13 @@ export function setup(app, { opened }) {
     mark();
     const over = (failed) => {
       sound.onended = sound.onerror = null;
-      if (failed) { stop(); tour = null; fill(); app.ui.toast?.(pick("The sound could not be played.", "आवाज़ नहीं चल सकी।")); return; }
+      missed = failed ? missed + 1 : 0;
+      if (failed && (missed > 1 || !queue.length)) { stop(); tour = null; fill(); app.ui.toast?.(pick("The sound could not be played. It comes from Wikimedia Commons, which did not answer.", "आवाज़ नहीं चल सकी। यह Wikimedia Commons से आती है, जिसने जवाब नहीं दिया।")); return; }
       timer = setTimeout(() => next(done), GAP);
     };
     sound.onended = () => over(false);
     sound.onerror = () => over(true);
-    sound.src = new URL(`../../../data/${q.item.file}`, import.meta.url).href;
+    sound.src = q.item.sound;
     sound.play().catch((err) => { if (err.name !== "AbortError" && sound.onerror) over(true); });
   }
   function stop() {
@@ -92,7 +95,7 @@ export function setup(app, { opened }) {
     return `${title}${where ? `<p class="muted">${esc(where)}</p>` : ""}${note ? `<p class="muted">${esc(note)}</p>` : ""}
       ${r.first.map(wordRow).join("")}<div class="lv-more">${r.more.map(wordRow).join("")}</div>${few}
       <details class="lv-by"><summary>${pick("Who is speaking", "कौन बोल रहा है")}</summary>${[...by].map(([who, list]) => `<p><b dir="auto">${esc(who.replace("(recorded by", pick("(recorded by", "(रिकॉर्डिंग:")))}</b><br>${list.map((x) => `<a href="${esc(x.item.page)}" target="_blank" rel="noopener">${esc(meaning(x))}</a> (${licence(x.item.licence)})`).join(", ")}</p>`).join("")}
-        <p class="muted">${pick(`Recorded by volunteers for ${join} and kept on Wikimedia Commons. Used whole, as the MP3s Commons makes.`, `स्वयंसेवकों ने ${join} के लिए रिकॉर्ड किया, Wikimedia Commons पर रखा है। पूरी रिकॉर्डिंग, Commons के बनाए MP3 में।`)}</p></details>`;
+        <p class="muted">${pick(`Recorded by volunteers for ${join} and played whole from Wikimedia Commons, an outside service that sees your IP address when you press play.`, `स्वयंसेवकों ने ${join} के लिए रिकॉर्ड किया। आवाज़ सीधे Wikimedia Commons से आती है, एक बाहरी सेवा जिसे सुनते समय आपका IP पता दिखता है।`)}</p></details>`;
   }
   const licence = (name) => (voices.licences[name] ? `<a href="${esc(voices.licences[name])}" target="_blank" rel="noopener">${esc(name)}</a>` : esc(name));
 

@@ -337,6 +337,17 @@ official outline. Coordinates of lines are whole 1/10,000 degrees: a position, t
 * `harbours.csv`: `harbours_osm.csv` and the ports of Wikidata that OpenStreetMap lacks (`source` says which); the pipeline
   reads this one.
 
+## `services/`: where the nearest hospital, station, airport and port are
+
+Made on 2027-01-01; the docstring of each script gives its rules. Positions are Wikidata's (CC0), the hospitals' OpenStreetMap's (ODbL).
+
+* `stations.csv` (`make_stations.py`): every station with an Indian Railways code, with or without a Wikipedia article, that is not closed or being built.
+* `airports.csv` (`make_airports.py`): airports with 1,000 passengers or more in AAI's table of 2024-25, without those that lost their flights and with
+  the seven opened since; `since` is the page that says so.
+* `hospitals.csv` (`make_hospitals.py`): where OpenStreetMap has a hospital or a Community Health Centre, positions only, from the extract of
+  9 October 2026 on the Humanitarian Data Exchange (Geofabrik's own server drops the connection from the cloud).
+* `seaports.csv`: four ports that `transport/harbours.csv` lacks, by hand.
+
 ## `capitals/`: capitals of the states and union territories
 
 * `capitals.csv`: one row per capital of each of the 36 states and UTs, from Wikipedia's *List of state and union
@@ -364,6 +375,13 @@ Service (CC0). Labels not in Devanagari are left out, and so are words in bracke
   (English Wikipedia, 1 January 2027). Five storms from before names were given carry the name they are known by. IBTrACS's double names
   (`MAHASEN:VIYARU`) are cut to the one in use. `pipeline/build/cyclones.py` fails if a storm with a name is missing here.
 
+## `eras/`: India's history in sixteen eras
+
+* `eras.json`: the texts in English and Hindi, in our own words, and the realms of each era with outlines in longitude and latitude. The outlines were
+  drawn by hand on 1 January 2027 from what the Wikipedia pages named in `src` (and the page of each realm) say of its extent: rivers, towns and neighbours. No map was
+  traced, and the historical-basemaps data (GPL-3.0) was not used. `sure` says how well an outline is known. `sites` are ids of heritage.json and
+  wonders.json that belong to the era but have no date in Wikidata. `pipeline/build/eras.py` turns it into `eras.json`.
+
 ## `place_facts/`: written facts about the best known places
 
 * `facts.csv`: one fact a row, in English and in Hindi, in our own words, with the page it was read from (mostly the place's English
@@ -378,3 +396,9 @@ Service (CC0). Labels not in Devanagari are left out, and so are words in bracke
   mostly one voice. Languages with few recordings have other words instead. The Latin spellings and meanings are ours; no speaker has checked them.
 * Searched and not found (no recording at all): Mizo, Khasi, Dogri, Rajasthani, Marwari, Awadhi, Magahi, Sindhi, Kurukh. Kashmiri has one recording, whose
   meaning could not be confirmed, so it is left out.
+
+## `city_growth/`: people of cities in 2001
+
+* `cities_2001.csv`: read on 2027-01-01 from the tables of City Population (CC BY 3.0, https://www.citypopulation.de/en/help/termsofuse/), one page for
+  each state, which give the census counts of 1991, 2001 and 2011 (the page is on each row). Only rows whose count of 2011 equals `population` in
+  cities.json to the last person were taken. Not there: Ranchi and Chandigarh (another count of 2011), Vasai-Virar and Greater Noida (none of 2001).

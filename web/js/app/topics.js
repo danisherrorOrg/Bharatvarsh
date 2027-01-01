@@ -5,7 +5,7 @@ import { HILL_WORDS } from "./aliases.js";
 import { regionItems } from "./regionCards.js";
 
 const advisor = (id) => (app) => app.setMode("advisor", { id });
-const explore = (id) => (app) => app.explore?.[id].open();
+const explore = (id, what) => (app) => app.explore?.[id].open(what);
 const lens = (id) => (app) => app.setLens(app.lensById.get(id));
 const study = (id) => (app) => app.explore?.study.open(id);
 
@@ -43,22 +43,28 @@ const TOPICS = [
   ["Quiz: find the place", "प्रश्नोत्तरी: जगह खोजें", "Explore", "quiz, game, games, test, play, क्विज़, खेल, प्रश्नोत्तरी", explore("quiz")],
   ["Mystery district of the day", "आज का रहस्यमय ज़िला", "Explore", "mystery, mystery district, guess, guess the district, daily game, game, games, puzzle, globle, wordle, worldle, रहस्य, पहेली, खेल, ज़िला पहचानो", explore("mystery")],
   ["Games: battle cards and guessing", "खेल: तुरुप के पत्ते और अनुमान", "Explore", "game, games, play, battle cards, trump cards, top trumps, card game, guess the topic, guess the number, round trip, travelling salesman, खेल, तुरुप, पत्ते, अनुमान, चक्कर", explore("games")],
+  ["Place of the day", "आज की जगह", "Explore", "today, place of the day, daily, today's map, आज, रोज़, आज की जगह", explore("today")],
   ["Surprise me", "चौंकाइए", "Explore", "surprise, random, random place, random district, discover, discover something, anything, lucky, चौंकाओ, कोई भी जगह, कुछ नया", explore("surprise")],
   ["Show me around", "साइट की सैर", "How this map works", "help, how to use, how to, guide, tutorial, tour of the site, start, beginner, मदद, कैसे इस्तेमाल करें, सैर, गाइड", explore("tour")],
   ["Guided stories", "कहानियां", "Explore", "story, stories, tour, trip, trips, itinerary, tourism, travel, कहानी, कहानियां, यात्रा, घूमना, पर्यटन", explore("stories")],
+  ["Great lives", "महान जीवन", "Explore", "biography, biographies, great people, freedom fighters, history, buddha, gautama buddha, ashoka, shankaracharya, guru nanak, mirabai, meera, akbar, shivaji, lakshmibai, rani of jhansi, savitribai phule, tagore, rabindranath tagore, vivekananda, birsa munda, gandhi, mahatma gandhi, sarojini naidu, ramanujan, ambedkar, subhas chandra bose, netaji, bhagat singh, abdul kalam, जीवनी, महापुरुष, स्वतंत्रता सेनानी, इतिहास, बुद्ध, अशोक, शंकराचार्य, गुरु नानक, मीराबाई, अकबर, शिवाजी, लक्ष्मीबाई, झांसी की रानी, सावित्रीबाई फुले, रवींद्रनाथ ठाकुर, टैगोर, विवेकानंद, बिरसा मुंडा, गांधी, महात्मा गांधी, सरोजिनी नायडू, रामानुजन, आंबेडकर, अंबेडकर, सुभाष चंद्र बोस, नेताजी, भगत सिंह, अब्दुल कलाम", explore("stories", "lives")],
   ["Follow a raindrop to the sea", "बूंद के साथ समुद्र तक", "Explore", "raindrop, drop rain, river runner, watershed, water divide, drainage divide, catchment, where does rain go, बूंद, जल विभाजक", explore("rain")],
   ["My India", "मेरा भारत", "Mark the places you have been", "my india, been, visited, places i have been, bucket list, travel map, checklist, घूमी हुई जगहें, मेरा भारत", explore("mine")],
   ["Compare two places", "दो जगहों की तुलना", "Explore", "compare, comparison, vs, versus, तुलना", explore("compare")],
+  ["From Gondwana to the Himalaya", "गोंडवाना से हिमालय तक", "A globe of the last 30 crore years", "gondwana, gondwanaland, continental drift, plate tectonics, tectonic plates, pangaea, pangea, tethys, indian plate, deccan traps, how the himalaya formed, ancient earth, dinosaurs, earthquakes, गोंडवाना, महाद्वीपीय विस्थापन, प्लेट विवर्तनिकी, टेथिस, हिमालय कैसे बना, डायनासोर", explore("drift")],
   ["True size", "असली आकार", "Lay a state over another state or a country", "true size, size, area, how big, how large, bigger, overlay, size comparison, countries, largest state, आकार, क्षेत्रफल, कितना बड़ा, देश, असली आकार", explore("size")],
   ["Two measures in one map", "एक नक्शे में दो आंकड़े", "Explore", "bivariate, bivariate map, two lenses, two measures, correlation, relation, nine colours, overlay, दो लेंस, दो आंकड़े, संबंध", explore("two")],
   ["Where would suit you?", "आपके लिए कौन सी जगह?", "Explore", "where to live, best place to live, best district, match, sliders, suits me, move, retire, relocate, कहां रहें, रहने की जगह, पसंद", explore("suit")],
   ["My state's ranks", "मेरे राज्य के स्थान", "Explore", "my state, state ranks, state ranking, rank of my state, best state, मेरा राज्य, राज्यों का क्रम, राज्य का स्थान", explore("mystate")],
+  ["Trains through a day", "दिन भर की ट्रेनें", "Explore", "train, trains, railway timetable, train timetable, timetable, rajdhani, shatabdi, duronto, vivek express, moving, animation, animations, things that move, ट्रेन, ट्रेनें, रेलगाड़ी, समय-सारणी, राजधानी एक्सप्रेस", (app) => app.explore?.moving.trains.open()],
   ["India in the world", "दुनिया में भारत", "Explore", "world, world rank, india rank, rank of india, countries, other countries, gdp rank, gdp of india, life expectancy, internet users, imports, science articles, दुनिया, विश्व, भारत का स्थान, दूसरे देश, जीवन प्रत्याशा, आयात", explore("world")],
   ["Hear the languages", "भाषाएं सुनिए", "Explore", "language, languages, hear, listen, sound, audio, pronunciation, hello, speak, voice, mother tongue, भाषा, भाषाएं, सुनो, उच्चारण, आवाज़, बोली", explore("hear")],
   ["Cyclones year by year", "साल-दर-साल चक्रवात", "Explore", "cyclone, cyclones, storm, storms, hurricane, typhoon, super cyclone, phailin, amphan, fani, hudhud, tauktae, biparjoy, cyclone tracks, animation, चक्रवात, तूफ़ान, तूफान", explore("cyclones")],
+  ["India through the ages", "युगों में भारत", "Explore", "history, era, eras, ages, timeline, empire, empires, dynasty, kingdom, ancient india, medieval, indus valley, harappa, maurya, ashoka, gupta, chola, delhi sultanate, vijayanagara, mughal, maratha, british raj, princely states, इतिहास, युग, साम्राज्य, राजवंश, सिंधु घाटी, मौर्य, अशोक, गुप्त, चोल, मुग़ल, मुगल, मराठा, ब्रिटिश राज", explore("eras")],
   ["Find the animals", "जानवर खोजें", "Explore", "animals, animal, wildlife, जानवर, पशु, वन्यजीव", explore("animals")],
   ["Map to print", "छापने का नक्शा", "Explore", "print, outline map, blank map, worksheet, map to print, outline, छापना, प्रिंट", explore("print")],
   ["My district poster", "मेरे ज़िले का पोस्टर", "Explore", "poster, my district, share, picture, image, whatsapp, instagram, status, qr code, पोस्टर, मेरा ज़िला, चित्र, तस्वीर, फ़ोटो", (app) => app.explore?.picture.open("poster")],
+  ["Cricket grounds", "क्रिकेट मैदान", "Explore", "cricket, cricket stadium, stadium, stadiums, sports, क्रिकेट, स्टेडियम, खेल", (app) => { app.ui.setMapToggle("cricket", true); app.home(); }],
   ["Almanac", "ज्ञानकोश", "What every number means and where it comes from", "almanac, sources, data sources, help, about, licence, स्रोत, मदद", (app) => app.pedia?.open()],
   ["India", "भारत", "The whole country", "bharat, bharatvarsh, hindustan, whole india, भारत, हिंदुस्तान, इंडिया, भारतवर्ष", (app) => { app.clearSelection(); app.home(); }],
   ["Weather now", "अभी का मौसम", "Rain, temperature and air, live", "weather, weather today, forecast, aqi, air quality, pollution, मौसम, प्रदूषण, वायु प्रदूषण", (app) => {
@@ -74,7 +80,7 @@ const NO_DATA = [
   [/\b(unemployment|unemployed|jobless)\b|बेरोज़?गारी/, "unemployment", "What people work at is in the Economy advisor.", "बेरोज़गारी", "लोग क्या काम करते हैं, यह अर्थव्यवस्था सलाहकार में है।"],
   [/\b(hospitals?|doctors?|clinics?|medical)\b|अस्पताल|डॉक्टर/, "hospitals", "The nearest lenses are Institutional births, Stunting and Improved sanitation.", "अस्पताल", "सबसे पास के लेंस संस्थागत प्रसव, ठिगनापन और बेहतर शौचालय हैं।"],
   [/\b(rents?|salary|salaries|wages?|house prices?|property|cost of living)\b|किराया|वेतन|तनख़?्वाह/, "rents or wages", "Compare two places shows what the open data has on cities.", "किराया या वेतन", "दो जगहों की तुलना में शहरों के उपलब्ध आंकड़े हैं।"],
-  [/\b(festivals?|food|cuisine|recipes?|dance|music|cricket|stadiums?|hotels?|restaurants?)\b|त्योहार|त्यौहार|खाना|नृत्य|संगीत|क्रिकेट|होटल/, "festivals, food, sport or hotels", "The Culture advisor and Guided stories are the nearest.", "त्योहार, खाना, खेल या होटल", "संस्कृति सलाहकार और कहानियां सबसे पास हैं।"],
+  [/\b(festivals?|food|cuisine|recipes?|dance|music|hotels?|restaurants?)\b|त्योहार|त्यौहार|खाना|नृत्य|संगीत|होटल/, "festivals, food or hotels", "The Culture advisor and Guided stories are the nearest.", "त्योहार, खाना या होटल", "संस्कृति सलाहकार और कहानियां सबसे पास हैं।"],
   [/^(schools?|school list|school near me|स्कूल|विद्यालय)$/, "single schools", "Literacy is a lens, and the Knowledge advisor says how far people studied.", "अलग-अलग स्कूलों", "साक्षरता एक लेंस है, और लोग कहां तक पढ़े, यह ज्ञान सलाहकार में है।"],
   [/\b(irrigation|irrigated|tube ?wells?)\b|सिंचाई|नलकूप/, "irrigated land", "Canals, dams and reservoirs are on the map, under Waters and Dams.", "सिंचित ज़मीन", "नहरें, बांध और जलाशय नक्शे पर हैं।"],
   [/\b(ground ?water|water table|borewells?)\b|भूजल|भू-जल|जलस्तर/, "groundwater", "The Rainfall and Tap water lenses are the nearest.", "भूजल", "वर्षा और नल के पानी के लेंस सबसे पास हैं।"],

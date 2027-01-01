@@ -12,6 +12,7 @@ from unittest import mock
 
 from pipeline.build import language_voices as b
 from pipeline.core.paths import MANUAL, WEB_DATA
+from pipeline.site_headers import CSP
 from pipeline.sources import language_voices as s
 
 SCRIPT = Path(__file__).parent / "js" / "language_voices_cases.mjs"
@@ -54,13 +55,16 @@ class Words(unittest.TestCase):
             self.assertTrue(r["text"] and r["latin"] and r["text"] in r["file"], r)
 
     def test_make(self):
-        row = {"language": "tel", "latin": "x", "voice": "Speaker: A Recorder: A", "licence": "CC0", "licence_url": "http://cc0", "page": "p"}
-        doc = b.make([{**row, "word": "water", "text": "w", "path": "mp3/tel/water.mp3"}, {**row, "word": "hello", "text": "h", "path": "mp3/tel/hello.mp3"},
-                      {**row, "word": "state:TS", "text": "t", "path": "mp3/tel/state_ts.mp3"}])
+        row = {"language": "tel", "latin": "x", "voice": "Speaker: A Recorder: A", "licence": "CC0", "licence_url": "http://cc0", "page": "p", "mp3": "https://u/a.mp3"}
+        doc = b.make([{**row, "word": "water", "text": "w"}, {**row, "word": "hello", "text": "h"},
+                      {**row, "word": "state:TS", "text": "t"}])
         tel = doc["languages"][0]
         self.assertEqual((tel["id"], list(tel["words"]), list(tel["states"])), ("telugu", ["hello", "water"], ["TS"]))
-        self.assertEqual((tel["states"]["TS"]["file"], doc["licences"]), ("voices/tel/state_ts.mp3", {"CC0": "https://cc0"}))
+        self.assertEqual((tel["states"]["TS"]["sound"], doc["licences"]), ("https://u/a.mp3", {"CC0": "https://cc0"}))
         self.assertEqual([w["id"] for w in doc["words"]], ["hello", "water"])
+
+    def test_the_page_may_play_from_where_the_sounds_are(self):
+        self.assertIn(f"media-src 'self' {b.HOST.rstrip('/')};", CSP)
 
     def test_the_file(self):
         self.assertEqual([c[0] for c in b.check(WEB_DATA)], ["PASS"])

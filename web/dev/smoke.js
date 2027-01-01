@@ -76,6 +76,13 @@ const TESTS = {
     await wait(200);
     return p;
   },
+  async "how far to the nearest: four lenses, and the card names the airport and the port"() {
+    const p = await open("?lang=en", "#lens=near_airport"), k = p.app.w.raw.counties.findIndex((c) => c.name === "Jodhpur");
+    await until("the legend", () => /Nearest airport/.test(p.text("#legend")) && /km/.test(p.text("#legend")));
+    p.win.location.hash = `state=IN-RJ&lens=near_airport&district=${p.app.w.raw.counties[k].code}`;
+    await until("the card", () => /How far to the nearest/i.test(p.text("#city-panel")) && /Hospital\s*[\d.]+ km[^]*Airport\s*Jodhpur\s*\d+ km/.test(p.text("#city-panel")));
+    return p;
+  },
   async "every advisor opens with something in it"() {
     const p = await open();
     for (const id of ["energy", "economy", "people", "prosperity", "knowledge", "land", "commerce", "culture", "beyond", "explorer"]) {
@@ -139,6 +146,19 @@ const TESTS = {
     p.win.localStorage.removeItem("bharatvarsh.mystate");
     return p;
   },
+  async "small touches: a year on each figure of the top bar, the growth of a city, the place of the day"() {
+    const p = await open("?lang=en"), slot = () => p.$("#welcome [data-today]");
+    assert([...p.win.document.querySelectorAll("#yields .yv")].every((e) => /\b20\d\d/.test(e.innerText)), "a figure of the top bar has no year");
+    await until("the growth", () => p.app.data.cities.some((c) => c.grown > 0));
+    p.app.selectCity(p.app.data.cities.find((c) => c.name === "Kolkata").id);
+    await until("the growth on the card", () => /6\.5% from 2001 to 2011/.test(p.text("#city-panel .growth")));
+    p.$("#btn-explore").click();
+    const row = await until("the place in the menu", () => /: ./.test(p.text('#explore-pop [data-go="today"] small')) && p.$('#explore-pop [data-go="today"]'));
+    row.click();
+    p.$("#welcome").hidden = false; // as on a first visit
+    await until("the place on the welcome card", () => !slot().disabled && slot().querySelector("span").textContent.length > 20);
+    return p;
+  },
   async "India in the world: a table, every country on one measure, and the way in from the top bar"() {
     const p = await open("?lang=en", "#world=all");
     await until("the table", () => p.win.document.querySelectorAll(".iw-panel [data-measure]").length === 10);
@@ -194,6 +214,18 @@ const TESTS = {
     await until("the answer", () => /Right\./.test(p.text(".story")));
     p.$(".story [data-close]").click();
     assert(!p.app.explore.stories.isOpen && !p.app.ui.mapToggles().some((t) => t.on), "the map is not as it was");
+    return p;
+  },
+  async "a life from a link opens at its stop, and the slider moves through the years"() {
+    const p = await open("?lang=en", "#story=life-gandhi.3");
+    await until("the slider", () => p.$('.story input[type="range"]') && /Source/.test(p.text(".story")));
+    const s = p.$('.story input[type="range"]');
+    s.value = s.max;
+    s.dispatchEvent(new p.win.Event("input", { bubbles: true }));
+    s.dispatchEvent(new p.win.Event("change", { bubbles: true }));
+    await until("the last stop", () => /1948/.test(p.text(".story")));
+    p.$(".story [data-close]").click();
+    assert(!p.app.explore.stories.isOpen, "the story is still open");
     return p;
   },
   async "a raindrop runs to the river, and the boat takes it to the sea"() {
@@ -305,6 +337,58 @@ const TESTS = {
     p.$(".cyc [data-close]").click();
     p.app.hash.flush();
     assert(!c.isOpen && p.app.state.showResources && !/cyclones=/.test(p.win.location.hash), "the map of before is not back");
+    return p;
+  },
+  async "the cricket grounds: a card from the address, with its switch on"() {
+    const p = await open("?lang=en", "#site=cricket:Q2035004");
+    await until("the card of Eden Gardens", () => /Eden Gardens/.test(p.text("#site-card")) && /1934/.test(p.text("#site-card")));
+    assert(p.app.ui.mapToggles().find((t) => t.id === "cricket").on, "the switch is off");
+    return p;
+  },
+  async "India through the ages: an era, its sites, the next one, and the map comes back"() {
+    const p = await open("?lang=en", "#era=mauryas"), e = p.app.explore.eras;
+    await until("the Mauryas", () => e.now === "mauryas" && /Pataliputra/.test(p.text(".eras")) && /approximate/.test(p.text(".eras")));
+    assert(p.win.document.querySelectorAll('.era-strip button').length === 16, "the strip has not sixteen eras");
+    p.$(".eras [data-site]").click();
+    await until("the card of Sanchi", () => p.app.siteCard.isOpen && /Sanchi/.test(p.text("#site-card")));
+    p.$('.eras [data-go="1"]').click();
+    await until("the next era and its address", () => e.now === "kushans" && /era=kushans/.test(p.win.location.hash) && !p.app.siteCard.isOpen);
+    p.$(".eras [data-close]").click();
+    p.app.hash.flush();
+    assert(!e.isOpen && !p.app.state.lessonNames && p.app.state.showResources && !/era=/.test(p.win.location.hash), "the map of before is not back");
+    return p;
+  },
+  async "things that move: the menu, the trains by the clock, one train alone, and the map comes back"() {
+    const p = await open("?lang=en", "#trains=08:30"), m = p.app.explore.moving, tr = m.trains;
+    await until("the trains of 08:30", () => tr.now && p.text(".trn .mv-clock") === "08:30" && /^2,\d{3} trains on the way$/.test(p.text(".trn .mv-sum")));
+    assert(/timetable of 2016, not where/.test(p.text(".trn")), "it does not say that it is the timetable");
+    p.$(".trn [data-play]").click();
+    await until("the clock to run", () => tr.now.minute > 511);
+    const find = p.$(".trn [data-find]");
+    find.value = "12301"; find.dispatchEvent(new p.win.Event("input", { bubbles: true }));
+    p.$('.trn [data-train="12301"]').click();
+    assert(tr.now.alone === "12301" && /Howrah/.test(p.text(".trn")) && /Kanpur/.test(p.text(".mv-halts")), `the card says: ${p.text(".trn")}`);
+    await until("its address", () => /trains=12301/.test(p.win.location.hash));
+    p.$(".trn [data-menu]").click();
+    assert(!tr.isOpen && p.app.state.showResources && p.win.document.querySelectorAll(".mv-thing").length === 4, "the menu, or the map of before, is not back");
+    p.$('[data-thing="cyclones"]').click();
+    assert(p.app.explore.cyclones.isOpen && !m.isOpen, "the menu does not give way to the cyclones");
+    p.app.explore.cyclones.close();
+    return p;
+  },
+  async "from Gondwana to the Himalaya: over a lesson, step by step, on to the 3D view, and Back to the lesson"() {
+    const p = await open("?lang=en", "#study=physical.2"), t = () => p.text(".gw-t");
+    (await until("the button of the lesson", () => p.$(".study [data-drift]"))).click();
+    await until("the step of the lesson", () => /India meets Asia/.test(t()) && /3° south/.test(p.text(".gw-lat")));
+    p.$('.gw [data-go="-1"]').click();
+    await until("the Deccan", () => /Lava builds/.test(t()) && /24° south/.test(p.text(".gw-lat")) && /drift=66/.test(p.win.location.hash));
+    assert(/estimate/i.test(p.text(".gw-words")), "it does not say that it is an estimate");
+    p.win.history.back();
+    await until("the lesson", () => !p.$(".gw") && /study=physical\.2/.test(p.win.location.hash) && /Himalaya/.test(p.text(".study h2")));
+    await p.app.explore.drift.open(0);
+    await until("today", () => /still moving/.test(t()));
+    p.$(".gw [data-3d]").click();
+    await until("the 3D view", () => !p.$(".gw") && p.app.india3d.isOpen);
     return p;
   },
   async "the mystery district: a miss opens a clue, the answer its card, and the address does not tell"() {

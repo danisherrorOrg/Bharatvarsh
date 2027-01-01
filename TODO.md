@@ -1345,7 +1345,7 @@ it now paints itself again when Chrome drops its canvases (`web/js/render/recove
 
 **Wishes**, not decided
 
-- [ ] Browse heritage by period or dynasty
+- [x] Browse heritage by period (issue 18: "India through the ages")
 - [ ] A list of stops for each circuit
 - [ ] More nearby places on a card
 - [ ] Mandi prices
@@ -1594,6 +1594,19 @@ The menu and the panel are in `explore/games.js`, each game in a file of its own
 
 ---
 
+## Issue 30: From Gondwana to the Himalaya
+
+Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/30, after the Ancient Earth globe.
+
+- [x] A plate model that allows reuse: Merdith et al. 2021 of the EarthByte Group. https://www.earthbyte.org/?p=10100 puts the group's data under CC BY 3.0 and
+      lists this model among it. It is the version in the palaeomagnetic frame, so its latitudes are those that old rocks recorded.
+- [x] A globe to turn and nine steps from 30 crore years ago to today, in English and Hindi, ending on our 3D Himalaya (`web/js/ext/gondwana/`, `#drift=66`).
+      It is in the list of Study, in the lessons on coal, the Himalaya and the plateau, in Explore and in the search box.
+- [x] The page says that the positions are estimates and the coastlines today's. India is the official outline, and `check` fails if a boundary point is missing.
+- [ ] A Hindi reader's and a geologist's or teacher's check of the texts.
+
+---
+
 ## Issue 27: True size, a state laid over another place
 
 Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/27, after https://thetruesize.com/.
@@ -1709,6 +1722,34 @@ Lenses of categories (religion, language, main crop) and the live weather cannot
 
 ---
 
+## Issue 32: Things that move
+
+Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/32, after the map of Poland (https://softonsofa.com/pol-civ/).
+
+- [x] The timetable checked: https://github.com/datameet/railways is CC0 by its README, of August 2016, with 5,208 trains. It has no days of the week.
+- [x] A menu "Things that move" in Explore (`web/js/ext/moving/`, `#moving=1`): the trains, the cyclones (issue 20), the boats and the raindrop.
+- [x] Trains through a day (`trains.json`, `#trains=08:30`, `#trains=12301`): 4,883 trains by the clock with play, pause and three speeds, by kind, each with
+      its way and its stations. The page says that it is the timetable of 2016 and not where the trains are.
+- [ ] The people of India since 1901: waits for issue 21, since censusindia.gov.in drops connections from the cloud. A line in `THINGS` of `ext/moving/index.js` adds it.
+- [x] Looked for a newer timetable. The newest of the Ministry of Railways on data.gov.in (https://www.data.gov.in/catalog/indian-railways-train-time-table) is of
+      1 November 2017 and holds only trains that can be reserved, so no passenger or local trains. One year newer but with fewer trains: not used.
+- [ ] A Hindi reader's check.
+
+---
+
+## Issue 39: Great lives as journeys
+
+Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/39, after the Jiangshan Atlas (https://www.chinamap.app/). In Explore, in Guided
+stories and in the search box; addresses `#story=lives` and `#story=life-gandhi.3`. The texts are in `explore/livesEarly.js`, `livesRebels.js` and
+`livesModern.js`, their shape in `livesData.js`, the slider and the traveller in `lives.js`; `stories.js` plays them.
+
+- [x] Nineteen lives in 138 stops, English and Hindi: the ten of the issue, and Akbar, Shivaji, Savitribai Phule, Tagore, Birsa Munda, Naidu, Ramanujan, Bhagat Singh and Kalam.
+- [x] A date and a source on every stop (pages of the English Wikipedia, read for it on 2027-01-01). Uncertain dates say "about", and a note says why.
+- [x] A slider through the years; a traveller walks from stop to stop, and goes by boat to what lies beyond the map.
+- [ ] A Hindi reader's check of the new texts, and a historian's look at the disputed dates.
+
+---
+
 ## Issue 22: Places doing better than expected
 
 Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/22, after the "Strengths" of https://0xanto.github.io/india-civ/.
@@ -1756,8 +1797,55 @@ Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/29, after Radi
       (`data/manual/language_words/words.csv`). Most languages of the north-east, Kashmiri and Dogri have none, and the page says so.
 - [x] Press a place with the Main language lens on and hear hello, water and the state's name, written in its own script (`web/js/ext/languages/`).
 - [x] One word in every language in turn, with the word written over the map.
+- [x] The sounds play straight from Wikimedia Commons, the owner's choice of 2027-01-01: Commons refuses to send them to a cloud machine, even one
+      that names itself and its page, so no copy is kept on the site.
+- [ ] Keep copies on the site instead, as the issue asked: download the files named in voices.json on an ordinary computer.
 - [ ] Gujarati, Punjabi, Assamese, Nepali and Konkani lack hello and water: look again when somebody has recorded them.
 - [ ] A speaker's check of the words and their Latin spelling, language by language.
+
+---
+
+## Issue 18: India's history, era by era
+
+Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/18.
+
+- [x] The outlines: historical-basemaps is GPL-3.0 (https://github.com/aourednik/historical-basemaps), so 57 outlines of realms were drawn by hand
+      (`data/manual/eras/eras.json`). Soft edges and broken lines show that they are approximate, each says how well it is known, and the official boundary stays.
+- [x] A strip of sixteen eras along the foot of the map, each with its realms, capitals, a text in both languages and its sources (`#era=mauryas`).
+- [x] The heritage sites of each era light up and are listed: the dates come from Wikidata, and those of note without one were named by hand.
+- [ ] A historian's check of the outlines and the texts (checked against Wikipedia only).
+- [x] Cricket grounds as places with cards: 30 of the 31 in use (`web/js/ext/cricket/`, switch off at first). The new ground at Kotambi, Vadodara, waits for a
+      published position.
+
+---
+
+## Issue 19: Small touches
+
+Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/19, after EarthCiv (https://earthciv.org).
+
+- [x] Arrows on the city plates for the growth of 2001–11, two from a quarter upwards, with the years in the tip and on the card (`web/js/ext/growth/`).
+      They are on 430 of the 468 cities. The others would tell of new borders and not of growth: Kerala's urban agglomerations, which were drawn
+      anew for 2011, and cities that more than doubled. Four have no count of 2001 that fits. The counts are from City Population (CC BY 3.0); the
+      Census's own table (A-04) could not be downloaded.
+- [x] The year of every figure in the top bar.
+- [x] "Place of the day" on the welcome card and in Explore: a city, a peak or a monument with its fact, the same for everyone until midnight in India.
+
+---
+
+## Issue 36: How far is the nearest station, airport, port or hospital?
+
+Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/36, after https://jspinoza.github.io/mapa-servicios-chile/.
+
+- [x] Lenses and a section on each district's card: the nearest hospital, railway station, airport and seaport in a straight line (`pipeline/build/nearest.py`,
+      `nearest.json`, `web/js/nearest.js`, `#lens=near_airport`). Also in the printed brief, the Explorer and "Two measures".
+- [x] The stations on the map are only those with a Wikipedia article (4,256); the distance counts all 9,432 that Wikidata knows. The airports are the
+      124 with passenger flights at the end of 2026, not only the 85 busiest. Ports that are planned or still being built are left out, each with its page.
+- [x] Hospitals: 42,823 positions of OpenStreetMap (ODbL) and eight on the islands from official lists, from https://data.humdata.org/dataset/hotosm_ind_health_facilities, without animal,
+      eye, dental, skin and AYUSH hospitals and without the smaller health centres (`data/manual/services/make_hospitals.py`). Of 1,185 hospitals
+      in Wikidata, 92% have one within 5 km. The list is thin in Arunachal Pradesh, Bihar, Tripura and Ladakh, and the lens says so. The government's own
+      directory (https://www.data.gov.in/catalog/hospital-directory-national-health-portal) has positions too, but its file server refuses a
+      download from the cloud (403): with it, downloaded by hand, the gaps could be closed.
+- [ ] A Hindi reader's check of the new texts.
 
 ---
 
@@ -1765,6 +1853,8 @@ Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/29, after Radi
 
 - [x] Back closed the card of a peak with its 3D view, when the view was opened while the map was still flying there. The card now has its own
       entry first (`web/js/app/api.js`), with a test in `web/dev/smoke.js`. The same race made an older browser test fail at random.
+
+---
 
 ## Milestones at a glance
 

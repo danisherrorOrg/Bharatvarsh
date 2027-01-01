@@ -1,6 +1,6 @@
 // Reading a text aloud with the browser's own speech (the Web Speech API). Only voices that are on the device are used: others send the text to a
 // server (SpeechSynthesisVoice.localService, https://developer.mozilla.org/en-US/docs/Web/API/SpeechSynthesisVoice/localService), and Help says
-// that this site contacts one outside service only.
+// that this site contacts two outside services only.
 import { lang } from "../i18n/index.js";
 
 const synth = globalThis.speechSynthesis;

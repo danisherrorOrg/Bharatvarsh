@@ -469,7 +469,7 @@ export const NOTES_HI = {
   "lenses, show its weather and air now.": "।",
   "Your browser fetches these straight from": "आपका ब्राउज़र ये सीधे यहां से लाता है:",
   "an outside service that sees your IP address.": ", एक बाहरी सेवा जिसे आपका IP पता दिखता है।",
-  "It is the only outside service the site contacts.": "साइट केवल इसी बाहरी सेवा से जुड़ती है।",
+  "The only other outside service is Wikimedia Commons, for the sounds of Hear the languages, when you play one.": "इसके अलावा साइट केवल Wikimedia Commons से जुड़ती है, जब आप “भाषाएं सुनिए” की कोई आवाज़ चलाते हैं।",
   "They are model estimates, not station readings.": "ये मॉडल के अनुमान हैं, मौसम केंद्रों की माप नहीं।",
   "The card of a city or district also asks it for the rain of the next 7 days, a model's forecast.": "शहर या ज़िले का कार्ड उससे अगले 7 दिन की बारिश का मॉडल अनुमान भी मांगता है।",
   "Data by Open-Meteo.com and CAMS (CC BY 4.0).": "आंकड़े: Open-Meteo.com और CAMS (CC BY 4.0)।",
@@ -614,6 +614,18 @@ export const SOURCES_HI = {
   "Wildlife Institute of India, ENVIS Resource Partner on Wildlife & Protected Areas (MoEFCC and State Forest Departments)": "भारतीय वन्यजीव संस्थान, वन्यजीव और संरक्षित क्षेत्रों का ENVIS केंद्र (पर्यावरण मंत्रालय और राज्य वन विभाग)",
   "WII ENVIS, February 2025": "WII ENVIS, फ़रवरी 2025",
   "Every national park of India with its state, year and notified area. The area is the park's own, not the larger tiger reserve or sanctuary around it.": "भारत का हर राष्ट्रीय उद्यान, उसके राज्य, साल और अधिसूचित क्षेत्रफल के साथ। क्षेत्रफल उद्यान का अपना है, उसके आसपास के बड़े बाघ अभयारण्य या अभयारण्य का नहीं।",
+  // train_timetable
+  "Indian Railways data: stations, trains and schedules (August 2016)": "भारतीय रेल के आंकड़े: स्टेशन, ट्रेनें और समय-सारणी (अगस्त 2016)",
+  "DataMeet; gathered by Sanjay Bhangar and Sajjad Anwar": "DataMeet; संजय भांगर और सज्जाद अनवर ने जुटाए",
+  "Timetable of 2016 (DataMeet, 8 August 2016)": "2016 की समय-सारणी (DataMeet, 8 अगस्त 2016)",
+  "5,208 trains with the time at every station they stop at or pass, and the positions of some 8,700 stations. It is the timetable of 2016, not of today, and not from Indian Railways itself. It does not say on which days of the week a train runs. Mumbai's suburban trains are missing, and most of Kolkata's. Files are pinned to the commit e0c538a of 8 August 2016.": "5,208 ट्रेनें, हर उस स्टेशन के समय के साथ जहां वे रुकती या जिससे गुज़रती हैं, और क़रीब 8,700 स्टेशनों की जगहें। यह 2016 की समय-सारणी है, आज की नहीं, और सीधे भारतीय रेल से नहीं आई। यह नहीं बताती कि ट्रेन हफ़्ते के किन दिनों चलती है। मुंबई की लोकल ट्रेनें इसमें नहीं हैं, और कोलकाता की ज़्यादातर भी नहीं। फ़ाइलें 8 अगस्त 2016 के संस्करण e0c538a पर स्थिर हैं।",
+  "Trains through a day": "दिन भर की ट्रेनें",
+  // plate_model
+  "Merdith et al. 2021, v1.2.4": "Merdith et al. 2021, संस्करण 1.2.4",
+  "Plate model of the last billion years (Merdith et al. 2021)": "पिछले एक अरब साल का प्लेट मॉडल (Merdith et al. 2021)",
+  "EarthByte Group, University of Sydney": "EarthByte समूह, सिडनी विश्वविद्यालय",
+  "From Gondwana to the Himalaya": "गोंडवाना से हिमालय तक",
+  "How each piece of the continents has moved, and today's coastlines cut into those pieces, for the globe \"From Gondwana to the Himalaya\". The last 300 million years are used, every 5 million years, simplified. Cite: Merdith, A. S. et al. (2021), Extending full-plate tectonic models into deep time: Linking the Neoproterozoic and the Phanerozoic, Earth-Science Reviews 214, 103477, https://doi.org/10.1016/j.earscirev.2020.103477. Old positions are estimates: latitudes come from the magnetism of old rocks, longitudes are less certain, and real coastlines had other shapes.": "महाद्वीपों का हर टुकड़ा कैसे खिसका, और उन्हीं टुकड़ों में कटे आज के तट, \"गोंडवाना से हिमालय तक\" ग्लोब के लिए। पिछले 30 करोड़ साल लिए गए हैं, हर 50 लाख साल पर, सरल करके। हवाला: Merdith, A. S. et al. (2021), Extending full-plate tectonic models into deep time: Linking the Neoproterozoic and the Phanerozoic, Earth-Science Reviews 214, 103477, https://doi.org/10.1016/j.earscirev.2020.103477। पुरानी जगहें अनुमान हैं: अक्षांश पुरानी चट्टानों के चुंबकत्व से पता चलते हैं, देशांतर कम पक्के हैं, और असली तटों का आकार अलग था।",
   // country_outlines
   "Natural Earth 1:10m countries of the world (India point-of-view file)": "Natural Earth 1:10m दुनिया के देश (भारत-दृष्टि वाली फ़ाइल)",
   "Natural Earth v5.1.2 (1:10m India-view countries)": "Natural Earth v5.1.2 (1:10m भारत-दृष्टि के देश)",
@@ -727,6 +739,12 @@ export const SOURCES_HI = {
   "Railway stations of India with an Indian Railways station code (Wikidata)": "भारतीय रेल के स्टेशन कोड वाले भारत के रेलवे स्टेशन (विकिडेटा)",
   "Wikidata contributors": "विकिडेटा के योगदानकर्ता",
   "Every railway station that has an Indian Railways station code (NDLS, HWH, CSMT …), a position and an article in the English Wikipedia, inside India's official boundary; queried in December 2026. The map shows first the stations that the most Wikipedias (in any language) have an article on, as a stand-in for how important a station is: Indian Railways' own station categories (NSG-1 to NSG-6) are published only zone by zone, as PDFs.": "भारत की आधिकारिक सीमा के भीतर हर रेलवे स्टेशन जिसका भारतीय रेल का कोड (NDLS, HWH, CSMT …), स्थिति और अंग्रेज़ी विकिपीडिया में लेख है; दिसंबर 2026 में लिया गया। नक्शा पहले वे स्टेशन दिखाता है जिन पर सबसे ज़्यादा विकिपीडिया (किसी भी भाषा में) में लेख है, स्टेशन के महत्व के मोटे माप के रूप में: भारतीय रेल की अपनी श्रेणियां (NSG-1 से NSG-6) केवल ज़ोन के अनुसार PDF में छपती हैं।",
+  // city_growth
+  "People of Indian cities in the censuses of 2001 and 2011": "2001 और 2011 की जनगणनाओं में भारत के शहरों के लोग",
+  "Thomas Brinkhoff: City Population, from the Census of India": "थॉमस ब्रिंकहॉफ़: City Population, भारत की जनगणना से",
+  "The census counts of 2001 and 2011 of cities and urban agglomerations. Only cities whose count of 2011 is the same as in the Census's own table are used. No growth is shown where the two counts are of different areas: for the urban agglomerations of Kerala, which were drawn anew for 2011, and for cities that more than doubled.": "शहरों और नगर समूहों की 2001 और 2011 की जनगणना की गिनती। केवल वे शहर लिए गए हैं जिनकी 2011 की गिनती जनगणना की अपनी तालिका जैसी ही है। जहां दोनों गिनतियां अलग-अलग इलाक़ों की हैं वहां वृद्धि नहीं दिखाई जाती: केरल के नगर समूह, जिनकी सीमाएं 2011 के लिए नए सिरे से खींची गईं, और वे शहर जो दोगुने से ज़्यादा हुए।",
+  "Censuses of 2001 and 2011": "2001 और 2011 की जनगणनाएं",
+  "City plates: growth 2001-2011": "शहरों की पट्टियां: 2001–2011 की वृद्धि",
   // world_bank
   "World Development Indicators": "विश्व विकास संकेतक",
   "The World Bank": "विश्व बैंक",

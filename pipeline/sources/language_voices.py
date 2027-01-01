@@ -2,8 +2,8 @@
 language (https://lingualibre.org). The files are on Wikimedia Commons, each with its own licence, read here from Commons itself.
 
 data/manual/language_words/words.csv names one recording for each word (see data/manual/README.md for how they were chosen). fetch() asks
-Commons for the licence, the speaker and the MP3 that Commons makes of each recording, then downloads the MP3s. Commons allows few
-requests in a row; when it says "too many" (429) this waits as long as its Retry-After asks
+Commons for the licence, the speaker and the address of the MP3 that Commons makes of each recording. The page plays the MP3s from there:
+Commons refuses to send them to a cloud machine (429, "does not comply with our robot policy", January 2027). It allows few requests in a row; when it says "too many" (429) this waits as long as its Retry-After asks
 (https://www.mediawiki.org/wiki/API:Etiquette).
 """
 
@@ -28,8 +28,7 @@ BATCH = 20  # titles in one question: their addresses are long
 TRIES = 8
 # Commons asks a client for its name, a contact (an address or a page) and its library (https://phabricator.wikimedia.org/T400119).
 CONTACT = {"User-Agent": f"{USER_AGENT} (https://github.com/danisherrorOrg/Bharatvarsh) Python-urllib/{sys.version_info.major}.{sys.version_info.minor}"}
-PAUSE = 0.5  # seconds between two downloads
-FREE = re.compile(r"^(CC0|CC BY(-SA)? [1-4]\.\d|Public domain)", re.I)  # licences that let us keep a copy on the site
+FREE = re.compile(r"^(CC0|CC BY(-SA)? [1-4]\.\d|Public domain)", re.I)  # licences that let the site use it
 
 
 def plain(text: str) -> str:
@@ -60,7 +59,7 @@ class LanguageVoices(Source):
         homepage="https://lingualibre.org/",
         license="Each recording has its own: CC BY-SA 4.0, CC BY 4.0 or CC0. Speaker, licence and file page are in voices.json and on the page",
         description="Single words, such as hello, water and the name of a state, each spoken by a volunteer in their own language. The recordings "
-        "are used whole, as the MP3 files that Wikimedia Commons makes of them. Which languages and words have a recording depends on who "
+        "are played whole from Wikimedia Commons, as the MP3 files it makes of them. Which languages and words have a recording depends on who "
         "has given one, not on how many people speak a language. The spelling in Latin letters and the meanings are this project's.",
         used_for=["Hear the languages"],
     )
@@ -90,10 +89,6 @@ class LanguageVoices(Source):
             out |= {back.get(p["title"], p["title"]).removeprefix("File:"): p for p in q["pages"]}
         return out
 
-    @staticmethod
-    def mp3_path(row: dict) -> str:
-        return f"mp3/{row['language']}/{row['word'].replace(':', '_').lower()}.mp3"
-
     def fetch(self, force=False):
         copy_manual(self, "language_words", {WORDS: "https://lingualibre.org/"}, force, transcribed_from="a search of Lingua Libre's records")
         rows = self._rows()
@@ -105,20 +100,11 @@ class LanguageVoices(Source):
             ask = {"action": "query", "format": "json", "formatversion": 2, "prop": "videoinfo", "viprop": "url|derivatives|extmetadata",
                    "viextmetadatafilter": "Artist|LicenseShortName|LicenseUrl", "titles": "|".join(f"File:{r['file']}" for r in rows[k:k + BATCH])}
             self._patiently(f"{API}?{urllib.parse.urlencode(ask)}", f"info_{k // BATCH:02d}.json", force=force)
-        pages = self._pages()
-        manifest = self.raw_dir / "manifest.json"
-        for r in rows:
-            url, path = recording(pages[r["file"]])["mp3"], self.mp3_path(r)
-            have = json.loads(manifest.read_text(encoding="utf-8")).get(path, {}).get("url")
-            if have == url and (self.raw_dir / path).exists():
-                continue
-            self._patiently(url, path, force=True, expect_binary=True)
-            time.sleep(PAUSE)
 
     def process(self):
         pages, out = self._pages(), []
         for r in self._rows():
-            out.append({**{k: r[k] for k in ("language", "word", "text", "latin")}, **recording(pages[r["file"]]), "path": self.mp3_path(r)})
+            out.append({**{k: r[k] for k in ("language", "word", "text", "latin")}, **recording(pages[r["file"]])})
         # The Almanac cites the list and what Commons answered; the page of each recording is in voices.json.
-        return {"vintage": "Lingua Libre recordings, chosen in January 2027", 
+        return {"vintage": "Lingua Libre recordings, chosen in January 2027",
                 "_files": [WORDS, *sorted(f.name for f in self.raw_dir.glob("info_*.json"))], "words": out}
