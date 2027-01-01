@@ -1,5 +1,6 @@
 // "Explore": ways into the map beside looking around it. A menu in the top bar opens
 //   siteTour.js six steps that show how the site works         (no link)
+//   ../myIndia  the places you have been to, and sets to complete  #mine=1
 //   ../study    lessons by chapters, memory cards, questions  #study=physical.3
 //   stories.js  short guided tours, step by step              #story=ganga, ganga.2
 //   sail.js     a boat down a river, from city to city         #sail=Ganga
@@ -30,6 +31,7 @@ import * as picture from "../picture/index.js";
 import * as surprise from "./surprise.js";
 import * as study from "../study/index.js";
 import * as raindrop from "../raindrop/index.js";
+import * as myIndia from "../myIndia/index.js";
 
 const ITEMS = [
   { id: "tour", icon: "gate", name: pick("Show me around", "साइट की सैर"), text: pick("How this map works, in six short steps.", "यह नक्शा कैसे चलता है, छह छोटे क़दमों में।"), mod: siteTour },
@@ -37,6 +39,7 @@ const ITEMS = [
   { id: "stories", icon: "pedia", name: "Guided stories", text: pick("Trips and tales: the Ganga, the road to freedom, the monsoon.", "यात्राएं और कहानियां: गंगा, आज़ादी की राह, मानसून।"), mod: stories },
   { id: "sail", icon: "boat", name: pick("Sail down a river", "नाव से नदी की यात्रा"), text: pick("A boat follows the river and stops at the cities on its banks.", "नाव नदी के साथ चलती है और किनारे के शहरों पर रुकती है।"), mod: sail },
   { id: "rain", icon: "l-rain", name: pick("Follow a raindrop", "बारिश की बूंद के साथ"), text: pick("Press anywhere: a drop falls there and runs to the sea.", "कहीं भी दबाएं: वहां एक बूंद गिरती है और समुद्र तक जाती है।"), mod: raindrop },
+  { id: "mine", icon: "check", name: pick("My India", "मेरा भारत"), text: pick("Mark the places you have been, and watch the map fill.", "जहां आप जा चुके हैं वहां निशान लगाएं, और नक्शा भरते देखें।"), mod: myIndia },
   { id: "surprise", icon: "die", name: pick("Surprise me", "चौंकाइए"), text: pick("Jump to a district that stands out, and see why.", "किसी ख़ास ज़िले पर पहुंचिए और देखिए कि वह ख़ास क्यों है।"), mod: surprise },
   { id: "quiz", icon: "help", name: "Quiz: find the place", text: "Ten questions on states, cities, rivers, peaks and more.", mod: quiz },
   { id: "mystery", icon: "search", name: pick("Mystery district of the day", "आज का रहस्यमय ज़िला"), text: pick("One hidden district, six guesses, a clue after each miss.", "एक छिपा ज़िला, छह कोशिशें, हर चूक पर एक सुराग।"), mod: mystery },

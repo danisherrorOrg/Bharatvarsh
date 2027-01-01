@@ -143,6 +143,7 @@ export async function install(app) {
       });
       const drawn = app.cityMap?.button(city.id);
       if (drawn) cv.dock.querySelector(".cv-head")?.append(drawn);
+      app.emit("cityview", { city, head: cv.dock.querySelector(".cv-head") }); // ext/myIndia adds its button
       installSwipe(cv.dock);
     }
     if (cv.section) {
