@@ -124,6 +124,8 @@ the same way.
   - **Games** (`#game=menu`): battle cards of states, cities or districts against the computer, guess what a coloured map shows, guess a number with a
     slider, and put eight cities into the shortest round trip.
   - **Compare two places**: any two states, districts or cities, side by side.
+  - **Things that move** (`#moving=1`): a menu of what plays over time. Its own are the **trains through a day**: some 4,900 trains by the timetable of
+    2016, with a clock, three speeds and the way of each train (`#trains=08:30`, `#trains=12301`).
   - **Cyclones year by year**: the 148 cyclones of both seas since 1990 move over the map, at three speeds. Pull the slider to a year, or follow a
     well-known one such as Phailin or Amphan (`#cyclones=2020`).
   - **From Gondwana to the Himalaya**: a globe to turn, on which India leaves the South Pole's neighbourhood, crosses the ocean and meets Asia, in nine
@@ -327,7 +329,7 @@ since the published data was built.
 
 ## Data sources
 
-All are public and none needs an API key: 67 sources in all. The Almanac (open it from the top bar) lists the exact
+All are public and none needs an API key: 68 sources in all. The Almanac (open it from the top bar) lists the exact
 files, URLs, checksums and caveats.
 
 | Source | Publisher | Used for |
@@ -363,6 +365,7 @@ files, URLs, checksums and caveats.
 | Multidimensional Poverty Index 2023 | NITI Aayog | Poverty lens |
 | Local Government Directory (LGD) district codes | Ministry of Panchayati Raj, copy by India Data Portal | District codes in the CSV files |
 | District Flood Severity Index (1967–2023) | IIT Delhi, from IMD records | Flood lens |
+| Indian Railways timetable of 2016: stations, trains, schedules | DataMeet (CC0) | Trains through a day |
 | IBTrACS v04r01, North Indian Ocean | NOAA NCEI, from IMD best tracks | Cyclone lens, cyclones year by year |
 | Earthquake catalogue (ComCat), M5+ | U.S. Geological Survey | Earthquake lens |
 | Crop area, production and yield (APY), 2017-18 to 2022-23 | Directorate of Economics & Statistics, MoA&FW, via India Data Portal (ODC-By 1.0) | Crop lenses, biggest crops of each district |

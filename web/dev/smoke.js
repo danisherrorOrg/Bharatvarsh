@@ -313,6 +313,24 @@ const TESTS = {
     assert(!c.isOpen && p.app.state.showResources && !/cyclones=/.test(p.win.location.hash), "the map of before is not back");
     return p;
   },
+  async "things that move: the menu, the trains by the clock, one train alone, and the map comes back"() {
+    const p = await open("?lang=en", "#trains=08:30"), m = p.app.explore.moving, tr = m.trains;
+    await until("the trains of 08:30", () => tr.now && p.text(".trn .mv-clock") === "08:30" && /^2,\d{3} trains on the way$/.test(p.text(".trn .mv-sum")));
+    assert(/timetable of 2016, not where/.test(p.text(".trn")), "it does not say that it is the timetable");
+    p.$(".trn [data-play]").click();
+    await until("the clock to run", () => tr.now.minute > 511);
+    const find = p.$(".trn [data-find]");
+    find.value = "12301"; find.dispatchEvent(new p.win.Event("input", { bubbles: true }));
+    p.$('.trn [data-train="12301"]').click();
+    assert(tr.now.alone === "12301" && /Howrah/.test(p.text(".trn")) && /Kanpur/.test(p.text(".mv-halts")), `the card says: ${p.text(".trn")}`);
+    await until("its address", () => /trains=12301/.test(p.win.location.hash));
+    p.$(".trn [data-menu]").click();
+    assert(!tr.isOpen && p.app.state.showResources && p.win.document.querySelectorAll(".mv-thing").length === 4, "the menu, or the map of before, is not back");
+    p.$('[data-thing="cyclones"]').click();
+    assert(p.app.explore.cyclones.isOpen && !m.isOpen, "the menu does not give way to the cyclones");
+    p.app.explore.cyclones.close();
+    return p;
+  },
   async "from Gondwana to the Himalaya: over a lesson, step by step, on to the 3D view, and Back to the lesson"() {
     const p = await open("?lang=en", "#study=physical.2"), t = () => p.text(".gw-t");
     (await until("the button of the lesson", () => p.$(".study [data-drift]"))).click();
