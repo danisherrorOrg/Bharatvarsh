@@ -35,6 +35,7 @@ const LIST = {
   india_boundaries: ["All 36 states and territories and 735 districts of 2021", "सभी 36 राज्य और प्रदेश, और 2021 के 735 ज़िले", { kind: "out", en: "States have made new districts since 2021; they are not drawn yet.", hi: "2021 के बाद राज्यों ने नए ज़िले बनाए हैं; वे अभी नक्शे पर नहीं हैं।" }],
   country_outlines: ["The countries of the world, with India's official boundary", "दुनिया के देश, भारत की आधिकारिक सीमा के साथ", FIXED], plate_model: ["The whole Earth", "पूरी पृथ्वी", FIXED],
   world_bank: ["India as a whole, among the countries that have a figure", "पूरा भारत, उन देशों के बीच जिनके आंकड़े हैं", YEARLY], more_seaports: ["Four seaports", "चार बंदरगाह", LIVING],
+  night_lights: ["districts", "", { kind: "out", en: "The satellite takes new pictures every month; this map uses those of 2024.", hi: "उपग्रह हर महीने नई तस्वीरें लेता है; इस नक्शे में 2024 की हैं।" }],
   ghs_pop: ["districts", "", { ...CENSUS, en: "It is worked out from the census of 2011; the people counted for Census 2027 will replace it.", hi: "यह 2011 की जनगणना से निकाला गया है; जनगणना 2027 की गिनती इसकी जगह लेगी।" }],
   plfs_2025: ["All 36 states and territories", "सभी 36 राज्य और केंद्र शासित प्रदेश", YEARLY],
   city_growth: ["Cities whose area stayed the same between the two censuses", "वे शहर जिनका इलाक़ा दोनों जनगणनाओं में एक ही रहा", CENSUS],

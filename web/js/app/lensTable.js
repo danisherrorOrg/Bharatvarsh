@@ -58,6 +58,7 @@ export function indiaOf(lens, rows, { nation, districts, people = {}, owner = []
   // The people of 2001 follow from those of 2011 and the growth between them.
   if (lens.id === "decadal_growth") { const l = all.filter((x) => x.decadal_growth != null); return made(sum(l, (x) => x.population) / sum(l, (x) => x.population / (1 + x.decadal_growth)) - 1, pick("all the districts together", "सभी ज़िले मिलाकर")); }
   if (lens.states) return STATES.includes(lens.id) ? made(mean(rows, (r) => people[r.state] || 0), pick("mean of the states, by their people", "राज्यों का औसत, लोगों के हिसाब से")) : null;
+  if (lens.id === "night_lights") return made(mean(rows, (r) => d(r).land_km2 || 0), pick("mean of the districts, by their land", "ज़िलों का औसत, ज़मीन के हिसाब से"));
   if (HOMES.includes(lens.id)) return made(mean(rows, (r) => d(r).households || 0), pick("mean of the districts, by their homes", "ज़िलों का औसत, घरों के हिसाब से"));
   if (PEOPLE.includes(lens.id) || PLAIN.includes(lens.id)) return made(mean(rows, (r) => d(r).population || 0), pick("mean of the districts, by their people", "ज़िलों का औसत, लोगों के हिसाब से"));
   if (lens.id.startsWith("crop_")) return made(mean(rows, (r) => d(r).crops_area || 0), pick("mean of the districts, by their crop area", "ज़िलों का औसत, फ़सलों की ज़मीन के हिसाब से"));
