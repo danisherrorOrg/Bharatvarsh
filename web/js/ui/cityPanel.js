@@ -34,7 +34,7 @@ export function openCityPanel(city, ctx) {
     title: city.name,
     titleHtml: `${isCapital(city) ? `<span class="cap" title="National capital">★</span> ` : ""}${esc(city.name)}`,
     sub: `${esc(city.full || "")}${states ? `<div class="chips">${states}</div>` : ""}`,
-    headExtra: popLine(city, growth),
+    headExtra: popLine(city, growth) + (ctx.honours?.("city", city) || ""),
     sections: [
       { title: "People", html: people(city, n) + gdpRow(city) },
       ctx.near && { title: "Near this place", html: `<div data-near><p class="muted">Looking through the places on the map…</p></div>` },

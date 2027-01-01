@@ -59,7 +59,7 @@ export function openDistrictPanel(d, ctx) {
     title: d.name,
     sub: `<button type="button" class="chip" data-state title="Open ${esc(state.name)}">${esc(state.name)}</button>`,
     headExtra: `${known ? `<div class="cp-pop">${icon("pop", "👥", { size: 16 })} <b>${d.people_match === "estimate" ? "≈ " : ""}${int(d.population)}</b> people (2011)</div>` : ""}
-      ${lensRow(ctx.lens, ctx.lensValue)}${lensRow(ctx.lens2, ctx.lensValue2)}`,
+      ${known ? ctx.honours?.("district", ctx.k) || "" : ""}${lensRow(ctx.lens, ctx.lensValue)}${lensRow(ctx.lens2, ctx.lensValue2)}`,
     sections: known ? [
       ctx.standout?.out,
       section("Crops, rain and rivers", land),
@@ -177,7 +177,7 @@ export function openStatePanel(idx, ctx) {
     stripe: css(w.stateColor[idx] || [190, 190, 190]),
     title: name,
     sub: caps.length ? capitalLine(caps) : esc(geo.code || st.code || abbr),
-    headExtra: hasEcon ? popLine(st, growthSpan(st, n)) : "",
+    headExtra: hasEcon ? popLine(st, growthSpan(st, n)) + (ctx.honours?.("state", st) || "") : "",
     sections: [
       caps.length && { title: caps.length > 1 ? "Capitals" : "Capital", html: capitalRows(caps) },
       ctx.entries && { title: "Visit", html: `<div data-visit><p class="muted">Looking through the places on the map…</p></div>` },

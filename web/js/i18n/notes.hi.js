@@ -250,6 +250,7 @@ export const NOTES_HI = {
   // Almanac
   "About this map": "इस नक्शे के बारे में",
   "States & districts": "राज्य और ज़िले",
+  "Hard words": "कठिन शब्द",
   "Credits & licences": "श्रेय और लाइसेंस",
   "Sources": "स्रोत",
   "homepage": "मुखपृष्ठ",

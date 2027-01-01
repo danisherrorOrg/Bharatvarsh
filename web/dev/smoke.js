@@ -524,6 +524,38 @@ const TESTS = {
     assert(p.$("#legend").offsetHeight < 170, `the legend is ${p.$("#legend").offsetHeight} px high`);
     return p;
   },
+  async "the legend names India's figure and opens the lens as a table, which Back closes"() {
+    const p = await open("", "#lens=literacy");
+    await until("India in the legend", () => /India 73%/.test(p.text("#legend")) && /Aizawl/.test(p.text("#legend")) && p.$(".lg-avg"));
+    p.$(".lg-table").click();
+    await until("every district", () => p.win.document.querySelectorAll(".lt-panel tbody tr").length > 700);
+    const q = p.$(".lt-panel [data-q]");
+    q.value = "Kottayam";
+    q.dispatchEvent(new p.win.Event("input", { bubbles: true }));
+    assert(p.win.document.querySelectorAll(".lt-panel tbody tr").length === 1, "the search did not find one district");
+    await until("its address", () => /table=1/.test(p.win.location.hash));
+    p.$(".lt-panel tbody button").click();
+    await until("its card, with a title and a rank", () => /Rubber district/.test(p.text("#city-panel")) && /best rank/.test(p.text("#city-panel")));
+    return p;
+  },
+  async "left running, the map changes by itself and waits for a visitor"() {
+    const p = await open("", "#running=1");
+    await until("the first scene", () => /Rainfall/.test(p.text(".ki-say")) && p.app.state.lens?.id === "rainfall");
+    p.$(".ki-panel [data-do=next]").click();
+    await until("a district", () => /stands out/.test(p.text(".ki-say")) && p.app.state.highlight);
+    p.$("#map").dispatchEvent(new p.win.PointerEvent("pointerdown", { bubbles: true }));
+    await until("the pause", () => /Look around/.test(p.text(".ki-note")));
+    p.$(".ki-panel [data-do=stop]").click();
+    await until("the end", () => p.$(".ki-panel").hidden && !p.app.state.highlight && !/running/.test(p.win.location.hash));
+    return p;
+  },
+  async "the Explorer answers a ready-made question in words"() {
+    const p = await open("", "#advisor=explorer");
+    await until("the questions", () => p.$("[data-ask=school]"));
+    p.$("[data-ask=school]").click();
+    await until("the answer", () => /strong link/.test(p.text(".cn-answer")) && /not prove a cause/.test(p.text(".cn-rel")));
+    return p;
+  },
   async "the page opens in Hindi, on a phone"() {
     const p = await open("?lang=hi", "#lens=rainfall", 375);
     await until("the legend in Hindi", () => /वर्षा/.test(p.text("#legend")));
