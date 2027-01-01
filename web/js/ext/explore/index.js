@@ -14,6 +14,7 @@
 //   indiaWorld.js  India among all countries on ten measures   #world=all, world=gdp
 //   split.js    two lenses with a divider to drag             #lens=literacy&lens2=mpi_poor
 //   two.js      two lenses in one map, in nine colours         #two=literacy,sex_ratio
+//   suit.js     sliders for what matters, and the districts that match  #suit=summer3,rain-2
 //   cyclones.js every cyclone since 1990, year by year        #cyclones=1999
 //   animals.js  for children: where each animal has been seen   (no link; #animal=tiger shows one)
 //   printMap.js a white outline map, with names or blank      (no link)
@@ -36,6 +37,7 @@ import * as mystate from "./myState.js";
 import * as world from "./indiaWorld.js";
 import * as split from "./split.js";
 import * as two from "./two.js";
+import * as suit from "./suit.js";
 import * as cyclones from "./cyclones.js";
 import * as animals from "./animals.js";
 import * as printMap from "./printMap.js";
@@ -67,6 +69,7 @@ const ITEMS = [
   { id: "citymaps", icon: "map", name: pick("Illustrated city maps", "चित्रों वाले शहर के नक्शे"), text: pick("Every city on this map as a drawn picture, with its places and facts.", "इस नक्शे का हर शहर चित्र के रूप में, उसकी जगहों और तथ्यों के साथ।"), mod: { setup: (app) => ({ open: () => app.cityMap?.open(), close() {}, isOpen: false }) } }, // ext/cityMap: its address closes it
   { id: "split", icon: "layers", name: "Two lenses side by side", text: "Drag a line between, say, literacy and poverty.", mod: split },
   { id: "two", icon: "nine", name: pick("Two measures in one map", "एक नक्शे में दो आंकड़े"), text: pick("Say, where many can read and where few women live, in nine colours.", "जैसे कहां ज़्यादा लोग पढ़ सकते हैं और कहां महिलाएं कम हैं, नौ रंगों में।"), mod: two },
+  { id: "suit", icon: "sliders", name: pick("Where would suit you?", "आपके लिए कौन सी जगह?"), text: pick("Say what matters to you, and see the ten districts that match best.", "बताएं कि आपके लिए क्या ज़रूरी है, और दस सबसे मिलते ज़िले देखें।"), mod: suit },
   { id: "cyclones", icon: "cyclone", name: pick("Cyclones year by year", "साल-दर-साल चक्रवात"), text: pick("Watch the storms cross both seas since 1990, and follow the known ones.", "1990 से दोनों सागरों के तूफ़ान चलते देखें, और जाने-माने तूफ़ानों के साथ चलें।"), mod: cyclones },
   { id: "animals", icon: "l-forest", name: "Find the animals", text: "For children: press an animal, see where it has been seen.", mod: animals },
   { id: "print", icon: "print", name: "Map to print", text: "A white outline map of India or a state, with names or blank.", mod: printMap },

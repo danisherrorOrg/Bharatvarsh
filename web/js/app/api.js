@@ -75,6 +75,7 @@ export function notFound(asked, got) {
  *   get() → string | null   the key's current value (null = leave it out of the hash)
  *   set(value | null)       apply a value from the URL (on load, Back/Forward, a pasted link); null = absent.
  *   quiet: true             a change of it alone makes no history entry, like the camera (where a divider stands).
+ *   oneEntry: true          its coming and going makes one, a change of it none (sliders), so Back closes what it names.
  *   hold(); release(apply)  while held the address stays as it is, whatever changes on the map (the quiz: a map without names is not a view
  *                           to keep or to reload). release(true) puts the map back to the address, release(false) the address to the map.
  *   panels() after a panel without a key opened or closed (opts.panels() → [{isOpen, close()}]); mapFirst(keys) once, at the start.
@@ -108,7 +109,7 @@ export function createHashState(opts) {
     if (!tail) return base;
     return base ? `${base}&${tail}` : `#${tail}`;
   };
-  const sig = (core, ex) => `${core.lens || ""}|${core.city || ""}|${core.state || ""}|${core.district || ""}|${ex.filter(([k]) => !extras.get(k)?.quiet).map((e) => e.join("=")).join("&")}`;
+  const sig = (core, ex) => `${core.lens || ""}|${core.city || ""}|${core.state || ""}|${core.district || ""}|${ex.filter(([k]) => !extras.get(k)?.quiet).map((e) => (extras.get(e[0])?.oneEntry ? e[0] : e.join("="))).join("&")}`;
   const hashSig = (hash) => {
     const p = params(hash);
     const ex = [...extras.keys()].filter((k) => p.get(k)).map((k) => [k, p.get(k)]);
