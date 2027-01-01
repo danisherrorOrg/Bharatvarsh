@@ -94,7 +94,8 @@ the same way.
   - It also shows the workforce, resource sites, peer cities and the city's hexes on the map.
 - **Advisors.** Docked dashboards for Economy, Prosperity & Homes, Commerce, Energy & Resources, People, Knowledge, Culture and Land,
   each linked both ways with the map. The **Explorer** turns any column of states, cities or 736 districts into
-  a table and a scatter plot, and highlights your selection on the map.
+  a table and a scatter plot, and highlights your selection on the map. **Better than expected** lists the districts that do better than their
+  homes and towns explain, in reading, births, children's growth and cooking fuel, with the method and its limits (`#advisor=beyond`).
 - **Explore** (the compass in the top bar).
   - **Show me around**: six short steps on how the map works, each with something to try.
   - **Surprise me** jumps to a district that stands out. Every district's card says in one sentence what stands out about it, and lists up to four

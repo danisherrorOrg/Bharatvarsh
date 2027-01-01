@@ -78,7 +78,7 @@ const TESTS = {
   },
   async "every advisor opens with something in it"() {
     const p = await open();
-    for (const id of ["energy", "economy", "people", "prosperity", "knowledge", "land", "commerce", "culture", "explorer"]) {
+    for (const id of ["energy", "economy", "people", "prosperity", "knowledge", "land", "commerce", "culture", "beyond", "explorer"]) {
       p.app.setMode("advisor", { id });
       await until(`the ${id} advisor`, () => p.$(".cn-body")?.innerText.length > 200 && p.$(".cn-body svg, .cn-body canvas, .cn-body table"));
     }

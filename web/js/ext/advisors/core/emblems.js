@@ -28,6 +28,10 @@ const GLYPHS = {
     <path d="m24 20-3.5 5 2.3-.6 1.4 1.8 1.6-2.2z" fill="#dfe8ef"/>
     <path d="M10 42h42c-2 6-8 10-21 10S12 48 10 42z" fill="#b9c96a" stroke="#2a1d08" stroke-width="1.4"/>
     <path d="M16 45c5 1.5 25 1.5 32 0M19 48.5c5 1 21 1 26 0" stroke="#5b6b22" stroke-width="1" fill="none"/>`,
+  // a dot above the line it was expected on
+  beyond: `<path d="M15 48 49 30" stroke="#2a1d08" stroke-width="5" stroke-linecap="round"/><path d="M15 48 49 30" stroke="#fff4d2" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M30 38V27" stroke="#ffe08a" stroke-width="2" stroke-dasharray="2.5 2.5"/><circle cx="30" cy="20" r="6" fill="#ffe08a" stroke="#2a1d08" stroke-width="1.5"/>
+    <g fill="#fff4d2" stroke="#2a1d08" stroke-width="1"><circle cx="20" cy="43" r="2.8"/><circle cx="39" cy="37" r="2.8"/><circle cx="46" cy="30" r="2.8"/></g>`,
   // compass rose
   explorer: `<circle cx="32" cy="32" r="16" fill="none" stroke="#fff4d2" stroke-width="1.6" stroke-dasharray="2 3"/>
     <path d="M32 11 36 28 53 32 36 36 32 53 28 36 11 32 28 28z" fill="#fff4d2" stroke="#2a1d08" stroke-width="1.4" stroke-linejoin="round"/>
