@@ -70,7 +70,7 @@ the same way.
 - **Wonders.** 81 wonders, each chosen by a published rule: all 45 World Heritage Sites, the largest national parks and the top 20
   institutions of the NIRF ranking.
 - **Lenses.** Colour every district by literacy, poverty, density, growth, religion, health, household amenities, land cover,
-  floods, cyclones, earthquakes, the six physical divisions, main language, main crop, rainfall, the monsoon, heat and cold, how rain and temperature have changed since 1961–1990, how child health has changed since 2019–21 and more: 53 in all. The legend is a histogram you can brush, and it states the caveats.
+  floods, cyclones, earthquakes, the six physical divisions, main language, main crop, rainfall, the monsoon, heat and cold, how rain and temperature have changed since 1961–1990, how child health has changed since 2019–21, schooling, vaccination, household size, life expectancy, groundwater and more: 70 in all. The legend is a histogram you can brush, and it states the caveats.
 - **Mountains.** 391 named peaks and 102 passes (Khardung La, Nathu La, the ghats of the Western Ghats) with their heights, and
   the names of the ranges and plateaus written along them. Turn them on and off from the **Map** menu. Click a peak's triangle for
   its facts, and "See it in 3D" there for the ground within 18 km of it: a block you can turn and tilt, at true scale or with the heights stretched ×2 or ×3,
@@ -94,7 +94,8 @@ the same way.
   - It also shows the workforce, resource sites, peer cities and the city's hexes on the map.
 - **Advisors.** Docked dashboards for Economy, Prosperity & Homes, Commerce, Energy & Resources, People, Knowledge, Culture and Land,
   each linked both ways with the map. The **Explorer** turns any column of states, cities or 736 districts into
-  a table and a scatter plot, and highlights your selection on the map.
+  a table and a scatter plot, and highlights your selection on the map. **Better than expected** lists the districts that do better than their
+  homes and towns explain, in reading, births, children's growth and cooking fuel, with the method and its limits (`#advisor=beyond`).
 - **Explore** (the compass in the top bar).
   - **Show me around**: six short steps on how the map works, each with something to try.
   - **Surprise me** jumps to a district that stands out. Every district's card says in one sentence what stands out about it, and lists up to four
@@ -113,6 +114,8 @@ the same way.
   - Ten **guided stories**: four trips, the Ganga, the monsoon, the peaks, school and poverty, the road to freedom, and temples
     carved out of rock. The way is drawn on the map with numbered stops; a story can play by itself and be read aloud by a voice of
     the device (English or Hindi, where it has one), and ends with a question. The statistics in them are worked out from the map's data.
+  - **Great lives** (`#story=lives`): nineteen people, from the Buddha to Kalam, followed across the map stop by stop with a slider through the years.
+    Every stop has its date and a source, and uncertain dates say so.
   - **Quizzes**: find or name ten places on a map with its names hidden, compare two, guess the animal, or practise what you got wrong.
   - **My India**: press "I have been here" on any card. The map colours your states, counts your cities and fills sets such as the
     twelve Jyotirlingas and the World Heritage Sites, and makes a picture to share. The marks stay in your browser.
@@ -125,6 +128,8 @@ the same way.
     2016, with a clock, three speeds and the way of each train (`#trains=08:30`, `#trains=12301`).
   - **Cyclones year by year**: the 148 cyclones of both seas since 1990 move over the map, at three speeds. Pull the slider to a year, or follow a
     well-known one such as Phailin or Amphan (`#cyclones=2020`).
+  - **From Gondwana to the Himalaya**: a globe to turn, on which India leaves the South Pole's neighbourhood, crosses the ocean and meets Asia, in nine
+    steps that explain the coal, the Deccan and the earthquakes (`#drift=66`, an age in million years). Also in Study. Positions are estimates.
   - **True size**: lay a state over another state, India or any of 173 countries, both at one scale, then drag and turn it, and send the
     picture. Rajasthan is about as large as Germany (`#size=RJ-DEU`).
   - **Two lenses side by side**, with a line to drag between them.
@@ -324,13 +329,14 @@ since the published data was built.
 
 ## Data sources
 
-All are public and none needs an API key: 58 sources in all. The Almanac (open it from the top bar) lists the exact
+All are public and none needs an API key: 64 sources in all. The Almanac (open it from the top bar) lists the exact
 files, URLs, checksums and caveats.
 
 | Source | Publisher | Used for |
 |---|---|---|
 | States/UTs and districts (ADM1, ADM2) | geoBoundaries, from DataMeet India and Pathways Data | Land vs. water, state borders, district lookup |
 | Countries (India point-of-view file), lakes, rivers | Natural Earth | Neighbouring countries, lakes, rivers |
+| Plate model of the last billion years (Merdith et al. 2021) | EarthByte Group, University of Sydney (CC BY 3.0) | From Gondwana to the Himalaya |
 | Countries of the world, 1:10m (India point-of-view file) | Natural Earth | True size: countries to compare with |
 | World Development Indicators | World Bank (CC BY 4.0) | India among the countries of the world |
 | HydroLAKES v1.0 | HydroSHEDS (CC BY 4.0) | Every lake, tank and reservoir of 10 hectares or more |
@@ -352,7 +358,9 @@ files, URLs, checksums and caveats.
 | Population Projections 2011–2036 | National Commission on Population, MoHFW | Population 2026 (≈), growth since 2011 |
 | Handbook of Statistics on Indian States 2025-26 | Reserve Bank of India, from MoSPI | Gold yield (GSDP 2024-25; 2023-24 for Ladakh and Nagaland), income per person |
 | NFHS-5 (2019–21) district fact sheets | IIPS for the Ministry of Health and Family Welfare | Health lenses |
-| NFHS-6 (2023–24, provisional) fact sheets | IIPS; district sheets as CSV by [Nabin Kumar Patra](https://github.com/nabinpatra007/nfhs6-district-data-india) | Stunting, births in hospital and their change since 2019–21 |
+| NFHS-6 (2023–24, provisional) fact sheets | IIPS; district sheets as CSV by [Nabin Kumar Patra](https://github.com/nabinpatra007/nfhs6-district-data-india) | Stunting, births in hospital and their change since 2019–21; age, schooling, internet, insurance, vaccination, women in paid work |
+| Census 2011 houselisting abstract, copied by [pigshell/india-census-2011](https://github.com/pigshell/india-census-2011) | Registrar General of India | One-room homes, rented homes, internet at home |
+| Handbook of Statistics on Indian States, tables 4, 7, 54, 56 and 107 | Reserve Bank of India, from SRS, the Ministry of Agriculture and CGWB | Infant deaths, life expectancy, irrigated farmland, groundwater |
 | NFHS-5 (2019–21) state fact sheets | IIPS; CSV by [Pratap Vardhan and Bhanu K](https://github.com/pratapvardhan/NFHS-5) | Health figures of the states |
 | Multidimensional Poverty Index 2023 | NITI Aayog | Poverty lens |
 | Local Government Directory (LGD) district codes | Ministry of Panchayati Raj, copy by India Data Portal | District codes in the CSV files |

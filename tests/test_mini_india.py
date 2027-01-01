@@ -67,7 +67,7 @@ class MiniIndiaTest(unittest.TestCase):
 
     def test_every_web_file_is_built_and_check_passes(self):
         self.assertEqual(sorted(f"{n}.json" for n in self.doc), check.web_outputs({}))
-        checks = [(n, fn) for n, fn in check.builder_checks() if n not in ("world", "outlines", "relief", "true_size")]  # the boundary and the Himalaya need all of India
+        checks = [(n, fn) for n, fn in check.builder_checks() if n not in ("world", "outlines", "relief", "true_size", "gondwana")]  # the boundary and the Himalaya need all of India
         rep = check.run(self.web, self.interim, quiet=True, builder_checks_=checks, india=None)
         self.assertEqual([m for lv, m in rep.lines if lv == "FAIL"], [])
         # Three things are odd on purpose: no Delhi, and no survey, MPI or crop row for Visakhapatnam (over half of this India's land).
@@ -289,6 +289,16 @@ class MiniIndiaTest(unittest.TestCase):
         self.assertEqual(doc["states"]["TS"]["institutional_births_change"], 0)  # measured, and the same
         self.assertEqual(doc["nation"]["stunting_change"], -0.062)
         self.assertIsNone(doc["lenses"][0]["values"][self.cell(82.4, 17.6)])
+
+    def test_more_lenses_have_their_own_file(self):
+        doc = self.doc["more_lenses"]
+        row = {r[0]: dict(zip(doc["columns"], x)) for r, x in zip(self.doc["counties"]["rows"], doc["rows"])}
+        self.assertEqual((row[mini.BHADRADRI]["women_school10"], row[mini.BHADRADRI]["vaccinated"]), (0.4, None))  # too few children asked
+        self.assertEqual((row[mini.BHADRADRI]["anaemia_women"], row[mini.VIZAG]["anaemia_women"]), (0.6, None))
+        self.assertEqual({r["rented"] for r in row.values()}, {0.1})
+        lens = {x["id"]: x for x in doc["lenses"]}
+        self.assertEqual(len(lens["rented"]["land"]), sum(o >= 0 for o in self.owner))
+        self.assertEqual(lens["women_paid"]["states"], {"AP": None, "TS": 0.532})
 
     def test_people_of_cities(self):
         c = self.cities["Khammam"]

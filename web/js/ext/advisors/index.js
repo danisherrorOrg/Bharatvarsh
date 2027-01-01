@@ -23,6 +23,7 @@ export const ADVISORS = [
   { id: "land", name: "Land", role: "Surveyor General", color: "#6e9a3c", dark: "#18280a", blurb: "Forest, farmland, desert and city: what covers the country.", load: () => import("./views/land.js") },
   { id: "commerce", name: "Commerce", role: "Master of Trade", color: "#2fa4b8", dark: "#062630", blurb: "The major ports and the busiest airports, and the road and rail network.", load: () => import("./views/commerce.js") },
   { id: "culture", name: "Culture", role: "Keeper of Wonders", color: "#c25b9a", dark: "#2e0c22", blurb: "World Heritage Sites, national parks, top institutions and religion.", load: () => import("./views/culture.js") },
+  { id: "beyond", name: "Better than expected", role: "Asker of Questions", color: "#3f7fb5", dark: "#0a2036", blurb: "Districts that do better than their homes and towns explain: reading, births, children, cooking.", load: () => import("./views/beyond.js") },
   { id: "explorer", name: "Explorer", role: "Cartographer", color: "#9a7bc9", dark: "#1e1236", blurb: "Slice and dice every number: any level, any columns, any chart.", load: () => import("./views/explorer.js") },
 ];
 const byId = new Map(ADVISORS.map((a) => [a.id, a]));
@@ -31,7 +32,7 @@ const COUNCIL = (() => {
   const g = [
     { label: "Wealth and work", ids: ["economy", "prosperity", "commerce", "energy"] },
     { label: "People and land", ids: ["people", "knowledge", "culture", "land"] },
-    { label: "Your own questions", ids: ["explorer"] },
+    { label: "Your own questions", ids: ["beyond", "explorer"] },
   ];
   const listed = new Set(g.flatMap((x) => x.ids));
   g[g.length - 1].ids.push(...ADVISORS.filter((a) => !listed.has(a.id)).map((a) => a.id));
@@ -187,7 +188,7 @@ export function install(app) {
     const a = { adv, api: null, cleanup: [], bubbles: [], token: my };
     active = a;
     const ctx = {
-      app, data, el: body, link, tip, params: { ...(adv.id === "explorer" && setup ? { setup } : adv.id === "energy" && sites ? { setup: sites } : {}), ...params }, advisor: adv,
+      app, data, el: body, link, tip, params: { ...(adv.id === "explorer" && setup ? { setup } : adv.id === "energy" && sites ? { setup: sites } : adv.id === "beyond" && expected ? { setup: expected } : {}), ...params }, advisor: adv,
       on(name, fn) { const off = app.on(name, fn); a.cleanup.push(off); return off; },
       bubbles(id, opts = {}) {
         const b = createBubbles(app, `cn-${adv.id}-${id}`, opts);
@@ -229,6 +230,7 @@ export function install(app) {
     }
     loading?.remove();
     if (adv.id === "energy") { sites = null; app.hash.update(); }
+    if (adv.id === "beyond") { expected = null; app.hash.update(); }
     if (adv.id === "explorer") { setup = null; app.hash.update(); }
     // The view may have been switched away while it awaited its files: undo what it registered.
     if (active !== a) {
@@ -360,6 +362,14 @@ export function install(app) {
     get: () => (current === "energy" && app.mode === "advisor" ? (active?.api?.setup?.() ?? sites) || null : null),
     set(v) {
       if (current === "energy" && active?.api?.applySetup) active.api.applySetup(v || ""); else sites = v;
+    },
+  });
+  // Which of the four lists of "Better than expected" is open.
+  let expected = null;
+  app.hash.register("expected", {
+    get: () => (current === "beyond" && app.mode === "advisor" ? (active?.api?.setup?.() ?? expected) || null : null),
+    set(v) {
+      if (current === "beyond" && active?.api?.applySetup) active.api.applySetup(v || ""); else expected = v;
     },
   });
   /** For "Cite this view": what the open advisor shows, and its sources; null when none is open. */
