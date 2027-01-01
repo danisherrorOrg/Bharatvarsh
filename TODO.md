@@ -1569,6 +1569,18 @@ Asked for 2027-01-01, https://github.com/danisherrorOrg/Bharatvarsh/issues/35 (`
 
 ---
 
+## Issue 31: A mystery district every day
+
+- [x] One hidden district a day, the same for everyone until midnight in India; none comes twice in about 590 days (`explore/mystery.js`, rules and clues in
+      `mysteryModel.js`, address `#mystery=today`). In Explore, in the quiz's menu beside "Today's ten" and in the search box.
+- [x] Six guesses, typed or pressed on the map. A miss is coloured by its distance and shows km, an arrow and "closer", and opens a clue: where it lies, its
+      land, its people, what is there, and last its state and first letter.
+- [x] At the end its card opens (on a phone by a button), and the squares can be shared without giving the answer away. The day counts for the quiz's days in a
+      row; a district that was not found is among the mistakes to practise.
+- [ ] A Hindi reader's check of the new texts.
+
+---
+
 ## Issue 23: What stands out about a district
 
 Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/23, after Samvev, a map of Scandinavia.
