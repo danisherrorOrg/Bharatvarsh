@@ -17,6 +17,7 @@ import zipfile
 from pathlib import Path
 
 from .core.paths import ROOT, WEB
+from .pages import write as write_pages
 from .site_headers import text, vercel_json
 
 NAME = "bharatvarsh"
@@ -101,6 +102,7 @@ def cmd_package() -> None:
     n_site += 1
     index = SITE / "index.html"
     index.write_text(_index(index.read_text(encoding="utf-8"), folder), encoding="utf-8")
+    n_pages = write_pages(SITE)  # a plain page for each state, district and city, from web/data (pipeline/pages)
     (SITE / "vercel.json").write_text(text(vercel_json(folder)), encoding="utf-8")
     # `vercel link` writes a login token into .env.local here: the deploy must leave it out (https://vercel.com/docs/deployments/vercel-ignore).
     (SITE / ".vercelignore").write_text(".env*\n.vercel\n", encoding="utf-8")
@@ -111,4 +113,4 @@ def cmd_package() -> None:
     (DIST / f"{NAME}-site.zip").unlink(missing_ok=True)  # older layout
 
     mb = lambda b: f"{b / 1e6:.1f} MB"
-    print(f"{bundle.name}  ({mb(site_size)})  ← upload this: it unzips to {NAME}/ ({n_site} site files)")
+    print(f"{bundle.name}  ({mb(site_size)})  ← upload this: it unzips to {NAME}/ ({n_site} site files and {n_pages} of the plain pages)")

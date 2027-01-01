@@ -1,7 +1,7 @@
 // Keyboard & mouse cheat-sheet.
 import { icon } from "../ui/icon.js";
 import { bigTextButton } from "../ui/bigText.js";
-import { pick } from "../i18n/index.js";
+import { lang, pick } from "../i18n/index.js";
 
 const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || "");
 const MOD = isMac ? "⌘" : "Ctrl";
@@ -52,6 +52,7 @@ export function initHelp() {
     <p class="help-foot"><button type="button" class="btn st-main" data-tour>${pick("Show me around", "साइट की सैर")}</button> <button type="button" class="btn" data-welcome>Show the welcome card</button></p>
     <p class="help-foot">Every number traces back to public data: open the <b>Almanac</b> for sources.
       The link in the address bar always reopens this exact view.
+      ${pick("No map needed?", "नक्शे के बिना?")} <a href="places/${lang() === "hi" ? "hi/" : ""}index.html">${pick("Plain pages of every state, district and city", "हर राज्य, ज़िले और शहर के सादे पन्ने")}</a>.
       Source code: <a href="https://github.com/danisherrorOrg/Bharatvarsh" target="_blank" rel="noopener">github.com/danisherrorOrg/Bharatvarsh</a> (MIT; run it with uv, see its README).
       Something wrong? <a href="https://github.com/danisherrorOrg/Bharatvarsh/issues" target="_blank" rel="noopener">Report a problem</a>.
       Data licences: <a href="DATA-LICENCES.txt" target="_blank" rel="noopener">DATA-LICENCES.txt</a>.</p>

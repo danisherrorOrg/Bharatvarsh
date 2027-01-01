@@ -25,6 +25,7 @@ from __future__ import annotations
 import argparse
 import functools
 import http.server
+import io
 import subprocess
 import sys
 import time
@@ -157,9 +158,32 @@ def cmd_list():
         print(f"  {name:20} needs {', '.join(mod.REQUIRES) or '-'}{tag}")
 
 
+@functools.lru_cache(maxsize=1)
+def plain_pages():
+    from .pages import Site
+
+    return Site()
+
+
 class PreviewHandler(http.server.SimpleHTTPRequestHandler):
     """Serves web/ and makes browsers ask again for every file (304 if unchanged). Without this header they may
     reuse old copies for hours, and an edited page then runs with a mix of old and new modules."""
+
+    def send_head(self):
+        """The plain pages (places/…, sitemap.xml) are no files of web/: one is made when it is asked for."""
+        path = self.path.split("?")[0].split("#")[0].lstrip("/")
+        if not path.startswith("places/") and path not in ("sitemap.xml", "robots.txt"):
+            return super().send_head()
+        text = plain_pages().page(path + "index.html" if path.endswith("/") else path)
+        if text is None:
+            self.send_error(404)
+            return None
+        body = text.encode("utf-8")
+        self.send_response(200)
+        self.send_header("Content-Type", self.guess_type(path) if not path.endswith("/") else "text/html")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        return io.BytesIO(body)
 
     def end_headers(self):
         self.send_header("Cache-Control", "no-cache")

@@ -1885,6 +1885,20 @@ Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/43, which name
 
 ---
 
+## Issue 38: A plain page for every place
+
+Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/38, after the atlas pages beside the map of Poland (https://softonsofa.com/pol-civ/atlas/).
+
+- [x] A page for each of 36 states and union territories, 734 districts and 468 cities, and a list of them all, in English and Hindi (`pipeline/pages/`).
+      Each figure has its year and a numbered link to its source, and where there is one the state's and India's figure and the rank.
+- [x] Two small maps on each, drawn from `outlines.json`, so with India's official boundary. No script and one shared map file: about 7 KB to load, and 9 KB once for India.
+- [x] Made when the site is packaged, from web/data as it then is: they are not in the repository, and a corrected figure is corrected there too.
+- [x] Links both ways: from a page to the place on the big map, and from each card, the help and the first links of the map to the pages. `sitemap.xml` for search engines.
+- [ ] Tell Google Search Console and Bing of the sitemap: needs the owner's account.
+- [ ] A Hindi reader's check, above all of the names of 65 small languages written here by sound (`pipeline/pages/words.py`).
+
+---
+
 ## Checks across the issues
 
 - [x] The table of a lens and the Explorer's table both used `table=` in the address, so a link to one of them could be lost. The lens's is `list=1` now, and
