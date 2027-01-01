@@ -114,6 +114,8 @@ the same way.
   - Ten **guided stories**: four trips, the Ganga, the monsoon, the peaks, school and poverty, the road to freedom, and temples
     carved out of rock. The way is drawn on the map with numbered stops; a story can play by itself and be read aloud by a voice of
     the device (English or Hindi, where it has one), and ends with a question. The statistics in them are worked out from the map's data.
+  - **Great lives** (`#story=lives`): nineteen people, from the Buddha to Kalam, followed across the map stop by stop with a slider through the years.
+    Every stop has its date and a source, and uncertain dates say so.
   - **Quizzes**: find or name ten places on a map with its names hidden, compare two, guess the animal, or practise what you got wrong.
   - **My India**: press "I have been here" on any card. The map colours your states, counts your cities and fills sets such as the
     twelve Jyotirlingas and the World Heritage Sites, and makes a picture to share. The marks stay in your browser.

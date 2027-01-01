@@ -1709,6 +1709,19 @@ Lenses of categories (religion, language, main crop) and the live weather cannot
 
 ---
 
+## Issue 39: Great lives as journeys
+
+Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/39, after the Jiangshan Atlas (https://www.chinamap.app/). In Explore, in Guided
+stories and in the search box; addresses `#story=lives` and `#story=life-gandhi.3`. The texts are in `explore/livesEarly.js`, `livesRebels.js` and
+`livesModern.js`, their shape in `livesData.js`, the slider and the traveller in `lives.js`; `stories.js` plays them.
+
+- [x] Nineteen lives in 138 stops, English and Hindi: the ten of the issue, and Akbar, Shivaji, Savitribai Phule, Tagore, Birsa Munda, Naidu, Ramanujan, Bhagat Singh and Kalam.
+- [x] A date and a source on every stop (pages of the English Wikipedia, read for it on 2027-01-01). Uncertain dates say "about", and a note says why.
+- [x] A slider through the years; a traveller walks from stop to stop, and goes by boat to what lies beyond the map.
+- [ ] A Hindi reader's check of the new texts, and a historian's look at the disputed dates.
+
+---
+
 ## Issue 22: Places doing better than expected
 
 Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/22, after the "Strengths" of https://0xanto.github.io/india-civ/.
