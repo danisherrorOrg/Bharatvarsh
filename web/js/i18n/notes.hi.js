@@ -615,6 +615,7 @@ export const SOURCES_HI = {
   "WII ENVIS, February 2025": "WII ENVIS, फ़रवरी 2025",
   "Every national park of India with its state, year and notified area. The area is the park's own, not the larger tiger reserve or sanctuary around it.": "भारत का हर राष्ट्रीय उद्यान, उसके राज्य, साल और अधिसूचित क्षेत्रफल के साथ। क्षेत्रफल उद्यान का अपना है, उसके आसपास के बड़े बाघ अभयारण्य या अभयारण्य का नहीं।",
   // plate_model
+  "Merdith et al. 2021, v1.2.4": "Merdith et al. 2021, संस्करण 1.2.4",
   "Plate model of the last billion years (Merdith et al. 2021)": "पिछले एक अरब साल का प्लेट मॉडल (Merdith et al. 2021)",
   "EarthByte Group, University of Sydney": "EarthByte समूह, सिडनी विश्वविद्यालय",
   "From Gondwana to the Himalaya": "गोंडवाना से हिमालय तक",
