@@ -16,6 +16,14 @@ and the second block is Saraikela-Kharsawan (`DISTRICT` "Saraikela-kharsawan_24"
 Jammu & Kashmir (all zeros) is dropped, and "Chhattisgarh " (trailing space) is Chhattisgarh. `DT_CEN_CD` is a serial
 within the state, not the Census district code, so districts are matched to the map by name
 (pipeline/build/health.py).
+
+Eight district sheets carry a neighbour's name (TRUE_NAME). The NFHS-6 sheets print the same NFHS-5
+figures under other names, and those are right. IIPS's later reports on NFHS-5 have them too, district by district:
+* Delhi (https://dhsprogram.com/pubs/pdf/FR374/FR374_Delhi.pdf, table 53): births in a health facility in North 89.7%, North East 89.2%, North West
+  94.0%, South 82.0%, South East 96.1% and South West 92.5%.
+* Uttar Pradesh (https://dhsprogram.com/pubs/pdf/FR374/FR374_UTTARPRADESH.pdf, the table of children's nutrition by district): stunting in Mahoba 42.3%
+  and in Mahrajganj 40.5%.
+Read on 2027-01-01.
 """
 
 from __future__ import annotations
@@ -59,6 +67,14 @@ STATES = {
 }
 
 
+# (NFHS state, name on the sheet) → the district it describes; see the top of this file.
+TRUE_NAME = {
+    ("NCT of Delhi", "North West"): "North", ("NCT of Delhi", "North"): "North East", ("NCT of Delhi", "North East"): "North West",
+    ("NCT of Delhi", "South West"): "South", ("NCT of Delhi", "South"): "South East", ("NCT of Delhi", "South East"): "South West",
+    ("Uttar Pradesh", "Mahoba"): "Mahrajganj", ("Uttar Pradesh", "Mahrajganj"): "Mahoba",
+}
+
+
 def _num(v: str) -> float | None:
     v = re.sub(r"[()*,\s]", "", v or "")
     try:
@@ -80,7 +96,8 @@ class NFHS5Districts(Source):
         "June 2019 to April 2021: children under 5 who are stunted (height for age), births in a health facility, "
         "households cooking with clean fuel (electricity, LPG/natural gas, biogas), and people in households using "
         "an improved sanitation facility. Survey estimates from a sample of about 1,500-1,800 households per "
-        "district, so each carries sampling error; the fact sheets mark values based on few cases.",
+        "district, so each carries sampling error; the fact sheets mark values based on few cases. "
+        "Eight sheets (six of Delhi, Mahoba and Mahrajganj) carry a neighbour's name; here their figures are under the right one.",
         used_for=["Health lenses", "District health figures"],
     )
 
@@ -101,6 +118,7 @@ class NFHS5Districts(Source):
             name = " ".join(r["District"].split())
             if state == "Jharkhand" and r["DISTRICT"].lower().startswith("saraikela"):
                 name = "Saraikela-Kharsawan"
+            name = TRUE_NAME.get((state, name), name)
             if name == "Data Not Available":
                 continue
             if state not in STATES:

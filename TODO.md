@@ -1657,8 +1657,8 @@ Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/17. Every figu
       (`pipeline/build/survey6.py`, `web/data/nfhs6.json`, `web/js/survey6.js`). Manipur was not surveyed and is empty.
 - [ ] Clean cooking fuel and improved sanitation stay at NFHS-5: the NFHS-6 fact sheets do not print them. Look again when the full report is out.
 - [ ] Puducherry district: read its sheet by hand (https://www.nfhsiips.in/nfhsuser/publication.php, guest login).
-- [ ] Delhi (six districts), Mahoba and Mahrajganj: their NFHS-5 figures stand under a neighbour's name in either the older or the newer sheets. Find out which; our
-      clean fuel and sanitation figures there may be swapped.
+- [x] Delhi (six districts), Mahoba and Mahrajganj: their NFHS-5 sheets carry a neighbour's name, and the newer sheets are right (the evidence is at the top of
+      `pipeline/sources/nfhs5.py`). Stunting, births, clean fuel, sanitation and anaemia of NFHS-5 are under the right names now.
 - [x] 2025 population by district and hex from GHS-POP, read from its copy on AWS (https://registry.opendata.aws/ghs-pop/), because the JRC's own server was
       unavailable. A modelled estimate: most states are within 8% of the official projection, but Keralam is 27% above it, and small districts can be far off.
 - [x] Work figures by state from PLFS 2025 (`pipeline/build/newer.py`, `web/data/newer.json`, `web/js/newer.js`).

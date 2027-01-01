@@ -46,6 +46,21 @@ class BuiltFile(unittest.TestCase):
         kalimpong = self.rows["WB", "Kalimpong"]  # its borders are new, so there is no older figure to compare with
         self.assertEqual((kalimpong["stunting"], kalimpong["stunting_change"], kalimpong["nfhs6_match"]), (0.148, None, "district"))
 
+    def test_both_surveys_have_the_same_older_figure_for_a_district(self):
+        """The NFHS-6 sheet prints the NFHS-5 figure again: eight NFHS-5 sheets had a neighbour's name (TRUE_NAME in sources/nfhs5.py)."""
+        old = json.loads((WEB / "data" / "counties.json").read_text())
+        new = json.loads((WEB / "data" / "nfhs6.json").read_text())
+        seen = 0
+        for a, b in zip(old["rows"], new["rows"]):
+            a, b = dict(zip(old["columns"], a)), dict(zip(new["columns"], b))
+            if a["nfhs_match"] != "district" or b["nfhs6_match"] != "district":
+                continue
+            for key in ("stunting", "institutional_births"):
+                if b[f"{key}_change"] is not None:
+                    seen += 1
+                    self.assertAlmostEqual(a[key], b[key] - b[f"{key}_change"], delta=2e-4, msg=f"{a['name']}, {a['state']}: {key}")
+        self.assertGreater(seen, 1300)
+
     def test_the_three_districts_told_by_their_older_figures(self):
         self.assertEqual([self.rows["DH", n]["stunting"] for n in ("Dadra & Nagar Haveli", "Daman", "Diu")], [0.397, 0.317, 0.252])
 
