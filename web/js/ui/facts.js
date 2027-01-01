@@ -104,6 +104,7 @@ export const borderNote = (abbr) => (abbr === "TS" || abbr === "AP" ? pick("The 
  *  (for a category, the commonest). → {value, own, hexes} or null */
 export function lensInDistrict(lens, row, cells, column) {
   if (!lens) return null;
+  if (lens.states && row) return lens.states[row.state] == null ? null : { value: lens.states[row.state], own: false, hexes: 0 }; // one figure for the whole state
   if (column && row && row[column] != null && lens.format !== "category") return { value: row[column], own: true, hexes: 0 };
   const vals = cells.map((c) => lens.values[c]).filter((v) => v != null);
   if (!vals.length) return null;

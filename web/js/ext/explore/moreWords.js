@@ -1,0 +1,20 @@
+// The lenses of data/more_lenses.json in "Two measures in one map", as twoWords.js has the others: [high, low] in English, then in Hindi.
+export const MORE_WORDS = {
+  age_under15: [["more children", "fewer children"], ["बच्चे ज़्यादा", "बच्चे कम"]],
+  age_over60: [["more older people", "fewer older people"], ["बुज़ुर्ग ज़्यादा", "बुज़ुर्ग कम"]],
+  household_size: [["larger households", "smaller households"], ["परिवार बड़े", "परिवार छोटे"]],
+  women_school10: [["more women with 10 years of school", "fewer women with 10 years of school"], ["10 साल पढ़ी महिलाएं ज़्यादा", "10 साल पढ़ी महिलाएं कम"]],
+  women_internet: [["more women have used the internet", "fewer women have used the internet"], ["इंटरनेट चला चुकी महिलाएं ज़्यादा", "इंटरनेट चला चुकी महिलाएं कम"]],
+  vaccinated: [["more children vaccinated", "fewer children vaccinated"], ["टीके लगे बच्चे ज़्यादा", "टीके लगे बच्चे कम"]],
+  health_insurance: [["more homes with health insurance", "fewer homes with health insurance"], ["स्वास्थ्य बीमा वाले घर ज़्यादा", "स्वास्थ्य बीमा वाले घर कम"]],
+  anaemia_women: [["more women with anaemia", "fewer women with anaemia"], ["ख़ून की कमी वाली महिलाएं ज़्यादा", "ख़ून की कमी वाली महिलाएं कम"]],
+  one_room: [["more one-room homes", "fewer one-room homes"], ["एक कमरे के घर ज़्यादा", "एक कमरे के घर कम"]],
+  rented: [["more rented homes", "fewer rented homes"], ["किराए के घर ज़्यादा", "किराए के घर कम"]],
+  internet_home: [["more homes with internet", "fewer homes with internet"], ["इंटरनेट वाले घर ज़्यादा", "इंटरनेट वाले घर कम"]],
+  income_per_person: [["richer state", "poorer state"], ["राज्य की आय ज़्यादा", "राज्य की आय कम"]],
+  women_paid: [["more women in paid work", "fewer women in paid work"], ["कमाने वाली महिलाएं ज़्यादा", "कमाने वाली महिलाएं कम"]],
+  infant_deaths: [["more infant deaths", "fewer infant deaths"], ["शिशु मृत्यु ज़्यादा", "शिशु मृत्यु कम"]],
+  life_expectancy: [["longer lives", "shorter lives"], ["लंबी उम्र", "कम उम्र"]],
+  irrigated: [["more irrigated farmland", "less irrigated farmland"], ["सिंचित खेत ज़्यादा", "सिंचित खेत कम"]],
+  groundwater: [["more groundwater used up", "less groundwater used up"], ["भूजल की खपत ज़्यादा", "भूजल की खपत कम"]],
+};

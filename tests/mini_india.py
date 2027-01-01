@@ -227,6 +227,20 @@ def interims() -> dict[str, dict]:
             {"state": "IN-TS", "name": "Bhadradri Kothagudem", "stunting": 30.0, "institutional_births": 92.0}],
             "states": {"IN-TS": {"stunting": 28.0, "stunting_before": 33.0, "institutional_births": 97.0, "institutional_births_before": 97.0}},
             "nation": {"stunting": 29.3, "stunting_before": 35.5, "institutional_births": 90.6, "institutional_births_before": 88.6}},
+        # More lenses (issue 25): the same surveys, houses whose known shares are those of `homes`, and states with and without a figure.
+        "nfhs6_more": {"districts": [
+            {"state": "IN-TS", "name": "Khammam", "age_under15": 20.0, "age_over60": 12.0, "women_school10": 50.0, "women_internet": 60.0,
+             "vaccinated": 80.0, "health_insurance": 70.0},
+            {"state": "IN-TS", "name": "Bhadradri Kothagudem", "age_under15": 22.0, "age_over60": 11.0, "women_school10": 40.0,
+             "women_internet": 50.0, "vaccinated": None, "health_insurance": 75.0}]},
+        "nfhs5_anaemia": {"districts": [{"state": "IN-TS", "name": "Khammam", "anaemia_women": 55.0},
+                                        {"state": "IN-TS", "name": "Bhadradri Kothagudem", "anaemia_women": 60.0}]},
+        "census2011_houses": {"districts": {d: {kind: {"electricity": 0.9, "latrine": 0.4, "banking": 0.6, "no_assets": 0.15, "two_wheeler": 0.2,
+                                                       "one_room": 0.3, "rented": 0.1, "internet_home": 0.02}
+                                                for kind in ("rural", "urban", "total")} for d in ("541", "544")}},
+        "rbi_social": {"infant_deaths": {"IN": 24.0, "IN-TS": 17.0, "IN-AP": 18.0}, "life_expectancy": {"IN-TS": 70.8, "IN-JK": 74.4},
+                       "irrigated": {"IN-TS": 0.66, "IN-AP": 0.5}, "groundwater": {"IN-TS": 45.9, "IN-AP": 29.8}},
+        "nfhs6_women_paid": {"women_paid": {"IN": 0.308, "IN-TS": 0.532}},
         "lgd": {"districts": [{"state": "IN-TS", "name": "Khammam", "lgd": 697}]},
         "niti_mpi": {"districts": [{"state": "IN-TS", "name": "Khammam", "headcount": 4.0}],
                      "states": {"IN-TS": 5.88, "IN-AP": 6.06}, "nation": 14.96},

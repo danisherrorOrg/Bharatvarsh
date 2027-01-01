@@ -1,6 +1,8 @@
 // Where a number is from: the year it describes, whether it is an estimate and why, and a table as CSV with both.
 // Used by the Explorer, Compare and the briefs. No DOM, so Node can test it.
 
+import { MORE_COLUMNS, MORE_YEARS } from "../../../moreLenses.js";
+
 // counties.json column → the lenses.json lens that maps it (pipeline/build/lenses.py: most lenses share their column's key).
 export const DISTRICT_LENS = {
   density: "density", decadal_growth: "decadal_growth", urban: "urban", sex_ratio: "sex_ratio", sc: "sc", st: "st",
@@ -11,13 +13,13 @@ export const DISTRICT_LENS = {
   forest: "forest", crop: "farmland", developed: "developed", language: "language", other_language: "other_language", main_crop: "main_crop", crop_rice: "crop_rice",
   crop_wheat: "crop_wheat", crop_millets: "crop_millets", crop_pulses: "crop_pulses", crop_oilseeds: "crop_oilseeds",
   near_hospital: "near_hospital", near_station: "near_station", near_airport: "near_airport", near_port: "near_port",
-  crop_cotton: "crop_cotton", crop_sugarcane: "crop_sugarcane",
+  crop_cotton: "crop_cotton", crop_sugarcane: "crop_sugarcane", ...MORE_COLUMNS,
 };
 
 const YEAR = {
   census2011_pca: "2011", census2011_b04: "2011", census2011_c01: "2011", census2011_c16: "2011", census2011_cities: "2011",
   census2011_hl: "2010", census2011_a02: "2001–11", nfhs5_districts: "2019–21", nfhs6_districts: "2023–24", niti_mpi: "2019–21", worldcover: "2021",
-  india_boundaries: "2021", wri_gppd: "2019", flood_severity: "1967–2023", cea_installed: "2026",
+  india_boundaries: "2021", wri_gppd: "2019", flood_severity: "1967–2023", cea_installed: "2026", ...MORE_YEARS,
   wikidata_all_stations: "2027", flight_airports: "2026", osm_transport: "2026", osm_hospitals: "2026",
 };
 
@@ -42,8 +44,8 @@ export function approxOf(field, row) {
   if (!field || row?.v?.[field.key] == null || field.group === "Name") return null;
   if (row.level === "districts") {
     const v = row.v, s = field.source || "";
-    if (s === "nfhs5_districts" && v.nfhs_match === "parent") return PARENT;
-    if (s === "nfhs6_districts" && v.nfhs6_match === "parent") return PARENT;
+    if (s.startsWith("nfhs5_") && v.nfhs_match === "parent") return PARENT;
+    if (s.startsWith("nfhs6_") && v.nfhs6_match === "parent") return PARENT;
     if (s === "niti_mpi" && v.mpi_match === "parent") return PARENT;
     if (s === "des_apy" && v.crops_match === "parent") return PARENT;
     if (field.key === "population" || field.key === "density") return v.people_match === "estimate" ? "a sub-district of 2011 was divided: the count is an estimate" : null;

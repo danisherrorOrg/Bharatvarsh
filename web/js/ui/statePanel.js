@@ -50,7 +50,7 @@ export function openDistrictPanel(d, ctx) {
     own?.pc_nsdp != null && `<div class="stat-row"><span class="sl">Income per person in the state <small class="yr">${esc(own.gdp_year || "")}</small></span><span><b>${money(own.pc_nsdp)}</b></span></div>`].filter(Boolean).join("");
   // The lens's figure; with two lenses side by side (ext/explore/split.js) the second one's under it.
   const lensRow = (lens, lv) => (lens && lv ? `<div class="cp-lens" title="${esc(lens.description || "")}">${glyph(lens, 16)}<span>${esc(lens.name)}</span><b>${esc(formatLensValue(lens, lv.value))}</b>${
-    lv.own ? "" : `<small>${lens.format === "category" ? "most of its hexes" : "mean of its hexes"}</small>`}</div>` : "");
+    lv.own ? "" : `<small>${lens.states ? "the whole state's figure" : lens.format === "category" ? "most of its hexes" : "mean of its hexes"}</small>`}</div>` : "");
   const small = smallHtml(ctx.smallDistricts);
   showPanel({
     kind: "state",

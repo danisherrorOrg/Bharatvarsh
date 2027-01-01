@@ -191,7 +191,10 @@ None of these publishers endorses Bharatvarsh.
    [census2011_cities], [census2011_subdistricts]
                              Census of India 2011, Office of the Registrar General & Census Commissioner, India.
                              https://censusindia.gov.in/
+   [census2011_houses]       The same census of houses, from the copy at https://github.com/pigshell/india-census-2011, which
+                             names no licence of its own. Checked against the Census's own tables.
    [nfhs5_districts]         National Family Health Survey (NFHS-5), 2019-21, IIPS and Ministry of Health and Family Welfare.
+   [nfhs5_anaemia]           The same fact sheets and the same CSV: anaemia in women.
    [population_projections]  Population Projections for India and States 2011-2036, Report of the Technical Group on
                              Population Projections, National Commission on Population, MoHFW (July 2020).
    [niti_mpi]                National Multidimensional Poverty Index: A Progress Review 2023, NITI Aayog.
@@ -214,6 +217,8 @@ None of these publishers endorses Bharatvarsh.
                              The figures of the states in states.json and nation.json are RBI's, as printed. The GDP of a
                              district or city is not RBI's: it is our estimate, the state's GDP shared out by people or jobs,
                              and is marked ≈ on the site. Quote it as this project's, never as the Reserve Bank's.
+   [rbi_social]              Source: Reserve Bank of India, the same Handbook, editions 2024-25 and 2025-26, tables 4, 7, 54, 56 and 107; figures
+                             of the Registrar General of India (SRS), the Ministry of Agriculture and the Central Ground Water Board.
 
    Not under GODL-India, but under the terms of the International Institute for Population Sciences (IIPS,
    https://www.iipsdata.ac.in/Copyright-Policy: material may be reproduced free of charge, accurately, not in a misleading
@@ -225,6 +230,8 @@ None of these publishers endorses Bharatvarsh.
                              there covers the code, not the survey's figures). IIPS's form for the survey's unit-level records has a stricter
                              notice (no commercial use, no derived work without permission); no such records are used here.
                              Ask IIPS before any commercial use.
+   [nfhs6_more]              The same sheets and terms: six more indicators, as printed, in more_lenses.json.
+   [nfhs6_women_paid]        The same terms: women in paid work, from the state sheets, in more_lenses.json.
 
    Figures for today's districts, and district and city GDP, are this project's estimates from these tables, not the publishers' own.
 

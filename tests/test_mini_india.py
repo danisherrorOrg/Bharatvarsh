@@ -290,6 +290,16 @@ class MiniIndiaTest(unittest.TestCase):
         self.assertEqual(doc["nation"]["stunting_change"], -0.062)
         self.assertIsNone(doc["lenses"][0]["values"][self.cell(82.4, 17.6)])
 
+    def test_more_lenses_have_their_own_file(self):
+        doc = self.doc["more_lenses"]
+        row = {r[0]: dict(zip(doc["columns"], x)) for r, x in zip(self.doc["counties"]["rows"], doc["rows"])}
+        self.assertEqual((row[mini.BHADRADRI]["women_school10"], row[mini.BHADRADRI]["vaccinated"]), (0.4, None))  # too few children asked
+        self.assertEqual((row[mini.BHADRADRI]["anaemia_women"], row[mini.VIZAG]["anaemia_women"]), (0.6, None))
+        self.assertEqual({r["rented"] for r in row.values()}, {0.1})
+        lens = {x["id"]: x for x in doc["lenses"]}
+        self.assertEqual(len(lens["rented"]["land"]), sum(o >= 0 for o in self.owner))
+        self.assertEqual(lens["women_paid"]["states"], {"AP": None, "TS": 0.532})
+
     def test_people_of_cities(self):
         c = self.cities["Khammam"]
         self.assertEqual((c["population"], c["population_2026"], c["employed"], c["literacy"], c["sex_ratio"]),

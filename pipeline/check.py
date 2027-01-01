@@ -89,7 +89,7 @@ PROJECTION_TOLERANCE = 20_000  # the table is in thousands, rounded per state
 AREA_TOLERANCE = 0.005  # Indian land hexes vs the official area (0.07% off); 25 hexes
 
 REQUIRED = ["world.json", "cities.json", "states.json", "nation.json", "lenses.json", "sources.json"]
-OPTIONAL = ["resources.json", "counties.json", "floods.json", "nfhs6.json"]
+OPTIONAL = ["resources.json", "counties.json", "floods.json", "nfhs6.json", "more_lenses.json"]
 
 WATER_IDS = range(0, 4)
 RELIEF_IDS = range(0, 4)
@@ -99,7 +99,7 @@ COVER_KEYS = [
 ]
 PCT_KEYS = ["forest", "crop", "pasture", "grass", "shrub", "wetland", "developed"]
 YIELD_KEYS = ["food", "production", "gold", "science", "culture"]
-LENS_FORMATS = {"int", "inr", "pct", "signed", "points", "float", "category"}  # signed: a change, ≥ −1; points: the change of a share, −1..1
+LENS_FORMATS = {"int", "inr", "pct", "signed", "points", "years", "float", "category"}  # signed: a change, ≥ −1; points: the change of a share, −1..1
 LENS_SCALES = {"log", "linear"}
 HIGHER_IS = {"good", "bad", "neutral"}
 RESOURCE_CATEGORIES = {"energy", "mineral", "agri", "industry"}
@@ -1297,6 +1297,47 @@ def check_survey6(r: Report, doc, ctx: dict | None, source_ids: set | None, coun
         r.ok(f"nfhs6.json: {sum(row[0] is not None for row in doc['rows'])} of {len(doc['rows'])} districts, {len(doc['states'])} states ({doc['vintage']})")
 
 
+def check_more_lenses(r: Report, doc, ctx: dict | None, source_ids: set | None, counties) -> None:
+    """more_lenses.json: its lenses written out for every hex are checked like those of lenses.json; then the districts' figures."""
+    name = "more_lenses.json"
+    if not need_keys(r, name, doc, ["vintage", "terms", "groups", "columns", "fields", "rows", "lenses"]):
+        return
+    before, owner = r.count("FAIL"), (ctx or {}).get("owner") or []
+    land, abbrs = sum(o >= 0 for o in owner), [s["abbr"] for s in (ctx or {}).get("states") or []]
+    lenses = []
+    for lens in doc["lenses"]:
+        if ("land" in lens) == ("states" in lens) or not lens.get("note"):
+            r.fail(f"{name} {lens.get('id')}: needs a note, and either land or states")
+        elif ctx is None or not owner:
+            lenses.append({**lens, "values": []})
+        elif "land" in lens and len(lens["land"]) != land:
+            r.fail(f"{name} {lens['id']}: land needs {land} values, got {len(lens['land'])}")
+        elif "states" in lens and set(lens["states"]) != set(abbrs):
+            r.fail(f"{name} {lens['id']}: states needs every state and union territory once")
+        else:
+            hexes = iter(lens.get("land", []))
+            lenses.append({**lens, "values": [None if o < 0 else next(hexes) if "land" in lens else lens["states"][abbrs[o]] for o in owner]})
+    inner = Report(quiet=True)
+    groups = {g["id"]: {"id": g["id"], "name": g["name"]} for g in doc["groups"]} | {
+        g: {"id": g, "name": "-"} for g in ("people", "knowledge", "health", "homes", "farming", "land")}
+    check_lenses(inner, {"vintage": doc["vintage"], "groups": list(groups.values()), "lenses": lenses}, ctx, source_ids)
+    for level, msg in inner.lines:
+        if level in ("WARN", "FAIL"):
+            (r.warn if level == "WARN" else r.fail)(msg.replace("lenses.json", name))
+    if doc["columns"] != [lens["id"] for lens in doc["lenses"] if "land" in lens] or [f.get("key") for f in doc["fields"]] != doc["columns"]:
+        r.fail(f"{name}: columns and fields must be the ids of the lenses with land, in their order")
+    else:
+        shares = [f["format"] == "pct" for f in doc["fields"]]
+        if any(len(row) != len(shares) or any(v is not None and not (is_num(v) and 0 <= v <= (1 if s else 20)) for v, s in zip(row, shares)) for row in doc["rows"]):
+            r.fail(f"{name} rows: shares must be 0..1, people per home up to 20, or null")
+    if isinstance(counties, dict) and len(doc["rows"]) != len(counties.get("rows") or []):
+        r.fail(f"{name}: needs one row for each counties.json row")
+    if "provisional" not in doc["terms"] or "Copyright-Policy" not in doc["terms"]:
+        r.fail(f"{name}: needs IIPS's terms and the word provisional")
+    if r.count("FAIL") == before:
+        r.ok(f"{name}: {len(doc['columns'])} lenses with a figure per district, {len(doc['lenses']) - len(doc['columns'])} per state")
+
+
 def _shares(rec: dict) -> bool:
     return all(v is None or k == "nfhs6_match" or (is_num(v) and (-1 if k.endswith("_change") else 0) <= v <= 1) for k, v in rec.items())
 
@@ -1427,6 +1468,8 @@ def run(web_dir: Path = WEB_DATA, interim_dir: Path = INTERIM, quiet: bool = Fal
         _guard(r, "counties.json", check_counties, docs["counties.json"], ctx, city_ids)
     if docs["nfhs6.json"] is not None:
         _guard(r, "nfhs6.json", check_survey6, docs["nfhs6.json"], ctx, source_ids, docs["counties.json"])
+    if docs["more_lenses.json"] is not None:
+        _guard(r, "more_lenses.json", check_more_lenses, docs["more_lenses.json"], ctx, source_ids, docs["counties.json"])
     if docs["floods.json"] is not None:
         _guard(r, "floods.json", check_floods, docs["floods.json"], ctx, source_ids, docs["counties.json"], india)
     _guard(r, "growth", check_growth, docs)
