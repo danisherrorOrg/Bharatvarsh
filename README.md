@@ -97,6 +97,8 @@ the same way.
   a table and a scatter plot, and highlights your selection on the map.
 - **Explore** (the compass in the top bar).
   - **Show me around**: six short steps on how the map works, each with something to try.
+  - **Surprise me** jumps to a district that stands out. Every district's card says in one sentence what stands out about it, and lists up to four
+    districts like it, which one button puts side by side (`web/js/app/standoutModel.js`).
   - **Sail down a river.** Press a river: it glows and its card opens. "Sail this river" puts a boat on it that follows the river's real course
     and stops at the cities and towns on its banks; each lights up and the card tells about it. Pause, go to the next stop, or pull the
     boat along the slider. About 670 rivers can be sailed; Explore lists the best known (`#sail=Ganga`).
@@ -115,6 +117,7 @@ the same way.
   publishers' licence texts are still in English.
 - **Sharing and navigation.**
   - Every view has a link (the URL hash holds it), and share images are rendered off-screen.
+  - Share makes a wide, square or tall picture, or a poster of one district with a QR code (`web/js/ext/picture/`).
   - A welcome card on the first visit says what the map is and where to start.
   - Search with `/` finds about 24,500 places (every city, district, site, station, river and peak on the map) and the
     lenses: words in any order, a district or state added ("taj mahal agra"), station and airport codes, old names (Bombay,

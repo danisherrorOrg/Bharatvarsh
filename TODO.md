@@ -1548,6 +1548,29 @@ Asked for 2026-12-25, after https://github.com/danisherrorOrg/Bharatvarsh/issues
 - [x] EarthCiv (https://earthciv.org), a world map that lists maps in the style of usaciv, may open Bharatvarsh inside its own page. The security
       headers of 2026-12-23 had stopped that. The sites that may do so are `MAY_EMBED` in `pipeline/site_headers.py`; all others are still refused.
 
+## Issue 35: Pictures shaped for a phone
+
+Asked for 2027-01-01, https://github.com/danisherrorOrg/Bharatvarsh/issues/35 (`web/js/ext/picture/`).
+
+- [x] Share makes a picture in three shapes, shown before it is saved or sent: 1600×900, 1080×1080 and 1080×1920.
+- [x] "My district" poster: its shape on the map of India, its three best ranks, a fact and a QR code to its page. It opens from a
+      district's card, the compass menu and the search box. 249 districts have no written fact: theirs names their languages.
+- [x] All of it in English and Hindi, the wide picture too, which was in English only.
+
+---
+
+## Issue 23: What stands out about a district
+
+Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/23, after Samvev, a map of Scandinavia.
+
+- [x] One sentence on every district's card: the figure in which it is farthest from the others, beside India's and with its place among the
+      districts (`web/js/app/standoutModel.js`). Worked out in the browser from files that were there already.
+- [x] "Districts like this one": up to four, the closest in land, climate, crops, people, work and homes together, with what both share, and a
+      button that compares them. At most two are from one state, and parts of one 2011 district do not count, because they share its figures.
+- [x] "Surprise me" in Explore, in the search box and on the card: another district each time.
+
+Religion and caste are left out of all three on purpose. A figure that is only the parent district's is never said to stand out.
+
 ---
 
 ## Issue 26: Follow a raindrop to the sea

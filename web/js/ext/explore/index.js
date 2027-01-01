@@ -9,6 +9,7 @@
 //   split.js    two lenses with a divider to drag             #lens=literacy&lens2=mpi_poor
 //   animals.js  for children: where each animal has been seen   (no link; #animal=tiger shows one)
 //   printMap.js a white outline map, with names or blank      (no link)
+//   surprise.js a district that stands out, another each time  (no link: its card has one)
 // Each exports setup(app, ui) → {open(), close(), isOpen}; only one is open at a time. close(true): another one takes its place.
 // app.explore has them by name (app.explore.quiz.open("states") starts a round) and addLoose(), below.
 import { icon } from "../../ui/icon.js";
@@ -23,6 +24,8 @@ import * as compare from "./compare.js";
 import * as split from "./split.js";
 import * as animals from "./animals.js";
 import * as printMap from "./printMap.js";
+import * as picture from "../picture/index.js";
+import * as surprise from "./surprise.js";
 import * as study from "../study/index.js";
 import * as raindrop from "../raindrop/index.js";
 
@@ -32,6 +35,7 @@ const ITEMS = [
   { id: "stories", icon: "pedia", name: "Guided stories", text: pick("Trips and tales: the Ganga, the road to freedom, the monsoon.", "यात्राएं और कहानियां: गंगा, आज़ादी की राह, मानसून।"), mod: stories },
   { id: "sail", icon: "boat", name: pick("Sail down a river", "नाव से नदी की यात्रा"), text: pick("A boat follows the river and stops at the cities on its banks.", "नाव नदी के साथ चलती है और किनारे के शहरों पर रुकती है।"), mod: sail },
   { id: "rain", icon: "l-rain", name: pick("Follow a raindrop", "बारिश की बूंद के साथ"), text: pick("Press anywhere: a drop falls there and runs to the sea.", "कहीं भी दबाएं: वहां एक बूंद गिरती है और समुद्र तक जाती है।"), mod: raindrop },
+  { id: "surprise", icon: "die", name: pick("Surprise me", "चौंकाइए"), text: pick("Jump to a district that stands out, and see why.", "किसी ख़ास ज़िले पर पहुंचिए और देखिए कि वह ख़ास क्यों है।"), mod: surprise },
   { id: "quiz", icon: "help", name: "Quiz: find the place", text: "Ten questions on states, cities, rivers, peaks and more.", mod: quiz },
   { id: "compare", icon: "l-sex-ratio", name: "Compare places", text: "Two to four states, districts or cities, side by side.", mod: compare },
   { id: "3d", icon: "hills", name: pick("India in 3D", "3D में भारत"), text: pick("The land as a model to turn, figures as heights, and cuts across the country.", "घुमाकर देखने का मॉडल, ऊंचाई में आंकड़े, और देश की काट।"), mod: { setup: (app) => ({ open: () => app.india3d?.open(), close() {}, isOpen: false }) } }, // ext/india3d: its address closes it
@@ -39,6 +43,7 @@ const ITEMS = [
   { id: "split", icon: "layers", name: "Two lenses side by side", text: "Drag a line between, say, literacy and poverty.", mod: split },
   { id: "animals", icon: "l-forest", name: "Find the animals", text: "For children: press an animal, see where it has been seen.", mod: animals },
   { id: "print", icon: "print", name: "Map to print", text: "A white outline map of India or a state, with names or blank.", mod: printMap },
+  { id: "picture", icon: "share", name: pick("My district poster", "मेरे ज़िले का पोस्टर"), text: pick("Its shape, best ranks and a fact, to send; or the map as a picture.", "उसका आकार, सबसे अच्छे स्थान और एक तथ्य, भेजने के लिए; या नक्शे का चित्र।"), mod: picture },
 ];
 
 export function install(app) {
@@ -88,7 +93,7 @@ export function install(app) {
     const big = e.target.closest("[data-big]");
     if (big) { setBigText(!bigText()); big.setAttribute("aria-pressed", String(bigText())); return; }
     const go = e.target.closest("[data-go]")?.dataset.go;
-    if (go) { hide(); parts.get(go).open(); }
+    if (go) { hide(); parts.get(go).open(go === "picture" ? "poster" : undefined); }
   });
   pop.addEventListener("keydown", (e) => {
     if (e.key === "Escape") { e.stopPropagation(); hide(); btn?.focus(); }

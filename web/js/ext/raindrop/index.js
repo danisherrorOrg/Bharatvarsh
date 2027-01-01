@@ -163,11 +163,11 @@ export function setup(app, { opened }) {
     app.hash.update();
   }
 
-  /** quiet: a drop was let fall, and the boat's panel takes the place of this one. */
+  /** quiet: another panel takes the place of this one. */
   function close(quiet = false) {
     if (!isOpen) return;
     isOpen = false;
-    if (!quiet) { token++; wanted = null; }
+    token++; wanted = null;
     if (app.state.onClick === onClick) app.state.onClick = null;
     if (!quiet && el.contains(document.activeElement)) refocus(document.getElementById("btn-explore"));
     el.hidden = true;

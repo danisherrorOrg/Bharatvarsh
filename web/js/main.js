@@ -16,6 +16,7 @@ import { initLensDock, formatLensValue, lensValueAt } from "./ui/lenses.js";
 import { openCityPanel, closeCityPanel } from "./ui/cityPanel.js";
 import { openStatePanel, openDistrictPanel } from "./ui/statePanel.js";
 import { lensInDistrict, peersOf } from "./ui/facts.js";
+import { standoutSections } from "./app/standout.js";
 import { inDistrict, mapsUrl, middleOf } from "./app/around.js";
 import { DISTRICT_LENS } from "./ext/advisors/core/provenance.js";
 import { installSheetSwipe, refocus } from "./ui/infoPanel.js";
@@ -722,6 +723,7 @@ async function main() {
     onPlace: (x, y) => flyToVisible(x, y, Math.max(cam.scale, 4)),
     onRank: () => rankDistricts(),
     onBrief: () => showBrief(),
+    onPoster: () => extensionsIn.then(() => app.explore?.picture.open("poster")),
     onCite: () => citeView(),
     near: nearPlaces,
     onPlaceEntry: (e) => pickPlace(app, e),
@@ -805,7 +807,7 @@ async function main() {
       const kd = state.selectedDistrict, name = w.raw.counties[kd].name, lens = state.lens;
       const mine = new Set(districtCells(kd, d)); // of the small districts, those on this district's own hexes
       const at = Number.isInteger(d.cell) ? d.cell : districtCells(kd, d)[0]; // a hex near its middle
-      app.panels.district(d, { ...ctx, smallDistricts: ctx.smallDistricts.filter((s) => mine.has(districtRow(s.k)?.cell)), stateIdx: idx, lens, lensValue: lensOfDistrict(kd, d),
+      app.panels.district(d, { ...ctx, smallDistricts: ctx.smallDistricts.filter((s) => mine.has(districtRow(s.k)?.cell)), stateIdx: idx, standout: standoutSections(app, kd), lens, lensValue: lensOfDistrict(kd, d),
         lens2: state.lens2, lensValue2: state.lens2 ? lensOfDistrict(kd, d, state.lens2) : null,
         rainYear: lensInDistrict(lensById.get("rainfall"), d, districtCells(kd, d), null)?.value ?? null,
         rivers: () => loadData("waters").then((f) => riverEntries(riversIn(f, w.grid, districtCells(kd, d)))),
@@ -1044,13 +1046,13 @@ async function main() {
   });
 
   // Renders the current view (minus panels) into an offscreen canvas for the share image.
-  function renderShareMap(target, W, H) {
+  function renderShareMap(target, W, H, least = 1) {
     const a = visibleArea();
     const [cx, cy] = cam.toWorld((a.x0 + a.x1) / 2, (a.y0 + a.y1) / 2);
     const vw = (a.x1 - a.x0) / cam.scale, vh = (a.y1 - a.y0) / cam.scale;
     // Lay the frame out at about the on-screen size and render it at a higher pixel ratio, so banners and labels
     // keep the proportions they have on screen instead of shrinking on a 1600 px canvas.
-    const k = Math.min(2, Math.max(1, W / Math.max(1, a.x1 - a.x0)));
+    const k = Math.min(2, Math.max(least, W / Math.max(1, a.x1 - a.x0)));
     const cssW = W / k, cssH = H / k;
     const snap = new Camera(world.width, world.height);
     snap.resize(cssW, cssH);
@@ -1131,14 +1133,14 @@ async function main() {
     pattern: patternsOn() ? patternTile : null,
     formatValue: (lens, t) => formatLensValue(lens, lensValueAt(lens, t)),
     selection: siteCard.current ? { kind: "place", sub: "Place", name: siteCard.current.name }
-      : state.selectedDistrict != null ? { kind: "state", sub: `District in ${stateName(state.selectedState)}`, name: w.raw.counties[state.selectedDistrict].name }
+      : state.selectedDistrict != null ? { kind: "state", sub: pick(`District in ${stateName(state.selectedState)}`, `${placeName(stateName(state.selectedState))} का ज़िला`), name: w.raw.counties[state.selectedDistrict].name }
       : state.selectedCity ? { kind: "city", name: state.selectedCity.name }
       : state.selectedState != null ? { kind: "state", sub: w.raw.states[state.selectedState].type === "ut" ? "Union territory" : "State", name: stateName(state.selectedState) } : null,
   });
   const slug = (s) => String(s).toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   const share = initShare({
     button: document.getElementById("btn-share"),
-    getInfo: shareInfo,
+    onPicture: () => extensionsIn.then(() => app.explore?.picture.open("tall")),
     beforeCopy: () => url.flush(),
     fileName: () => {
       const sel = shareInfo().selection;
@@ -1741,6 +1743,7 @@ async function main() {
       cellInfo.set(c.id, c);
       return () => cellInfo.delete(c.id);
     },
+    allPlaces, // () → promise of the search entries
     /** What a lens says at a hex: its district's own figure where there is one. */
     lensAt: (cell, lens) => (tipLens(cell, lens) || { value: lens.values[cell] }).value,
     rehover() { if (lastPointer && tooltipShown()) hover(...lastPointer); },
