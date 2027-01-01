@@ -78,7 +78,7 @@ const TESTS = {
   },
   async "every advisor opens with something in it"() {
     const p = await open();
-    for (const id of ["energy", "economy", "people", "prosperity", "knowledge", "land", "commerce", "culture", "explorer"]) {
+    for (const id of ["energy", "economy", "people", "prosperity", "knowledge", "land", "commerce", "culture", "beyond", "explorer"]) {
       p.app.setMode("advisor", { id });
       await until(`the ${id} advisor`, () => p.$(".cn-body")?.innerText.length > 200 && p.$(".cn-body svg, .cn-body canvas, .cn-body table"));
     }
@@ -137,6 +137,19 @@ const TESTS = {
     await until("the mark in the advisor's table", () => p.win.getComputedStyle(p.$('.cn-tr[data-key="BR"], .cn-bar[data-key="BR"]')).boxShadow !== "none");
     assert(!p.app.explore.mystate.isOpen, "the panel stayed open");
     p.win.localStorage.removeItem("bharatvarsh.mystate");
+    return p;
+  },
+  async "India in the world: a table, every country on one measure, and the way in from the top bar"() {
+    const p = await open("?lang=en", "#world=all");
+    await until("the table", () => p.win.document.querySelectorAll(".iw-panel [data-measure]").length === 10);
+    p.$('.iw-panel [data-measure="life"]').click();
+    const row = await until("India in the list", () => p.$(".iw-row.on")), box = p.$(".iw-panel .ms-body").getBoundingClientRect(), r = row.getBoundingClientRect();
+    assert(/India/.test(row.innerText) && r.top >= box.top && r.bottom <= box.bottom, "India is not in sight");
+    await until("the address", () => /world=life/.test(p.win.location.hash));
+    p.$(".iw-panel [data-close]").click();
+    p.$('[data-report="gold"]').click();
+    p.$("#yield-report [data-world]").click();
+    await until("the GDP of every country", () => /United States[\s\S]*China/.test(p.$(".iw-panel .ms-list")?.innerText));
     return p;
   },
   async "the map paints itself again after its pixels are lost"() {
@@ -258,6 +271,24 @@ const TESTS = {
     await p.app.explore.two.open("mpi_poor", "banking");
     p.$(".two [data-close]").click();
     assert(p.app.state.lens?.id === "rainfall", "the lens of before is not back");
+    return p;
+  },
+  async "where would suit you: a slider moves the match and the ten, and Back closes it"() {
+    const p = await open("?lang=en", "#lens=rainfall"), first = () => p.text(".suit-top li button");
+    await p.app.explore.suit.open();
+    await until("the ten", () => p.win.document.querySelectorAll(".suit-top li button").length === 10 && /4 of 4 figures/.test(first()));
+    await until("the address", () => /suit=summer3/.test(p.win.location.hash));
+    const before = first(), sea = p.$('.suit input[data-id="sea"]');
+    p.win.history.replaceState({ mark: 1 }, ""); // history.length is counted a moment late, and for all frames together
+    sea.value = 3;
+    sea.dispatchEvent(new p.win.Event("input", { bubbles: true }));
+    await until("another ten", () => first() !== before && /sea3/.test(decodeURIComponent(p.win.location.hash)));
+    assert(p.$('.suit input[data-id="sea"]') === sea, "the slider was drawn anew under the finger");
+    assert(p.win.history.state?.mark === 1, "a slider made a history entry");
+    p.$(".suit [data-clear]").click();
+    assert(/Move a slider/.test(p.text(".suit-top")) && p.app.state.lens.values.every((v) => v == null), "nothing asked for still has a match");
+    p.win.history.back();
+    await until("the lens of before", () => !p.$(".suit") && p.app.state.lens?.id === "rainfall");
     return p;
   },
   async "cyclones year by year: they play, a year and a storm have links, and the map comes back"() {

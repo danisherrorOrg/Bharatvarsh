@@ -8,6 +8,7 @@ import { hasIcon } from "../icons.js";
 import { icon, glyph } from "./icon.js";
 import { DISTRICT_ICON } from "./infoPanel.js";
 import { myState } from "../app/myState.js";
+import { pick } from "../i18n/index.js";
 
 export const CITY_MIN = 250000; // cities in the specialisation and literacy rankings
 const TOP = 8;
@@ -27,6 +28,8 @@ const ADVISOR_FOR = {
   culture: [{ id: "economy", label: "Economy (other services)", industry: "other_services" }],
   literacy: [{ id: "knowledge", label: "Knowledge" }],
 };
+// The measure of "India in the world" (ext/explore/indiaWorld.js) nearest to each report; the others open its table.
+const WORLD_FOR = { population: "population", gold: "gdp", food: "cereals", science: "articles" };
 const advisorApp = () => (typeof window !== "undefined" && window.__app?.hasMode?.("advisor") ? window.__app : null);
 
 const fin = Number.isFinite;
@@ -400,6 +403,7 @@ export function initYieldReports(opts) {
         <div id="yr-board" role="tabpanel" aria-labelledby="yr-tab-${tab}">${boardHtml(m?.[tab], tab === "cities" ? m?.noCities : "")}</div></section>` : ""}
       ${rep.lens ? `<div class="yr-foot"><p class="yr-note yr-lens-note">Related measure, not this total: ${esc(rep.lens.unit || rep.lens.name)}${rep.lens.vintage ? ` (${esc(rep.lens.vintage)})` : ""}.</p>
         <button class="btn yr-lens" data-lens="${esc(rep.lens.id)}">${icon("layers", "🗺️", { size: 14 })}Related map: ${esc(rep.lens.name)} lens</button></div>` : ""}
+      ${window.__app?.explore?.world ? `<div class="yr-foot"><button class="btn" data-world="${WORLD_FOR[rep.key] || ""}">${icon("globe", "", { size: 14 })}${pick("India in the world", "दुनिया में भारत")}</button></div>` : ""}
       ${advisorButtons(rep.key)}`;
   }
 
@@ -506,6 +510,10 @@ export function initYieldReports(opts) {
       if (bars) bars.innerHTML = barsHtml(current.rep.breakdown, expanded);
       pop.querySelector("[data-more]")?.focus();
       return;
+    }
+    if (t.dataset.world != null) {
+      close(false);
+      return window.__app.explore.world.open(t.dataset.world);
     }
     if (t.dataset.advisor) {
       const app = advisorApp();

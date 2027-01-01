@@ -26,6 +26,7 @@ const TOPICS = [
   ["Education and literacy", "शिक्षा और साक्षरता", "Knowledge advisor", "education, schools, school, graduates, students, शिक्षा, पढ़ाई, स्कूल", advisor("knowledge")],
   ["Farming and land", "खेती और ज़मीन", "Land advisor", "farming, agriculture, land use, soil, crops, tea, tea gardens, coffee, rubber, spices, खेती, कृषि, ज़मीन, मिट्टी, चाय, चाय बागान, कॉफ़ी, रबड़, मसाले", advisor("land")],
   ["Trade, ports and airports", "व्यापार, बंदरगाह और हवाई अड्डे", "Commerce advisor", "trade, commerce, exports, ports, airports, व्यापार, निर्यात", advisor("commerce")],
+  ["Districts doing better than expected", "उम्मीद से बेहतर ज़िले", "Advisors", "better than expected, beyond expectation, strengths, positive deviance, success stories, outliers, surprising districts, उम्मीद से बेहतर, कामयाब ज़िले", advisor("beyond")],
   ["Rank and filter every number", "हर संख्या का क्रम और छंटाई", "Explorer advisor", "table, tables, data, ranking, rank, statistics, data table, आंकड़े, तालिका", advisor("explorer")],
   ["The highest mountains", "सबसे ऊंचे पहाड़", "A guided story", "mountain, mountains, highest mountain, highest peak, himalaya, himalayas, पहाड़, हिमालय, सबसे ऊंचा पहाड़", (app) => app.explore?.stories.open("peaks")],
   // What school books call things: each opens its chapter of Study.
@@ -51,7 +52,9 @@ const TOPICS = [
   ["Compare two places", "दो जगहों की तुलना", "Explore", "compare, comparison, vs, versus, तुलना", explore("compare")],
   ["True size", "असली आकार", "Lay a state over another state or a country", "true size, size, area, how big, how large, bigger, overlay, size comparison, countries, largest state, आकार, क्षेत्रफल, कितना बड़ा, देश, असली आकार", explore("size")],
   ["Two measures in one map", "एक नक्शे में दो आंकड़े", "Explore", "bivariate, bivariate map, two lenses, two measures, correlation, relation, nine colours, overlay, दो लेंस, दो आंकड़े, संबंध", explore("two")],
+  ["Where would suit you?", "आपके लिए कौन सी जगह?", "Explore", "where to live, best place to live, best district, match, sliders, suits me, move, retire, relocate, कहां रहें, रहने की जगह, पसंद", explore("suit")],
   ["My state's ranks", "मेरे राज्य के स्थान", "Explore", "my state, state ranks, state ranking, rank of my state, best state, मेरा राज्य, राज्यों का क्रम, राज्य का स्थान", explore("mystate")],
+  ["India in the world", "दुनिया में भारत", "Explore", "world, world rank, india rank, rank of india, countries, other countries, gdp rank, gdp of india, life expectancy, internet users, imports, science articles, दुनिया, विश्व, भारत का स्थान, दूसरे देश, जीवन प्रत्याशा, आयात", explore("world")],
   ["Cyclones year by year", "साल-दर-साल चक्रवात", "Explore", "cyclone, cyclones, storm, storms, hurricane, typhoon, super cyclone, phailin, amphan, fani, hudhud, tauktae, biparjoy, cyclone tracks, animation, चक्रवात, तूफ़ान, तूफान", explore("cyclones")],
   ["Find the animals", "जानवर खोजें", "Explore", "animals, animal, wildlife, जानवर, पशु, वन्यजीव", explore("animals")],
   ["Map to print", "छापने का नक्शा", "Explore", "print, outline map, blank map, worksheet, map to print, outline, छापना, प्रिंट", explore("print")],

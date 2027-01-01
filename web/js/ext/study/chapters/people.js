@@ -13,7 +13,7 @@ export default {
       text: p("Between 2001 and 2011 the population grew by 17.7%. The colour shows how unlike the districts are: some grew by far more, and a few became smaller because people moved away or families have fewer children.",
         "2001 और 2011 के बीच जनसंख्या 17.7% बढ़ी। रंग दिखाता है कि ज़िले कितने अलग हैं: कुछ बहुत ज़्यादा बढ़े, और कुछ घटे भी, क्योंकि लोग चले गए या परिवारों में बच्चे कम हुए।"),
       keep: [p("Three things change a population: births, deaths and migration.", "जनसंख्या तीन बातों से बदलती है: जन्म, मृत्यु और प्रवास।"), p("The United Nations put India ahead of China as the most populous country in 2023.", "संयुक्त राष्ट्र के अनुसार 2023 में भारत चीन से आगे निकलकर सबसे अधिक आबादी वाला देश बना।")],
-      src: [W + "2011_census_of_India", W + "Demographics_of_India"] },
+      world: "population", src: [W + "2011_census_of_India", W + "Demographics_of_India"] },
     { t: p("Literacy", "साक्षरता"), home: true, lens: "literacy", layers: [],
       text: (h) => p(`The census calls a person literate who is seven or older and can read and write with understanding in any language. In 2011 this was ${h.pct(h.state("KL").literacy)} in Keralam and ${h.pct(h.state("BR").literacy)} in Bihar.`,
         `जनगणना उस व्यक्ति को साक्षर मानती है जो सात साल या उससे बड़ा हो और किसी भी भाषा में समझकर पढ़-लिख सके। 2011 में यह केरलम में ${h.pct(h.state("KL").literacy)} और बिहार में ${h.pct(h.state("BR").literacy)} था।`),
