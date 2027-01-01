@@ -11,7 +11,7 @@ const id = (p) => `${p.layer}:${p.id}`;
 const peaks = file.places.peak.length, round = Array.from({ length: peaks }, (_, k) => id(placeOn(file, day(3 * k + 1))));
 console.log(JSON.stringify({
   kolkata: growthWords(growth, city("Kolkata")).figure, shrank: growthWords(growth, city("Machilipatnam")).figure,
-  unknown: [grownOf(growth, city("Mysuru")), growthWords(growth, city("Mysuru")), grownOf(null, city("Kolkata"))],
+  unknown: [grownOf(growth, city("Kollam")), growthWords(growth, city("Kollam")), grownOf(null, city("Kolkata"))],
   kinds: [0, 1, 2, 3].map((n) => placeOn(file, day(n)).kind),
   same: id(placeOn(file, day(40))) === id(placeOn(file, day(40))), early: Boolean(placeOn(file, "2026-12-01").fact),
   peaks, different: new Set(round).size, later: Boolean(placeOn(file, day(5000)).fact),

@@ -144,7 +144,7 @@ const TESTS = {
     assert([...p.win.document.querySelectorAll("#yields .yv")].every((e) => /\b20\d\d/.test(e.innerText)), "a figure of the top bar has no year");
     await until("the growth", () => p.app.data.cities.some((c) => c.grown > 0));
     p.app.selectCity(p.app.data.cities.find((c) => c.name === "Kolkata").id);
-    await until("the growth on the card", () => /6\.1% from 2001 to 2011/.test(p.text("#city-panel .growth")));
+    await until("the growth on the card", () => /6\.5% from 2001 to 2011/.test(p.text("#city-panel .growth")));
     p.$("#btn-explore").click();
     const row = await until("the place in the menu", () => /: ./.test(p.text('#explore-pop [data-go="today"] small')) && p.$('#explore-pop [data-go="today"]'));
     row.click();
@@ -207,6 +207,18 @@ const TESTS = {
     await until("the answer", () => /Right\./.test(p.text(".story")));
     p.$(".story [data-close]").click();
     assert(!p.app.explore.stories.isOpen && !p.app.ui.mapToggles().some((t) => t.on), "the map is not as it was");
+    return p;
+  },
+  async "a life from a link opens at its stop, and the slider moves through the years"() {
+    const p = await open("?lang=en", "#story=life-gandhi.3");
+    await until("the slider", () => p.$('.story input[type="range"]') && /Source/.test(p.text(".story")));
+    const s = p.$('.story input[type="range"]');
+    s.value = s.max;
+    s.dispatchEvent(new p.win.Event("input", { bubbles: true }));
+    s.dispatchEvent(new p.win.Event("change", { bubbles: true }));
+    await until("the last stop", () => /1948/.test(p.text(".story")));
+    p.$(".story [data-close]").click();
+    assert(!p.app.explore.stories.isOpen, "the story is still open");
     return p;
   },
   async "a raindrop runs to the river, and the boat takes it to the sea"() {
@@ -307,6 +319,21 @@ const TESTS = {
     assert(!c.isOpen && p.app.state.showResources && !/cyclones=/.test(p.win.location.hash), "the map of before is not back");
     return p;
   },
+  async "from Gondwana to the Himalaya: over a lesson, step by step, on to the 3D view, and Back to the lesson"() {
+    const p = await open("?lang=en", "#study=physical.2"), t = () => p.text(".gw-t");
+    (await until("the button of the lesson", () => p.$(".study [data-drift]"))).click();
+    await until("the step of the lesson", () => /India meets Asia/.test(t()) && /3° south/.test(p.text(".gw-lat")));
+    p.$('.gw [data-go="-1"]').click();
+    await until("the Deccan", () => /Lava builds/.test(t()) && /24° south/.test(p.text(".gw-lat")) && /drift=66/.test(p.win.location.hash));
+    assert(/estimate/i.test(p.text(".gw-words")), "it does not say that it is an estimate");
+    p.win.history.back();
+    await until("the lesson", () => !p.$(".gw") && /study=physical\.2/.test(p.win.location.hash) && /Himalaya/.test(p.text(".study h2")));
+    await p.app.explore.drift.open(0);
+    await until("today", () => /still moving/.test(t()));
+    p.$(".gw [data-3d]").click();
+    await until("the 3D view", () => !p.$(".gw") && p.app.india3d.isOpen);
+    return p;
+  },
   async "the mystery district: a miss opens a clue, the answer its card, and the address does not tell"() {
     const p = await open("?lang=en", "#mystery=today"), names = p.app.w.raw.counties;
     await until("the game", () => p.$("#my-input"));
@@ -352,6 +379,25 @@ const TESTS = {
     p.win.history.back();
     await until("the view gone", () => !p.$(".peak3d"));
     assert(p.app.siteCard.isOpen, "the card closed with it");
+    return p;
+  },
+  async "Back from a 3D view opened while the map still flies to the peak leaves the card"() {
+    const p = await open("?lang=en");
+    await p.app.openSite("peaks", "Q1141272"); // without a flight, so that the button is there at once
+    const button = await until("the 3D button", () => [...p.win.document.querySelectorAll("#site-card button")].find((b) => /3D/.test(b.innerText)));
+    p.app.siteCard.close();
+    await until("the address without the card", () => !/site=/.test(p.win.location.hash));
+    await p.app.openSite("peaks", "Q1141272", { fly: true });
+    assert(!/site=/.test(p.win.location.hash), "the address was written before the flight");
+    [...p.win.document.querySelectorAll("#site-card button")].find((b) => b.innerText === button.innerText).click();
+    await until("the view's own entry", () => p.$(".peak3d") && p.win.history.state?.panel);
+    await wait(2500); // the map arrives, and its address is written
+    const there = p.win.location.hash;
+    p.win.history.back();
+    await until("the view gone", () => !p.$(".peak3d"));
+    await wait(200);
+    assert(p.app.siteCard.isOpen, "the card closed with it");
+    assert(p.win.location.hash === there, `the map moved: ${there} to ${p.win.location.hash}`);
     return p;
   },
   async "a steel plant opens its card, from its number in the list"() {

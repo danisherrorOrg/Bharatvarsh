@@ -18,10 +18,10 @@ class SmallTouchesJs(unittest.TestCase):
         cls.got = json.loads(run.stdout)
 
     def test_growth(self):
-        self.assertEqual(self.got["kolkata"], "▲ +6.1%")
+        self.assertEqual(self.got["kolkata"], "▲ +6.5%")
         self.assertEqual(self.got["shrank"], "▼ −5.3%")
 
-    def test_a_city_without_a_count_of_2001_says_nothing(self):
+    def test_a_city_that_cannot_be_compared_says_nothing(self):
         self.assertEqual(self.got["unknown"], [None, None, None])
 
     def test_the_place_of_a_day(self):

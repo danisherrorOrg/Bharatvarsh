@@ -138,7 +138,7 @@ export function createHashState(opts) {
     const url = location.pathname + location.search + (hash || "");
     const s = sig(core, ex);
     try {
-      const inStory = ["story", "view3d", "citymap", "size"].some((key) => ex.some(([k]) => k === key) && params(location.hash).has(key)); // the steps, cards and layers of a story, the lenses and looks of the 3D view, the cities and places of the city maps, or the places laid over each other, are one entry: Back closes it
+      const inStory = ["story", "view3d", "citymap", "size", "drift"].some((key) => ex.some(([k]) => k === key) && params(location.hash).has(key)); // the steps, cards and layers of a story, the lenses and looks of the 3D view, the cities and places of the city maps, the places laid over each other, or the ages of the old globe, are one entry: Back closes it
       if (s === entrySig || inStory) history.replaceState(history.state, "", url);
       else if (onPanel() && !loose().length) history.replaceState(null, "", url); // what was opened from the panel takes its entry
       else history.pushState(null, "", url);
@@ -181,7 +181,11 @@ export function createHashState(opts) {
   const settle = () => {
     try {
       const open = loose().length > 0;
-      if (open && !onPanel()) history.pushState(PANEL, "", location.href);
+      if (open && !onPanel()) {
+        if (timer) { clearTimeout(timer); write(true); } // what is under it (a card opened as the map set off) gets its own entry first, or Back would close it too
+        history.pushState(PANEL, "", location.href);
+        if (opts.busy?.()) schedule(); // the map is still on its way: its last place is written when it arrives
+      }
       else if (!open && onPanel() && !leaving) { // closed by hand: its entry goes, and the map stays where it is
         leaving = location.pathname + location.search + location.hash;
         history.back();
@@ -215,7 +219,11 @@ export function createHashState(opts) {
         entrySig = hashSig(location.hash);
         return;
       }
-      for (const p of loose()) p.close();
+      const open = loose();
+      for (const p of open) p.close();
+      if (open.length && hashSig(location.hash) === entrySig && location.hash !== lastWritten) { // only the map moved meanwhile: it stays where it is
+        try { history.replaceState(history.state, "", location.pathname + location.search + lastWritten); } catch { /* as above */ }
+      }
       panels(); // Back may have landed on the entry of a panel that is closed
     }
     if (location.hash === lastWritten) return;

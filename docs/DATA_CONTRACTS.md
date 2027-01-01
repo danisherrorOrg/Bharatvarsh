@@ -361,6 +361,27 @@ followed by its change. Apart from those files because the results are provision
 Format `points` is the change of a share (−0.062 is 6.2 percentage points less), −1..1: the two figures printed on one NFHS-6 fact sheet. It is null where
 the sheet has no older figure, because the district's borders changed. `nfhs6_match` is as `nfhs_match` in counties.json.
 
+## more_lenses.json
+
+Built by `pipeline/build/more_lenses.py` (issue 25). Optional for the browser: `web/js/moreLenses.js` puts its lenses after those of lenses.json and its
+columns after those of counties.json.
+
+```jsonc
+{
+  "vintage": "…", "terms": "…",
+  "groups": [{"id": "work", "name": "Work and income", "icon": "y-gold", "after": "knowledge"}],   // new groups of the picker, and the group each follows
+  "columns": ["age_under15", …], "fields": [{..., "group": "People"}],   // like counties.json; `group` is the Explorer's
+  "rows": [[0.208, 0.147, 3.9, …]],                 // one per counties.json row, in that order
+  "lenses": [
+    {"id": "age_under15", …, "land": [0.21, null, …]},        // like lenses.json, but `land` for `values`: India's hexes only (owner ≥ 0), in the order of world.json
+    {"id": "infant_deaths", …, "states": {"KL": 8, …}}        // one figure for a whole state or union territory; every hex of it gets that
+  ]
+}
+```
+
+The ids of the lenses with `land` are `columns`, in that order. Format `years` is a number of years. In the browser a lens with `states` says the state's figure
+for each of its districts, and its card says so.
+
 ## resources.json
 
 Built by `pipeline/build/resources.py` from `wri_gppd` (power plants), `coal_directory` (coalfields),
@@ -972,13 +993,31 @@ Outlines of India, its states and 173 countries, to lay one over another (`pipel
 
 `pipeline/build/city_growth.py` from the `city_growth` source; read by `web/js/ext/growth/`. `{"version": 1, "vintage": "…", "sources": ["city_growth"], "years": [2001, 2011],
 "people": {"27-501300000": 16434386, …}}`: the people of 2001 by the id of cities.json, whose `population` is the count of 2011. A city that is not
-there has no known count: no arrow. Each census counted a city within its borders of that year.
+there has no arrow: its count is not known, or of another area than that of 2011 (Kerala's urban agglomerations, cities that more than doubled).
 
 ### place_of_day.json (when the welcome card or the Explore menu opens)
 
 `pipeline/build/place_of_day.py` from web/data's own files; read by `web/js/ext/explore/placeOfDay.js`. `{"version": 1, "vintage": "…", "places": {"city": […], "peak": […],
 "monument": […]}}`, each `{"layer": "peaks", "id": "Q1061065", "en", "hi" (or null), "state": "LA", "fact", "fact_hi"}`: the first fact of place_facts.json. The day
 chooses the kind and the place.
+
+### gondwana.json (when "From Gondwana to the Himalaya" is opened)
+
+Where the land stood over the last 300 million years (`pipeline/build/gondwana.py` from the `plate_model` source; drawn by `web/js/ext/gondwana/`).
+
+```jsonc
+{"version": 1, "vintage": "…", "sources": ["plate_model", "india_boundaries"],
+ "ages": [0, 5, …, 300],                        // million years ago, evenly spaced
+ "india_plate": 501,
+ "india": [[lon, lat, lon, lat, …], …],         // the official outline of today, tenths of a degree
+ "names": {"africa": {"plate": 701, "at": [24, -2]}, …},   // where a name stands today (degrees), and the plate it moves with
+ "plates": [{"id": 501, "turns": [[x, y, z] | null, …],    // one for each age: how to turn today's points to where they stood
+             "pieces": [{"from": 250, "ring": [lon, lat, …]}, …]}, …]}   // today's coastline; from: the age it came to be, where that is later than the start
+```
+
+* A turn is the x, y, z of a unit quaternion times 10,000; w is the positive rest. `null`: the model does not say where the plate was, and it is not drawn.
+* Plates that never part by more than half a degree are stored as one. Pieces under 4,000 km² are left out; lines are simplified to 18 km.
+* `check` fails if India's outline misses a boundary point, if a plate is not at its place today, or if India does not go north as in the model.
 
 ### india_world.json (when "India in the world" is opened)
 
@@ -1315,6 +1354,7 @@ hash), e.g. an advisor's "show roads and rail" button; false if no toggle has th
 * `mine=1`: the page "My India" (`ext/myIndia`). The marks are never in the address or in a file, only in the browser (`localStorage`
   `bharatvarsh.been`: `{v: 1, been: [{k, n, s, x, y, w}]}`, see `ext/myIndia/model.js`).
 * `world=all`, or the key of a measure (`world=gdp`): "India in the world" (`ext/explore/indiaWorld.js`), the table or every country in order.
+* `drift=66`: "From Gondwana to the Himalaya" (`ext/gondwana`), at an age in million years (0 to 300). It may stand over a lesson of Study.
 * `size=RJ-DEU`: "True size" (`ext/trueSize`), the place that is moved and the one it lies on, by their ids in true_size.json.
 * When the hash is written: during a fly-to the link names the **destination** right away (within one 350 ms debounce
   of the flight starting); after a pan or wheel zoom it catches up 350 ms after the camera settles; `app.setMode`
