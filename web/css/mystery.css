@@ -1,0 +1,30 @@
+/* The mystery district of the day (js/ext/explore/mystery.js), in the panel of the quiz (explore.css .guide). */
+body.mystery-on :is(#lens-area, #minimap-wrap, .minimap-toggle) { display: none; }
+body.mystery-on .guide { width: 340px; max-height: calc(100vh - var(--topbar-h) - 24px); }
+.my-form { position: relative; display: flex; gap: 6px; margin: 8px 0; }
+.my-form input { flex: 1; min-width: 0; padding: 8px 10px; font: 16px var(--sans); color: var(--ink); background: #1b2838; border: 1px solid var(--gold); border-radius: 4px; } /* 16px: an iPhone zooms into a smaller box */
+.my-list { margin: -2px 0 8px; padding: 0; list-style: none; border: 1px solid var(--line); border-radius: 4px; background: #16212e; }
+.my-list:empty { display: none; }
+.my-list li { padding: 8px 10px; cursor: pointer; }
+.my-list li small { color: var(--ink-dim); }
+.my-list li:is(:hover, [aria-selected="true"]) { background: rgba(201,164,92,.22); }
+.my-say { min-height: 1.2em; margin: 0 0 6px !important; color: #ffb08a; font-weight: 600; }
+.my-say:empty { display: none; }
+.mystery .sc-row { margin-bottom: 10px; }
+.my-rows { margin: 0 0 10px; padding: 0; list-style: none; }
+.my-rows li { display: grid; grid-template-columns: 22px 1fr auto; align-items: center; gap: 8px; margin-bottom: 4px; padding: 5px 9px; background: rgba(0,0,0,.25); border-left: 6px solid var(--c); border-radius: 4px; }
+.my-rows small { display: block; color: var(--ink-dim); }
+.my-far { text-align: right; font-variant-numeric: tabular-nums; }
+.my-arrow { display: inline-block; font-size: 17px; line-height: 1; }
+.my-clues { margin: 0 0 10px; }
+.my-clues dt { font: normal 13px var(--serif); color: var(--gold-bright); }
+.my-clues dd { margin: 0 0 7px; }
+.my-clues .next { color: var(--ink-dim); }
+.my-squares { margin: 4px 0 8px; font-size: 24px; letter-spacing: 3px; line-height: 1.2; }
+.my-key { font-size: 11.5px; color: var(--ink-dim); }
+.my-key span { white-space: nowrap; margin-right: 8px; }
+.my-give { padding: 4px 0; font: 12.5px var(--sans); color: var(--ink-dim); background: none; border: 0; text-decoration: underline; cursor: pointer; }
+@media (max-width: 700px) {
+  body.mystery-on .guide { width: auto; bottom: 10px; max-height: 50vh; }
+  .my-list li { padding: 10px; }
+}

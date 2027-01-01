@@ -224,6 +224,22 @@ const TESTS = {
     assert(p.app.state.lens?.id === "rainfall", "the lens of before is not back");
     return p;
   },
+  async "the mystery district: a miss opens a clue, the answer its card, and the address does not tell"() {
+    const p = await open("?lang=en", "#mystery=today"), names = p.app.w.raw.counties;
+    await until("the game", () => p.$("#my-input"));
+    const { cellsOfAll, districtOf } = await import(new URL("ext/explore/mysteryModel.js", p.$('script[type="module"][src$="main.js"]').src));
+    const day = new Date(Date.now() + 5.5 * 36e5).toISOString().slice(0, 10), k = districtOf(p.app.w, day), cells = cellsOfAll(p.app.w);
+    const guess = (d) => { p.app.state.onClick({ cell: cells[d][0] }); p.$(".my-form [type=submit]").click(); };
+    guess(cells.findIndex((c, d) => d !== k && c.length > 3));
+    assert(/km/.test(p.text(".my-rows")) && /Clue 1/.test(p.text(".my-clues")), `after a miss: ${p.text(".mystery")}`);
+    guess(k);
+    assert(p.text(".mystery").includes(names[k].name) && /Share/.test(p.text(".mystery")), `at the end: ${p.text(".mystery")}`);
+    await until("the card", () => p.text("#city-panel h2").toLowerCase() === names[k].name.toLowerCase());
+    p.app.hash.flush();
+    assert(p.win.location.hash === "#mystery=today", `the address became ${p.win.location.hash}`);
+    p.win.localStorage.removeItem("bharatvarsh.mystery");
+    return p;
+  },
   async "Back closes the 3D view of a peak and leaves its card"() {
     const p = await open("?lang=en");
     await p.app.openSite("peaks", "Q1141272", { fly: true });
