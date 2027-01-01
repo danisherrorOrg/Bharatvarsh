@@ -116,6 +116,8 @@ the same way.
     twelve Jyotirlingas and the World Heritage Sites, and makes a picture to share. The marks stay in your browser.
   - **Mystery district of the day**: one hidden district, the same for everyone until midnight in India, and six guesses. Each miss shows the distance,
     the direction and a clue; the result can be shared as coloured squares (`#mystery=today`).
+  - **Games** (`#game=menu`): battle cards of states, cities or districts against the computer, guess what a coloured map shows, guess a number with a
+    slider, and put eight cities into the shortest round trip.
   - **Compare two places**: any two states, districts or cities, side by side.
   - **True size**: lay a state over another state, India or any of 173 countries, both at one scale, then drag and turn it, and send the
     picture. Rajasthan is about as large as Germany (`#size=RJ-DEU`).
