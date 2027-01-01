@@ -9,6 +9,7 @@
 //   mystery.js  one hidden district a day, six guesses        #mystery=today
 //   games.js    battle cards, guess the topic or the number, round trip  #game=menu, cards, topic, number, trip
 //   compare.js  two to four places side by side               #compare=s:MH,s:TN,s:KL
+//   ../trueSize a state laid over another place at its true size  #size=RJ-DEU
 //   myState.js  a state's rank on every measure                #ranks=KL, KL,literacy
 //   split.js    two lenses with a divider to drag             #lens=literacy&lens2=mpi_poor
 //   two.js      two lenses in one map, in nine colours         #two=literacy,sex_ratio
@@ -38,6 +39,7 @@ import * as surprise from "./surprise.js";
 import * as study from "../study/index.js";
 import * as raindrop from "../raindrop/index.js";
 import * as myIndia from "../myIndia/index.js";
+import * as trueSize from "../trueSize/index.js";
 
 const ITEMS = [
   { id: "tour", icon: "gate", name: pick("Show me around", "साइट की सैर"), text: pick("How this map works, in six short steps.", "यह नक्शा कैसे चलता है, छह छोटे क़दमों में।"), mod: siteTour },
@@ -51,6 +53,7 @@ const ITEMS = [
   { id: "mystery", icon: "search", name: pick("Mystery district of the day", "आज का रहस्यमय ज़िला"), text: pick("One hidden district, six guesses, a clue after each miss.", "एक छिपा ज़िला, छह कोशिशें, हर चूक पर एक सुराग।"), mod: mystery },
   { id: "games", icon: "play", name: pick("Games", "खेल"), text: pick("Battle cards, guess the topic, guess the number, the shortest round trip.", "तुरुप के पत्ते, विषय पहचानें, आंकड़ा पहचानें, सबसे छोटा चक्कर।"), mod: games },
   { id: "compare", icon: "l-sex-ratio", name: "Compare places", text: "Two to four states, districts or cities, side by side.", mod: compare },
+  { id: "size", icon: "overlap", name: pick("True size", "असली आकार"), text: pick("Lay your state over another state or a country.", "अपने राज्य को किसी दूसरे राज्य या देश के ऊपर रखकर देखें।"), mod: trueSize },
   { id: "mystate", icon: "podium", name: pick("My state's ranks", "मेरे राज्य के स्थान"), text: pick("Choose your state and see where it stands on everything.", "अपना राज्य चुनें और देखें कि वह हर बात में कहां खड़ा है।"), mod: mystate },
   { id: "3d", icon: "hills", name: pick("India in 3D", "3D में भारत"), text: pick("The land as a model to turn, figures as heights, and cuts across the country.", "घुमाकर देखने का मॉडल, ऊंचाई में आंकड़े, और देश की काट।"), mod: { setup: (app) => ({ open: () => app.india3d?.open(), close() {}, isOpen: false }) } }, // ext/india3d: its address closes it
   { id: "citymaps", icon: "map", name: pick("Illustrated city maps", "चित्रों वाले शहर के नक्शे"), text: pick("Every city on this map as a drawn picture, with its places and facts.", "इस नक्शे का हर शहर चित्र के रूप में, उसकी जगहों और तथ्यों के साथ।"), mod: { setup: (app) => ({ open: () => app.cityMap?.open(), close() {}, isOpen: false }) } }, // ext/cityMap: its address closes it

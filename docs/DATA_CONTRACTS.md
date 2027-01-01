@@ -910,6 +910,22 @@ The real borders of districts, states and India (`pipeline/build/outlines.py`), 
 * Simplified by at most a thousandth of the longer side of the smallest state they touch (0.03–0.8 km). Islets under 0.5 km² are left out, unless a
   district has nothing larger. `check` fails if India's outline misses a boundary point or is more than 0.5% off the official area.
 
+### true_size.json (when "True size" is opened)
+
+Outlines of India, its states and 173 countries, to lay one over another (`pipeline/build/true_size.py`; drawn by `web/js/ext/trueSize/`).
+
+```jsonc
+{"version": 1, "vintage": "…", "sources": ["india_boundaries", "country_outlines"],
+ "india": [{"id": "IND", "en": "India", "km2": 3281232, "at": [82.1, 22.9], "unit_km": 1.0, "rings": [[x0, y0, dx, dy, …], …]}, …],   // India, then the states of world.json by abbr
+ "countries": [{"id": "DEU", "en": "Germany", "hi": "जर्मनी", "far": 1, …}, …]}   // the same keys; far: parts over 900 km from the rest are left out
+```
+
+* Every shape is in km (times `unit_km`, steps as in outlines.json) in a Lambert azimuthal equal-area projection around its own middle `at` (lon, lat),
+  north up, y down. So all shapes can be drawn at one scale. The first point is not repeated; the largest ring comes first, holes are by the even-odd rule.
+* `km2` is the area of the outline before it is simplified, inland waters included. Official areas differ by a few per cent.
+* India and the states come from outlines.json, the countries from Natural Earth's India-view file. Countries under 2,000 km² are left out (but for
+  Singapore, Hong Kong and Bahrain). `check` fails if India's outline misses a boundary point, if a country holds one, or if a shape's drawn area is off by 3%.
+
 ### relief.json (when "India in 3D" is opened)
 
 The ground of India every 4 km and its long rivers (`pipeline/build/relief.py` from the `relief_tiles` source, `outlines.json` and `waters.json`); drawn by
@@ -1229,6 +1245,7 @@ hash), e.g. an advisor's "show roads and rail" button; false if no toggle has th
   in the query (`?lang=hi`).
 * `mine=1`: the page "My India" (`ext/myIndia`). The marks are never in the address or in a file, only in the browser (`localStorage`
   `bharatvarsh.been`: `{v: 1, been: [{k, n, s, x, y, w}]}`, see `ext/myIndia/model.js`).
+* `size=RJ-DEU`: "True size" (`ext/trueSize`), the place that is moved and the one it lies on, by their ids in true_size.json.
 * When the hash is written: during a fly-to the link names the **destination** right away (within one 350 ms debounce
   of the flight starting); after a pan or wheel zoom it catches up 350 ms after the camera settles; `app.setMode`
   writes it on the next task. Lens, selection and mode changes push a history entry (Back undoes them); camera moves
