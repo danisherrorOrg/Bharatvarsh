@@ -1875,7 +1875,7 @@ Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/43, which name
 - [x] Each district, city and state shows its own best rank (`placeBest.js`, `honours.js`). Nothing on religion or caste.
 - [x] The legend marks India's figure and names the three highest and lowest places. Where India has no published figure here it is an average (≈) and says
       of what; lenses for which an average says nothing (counts of cyclones, groundwater) have none.
-- [x] Any lens as a table with a CSV (`web/js/ext/explore/lensTable.js`, `#lens=literacy&table=1`).
+- [x] Any lens as a table with a CSV (`web/js/ext/explore/lensTable.js`, `#lens=literacy&list=1`).
 - [x] The Explorer says how strong the link is (rank correlation) and that it does not prove a cause, and has eight ready-made questions (`core/relation.js`, `core/questions.js`).
 - [x] The Almanac says what each source covers and whether a newer edition is due (`web/js/app/sourceStatus.js`, checked on 1 January 2027: look at it again
       when a source changes), and has a page of hard words (`glossary.js`).
@@ -1887,6 +1887,8 @@ Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/43, which name
 
 ## Checks across the issues
 
+- [x] The table of a lens and the Explorer's table both used `table=` in the address, so a link to one of them could be lost. The lens's is `list=1` now, and
+      `app.hash.register` refuses a key that is taken.
 - [x] Back closed the card of a peak with its 3D view, when the view was opened while the map was still flying there. The card now has its own
       entry first (`web/js/app/api.js`), with a test in `web/dev/smoke.js`. The same race made an older browser test fail at random.
 

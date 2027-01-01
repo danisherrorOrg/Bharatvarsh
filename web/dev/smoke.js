@@ -618,9 +618,17 @@ const TESTS = {
     q.value = "Kottayam";
     q.dispatchEvent(new p.win.Event("input", { bubbles: true }));
     assert(p.win.document.querySelectorAll(".lt-panel tbody tr").length === 1, "the search did not find one district");
-    await until("its address", () => /table=1/.test(p.win.location.hash));
+    await until("its address", () => /list=1/.test(p.win.location.hash));
     p.$(".lt-panel tbody button").click();
     await until("its card, with a title and a rank", () => /Rubber district/.test(p.text("#city-panel")) && /best rank/.test(p.text("#city-panel")));
+    return p;
+  },
+  async "links to the Explorer's table and to a lens's table each open their own"() {
+    const t = await open("", "#advisor=explorer&table=cities%7Cpop%7C%7C%7Cjaipur");
+    await until("the cities found", () => t.app.hash && /jaipur/i.test(t.win.location.hash) && [...t.win.document.querySelectorAll("input")].some((i) => i.value === "jaipur"));
+    t.close();
+    const p = await open("?lang=hi", "#lens=literacy&list=1");
+    await until("the lens's table", () => p.win.document.querySelectorAll(".lt-panel tbody tr").length > 700);
     return p;
   },
   async "left running, the map changes by itself and waits for a visitor"() {
