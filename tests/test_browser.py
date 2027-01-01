@@ -28,6 +28,18 @@ class Quiet(PreviewHandler):
     def log_message(self, *a):
         pass
 
+    def send_head(self):
+        """web/dev/offline.js cuts the site off and brings it back: /dev/cut, /dev/mend. Cut off, a request gets no answer at all."""
+        if self.path in ("/dev/cut", "/dev/mend"):
+            self.server.cut = self.path == "/dev/cut"
+            self.send_response(204)
+            self.end_headers()
+            return None
+        if getattr(self.server, "cut", False) and self.path.startswith("/site/"):
+            self.close_connection = True
+            return None
+        return super().send_head()
+
     def do_POST(self):
         """The page's results: web/dev/smoke.js sends them when it is done."""
         body = self.rfile.read(int(self.headers["Content-Length"]))
@@ -64,20 +76,21 @@ class Browser(unittest.TestCase):
                 package.cmd_package()
             shutil.copytree(WEB / "dev", root / "dist" / "dev")
             self.smoke(root / "dist", "&site=/site/")
+            self.smoke(root / "dist", "", page="offline", least=6)  # kept on the device, then opened with the site cut off
 
-    def smoke(self, folder: Path, query: str):
+    def smoke(self, folder: Path, query: str, page="smoke", least=12):
         server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(folder)))
         server.results = queue.Queue()
         threading.Thread(target=server.serve_forever, daemon=True).start()
         try:
-            with browser(f"http://127.0.0.1:{server.server_port}/dev/smoke.html?report=1{query}"):
+            with browser(f"http://127.0.0.1:{server.server_port}/dev/{page}.html?report=1{query}"):
                 results = json.loads(server.results.get(timeout=240))
         except queue.Empty:
             self.fail("the tests did not finish")
         finally:
             server.shutdown()
             server.server_close()
-        self.assertGreaterEqual(len(results), 12)
+        self.assertGreaterEqual(len(results), least)
         for r in results:
             with self.subTest(r["name"]):
                 self.assertTrue(r["ok"], r["why"])

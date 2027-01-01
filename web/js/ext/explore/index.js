@@ -26,6 +26,7 @@
 //   printMap.js a white outline map, with names or blank      (no link)
 //   lensTable.js  any lens as a table, and the legend's averages #lens=literacy&list=1
 //   kiosk.js    the map runs by itself, for a class or a hall    #running=1
+//   offline.js  a copy on the device, and the home screen     #offline=1
 //   placeOfDay.js a city, a peak or a monument, another each day   (no link; also on the welcome card)
 //   surprise.js a district that stands out, another each time  (no link: its card has one)
 // Each exports setup(app, ui) → {open(), close(), isOpen}; only one is open at a time. close(true): another one takes its place.
@@ -63,6 +64,7 @@ import * as moving from "../moving/index.js";
 import * as drift from "../gondwana/index.js";
 import * as lensTable from "./lensTable.js";
 import * as kiosk from "./kiosk.js";
+import * as offline from "./offline.js";
 
 const ITEMS = [
   { id: "tour", icon: "gate", name: pick("Show me around", "साइट की सैर"), text: pick("How this map works, in six short steps.", "यह नक्शा कैसे चलता है, छह छोटे क़दमों में।"), mod: siteTour },
@@ -97,6 +99,7 @@ const ITEMS = [
   { id: "picture", icon: "share", name: pick("My district poster", "मेरे ज़िले का पोस्टर"), text: pick("Its shape, best ranks and a fact, to send; or the map as a picture.", "उसका आकार, सबसे अच्छे स्थान और एक तथ्य, भेजने के लिए; या नक्शे का चित्र।"), mod: picture },
   { id: "table", icon: "table", name: pick("A lens as a table", "लेंस की तालिका"), text: pick("Every district in order, by the lens that is on. Save it as CSV.", "जो लेंस चालू है उसके हिसाब से सभी ज़िले। CSV में सहेजें।"), mod: lensTable },
   { id: "kiosk", icon: "play", name: pick("Leave it running", "अपने-आप चलने दें"), text: pick("For a class or an exhibition: the map moves on by itself.", "कक्षा या प्रदर्शनी के लिए: नक्शा अपने-आप आगे बढ़ता है।"), mod: kiosk },
+  { id: "offline", icon: "l-phone", name: pick("Use without internet", "बिना इंटरनेट के"), text: pick("Put the map on your home screen and keep it on this device.", "नक्शा होम स्क्रीन पर लगाएं और इसी डिवाइस पर रखें।"), mod: offline },
 ];
 
 export function install(app) {

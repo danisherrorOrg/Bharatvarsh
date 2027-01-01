@@ -1497,6 +1497,7 @@ hash), e.g. an advisor's "show roads and rail" button; false if no toggle has th
 * `world=all`, or the key of a measure (`world=gdp`): "India in the world" (`ext/explore/indiaWorld.js`), the table or every country in order.
 * `hear=telugu`, `hear=telugu.TS` (with a state) or `hear=all`: "Hear the languages" (`ext/languages`), by the ids of voices.json.
 
+* `offline=1`: "Use without internet" (`ext/explore/offline.js`).
 * `drift=66`: "From Gondwana to the Himalaya" (`ext/gondwana`), at an age in million years (0 to 300). It may stand over a lesson of Study.
 * `size=RJ-DEU`: "True size" (`ext/trueSize`), the place that is moved and the one it lies on, by their ids in true_size.json.
 * When the hash is written: during a fly-to the link names the **destination** right away (within one 350 ms debounce

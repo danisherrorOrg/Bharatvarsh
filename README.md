@@ -160,7 +160,8 @@ the same way.
     lenses: words in any order, a district or state added ("taj mahal agra"), station and airport codes, old names (Bombay,
     Madras, Calcutta…), Hindi names of the main places, and small misspellings. A place opens a card with links to read more.
   - Press `?` for keyboard help.
-  - Works on phones.
+  - Works on phones, and without internet: Explore › "Use without internet" puts it on the home screen and keeps a copy on the device (about 8 MB
+    to download, 32 MB kept; city maps and peaks once opened). A new version replaces the copy by itself.
 - **Art gallery** at `/dev/art.html`: every terrain, city, water, icon, banner and map-layer specimen at four zoom
   levels, for working on the art.
 - **Trailer maker** at `/dev/trailer.html`: renders a 30-second 1080p MP4 trailer of the map frame by frame,
@@ -202,6 +203,11 @@ vercel deploy --prod
 `python -m pipeline package` first runs `check` and the tests, and makes nothing if either fails. In the package the code and the data are in a folder
 named by their content (`v/<hash>/`), which browsers may keep for a year; only `index.html` is asked for again. `vercel.json` in the
 package sets that and the security headers (`pipeline/site_headers.py`).
+
+Only the package can be kept on a device, not the preview of `web/`: `offline.json` in that folder lists its files. `web/sw.js` answers from
+the copy and `web/js/app/offline/copy.js` makes and replaces it. `index.html` is asked of the network first, so a release shows at once. Never just
+delete `sw.js`: browsers that have it would keep it. To switch it off, publish one that removes its caches (`bharatvarsh-copy-…`) and calls
+`self.registration.unregister()`.
 
 **Releases and rolling back.** GitHub runs the tests on every push (`.github/workflows/tests.yml`). Tag what you deploy, so that each
 live version can be found again:

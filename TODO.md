@@ -1899,6 +1899,22 @@ Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/38, after the 
 
 ---
 
+## Issue 41: On the home screen, and without internet
+
+Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/41, after https://edmorais.github.io/Portugaciv/ and https://kangwang176.github.io/chinaciv/chinaciv-offline.html.
+
+- [x] A web app manifest with icons, and "Use without internet" in Explore (`#offline=1`): install the site, keep a copy, remove it. The installed app makes
+      its copy by itself. Nobody else downloads anything for it (`web/js/ext/explore/offline.js`).
+- [x] The copy holds the whole map with every lens, Study, stories and games: about 8 MB to download and 32 MB on the device, which the panel says.
+      City maps (24 MB in all), peaks in 3D and the plain pages are kept once opened. Weather and the sounds of the languages need internet.
+- [x] A new version shows at once, since `index.html` always comes from the network when there is one, and then replaces the copy, fetching only the files that
+      changed. A page left open is told of it. A download that breaks off leaves the older copy whole.
+- [x] `web/dev/offline.js` keeps the package, cuts the server off and opens it again, in every test run.
+- [ ] Try it on a real iPhone and a real Android phone: so far only in Chromium. An app on an iPhone's home screen has to be opened once with internet.
+- [ ] A Hindi reader's check of the new texts.
+
+---
+
 ## Checks across the issues
 
 - [x] The table of a lens and the Explorer's table both used `table=` in the address, so a link to one of them could be lost. The lens's is `list=1` now, and
