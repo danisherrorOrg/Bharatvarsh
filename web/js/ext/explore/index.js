@@ -4,6 +4,7 @@
 //   ../study    lessons by chapters, memory cards, questions  #study=physical.3
 //   ../gondwana  a globe: India from Gondwana to Asia       #drift=66
 //   stories.js  short guided tours, step by step              #story=ganga, ganga.2
+//   lives.js    great lives as such tours, from place to place  #story=lives, life-gandhi.3
 //   sail.js     a boat down a river, from city to city         #sail=Ganga
 //   ../raindrop a drop of rain, from anywhere to the sea        #rain=1780.4,1753.0
 //   quiz.js     find, name and compare places                 (no link: every game is new)
@@ -54,6 +55,7 @@ const ITEMS = [
   { id: "study", icon: "l-literacy", name: pick("Study", "पढ़ाई"), text: pick("Geography by chapters: lessons on the map, memory cards, questions.", "अध्यायों में भूगोल: नक्शे पर पाठ, याद करने के कार्ड, सवाल।"), mod: study },
   { id: "drift", icon: "drift", name: pick("From Gondwana to the Himalaya", "गोंडवाना से हिमालय तक"), text: pick("A globe on which India crosses the ocean and meets Asia.", "ग्लोब, जिस पर भारत समुद्र पार कर एशिया से मिलता है।"), mod: drift },
   { id: "stories", icon: "pedia", name: "Guided stories", text: pick("Trips and tales: the Ganga, the road to freedom, the monsoon.", "यात्राएं और कहानियां: गंगा, आज़ादी की राह, मानसून।"), mod: stories },
+  { id: "lives", icon: "people", name: pick("Great lives", "महान जीवन"), text: pick("The Buddha, Lakshmibai, Gandhi and 16 others, followed from place to place.", "बुद्ध, लक्ष्मीबाई, गांधी और 16 दूसरे, एक जगह से दूसरी जगह।"), mod: { setup: (app) => ({ open: () => app.explore.stories.open("lives"), close() {}, isOpen: false }) } },
   { id: "sail", icon: "boat", name: pick("Sail down a river", "नाव से नदी की यात्रा"), text: pick("A boat follows the river and stops at the cities on its banks.", "नाव नदी के साथ चलती है और किनारे के शहरों पर रुकती है।"), mod: sail },
   { id: "rain", icon: "l-rain", name: pick("Follow a raindrop", "बारिश की बूंद के साथ"), text: pick("Press anywhere: a drop falls there and runs to the sea.", "कहीं भी दबाएं: वहां एक बूंद गिरती है और समुद्र तक जाती है।"), mod: raindrop },
   { id: "mine", icon: "check", name: pick("My India", "मेरा भारत"), text: pick("Mark the places you have been, and watch the map fill.", "जहां आप जा चुके हैं वहां निशान लगाएं, और नक्शा भरते देखें।"), mod: myIndia },

@@ -196,6 +196,18 @@ const TESTS = {
     assert(!p.app.explore.stories.isOpen && !p.app.ui.mapToggles().some((t) => t.on), "the map is not as it was");
     return p;
   },
+  async "a life from a link opens at its stop, and the slider moves through the years"() {
+    const p = await open("?lang=en", "#story=life-gandhi.3");
+    await until("the slider", () => p.$('.story input[type="range"]') && /Source/.test(p.text(".story")));
+    const s = p.$('.story input[type="range"]');
+    s.value = s.max;
+    s.dispatchEvent(new p.win.Event("input", { bubbles: true }));
+    s.dispatchEvent(new p.win.Event("change", { bubbles: true }));
+    await until("the last stop", () => /1948/.test(p.text(".story")));
+    p.$(".story [data-close]").click();
+    assert(!p.app.explore.stories.isOpen, "the story is still open");
+    return p;
+  },
   async "a raindrop runs to the river, and the boat takes it to the sea"() {
     const p = await open("?lang=en", "#rain=1780.4,1753.0"), { sail, rain } = p.app.explore;
     await until("the drop", () => /falls here/.test(p.text(".sail")) && /Narmada/.test(p.text(".sail")) && /Arabian Sea/.test(p.text(".sail")));
