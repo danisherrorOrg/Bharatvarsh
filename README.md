@@ -102,6 +102,9 @@ the same way.
     districts like it, which one button puts side by side (`web/js/app/standoutModel.js`).
   - **My state's ranks**: choose your state once and see its rank and figure on about 60 measures in one table, beside the highest, the average and
     the lowest state. Press a measure for all the states in order. The choice stays in the browser and marks your state in the other rankings (`#ranks=KL`).
+  - **A lens as a table**: every district by the lens that is on, sorted, searched and saved as CSV (`#lens=literacy&table=1`). The legend marks India's
+    figure and names the highest and the lowest places.
+  - **Leave it running**: for a classroom or an exhibition, the map goes by itself from lens to district to city; who touches it has it to themselves (`#running=1`).
   - **India in the world**: India's rank, figure and share on ten measures (people, GDP, life expectancy, harvest and more), beside the highest, the
     average and the lowest country. Press a measure for all the countries in order. Also in the top bar's reports and in Study (`#world=gdp`).
   - **Sail down a river.** Press a river: it glows and its card opens. "Sail this river" puts a boat on it that follows the river's real course

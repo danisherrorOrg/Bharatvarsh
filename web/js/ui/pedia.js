@@ -3,7 +3,9 @@ import { resolveTables } from "../terrain.js";
 import { esc, int, USD_NOTE, USD_RATE } from "../format.js";
 import { parseHex, luminance } from "../color.js";
 import { icon, glyph } from "./icon.js";
-import { lang } from "../i18n/index.js";
+import { lang, pick } from "../i18n/index.js";
+import { glossaryHtml, glossaryIntro } from "../app/glossary.js";
+import { CHECKED, statusOf } from "../app/sourceStatus.js";
 
 const COVER_ICON = { forest_deciduous: "l-forest", forest_evergreen: "l-forest", forest_mixed: "l-forest", cropland: "l-farmland", pasture: "l-farmland", urban: "l-developed", mangrove: "l-forest" };
 // Glyph colour that reads on a resource medallion (dark on light faces such as nuclear yellow or silver).
@@ -109,6 +111,11 @@ export function initPedia(data) {
 
   const h2 = (ic, fb, text) => `<h2>${icon(ic, fb, { size: 24 })}<span>${esc(text)}</span></h2>`;
 
+  const statusHtml = (id) => {
+    const t = statusOf(id, data.counties?.());
+    return t ? `<p class="src-status" data-en lang="${lang()}">${t.covers ? `<span><b>${pick("Covers", "दायरा")}:</b> ${esc(t.covers)}</span>` : ""}<span class="k-${t.kind}"><b>${pick("Newer edition", "नया संस्करण")}:</b> ${esc(t.edition)}${
+      t.url ? ` <a href="${esc(t.url)}" target="_blank" rel="noopener">${pick("where we read it", "कहां पढ़ा")}</a>` : ""}</span></p>` : "";
+  };
   const pages = {
     "About this map": () => `
       ${h2("pedia", "📖", "About this map")}
@@ -223,6 +230,9 @@ export function initPedia(data) {
     Heritage: () => `
       ${h2("l-faith", "🛕", "Pilgrimage and heritage")}
       ${data.heritage?.() ? heritagePage(data.heritage()) : ``}`,
+    "Hard words": () => `
+      ${h2("pedia", "📖", "Hard words")}
+      <div data-en lang="${lang()}"><p>${esc(glossaryIntro())}</p>${glossaryHtml(data.lenses.lenses)}</div>`,
     "Credits & licences": () => `
       ${h2("pedia", "📖", "Credits & licences")}
       <h4>The name</h4>
@@ -254,16 +264,17 @@ export function initPedia(data) {
       <p class="muted">None of these publishers endorses this map.</p>`,
     Sources: () => `
       ${h2("pedia", "📖", "Sources")}
+      <p class="muted" data-en lang="${lang()}">${pick(`Under each source: how much of India it covers, and whether a newer edition is due (checked on ${CHECKED}).`, `हर स्रोत के नीचे: वह भारत का कितना हिस्सा बताता है, और क्या नया संस्करण आने वाला है (${CHECKED} को देखा गया)।`)}</p>
       ${data.sources.map((s) => `
         <h4>${esc(s.title)}</h4>
         <p>${esc(s.description)}<br>
         <span class="muted"><span>${esc(s.publisher)}</span> · <span data-en lang="en">${esc(s.license)}</span>${s.vintage ? ` · <span>${esc(s.vintage)}</span>` : ""} ·
-        <a href="${esc(s.homepage)}" target="_blank" rel="noopener">homepage</a></span></p>
+        <a href="${esc(s.homepage)}" target="_blank" rel="noopener">homepage</a></span></p>${statusHtml(s.id)}
         <table>${(s.files || []).map((f) => `<tr><td><code>${esc(f.url)}</code></td><td class="muted" style="white-space:nowrap">${esc((f.retrieved || "").slice(0, 10))}<br>${((f.bytes || 0) / 1e6).toFixed(1)} MB${f.sha256 ? `<br><span title="SHA-256 checksum of the file: ${esc(f.sha256)}">sha256 <code>${esc(f.sha256.slice(0, 12))}…</code></span>` : ""}</td></tr>`).join("")}</table>`).join("")}`,
   };
 
   // Pages that list a map layer's things load its file first and fill in when it arrives.
-  const NEEDS = { Terrain: ["waters", "mountains", "nature"], Heritage: ["heritage"] };
+  const NEEDS = { Terrain: ["waters", "mountains", "nature"], Heritage: ["heritage"], Sources: ["counties"] };
   let page = null;
   if (lang() === "hi") {
     import("../i18n/pedia.hi.js").then((m) => {
@@ -304,7 +315,9 @@ export function initPedia(data) {
     restoreFocus = null;
   };
   modal.onclick = (e) => {
-    if (e.target === modal || e.target.closest("[data-close]")) close();
+    const lens = e.target.closest("[data-lens]")?.dataset.lens;
+    if (lens) data.onLens(lens);
+    if (lens || e.target === modal || e.target.closest("[data-close]")) close();
   };
   // Keep Tab inside the dialog.
   modal.addEventListener("keydown", (e) => {

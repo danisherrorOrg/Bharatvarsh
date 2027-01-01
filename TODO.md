@@ -1865,6 +1865,25 @@ Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/36, after http
 
 ---
 
+## Issue 43: Small improvements seen on other maps
+
+Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/43, which names the map each idea is from.
+
+- [x] A title from a place's work: about 80 written by hand, each read on the Wikipedia page that the card links (`web/js/app/placeTitles.js`), the rest from the
+      district's crops and workers, with the figure beside it. 108 districts of mixed work and the cities without a clear trade have none.
+- [x] Each district, city and state shows its own best rank (`placeBest.js`, `honours.js`). Nothing on religion or caste.
+- [x] The legend marks India's figure and names the three highest and lowest places. Where India has no published figure here it is an average (≈) and says
+      of what; lenses for which an average says nothing (counts of cyclones, groundwater) have none.
+- [x] Any lens as a table with a CSV (`web/js/ext/explore/lensTable.js`, `#lens=literacy&table=1`).
+- [x] The Explorer says how strong the link is (rank correlation) and that it does not prove a cause, and has eight ready-made questions (`core/relation.js`, `core/questions.js`).
+- [x] The Almanac says what each source covers and whether a newer edition is due (`web/js/app/sourceStatus.js`, checked on 1 January 2027: look at it again
+      when a source changes), and has a page of hard words (`glossary.js`).
+- [x] "Leave it running" for a classroom or an exhibition (`kiosk.js`, `#running=1`).
+- [ ] The cargo of the major ports in 2025–26 is out: put it in place of 2024–25.
+- [ ] A Hindi reader's check of the new texts.
+
+---
+
 ## Checks across the issues
 
 - [x] Back closed the card of a peak with its 3D view, when the view was opened while the map was still flying there. The card now has its own
