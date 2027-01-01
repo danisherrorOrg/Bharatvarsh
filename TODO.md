@@ -1572,6 +1572,16 @@ The menu and the panel are in `explore/games.js`, each game in a file of its own
 
 ---
 
+## Issue 33: My India, the places you have been
+
+- [x] "I have been here" on the card of every place, city, district and state, and in the City View (`web/js/ext/myIndia`).
+- [x] The page My India in Explore (`#mine=1`): the states in colour, counts of states and cities, and sets: capitals, Char Dham, the twelve
+      Jyotirlingas, World Heritage Sites, tiger reserves (the 35 of 58 on the map) and hill stations. One mark counts wherever it belongs:
+      Amber Fort for Rajasthan and for the Hill Forts of Rajasthan.
+- [x] A picture to save or share, drawn in the browser on the official borders. The marks stay in the browser (`localStorage`).
+
+---
+
 ## Issue 31: A mystery district every day
 
 - [x] One hidden district a day, the same for everyone until midnight in India; none comes twice in about 590 days (`explore/mystery.js`, rules and clues in
@@ -1595,6 +1605,19 @@ Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/23, after Samv
 - [x] "Surprise me" in Explore, in the search box and on the card: another district each time.
 
 Religion and caste are left out of all three on purpose. A figure that is only the parent district's is never said to stand out.
+
+## Issue 16: Pick your state, see its rank on everything
+
+Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/16, after EarthCiv's World Rankings.
+
+- [x] "My state's ranks" in Explore, in the search box and on every state's card: one table with the state's rank, its figure, and the highest,
+      the average and the lowest state for each of 61 measures (`web/js/ext/explore/myState.js`). Worked out in the browser from files that were there already.
+- [x] A press on a measure shows all the states in order, with the state marked.
+- [x] The state is chosen once, kept in the browser, and marked in the other rankings: the advisors' tables and bars, and the reports of the
+      top bar, which show it below the first eight when it is not among them (`web/js/app/myState.js`). A link to another state's table does not change the choice.
+
+The average counts every state once, so it is not India's figure; the page says so. The mapped power plants are left out (only the big ones are
+mapped), and the installed capacity is used instead. Religion and caste are in the table, but not in the sentence above it.
 
 ---
 

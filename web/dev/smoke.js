@@ -125,6 +125,20 @@ const TESTS = {
     await until("the table", () => p.win.document.querySelectorAll(".cmp-panel thead th, .cmp-panel .cmp-head input").length >= 3);
     return p;
   },
+  async "my state's ranks: chosen once, a table, a whole list, and a mark in the other rankings"() {
+    const p = await open("?lang=en", "#ranks=BR");
+    await until("the table", () => p.win.document.querySelectorAll(".ms-panel [data-measure]").length > 50);
+    assert(p.win.localStorage.getItem("bharatvarsh.mystate") == null, "a link chose my state");
+    p.$('.ms-panel [data-mine="BR"]').click();
+    p.$('[data-measure="literacy"]').click();
+    await until("Bihar's row", () => /36[\s\S]*Bihar/.test(p.$(".ms-row.on")?.innerText));
+    assert(p.win.getComputedStyle(p.$(".ms-row.on")).borderTopColor === "rgb(111, 208, 255)", "the row is not marked");
+    p.app.setMode("advisor", { id: "economy" });
+    await until("the mark in the advisor's table", () => p.win.getComputedStyle(p.$('.cn-tr[data-key="BR"], .cn-bar[data-key="BR"]')).boxShadow !== "none");
+    assert(!p.app.explore.mystate.isOpen, "the panel stayed open");
+    p.win.localStorage.removeItem("bharatvarsh.mystate");
+    return p;
+  },
   async "the map paints itself again after its pixels are lost"() {
     const p = await open("", "#at=1500,1500,2");
     const small = p.app.minimap.canvas, colours = () => {
@@ -345,6 +359,23 @@ const TESTS = {
     p.app.explore.study.close();
     await until("the map as it was", () => !p.$(".study:not([hidden])") && !p.app.state.lens && !/study/.test(at()));
     return p;
+  },
+  async "My India: a mark on a card colours its state, is kept, and can be taken off"() {
+    const KEY = "bharatvarsh.been", had = localStorage.getItem(KEY);
+    localStorage.removeItem(KEY);
+    try {
+      const p = await open("", "#site=heritage:Q456817");
+      await until("the button on the card", () => p.$("#site-card .mi-been button"));
+      p.$("#site-card .mi-been button").click();
+      assert(/Q456817/.test(localStorage.getItem(KEY)), "the mark is not kept");
+      await p.app.explore.mine.open();
+      await until("the counts", () => /1 \/ 36/.test(p.text('.mine [data-set="states"]')) && /1 \/ 45/.test(p.text('.mine [data-set="heritage"]')));
+      await until("an address that holds the page, not the marks", () => /mine=1/.test(p.win.location.hash) && !/Q456817/.test(p.win.location.hash));
+      p.$(".mine [data-off]").click();
+      assert(localStorage.getItem(KEY) == null, "the mark is still there");
+      p.app.explore.mine.close();
+      return p;
+    } finally { had == null ? localStorage.removeItem(KEY) : localStorage.setItem(KEY, had); }
   },
   async "on a phone a lens with many categories leaves the map in sight"() {
     const p = await open("", "#lens=language", 375);

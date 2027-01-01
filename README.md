@@ -99,6 +99,8 @@ the same way.
   - **Show me around**: six short steps on how the map works, each with something to try.
   - **Surprise me** jumps to a district that stands out. Every district's card says in one sentence what stands out about it, and lists up to four
     districts like it, which one button puts side by side (`web/js/app/standoutModel.js`).
+  - **My state's ranks**: choose your state once and see its rank and figure on about 60 measures in one table, beside the highest, the average and
+    the lowest state. Press a measure for all the states in order. The choice stays in the browser and marks your state in the other rankings (`#ranks=KL`).
   - **Sail down a river.** Press a river: it glows and its card opens. "Sail this river" puts a boat on it that follows the river's real course
     and stops at the cities and towns on its banks; each lights up and the card tells about it. Pause, go to the next stop, or pull the
     boat along the slider. About 670 rivers can be sailed; Explore lists the best known (`#sail=Ganga`).
@@ -108,6 +110,8 @@ the same way.
     carved out of rock. The way is drawn on the map with numbered stops; a story can play by itself and be read aloud by a voice of
     the device (English or Hindi, where it has one), and ends with a question. The statistics in them are worked out from the map's data.
   - **Quizzes**: find or name ten places on a map with its names hidden, compare two, guess the animal, or practise what you got wrong.
+  - **My India**: press "I have been here" on any card. The map colours your states, counts your cities and fills sets such as the
+    twelve Jyotirlingas and the World Heritage Sites, and makes a picture to share. The marks stay in your browser.
   - **Mystery district of the day**: one hidden district, the same for everyone until midnight in India, and six guesses. Each miss shows the distance,
     the direction and a clue; the result can be shared as coloured squares (`#mystery=today`).
   - **Games** (`#game=menu`): battle cards of states, cities or districts against the computer, guess what a coloured map shows, guess a number with a
