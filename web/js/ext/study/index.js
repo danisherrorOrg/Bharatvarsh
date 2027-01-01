@@ -67,6 +67,7 @@ export function setup(app, { opened }) {
       ${st.days || wait || miss ? `<div class="st-today">${st.days ? `<span><b>${st.days}</b> ${st.days === 1 ? pick("day of study", "दिन की पढ़ाई") : pick("days in a row", "दिन लगातार")}</span>` : ""}
         ${wait ? btn("data-cards", `${pick("Cards due today", "आज के कार्ड")}: <b>${wait}</b>`) : ""}${miss ? btn("data-mistakes", `${pick("My mistakes", "मेरी ग़लतियां")}: <b>${miss}</b>`) : ""}</div>` : ""}
       ${CHAPTERS.map(row).join("")}
+      <button type="button" class="wl-step st-ch" data-drift><span class="wl-ic">${icon("drift", "•", { size: 18 })}</span><span><b>${pick("From Gondwana to the Himalaya", "गोंडवाना से हिमालय तक")}</b><small>${pick("A globe to turn: India crosses the ocean and meets Asia, in nine steps.", "घुमाने वाला ग्लोब: भारत समुद्र पार कर एशिया से मिलता है, नौ क़दमों में।")}</small></span></button>
       <p class="st-note muted">${pick("Your progress stays in this browser. Nothing is sent.", "आपकी प्रगति इसी ब्राउज़र में रहती है। कुछ भेजा नहीं जाता।")}${st.today || Object.keys(read).length ? ` <button type="button" class="st-link" data-forget>${pick("Forget it", "मिटाएं")}</button>` : ""}</p>`);
   }
 
@@ -92,6 +93,7 @@ export function setup(app, { opened }) {
       <div class="sc-row st-nav">${btn(`data-go="-1" ${k ? "" : "disabled"}`, pick("Back", "पीछे"))}${k + 1 < n ? btn('data-go="1"', pick("Next", "आगे"), "btn st-main") : btn("data-check", pick("Check yourself", "ख़ुद को जांचें"), "btn st-main")}
         ${s.see3d && app.india3d ? btn("data-3d", pick("See it in 3D", "3D में देखें")) : ""}
         ${s.world ? btn("data-world", pick("India and other countries", "भारत और दूसरे देश")) : ""}
+        ${s.drift !== undefined && app.explore.drift ? btn("data-drift", pick("Watch India drift", "भारत को खिसकते देखें")) : ""}
         ${s.cyclone && app.explore.cyclones ? btn("data-cyclone", pick("Watch one move", "एक को चलते देखें")) : ""}
         ${btn(`data-listen ${canSpeak() ? "" : "hidden"}`, `${icon("listen", "♪", { size: 14 })}${pick("Listen", "सुनें")}`)}</div>
       ${s.src?.length ? `<p class="st-src muted">${pick("Read more", "और पढ़ें (अंग्रेज़ी में)")}: ${s.src.map((u) => `<a href="${esc(u)}" target="_blank" rel="noopener" data-en>${esc(sourceName(u))}</a>`).join(", ")}</p>` : ""}`);
@@ -200,6 +202,7 @@ export function setup(app, { opened }) {
     else if (d.step) step(+d.step);
     else if (d.go) step(k + +d.go);
     else if ("listen" in d) { listening = !listening; read(); }
+    else if ("drift" in d) app.explore.drift.open(chapter?.steps[k]?.drift);
     else if ("cyclone" in d) app.explore.cyclones.open(chapter.steps[k].cyclone);
     else if ("3d" in d) app.india3d.open(chapter.steps[k].see3d);
     else if ("world" in d) app.explore.world.open(chapter.steps[k].world);

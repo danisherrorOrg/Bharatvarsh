@@ -1594,6 +1594,19 @@ The menu and the panel are in `explore/games.js`, each game in a file of its own
 
 ---
 
+## Issue 30: From Gondwana to the Himalaya
+
+Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/30, after the Ancient Earth globe.
+
+- [x] A plate model that allows reuse: Merdith et al. 2021 of the EarthByte Group. https://www.earthbyte.org/?p=10100 puts the group's data under CC BY 3.0 and
+      lists this model among it. It is the version in the palaeomagnetic frame, so its latitudes are those that old rocks recorded.
+- [x] A globe to turn and nine steps from 30 crore years ago to today, in English and Hindi, ending on our 3D Himalaya (`web/js/ext/gondwana/`, `#drift=66`).
+      It is in the list of Study, in the lessons on coal, the Himalaya and the plateau, in Explore and in the search box.
+- [x] The page says that the positions are estimates and the coastlines today's. India is the official outline, and `check` fails if a boundary point is missing.
+- [ ] A Hindi reader's and a geologist's or teacher's check of the texts.
+
+---
+
 ## Issue 27: True size, a state laid over another place
 
 Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/27, after https://thetruesize.com/.
