@@ -16,6 +16,7 @@ import { initLensDock, formatLensValue, lensValueAt } from "./ui/lenses.js";
 import { openCityPanel, closeCityPanel } from "./ui/cityPanel.js";
 import { openStatePanel, openDistrictPanel } from "./ui/statePanel.js";
 import { lensInDistrict, peersOf } from "./ui/facts.js";
+import { standoutSections } from "./app/standout.js";
 import { inDistrict, mapsUrl, middleOf } from "./app/around.js";
 import { DISTRICT_LENS } from "./ext/advisors/core/provenance.js";
 import { installSheetSwipe, refocus } from "./ui/infoPanel.js";
@@ -806,7 +807,7 @@ async function main() {
       const kd = state.selectedDistrict, name = w.raw.counties[kd].name, lens = state.lens;
       const mine = new Set(districtCells(kd, d)); // of the small districts, those on this district's own hexes
       const at = Number.isInteger(d.cell) ? d.cell : districtCells(kd, d)[0]; // a hex near its middle
-      app.panels.district(d, { ...ctx, smallDistricts: ctx.smallDistricts.filter((s) => mine.has(districtRow(s.k)?.cell)), stateIdx: idx, lens, lensValue: lensOfDistrict(kd, d),
+      app.panels.district(d, { ...ctx, smallDistricts: ctx.smallDistricts.filter((s) => mine.has(districtRow(s.k)?.cell)), stateIdx: idx, standout: standoutSections(app, kd), lens, lensValue: lensOfDistrict(kd, d),
         lens2: state.lens2, lensValue2: state.lens2 ? lensOfDistrict(kd, d, state.lens2) : null,
         rainYear: lensInDistrict(lensById.get("rainfall"), d, districtCells(kd, d), null)?.value ?? null,
         rivers: () => loadData("waters").then((f) => riverEntries(riversIn(f, w.grid, districtCells(kd, d)))),

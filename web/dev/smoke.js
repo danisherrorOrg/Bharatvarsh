@@ -114,6 +114,17 @@ const TESTS = {
     assert(!x.isOpen && !p.win.document.querySelector("body > [inert]"), "the page stayed shut behind the picture");
     return p;
   },
+  async "Surprise me opens a district that stands out, and others like it"() {
+    const p = await open("?lang=en");
+    await p.app.explore.surprise.open();
+    await until("what stands out", () => p.text(".so-say").length > 40);
+    const first = p.app.state.selectedDistrict;
+    p.$('[data-so="surprise"]').click();
+    await until("another district", () => p.app.state.selectedDistrict !== first && p.$(".so-say"));
+    p.$('[data-so="compare"]').click();
+    await until("the table", () => p.win.document.querySelectorAll(".cmp-panel thead th, .cmp-panel .cmp-head input").length >= 3);
+    return p;
+  },
   async "the map paints itself again after its pixels are lost"() {
     const p = await open("", "#at=1500,1500,2");
     const small = p.app.minimap.canvas, colours = () => {

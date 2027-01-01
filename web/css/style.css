@@ -688,6 +688,10 @@ body.panel-open #lens-area { right: calc(394px + var(--dock-right, 0px)); }
 .here .chip.more { background: none; border-style: dashed; color: var(--gold-bright); }
 .here .chip { margin: 0 4px 4px 0; font-size: 12px; padding: 3px 8px; }
 
+/* What stands out about a district, and those like it (app/standout.js). */
+.so-say { margin: 0 0 2px; font-size: 14.5px; line-height: 1.45; }
+.so-why { display: block; font-family: var(--sans); font-size: 11px; line-height: 1.35; color: var(--ink-dim); white-space: normal; }
+
 /* The one-page brief (ui/brief.js): black on white, on the screen and on paper. */
 .brief { position: fixed; inset: 0; z-index: 200; overflow: auto; background: #3a3f46; padding: 14px; }
 .br-bar { display: flex; gap: 8px; justify-content: center; margin-bottom: 12px; }
