@@ -1,0 +1,31 @@
+/* Hear the languages (js/ext/languages/), in the panel of the guided stories (explore.css .guide). */
+.guide.lv { max-height: calc(100vh - var(--topbar-h) - 24px); }
+body.languages-on #minimap-wrap { display: none; } /* the list may reach the foot */
+body.languages-on #legend { display: none; } /* it would lie over the north-east; the card and the tooltip name the language */
+.lv h3 { margin: 4px 0 2px; font: normal 21px/1.3 var(--serif); color: var(--gold-bright); }
+.lv h3 span { margin-left: 6px; font-family: var(--sans); font-size: 18px; color: var(--ink); }
+.lv .lv-card p { margin: 0 0 6px; }
+.lv .lv-card p.muted { font-size: 12px; }
+.lv .lv-hint { font-size: 15px; line-height: 1.4; }
+.lv-row button, .lv-none { display: flex; gap: 10px; align-items: center; box-sizing: border-box; width: 100%; min-height: 44px; margin: 0; padding: 4px 8px; border: 1px solid transparent; border-radius: 5px; background: none; color: var(--ink); font: 13px/1.3 var(--sans); text-align: left; }
+.lv-row button { cursor: pointer; }
+.lv-row button > :first-child { flex: none; color: var(--gold-bright); }
+.lv-row button:hover { background: rgba(201,164,92,.16); }
+.lv-row button.on { border-color: var(--gold-bright); background: rgba(201,164,92,.24); }
+.lv-row b { display: block; font-size: 18px; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+.lv-row small { display: block; color: var(--ink-dim); font-size: 12px; }
+.lv-none { padding-left: 32px; opacity: .8; }
+.lv-none b { font-size: 14px; }
+.lv-more { display: grid; grid-template-columns: 1fr 1fr; gap: 0 4px; margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--line); }
+.lv-more:empty { display: none; }
+.lv-by { margin: 8px 0; font-size: 12px; }
+.lv-by summary { cursor: pointer; padding: 4px 0; }
+.lv-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 10px; font-size: 12.5px; }
+.lv-pick select { flex: 1; min-width: 120px; min-height: 32px; padding: 4px 6px; font: 13px var(--sans); color: var(--ink); background: #1b2838; border: 1px solid var(--line); border-radius: 4px; }
+.lv-tour { margin-top: 10px; padding-top: 2px; border-top: 1px solid var(--line); }
+.lv-tour .btn { width: 100%; min-height: 36px; margin-top: 8px; }
+@media (max-width: 700px) {
+  .guide.lv { max-height: 40vh; max-height: 40dvh; bottom: 10px; }
+  .lv-pick select { min-height: 40px; }
+  .lv-tour .btn { min-height: 44px; }
+}

@@ -326,6 +326,8 @@ def interims() -> dict[str, dict]:
                                              {"id": "lake", "art": None, "lat": 17.7, "lon": 83.2, "size": 0, "en": "Lake", "hi": "झील",
                                               "fact_en": None, "fact_hi": None, "source": None}],
                                   "ground": {"id": "vizag", "lat": 17.7, "lon": 83.2, "up": 90, "w": 4000, "h": 3000, "houses": [1, 2, 9, 9, 0, 1, 1]}}]},
+        # Recordings are files, which this India has none of.
+        "language_voices": {"words": []},
         # Heritage: a temple on a circuit in Khammam, a fort a little off Visakhapatnam's coast (the nearest land hex's
         # state), a better-known mosque, and a stupa in Sri Lanka, with no Indian land near (left out).
         "wikidata_heritage": {"circuits": [{"id": "jyotirlinga", "name": "The twelve Jyotirlingas", "faith": "Hindu",

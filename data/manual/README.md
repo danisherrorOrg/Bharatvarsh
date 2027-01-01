@@ -393,6 +393,15 @@ Service (CC0). Labels not in Devanagari are left out, and so are words in bracke
   Wikipedia article; read 2026-12-23). `layer` and `id` are the place's, as in a `#site=` link. Where a page contradicts itself, the fact
   is left out. `pipeline/build/place_facts.py` turns it into `place_facts.json`.
 
+## `language_words/`: which recording is used for each word
+
+* `words.csv`: one row a word of a language: its ISO 639-3 code, the word (`state:TS` is the name of a state), its spelling, its sound in Latin
+  letters and the file on Wikimedia Commons. Found on 1 January 2027 by asking Lingua Libre's query service (https://lingualibre.org/sparql) for
+  the usual word, in its own script. Of several recordings the one whose speaker has most of the words was taken, so that a language is
+  mostly one voice. Languages with few recordings have other words instead. The Latin spellings and meanings are ours; no speaker has checked them.
+* Searched and not found (no recording at all): Mizo, Khasi, Dogri, Rajasthani, Marwari, Awadhi, Magahi, Sindhi, Kurukh. Kashmiri has one recording, whose
+  meaning could not be confirmed, so it is left out.
+
 ## `city_growth/`: people of cities in 2001
 
 * `cities_2001.csv`: read on 2027-01-01 from the tables of City Population (CC BY 3.0, https://www.citypopulation.de/en/help/termsofuse/), one page for
