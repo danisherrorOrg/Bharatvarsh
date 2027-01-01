@@ -11,6 +11,7 @@ export const MORE_WORDS = {
   one_room: [["more one-room homes", "fewer one-room homes"], ["एक कमरे के घर ज़्यादा", "एक कमरे के घर कम"]],
   rented: [["more rented homes", "fewer rented homes"], ["किराए के घर ज़्यादा", "किराए के घर कम"]],
   internet_home: [["more homes with internet", "fewer homes with internet"], ["इंटरनेट वाले घर ज़्यादा", "इंटरनेट वाले घर कम"]],
+  night_lights: [["brighter at night", "darker at night"], ["रात में ज़्यादा रोशन", "रात में कम रोशन"]],
   income_per_person: [["richer state", "poorer state"], ["राज्य की आय ज़्यादा", "राज्य की आय कम"]],
   women_paid: [["more women in paid work", "fewer women in paid work"], ["कमाने वाली महिलाएं ज़्यादा", "कमाने वाली महिलाएं कम"]],
   infant_deaths: [["more infant deaths", "fewer infant deaths"], ["शिशु मृत्यु ज़्यादा", "शिशु मृत्यु कम"]],
