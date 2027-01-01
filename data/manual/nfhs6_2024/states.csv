@@ -1,0 +1,73 @@
+name,indicator,nfhs6_total,nfhs5_total,pdf_page
+India,institutional_births,90.6,88.6,26
+India,stunting,29.3,35.5,27
+Andhra Pradesh,institutional_births,98.4,96.5,31
+Andhra Pradesh,stunting,24.6,31.2,32
+Arunachal Pradesh,institutional_births,88.7,79.2,35
+Arunachal Pradesh,stunting,24.1,28.0,36
+Assam,institutional_births,87.6,84.1,39
+Assam,stunting,30.3,35.3,40
+Bihar,institutional_births,81.1,76.2,43
+Bihar,stunting,35.6,42.9,44
+Chhattisgarh,institutional_births,86.9,85.7,47
+Chhattisgarh,stunting,27.5,34.6,48
+Goa,institutional_births,99.6,99.7,51
+Goa,stunting,19.4,25.8,52
+Gujarat,institutional_births,97.1,94.3,55
+Gujarat,stunting,35.3,39.0,56
+Haryana,institutional_births,96.3,94.9,59
+Haryana,stunting,25.9,27.5,60
+Himachal Pradesh,institutional_births,91.7,88.2,63
+Himachal Pradesh,stunting,20.6,30.8,64
+Jharkhand,institutional_births,77.4,75.8,67
+Jharkhand,stunting,35.0,39.6,68
+Karnataka,institutional_births,98.7,97.0,71
+Karnataka,stunting,26.5,35.4,72
+Kerala,institutional_births,99.7,99.8,75
+Kerala,stunting,20.1,23.4,76
+Madhya Pradesh,institutional_births,89.8,90.7,79
+Madhya Pradesh,stunting,31.4,35.7,80
+Maharashtra,institutional_births,96.4,94.7,83
+Maharashtra,stunting,29.5,35.2,84
+Meghalaya,institutional_births,65.6,58.1,87
+Meghalaya,stunting,36.8,46.5,88
+Mizoram,institutional_births,91.2,85.8,91
+Mizoram,stunting,26.1,28.9,92
+Nagaland,institutional_births,62.2,45.7,95
+Nagaland,stunting,25.1,32.7,96
+Odisha,institutional_births,93.9,92.2,99
+Odisha,stunting,26.8,31.0,100
+Punjab,institutional_births,96.1,94.3,103
+Punjab,stunting,20.4,24.5,104
+Rajasthan,institutional_births,94.1,94.9,107
+Rajasthan,stunting,29.6,31.8,108
+Sikkim,institutional_births,97.7,94.7,111
+Sikkim,stunting,20.1,22.3,112
+Tamil Nadu,institutional_births,99.7,99.6,115
+Tamil Nadu,stunting,20.7,25.0,116
+Telangana,institutional_births,98.8,97.0,119
+Telangana,stunting,27.0,33.1,120
+Tripura,institutional_births,89.1,89.2,123
+Tripura,stunting,21.9,32.3,124
+Uttar Pradesh,institutional_births,85.9,83.4,127
+Uttar Pradesh,stunting,31.5,39.7,128
+Uttarakhand,institutional_births,88.9,83.2,131
+Uttarakhand,stunting,20.0,27.0,132
+West Bengal,institutional_births,94.9,91.7,135
+West Bengal,stunting,22.4,33.8,136
+Andaman and Nicobar Islands,institutional_births,99.5,98.9,141
+Andaman and Nicobar Islands,stunting,26.7,22.5,142
+Chandigarh,institutional_births,95.8,96.9,145
+Chandigarh,stunting,19.0,25.3,146
+Dadra & Nagar Haveli and Daman & Diu,institutional_births,96.3,96.5,149
+Dadra & Nagar Haveli and Daman & Diu,stunting,37.1,39.4,150
+Jammu and Kashmir,institutional_births,93.6,92.4,153
+Jammu and Kashmir,stunting,21.4,26.9,154
+Ladakh,institutional_births,98.0,95.1,157
+Ladakh,stunting,26.0,30.5,158
+Lakshadweep,institutional_births,100.0,99.6,161
+Lakshadweep,stunting,34.1,32.0,162
+NCT of Delhi,institutional_births,93.1,91.8,165
+NCT of Delhi,stunting,26.4,30.9,166
+Puducherry,institutional_births,99.8,99.6,169
+Puducherry,stunting,16.6,20.0,170

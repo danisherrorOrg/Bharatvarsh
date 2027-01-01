@@ -5,7 +5,7 @@
 export const DISTRICT_LENS = {
   density: "density", decadal_growth: "decadal_growth", urban: "urban", sex_ratio: "sex_ratio", sc: "sc", st: "st",
   literacy: "literacy", religion: "religion", hindu: "hindu", muslim: "muslim", christian: "christian", sikh: "sikh",
-  buddhist: "buddhist", stunting: "stunting", institutional_births: "institutional_births", clean_fuel: "clean_fuel",
+  buddhist: "buddhist", stunting: "stunting", stunting_change: "stunting_change", institutional_births_change: "institutional_births_change", institutional_births: "institutional_births", clean_fuel: "clean_fuel",
   sanitation: "sanitation", electricity: "electricity", tap_water: "tap_water", latrine: "latrine", banking: "banking",
   phone: "phone", two_wheeler: "two_wheeler", no_assets: "no_assets", mpi_poor: "mpi_poor", flood_severity: "floods",
   forest: "forest", crop: "farmland", developed: "developed", language: "language", other_language: "other_language", main_crop: "main_crop", crop_rice: "crop_rice",
@@ -15,7 +15,7 @@ export const DISTRICT_LENS = {
 
 const YEAR = {
   census2011_pca: "2011", census2011_b04: "2011", census2011_c01: "2011", census2011_c16: "2011", census2011_cities: "2011",
-  census2011_hl: "2010", census2011_a02: "2001–11", nfhs5_districts: "2019–21", niti_mpi: "2019–21", worldcover: "2021",
+  census2011_hl: "2010", census2011_a02: "2001–11", nfhs5_districts: "2019–21", nfhs6_districts: "2023–24", niti_mpi: "2019–21", worldcover: "2021",
   india_boundaries: "2021", wri_gppd: "2019", flood_severity: "1967–2023", cea_installed: "2026",
 };
 
@@ -41,6 +41,7 @@ export function approxOf(field, row) {
   if (row.level === "districts") {
     const v = row.v, s = field.source || "";
     if (s === "nfhs5_districts" && v.nfhs_match === "parent") return PARENT;
+    if (s === "nfhs6_districts" && v.nfhs6_match === "parent") return PARENT;
     if (s === "niti_mpi" && v.mpi_match === "parent") return PARENT;
     if (s === "des_apy" && v.crops_match === "parent") return PARENT;
     if (field.key === "population" || field.key === "density") return v.people_match === "estimate" ? "a sub-district of 2011 was divided: the count is an estimate" : null;

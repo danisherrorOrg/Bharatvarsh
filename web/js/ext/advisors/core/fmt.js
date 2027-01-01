@@ -1,7 +1,7 @@
 // Number formatting for the advisor kit, built on web/js/format.js.
 // Formats follow lenses.json / counties.json: int | inr | pct (0..1 fraction) | float | minutes | years | km2 | text,
 // plus a few of our own: money (compact ₹), signed (signed %), lq (×1.23), mw, count, ratio (×4.2).
-import { compact, count3, int, money, moneyCell, pct, rupees } from "../../../format.js";
+import { compact, count3, int, money, moneyCell, pct, points, rupees } from "../../../format.js";
 import { fin } from "./util.js";
 import { pick } from "../../../i18n/index.js";
 
@@ -21,6 +21,7 @@ export function fmtValue(format, v, unit) {
     case "inr": case "money": return Math.abs(v) >= 1e6 ? money(v) : rupees(v);
     case "pct": return pct(v);
     case "signed": return signedPct(v);
+    case "points": return points(v);
     case "lq": return `×${v.toFixed(2)}`;
     case "ratio": return `×${v.toFixed(1)}`;
     case "minutes": return `${v.toFixed(1)} ${pick("min", "मिनट")}`;
@@ -55,6 +56,7 @@ export function fmtShort(format, v) {
     case "inr": case "money": return moneyCell(v);
     case "pct": return `${+(v * 100).toFixed(Math.abs(v) < 0.1 && v !== 0 ? 1 : 0)}%`;
     case "signed": return `${v > 0 ? "+" : v < 0 ? "−" : ""}${+Math.abs(v * 100).toFixed(1)}%`;
+    case "points": return `${v > 0 ? "+" : v < 0 ? "−" : ""}${+Math.abs(v * 100).toFixed(1)}`;
     case "lq": case "ratio": return `×${+v.toFixed(1)}`;
     case "mw": return mw(v);
     case "minutes": case "years": return String(+v.toFixed(0));
@@ -74,6 +76,7 @@ export function parseNum(text, format) {
   const m = /^(-?\d*\.?\d+)(lakhcrores?|lakhcr|crores?|cr|lakhs?|l|[kmbt])?$/i.exec(s);
   if (!m) return null;
   let v = parseFloat(m[1]) * unitOf((m[2] || "").toLowerCase());
+  if (format === "points") v /= 100; // typed as points: "-5"
   if ((format === "pct" || format === "signed") && (isPct || Math.abs(v) > 1)) v /= 100;
   return v;
 }
