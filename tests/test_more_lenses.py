@@ -36,6 +36,11 @@ class Houses(unittest.TestCase):
     def test_where_the_census_could_not_count(self):
         self.assertEqual(more_lenses.houses_of({"method": None}, {}, ("rented",)), {"rented": None})
 
+    def test_night_light_of_a_new_district(self):
+        light = {"001": {"light": 1.0}, "002": {"light": 3.0}}
+        self.assertEqual(more_lenses.lights_of({"method": "estimate", "census_2011": "001;002"}, light), [1.0, 3.0])
+        self.assertEqual(more_lenses.lights_of({"method": None, "census_2011": None}, light), [])
+
 
 class BuiltFile(unittest.TestCase):
     @classmethod
@@ -53,6 +58,12 @@ class BuiltFile(unittest.TestCase):
         self.assertIsNone(self.states["women_paid"]["MN"])
         self.assertIsNone(self.states["life_expectancy"]["GA"])
         self.assertEqual(self.states["life_expectancy"]["LA"], self.states["life_expectancy"]["JK"])
+
+    def test_night_lights_are_where_the_towns_are(self):
+        light = {k: r["night_lights"] for k, r in self.rows.items()}
+        self.assertGreater(light["WB", "Kolkata"], 50)
+        self.assertLess(light["AR", "Dibang Valley"], 0.5)
+        self.assertEqual({s for (s, _), v in light.items() if v is None}, {"LA", "JK"})
 
     def test_states_are_the_tables(self):
         with open(MANUAL / "state_lenses" / "groundwater_2024.csv", encoding="utf-8", newline="") as f:
@@ -77,7 +88,7 @@ class MoreLensesJs(unittest.TestCase):
 
     def test_lenses(self):
         d = self.got
-        self.assertEqual(len(d["ids"]), 17)
+        self.assertEqual(len(d["ids"]), 18)
         self.assertEqual(d["lengths"], [d["hexes"]])
         self.assertFalse(d["sea"])
         self.assertTrue(d["land"] and d["without"] and d["twice"])
@@ -86,7 +97,7 @@ class MoreLensesJs(unittest.TestCase):
 
     def test_columns(self):
         self.assertTrue(self.got["columns"] and self.got["columnsKnown"])
-        self.assertEqual(set(self.got["years"].values()), {"2023–24", "2019–21", "2010", "2011"})
+        self.assertEqual(set(self.got["years"].values()), {"2023–24", "2019–21", "2010", "2011", "2024"})
 
     def test_each_has_what_the_page_needs(self):
         for k in ("noIcon", "noWords", "noSource", "noCredit", "noHindi"):

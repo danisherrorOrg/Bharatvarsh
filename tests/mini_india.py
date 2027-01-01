@@ -239,6 +239,7 @@ def interims() -> dict[str, dict]:
         "census2011_houses": {"districts": {d: {kind: {"electricity": 0.9, "latrine": 0.4, "banking": 0.6, "no_assets": 0.15, "two_wheeler": 0.2,
                                                        "one_room": 0.3, "rented": 0.1, "internet_home": 0.02}
                                                 for kind in ("rural", "urban", "total")} for d in ("541", "544")}},
+        "night_lights": {"districts": {"541": {"name": "Khammam", "light": 1.2}, "544": {"name": "Visakhapatnam", "light": 3.0}}},
         "rbi_social": {"infant_deaths": {"IN": 24.0, "IN-TS": 17.0, "IN-AP": 18.0}, "life_expectancy": {"IN-TS": 70.8, "IN-JK": 74.4},
                        "irrigated": {"IN-TS": 0.66, "IN-AP": 0.5}, "groundwater": {"IN-TS": 45.9, "IN-AP": 29.8}},
         "nfhs6_women_paid": {"women_paid": {"IN": 0.308, "IN-TS": 0.532}},

@@ -296,6 +296,7 @@ class MiniIndiaTest(unittest.TestCase):
         self.assertEqual((row[mini.BHADRADRI]["women_school10"], row[mini.BHADRADRI]["vaccinated"]), (0.4, None))  # too few children asked
         self.assertEqual((row[mini.BHADRADRI]["anaemia_women"], row[mini.VIZAG]["anaemia_women"]), (0.6, None))
         self.assertEqual({r["rented"] for r in row.values()}, {0.1})
+        self.assertEqual((row[mini.BHADRADRI]["night_lights"], row[mini.VIZAG]["night_lights"]), (1.2, 3.0))
         lens = {x["id"]: x for x in doc["lenses"]}
         self.assertEqual(len(lens["rented"]["land"]), sum(o >= 0 for o in self.owner))
         self.assertEqual(lens["women_paid"]["states"], {"AP": None, "TS": 0.532})

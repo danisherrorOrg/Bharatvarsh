@@ -1327,9 +1327,9 @@ def check_more_lenses(r: Report, doc, ctx: dict | None, source_ids: set | None, 
     if doc["columns"] != [lens["id"] for lens in doc["lenses"] if "land" in lens] or [f.get("key") for f in doc["fields"]] != doc["columns"]:
         r.fail(f"{name}: columns and fields must be the ids of the lenses with land, in their order")
     else:
-        shares = [f["format"] == "pct" for f in doc["fields"]]
-        if any(len(row) != len(shares) or any(v is not None and not (is_num(v) and 0 <= v <= (1 if s else 20)) for v, s in zip(row, shares)) for row in doc["rows"]):
-            r.fail(f"{name} rows: shares must be 0..1, people per home up to 20, or null")
+        most = [1 if f["format"] == "pct" else {"household_size": 20, "night_lights": 100}.get(f["key"], 0) for f in doc["fields"]]
+        if any(len(row) != len(most) or any(v is not None and not (is_num(v) and 0 <= v <= m) for v, m in zip(row, most)) for row in doc["rows"]):
+            r.fail(f"{name} rows: shares must be 0..1, people per home up to 20, night lights up to 100, or null")
     if isinstance(counties, dict) and len(doc["rows"]) != len(counties.get("rows") or []):
         r.fail(f"{name}: needs one row for each counties.json row")
     if "provisional" not in doc["terms"] or "Copyright-Policy" not in doc["terms"]:

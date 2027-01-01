@@ -6,6 +6,9 @@ Census 2011, and figures that exist for whole states only. The builder is pipeli
 * Houses, Census 2011: the Census's Houselisting Primary Census Abstract, as scraped from censusindia.gov.in by the project
   https://github.com/pigshell/india-census-2011. Its README asks to validate before use, and the Census's own site drops connections from
   where this was built, so process() holds the file against itself and the builder holds it against the Census tables the map already has.
+* Night lights: brightness per district from the satellites' monthly pictures, as worked out by the project
+  https://github.com/yashveeeeeeer/india-district-nightlights-viirs. The pictures are free of copyright and free to use
+  (https://developers.google.com/earth-engine/datasets/catalog/NOAA_VIIRS_DNB_MONTHLY_V1_VCMCFG, terms of use).
 * States: tables of the RBI Handbook of Statistics on Indian States and of the NFHS-6 state sheets, copied to
   data/manual/state_lenses (how they were read and checked: data/manual/README.md).
 """
@@ -153,6 +156,45 @@ class CensusHouses(Source):
         if len(districts) != 640 or any("total" not in d for d in districts.values()):
             raise ValueError(f"houses: expected 640 districts, got {len(districts)}")
         return {"vintage": "Census of India 2011, houselisting (2010)", "_files": ["hlpca-full.csv"], "districts": districts}
+
+
+NTL_COMMIT = "6f9b41b3dbe62b8d64c56a5c502f7c1496d5f218"
+NTL_FILE = "nightlights_district_panel.csv"
+NTL_YEAR = "2024"
+
+
+class NightLights(Source):
+    info = SourceInfo(
+        id="night_lights",
+        title="Night lights 2024: how bright each district is from space (VIIRS)",
+        publisher="Earth Observation Group, Payne Institute, Colorado School of Mines; averaged by district by the project "
+        "yashveeeeeeer/india-district-nightlights-viirs",
+        homepage="https://github.com/yashveeeeeeer/india-district-nightlights-viirs",
+        license="Satellite pictures: public domain, free to use (https://developers.google.com/earth-engine/datasets/catalog/"
+        "NOAA_VIIRS_DNB_MONTHLY_V1_VCMCFG). Code of the project: MIT",
+        description="Light going up at night, as the VIIRS camera of a weather satellite measures it: the middle one of the 12 monthly pictures of "
+        "2024, on squares of about 1 km, averaged over each of the 640 districts of 2011. Moonlight, sunlight and cloud are taken out; "
+        "fires, gas flares and the faint glow of the sky itself are not.",
+        used_for=["Lens of night lights"],
+    )
+
+    def fetch(self, force=False):
+        self.download(f"https://raw.githubusercontent.com/yashveeeeeeer/india-district-nightlights-viirs/{NTL_COMMIT}/output/csv/{NTL_FILE}",
+                      NTL_FILE, force=force)
+
+    def process(self):
+        out: dict[str, dict] = {}
+        with open(self.raw_dir / NTL_FILE, encoding="utf-8", newline="") as f:
+            for r in csv.DictReader(f):
+                if r["year"] != NTL_YEAR or r["district_id"] == "0":  # 0: land the Census could not count
+                    continue
+                code = f"{int(r['district_id']):03d}"
+                if code in out:
+                    raise ValueError(f"night lights: two rows for district {code}")
+                out[code] = {"name": r["district_name"], "light": round(float(r["mean"]), 3)}
+        if len(out) != 640 or any(d["light"] <= 0 for d in out.values()):
+            raise ValueError(f"night lights: expected 640 districts with some light, got {len(out)}")
+        return {"vintage": f"VIIRS monthly pictures, {NTL_YEAR}", "_files": [NTL_FILE], "districts": out}
 
 
 RBI = "https://www.rbi.org.in/Scripts/PublicationsView.aspx?id="

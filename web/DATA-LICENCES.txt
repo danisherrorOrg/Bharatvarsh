@@ -241,6 +241,9 @@ None of these publishers endorses Bharatvarsh.
 
 6. PUBLIC DOMAIN (credit given as a courtesy)
 
+   [night_lights]            VIIRS night pictures, Earth Observation Group, Payne Institute, Colorado School of Mines: public domain,
+                             https://developers.google.com/earth-engine/datasets/catalog/NOAA_VIIRS_DNB_MONTHLY_V1_VCMCFG
+                             Averaged by district by https://github.com/yashveeeeeeer/india-district-nightlights-viirs (code: MIT).
    [natural_earth], [natural_earth_roads], [natural_earth_regions],
    [country_outlines]
                                            Made with Natural Earth, https://www.naturalearthdata.com/. The country outlines
