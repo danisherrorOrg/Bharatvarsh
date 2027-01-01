@@ -20,7 +20,7 @@ export default {
       text: p("Coal has been mined in India since 1774. Nearly all of it is Gondwana coal, more than 20 crore years old, in the valleys of the Damodar, Son, Mahanadi and Godavari. In 2024–25 India mined 1,047 million tonnes, second only to China.",
         "भारत में 1774 से कोयला निकाला जा रहा है। लगभग सारा गोंडवाना कोयला है, 20 करोड़ साल से ज़्यादा पुराना, दामोदर, सोन, महानदी और गोदावरी की घाटियों में। 2024–25 में भारत ने 1,047 मिलियन टन कोयला निकाला, केवल चीन से कम।"),
       keep: [p("Jharkhand, Odisha and Chhattisgarh have the largest reserves.", "सबसे बड़े भंडार झारखंड, ओडिशा और छत्तीसगढ़ में हैं।"), p("Coal is heavy, so many power stations stand beside the mines.", "कोयला भारी होता है, इसलिए बहुत से बिजलीघर खदानों के पास ही हैं।")],
-      src: [W + "Coal_mining_in_India", "https://www.gktoday.in/coal-resources-in-india/"] },
+      drift: 270, src: [W + "Coal_mining_in_India", "https://www.gktoday.in/coal-resources-in-india/"] },
     { t: p("Oil and gas", "तेल और गैस"), home: true, resources: true, layers: ["mine-oil", "plants"],
       names: [["Mumbai High", "मुंबई हाई", 71.3, 19.4, true], ["Digboi", "डिगबोई", 95.62, 27.38, true], ["Ankleshwar", "अंकलेश्वर", 73.0, 21.63, true], ["Barmer", "बाड़मेर", 71.4, 25.75, true]],
       text: p("The largest oil field, Mumbai High, was found in 1974 under the sea, 160 km off Mumbai. Gujarat, Rajasthan and Assam have fields on land. India uses far more oil than it finds and buys most of it abroad.",

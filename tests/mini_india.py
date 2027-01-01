@@ -143,6 +143,7 @@ def interims() -> dict[str, dict]:
             "districts": [{"code": c, "name": n, "state_code": s, "rings": rect(*LON[c])} for c, n, s in
                           [(KHAMMAM, "Khammam", "IN-TS"), (BHADRADRI, "Bhadradri", "IN-TS"), (VIZAG, "Visakhapatnam", "IN-AP")]]},
         "country_outlines": {"countries": [{"id": "LKA", "name": "Sri Lanka", "hi": "श्रीलंका", "polygons": [[r] for r in rect(80.0, 81.5, 6.0, 9.5)]}]},
+        "plate_model": {"ages": [0, 5], "turns": {"501": [[1, 0, 0, 0], [0.999, 0.0447, 0, 0]]}, "pieces": [{"plate": 501, "from": None, "rings": rect(79.0, 84.0)}]},
         "natural_earth": {"countries": [{"name": "Sri Lanka", "rings": rect(80.0, 81.5, 6.0, 9.5)}], "lakes": [],
                           "rivers": [{"name": "Godavari", "rank": 3, "featurecla": "River",
                                       "line": [[80.0, 18.0], [81.0, 17.6], [82.0, 17.0]]}]},
