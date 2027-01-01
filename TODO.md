@@ -1632,6 +1632,22 @@ Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/16, after Eart
 The average counts every state once, so it is not India's figure; the page says so. The mapped power plants are left out (only the big ones are
 mapped), and the installed capacity is used instead. Religion and caste are in the table, but not in the sentence above it.
 
+## Issue 17: Newer figures than 2011
+
+Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/17. Every figure keeps its year beside it.
+
+- [x] Terms of NFHS-6 (2023–24): IIPS's copyright policy (https://www.iipsdata.ac.in/Copyright-Policy) allows free, accurate reproduction with credit. The
+      stricter notice on the survey's data request form is for its unit-level records, which are not used. See `web/DATA-LICENCES.txt`.
+- [x] The volunteer's district file checked against the official figures: `data/manual/README.md`, `nfhs6_2024`.
+- [x] Stunting and births in hospital are NFHS-6's now, for districts, states and India, with two new lenses for the change since 2019–21
+      (`pipeline/build/survey6.py`, `web/data/nfhs6.json`, `web/js/survey6.js`). Manipur was not surveyed and is empty.
+- [ ] Clean cooking fuel and improved sanitation stay at NFHS-5: the NFHS-6 fact sheets do not print them. Look again when the full report is out.
+- [ ] Puducherry district: read its sheet by hand (https://www.nfhsiips.in/nfhsuser/publication.php, guest login).
+- [ ] Delhi (six districts), Mahoba and Mahrajganj: their NFHS-5 figures stand under a neighbour's name in either the older or the newer sheets. Find out which; our
+      clean fuel and sanitation figures there may be swapped.
+- [ ] 2025 population: GHS-POP (https://human-settlement.emergency.copernicus.eu/), whose download server was unavailable on 2027-01-01.
+- [ ] Work figures by state from PLFS 2025 (with issue 25).
+
 ---
 
 ## Issue 15: India in the world
@@ -1671,6 +1687,19 @@ Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/42, after http
 - [x] The nine colours stay apart for the three kinds of colour blindness (measured in `tests/test_two_js.py`), and each has a pattern of its own.
 
 Lenses of categories (religion, language, main crop) and the live weather cannot be cut into thirds, so they are not offered.
+
+---
+
+## Issue 20: Cyclones year by year
+
+Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/20, after the map of Bangladesh (https://softonsofa.com/bgd-civ/).
+
+- [x] The 148 cyclones of the Bay of Bengal and the Arabian Sea, 1990–2025, move year after year with a slider and three speeds
+      (`web/js/ext/explore/cyclones.js`, `cyclones.json`, `#cyclones=1999`). It starts in 1990, where IMD's winds are complete, as in the Cyclones lens.
+- [x] 86 named storms and five known by another name; 24 have a note with its source. Each can be followed by itself.
+- [x] A step on cyclones in the climate chapter of Study, with a button that plays the one of Odisha 1999.
+- [x] Power plants by year were checked and left out: WRI's database has an opening year for 496 of its 1,589 Indian plants, for 4 of 851
+      solar and none of 108 wind plants, so the wind and the sun would seem never to have come.
 
 ---
 

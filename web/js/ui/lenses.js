@@ -2,7 +2,7 @@
 // histogram of hex values whose ramp can be hovered or dragged to highlight a band of values on the map.
 import { drawn, pick as said } from "../i18n/index.js";
 import { patternsOn, setPatterns, swatch } from "./patterns.js";
-import { compact, esc } from "../format.js";
+import { compact, esc, points } from "../format.js";
 import { lensScale, NO_DATA_CSS } from "../world.js";
 import { rampColor, parseHex } from "../color.js";
 import { icon, glyph } from "./icon.js";
@@ -20,6 +20,7 @@ export function formatLensValue(lens, v) {
     case "category": return lens.categories?.[Math.round(v)]?.name ?? "no data";
     case "pct": return (v * 100).toFixed(v < 0.1 ? 1 : 0) + "%";
     case "signed": return (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v * 100).toFixed(Math.abs(v) < 0.1 ? 1 : 0) + "%";
+    case "points": return points(v);
     case "inr": return "₹" + compact(v);
     case "int": return intish(v) + (lens.unit?.startsWith("people") ? " /km²" : lens.unit ? " " + lens.unit : "");
     case "minutes": return v.toFixed(0) + " min";
@@ -102,7 +103,8 @@ export function initLensDock(opts) {
     : l.ramp.map(esc).join(","));
   const isActive = (l) => (l.id ?? null) === (active?.id ?? null);
   // The word under the icon on a phone (style.css, [data-short]): one word of the name.
-  const SHORT = { density: ["People", "आबादी"], religion: ["Religion", "धर्म"], language: ["Language", "भाषा"], main_crop: ["Crops", "फ़सल"] };
+  const SHORT = { density: ["People", "आबादी"], religion: ["Religion", "धर्म"], language: ["Language", "भाषा"], main_crop: ["Crops", "फ़सल"],
+    stunting_change: ["Stunting", "बौनापन"], institutional_births: ["Births", "प्रसव"], institutional_births_change: ["Births", "प्रसव"] };
   const short = (l) => (SHORT[l.id] ? said(...SHORT[l.id]) : drawn(l.name).split(" ")[0]);
   const quickBtn = (l) =>
     `<button class="lens-btn ${isActive(l) ? "active" : ""}" data-short="${esc(short(l))}" data-id="${esc(l.id ?? "")}" aria-pressed="${isActive(l)}"

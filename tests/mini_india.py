@@ -220,13 +220,21 @@ def interims() -> dict[str, dict]:
             {"state": "IN-TS", "name": "Khammam", "stunting": 25.0, "institutional_births": 99.0, "clean_fuel": 80.0, "sanitation": 75.0},
             {"state": "IN-TS", "name": "Bhadradri Kothagudem", "stunting": 35.0, "institutional_births": 90.0, "clean_fuel": 60.0,
              "sanitation": 65.0}]},
+        # The newest survey: Khammam with both figures, Bhadradri only with the new one (its borders changed), Visakhapatnam with none.
+        "nfhs6_districts": {"districts": [
+            {"state": "IN-TS", "name": "Khammam", "stunting": 20.0, "stunting_before": 25.0, "institutional_births": 99.5,
+             "institutional_births_before": 99.0},
+            {"state": "IN-TS", "name": "Bhadradri Kothagudem", "stunting": 30.0, "institutional_births": 92.0}],
+            "states": {"IN-TS": {"stunting": 28.0, "stunting_before": 33.0, "institutional_births": 97.0, "institutional_births_before": 97.0}},
+            "nation": {"stunting": 29.3, "stunting_before": 35.5, "institutional_births": 90.6, "institutional_births_before": 88.6}},
         "lgd": {"districts": [{"state": "IN-TS", "name": "Khammam", "lgd": 697}]},
         "niti_mpi": {"districts": [{"state": "IN-TS", "name": "Khammam", "headcount": 4.0}],
                      "states": {"IN-TS": 5.88, "IN-AP": 6.06}, "nation": 14.96},
         "flood_severity": {"districts": [{"state": "IN-TS", "name": "Khammam", "dfsi": 9.0},
                                          {"state": "IN-AP", "name": "Visakhapatnam", "dfsi": 14.5}]},
         "ibtracs_ni": {"first_season": 1990, "last_season": 2025, "cyclonic_kt": 34, "storms": [
-            {"sid": "2014279N11096", "season": 2014, "name": "HUDHUD", "points": [[85.0, 16.5, 95], [83.3, 17.7, 100], [82.5, 18.7, 50]]}]},
+            {"sid": "2014279N11096", "season": 2014, "name": "HUDHUD", "points": [[85.0, 16.5, 95], [83.3, 17.7, 100], [82.5, 18.7, 50]],
+             "times": ["2014-10-12 00:00:00", "2014-10-12 06:00:00", "2014-10-12 12:00:00"]}]},
         "usgs_earthquakes": {"start": "1976-01-01", "end": "2025-12-31", "min_mag": 5.0,
                              "quakes": [{"id": "q1", "lon": 80.7, "lat": 17.9, "mag": 5.3}]},
         # Over the size threshold: Simhadri, the coalfield, and the two wind farms of one hex together. Under it: the small coal plant.

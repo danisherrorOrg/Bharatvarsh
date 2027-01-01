@@ -340,6 +340,27 @@ Matched to today's districts by name (`pipeline/build/district_names.py`). A val
 state also has: the source gives such a name two conflicting values. The lens is the mean of the districts in the hex, weighted
 by people, like the other district lenses.
 
+## nfhs6.json
+
+Built by `pipeline/build/survey6.py` from `nfhs6_districts` (NFHS-6, 2023–24, provisional). Optional for the browser: `web/js/survey6.js` puts its
+`stunting` and `institutional_births` in the place of the NFHS-5 ones of counties.json, states.json, nation.json and lenses.json as they load, each
+followed by its change. Apart from those files because the results are provisional and come on IIPS's own terms.
+
+```jsonc
+{
+  "vintage": "NFHS-6 (2023-24) fact sheets, provisional", "years": "2023–24", "terms": "…",
+  "columns": ["stunting", "stunting_change", "institutional_births", "institutional_births_change", "nfhs6_match"],
+  "fields": [{...}],                // like counties.json `fields`, in the order of columns
+  "rows": [[0.386, 0.17, 0.993, 0.015, "district"]],   // one per counties.json row, in that order
+  "states": {"KL": {"stunting": 0.201, "stunting_change": -0.033, ...}},   // the state's own fact sheet; no MN, which was not surveyed
+  "nation": {"stunting": 0.293, ...},
+  "lenses": [{...}]                 // four, like those of lenses.json
+}
+```
+
+Format `points` is the change of a share (−0.062 is 6.2 percentage points less), −1..1: the two figures printed on one NFHS-6 fact sheet. It is null where
+the sheet has no older figure, because the district's borders changed. `nfhs6_match` is as `nfhs_match` in counties.json.
+
 ## resources.json
 
 Built by `pipeline/build/resources.py` from `wri_gppd` (power plants), `coal_directory` (coalfields),
@@ -892,6 +913,27 @@ a card (ranks, comparisons, the nearest city) are worked out in the browser from
    "url": "https://en.wikipedia.org/wiki/Tehri_Dam"}}}  // the page they were read from
 ```
 
+### cyclones.json (when "Cyclones year by year" is opened)
+
+Every cyclone of the Bay of Bengal and the Arabian Sea, 1990–2025, hour by hour (`pipeline/build/cyclones.py`), from the source `ibtracs_ni` of the
+`cyclones` lens; names and notes from `data/manual/cyclones/storms.csv`. Played by `web/js/ext/explore/cyclones.js`.
+
+```jsonc
+{"version": 1, "vintage": "…", "sources": ["ibtracs_ni"], "first_year": 1990, "last_year": 2025, "cyclonic_kt": 34, "gap_h": 24,
+ "storms": [{                              // in the order they began
+   "id": "2020136N10088",                  // IBTrACS storm id
+   "year": 2020, "start": "2020-05-16T00:00Z",   // the first position IMD gives, UTC; `year` is its year, not IBTrACS's season
+   "name": ["Amphan", "अम्फान"],            // [English, Hindi]; null for a storm without one
+   "sea": "bay",                           // where its wind was strongest first: "bay" or "arabian"
+   "peak_kt": 130,                         // strongest 3-minute wind, knots
+   "over": ["WB"],                         // states whose hexes the centre passed over while at least `cyclonic_kt`, in that order
+   "points": [[0, 2390, 2963, 25], …],     // hours after `start`, x and y (map km, may lie off the map), knots
+   "note": {"en": "…", "hi": "…", "url": "https://…"}}]}  // the well known ones only
+```
+
+* Between two points more than `gap_h` hours apart the storm had died down: nothing is drawn there.
+* `over` is as exact as a hex (16 km): islets without a hex of their own are missing, so an empty list does not say that India was spared.
+
 ### outlines.json (when the map to print is opened)
 
 The real borders of districts, states and India (`pipeline/build/outlines.py`), from geoBoundaries' districts, for paper. The map itself never uses them.
@@ -1257,6 +1299,7 @@ hash), e.g. an advisor's "show roads and rail" button; false if no toggle has th
 * The Explore screens' hash keys: `story` (`ganga.2`, story and step), `compare` (`s:JK,s:KL`; `s:` a state, `d:` a district,
   `c:` a city) and `lens2` (the lens right of the split line, with `lens` on the left), and `two` (`literacy,sex_ratio`: two lenses in one map, without `lens`). The language is not in the hash but
   in the query (`?lang=hi`).
+* `cyclones`: `1999` (a year, all its storms) or `1999298N12099` (one storm, by its id in cyclones.json).
 * `mine=1`: the page "My India" (`ext/myIndia`). The marks are never in the address or in a file, only in the browser (`localStorage`
   `bharatvarsh.been`: `{v: 1, been: [{k, n, s, x, y, w}]}`, see `ext/myIndia/model.js`).
 * `world=all`, or the key of a measure (`world=gdp`): "India in the world" (`ext/explore/indiaWorld.js`), the table or every country in order.

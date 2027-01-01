@@ -35,6 +35,7 @@ import { resourceFilterSig, effectiveResourceFilter, layerActive, layerError, Z 
 import { installExtensions } from "./ext/index.js";
 import { initShare } from "./app/share.js";
 import { withFloodColumn, withFloodLens } from "./floods.js";
+import { withSurvey6Columns, withSurvey6Lenses, withSurvey6Nation, withSurvey6States } from "./survey6.js";
 import { withLiveLenses } from "./live.js";
 import { withDivisions } from "./app/physio.js";
 import { initHelp } from "./app/help.js";
@@ -124,14 +125,14 @@ function highwaysByCell(roads) {
 }
 
 async function main() {
-  const [world, citiesData, nationData, lenses, sources, resources, statesData, floods] = await Promise.all([
-    loadJSON("world"), ...["cities", "nation", "lenses", "sources", "resources", "states", "floods"].map(loadOrNull),
+  const [world, citiesData, nationData, lenses, sources, resources, statesData, floods, survey6] = await Promise.all([
+    loadJSON("world"), ...["cities", "nation", "lenses", "sources", "resources", "states", "floods", "nfhs6"].map(loadOrNull),
   ]);
   // Until Bharatvarsh's cities and yields are built (TODO.md Phase 4) the map runs without them.
   const cities = Array.isArray(citiesData) ? citiesData : [];
-  const nation = nationData || { vintage: "", year: null, gdp_vintage: null, nation: {}, yields: [], industries: {} };
+  const nation = withSurvey6Nation(nationData, survey6) || { vintage: "", year: null, gdp_vintage: null, nation: {}, yields: [], industries: {} };
   const lensFile = lenses && Array.isArray(lenses.lenses) ? lenses : { vintage: "", groups: [], lenses: [] };
-  lensFile.lenses = withFloodLens(lensFile.lenses, floods);
+  lensFile.lenses = withSurvey6Lenses(withFloodLens(lensFile.lenses, floods), survey6);
   const w = prepareWorld(world, cities, { resources });
   lensFile.lenses = withDivisions(lensFile.lenses, w);
   Object.assign(lensFile, withLiveLenses(lensFile, w.grid.size)); // filled by ext/live while the map is open
@@ -149,7 +150,7 @@ async function main() {
     quiet: false, // no tooltips: the quiz asks for a place and must not name it
     clean: false, // the clean map: terrain, water, forests and borders only, no banners, icons, names or layers
   };
-  const states = Array.isArray(statesData) ? statesData : null;
+  const states = Array.isArray(statesData) ? withSurvey6States(statesData, survey6) : null;
   const lensById = new Map(lensFile.lenses.map((l) => [l.id, l]));
   const cityById = new Map(cities.map((c) => [c.id, c]));
   const dataLoads = new Map(); // loadData(): name → Promise<data | null>. Up here, because the search box asks for names while the page is set up
@@ -1017,8 +1018,8 @@ async function main() {
   // "Could not load …" with a button, until it is pressed. One message for all the files that failed.
   const failures = new Map(); // what failed → how to try again
   const FILE_WORDS = { counties: "the district figures", cities: "the cities", nation: "India's totals", states: "the state figures", lenses: "the lenses", resources: "the mines and plants",
-    sources: "the list of sources", floods: "the flood figures", waters: "the rivers and lakes", mountains: "the mountains", nature: "the forests and parks", transport: "the stations and ports",
-    towns: "the towns", heritage: "the temples and forts", infrastructure: "the roads and railways", wonders: "the World Heritage Sites", search: "the names for the search box", names_hi: "the Hindi names", outlines: "the exact borders", relief: "the heights of the ground", place_facts: "the facts of the places" };
+    sources: "the list of sources", floods: "the flood figures", nfhs6: "the newest health figures", waters: "the rivers and lakes", mountains: "the mountains", nature: "the forests and parks", transport: "the stations and ports",
+    towns: "the towns", heritage: "the temples and forts", infrastructure: "the roads and railways", wonders: "the World Heritage Sites", search: "the names for the search box", names_hi: "the Hindi names", outlines: "the exact borders", relief: "the heights of the ground", place_facts: "the facts of the places", cyclones: "the cyclones" };
   function loadFailed(what, retry) {
     failures.set(what, retry);
     clearTimeout(toastTimer);
@@ -1688,7 +1689,7 @@ async function main() {
         loadFailed(name, () => resolve(get()));
       }));
       dataLoads.set(name, get().then((d) => {
-        if (name === "counties") d = withFloodColumn(d, floods);
+        if (name === "counties") d = withSurvey6Columns(withFloodColumn(d, floods), survey6);
         app.data[name] = d ?? null;
         if (name === "infrastructure") w.highways = highwaysByCell(d?.roads); // for the tile tooltip
         events.emit("data", { name, data: app.data[name] });

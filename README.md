@@ -70,7 +70,7 @@ the same way.
 - **Wonders.** 81 wonders, each chosen by a published rule: all 45 World Heritage Sites, the largest national parks and the top 20
   institutions of the NIRF ranking.
 - **Lenses.** Colour every district by literacy, poverty, density, growth, religion, health, household amenities, land cover,
-  floods, cyclones, earthquakes, the six physical divisions, main language, main crop, rainfall, the monsoon, heat and cold, how rain and temperature have changed since 1961–1990 and more: 51 in all. The legend is a histogram you can brush, and it states the caveats.
+  floods, cyclones, earthquakes, the six physical divisions, main language, main crop, rainfall, the monsoon, heat and cold, how rain and temperature have changed since 1961–1990, how child health has changed since 2019–21 and more: 53 in all. The legend is a histogram you can brush, and it states the caveats.
 - **Mountains.** 391 named peaks and 102 passes (Khardung La, Nathu La, the ghats of the Western Ghats) with their heights, and
   the names of the ranges and plateaus written along them. Turn them on and off from the **Map** menu. Click a peak's triangle for
   its facts, and "See it in 3D" there for the ground within 18 km of it: a block you can turn and tilt, at true scale or with the heights stretched ×2 or ×3,
@@ -121,6 +121,8 @@ the same way.
   - **Games** (`#game=menu`): battle cards of states, cities or districts against the computer, guess what a coloured map shows, guess a number with a
     slider, and put eight cities into the shortest round trip.
   - **Compare two places**: any two states, districts or cities, side by side.
+  - **Cyclones year by year**: the 148 cyclones of both seas since 1990 move over the map, at three speeds. Pull the slider to a year, or follow a
+    well-known one such as Phailin or Amphan (`#cyclones=2020`).
   - **True size**: lay a state over another state, India or any of 173 countries, both at one scale, then drag and turn it, and send the
     picture. Rajasthan is about as large as Germany (`#size=RJ-DEU`).
   - **Two lenses side by side**, with a line to drag between them.
@@ -318,7 +320,7 @@ since the published data was built.
 
 ## Data sources
 
-All are public and none needs an API key: 56 sources in all. The Almanac (open it from the top bar) lists the exact
+All are public and none needs an API key: 57 sources in all. The Almanac (open it from the top bar) lists the exact
 files, URLs, checksums and caveats.
 
 | Source | Publisher | Used for |
@@ -346,11 +348,12 @@ files, URLs, checksums and caveats.
 | Population Projections 2011–2036 | National Commission on Population, MoHFW | Population 2026 (≈), growth since 2011 |
 | Handbook of Statistics on Indian States 2025-26 | Reserve Bank of India, from MoSPI | Gold yield (GSDP 2024-25; 2023-24 for Ladakh and Nagaland), income per person |
 | NFHS-5 (2019–21) district fact sheets | IIPS for the Ministry of Health and Family Welfare | Health lenses |
+| NFHS-6 (2023–24, provisional) fact sheets | IIPS; district sheets as CSV by [Nabin Kumar Patra](https://github.com/nabinpatra007/nfhs6-district-data-india) | Stunting, births in hospital and their change since 2019–21 |
 | NFHS-5 (2019–21) state fact sheets | IIPS; CSV by [Pratap Vardhan and Bhanu K](https://github.com/pratapvardhan/NFHS-5) | Health figures of the states |
 | Multidimensional Poverty Index 2023 | NITI Aayog | Poverty lens |
 | Local Government Directory (LGD) district codes | Ministry of Panchayati Raj, copy by India Data Portal | District codes in the CSV files |
 | District Flood Severity Index (1967–2023) | IIT Delhi, from IMD records | Flood lens |
-| IBTrACS v04r01, North Indian Ocean | NOAA NCEI, from IMD best tracks | Cyclone lens |
+| IBTrACS v04r01, North Indian Ocean | NOAA NCEI, from IMD best tracks | Cyclone lens, cyclones year by year |
 | Earthquake catalogue (ComCat), M5+ | U.S. Geological Survey | Earthquake lens |
 | Crop area, production and yield (APY), 2017-18 to 2022-23 | Directorate of Economics & Statistics, MoA&FW, via India Data Portal (ODC-By 1.0) | Crop lenses, biggest crops of each district |
 | CRU CL 2.0, 1961–1990 climate means | Climatic Research Unit, University of East Anglia (ODbL) | Rainfall, monsoon and temperature lenses |
@@ -459,6 +462,7 @@ which is published with the site. In short:
 | Live weather and air, Open-Meteo.com and CAMS (fetched by the browser; not in `web/data`) | CC BY 4.0; Open-Meteo's free API is **non-commercial only** |
 | Census of India, NFHS-5, MoSPI and other Government of India publications | [GODL-India](https://www.data.gov.in/Godl), with credit (some name no licence themselves) |
 | RBI Handbook of Statistics on Indian States | [RBI's terms](https://www.rbi.org.in/Scripts/Disclaimer.aspx): accurate reproduction, with credit |
+| NFHS-6 fact sheets, © IIPS | [IIPS's copyright policy](https://www.iipsdata.ac.in/Copyright-Policy): free and accurate reproduction, with credit |
 | NFHS-5 state tables, CSV by Pratap Vardhan and Bhanu K | [CC BY 4.0](https://github.com/pratapvardhan/NFHS-5) |
 | NFHS-5 district tables converted to CSV by volunteers | CC BY 4.0 for phase 1; none stated for phase 2 |
 | Census 2011 table A-1; district of each sub-district from the Local Government Directory, copy by India Data Portal | GODL-India; [ODC-By 1.0](https://ckandev.indiadataportal.com/dataset/a7419751-ac37-46ad-b938-638cda7b7b60) |

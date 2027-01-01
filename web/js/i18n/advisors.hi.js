@@ -13,8 +13,8 @@ export const ADVISORS_HI = {
   "Royal Scholar": "राजविद्वान", "Literacy, graduates and the science workforce.": "साक्षरता, स्नातक और विज्ञान के कामगार।",
   "Keeper of Wonders": "अजूबों के रखवाले", "World Heritage Sites, national parks, top institutions and religion.": "विश्व धरोहर स्थल, राष्ट्रीय उद्यान, शीर्ष संस्थान और धर्म।",
   "Surveyor General": "महासर्वेक्षक", "Forest, farmland, desert and city: what covers the country.": "वन, खेत, रेगिस्तान और शहर: देश की ज़मीन पर क्या है।",
-  "All figures are public data: the Census of India 2011, RBI state GDP, NFHS-5, ESA WorldCover, Natural Earth, WRI power plants, the Coal Directory, PPAC, MoPSW port and AAI airport traffic, UNESCO, NIRF, IBTrACS and USGS. Each dashboard lists its sources and caveats at the bottom.":
-    "सारे आंकड़े सार्वजनिक हैं: जनगणना 2011, RBI का राज्य GDP, NFHS-5, ESA WorldCover, Natural Earth, WRI के बिजलीघर, कोयला निर्देशिका, PPAC, बंदरगाहों (MoPSW) और हवाई अड्डों (AAI) का यातायात, यूनेस्को, NIRF, IBTrACS और USGS। हर सलाहकार के नीचे उसके स्रोत और सावधानियां लिखी हैं।",
+  "All figures are public data: the Census of India 2011, RBI state GDP, NFHS-5 and NFHS-6, ESA WorldCover, Natural Earth, WRI power plants, the Coal Directory, PPAC, MoPSW port and AAI airport traffic, UNESCO, NIRF, IBTrACS and USGS. Each dashboard lists its sources and caveats at the bottom.":
+    "सारे आंकड़े सार्वजनिक हैं: जनगणना 2011, RBI का राज्य GDP, NFHS-5 और NFHS-6, ESA WorldCover, Natural Earth, WRI के बिजलीघर, कोयला निर्देशिका, PPAC, बंदरगाहों (MoPSW) और हवाई अड्डों (AAI) का यातायात, यूनेस्को, NIRF, IBTrACS और USGS। हर सलाहकार के नीचे उसके स्रोत और सावधानियां लिखी हैं।",
   "Something went wrong drawing this advisor.": "यह सलाहकार दिखाने में कुछ गड़बड़ हुई।",
 
   // buttons and labels they share

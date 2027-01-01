@@ -267,7 +267,7 @@ export async function mount(ctx) {
     const syncOps = () => {
       const f = L().field(fsel.value);
       ops.innerHTML = (numeric(f) ? OPS.num : OPS.text).map((o) => `<option>${esc(o)}</option>`).join("");
-      valIn.placeholder = numeric(f) ? (f.format === "pct" || f.format === "signed" ? "e.g. 25%" : "e.g. 2 lakh") : isState(f.key) ? "e.g. Bihar" : "text";
+      valIn.placeholder = numeric(f) ? (f.format === "pct" || f.format === "signed" ? "e.g. 25%" : f.format === "points" ? "e.g. -5" : "e.g. 2 lakh") : isState(f.key) ? "e.g. Bihar" : "text";
       if (isState(f.key)) valIn.setAttribute("list", "cn-states");
       else valIn.removeAttribute("list");
     };
@@ -401,7 +401,7 @@ export async function mount(ctx) {
     legendEl.innerHTML = "";
     if (fc) {
       if (numeric(fc)) {
-        const signed = fc.format === "signed";
+        const signed = fc.format === "signed" || fc.format === "points";
         const cl = autoLog(fc.key, rows);
         const dom = robustDomain(rows.map((r) => val(r, fc.key)), 0.03, cl) || [0, 1];
         const spec = signed ? { type: "div", domain: dom, mid: 0 } : { type: "seq", domain: dom, log: cl, ramp: fc.higher_is === "bad" ? RAMPS.heat : RAMPS.seq };

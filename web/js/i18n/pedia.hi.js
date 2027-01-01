@@ -71,7 +71,8 @@ export const pagesHi = (data, { h2, esc, glyph, USD_NOTE, USD_RATE }) => ({
     <p>भारत की जनगणना 2011, NFHS-5, MoSPI, नीति आयोग और भारत सरकार के अन्य प्रकाशन
     <a href="https://www.data.gov.in/Godl" target="_blank" rel="noopener">सरकारी मुक्त डेटा लाइसेंस – भारत</a> की शर्तों पर काम में लिए गए हैं; उनमें से
     कुछ ख़ुद किसी लाइसेंस का नाम नहीं देते। राज्यों का GDP भारतीय रिज़र्व बैंक की सांख्यिकी पुस्तिका से है,
-    <a href="https://www.rbi.org.in/Scripts/Disclaimer.aspx" target="_blank" rel="noopener">RBI की अपनी शर्तों</a> पर।</p>
+    <a href="https://www.rbi.org.in/Scripts/Disclaimer.aspx" target="_blank" rel="noopener">RBI की अपनी शर्तों</a> पर। स्वास्थ्य के सबसे नए आंकड़े, बौनापन और अस्पताल में प्रसव, <b>NFHS-6 (2023–24, अस्थायी)</b> से हैं:
+    अंतरराष्ट्रीय जनसंख्या विज्ञान संस्थान (IIPS), <a href="https://www.iipsdata.ac.in/Copyright-Policy" target="_blank" rel="noopener">उसकी कॉपीराइट नीति</a> पर।</p>
     <p>Natural Earth, OurAirports, ETOPO1, IBTrACS और USGS का भूकंप कैटलॉग सार्वजनिक संपत्ति (public domain) हैं।</p>
     <h4>ग़ैर-व्यावसायिक आंकड़े</h4>
     <p><b>बाढ़ की गंभीरता</b> के आंकड़े (India Flood Inventory, IIT दिल्ली) <b>CC BY-NC 4.0</b> पर हैं: व्यावसायिक उपयोग नहीं। वे सब

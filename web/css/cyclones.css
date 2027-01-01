@@ -1,0 +1,37 @@
+/* Cyclones year by year (js/ext/explore/cyclones.js), in the panel of the guided stories (explore.css .guide). */
+.guide.cyc { max-height: calc(100vh - var(--topbar-h) - 24px); }
+body.cyclones-on #minimap-wrap { display: none; } /* the list may reach the foot */
+.cyc h2 small, .cy-line small { margin-left: 6px; font: 13px var(--sans); color: var(--ink-dim); }
+.cy-year { font-size: 30px; font-variant-numeric: tabular-nums; }
+.cyc .cy-line { margin-bottom: 4px; color: var(--ink-dim); font-size: 12.5px; }
+.cy-dot { display: inline-block; flex: none; width: 11px; height: 11px; border: 1px solid #0c1119; border-radius: 50%; }
+.cy-years { position: relative; }
+.cy-bars { display: flex; gap: 1px; height: 46px; padding: 0 2px; }
+.cy-bars b { display: flex; flex: 1; flex-direction: column-reverse; gap: 1px; opacity: .6; }
+.cy-bars b.on { opacity: 1; box-shadow: 0 3px 0 var(--gold-bright); }
+.cy-bars i { display: block; box-sizing: border-box; }
+.cy-years input { width: 100%; height: 24px; margin: 2px 0 0; accent-color: var(--gold-bright); cursor: pointer; }
+.cyc .gd-nav { flex-wrap: nowrap; }
+.cyc .gd-nav .btn { min-width: 0; padding-inline: 9px; }
+.cyc .gd-nav [data-go] { flex: none; }
+.cyc .gd-nav [data-play] { flex: 1; white-space: nowrap; }
+.cy-speeds { display: flex; gap: 2px; }
+.cyc .cy-count { margin: 10px 0 4px; }
+.cy-list button { display: flex; gap: 9px; align-items: center; width: 100%; padding: 4px 5px; border: 0; border-radius: 4px; background: none; color: var(--ink); font: 13px/1.3 var(--sans); text-align: left; cursor: pointer; }
+.cy-list button:hover { background: rgba(201,164,92,.16); }
+.cy-list b { font-weight: 600; }
+.cy-list small { display: block; color: var(--ink-dim); font-size: 11.5px; }
+.cy-known { display: flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 12px; }
+.cy-known select { flex: 1; min-width: 0; padding: 4px 6px; font: 13px var(--sans); color: var(--ink); background: #1b2838; border: 1px solid var(--line); border-radius: 4px; }
+.cy-key { margin-top: 10px; font-size: 12px; }
+.cy-key summary { cursor: pointer; }
+.cy-key div { display: flex; gap: 7px; align-items: center; padding: 2px 0; }
+.cy-key div small { margin-left: auto; color: var(--ink-dim); white-space: nowrap; }
+.cyc .cy-key p { margin: 6px 0 0; font-size: 11px; line-height: 1.4; }
+@media (max-width: 700px) {
+  .guide.cyc { max-height: 46vh; max-height: 46dvh; bottom: 10px; }
+  .cy-bars { height: 30px; }
+  .cyc .gd-nav .btn { min-height: 38px; }
+  .cy-known select { padding: 8px 6px; }
+  .cy-list button { padding: 7px 5px; }
+}
