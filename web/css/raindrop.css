@@ -1,0 +1,7 @@
+/* Follow a raindrop (js/ext/raindrop): the list of places to begin with, and the colours of the last drops. */
+body.rain-pick #map { cursor: crosshair; }
+.rn-drops { margin: 8px 0 0; padding: 0; list-style: none; }
+.rn-drops li { display: flex; gap: 8px; align-items: baseline; margin: 3px 0; font-size: 13px; }
+.rn-drops i { flex: none; width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid #0b2f4d; }
+.rn-way { line-height: 1.55; }
+.rn-note { font-size: 12px; }

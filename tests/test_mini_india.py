@@ -224,6 +224,12 @@ class MiniIndiaTest(unittest.TestCase):
         self.assertEqual(doc["h"][0], 100 * doc["india"][first][0])
         self.assertEqual((doc["land"][0], doc["land"][-1]), ([0, doc["cols"]], []))
 
+    def test_raindrop(self):
+        doc = self.doc["raindrop"]
+        self.assertEqual(len(doc["flow"]), sum(sum(r[1::2]) for r in doc["india"]))
+        self.assertEqual(len(doc["joins"]), sum(len(r["parts"]) for r in self.doc["waters"]["rivers"]))
+        self.assertIn("6", doc["flow"])  # the ground falls to the west
+
     def test_city_maps(self):
         self.assertEqual(self.doc["citymaps"]["cities"], [{"slug": "vizag", "city": "28-802947", "en": "Vizag", "hi": "विज़ाग", "state": "AP", "places": 2, "own": True}])
         d = json.loads((self.web / "citymaps" / "vizag.json").read_text(encoding="utf-8"))

@@ -106,6 +106,8 @@ the same way.
     boat along the slider. About 670 rivers can be sailed; Explore lists the best known (`#sail=Ganga`).
 
     ![A boat on the Ganga at Varanasi, with the city lit up and its card](docs/images/sail.jpg)
+  - **Follow a raindrop.** Press anywhere in India: a drop falls there, runs down to the nearest river, and the boat takes it on to the sea, the border, the
+    Rann or the sand. Three drops on the hill of Amarkantak go three ways (`#rain=1780.4,1753.0`). The idea is [River Runner](https://ksonda.github.io/global-river-runner)'s; the ways are worked out here.
   - Ten **guided stories**: four trips, the Ganga, the monsoon, the peaks, school and poverty, the road to freedom, and temples
     carved out of rock. The way is drawn on the map with numbered stops; a story can play by itself and be read aloud by a voice of
     the device (English or Hindi, where it has one), and ends with a question. The statistics in them are worked out from the map's data.
