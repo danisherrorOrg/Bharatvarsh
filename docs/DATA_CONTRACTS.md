@@ -1225,7 +1225,7 @@ hash), e.g. an advisor's "show roads and rail" button; false if no toggle has th
   absolute scale (css px per km) that `app.flyTo(x, y, scale)` and `camera.scale` use. Convert with
   `scale = fitScale × 2^z`. `at` is written only once the user (or an extension) has moved the camera.
 * The Explore screens' hash keys: `story` (`ganga.2`, story and step), `compare` (`s:JK,s:KL`; `s:` a state, `d:` a district,
-  `c:` a city) and `lens2` (the lens right of the split line, with `lens` on the left). The language is not in the hash but
+  `c:` a city) and `lens2` (the lens right of the split line, with `lens` on the left), and `two` (`literacy,sex_ratio`: two lenses in one map, without `lens`). The language is not in the hash but
   in the query (`?lang=hi`).
 * `mine=1`: the page "My India" (`ext/myIndia`). The marks are never in the address or in a file, only in the browser (`localStorage`
   `bharatvarsh.been`: `{v: 1, been: [{k, n, s, x, y, w}]}`, see `ext/myIndia/model.js`).

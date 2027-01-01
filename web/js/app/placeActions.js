@@ -102,7 +102,7 @@ export function createPlaceActions({ app, w, state, states, nation, resources, f
     else if (state.selectedState != null) parts.push(stateName(state.selectedState));
     if (!site && !table) for (const id of cardSources()) ids.add(id);
     if (state.selectedDistrict != null && !state.selectedCity && !site && !table && districtRow(state.selectedDistrict)?.method === "estimate") parts[0] += ` (${ESTIMATED(districtRow(state.selectedDistrict)).replace(/\.$/, "")})`;
-    const lenses = [state.lens, state.lens2].filter(Boolean); // two with "Two lenses side by side"
+    const lenses = [state.lens, state.lens2].filter(Boolean).flatMap((l) => l.pair || l); // two with "Two lenses side by side" or "Two measures in one map"
     for (const l of lenses) { parts.push(`${l.name}, ${l.unit || "map"}`); ids.add(l.source); }
     flushUrl();
     const live = lenses.filter((l) => l.source_label).map((l) => ({ title: l.source_label }));
