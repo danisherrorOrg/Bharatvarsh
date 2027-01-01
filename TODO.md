@@ -1776,6 +1776,21 @@ Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/34, after http
 
 ---
 
+## Issue 40: Your city in 2050
+
+Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/40, after EU Civ (https://kalfasyan.github.io/eu-civ/).
+
+- [x] Source, licence and size checked. NASA's NEX-GDDP-CMIP6 is CC0 (https://registry.opendata.aws/nex-gddp-cmip6), but daily and huge. The World Bank's
+      twenty-year means of the same models are CC BY 4.0 (https://datacatalog.worldbank.org/search/dataset/0042297): 0.6 GB read once, 0.9 MB kept.
+- [x] Hot days, warm nights, mean temperature and rain of 468 cities and 736 districts in 1995–2014, now and around 2050, for two ways emissions may go
+      (`#future=hot,rise,2050`). The range of the models stands under every figure.
+- [x] The city that has such a climate today, also by the coolest and the warmest models. The page says so when no city fits, when the place stays most like
+      itself, and when the models' rain is too far from the measured rain to say (12 cities, such as Srinagar and Shillong).
+- [x] Three steps in time, not every year: the yearly files mix the climate with one year's weather, and how the smoothed ones were made is not written down.
+- [ ] A Hindi reader's check of the new texts.
+
+---
+
 ## Issue 20: Cyclones year by year
 
 Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/20, after the map of Bangladesh (https://softonsofa.com/bgd-civ/).

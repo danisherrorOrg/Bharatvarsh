@@ -17,6 +17,7 @@
 //   split.js    two lenses with a divider to drag             #lens=literacy&lens2=mpi_poor
 //   two.js      two lenses in one map, in nine colours         #two=literacy,sex_ratio
 //   suit.js     sliders for what matters, and the districts that match  #suit=summer3,rain-2
+//   future.js   hot days, warm nights and rain around 2050, and the city like that today  #future=hot,rise,2050,33-500100000
 //   cyclones.js every cyclone since 1990, year by year        #cyclones=1999
 //   eras.js     who ruled where, in sixteen eras             #era=mauryas
 //   ../moving   a menu of what plays over time; trains by the timetable  #moving=1, #trains=08:30, 12301
@@ -42,6 +43,7 @@ import * as world from "./indiaWorld.js";
 import * as split from "./split.js";
 import * as two from "./two.js";
 import * as suit from "./suit.js";
+import * as future from "./future.js";
 import * as cyclones from "./cyclones.js";
 import * as eras from "./eras.js";
 import * as animals from "./animals.js";
@@ -80,6 +82,7 @@ const ITEMS = [
   { id: "two", icon: "nine", name: pick("Two measures in one map", "एक नक्शे में दो आंकड़े"), text: pick("Say, where many can read and where few women live, in nine colours.", "जैसे कहां ज़्यादा लोग पढ़ सकते हैं और कहां महिलाएं कम हैं, नौ रंगों में।"), mod: two },
   { id: "moving", icon: "t-metro", name: pick("Things that move", "चलती-फिरती चीज़ें"), text: pick("Trains through a day by the timetable, cyclones, boats, raindrops.", "समय-सारणी से दिन भर की ट्रेनें, चक्रवात, नावें, बारिश की बूंदें।"), mod: moving },
   { id: "suit", icon: "sliders", name: pick("Where would suit you?", "आपके लिए कौन सी जगह?"), text: pick("Say what matters to you, and see the ten districts that match best.", "बताएं कि आपके लिए क्या ज़रूरी है, और दस सबसे मिलते ज़िले देखें।"), mod: suit },
+  { id: "future", icon: "l-temperature", name: pick("Your city in 2050", "2050 में आपका शहर"), text: pick("How hot it may get, and the city that already feels like that.", "कितनी गर्मी हो सकती है, और वह शहर जो आज ही वैसा है।"), mod: future },
   { id: "cyclones", icon: "cyclone", name: pick("Cyclones year by year", "साल-दर-साल चक्रवात"), text: pick("Watch the storms cross both seas since 1990, and follow the known ones.", "1990 से दोनों सागरों के तूफ़ान चलते देखें, और जाने-माने तूफ़ानों के साथ चलें।"), mod: cyclones },
   { id: "eras", icon: "pedia", name: pick("India through the ages", "युगों में भारत"), text: pick("Sixteen eras on the map: realms, capitals, and what still stands.", "नक्शे पर सोलह युग: राज्य, राजधानियां, और जो आज भी खड़ा है।"), mod: eras },
   { id: "animals", icon: "l-forest", name: "Find the animals", text: "For children: press an animal, see where it has been seen.", mod: animals },
