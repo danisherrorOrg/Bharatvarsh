@@ -246,6 +246,13 @@ def interims() -> dict[str, dict]:
                      "states": {"IN-TS": 5.88, "IN-AP": 6.06}, "nation": 14.96},
         "flood_severity": {"districts": [{"state": "IN-TS", "name": "Khammam", "dfsi": 9.0},
                                          {"state": "IN-AP", "name": "Visakhapatnam", "dfsi": 14.5}]},
+        # Projections: 1 °C more around 2050 than now, 20 more hot days, and the measured rain.
+        "climate_2050": {"cells": (squares := [[i, j] for i in range(64, 77) for j in range(316, 337)]), "fields": {
+            f"{v}.{when}.{p}": [[n + k * step + (10 if "2040" in when else 0) * step] * len(squares) for n in row]
+            for v, row, step in (("hd35", [100], 2), ("tr26", [50], 2), ("prpercnt", [10], 1), ("tas", [250], 1), ("tasmax", [250, 350, 330, 300], 1),
+                                 ("tasmin", [150, 250, 250, 200], 1), ("pr", [40, 40, 700, 100], 0))
+            for when in ("historical.1995-2014", "ssp126.2020-2039", "ssp126.2040-2059", "ssp370.2020-2039", "ssp370.2040-2059")
+            for k, p in enumerate(("p10", "median", "p90"))}},
         "ibtracs_ni": {"first_season": 1990, "last_season": 2025, "cyclonic_kt": 34, "storms": [
             {"sid": "2014279N11096", "season": 2014, "name": "HUDHUD", "points": [[85.0, 16.5, 95], [83.3, 17.7, 100], [82.5, 18.7, 50]],
              "times": ["2014-10-12 00:00:00", "2014-10-12 06:00:00", "2014-10-12 12:00:00"]}]},

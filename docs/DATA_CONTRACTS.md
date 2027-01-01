@@ -955,6 +955,33 @@ Every cyclone of the Bay of Bengal and the Arabian Sea, 1990–2025, hour by hou
 * Between two points more than `gap_h` hours apart the storm had died down: nothing is drawn there.
 * `over` is as exact as a hex (16 km): islets without a hex of their own are missing, so an empty list does not say that India was spared.
 
+### climate_2050.json (when "Your city in 2050" is opened)
+
+What climate models say of each city and district (`pipeline/build/climate_2050.py`), from the source `climate_2050` (the extract in
+`data/manual/climate_2050/`). Shown by `web/js/ext/explore/future.js`.
+
+```jsonc
+{"version": 1, "vintage": "…", "sources": ["climate_2050", "cru_cl2"],   // cru_cl2: the measured rain the models are held against
+ "periods": [[1995, 2014], [2020, 2039], [2040, 2059]],                  // every figure is a mean of twenty years
+ "models": {"fall": 27, "rise": 24},       // at least so many climate models are behind a figure
+ "close": 1.5, "far": 2.5, "apart_km": 100,
+ "city_ids": ["27-501300000", …],          // the cities of cities.json, in that order
+ "cities": {"27-501300000": {
+   // four rows: 1995–2014; now; around 2050 if emissions fall fast (SSP1-2.6); if they keep rising (SSP3-7.0). In each row the 10th percentile
+   // of the models, their median and the 90th. "Now" is the mean of the two ways.
+   "hot": [[0, 0, 2], …],                  // days a year of 35 °C and more
+   "warm": [[51, 68, 80], …],              // nights a year that stay at 26 °C and more
+   "temp": [[26.9, 27.0, 27.1], …],        // °C, mean of the year
+   "rain": [[-10, 18, 54], …],             // % more or less than in 1995–2014: three rows, the first is now
+   "twin": {"fall": {                      // the city whose climate now is nearest to this place's around 2050; "rise" likewise
+     "at": [[272, 1.4], [272, 2.1], null], // [index in city_ids, distance in °C] by the low end, the median and the high end of the models; null: none within `far`
+     "own": 1.1}, "rise": {…}}}},          // distance to the place's own climate now. Up to `close` two climates are much alike
+ "districts": [{…}, …]}                    // the same for each district, in the order of world.json's `counties`; null without a figure
+```
+
+* `twin` is `null` where the models' rain of 1995–2014 is over 1.6 times the measured rain or under 1/1.6 of it. Such cities are nobody's twin either.
+* How the distance is worked out stands at the top of the builder. A twin is at least `apart_km` away.
+
 ### outlines.json (when the map to print is opened)
 
 The real borders of districts, states and India (`pipeline/build/outlines.py`), from geoBoundaries' districts, for paper. The map itself never uses them.
@@ -1320,6 +1347,7 @@ hash), e.g. an advisor's "show roads and rail" button; false if no toggle has th
 * The Explore screens' hash keys: `story` (`ganga.2`, story and step), `compare` (`s:JK,s:KL`; `s:` a state, `d:` a district,
   `c:` a city) and `lens2` (the lens right of the split line, with `lens` on the left), and `two` (`literacy,sex_ratio`: two lenses in one map, without `lens`) and `suit` (`summer3,rain-2`: "Where would suit you?", what matters and how much, 1 to 3, with a minus for the opposite; `none` for nothing yet). The language is not in the hash but
   in the query (`?lang=hi`).
+* `future`: `hot,rise,2050,33-500100000` ("Your city in 2050": `hot`, `warm`, `temp` or `rain`; `fall` or `rise`; `past`, `now` or `2050`; a city id or the code of a district, or none).
 * `cyclones`: `1999` (a year, all its storms) or `1999298N12099` (one storm, by its id in cyclones.json).
 * `mine=1`: the page "My India" (`ext/myIndia`). The marks are never in the address or in a file, only in the browser (`localStorage`
   `bharatvarsh.been`: `{v: 1, been: [{k, n, s, x, y, w}]}`, see `ext/myIndia/model.js`).

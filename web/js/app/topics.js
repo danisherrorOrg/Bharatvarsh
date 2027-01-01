@@ -55,6 +55,7 @@ const TOPICS = [
   ["Where would suit you?", "आपके लिए कौन सी जगह?", "Explore", "where to live, best place to live, best district, match, sliders, suits me, move, retire, relocate, कहां रहें, रहने की जगह, पसंद", explore("suit")],
   ["My state's ranks", "मेरे राज्य के स्थान", "Explore", "my state, state ranks, state ranking, rank of my state, best state, मेरा राज्य, राज्यों का क्रम, राज्य का स्थान", explore("mystate")],
   ["India in the world", "दुनिया में भारत", "Explore", "world, world rank, india rank, rank of india, countries, other countries, gdp rank, gdp of india, life expectancy, internet users, imports, science articles, दुनिया, विश्व, भारत का स्थान, दूसरे देश, जीवन प्रत्याशा, आयात", explore("world")],
+  ["Your city in 2050", "2050 में आपका शहर", "Explore", "2050, future, climate change, global warming, future climate, hot days, warm nights, heat, heatwave, heat wave, emissions, projection, twin city, जलवायु परिवर्तन, भविष्य, ग्लोबल वार्मिंग, गर्म दिन, गर्म रातें, लू", explore("future")],
   ["Cyclones year by year", "साल-दर-साल चक्रवात", "Explore", "cyclone, cyclones, storm, storms, hurricane, typhoon, super cyclone, phailin, amphan, fani, hudhud, tauktae, biparjoy, cyclone tracks, animation, चक्रवात, तूफ़ान, तूफान", explore("cyclones")],
   ["Find the animals", "जानवर खोजें", "Explore", "animals, animal, wildlife, जानवर, पशु, वन्यजीव", explore("animals")],
   ["Map to print", "छापने का नक्शा", "Explore", "print, outline map, blank map, worksheet, map to print, outline, छापना, प्रिंट", explore("print")],

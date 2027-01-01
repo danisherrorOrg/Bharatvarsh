@@ -90,6 +90,11 @@ None of these publishers endorses Bharatvarsh.
                               Changed: only India's; outlines simplified; names from OpenStreetMap and Wikidata (CC0).
    [wri_gppd]                 Global Power Plant Database v1.3, World Resources Institute. CC BY 4.0.
                               Changed: only large plants in India; one position corrected.
+   [climate_2050]             "Your city in 2050": The World Bank, Climate Change Knowledge Portal, Projected Climate Data, CMIP6
+                              0.25-Degree, https://doi.org/10.57966/b54h-7s87. CC BY 4.0. Made from NASA's NEX-GDDP-CMIP6 (CC0;
+                              Thrasher et al. 2022, https://doi.org/10.1038/s41597-022-01393-4). We acknowledge the World Climate
+                              Research Programme and the climate modelling groups of CMIP6. Changed: India's squares only, means
+                              by city and district, rounded; the twin cities are ours.
    [world_bank]               "India in the world": The World Bank, World Development Indicators,
                               https://datacatalog.worldbank.org/search/dataset/0037712. CC BY 4.0.
                               Changed: one year for each measure, rounded to six figures; ranks and averages are ours.

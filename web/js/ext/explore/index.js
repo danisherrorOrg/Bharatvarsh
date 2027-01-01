@@ -16,6 +16,7 @@
 //   split.js    two lenses with a divider to drag             #lens=literacy&lens2=mpi_poor
 //   two.js      two lenses in one map, in nine colours         #two=literacy,sex_ratio
 //   suit.js     sliders for what matters, and the districts that match  #suit=summer3,rain-2
+//   future.js   hot days, warm nights and rain around 2050, and the city like that today  #future=hot,rise,2050,33-500100000
 //   cyclones.js every cyclone since 1990, year by year        #cyclones=1999
 //   animals.js  for children: where each animal has been seen   (no link; #animal=tiger shows one)
 //   printMap.js a white outline map, with names or blank      (no link)
@@ -38,6 +39,7 @@ import * as world from "./indiaWorld.js";
 import * as split from "./split.js";
 import * as two from "./two.js";
 import * as suit from "./suit.js";
+import * as future from "./future.js";
 import * as cyclones from "./cyclones.js";
 import * as animals from "./animals.js";
 import * as printMap from "./printMap.js";
@@ -69,6 +71,7 @@ const ITEMS = [
   { id: "split", icon: "layers", name: "Two lenses side by side", text: "Drag a line between, say, literacy and poverty.", mod: split },
   { id: "two", icon: "nine", name: pick("Two measures in one map", "एक नक्शे में दो आंकड़े"), text: pick("Say, where many can read and where few women live, in nine colours.", "जैसे कहां ज़्यादा लोग पढ़ सकते हैं और कहां महिलाएं कम हैं, नौ रंगों में।"), mod: two },
   { id: "suit", icon: "sliders", name: pick("Where would suit you?", "आपके लिए कौन सी जगह?"), text: pick("Say what matters to you, and see the ten districts that match best.", "बताएं कि आपके लिए क्या ज़रूरी है, और दस सबसे मिलते ज़िले देखें।"), mod: suit },
+  { id: "future", icon: "l-temperature", name: pick("Your city in 2050", "2050 में आपका शहर"), text: pick("How hot it may get, and the city that already feels like that.", "कितनी गर्मी हो सकती है, और वह शहर जो आज ही वैसा है।"), mod: future },
   { id: "cyclones", icon: "cyclone", name: pick("Cyclones year by year", "साल-दर-साल चक्रवात"), text: pick("Watch the storms cross both seas since 1990, and follow the known ones.", "1990 से दोनों सागरों के तूफ़ान चलते देखें, और जाने-माने तूफ़ानों के साथ चलें।"), mod: cyclones },
   { id: "animals", icon: "l-forest", name: "Find the animals", text: "For children: press an animal, see where it has been seen.", mod: animals },
   { id: "print", icon: "print", name: "Map to print", text: "A white outline map of India or a state, with names or blank.", mod: printMap },
