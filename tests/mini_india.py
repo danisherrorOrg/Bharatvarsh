@@ -389,6 +389,10 @@ def interims() -> dict[str, dict]:
                                         "calls": [["VSKP", 1, 1380.0, 1380.0], ["AKP", 1, 1410.0, 1410.0], ["KMT", 2, 300.0, 300.0]]},
                                        {"number": "57001", "name": "Khammam Colombo Pass", "type": "Pass", "km": 900, "calls": [["KMT", 1, 60.0, 60.0], ["CMB", 2, 60.0, 60.0]]},
                                        {"number": "02001", "name": "Special", "type": "Exp", "km": 360, "calls": [["VSKP", 1, 60.0, 60.0], ["KMT", 1, 400.0, 400.0]]}]},
+        "wikidata_all_stations": {"stations": [{"id": "Q2", "name": "Khammam", "code": "KMT", "lon": 80.15, "lat": 17.25},
+                                               {"id": "Q4", "name": "Araku", "code": "ARK", "lon": 82.9, "lat": 18.2}]},
+        "flight_airports": {"airports": [{"iata": "VTZ", "id": "Q5", "place": "Visakhapatnam", "name": "Visakhapatnam Airport", "lon": 83.22, "lat": 17.72}]},
+        "more_seaports": {"ports": [{"id": "Q6", "place": "Far Port", "lon": 93.0, "lat": 11.0}]},
         "osm_transport": {
             "lines": [{"network": "Vizag Metro", "ref": "1", "name": "Blue Line", "kind": "subway", "colour": "blue",
                        "length_km": 15.0, "parts": [[[83.15, 17.75], [83.25, 17.75], [83.3, 17.75]]]},
