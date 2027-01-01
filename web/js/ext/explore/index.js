@@ -18,6 +18,7 @@
 //   two.js      two lenses in one map, in nine colours         #two=literacy,sex_ratio
 //   suit.js     sliders for what matters, and the districts that match  #suit=summer3,rain-2
 //   cyclones.js every cyclone since 1990, year by year        #cyclones=1999
+//   ../moving   a menu of what plays over time; trains by the timetable  #moving=1, #trains=08:30, 12301
 //   animals.js  for children: where each animal has been seen   (no link; #animal=tiger shows one)
 //   printMap.js a white outline map, with names or blank      (no link)
 //   placeOfDay.js a city, a peak or a monument, another each day   (no link; also on the welcome card)
@@ -50,6 +51,7 @@ import * as study from "../study/index.js";
 import * as raindrop from "../raindrop/index.js";
 import * as myIndia from "../myIndia/index.js";
 import * as trueSize from "../trueSize/index.js";
+import * as moving from "../moving/index.js";
 import * as drift from "../gondwana/index.js";
 
 const ITEMS = [
@@ -74,6 +76,7 @@ const ITEMS = [
   { id: "citymaps", icon: "map", name: pick("Illustrated city maps", "चित्रों वाले शहर के नक्शे"), text: pick("Every city on this map as a drawn picture, with its places and facts.", "इस नक्शे का हर शहर चित्र के रूप में, उसकी जगहों और तथ्यों के साथ।"), mod: { setup: (app) => ({ open: () => app.cityMap?.open(), close() {}, isOpen: false }) } }, // ext/cityMap: its address closes it
   { id: "split", icon: "layers", name: "Two lenses side by side", text: "Drag a line between, say, literacy and poverty.", mod: split },
   { id: "two", icon: "nine", name: pick("Two measures in one map", "एक नक्शे में दो आंकड़े"), text: pick("Say, where many can read and where few women live, in nine colours.", "जैसे कहां ज़्यादा लोग पढ़ सकते हैं और कहां महिलाएं कम हैं, नौ रंगों में।"), mod: two },
+  { id: "moving", icon: "t-metro", name: pick("Things that move", "चलती-फिरती चीज़ें"), text: pick("Trains through a day by the timetable, cyclones, boats, raindrops.", "समय-सारणी से दिन भर की ट्रेनें, चक्रवात, नावें, बारिश की बूंदें।"), mod: moving },
   { id: "suit", icon: "sliders", name: pick("Where would suit you?", "आपके लिए कौन सी जगह?"), text: pick("Say what matters to you, and see the ten districts that match best.", "बताएं कि आपके लिए क्या ज़रूरी है, और दस सबसे मिलते ज़िले देखें।"), mod: suit },
   { id: "cyclones", icon: "cyclone", name: pick("Cyclones year by year", "साल-दर-साल चक्रवात"), text: pick("Watch the storms cross both seas since 1990, and follow the known ones.", "1990 से दोनों सागरों के तूफ़ान चलते देखें, और जाने-माने तूफ़ानों के साथ चलें।"), mod: cyclones },
   { id: "animals", icon: "l-forest", name: "Find the animals", text: "For children: press an animal, see where it has been seen.", mod: animals },
@@ -145,7 +148,7 @@ export function install(app) {
   app.on("mode", ({ name }) => { if (name) closeOthers(null); }); // the City View and the advisors take the screen
   app.explore = Object.fromEntries(parts);
   /** Something else was picked in the search box: what speaks of the last place closes. */
-  app.explore.leave = () => { for (const id of ["stories", "sail", "rain", "cyclones", "animals", "games"]) if (parts.get(id).isOpen) parts.get(id).close(); };
+  app.explore.leave = () => { for (const id of ["stories", "sail", "rain", "cyclones", "moving", "animals", "games"]) if (parts.get(id).isOpen) parts.get(id).close(); };
   /** The open panels that the address does not name: Back closes them (app/api.js). */
   const page = { get isOpen() { return Boolean(document.getElementById("brief")); }, close: () => document.querySelector("#brief [data-close]")?.click() }; // a page to print, any
   // Full-screen views of other modules (the 3D view of a peak): the last one opened is on top, and Back closes it alone.

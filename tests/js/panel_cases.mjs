@@ -10,6 +10,7 @@ import { readFilter, writeFilter } from "../../web/js/ext/advisors/views/energy.
 import { FUELS, INDIA, installedIn } from "../../web/js/ext/advisors/core/installed.js";
 import { toHindi, addNames, addPatterns, addTexts } from "../../web/js/i18n/index.js";
 import { LENS_TEXTS_HI } from "../../web/js/i18n/lenses.hi.js";
+import { NEAREST_HI } from "../../web/js/i18n/nearest.hi.js";
 import { MORE_LENSES_HI } from "../../web/js/i18n/moreLenses.hi.js";
 import { SURVEY6_HI } from "../../web/js/i18n/survey6.hi.js";
 import { ADVISORS_HI, ADVISORS_PATTERNS_HI } from "../../web/js/i18n/advisors.hi.js";
@@ -17,7 +18,7 @@ import { CITYVIEW_HI, CITYVIEW_PATTERNS_HI } from "../../web/js/i18n/cityview.hi
 import { NOTES_HI, SOURCES_HI } from "../../web/js/i18n/notes.hi.js";
 import { TOWNS_HI, SITES_HI } from "../../web/js/i18n/places.hi.js";
 
-for (const texts of [LENS_TEXTS_HI, SURVEY6_HI, MORE_LENSES_HI, NOTES_HI, SOURCES_HI, ADVISORS_HI, CITYVIEW_HI, TOWNS_HI, SITES_HI]) addTexts(texts);
+for (const texts of [LENS_TEXTS_HI, SURVEY6_HI, MORE_LENSES_HI, NEAREST_HI, NOTES_HI, SOURCES_HI, ADVISORS_HI, CITYVIEW_HI, TOWNS_HI, SITES_HI]) addTexts(texts);
 for (const list of [ADVISORS_PATTERNS_HI, CITYVIEW_PATTERNS_HI]) addPatterns(list);
 const NAMES_ONLY = /^(Natural Earth|GeoNames|OurAirports|HydroLAKES|India Flood Inventory|USGS|Geo\w+ cities)[^,]*$/; // names that Hindi keeps in Latin letters
 // The columns the Explorer leaves out or describes itself (ext/advisors/core/data.js), and the name.

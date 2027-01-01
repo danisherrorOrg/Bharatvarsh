@@ -361,6 +361,25 @@ followed by its change. Apart from those files because the results are provision
 Format `points` is the change of a share (−0.062 is 6.2 percentage points less), −1..1: the two figures printed on one NFHS-6 fact sheet. It is null where
 the sheet has no older figure, because the district's borders changed. `nfhs6_match` is as `nfhs_match` in counties.json.
 
+## nearest.json
+
+How far the nearest railway station, airport and seaport are (`pipeline/build/nearest.py`). Optional for the browser: `web/js/nearest.js` adds the
+lenses, in a group of their own, and the columns to those of counties.json as they load.
+
+```jsonc
+{
+  "version": 1, "vintage": {"wikidata_all_stations": "…", "flight_airports": "…"}, "sources": ["…"],
+  "counts": {"near_station": 9432, …},          // places measured to
+  "group": {"id": "distance", "name": "Distance", "icon": "t-station"},
+  "lenses": [{"id": "near_station", …}],        // like those of lenses.json: km in a straight line from the hex's centre
+  "columns": ["near_station", "near_airport", "near_airport_name", "near_port", "near_port_name"],
+  "fields": [{...}],                            // like counties.json `fields`
+  "rows": [[21, 73, "Jodhpur", 485, "Navlakhi"]]   // one per counties.json row: the mean over its land, and the place nearest for most of it
+}
+```
+
+Kilometres: one decimal under 10, never 0. Null where counties.json has no people (Gilgit-Baltistan, PoK). Only places in India count.
+
 ## more_lenses.json
 
 Built by `pipeline/build/more_lenses.py` (issue 25). Optional for the browser: `web/js/moreLenses.js` puts its lenses after those of lenses.json and its
@@ -955,6 +974,27 @@ Every cyclone of the Bay of Bengal and the Arabian Sea, 1990–2025, hour by hou
 * Between two points more than `gap_h` hours apart the storm had died down: nothing is drawn there.
 * `over` is as exact as a hex (16 km): islets without a hex of their own are missing, so an empty list does not say that India was spared.
 
+### trains.json (when "Trains through a day" is opened)
+
+Every train of the timetable of 2016 with its way, minute by minute (`pipeline/build/trains.py`), from the source `train_timetable`. Played by
+`web/js/ext/moving/trains.js`. It is a timetable, not where trains are, and the page must say so.
+
+```jsonc
+{"version": 1, "vintage": "…", "sources": ["train_timetable"], "year": 2016, "kinds": ["fast", "superfast", "express", "local"],
+ "stations": [["HWH", "Howrah", 2455.5, 1762.3, "Q986105"], …],   // code, name, x and y (map km), Wikidata id (for the Hindi name) or null
+ "lines": [0, 1, 1, 2, …],                   // the railway: pairs of stations next to each other
+ "trains": [["12301", "Howrah – New Delhi Rajdhani Express", 0, 1447,       // number, name, kind, km (or null)
+   1015,                                     // when it starts, minutes after midnight (Indian time)
+   [3218, -3, 62, 17, …],   // its stations: the first, then each as a step from the one before
+   [0, 6, 9, 30, …],   // minutes on the way to each station, from when it left the one before
+   [0, 0, 2, …]]]}   // minutes it stands there; 0: it passes
+```
+
+* Between two stations a train is on the straight line between them, at an even speed. A station it only passes is left out where that moves it by
+  no more than 2 km. Where the timetable is silent for over 15 km, the way follows `lines`.
+* Left out: specials (numbers that begin with 0), slip coaches, trains with too few known stations, and everything outside India.
+* The source has no days of the week, so the page runs every train every day and says so.
+
 ### outlines.json (when the map to print is opened)
 
 The real borders of districts, states and India (`pipeline/build/outlines.py`), from geoBoundaries' districts, for paper. The map itself never uses them.
@@ -1350,6 +1390,7 @@ hash), e.g. an advisor's "show roads and rail" button; false if no toggle has th
 * The Explore screens' hash keys: `story` (`ganga.2`, story and step), `compare` (`s:JK,s:KL`; `s:` a state, `d:` a district,
   `c:` a city) and `lens2` (the lens right of the split line, with `lens` on the left), and `two` (`literacy,sex_ratio`: two lenses in one map, without `lens`) and `suit` (`summer3,rain-2`: "Where would suit you?", what matters and how much, 1 to 3, with a minus for the opposite; `none` for nothing yet). The language is not in the hash but
   in the query (`?lang=hi`).
+* `moving=1`: the menu "Things that move" (`ext/moving`). `trains`: `08:30` (all trains at that time) or `12301` (one train, by its number in trains.json).
 * `cyclones`: `1999` (a year, all its storms) or `1999298N12099` (one storm, by its id in cyclones.json).
 * `mine=1`: the page "My India" (`ext/myIndia`). The marks are never in the address or in a file, only in the browser (`localStorage`
   `bharatvarsh.been`: `{v: 1, been: [{k, n, s, x, y, w}]}`, see `ext/myIndia/model.js`).
