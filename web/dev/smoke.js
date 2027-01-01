@@ -324,6 +324,22 @@ const TESTS = {
     assert(!h.isOpen && !p.app.state.onClick && !/hear=/.test(p.win.location.hash), "the map of before is not back");
     return p;
   },
+  async "your city in 2050: a place, its twin and the range; a press on the map moves it, and Back closes it"() {
+    const p = await open("?lang=en", "#lens=rainfall"), says = () => p.text(".fut-twin");
+    await p.app.explore.future.open();
+    await until("Delhi and its twin", () => p.$(".fut") && /^Delhi around 2050 will feel like Agra today/.test(says()) && /88 to 153/.test(p.text(".fut table")));
+    await until("the address", () => /future=hot/.test(p.win.location.hash));
+    p.win.history.replaceState({ mark: 1 }, "");
+    p.$('.fut [data-measure="rain"]').click();
+    assert(p.$('.fut [data-time="past"]').disabled && p.app.state.lens.format === "signed", "the rain is not a change");
+    p.$('.fut [data-way="fall"]').click();
+    const churu = p.app.w.raw.counties.findIndex((c) => c.name === "Churu"), cell = p.app.w.raw.county.indexOf(churu);
+    p.app.emit("mapclick", { cell, city: null });
+    assert(/^Churu/.test(says()) && /Churu district, Rajasthan/.test(p.text(".fut select")) && p.win.history.state?.mark === 1, `a press on the map: ${says()}`);
+    p.win.history.back();
+    await until("the lens of before", () => !p.$(".fut") && p.app.state.lens?.id === "rainfall");
+    return p;
+  },
   async "cyclones year by year: they play, a year and a storm have links, and the map comes back"() {
     const p = await open("?lang=en", "#cyclones=2019"), c = p.app.explore.cyclones, list = () => p.win.document.querySelectorAll(".cyc [data-storm]");
     await until("the eight storms of 2019", () => list().length === 8 && /8 cyclones: Bay of Bengal 3, Arabian Sea 5/.test(p.text(".cy-count")));
