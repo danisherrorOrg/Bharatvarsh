@@ -265,6 +265,21 @@ const TESTS = {
     await until("the lens of before", () => !p.$(".suit") && p.app.state.lens?.id === "rainfall");
     return p;
   },
+  async "cyclones year by year: they play, a year and a storm have links, and the map comes back"() {
+    const p = await open("?lang=en", "#cyclones=2019"), c = p.app.explore.cyclones, list = () => p.win.document.querySelectorAll(".cyc [data-storm]");
+    await until("the eight storms of 2019", () => list().length === 8 && /8 cyclones: Bay of Bengal 3, Arabian Sea 5/.test(p.text(".cy-count")));
+    [...list()].find((b) => /Fani/.test(b.innerText)).click();
+    assert(c.now.alone === "2019116N02090" && /215 km\/h/.test(p.text(".cyc")) && /Odisha/.test(p.text(".cyc")), `the card says: ${p.text(".cyc")}`);
+    await until("its address", () => /cyclones=2019116N02090/.test(p.win.location.hash));
+    await c.open();
+    p.$('.cyc [data-speed="5"]').click();
+    if (!c.now.playing) p.$(".cyc [data-play]").click();
+    await until("the next year", () => c.now.year > 1990);
+    p.$(".cyc [data-close]").click();
+    p.app.hash.flush();
+    assert(!c.isOpen && p.app.state.showResources && !/cyclones=/.test(p.win.location.hash), "the map of before is not back");
+    return p;
+  },
   async "the mystery district: a miss opens a clue, the answer its card, and the address does not tell"() {
     const p = await open("?lang=en", "#mystery=today"), names = p.app.w.raw.counties;
     await until("the game", () => p.$("#my-input"));
