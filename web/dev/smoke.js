@@ -76,11 +76,11 @@ const TESTS = {
     await wait(200);
     return p;
   },
-  async "how far to the nearest: three lenses, and the card names the airport and the port"() {
+  async "how far to the nearest: four lenses, and the card names the airport and the port"() {
     const p = await open("?lang=en", "#lens=near_airport"), k = p.app.w.raw.counties.findIndex((c) => c.name === "Jodhpur");
     await until("the legend", () => /Nearest airport/.test(p.text("#legend")) && /km/.test(p.text("#legend")));
     p.win.location.hash = `state=IN-RJ&lens=near_airport&district=${p.app.w.raw.counties[k].code}`;
-    await until("the card", () => /How far to the nearest/i.test(p.text("#city-panel")) && /Airport\s*Jodhpur\s*\d+ km/.test(p.text("#city-panel")));
+    await until("the card", () => /How far to the nearest/i.test(p.text("#city-panel")) && /Hospital\s*[\d.]+ km[^]*Airport\s*Jodhpur\s*\d+ km/.test(p.text("#city-panel")));
     return p;
   },
   async "every advisor opens with something in it"() {
@@ -144,6 +144,19 @@ const TESTS = {
     await until("the mark in the advisor's table", () => p.win.getComputedStyle(p.$('.cn-tr[data-key="BR"], .cn-bar[data-key="BR"]')).boxShadow !== "none");
     assert(!p.app.explore.mystate.isOpen, "the panel stayed open");
     p.win.localStorage.removeItem("bharatvarsh.mystate");
+    return p;
+  },
+  async "small touches: a year on each figure of the top bar, the growth of a city, the place of the day"() {
+    const p = await open("?lang=en"), slot = () => p.$("#welcome [data-today]");
+    assert([...p.win.document.querySelectorAll("#yields .yv")].every((e) => /\b20\d\d/.test(e.innerText)), "a figure of the top bar has no year");
+    await until("the growth", () => p.app.data.cities.some((c) => c.grown > 0));
+    p.app.selectCity(p.app.data.cities.find((c) => c.name === "Kolkata").id);
+    await until("the growth on the card", () => /6\.5% from 2001 to 2011/.test(p.text("#city-panel .growth")));
+    p.$("#btn-explore").click();
+    const row = await until("the place in the menu", () => /: ./.test(p.text('#explore-pop [data-go="today"] small')) && p.$('#explore-pop [data-go="today"]'));
+    row.click();
+    p.$("#welcome").hidden = false; // as on a first visit
+    await until("the place on the welcome card", () => !slot().disabled && slot().querySelector("span").textContent.length > 20);
     return p;
   },
   async "India in the world: a table, every country on one measure, and the way in from the top bar"() {
@@ -311,6 +324,43 @@ const TESTS = {
     p.$(".cyc [data-close]").click();
     p.app.hash.flush();
     assert(!c.isOpen && p.app.state.showResources && !/cyclones=/.test(p.win.location.hash), "the map of before is not back");
+    return p;
+  },
+  async "the cricket grounds: a card from the address, with its switch on"() {
+    const p = await open("?lang=en", "#site=cricket:Q2035004");
+    await until("the card of Eden Gardens", () => /Eden Gardens/.test(p.text("#site-card")) && /1934/.test(p.text("#site-card")));
+    assert(p.app.ui.mapToggles().find((t) => t.id === "cricket").on, "the switch is off");
+    return p;
+  },
+  async "India through the ages: an era, its sites, the next one, and the map comes back"() {
+    const p = await open("?lang=en", "#era=mauryas"), e = p.app.explore.eras;
+    await until("the Mauryas", () => e.now === "mauryas" && /Pataliputra/.test(p.text(".eras")) && /approximate/.test(p.text(".eras")));
+    assert(p.win.document.querySelectorAll('.era-strip button').length === 16, "the strip has not sixteen eras");
+    p.$(".eras [data-site]").click();
+    await until("the card of Sanchi", () => p.app.siteCard.isOpen && /Sanchi/.test(p.text("#site-card")));
+    p.$('.eras [data-go="1"]').click();
+    await until("the next era and its address", () => e.now === "kushans" && /era=kushans/.test(p.win.location.hash) && !p.app.siteCard.isOpen);
+    p.$(".eras [data-close]").click();
+    p.app.hash.flush();
+    assert(!e.isOpen && !p.app.state.lessonNames && p.app.state.showResources && !/era=/.test(p.win.location.hash), "the map of before is not back");
+    return p;
+  },
+  async "things that move: the menu, the trains by the clock, one train alone, and the map comes back"() {
+    const p = await open("?lang=en", "#trains=08:30"), m = p.app.explore.moving, tr = m.trains;
+    await until("the trains of 08:30", () => tr.now && p.text(".trn .mv-clock") === "08:30" && /^2,\d{3} trains on the way$/.test(p.text(".trn .mv-sum")));
+    assert(/timetable of 2016, not where/.test(p.text(".trn")), "it does not say that it is the timetable");
+    p.$(".trn [data-play]").click();
+    await until("the clock to run", () => tr.now.minute > 511);
+    const find = p.$(".trn [data-find]");
+    find.value = "12301"; find.dispatchEvent(new p.win.Event("input", { bubbles: true }));
+    p.$('.trn [data-train="12301"]').click();
+    assert(tr.now.alone === "12301" && /Howrah/.test(p.text(".trn")) && /Kanpur/.test(p.text(".mv-halts")), `the card says: ${p.text(".trn")}`);
+    await until("its address", () => /trains=12301/.test(p.win.location.hash));
+    p.$(".trn [data-menu]").click();
+    assert(!tr.isOpen && p.app.state.showResources && p.win.document.querySelectorAll(".mv-thing").length === 4, "the menu, or the map of before, is not back");
+    p.$('[data-thing="cyclones"]').click();
+    assert(p.app.explore.cyclones.isOpen && !m.isOpen, "the menu does not give way to the cyclones");
+    p.app.explore.cyclones.close();
     return p;
   },
   async "from Gondwana to the Himalaya: over a lesson, step by step, on to the 3D view, and Back to the lesson"() {

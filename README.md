@@ -70,7 +70,7 @@ the same way.
 - **Wonders.** 81 wonders, each chosen by a published rule: all 45 World Heritage Sites, the largest national parks and the top 20
   institutions of the NIRF ranking.
 - **Lenses.** Colour every district by literacy, poverty, density, growth, religion, health, household amenities, land cover,
-  floods, cyclones, earthquakes, the six physical divisions, main language, main crop, rainfall, the monsoon, heat and cold, how rain and temperature have changed since 1961–1990, how child health has changed since 2019–21, schooling, vaccination, household size, life expectancy, groundwater, night lights, how far the nearest station, airport and seaport are, and more: 74 in all. The legend is a histogram you can brush, and it states the caveats.
+  floods, cyclones, earthquakes, the six physical divisions, main language, main crop, rainfall, the monsoon, heat and cold, how rain and temperature have changed since 1961–1990, how child health has changed since 2019–21, schooling, vaccination, household size, life expectancy, groundwater, night lights, how far the nearest hospital, station, airport and seaport are, and more: 75 in all. The legend is a histogram you can brush, and it states the caveats.
 - **Mountains.** 391 named peaks and 102 passes (Khardung La, Nathu La, the ghats of the Western Ghats) with their heights, and
   the names of the ranges and plateaus written along them. Turn them on and off from the **Map** menu. Click a peak's triangle for
   its facts, and "See it in 3D" there for the ground within 18 km of it: a block you can turn and tilt, at true scale or with the heights stretched ×2 or ×3,
@@ -124,8 +124,13 @@ the same way.
   - **Games** (`#game=menu`): battle cards of states, cities or districts against the computer, guess what a coloured map shows, guess a number with a
     slider, and put eight cities into the shortest round trip.
   - **Compare two places**: any two states, districts or cities, side by side.
+  - **Things that move** (`#moving=1`): a menu of what plays over time. Its own are the **trains through a day**: some 4,900 trains by the timetable of
+    2016, with a clock, three speeds and the way of each train (`#trains=08:30`, `#trains=12301`).
   - **Cyclones year by year**: the 148 cyclones of both seas since 1990 move over the map, at three speeds. Pull the slider to a year, or follow a
     well-known one such as Phailin or Amphan (`#cyclones=2020`).
+  - **Cricket grounds** (Map menu, off at first): 30 grounds in use for international matches, with the year of the first and the seats.
+  - **India through the ages**: sixteen eras from the Indus cities to the Republic, each with its realms, capitals and the sites of its time. The old
+    borders are drawn by hand from written descriptions and are approximate (`#era=mauryas`).
   - **From Gondwana to the Himalaya**: a globe to turn, on which India leaves the South Pole's neighbourhood, crosses the ocean and meets Asia, in nine
     steps that explain the coal, the Deccan and the earthquakes (`#drift=66`, an age in million years). Also in Study. Positions are estimates.
   - **True size**: lay a state over another state, India or any of 173 countries, both at one scale, then drag and turn it, and send the
@@ -327,7 +332,7 @@ since the published data was built.
 
 ## Data sources
 
-All are public and none needs an API key: 67 sources in all. The Almanac (open it from the top bar) lists the exact
+All are public and none needs an API key: 70 sources in all. The Almanac (open it from the top bar) lists the exact
 files, URLs, checksums and caveats.
 
 | Source | Publisher | Used for |
@@ -363,6 +368,7 @@ files, URLs, checksums and caveats.
 | Multidimensional Poverty Index 2023 | NITI Aayog | Poverty lens |
 | Local Government Directory (LGD) district codes | Ministry of Panchayati Raj, copy by India Data Portal | District codes in the CSV files |
 | District Flood Severity Index (1967–2023) | IIT Delhi, from IMD records | Flood lens |
+| Indian Railways timetable of 2016: stations, trains, schedules | DataMeet (CC0) | Trains through a day |
 | IBTrACS v04r01, North Indian Ocean | NOAA NCEI, from IMD best tracks | Cyclone lens, cyclones year by year |
 | Earthquake catalogue (ComCat), M5+ | U.S. Geological Survey | Earthquake lens |
 | Crop area, production and yield (APY), 2017-18 to 2022-23 | Directorate of Economics & Statistics, MoA&FW, via India Data Portal (ODC-By 1.0) | Crop lenses, biggest crops of each district |
@@ -374,6 +380,7 @@ files, URLs, checksums and caveats.
 | Canals and waterfalls | © OpenStreetMap contributors (ODbL), Wikidata (CC0) | Canals, waterfalls |
 | Streets, water, walls and buildings of 469 cities, December 2026 | © OpenStreetMap contributors, Overture Maps Foundation (ODbL) | Illustrated city maps |
 | Railway stations with an Indian Railways code | Wikidata (CC0) | Stations |
+| Hospitals | OpenStreetMap (ODbL), by the Humanitarian OpenStreetMap Team | How far to the nearest |
 | Every railway station, and airports with passenger flights | Wikidata (CC0); Airports Authority of India | How far to the nearest |
 | Places of worship, forts, palaces, ASI monuments; pilgrimage circuits | Wikidata (CC0); circuits from Wikipedia's lists | Pilgrimage and heritage |
 | Metro lines and stations, ports and harbours | © OpenStreetMap contributors (ODbL), Wikidata (CC0) | Metros, harbours |

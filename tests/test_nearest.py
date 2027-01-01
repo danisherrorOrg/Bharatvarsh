@@ -55,6 +55,8 @@ class BuiltFile(unittest.TestCase):
     def test_well_known_places(self):
         self.assertEqual((self.of["Jodhpur"]["near_airport_name"], self.of["Jodhpur"]["near_port_name"]), ("Jodhpur", "Navlakhi"))
         self.assertLess(self.of["Mumbai"]["near_station"], 3)
+        self.assertLess(self.of["Mumbai"]["near_hospital"], 4)
+        self.assertLess(self.of["Nicobars"]["near_hospital"], 100)  # the islands' own hospitals
         self.assertLess(self.of["Chandigarh"]["near_airport"], 12)
         self.assertGreater(self.of["Nicobars"]["near_station"], 1000)  # no railway on the islands
 
@@ -86,7 +88,7 @@ class NearestJs(unittest.TestCase):
         self.assertRegex(d["jodhpur"], r"Airport Jodhpur \d+ km")
         self.assertIn("no railway on the islands", d["nicobars"])
         self.assertEqual(d["pok"], "")
-        self.assertEqual(d["facts"], ["Railway station", "Airport", "Seaport"])
+        self.assertEqual(d["facts"], ["Hospital", "Railway station", "Airport", "Seaport"])
 
     def test_hindi(self):
         self.assertEqual(self.got["noHindi"], [])

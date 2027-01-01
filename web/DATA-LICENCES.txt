@@ -32,6 +32,8 @@ None of these publishers endorses Bharatvarsh.
    [osm_transport]     Metro lines and stations, ports and harbours: (c) OpenStreetMap contributors (Geofabrik's India
                        snapshot of 21 December 2026). https://www.openstreetmap.org/copyright
                        The distances to a seaport in nearest.json are worked out from them.
+   [osm_hospitals]     Hospitals: (c) OpenStreetMap contributors, from the Humanitarian OpenStreetMap Team's extract of
+                       9 October 2026. https://www.openstreetmap.org/copyright
    [cru_ts_rain]       Yearly rainfall and temperature 1901-2025: CRU TS 4.10, Climatic Research Unit, University of East
                        Anglia; Harris, I., Osborn, T.J., Jones, P. and Lister, D. (2020), Version 4 of the CRU TS monthly
                        high-resolution gridded multivariate climate dataset, Scientific Data 7: 109. (ODbL)
@@ -58,6 +60,7 @@ None of these publishers endorses Bharatvarsh.
                             the canals and the waterfalls
      * nature.json          the protected areas, forests, zoos, gardens and parks, and which animals each protected area lists
      * transport.json       the metro lines and stations, and the ports and harbours whose id starts with "w", "n" or "r"
+     * nearest.json         the distances to a hospital and to a seaport
    This covers the boundary, highway, river, nature and climate data, not the other figures in those files, which keep the terms below.
    The method is in the source code (pipeline/build/), published at https://github.com/danisherrorOrg/Bharatvarsh.
    If you publish a changed version of this boundary, highway, river, nature or climate data, share it under the ODbL and keep these credits.
@@ -91,6 +94,8 @@ None of these publishers endorses Bharatvarsh.
                               Changed: only India's; outlines simplified; names from OpenStreetMap and Wikidata (CC0).
    [wri_gppd]                 Global Power Plant Database v1.3, World Resources Institute. CC BY 4.0.
                               Changed: only large plants in India; one position corrected.
+   [city_growth]              The people of cities in 2001: Thomas Brinkhoff: City Population, https://www.citypopulation.de/en/india/cities/,
+                              from the Census of India. CC BY 3.0. Changed: cities with new borders are left out.
    [world_bank]               "India in the world": The World Bank, World Development Indicators,
                               https://datacatalog.worldbank.org/search/dataset/0037712. CC BY 4.0.
                               Changed: one year for each measure, rounded to six figures; ranks and averages are ours.
@@ -257,6 +262,8 @@ None of these publishers endorses Bharatvarsh.
                        https://github.com/tilezen/joerd/blob/master/docs/attribution.md).
    [relief_tiles]      The ground of "India in 3D" (data/relief.json): the same Terrain Tiles, at a coarser zoom, with the
                        same credits.
+   [train_timetable]   Indian Railways data (stations, trains, schedules), August 2016, gathered by Sanjay Bhangar and Sajjad Anwar for
+                       DataMeet: CC0 1.0. https://github.com/datameet/railways
    [ibtracs_ni]        IBTrACS v04r01, NOAA NCEI (Knapp et al. 2010; Gahtan et al. 2024).
    [usgs_earthquakes]  ANSS Comprehensive Earthquake Catalog, U.S. Geological Survey.
    [aai_airports]      Airport positions: OurAirports, https://ourairports.com/data/
