@@ -751,6 +751,12 @@ export const SOURCES_HI = {
   "World Development Indicators, updated 2026-12-16": "विश्व विकास संकेतक, 2026-12-16 तक",
   "Ten figures of every country: population, life expectancy, GDP, GDP per person, exports, imports, science articles, internet users, land area and cereal harvest. The World Bank collects them from the United Nations, the FAO, the ITU, the US National Science Foundation and the countries' own statistics offices.": "हर देश के दस आंकड़े: जनसंख्या, जीवन प्रत्याशा, GDP, प्रति व्यक्ति GDP, निर्यात, आयात, विज्ञान के लेख, इंटरनेट इस्तेमाल करने वाले, भूमि क्षेत्रफल और अनाज की उपज। विश्व बैंक इन्हें संयुक्त राष्ट्र, FAO, ITU, अमेरिका के नेशनल साइंस फ़ाउंडेशन और देशों के अपने सांख्यिकी कार्यालयों से जुटाता है।",
   "India in the world": "दुनिया में भारत",
+  // climate_2050
+  "Projected climate data, CMIP6 0.25-degree (Climate Change Knowledge Portal)": "अनुमानित जलवायु आंकड़े, CMIP6, 0.25 अंश (विश्व बैंक का जलवायु परिवर्तन ज्ञान पोर्टल)",
+  "The World Bank, Climate Change Knowledge Portal; from NASA's NEX-GDDP-CMIP6": "विश्व बैंक, जलवायु परिवर्तन ज्ञान पोर्टल; नासा के NEX-GDDP-CMIP6 से",
+  "CMIP6 0.25-degree, means of 1995-2014, 2020-2039 and 2040-2059": "CMIP6, 0.25 अंश, 1995–2014, 2020–2039 और 2040–2059 के औसत",
+  "What about 25 climate models say of 1995-2014, 2020-2039 and 2040-2059 if the world's emissions fall fast (SSP1-2.6) or keep rising (SSP3-7.0): days of 35 °C and more, nights that stay at 26 °C and more, the mean temperature, the change in rain, and the temperatures and rain of the four seasons, on squares of about 28 km. Each as the median of the models and as the 10th and 90th percentile. NASA corrected the models with observations (Thrasher et al. 2022, https://doi.org/10.1038/s41597-022-01393-4).": "लगभग 25 जलवायु मॉडल 1995–2014, 2020–2039 और 2040–2059 के बारे में क्या कहते हैं, अगर दुनिया का उत्सर्जन तेज़ी से घटे (SSP1-2.6) या बढ़ता रहे (SSP3-7.0): 35 °से और उससे गर्म दिन, रातें जो 26 °से से ठंडी नहीं होतीं, औसत तापमान, बारिश में बदलाव, और चारों ऋतुओं के तापमान और बारिश, लगभग 28 किमी के चौकोरों पर। हर आंकड़ा मॉडलों की माध्यिका और 10वें व 90वें प्रतिशतक के रूप में। नासा ने मॉडलों को प्रेक्षणों से सुधारा है (Thrasher और साथी 2022, https://doi.org/10.1038/s41597-022-01393-4)।",
+  "Your city in 2050": "2050 में आपका शहर",
   // worldcover
   "ESA WorldCover 2021 v200 (10 m land cover)": "ESA WorldCover 2021 v200 (10 मीटर भू-आवरण)",
   "European Space Agency (ESA) WorldCover consortium": "यूरोपीय अंतरिक्ष एजेंसी (ESA) WorldCover संघ",

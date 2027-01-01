@@ -162,6 +162,11 @@ the PDF's text layer, and each was read twice with different questions; both rea
   or USGS MRDS); `evidence` is a page that says what is mined there. Barbil-Joda is placed at the town of Barbil,
   Panchpatmali at the middle of its South Block lease. Rampura Agucha (zinc) has no reliable published position, so it is left out.
 
+## `climate_2050/`: the climate of the past, now and around 2050 over India (CC BY 4.0)
+
+`grid.json.gz`, made on 2027-01-01 by `make_grid.py` (in the folder; its docstring has the addresses and the licences) from 86 files of the World
+Bank's Climate Change Knowledge Portal: for each 0.25-degree square under the map's land, hot days, warm nights, temperatures and rain.
+
 ## `cru_ts/`: each year's rainfall and temperature over India, 1901-2025 (CRU TS 4.10, ODbL)
 
 Made on 2026-12-22 by `make_rain.py` (in the folder; its docstring gives the file's layout and the checks) from the 210 MB
