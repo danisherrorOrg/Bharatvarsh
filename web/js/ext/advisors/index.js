@@ -256,7 +256,7 @@ export function install(app) {
       <p>Each advisor opens a dashboard on one part of the real economy. Hover anything to see it on the map; hover the map to find it in the charts; click to drill in.</p></div></div>
       ${COUNCIL.map((g) => `<h4 class="cn-council-h">${esc(g.label)}</h4><div class="cn-council">${g.ids.map((id) => byId.get(id)).filter(Boolean).map((a) => `<button type="button" class="cn-card" data-advisor="${a.id}" style="--adv:${a.color}">
         ${emblem(a, 48)}<span class="t"><span class="r">${esc(a.role)}</span><b>${esc(a.name)}</b><span class="d">${esc(a.blurb)}</span></span></button>`).join("")}</div>`).join("")}
-      <p class="cn-note pad">All figures are public data: the Census of India 2011, RBI state GDP, NFHS-5, ESA WorldCover, Natural Earth, WRI power plants, the Coal Directory, PPAC, MoPSW port and AAI airport traffic, UNESCO, NIRF, IBTrACS and USGS. Each dashboard lists its sources and caveats at the bottom.</p>`;
+      <p class="cn-note pad">All figures are public data: the Census of India 2011, RBI state GDP, NFHS-5 and NFHS-6, ESA WorldCover, Natural Earth, WRI power plants, the Coal Directory, PPAC, MoPSW port and AAI airport traffic, UNESCO, NIRF, IBTrACS and USGS. Each dashboard lists its sources and caveats at the bottom.</p>`;
   }
 
   // --- map → dashboard --------------------------------------------------------------------------------------------

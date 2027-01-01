@@ -38,7 +38,7 @@ const PODIUM = 3; // such a rank is told when it is one of the first three
 export function bestRanks(d, all, fields, n = 3) {
   const by = new Map(fields.map((f) => [f.key, f])), found = [];
   if (d.method == null) return []; // the census could not count there
-  const own = (o, f) => o.method != null && (!f.key.startsWith("crop_") || o.crops_area / 100 >= FIELDS * o.land_km2) && typeof o[f.key] === "number" && !/parent/.test({ nfhs5_districts: o.nfhs_match, niti_mpi: o.mpi_match, des_apy: o.crops_match }[f.source] || "");
+  const own = (o, f) => o.method != null && (!f.key.startsWith("crop_") || o.crops_area / 100 >= FIELDS * o.land_km2) && typeof o[f.key] === "number" && !/parent/.test({ nfhs5_districts: o.nfhs_match, nfhs6_districts: o.nfhs6_match, niti_mpi: o.mpi_match, des_apy: o.crops_match }[f.source] || "");
   for (const [key, en, hi, kind, format, best] of MEASURES) {
     const f = by.get(key), v = d[key];
     if (!f || !own(d, f) || (best > 0 && v <= 0)) continue;

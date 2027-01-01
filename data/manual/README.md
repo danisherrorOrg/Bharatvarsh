@@ -120,6 +120,24 @@ PDF: https://www.niti.gov.in/sites/default/files/2023-08/India-National-Multidim
   for India (the snapshot on PDF page 17). Read on 2026-12-23 from the PDF's text layer by the position of each number;
   headcount × intensity equals the MPI on every row, within rounding.
 
+## `nfhs6_2024/`: NFHS-6 (2023-24) state fact sheets (IIPS, May 2026)
+
+PDF: https://www.nfhsiips.in/nfhsuser/assets/National%20Family%20Health%20Survey%20(NFHS-6)%202023-2024%20Fact%20Sheets.pdf
+
+* `states.csv`: stunting and institutional births, NFHS-6 and NFHS-5 totals, for India and the 35 states and union territories surveyed (not
+  Manipur). Read on 2027-01-01 from the PDF's text layer (`pdftotext -layout`, a one-off outside the pipeline); `pdf_page` is on each row.
+  Checked: the NFHS-5 column equals the NFHS-5 state file's in 69 of 70 figures (Andaman and Nicobar's births: 98.9 here, 99.0 there).
+
+How the volunteer's district file (`pipeline/sources/nfhs6.py`) was checked against the official figures, on 2027-01-01. The district PDFs themselves
+are behind a guest form that asks for a name, phone number and e-mail, so they were not opened:
+
+* Chandigarh, Lakshadweep, and Dadra and Nagar Haveli and Daman and Diu, whose tables are in the PDF above too: all equal.
+* The NFHS-5 figure on each new sheet against our NFHS-5 table: 1,344 of 1,360 equal. The other 16 are Delhi's North, North East, North West, South,
+  South East and South West, and Uttar Pradesh's Mahoba and Mahrajganj: the same figures, each under a neighbour's name. Either the older sheets or the newer
+  ones have the names mixed up; the change uses what the new sheet prints.
+* Its four tables named "Dadra & Nagar Haveli And Daman & Diu" are the union territory and its three districts, told apart by their NFHS-5 figures.
+* It lacks one of the 715 districts surveyed: Puducherry (its parser took it for the union territory's own table).
+
 ## `metal_mines/`: major metal-mining centres
 
 * `positions.csv`: 19 centres, compiled on 2026-12-21. `position_source` is the page the coordinate comes from (Wikipedia

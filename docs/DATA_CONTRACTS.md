@@ -340,6 +340,27 @@ Matched to today's districts by name (`pipeline/build/district_names.py`). A val
 state also has: the source gives such a name two conflicting values. The lens is the mean of the districts in the hex, weighted
 by people, like the other district lenses.
 
+## nfhs6.json
+
+Built by `pipeline/build/survey6.py` from `nfhs6_districts` (NFHS-6, 2023–24, provisional). Optional for the browser: `web/js/survey6.js` puts its
+`stunting` and `institutional_births` in the place of the NFHS-5 ones of counties.json, states.json, nation.json and lenses.json as they load, each
+followed by its change. Apart from those files because the results are provisional and come on IIPS's own terms.
+
+```jsonc
+{
+  "vintage": "NFHS-6 (2023-24) fact sheets, provisional", "years": "2023–24", "terms": "…",
+  "columns": ["stunting", "stunting_change", "institutional_births", "institutional_births_change", "nfhs6_match"],
+  "fields": [{...}],                // like counties.json `fields`, in the order of columns
+  "rows": [[0.386, 0.17, 0.993, 0.015, "district"]],   // one per counties.json row, in that order
+  "states": {"KL": {"stunting": 0.201, "stunting_change": -0.033, ...}},   // the state's own fact sheet; no MN, which was not surveyed
+  "nation": {"stunting": 0.293, ...},
+  "lenses": [{...}]                 // four, like those of lenses.json
+}
+```
+
+Format `points` is the change of a share (−0.062 is 6.2 percentage points less), −1..1: the two figures printed on one NFHS-6 fact sheet. It is null where
+the sheet has no older figure, because the district's borders changed. `nfhs6_match` is as `nfhs_match` in counties.json.
+
 ## resources.json
 
 Built by `pipeline/build/resources.py` from `wri_gppd` (power plants), `coal_directory` (coalfields),
