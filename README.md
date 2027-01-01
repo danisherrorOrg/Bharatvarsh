@@ -126,6 +126,8 @@ the same way.
   - **Compare two places**: any two states, districts or cities, side by side.
   - **Cyclones year by year**: the 148 cyclones of both seas since 1990 move over the map, at three speeds. Pull the slider to a year, or follow a
     well-known one such as Phailin or Amphan (`#cyclones=2020`).
+  - **From Gondwana to the Himalaya**: a globe to turn, on which India leaves the South Pole's neighbourhood, crosses the ocean and meets Asia, in nine
+    steps that explain the coal, the Deccan and the earthquakes (`#drift=66`, an age in million years). Also in Study. Positions are estimates.
   - **True size**: lay a state over another state, India or any of 173 countries, both at one scale, then drag and turn it, and send the
     picture. Rajasthan is about as large as Germany (`#size=RJ-DEU`).
   - **Two lenses side by side**, with a line to drag between them.
@@ -325,13 +327,14 @@ since the published data was built.
 
 ## Data sources
 
-All are public and none needs an API key: 62 sources in all. The Almanac (open it from the top bar) lists the exact
+All are public and none needs an API key: 63 sources in all. The Almanac (open it from the top bar) lists the exact
 files, URLs, checksums and caveats.
 
 | Source | Publisher | Used for |
 |---|---|---|
 | States/UTs and districts (ADM1, ADM2) | geoBoundaries, from DataMeet India and Pathways Data | Land vs. water, state borders, district lookup |
 | Countries (India point-of-view file), lakes, rivers | Natural Earth | Neighbouring countries, lakes, rivers |
+| Plate model of the last billion years (Merdith et al. 2021) | EarthByte Group, University of Sydney (CC BY 3.0) | From Gondwana to the Himalaya |
 | Countries of the world, 1:10m (India point-of-view file) | Natural Earth | True size: countries to compare with |
 | World Development Indicators | World Bank (CC BY 4.0) | India among the countries of the world |
 | HydroLAKES v1.0 | HydroSHEDS (CC BY 4.0) | Every lake, tank and reservoir of 10 hectares or more |
