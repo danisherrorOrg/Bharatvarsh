@@ -71,7 +71,7 @@ export function openDistrictPanel(d, ctx) {
       section("Scheduled Castes and Tribes", rows("People", isCaste)),
       stateMoney && { title: "State income", html: `${stateMoney}<p class="muted">These are the state's own figures. None is published for a district.</p>` },
       small && { title: "Small districts", html: small },
-      { title: "More", html: `<div class="city-list">${moreButton("state", `All of ${state.name}`)}${moreButton("rank", `Rank the districts of ${state.name}`)}${moreButton("brief", "One-page brief to print")}${moreButton("cite", "Cite these figures")}</div>` },
+      { title: "More", html: `<div class="city-list">${moreButton("state", `All of ${state.name}`)}${moreButton("rank", `Rank the districts of ${state.name}`)}${moreButton("brief", "One-page brief to print")}${moreButton("poster", pick("Poster to send", "भेजने लायक पोस्टर"))}${moreButton("cite", "Cite these figures")}</div>` },
     ] : [{ title: "Data", html: `<p class="muted">No census data: the Census of India could not count here.</p>` }, small && { title: "Small districts", html: small }],
     foot: `Sources: Census of India 2011 (houses: 2010), NFHS-5, NITI Aayog MPI 2023, DES crop statistics, CRU CL 2.0 (rain). Districts as they were in 2021: states have made new ones since.`,
     onClose: ctx.onClose,
@@ -80,7 +80,7 @@ export function openDistrictPanel(d, ctx) {
       wireDistricts(panel, ctx);
       ctx.standout?.wire(panel);
       panel.querySelector("[data-state]").onclick = () => ctx.onState(ctx.stateIdx);
-      const run = { state: () => ctx.onState(ctx.stateIdx), rank: ctx.onRank, brief: ctx.onBrief, cite: ctx.onCite };
+      const run = { state: () => ctx.onState(ctx.stateIdx), rank: ctx.onRank, brief: ctx.onBrief, poster: ctx.onPoster, cite: ctx.onCite };
       panel.querySelectorAll("[data-more]").forEach((b) => { b.onclick = () => run[b.dataset.more]?.(); });
       const rain = panel.querySelector("[data-rain]");
       whenSeen(rain, () => ctx.rain(rain));

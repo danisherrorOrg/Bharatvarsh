@@ -23,6 +23,7 @@ import * as compare from "./compare.js";
 import * as split from "./split.js";
 import * as animals from "./animals.js";
 import * as printMap from "./printMap.js";
+import * as picture from "../picture/index.js";
 import * as surprise from "./surprise.js";
 import * as study from "../study/index.js";
 
@@ -39,6 +40,7 @@ const ITEMS = [
   { id: "split", icon: "layers", name: "Two lenses side by side", text: "Drag a line between, say, literacy and poverty.", mod: split },
   { id: "animals", icon: "l-forest", name: "Find the animals", text: "For children: press an animal, see where it has been seen.", mod: animals },
   { id: "print", icon: "print", name: "Map to print", text: "A white outline map of India or a state, with names or blank.", mod: printMap },
+  { id: "picture", icon: "share", name: pick("My district poster", "मेरे ज़िले का पोस्टर"), text: pick("Its shape, best ranks and a fact, to send; or the map as a picture.", "उसका आकार, सबसे अच्छे स्थान और एक तथ्य, भेजने के लिए; या नक्शे का चित्र।"), mod: picture },
 ];
 
 export function install(app) {
@@ -88,7 +90,7 @@ export function install(app) {
     const big = e.target.closest("[data-big]");
     if (big) { setBigText(!bigText()); big.setAttribute("aria-pressed", String(bigText())); return; }
     const go = e.target.closest("[data-go]")?.dataset.go;
-    if (go) { hide(); parts.get(go).open(); }
+    if (go) { hide(); parts.get(go).open(go === "picture" ? "poster" : undefined); }
   });
   pop.addEventListener("keydown", (e) => {
     if (e.key === "Escape") { e.stopPropagation(); hide(); btn?.focus(); }

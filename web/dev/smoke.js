@@ -98,6 +98,22 @@ const TESTS = {
     assert(p.win.document.querySelectorAll("#brief svg text").length > 30, "no names on the map to print");
     return p;
   },
+  async "a picture is made in every shape, and the poster of a district"() {
+    const p = await open("?lang=en", "#state=IN-RJ&lens=literacy"), x = p.app.explore.picture, shown = () => p.$("#picture canvas");
+    for (const [shape, w, h] of [["wide", 1600, 900], ["square", 1080, 1080], ["tall", 1080, 1920]]) {
+      x.open(shape);
+      await until(`the ${shape} picture`, () => shown()?.width === w && shown().height === h);
+    }
+    x.open("poster");
+    await until("the choice of a district", () => /Choose/.test(p.text(".pc-say")) && !p.$("[data-district]").disabled);
+    const of = p.$("[data-district]");
+    of.value = [...of.options].find((o) => o.text === "Jaipur").value;
+    of.dispatchEvent(new p.win.Event("change"));
+    await until("the poster", () => /Jaipur/.test(shown()?.getAttribute("aria-label")) && !p.$('[data-do="save"]').disabled);
+    p.$("#picture [data-close]").click();
+    assert(!x.isOpen && !p.win.document.querySelector("body > [inert]"), "the page stayed shut behind the picture");
+    return p;
+  },
   async "Surprise me opens a district that stands out, and others like it"() {
     const p = await open("?lang=en");
     await p.app.explore.surprise.open();
