@@ -20,7 +20,7 @@ const LIST = {
   nfhs5_districts: [...DISTRICTS, SURVEY], nfhs5_anaemia: [...DISTRICTS, { kind: "newest", en: "The newest with this figure: the next survey, NFHS-6, prints none.", hi: "इस आंकड़े के लिए यही सबसे नया है: अगले सर्वेक्षण NFHS-6 में यह छपा नहीं।" }],
   nfhs6_districts: [...DISTRICTS, { ...NEWEST, en: "The newest there is, still provisional.", hi: "यही सबसे नया है, पर अभी अंतिम नहीं।" }], nfhs6_more: [...DISTRICTS, { ...NEWEST, en: "The newest there is, still provisional.", hi: "यही सबसे नया है, पर अभी अंतिम नहीं।" }],
   nfhs6_women_paid: ["35 of 36 states and territories (not Manipur)", "36 में से 35 राज्य और प्रदेश (मणिपुर नहीं)", { ...NEWEST, en: "The newest there is, still provisional.", hi: "यही सबसे नया है, पर अभी अंतिम नहीं।" }],
-  niti_mpi: [...DISTRICTS, { ...NEWEST, url: "https://ophi.org.uk/node/3714" }], des_apy: [...DISTRICTS, YEARLY], worldcover: [...DISTRICTS, FIXED], flood_severity: [...DISTRICTS, FIXED], lgd: [...DISTRICTS, YEARLY],
+  niti_mpi: [...DISTRICTS, { ...NEWEST, url: "https://ophi.org.uk/node/3714" }], des_apy: [...DISTRICTS, YEARLY], worldcover: [...DISTRICTS, FIXED], flood_severity: [...DISTRICTS, FIXED], landslide_atlas: [...DISTRICTS, FIXED], lgd: [...DISTRICTS, YEARLY],
   population_projections: ["All 36 states and territories", "सभी 36 राज्य और केंद्र शासित प्रदेश", { ...CENSUS, en: "It starts from the census of 2011, so a new one can only follow Census 2027.", hi: "यह 2011 की जनगणना से शुरू होता है, इसलिए नया जनगणना 2027 के बाद ही आएगा।" }],
   rbi_gsdp: ["34 of 36 states and territories", "36 में से 34 राज्य और प्रदेश", YEARLY],
   rbi_social: ["23 to 36 states and territories, by the measure", "माप के हिसाब से 23 से 36 राज्य और प्रदेश", YEARLY],

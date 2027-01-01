@@ -54,6 +54,7 @@ class LandslidesJs(unittest.TestCase):
         self.assertTrue(d["columns"] and d["words"] and d["icon"])
         self.assertEqual(d["says"], "1 of 147 (1 is worst)")
         self.assertEqual(d["noHindi"], [])
+        self.assertEqual((d["top"], d["place"], d["india"]), (1, 1, None))  # rank 1 is the top, and ranks have no average
 
 
 if __name__ == "__main__":
