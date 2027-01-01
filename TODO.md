@@ -1606,6 +1606,32 @@ Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/23, after Samv
 
 Religion and caste are left out of all three on purpose. A figure that is only the parent district's is never said to stand out.
 
+## Issue 16: Pick your state, see its rank on everything
+
+Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/16, after EarthCiv's World Rankings.
+
+- [x] "My state's ranks" in Explore, in the search box and on every state's card: one table with the state's rank, its figure, and the highest,
+      the average and the lowest state for each of 61 measures (`web/js/ext/explore/myState.js`). Worked out in the browser from files that were there already.
+- [x] A press on a measure shows all the states in order, with the state marked.
+- [x] The state is chosen once, kept in the browser, and marked in the other rankings: the advisors' tables and bars, and the reports of the
+      top bar, which show it below the first eight when it is not among them (`web/js/app/myState.js`). A link to another state's table does not change the choice.
+
+The average counts every state once, so it is not India's figure; the page says so. The mapped power plants are left out (only the big ones are
+mapped), and the installed capacity is used instead. Religion and caste are in the table, but not in the sentence above it.
+
+---
+
+## Issue 42: Two measures in one map
+
+Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/42, after https://kankan.seolcoding.com/, a map of South Korea.
+
+- [x] Any two lenses of numbers, each cut into a low, a middle and a high third of the districts, in nine colours (`web/js/ext/explore/two.js`,
+      `#two=literacy,sex_ratio`). The legend is a square with the number of districts in each colour; its corners are said in words.
+- [x] Press a colour: only its districts stay on the map, with their names. The pointer gives both figures.
+- [x] The nine colours stay apart for the three kinds of colour blindness (measured in `tests/test_two_js.py`), and each has a pattern of its own.
+
+Lenses of categories (religion, language, main crop) and the live weather cannot be cut into thirds, so they are not offered.
+
 ---
 
 ## Milestones at a glance

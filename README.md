@@ -99,6 +99,8 @@ the same way.
   - **Show me around**: six short steps on how the map works, each with something to try.
   - **Surprise me** jumps to a district that stands out. Every district's card says in one sentence what stands out about it, and lists up to four
     districts like it, which one button puts side by side (`web/js/app/standoutModel.js`).
+  - **My state's ranks**: choose your state once and see its rank and figure on about 60 measures in one table, beside the highest, the average and
+    the lowest state. Press a measure for all the states in order. The choice stays in the browser and marks your state in the other rankings (`#ranks=KL`).
   - **Sail down a river.** Press a river: it glows and its card opens. "Sail this river" puts a boat on it that follows the river's real course
     and stops at the cities and towns on its banks; each lights up and the card tells about it. Pause, go to the next stop, or pull the
     boat along the slider. About 670 rivers can be sailed; Explore lists the best known (`#sail=Ganga`).
@@ -116,6 +118,8 @@ the same way.
   - **True size**: lay a state over another state, India or any of 173 countries, both at one scale, then drag and turn it, and send the
     picture. Rajasthan is about as large as Germany (`#size=RJ-DEU`).
   - **Two lenses side by side**, with a line to drag between them.
+  - **Two measures in one map**: any two lenses of numbers, each in thirds of the districts, in nine colours (`#two=literacy,sex_ratio`). Press a
+    colour to see only its districts. It works with the patterns for colour-blind readers.
 - **Hindi.** The button हिन्दी (or `?lang=hi` in the address) turns the interface, the stories, the Almanac, the notes and
   sources, and the names of places, power plants, mines and factories to Hindi. The longer notes of some advisors and the
   publishers' licence texts are still in English.

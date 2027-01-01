@@ -722,6 +722,7 @@ async function main() {
     onCity: (city) => selectCity(city, { fly: true }),
     onPlace: (x, y) => flyToVisible(x, y, Math.max(cam.scale, 4)),
     onRank: () => rankDistricts(),
+    onRanks: (abbr) => app.explore?.mystate.show(abbr),
     onBrief: () => showBrief(),
     onPoster: () => extensionsIn.then(() => app.explore?.picture.open("poster")),
     onCite: () => citeView(),
@@ -784,6 +785,7 @@ async function main() {
 
   // What the lens that is on says of district k: {value, own, hexes}, or null (facts.js lensInDistrict).
   function lensOfDistrict(k, row = districtRow(k), lens = state.lens) {
+    if (lens?.ofDistrict) return { value: lens.ofDistrict[k], own: true, hexes: 0 }; // two lenses in one map
     const col = lens && Object.keys(DISTRICT_LENS).find((c) => DISTRICT_LENS[c] === lens.id);
     return lensInDistrict(lens, row, districtCells(k, row), col);
   }
@@ -887,7 +889,7 @@ async function main() {
           district: state.selectedDistrict != null ? w.raw.counties[state.selectedDistrict].code : null,
         } : {};
       return {
-        lens: state.lens?.id || null,
+        lens: state.lens?.pair ? null : state.lens?.id || null, // two in one map have an address of their own (ext/explore/two.js)
         ...sel,
         // at = [x km, y km, log2(scale / home-fit scale)]; during a flight, where it will land.
         at: userMoved ? (cam.flight ? [cam.flight.x1, cam.flight.y1, Math.log2(cam.flight.s1 / fitScale())]
@@ -1883,7 +1885,7 @@ async function main() {
   setLens(null);
   dock.render(null, null);
   const plainVisit = location.hash.length < 2; // a shared link opens on its own view, without the welcome
-  url.mapFirst(["advisor", "compare", "story", "view3d", "citymap", "size"]);
+  url.mapFirst(["advisor", "compare", "ranks", "story", "view3d", "citymap", "size"]);
   url.applyCurrent(true); // after the home fit, so "at" zoom is relative to it
   document.getElementById("loading").remove();
   // Small optional map-layer files load once the first frame is on screen (extensions can await app.loadData).

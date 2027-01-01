@@ -125,6 +125,20 @@ const TESTS = {
     await until("the table", () => p.win.document.querySelectorAll(".cmp-panel thead th, .cmp-panel .cmp-head input").length >= 3);
     return p;
   },
+  async "my state's ranks: chosen once, a table, a whole list, and a mark in the other rankings"() {
+    const p = await open("?lang=en", "#ranks=BR");
+    await until("the table", () => p.win.document.querySelectorAll(".ms-panel [data-measure]").length > 50);
+    assert(p.win.localStorage.getItem("bharatvarsh.mystate") == null, "a link chose my state");
+    p.$('.ms-panel [data-mine="BR"]').click();
+    p.$('[data-measure="literacy"]').click();
+    await until("Bihar's row", () => /36[\s\S]*Bihar/.test(p.$(".ms-row.on")?.innerText));
+    assert(p.win.getComputedStyle(p.$(".ms-row.on")).borderTopColor === "rgb(111, 208, 255)", "the row is not marked");
+    p.app.setMode("advisor", { id: "economy" });
+    await until("the mark in the advisor's table", () => p.win.getComputedStyle(p.$('.cn-tr[data-key="BR"], .cn-bar[data-key="BR"]')).boxShadow !== "none");
+    assert(!p.app.explore.mystate.isOpen, "the panel stayed open");
+    p.win.localStorage.removeItem("bharatvarsh.mystate");
+    return p;
+  },
   async "the map paints itself again after its pixels are lost"() {
     const p = await open("", "#at=1500,1500,2");
     const small = p.app.minimap.canvas, colours = () => {
@@ -204,6 +218,24 @@ const TESTS = {
     assert(/Did you know/.test(p.text(".quiz")), "no fact after the answer");
     quiz.close();
     await until("the two lenses again", () => p.app.explore.split.isOpen && !p.app.state.clean && p.app.state.lens?.id === "literacy" && p.app.state.split === 0.4);
+    return p;
+  },
+  async "two measures in one map: nine colours with their districts, and the way back"() {
+    const p = await open("?lang=en", "#two=literacy,sex_ratio"), on = () => p.app.explore.two.isOpen && p.app.state.lens?.pair;
+    await until("the square", () => on() && p.win.document.querySelectorAll(".two-cell").length === 9);
+    p.$('.two-cell[data-k="2"]').click();
+    assert(p.app.state.band && /High literacy, fewer women: \d+ districts/.test(p.text(".two-only")), `it says: ${p.text(".two-only")}`);
+    await p.app.explore.quiz.open();
+    assert(!on(), "the quiz still has the colours");
+    p.app.explore.quiz.close();
+    await until("the two again", on);
+    p.app.setLens("rainfall");
+    assert(!p.app.explore.two.isOpen && !p.$(".two"), "another lens did not end it");
+    p.app.hash.flush();
+    assert(!/two=/.test(p.win.location.hash), `the address is ${p.win.location.hash}`);
+    await p.app.explore.two.open("mpi_poor", "banking");
+    p.$(".two [data-close]").click();
+    assert(p.app.state.lens?.id === "rainfall", "the lens of before is not back");
     return p;
   },
   async "the mystery district: a miss opens a clue, the answer its card, and the address does not tell"() {
