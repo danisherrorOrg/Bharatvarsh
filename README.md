@@ -113,6 +113,7 @@ the same way.
   publishers' licence texts are still in English.
 - **Sharing and navigation.**
   - Every view has a link (the URL hash holds it), and share images are rendered off-screen.
+  - Share makes a wide, square or tall picture, or a poster of one district with a QR code (`web/js/ext/picture/`).
   - A welcome card on the first visit says what the map is and where to start.
   - Search with `/` finds about 24,500 places (every city, district, site, station, river and peak on the map) and the
     lenses: words in any order, a district or state added ("taj mahal agra"), station and airport codes, old names (Bombay,

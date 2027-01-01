@@ -1548,6 +1548,15 @@ Asked for 2026-12-25, after https://github.com/danisherrorOrg/Bharatvarsh/issues
 - [x] EarthCiv (https://earthciv.org), a world map that lists maps in the style of usaciv, may open Bharatvarsh inside its own page. The security
       headers of 2026-12-23 had stopped that. The sites that may do so are `MAY_EMBED` in `pipeline/site_headers.py`; all others are still refused.
 
+## Issue 35: Pictures shaped for a phone
+
+Asked for 2027-01-01, https://github.com/danisherrorOrg/Bharatvarsh/issues/35 (`web/js/ext/picture/`).
+
+- [x] Share makes a picture in three shapes, shown before it is saved or sent: 1600×900, 1080×1080 and 1080×1920.
+- [x] "My district" poster: its shape on the map of India, its three best ranks, a fact and a QR code to its page. It opens from a
+      district's card, the compass menu and the search box. 249 districts have no written fact: theirs names their languages.
+- [x] All of it in English and Hindi, the wide picture too, which was in English only.
+
 ---
 
 ## Milestones at a glance
