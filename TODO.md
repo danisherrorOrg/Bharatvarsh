@@ -1550,6 +1550,18 @@ Asked for 2026-12-25, after https://github.com/danisherrorOrg/Bharatvarsh/issues
 
 ---
 
+## Issue 26: Follow a raindrop to the sea
+
+https://github.com/danisherrorOrg/Bharatvarsh/issues/26
+
+- [x] `raindrop.json` (`pipeline/build/raindrop.py`): the way of water over the ground in squares of 2 km, and which river runs into which. Our own heights
+      and rivers; nothing of River Runner's data.
+- [x] "Follow a raindrop" in Explore, "Drop rain here" on the card of a place, address `#rain=x,y` (`web/js/ext/raindrop/`): the drop, then the boat of
+      `explore/sail.js`. Honest endings: lakes without an outflow, the Rann, dry ground, the border. The last six ways stay on the map in the colour of their sea.
+- [ ] A real phone, and a Hindi reader's check of the new texts.
+
+---
+
 ## Milestones at a glance
 
 1. **Map only** (Phases 1–3): terrain, states, districts and rivers for India. *Estimate: 2–4 days.*

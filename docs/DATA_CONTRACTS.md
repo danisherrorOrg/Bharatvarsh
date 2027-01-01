@@ -928,6 +928,30 @@ The ground of India every 4 km and its long rivers (`pipeline/build/relief.py` f
 * A height is the mean of its cell, so a peak is lower than its summit (Kanchenjunga is 8,586 m): the view draws the peaks of `mountains.json` with their own.
 * `check` fails if a cell of India's official outline has no height, or if the grid does not cover the map of `world.json`.
 
+### raindrop.json (when "Follow a raindrop" is opened)
+
+Which way rain runs off the ground, and which river runs into which (`pipeline/build/raindrop.py` from the `relief_tiles` source, `outlines.json` and `waters.json`); read by
+`web/js/ext/raindrop/model.js`. Worked out, not surveyed. It changes no hex.
+
+```jsonc
+{"version": 1, "vintage": "Terrain Tiles, zoom 7", "sources": ["relief_tiles", "india_boundaries", "osm_rivers"], "rule": "…",
+ "step_km": 2, "cols": 1868, "rows": 1866,
+ "india": [[], [540, 7], …],               // a row: [first square, how many, …] of the squares of the file: India's official outline and 3 squares around it
+ "flow": "6665r…",                         // one letter for each of them, row by row
+ "unit": 0.05,                             // km per whole step of the lists of points below
+ "ends": ["dry", "lake:Pangong Tso", "out:BD", "rann", "sand", "sea:Arabian Sea", …],
+ "joins": [[1204, 37], [-4], [88, 0, [x, y, …]], null, …],   // one for each piece of river of waters.json: its `rivers` in order, and the `parts` of each
+ "arms": [[22, 569, 124, 0]]}              // [piece, point, piece, point]: the Ganga is left there for the Hooghly, which reaches the sea inside India
+```
+
+* **`flow`**: `0` to `7` the next square (`0` north, then clockwise by 45°), or where the way over the ground ends: `r` a mapped river, `s` `a` `g` `i` the Bay of Bengal,
+  Arabian Sea, Gulf of Mannar and Andaman Sea, `l` a lake without an outflow, `k` the Rann of Kutch, `d` dry ground in the Thar, `P` `C` `N` `T` `B` `M` Pakistan, China, Nepal,
+  Bhutan, Bangladesh, Myanmar.
+* **`joins`**: `[piece, point]` the river it runs into and the point of that line (from 0) where it does, or `[-1 - k]` for `ends[k]`. A list of points (`x, y, x, y`, whole
+  `unit`s, not steps) after either is the way between, where the line stops short. `null`: a coarse piece of Natural Earth abroad.
+* **`ends`**: `sea:` and `lake:` with the name, `out:` with the country's ISO code, `rann`, `sand` (dries up), `dry` (the map does not know the way on).
+* `check` fails if water runs in a circle, or if `joins` and the pieces of `waters.json` differ: after `build waters`, `build raindrop` too.
+
 ### citymaps.json (the list of illustrated city maps)
 
 Every city of cities.json, and Jaisalmer, as drawn picture maps (`pipeline/build/city_maps.py` from the `city_maps` source; the screen is

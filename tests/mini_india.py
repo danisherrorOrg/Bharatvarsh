@@ -73,7 +73,8 @@ def _relief(step=40.0):
 
     _, width, height = MapProjection.fit(MAP_BBOX)
     cols, rows = math.ceil(width / step), math.ceil(height / step)
-    return {"step_km": step, "cols": cols, "rows": rows, "h": [[None if i == rows - 1 else 100 * j for j in range(cols)] for i in range(rows)]}
+    return {"step_km": step, "cols": cols, "rows": rows, "h": [[None if i == rows - 1 else 100 * j for j in range(cols)] for i in range(rows)],
+            "low_km": step / 2, "low": [[-5 if i >= 2 * rows - 2 else 50 * j for j in range(2 * cols)] for i in range(2 * rows)]}
 
 
 def interims() -> dict[str, dict]:

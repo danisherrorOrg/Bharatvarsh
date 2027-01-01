@@ -142,6 +142,16 @@ const TESTS = {
     assert(!p.app.explore.stories.isOpen && !p.app.ui.mapToggles().some((t) => t.on), "the map is not as it was");
     return p;
   },
+  async "a raindrop runs to the river, and the boat takes it to the sea"() {
+    const p = await open("?lang=en", "#rain=1780.4,1753.0"), { sail, rain } = p.app.explore;
+    await until("the drop", () => /falls here/.test(p.text(".sail")) && /Narmada/.test(p.text(".sail")) && /Arabian Sea/.test(p.text(".sail")));
+    sail.close();
+    rain.open();
+    await until("the places to begin with", () => p.$('.rain [data-spot="7"]') && p.app.state.onClick);
+    rain.close();
+    assert(!p.app.state.onClick && !p.app.ui.mapToggles().some((t) => t.on), "the map is not as it was");
+    return p;
+  },
   async "the tour of the site notices what is tried, and gives the map back"() {
     const p = await open("?lang=en");
     p.app.setLens(p.app.lensById.get("rainfall"));
