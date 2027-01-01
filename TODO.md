@@ -849,6 +849,7 @@ and does not hide it. Extracts by `data/manual/nature/make_nature.py`.
       is a one-time export of 2016, of rain-triggered slides found in the news, and its export asks users to agree to
       "Terms and Conditions" that are not published where it can be read (checked 2026-12-22; gpm.nasa.gov/landslides
       returns 404). ISRO's Landslide Atlas of India and the GSI inventory (Bhukosh) give no open licence.
+      Taken up again on 2027-01-01 with the atlas's own terms (no commercial use), in a file of its own: see issue 25 below.
 - [x] **Smaller ports and fishing harbours:** only 13 ports are shown.
       Done 2026-12-22 in transport.json (`osm_transport`, switch "Harbours"): 92 ports and harbours beside the Major Ports
       (53 ports, 20 harbours, 19 fishing harbours): OpenStreetMap's named ones (Geofabrik's India snapshot of 21 December
@@ -1666,7 +1667,7 @@ Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/17. Every figu
 
 ## Issue 25: More lenses
 
-Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/25. 18 lenses, in a file of their own (`pipeline/build/more_lenses.py`, `web/data/more_lenses.json`,
+Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/25. 19 lenses, 18 of them in a file of their own (`pipeline/build/more_lenses.py`, `web/data/more_lenses.json`,
 `web/js/moreLenses.js`). How the tables were read and checked: `data/manual/README.md`, `state_lenses`.
 
 - [x] Women with 10 or more years of school, full vaccination and health insurance (NFHS-6, 2023–24), anaemia in women (NFHS-5: the new sheets print none).
@@ -1677,7 +1678,7 @@ Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/25. 18 lenses,
 - [x] Women in paid work, by state (NFHS-6).
 - [x] Unemployment and the labour force survey's own rate of women at work (PLFS 2025): done with issue 17, in `web/data/newer.json`.
 - [x] Night lights (2024), by district: VIIRS pictures in the public domain, averaged by a project on GitHub. They follow how densely people live (rank correlation 0.81 over 556 districts).
-- [ ] Landslides: NASA's catalog is no longer on data.nasa.gov; its map server maps.nccs.nasa.gov has it. It holds what the news reported. ISRO's Landslide Atlas of India (https://www.isro.gov.in/ISRO_EN/Landslide_Atlas_India.html) is the other choice. Terms of both to be read.
+- [x] Landslides: the rank of 147 hill districts in ISRO's Landslide Atlas of India, in `landslides.json` (no commercial use). NASA's catalog is no longer on data.nasa.gov.
 - [ ] Graduates, and the population pyramid: Census tables C-08 and C-13/C-14, on censusindia.gov.in, which drops connections from the cloud.
 - [ ] Tourism: visits by state, Ministry of Tourism.
 
@@ -1865,8 +1866,29 @@ Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/36, after http
 
 ---
 
+## Issue 43: Small improvements seen on other maps
+
+Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/43, which names the map each idea is from.
+
+- [x] A title from a place's work: about 80 written by hand, each read on the Wikipedia page that the card links (`web/js/app/placeTitles.js`), the rest from the
+      district's crops and workers, with the figure beside it. 108 districts of mixed work and the cities without a clear trade have none.
+- [x] Each district, city and state shows its own best rank (`placeBest.js`, `honours.js`). Nothing on religion or caste.
+- [x] The legend marks India's figure and names the three highest and lowest places. Where India has no published figure here it is an average (≈) and says
+      of what; lenses for which an average says nothing (counts of cyclones, groundwater) have none.
+- [x] Any lens as a table with a CSV (`web/js/ext/explore/lensTable.js`, `#lens=literacy&list=1`).
+- [x] The Explorer says how strong the link is (rank correlation) and that it does not prove a cause, and has eight ready-made questions (`core/relation.js`, `core/questions.js`).
+- [x] The Almanac says what each source covers and whether a newer edition is due (`web/js/app/sourceStatus.js`, checked on 1 January 2027: look at it again
+      when a source changes), and has a page of hard words (`glossary.js`).
+- [x] "Leave it running" for a classroom or an exhibition (`kiosk.js`, `#running=1`).
+- [ ] The cargo of the major ports in 2025–26 is out: put it in place of 2024–25.
+- [ ] A Hindi reader's check of the new texts.
+
+---
+
 ## Checks across the issues
 
+- [x] The table of a lens and the Explorer's table both used `table=` in the address, so a link to one of them could be lost. The lens's is `list=1` now, and
+      `app.hash.register` refuses a key that is taken.
 - [x] Back closed the card of a peak with its 3D view, when the view was opened while the map was still flying there. The card now has its own
       entry first (`web/js/app/api.js`), with a test in `web/dev/smoke.js`. The same race made an older browser test fail at random.
 

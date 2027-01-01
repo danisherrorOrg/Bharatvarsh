@@ -75,6 +75,14 @@ None of these publishers endorses Bharatvarsh.
 
    All of it is in floods.json, and in no other file. Delete that file before any commercial use: the map works without it.
 
+   ALSO NON-COMMERCIAL, on terms of its own: "in any form of educational or non-profit purposes", with the citation
+   [landslide_atlas]   Nirmala Jain, Priyom Roy, Tapas Ranjan Martha, Punit Jalan and Aishwarya Nanda (2023). Landslide Atlas of India
+                       (Mapping, monitoring and advance techniques using space-based inputs). NRSC special publication. NRSC/ISRO.
+                       Document number: NRSC-RSA-GSG-GMED-FEB 2023-TR-0002167-V1.0
+                       https://www.isro.gov.in/media_isro/pdf/LandslideAtlas_2023.pdf
+
+   All of it is in landslides.json, and in no other file. Delete that file before any commercial use, too.
+
 
 3. ATTRIBUTION: CREATIVE COMMONS AND OPEN DATA COMMONS
    https://creativecommons.org/licenses/by/4.0/,  https://creativecommons.org/licenses/by/2.5/in/  and

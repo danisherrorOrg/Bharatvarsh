@@ -89,7 +89,7 @@ PROJECTION_TOLERANCE = 20_000  # the table is in thousands, rounded per state
 AREA_TOLERANCE = 0.005  # Indian land hexes vs the official area (0.07% off); 25 hexes
 
 REQUIRED = ["world.json", "cities.json", "states.json", "nation.json", "lenses.json", "sources.json"]
-OPTIONAL = ["resources.json", "counties.json", "floods.json", "nfhs6.json", "more_lenses.json", "newer.json"]
+OPTIONAL = ["resources.json", "counties.json", "floods.json", "nfhs6.json", "more_lenses.json", "newer.json", "landslides.json"]
 
 WATER_IDS = range(0, 4)
 RELIEF_IDS = range(0, 4)
@@ -1272,6 +1272,27 @@ def check_floods(r: Report, doc, ctx: dict | None, source_ids: set | None, count
         r.ok(f"floods.json: {sum(v is not None for v in values)} of {len(values)} districts, and the floods lens ({doc['license']})")
 
 
+def check_landslides(r: Report, doc, ctx: dict | None, source_ids: set | None, counties) -> None:
+    """landslides.json: like floods.json, with the 147 ranks of the atlas."""
+    name = "landslides.json"
+    if not need_keys(r, name, doc, ["vintage", "license", "field", "values", "lens"]):
+        return
+    before, values = r.count("FAIL"), doc["values"]
+    inner = Report(quiet=True)
+    check_lenses(inner, {"vintage": doc["vintage"], "groups": [{"id": "hazards", "name": "-"}], "lenses": [doc["lens"]]}, ctx, source_ids)
+    for level, msg in inner.lines:
+        if level in ("WARN", "FAIL"):
+            (r.warn if level == "WARN" else r.fail)(msg.replace("lenses.json", name))
+    if "no commercial use" not in doc["license"] or not doc["lens"].get("note") or doc["lens"].get("id") != "landslides":
+        r.fail(f"{name}: needs its terms, and a lens 'landslides' with a note")
+    if isinstance(counties, dict) and len(values) != len(counties.get("rows") or []):
+        r.fail(f"{name}: needs one value for each counties.json row")
+    if any(v is not None and not (isinstance(v, int) and 1 <= v <= 147) for v in values + doc["lens"]["values"]):
+        r.fail(f"{name}: ranks must be whole numbers from 1 to 147, or null")
+    if r.count("FAIL") == before:
+        r.ok(f"{name}: {sum(v is not None for v in values)} of {len(values)} districts ranked ({doc['license']})")
+
+
 def check_survey6(r: Report, doc, ctx: dict | None, source_ids: set | None, counties) -> None:
     """nfhs6.json: four lenses (checked like those of lenses.json), and the same four figures for the districts, the states and India."""
     if not need_keys(r, "nfhs6.json", doc, ["vintage", "years", "terms", "columns", "fields", "rows", "states", "nation", "lenses"]):
@@ -1474,6 +1495,8 @@ def run(web_dir: Path = WEB_DATA, interim_dir: Path = INTERIM, quiet: bool = Fal
     if docs["newer.json"] is not None:
         _guard(r, "newer.json", check_more_lenses, docs["newer.json"], ctx, source_ids, docs["counties.json"], "newer.json",
                ("population_2025",), 2e7, ("CC BY 4.0", "National Statistics"))
+    if docs["landslides.json"] is not None:
+        _guard(r, "landslides.json", check_landslides, docs["landslides.json"], ctx, source_ids, docs["counties.json"])
     if docs["floods.json"] is not None:
         _guard(r, "floods.json", check_floods, docs["floods.json"], ctx, source_ids, docs["counties.json"], india)
     _guard(r, "growth", check_growth, docs)

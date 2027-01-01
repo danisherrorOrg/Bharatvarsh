@@ -70,7 +70,7 @@ the same way.
 - **Wonders.** 81 wonders, each chosen by a published rule: all 45 World Heritage Sites, the largest national parks and the top 20
   institutions of the NIRF ranking.
 - **Lenses.** Colour every district by literacy, poverty, density, growth, religion, health, household amenities, land cover,
-  floods, cyclones, earthquakes, the six physical divisions, main language, main crop, rainfall, the monsoon, heat and cold, how rain and temperature have changed since 1961–1990, how child health has changed since 2019–21, schooling, vaccination, household size, life expectancy, groundwater, how far the nearest hospital, station, airport and seaport are, night lights, unemployment, women at work, the people of 2025 and more: 81 in all. The legend is a histogram you can brush, and it states the caveats.
+  floods, landslides, cyclones, earthquakes, the six physical divisions, main language, main crop, rainfall, the monsoon, heat and cold, how rain and temperature have changed since 1961–1990, how child health has changed since 2019–21, schooling, vaccination, household size, life expectancy, groundwater, how far the nearest hospital, station, airport and seaport are, night lights, unemployment, women at work, the people of 2025 and more: 82 in all. The legend is a histogram you can brush, and it states the caveats.
 - **Mountains.** 391 named peaks and 102 passes (Khardung La, Nathu La, the ghats of the Western Ghats) with their heights, and
   the names of the ranges and plateaus written along them. Turn them on and off from the **Map** menu. Click a peak's triangle for
   its facts, and "See it in 3D" there for the ground within 18 km of it: a block you can turn and tilt, at true scale or with the heights stretched ×2 or ×3,
@@ -102,6 +102,9 @@ the same way.
     districts like it, which one button puts side by side (`web/js/app/standoutModel.js`).
   - **My state's ranks**: choose your state once and see its rank and figure on about 60 measures in one table, beside the highest, the average and
     the lowest state. Press a measure for all the states in order. The choice stays in the browser and marks your state in the other rankings (`#ranks=KL`).
+  - **A lens as a table**: every district by the lens that is on, sorted, searched and saved as CSV (`#lens=literacy&list=1`). The legend marks India's
+    figure and names the highest and the lowest places.
+  - **Leave it running**: for a classroom or an exhibition, the map goes by itself from lens to district to city; who touches it has it to themselves (`#running=1`).
   - **India in the world**: India's rank, figure and share on ten measures (people, GDP, life expectancy, harvest and more), beside the highest, the
     average and the lowest country. Press a measure for all the countries in order. Also in the top bar's reports and in Study (`#world=gdp`).
   - **Sail down a river.** Press a river: it glows and its card opens. "Sail this river" puts a boat on it that follows the river's real course
@@ -336,7 +339,7 @@ since the published data was built.
 
 ## Data sources
 
-All are public and none needs an API key: 74 sources in all. The Almanac (open it from the top bar) lists the exact
+All are public and none needs an API key: 75 sources in all. The Almanac (open it from the top bar) lists the exact
 files, URLs, checksums and caveats.
 
 | Source | Publisher | Used for |
@@ -496,7 +499,7 @@ which is published with the site. In short:
 | Natural Earth, OurAirports, NOAA, USGS | Public domain |
 
 The boundary and highway data in `web/data/` that is derived from ODbL sources is offered under the ODbL 1.0. The flood data is all in
-`web/data/floods.json`: delete that file before any commercial use, and the map works without it.
+`web/data/floods.json` and the landslide ranks in `web/data/landslides.json`: delete both files before any commercial use, and the map works without them.
 
 The look is inspired by turn-based 4X strategy games, but every glyph, icon and texture here is original and drawn
 in code. This project is not affiliated with or endorsed by any game publisher or data publisher.

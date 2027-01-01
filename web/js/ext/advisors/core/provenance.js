@@ -10,7 +10,7 @@ export const DISTRICT_LENS = {
   literacy: "literacy", religion: "religion", hindu: "hindu", muslim: "muslim", christian: "christian", sikh: "sikh",
   buddhist: "buddhist", stunting: "stunting", stunting_change: "stunting_change", institutional_births_change: "institutional_births_change", institutional_births: "institutional_births", clean_fuel: "clean_fuel",
   sanitation: "sanitation", electricity: "electricity", tap_water: "tap_water", latrine: "latrine", banking: "banking",
-  phone: "phone", two_wheeler: "two_wheeler", no_assets: "no_assets", mpi_poor: "mpi_poor", flood_severity: "floods",
+  phone: "phone", two_wheeler: "two_wheeler", no_assets: "no_assets", mpi_poor: "mpi_poor", flood_severity: "floods", landslide_rank: "landslides",
   forest: "forest", crop: "farmland", developed: "developed", language: "language", other_language: "other_language", main_crop: "main_crop", crop_rice: "crop_rice",
   crop_wheat: "crop_wheat", crop_millets: "crop_millets", crop_pulses: "crop_pulses", crop_oilseeds: "crop_oilseeds",
   near_hospital: "near_hospital", near_station: "near_station", near_airport: "near_airport", near_port: "near_port",

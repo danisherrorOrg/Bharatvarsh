@@ -138,7 +138,7 @@ export function createHashState(opts) {
     const url = location.pathname + location.search + (hash || "");
     const s = sig(core, ex);
     try {
-      const inStory = ["story", "view3d", "citymap", "size", "drift", "trains"].some((key) => ex.some(([k]) => k === key) && params(location.hash).has(key)); // the steps, cards and layers of a story, the lenses and looks of the 3D view, the cities and places of the city maps, the places laid over each other, or the ages of the old globe, or the times and trains of a day, are one entry: Back closes it
+      const inStory = ["story", "view3d", "citymap", "size", "drift", "trains", "running"].some((key) => ex.some(([k]) => k === key) && params(location.hash).has(key)); // the steps, cards and layers of a story, the lenses and looks of the 3D view, the cities and places of the city maps, the places laid over each other, or the ages of the old globe, or the times and trains of a day, or the scenes of the map that runs by itself, are one entry: Back closes it
       if (s === entrySig || inStory) history.replaceState(history.state, "", url);
       else if (onPanel() && !loose().length) history.replaceState(null, "", url); // what was opened from the panel takes its entry
       else history.pushState(null, "", url);
@@ -236,6 +236,7 @@ export function createHashState(opts) {
   function register(key, h) {
     if (CORE_KEYS.has(key)) throw new Error(`hash key "${key}" is reserved`);
     if (!h || typeof h.get !== "function" || typeof h.set !== "function") throw new Error("hash.register needs {get, set}");
+    if (extras.has(key)) throw new Error(`hash key "${key}" is taken`); // the second would silently take the first one's links
     extras.set(key, h);
     const v = params(location.hash).get(key);
     if (v != null) {

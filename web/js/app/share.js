@@ -37,6 +37,7 @@ const CREDIT = "Map: ESA WorldCover, NOAA, Natural Earth, OpenStreetMap, geoBoun
 // Lenses whose licence asks for credit wherever the figures are shown: this line replaces the general one.
 const LENS_CREDIT = {
   floods: "Data: India Flood Inventory, IIT Delhi (CC BY-NC 4.0); map: ESA, geoBoundaries",
+  landslides: "Data: Landslide Atlas of India, NRSC/ISRO 2023 (non-commercial); map: ESA, geoBoundaries",
   live_temperature: "Weather now: Open-Meteo.com (CC BY 4.0), model estimates; map: ESA, geoBoundaries",
   live_aqi: "Air now: Open-Meteo.com, CAMS (CC BY 4.0); AQI by the CPCB method; map: ESA, geoBoundaries",
 };

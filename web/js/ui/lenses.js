@@ -78,7 +78,7 @@ const saveRecent = (ids) => {
 };
 
 /**
- * opts: {lenses (lenses.json), sources (sources.json list), w (prepared world), onPick(lens|null), onBand(band|null)}
+ * opts: {lenses (lenses.json), sources (sources.json list), w (prepared world), onPick(lens|null), onBand(band|null), onLegend(its element, lens): adds to a legend just drawn}
  */
 export function initLensDock(opts) {
   const { lenses: lensFile, w } = opts;
@@ -289,6 +289,7 @@ export function initLensDock(opts) {
       const nb = catBand(l, +b.dataset.k);
       setBand(same(nb, band) ? null : nb);
     };
+    opts.onLegend?.(legend, l);
   }
 
   function showCategoricalBand() {
@@ -352,6 +353,7 @@ export function initLensDock(opts) {
     wireScale(legend.querySelector(".lg-scale"));
     drawHist();
     thinTicks();
+    opts.onLegend?.(legend, l);
   }
   // Long values ("≥ 11,320" beside "1,102") can touch on a narrow legend: then only the ends and the middle stay,
   // or only the ends.
@@ -509,6 +511,7 @@ export function initLensDock(opts) {
     },
     openPicker,
     closePicker,
+    redrawLegend() { renderLegend(); showBand(); },
     clearBand() { setBand(null); },
     get pickerOpen() { return !picker.hidden; },
     get band() { return band; },

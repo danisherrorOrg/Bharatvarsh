@@ -17,12 +17,12 @@ Jammu & Kashmir (all zeros) is dropped, and "Chhattisgarh " (trailing space) is 
 within the state, not the Census district code, so districts are matched to the map by name
 (pipeline/build/health.py).
 
-Eight district sheets carry a neighbour's name (TRUE_NAME). The NFHS-6 sheets print the same NFHS-5 figures under other names, and those are right:
-* Delhi: IIPS's later NFHS-5 report on Delhi (https://dhsprogram.com/pubs/pdf/FR374/FR374_Delhi.pdf, "Contraceptive Prevalence Rate by District") has
-  North lowest (57%) and South East highest (84%). On the first sheets those figures stand under North West and South.
-* Mahrajganj: NITI Aayog's profile (https://www.niti.gov.in/sites/default/files/2022-07/Mahrajganj-Uttar%20Pradesh.pdf) has 1,116 females per 1,000
-  males, 40% stunted and 67% with sanitation: the sheet named Mahoba. It is also like Mahrajganj's neighbours (Gorakhpur 1,089, Kushinagar 1,145),
-  and the other like Mahoba's (Banda 956, Hamirpur 1,003).
+Eight district sheets carry a neighbour's name (TRUE_NAME). The NFHS-6 sheets print the same NFHS-5
+figures under other names, and those are right. IIPS's later reports on NFHS-5 have them too, district by district:
+* Delhi (https://dhsprogram.com/pubs/pdf/FR374/FR374_Delhi.pdf, table 53): births in a health facility in North 89.7%, North East 89.2%, North West
+  94.0%, South 82.0%, South East 96.1% and South West 92.5%.
+* Uttar Pradesh (https://dhsprogram.com/pubs/pdf/FR374/FR374_UTTARPRADESH.pdf, the table of children's nutrition by district): stunting in Mahoba 42.3%
+  and in Mahrajganj 40.5%.
 Read on 2027-01-01.
 """
 

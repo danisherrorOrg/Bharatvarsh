@@ -280,6 +280,11 @@ class MiniIndiaTest(unittest.TestCase):
         self.assertEqual((by_code[mini.VIZAG], by_code[mini.BHADRADRI]), (14.5, 9.0))  # its own, and its 2011 parent's
         self.assertEqual(doc["lens"]["values"][self.cell(82.4, 17.6)], 14.5)
 
+    def test_landslide_ranks_have_their_own_file(self):
+        doc = self.doc["landslides"]
+        by_code = dict(zip([r[0] for r in self.doc["counties"]["rows"]], doc["values"]))
+        self.assertEqual((by_code[mini.KHAMMAM], by_code[mini.BHADRADRI], by_code[mini.VIZAG]), (4, 4, None))  # its own, its 2011 parent's, not ranked
+
     def test_the_newest_survey_has_its_own_file(self):
         doc = self.doc["nfhs6"]
         row = dict(zip([r[0] for r in self.doc["counties"]["rows"]], doc["rows"]))

@@ -2,6 +2,7 @@
 // ("quiz"), a region without borders or a beach (regionCards.js); and the things the map has no data on, with the nearest
 // thing it does have. No DOM, so tests/test_search_js.py reads the lists in Node.
 import { HILL_WORDS } from "./aliases.js";
+import { GLOSSARY_WORDS } from "./glossary.js";
 import { regionItems } from "./regionCards.js";
 
 const advisor = (id) => (app) => app.setMode("advisor", { id });
@@ -67,6 +68,9 @@ const TOPICS = [
   ["My district poster", "मेरे ज़िले का पोस्टर", "Explore", "poster, my district, share, picture, image, whatsapp, instagram, status, qr code, पोस्टर, मेरा ज़िला, चित्र, तस्वीर, फ़ोटो", (app) => app.explore?.picture.open("poster")],
   ["Cricket grounds", "क्रिकेट मैदान", "Explore", "cricket, cricket stadium, stadium, stadiums, sports, क्रिकेट, स्टेडियम, खेल", (app) => { app.ui.setMapToggle("cricket", true); app.home(); }],
   ["Almanac", "ज्ञानकोश", "What every number means and where it comes from", "almanac, sources, data sources, help, about, licence, स्रोत, मदद", (app) => app.pedia?.open()],
+  ["Hard words", "कठिन शब्द", "Almanac", GLOSSARY_WORDS, (app) => app.pedia?.open("Hard words")],
+  ["A lens as a table", "लेंस की तालिका", "Explore", "table, csv, download, download data, spreadsheet, excel, list of districts, all districts, तालिका, सूची, डाउनलोड", explore("table")],
+  ["Leave it running", "अपने-आप चलने दें", "Explore", "kiosk, exhibition, classroom, slideshow, screensaver, autoplay, museum, display, smart board, प्रदर्शनी, कक्षा, स्लाइड शो", explore("kiosk")],
   ["India", "भारत", "The whole country", "bharat, bharatvarsh, hindustan, whole india, भारत, हिंदुस्तान, इंडिया, भारतवर्ष", (app) => { app.clearSelection(); app.home(); }],
   ["Weather now", "अभी का मौसम", "Rain, temperature and air, live", "weather, weather today, forecast, aqi, air quality, pollution, मौसम, प्रदूषण, वायु प्रदूषण", (app) => {
     const l = [...app.lensById.values()].find((x) => x.live);
