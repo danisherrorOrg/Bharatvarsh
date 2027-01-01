@@ -326,6 +326,20 @@ const TESTS = {
     await until("the map as it was", () => !p.$(".study:not([hidden])") && !p.app.state.lens && !/study/.test(at()));
     return p;
   },
+  async "true size: a state over a country, dragged, swapped, and closed by Back"() {
+    const p = await open("", "#size=RJ-DEU");
+    await until("the sentence", () => /Rajasthan is about as large as Germany/.test(p.text(".ts-says")));
+    const cv = p.$(".ts canvas"), lit = () => { const d = cv.getContext("2d").getImageData(0, cv.height >> 1, cv.width, 1).data; let x = 0; while (x < cv.width && d[x * 4] < 90) x++; return x; };
+    await until("the drawing", () => cv.width > 300 && lit() < cv.width);
+    const before = lit();
+    for (let i = 0; i < 9; i++) cv.dispatchEvent(new p.win.KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+    assert(lit() > before, "the state did not move");
+    p.$(".ts [data-swap]").click();
+    await until("the address", () => /size=DEU-RJ/.test(p.win.location.hash));
+    p.win.history.back();
+    await until("the map again", () => !p.$("#true-size"));
+    return p;
+  },
   async "My India: a mark on a card colours its state, is kept, and can be taken off"() {
     const KEY = "bharatvarsh.been", had = localStorage.getItem(KEY);
     localStorage.removeItem(KEY);

@@ -46,6 +46,7 @@ const TOPICS = [
   ["Guided stories", "कहानियां", "Explore", "story, stories, tour, trip, trips, itinerary, tourism, travel, कहानी, कहानियां, यात्रा, घूमना, पर्यटन", explore("stories")],
   ["My India", "मेरा भारत", "Mark the places you have been", "my india, been, visited, places i have been, bucket list, travel map, checklist, घूमी हुई जगहें, मेरा भारत", explore("mine")],
   ["Compare two places", "दो जगहों की तुलना", "Explore", "compare, comparison, vs, versus, तुलना", explore("compare")],
+  ["True size", "असली आकार", "Lay a state over another state or a country", "true size, size, area, how big, how large, bigger, overlay, size comparison, countries, largest state, आकार, क्षेत्रफल, कितना बड़ा, देश, असली आकार", explore("size")],
   ["Find the animals", "जानवर खोजें", "Explore", "animals, animal, wildlife, जानवर, पशु, वन्यजीव", explore("animals")],
   ["Map to print", "छापने का नक्शा", "Explore", "print, outline map, blank map, worksheet, map to print, outline, छापना, प्रिंट", explore("print")],
   ["My district poster", "मेरे ज़िले का पोस्टर", "Explore", "poster, my district, share, picture, image, whatsapp, instagram, status, qr code, पोस्टर, मेरा ज़िला, चित्र, तस्वीर, फ़ोटो", (app) => app.explore?.picture.open("poster")],

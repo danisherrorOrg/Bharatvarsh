@@ -113,6 +113,8 @@ the same way.
   - **Mystery district of the day**: one hidden district, the same for everyone until midnight in India, and six guesses. Each miss shows the distance,
     the direction and a clue; the result can be shared as coloured squares (`#mystery=today`).
   - **Compare two places**: any two states, districts or cities, side by side.
+  - **True size**: lay a state over another state, India or any of 173 countries, both at one scale, then drag and turn it, and send the
+    picture. Rajasthan is about as large as Germany (`#size=RJ-DEU`).
   - **Two lenses side by side**, with a line to drag between them.
 - **Hindi.** The button हिन्दी (or `?lang=hi` in the address) turns the interface, the stories, the Almanac, the notes and
   sources, and the names of places, power plants, mines and factories to Hindi. The longer notes of some advisors and the
