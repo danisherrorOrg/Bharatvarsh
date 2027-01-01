@@ -171,12 +171,19 @@ class Package(unittest.TestCase):
             with zipfile.ZipFile(Path(tmp) / f"{package.NAME}.zip") as z:
                 names = set(z.namelist())
                 html, config = (z.read(f"{package.NAME}/{f}").decode() for f in ("index.html", "vercel.json"))
+                listed = json.loads(z.read(next(n for n in names if n.endswith("/offline.json"))))
         for f in ("index.html", "LICENSE.txt", "DATA-LICENCES.txt"):
             self.assertIn(f"{package.NAME}/{f}", names)
         folder = re.search(r'src="(v/[0-9a-f]{12})/js/main\.js"', html)[1]  # the versioned folder, kept by browsers for a year
         for f in ("js/main.js", "css/style.css", "data/world.json"):
             self.assertIn(f"{package.NAME}/{folder}/{f}", names)
         self.assertNotRegex(html, r'(?:src|href)="(?:js|css|data)/')
+        # The copy a visitor can keep on the device: every file of the folder, the city maps and peaks only once opened, and small enough to say so.
+        inside = {n.removeprefix(f"{package.NAME}/{folder}/") for n in names if n.startswith(f"{package.NAME}/{folder}/")} - {"offline.json"}
+        self.assertEqual(set(listed["files"]) | set(listed["opened"]), inside)
+        self.assertEqual({p.split("/")[1] for p in listed["opened"]}, {"citymaps", "terrain3d"})
+        self.assertLess(listed["download"], 12e6)
+        self.assertEqual({f"{package.NAME}/{p}" for p in listed["root"]} - names, set())
         rules = {r["source"]: {h["key"]: h["value"] for h in r["headers"]} for r in json.loads(config)["headers"]}
         self.assertIn("immutable", rules[f"/{folder}/(.*)"]["Cache-Control"])
         self.assertIn("script-src 'self'", rules["/(.*)"]["Content-Security-Policy"])

@@ -70,6 +70,7 @@ const TOPICS = [
   ["Almanac", "ज्ञानकोश", "What every number means and where it comes from", "almanac, sources, data sources, help, about, licence, स्रोत, मदद", (app) => app.pedia?.open()],
   ["Hard words", "कठिन शब्द", "Almanac", GLOSSARY_WORDS, (app) => app.pedia?.open("Hard words")],
   ["A lens as a table", "लेंस की तालिका", "Explore", "table, csv, download, download data, spreadsheet, excel, list of districts, all districts, तालिका, सूची, डाउनलोड", explore("table")],
+  ["Use without internet", "बिना इंटरनेट के", "Explore", "offline, without internet, no internet, install, install app, app, download app, add to home screen, home screen, save the map, no signal, ऑफ़लाइन, ऑफलाइन, इंस्टॉल, ऐप, बिना इंटरनेट, होम स्क्रीन", explore("offline")],
   ["Leave it running", "अपने-आप चलने दें", "Explore", "kiosk, exhibition, classroom, slideshow, screensaver, autoplay, museum, display, smart board, प्रदर्शनी, कक्षा, स्लाइड शो", explore("kiosk")],
   ["India", "भारत", "The whole country", "bharat, bharatvarsh, hindustan, whole india, भारत, हिंदुस्तान, इंडिया, भारतवर्ष", (app) => { app.clearSelection(); app.home(); }],
   ["Weather now", "अभी का मौसम", "Rain, temperature and air, live", "weather, weather today, forecast, aqi, air quality, pollution, मौसम, प्रदूषण, वायु प्रदूषण", (app) => {
