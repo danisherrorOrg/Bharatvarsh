@@ -222,6 +222,26 @@ const TESTS = {
     p.win.localStorage.removeItem("bharatvarsh.mystery");
     return p;
   },
+  async "the games: a card is played, a topic is not named, and closing gives the map back"() {
+    const p = await open("?lang=en", "#lens=literacy&game=cards"), press = (s) => p.$(s).click();
+    await until("the decks", () => p.$('.games [data-deck="states"]'));
+    press('[data-deck="states"]');
+    await until("my card", () => p.$("[data-measure]"));
+    press("[data-measure]");
+    assert(/You take|The computer takes|Equal/.test(p.text(".games h2")), `after a card: ${p.text(".games h2")}`);
+    await p.app.explore.games.open("topic");
+    await until("a topic", () => p.app.state.lens?.name === "A hidden topic");
+    assert(!/lens=|clean=/.test(p.win.location.hash), `the address tells: ${p.win.location.hash}`);
+    press('[data-opt="0"]');
+    assert(/Right|Not quite/.test(p.text(".games h2")), "no answer");
+    await p.app.explore.games.open("trip");
+    for (let k = 0; k < 7; k++) press(".games [data-city]");
+    assert(/shortest/.test(p.text(".games h2")), `the trip: ${p.text(".games h2")}`);
+    p.app.explore.games.close();
+    await until("the map as it was", () => !p.app.state.clean && !p.app.state.quiet && !/game=/.test(p.win.location.hash));
+    p.win.localStorage.removeItem("bharatvarsh.games");
+    return p;
+  },
   async "Back closes the 3D view of a peak and leaves its card"() {
     const p = await open("?lang=en");
     await p.app.openSite("peaks", "Q1141272", { fly: true });

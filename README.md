@@ -110,6 +110,8 @@ the same way.
   - **Quizzes**: find or name ten places on a map with its names hidden, compare two, guess the animal, or practise what you got wrong.
   - **Mystery district of the day**: one hidden district, the same for everyone until midnight in India, and six guesses. Each miss shows the distance,
     the direction and a clue; the result can be shared as coloured squares (`#mystery=today`).
+  - **Games** (`#game=menu`): battle cards of states, cities or districts against the computer, guess what a coloured map shows, guess a number with a
+    slider, and put eight cities into the shortest round trip.
   - **Compare two places**: any two states, districts or cities, side by side.
   - **Two lenses side by side**, with a line to drag between them.
 - **Hindi.** The button हिन्दी (or `?lang=hi` in the address) turns the interface, the stories, the Almanac, the notes and
