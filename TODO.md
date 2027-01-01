@@ -1675,6 +1675,20 @@ Lenses of categories (religion, language, main crop) and the live weather cannot
 
 ---
 
+## Issue 32: Things that move
+
+Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/32, after the map of Poland (https://softonsofa.com/pol-civ/).
+
+- [x] The timetable checked: https://github.com/datameet/railways is CC0 by its README, of August 2016, with 5,208 trains. It has no days of the week.
+- [x] A menu "Things that move" in Explore (`web/js/ext/moving/`, `#moving=1`): the trains, the cyclones (issue 20), the boats and the raindrop.
+- [x] Trains through a day (`trains.json`, `#trains=08:30`, `#trains=12301`): 4,883 trains by the clock with play, pause and three speeds, by kind, each with
+      its way and its stations. The page says that it is the timetable of 2016 and not where the trains are.
+- [ ] The people of India since 1901: waits for issue 21, since censusindia.gov.in drops connections from the cloud. A line in `THINGS` of `ext/moving/index.js` adds it.
+- [ ] A newer timetable. data.gov.in lists one (https://www.data.gov.in/catalog/indian-railways-train-time-table); its date, licence and file are still to be seen.
+- [ ] A Hindi reader's check.
+
+---
+
 ## Issue 20: Cyclones year by year
 
 Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/20, after the map of Bangladesh (https://softonsofa.com/bgd-civ/).

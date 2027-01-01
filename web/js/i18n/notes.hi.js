@@ -614,6 +614,12 @@ export const SOURCES_HI = {
   "Wildlife Institute of India, ENVIS Resource Partner on Wildlife & Protected Areas (MoEFCC and State Forest Departments)": "भारतीय वन्यजीव संस्थान, वन्यजीव और संरक्षित क्षेत्रों का ENVIS केंद्र (पर्यावरण मंत्रालय और राज्य वन विभाग)",
   "WII ENVIS, February 2025": "WII ENVIS, फ़रवरी 2025",
   "Every national park of India with its state, year and notified area. The area is the park's own, not the larger tiger reserve or sanctuary around it.": "भारत का हर राष्ट्रीय उद्यान, उसके राज्य, साल और अधिसूचित क्षेत्रफल के साथ। क्षेत्रफल उद्यान का अपना है, उसके आसपास के बड़े बाघ अभयारण्य या अभयारण्य का नहीं।",
+  // train_timetable
+  "Indian Railways data: stations, trains and schedules (August 2016)": "भारतीय रेल के आंकड़े: स्टेशन, ट्रेनें और समय-सारणी (अगस्त 2016)",
+  "DataMeet; gathered by Sanjay Bhangar and Sajjad Anwar": "DataMeet; संजय भांगर और सज्जाद अनवर ने जुटाए",
+  "Timetable of 2016 (DataMeet, 8 August 2016)": "2016 की समय-सारणी (DataMeet, 8 अगस्त 2016)",
+  "5,208 trains with the time at every station they stop at or pass, and the positions of some 8,700 stations. It is the timetable of 2016, not of today, and not from Indian Railways itself. It does not say on which days of the week a train runs. Mumbai's suburban trains are missing, and most of Kolkata's. Files are pinned to the commit e0c538a of 8 August 2016.": "5,208 ट्रेनें, हर उस स्टेशन के समय के साथ जहां वे रुकती या जिससे गुज़रती हैं, और क़रीब 8,700 स्टेशनों की जगहें। यह 2016 की समय-सारणी है, आज की नहीं, और सीधे भारतीय रेल से नहीं आई। यह नहीं बताती कि ट्रेन हफ़्ते के किन दिनों चलती है। मुंबई की लोकल ट्रेनें इसमें नहीं हैं, और कोलकाता की ज़्यादातर भी नहीं। फ़ाइलें 8 अगस्त 2016 के संस्करण e0c538a पर स्थिर हैं।",
+  "Trains through a day": "दिन भर की ट्रेनें",
   // country_outlines
   "Natural Earth 1:10m countries of the world (India point-of-view file)": "Natural Earth 1:10m दुनिया के देश (भारत-दृष्टि वाली फ़ाइल)",
   "Natural Earth v5.1.2 (1:10m India-view countries)": "Natural Earth v5.1.2 (1:10m भारत-दृष्टि के देश)",
