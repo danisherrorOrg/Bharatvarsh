@@ -361,6 +361,25 @@ followed by its change. Apart from those files because the results are provision
 Format `points` is the change of a share (−0.062 is 6.2 percentage points less), −1..1: the two figures printed on one NFHS-6 fact sheet. It is null where
 the sheet has no older figure, because the district's borders changed. `nfhs6_match` is as `nfhs_match` in counties.json.
 
+## nearest.json
+
+How far the nearest railway station, airport and seaport are (`pipeline/build/nearest.py`). Optional for the browser: `web/js/nearest.js` adds the
+lenses, in a group of their own, and the columns to those of counties.json as they load.
+
+```jsonc
+{
+  "version": 1, "vintage": {"wikidata_all_stations": "…", "flight_airports": "…"}, "sources": ["…"],
+  "counts": {"near_station": 9432, …},          // places measured to
+  "group": {"id": "distance", "name": "Distance", "icon": "t-station"},
+  "lenses": [{"id": "near_station", …}],        // like those of lenses.json: km in a straight line from the hex's centre
+  "columns": ["near_station", "near_airport", "near_airport_name", "near_port", "near_port_name"],
+  "fields": [{...}],                            // like counties.json `fields`
+  "rows": [[21, 73, "Jodhpur", 485, "Navlakhi"]]   // one per counties.json row: the mean over its land, and the place nearest for most of it
+}
+```
+
+Kilometres: one decimal under 10, never 0. Null where counties.json has no people (Gilgit-Baltistan, PoK). Only places in India count.
+
 ## more_lenses.json
 
 Built by `pipeline/build/more_lenses.py` (issue 25). Optional for the browser: `web/js/moreLenses.js` puts its lenses after those of lenses.json and its
