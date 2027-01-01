@@ -76,6 +76,13 @@ const TESTS = {
     await wait(200);
     return p;
   },
+  async "how far to the nearest: three lenses, and the card names the airport and the port"() {
+    const p = await open("?lang=en", "#lens=near_airport"), k = p.app.w.raw.counties.findIndex((c) => c.name === "Jodhpur");
+    await until("the legend", () => /Nearest airport/.test(p.text("#legend")) && /km/.test(p.text("#legend")));
+    p.win.location.hash = `state=IN-RJ&lens=near_airport&district=${p.app.w.raw.counties[k].code}`;
+    await until("the card", () => /How far to the nearest/i.test(p.text("#city-panel")) && /Airport\s*Jodhpur\s*\d+ km/.test(p.text("#city-panel")));
+    return p;
+  },
   async "every advisor opens with something in it"() {
     const p = await open();
     for (const id of ["energy", "economy", "people", "prosperity", "knowledge", "land", "commerce", "culture", "beyond", "explorer"]) {
