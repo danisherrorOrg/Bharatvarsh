@@ -240,7 +240,7 @@ export function buildData(app) {
     const skip = new Set(["code", "cell", "census_2011", "lgd", "people_match", "nfhs_match", "nfhs_district", "nfhs6_match", "mpi_match", "crops_match"]);
     const relabel = { city: "City", crop: "Cropland", gold: "GSDP ≈", ...WORKERS };
     const fields = districtFile.fields.filter((f) => !skip.has(f.key)).map((f) => F(f.key, relabel[f.key] || f.label, f.format, {
-      unit: f.unit, higher_is: f.higher_is, source: f.source, lens: DISTRICT_LENS[f.key], group: groupOf(f.key),
+      unit: f.unit, higher_is: f.higher_is, source: f.source, lens: DISTRICT_LENS[f.key], group: f.group || groupOf(f.key),
       description: f.key === "city" ? "The city that holds most of the district's people, or whose tiles reach it, if it is on the map." : f.description,
     }));
     districts_ = makeLevel({

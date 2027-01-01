@@ -5,7 +5,7 @@ import { HILL_WORDS } from "./aliases.js";
 import { regionItems } from "./regionCards.js";
 
 const advisor = (id) => (app) => app.setMode("advisor", { id });
-const explore = (id) => (app) => app.explore?.[id].open();
+const explore = (id, what) => (app) => app.explore?.[id].open(what);
 const lens = (id) => (app) => app.setLens(app.lensById.get(id));
 const study = (id) => (app) => app.explore?.study.open(id);
 
@@ -26,6 +26,7 @@ const TOPICS = [
   ["Education and literacy", "शिक्षा और साक्षरता", "Knowledge advisor", "education, schools, school, graduates, students, शिक्षा, पढ़ाई, स्कूल", advisor("knowledge")],
   ["Farming and land", "खेती और ज़मीन", "Land advisor", "farming, agriculture, land use, soil, crops, tea, tea gardens, coffee, rubber, spices, खेती, कृषि, ज़मीन, मिट्टी, चाय, चाय बागान, कॉफ़ी, रबड़, मसाले", advisor("land")],
   ["Trade, ports and airports", "व्यापार, बंदरगाह और हवाई अड्डे", "Commerce advisor", "trade, commerce, exports, ports, airports, व्यापार, निर्यात", advisor("commerce")],
+  ["Districts doing better than expected", "उम्मीद से बेहतर ज़िले", "Advisors", "better than expected, beyond expectation, strengths, positive deviance, success stories, outliers, surprising districts, उम्मीद से बेहतर, कामयाब ज़िले", advisor("beyond")],
   ["Rank and filter every number", "हर संख्या का क्रम और छंटाई", "Explorer advisor", "table, tables, data, ranking, rank, statistics, data table, आंकड़े, तालिका", advisor("explorer")],
   ["The highest mountains", "सबसे ऊंचे पहाड़", "A guided story", "mountain, mountains, highest mountain, highest peak, himalaya, himalayas, पहाड़, हिमालय, सबसे ऊंचा पहाड़", (app) => app.explore?.stories.open("peaks")],
   // What school books call things: each opens its chapter of Study.
@@ -45,6 +46,7 @@ const TOPICS = [
   ["Surprise me", "चौंकाइए", "Explore", "surprise, random, random place, random district, discover, discover something, anything, lucky, चौंकाओ, कोई भी जगह, कुछ नया", explore("surprise")],
   ["Show me around", "साइट की सैर", "How this map works", "help, how to use, how to, guide, tutorial, tour of the site, start, beginner, मदद, कैसे इस्तेमाल करें, सैर, गाइड", explore("tour")],
   ["Guided stories", "कहानियां", "Explore", "story, stories, tour, trip, trips, itinerary, tourism, travel, कहानी, कहानियां, यात्रा, घूमना, पर्यटन", explore("stories")],
+  ["Great lives", "महान जीवन", "Explore", "biography, biographies, great people, freedom fighters, history, buddha, gautama buddha, ashoka, shankaracharya, guru nanak, mirabai, meera, akbar, shivaji, lakshmibai, rani of jhansi, savitribai phule, tagore, rabindranath tagore, vivekananda, birsa munda, gandhi, mahatma gandhi, sarojini naidu, ramanujan, ambedkar, subhas chandra bose, netaji, bhagat singh, abdul kalam, जीवनी, महापुरुष, स्वतंत्रता सेनानी, इतिहास, बुद्ध, अशोक, शंकराचार्य, गुरु नानक, मीराबाई, अकबर, शिवाजी, लक्ष्मीबाई, झांसी की रानी, सावित्रीबाई फुले, रवींद्रनाथ ठाकुर, टैगोर, विवेकानंद, बिरसा मुंडा, गांधी, महात्मा गांधी, सरोजिनी नायडू, रामानुजन, आंबेडकर, अंबेडकर, सुभाष चंद्र बोस, नेताजी, भगत सिंह, अब्दुल कलाम", explore("stories", "lives")],
   ["Follow a raindrop to the sea", "बूंद के साथ समुद्र तक", "Explore", "raindrop, drop rain, river runner, watershed, water divide, drainage divide, catchment, where does rain go, बूंद, जल विभाजक", explore("rain")],
   ["My India", "मेरा भारत", "Mark the places you have been", "my india, been, visited, places i have been, bucket list, travel map, checklist, घूमी हुई जगहें, मेरा भारत", explore("mine")],
   ["Compare two places", "दो जगहों की तुलना", "Explore", "compare, comparison, vs, versus, तुलना", explore("compare")],

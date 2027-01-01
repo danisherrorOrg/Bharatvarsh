@@ -111,7 +111,8 @@ def build() -> None:
             if "capital" in p:
                 one["capital"] = [p["capital"][0], *flat([proj(*p["capital"][1:])])]
             one.update({k: p[k] for k in ("short", "over", "quiet") if k in p})
-            powers.append(one)
+            if one["area"] or states:  # the small India of the tests has not every state
+                powers.append(one)
         sites, gone = sites_of(e, heritage, wonder)
         lost += gone
         eras.append({**{k: e[k] for k in ("id", "name", "when", "shown", "years", "text")},

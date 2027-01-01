@@ -23,7 +23,7 @@ function line(ctx, pts, dash, width) {
 }
 
 export function installRoute(app) {
-  let stops = [], joined = true, at = -1; // at: the step that is open, -1 before the first
+  let stops = [], joined = true, apart = false, at = -1; // at: the step that is open, -1 before the first
   app.registerOverlay({
     id: "story-route", z: 58, space: "screen", // under the pin of the open place
     draw(ctx, cam) {
@@ -40,6 +40,7 @@ export function installRoute(app) {
     draw(ctx, cam) {
       if (stops.length < 2) return;
       const pts = stops.map((s) => cam.toScreen(s.x, s.y));
+      if (apart) pts.forEach((p, i) => { for (let n = 0; n < i && pts.slice(0, i).some((q) => Math.hypot(q[0] - p[0], q[1] - p[1]) < 20); n++) p[0] += 22; }); // two stays in one town: both numbers show
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
       stops.forEach((s, i) => {
         if (s.k === at && (app.siteCard.isOpen || app.state.lessonNames)) return; // its pin or its name marks it
@@ -53,7 +54,7 @@ export function installRoute(app) {
     },
   });
   return {
-    show(story, k) { stops = stopsOf(story); joined = story.line !== false; at = k; app.requestDraw(); },
+    show(story, k) { stops = stopsOf(story); joined = story.line !== false; apart = !!story.life; at = k; app.requestDraw(); },
     clear() { if (stops.length) { stops = []; app.requestDraw(); } },
     /** India in small, with the stops and where the visitor is. */
     paint(canvas, W = 74) {
