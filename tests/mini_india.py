@@ -233,7 +233,8 @@ def interims() -> dict[str, dict]:
         "flood_severity": {"districts": [{"state": "IN-TS", "name": "Khammam", "dfsi": 9.0},
                                          {"state": "IN-AP", "name": "Visakhapatnam", "dfsi": 14.5}]},
         "ibtracs_ni": {"first_season": 1990, "last_season": 2025, "cyclonic_kt": 34, "storms": [
-            {"sid": "2014279N11096", "season": 2014, "name": "HUDHUD", "points": [[85.0, 16.5, 95], [83.3, 17.7, 100], [82.5, 18.7, 50]]}]},
+            {"sid": "2014279N11096", "season": 2014, "name": "HUDHUD", "points": [[85.0, 16.5, 95], [83.3, 17.7, 100], [82.5, 18.7, 50]],
+             "times": ["2014-10-12 00:00:00", "2014-10-12 06:00:00", "2014-10-12 12:00:00"]}]},
         "usgs_earthquakes": {"start": "1976-01-01", "end": "2025-12-31", "min_mag": 5.0,
                              "quakes": [{"id": "q1", "lon": 80.7, "lat": 17.9, "mag": 5.3}]},
         # Over the size threshold: Simhadri, the coalfield, and the two wind farms of one hex together. Under it: the small coal plant.

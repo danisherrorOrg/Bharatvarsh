@@ -119,6 +119,8 @@ the same way.
   - **Games** (`#game=menu`): battle cards of states, cities or districts against the computer, guess what a coloured map shows, guess a number with a
     slider, and put eight cities into the shortest round trip.
   - **Compare two places**: any two states, districts or cities, side by side.
+  - **Cyclones year by year**: the 148 cyclones of both seas since 1990 move over the map, at three speeds. Pull the slider to a year, or follow a
+    well-known one such as Phailin or Amphan (`#cyclones=2020`).
   - **True size**: lay a state over another state, India or any of 173 countries, both at one scale, then drag and turn it, and send the
     picture. Rajasthan is about as large as Germany (`#size=RJ-DEU`).
   - **Two lenses side by side**, with a line to drag between them.
@@ -348,7 +350,7 @@ files, URLs, checksums and caveats.
 | Multidimensional Poverty Index 2023 | NITI Aayog | Poverty lens |
 | Local Government Directory (LGD) district codes | Ministry of Panchayati Raj, copy by India Data Portal | District codes in the CSV files |
 | District Flood Severity Index (1967–2023) | IIT Delhi, from IMD records | Flood lens |
-| IBTrACS v04r01, North Indian Ocean | NOAA NCEI, from IMD best tracks | Cyclone lens |
+| IBTrACS v04r01, North Indian Ocean | NOAA NCEI, from IMD best tracks | Cyclone lens, cyclones year by year |
 | Earthquake catalogue (ComCat), M5+ | U.S. Geological Survey | Earthquake lens |
 | Crop area, production and yield (APY), 2017-18 to 2022-23 | Directorate of Economics & Statistics, MoA&FW, via India Data Portal (ODC-By 1.0) | Crop lenses, biggest crops of each district |
 | CRU CL 2.0, 1961–1990 climate means | Climatic Research Unit, University of East Anglia (ODbL) | Rainfall, monsoon and temperature lenses |

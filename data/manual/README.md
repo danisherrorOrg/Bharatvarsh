@@ -340,6 +340,12 @@ Service (CC0). Labels not in Devanagari are left out, and so are words in bracke
   by GeoNames id.
 * `rivers.csv`: rivers by their English name; a name whose rivers have different Hindi names is left out.
 
+## `cyclones/`: names and notes of the cyclones
+
+- `storms.csv`: IBTrACS storm id, name in English and Hindi, and for the well known ones a note in both languages with the page it was read from
+  (English Wikipedia, 1 January 2027). Five storms from before names were given carry the name they are known by. IBTrACS's double names
+  (`MAHASEN:VIYARU`) are cut to the one in use. `pipeline/build/cyclones.py` fails if a storm with a name is missing here.
+
 ## `place_facts/`: written facts about the best known places
 
 * `facts.csv`: one fact a row, in English and in Hindi, in our own words, with the page it was read from (mostly the place's English

@@ -1675,6 +1675,19 @@ Lenses of categories (religion, language, main crop) and the live weather cannot
 
 ---
 
+## Issue 20: Cyclones year by year
+
+Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/20, after the map of Bangladesh (https://softonsofa.com/bgd-civ/).
+
+- [x] The 148 cyclones of the Bay of Bengal and the Arabian Sea, 1990–2025, move year after year with a slider and three speeds
+      (`web/js/ext/explore/cyclones.js`, `cyclones.json`, `#cyclones=1999`). It starts in 1990, where IMD's winds are complete, as in the Cyclones lens.
+- [x] 86 named storms and five known by another name; 24 have a note with its source. Each can be followed by itself.
+- [x] A step on cyclones in the climate chapter of Study, with a button that plays the one of Odisha 1999.
+- [x] Power plants by year were checked and left out: WRI's database has an opening year for 496 of its 1,589 Indian plants, for 4 of 851
+      solar and none of 108 wind plants, so the wind and the sun would seem never to have come.
+
+---
+
 ## Milestones at a glance
 
 1. **Map only** (Phases 1–3): terrain, states, districts and rivers for India. *Estimate: 2–4 days.*
