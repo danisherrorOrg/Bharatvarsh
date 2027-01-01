@@ -47,6 +47,7 @@ const TOPICS = [
   ["Guided stories", "कहानियां", "Explore", "story, stories, tour, trip, trips, itinerary, tourism, travel, कहानी, कहानियां, यात्रा, घूमना, पर्यटन", explore("stories")],
   ["My India", "मेरा भारत", "Mark the places you have been", "my india, been, visited, places i have been, bucket list, travel map, checklist, घूमी हुई जगहें, मेरा भारत", explore("mine")],
   ["Compare two places", "दो जगहों की तुलना", "Explore", "compare, comparison, vs, versus, तुलना", explore("compare")],
+  ["Two measures in one map", "एक नक्शे में दो आंकड़े", "Explore", "bivariate, bivariate map, two lenses, two measures, correlation, relation, nine colours, overlay, दो लेंस, दो आंकड़े, संबंध", explore("two")],
   ["My state's ranks", "मेरे राज्य के स्थान", "Explore", "my state, state ranks, state ranking, rank of my state, best state, मेरा राज्य, राज्यों का क्रम, राज्य का स्थान", explore("mystate")],
   ["Find the animals", "जानवर खोजें", "Explore", "animals, animal, wildlife, जानवर, पशु, वन्यजीव", explore("animals")],
   ["Map to print", "छापने का नक्शा", "Explore", "print, outline map, blank map, worksheet, map to print, outline, छापना, प्रिंट", explore("print")],

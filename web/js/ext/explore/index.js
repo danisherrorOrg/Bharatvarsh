@@ -10,6 +10,7 @@
 //   compare.js  two to four places side by side               #compare=s:MH,s:TN,s:KL
 //   myState.js  a state's rank on every measure                #ranks=KL, KL,literacy
 //   split.js    two lenses with a divider to drag             #lens=literacy&lens2=mpi_poor
+//   two.js      two lenses in one map, in nine colours         #two=literacy,sex_ratio
 //   animals.js  for children: where each animal has been seen   (no link; #animal=tiger shows one)
 //   printMap.js a white outline map, with names or blank      (no link)
 //   surprise.js a district that stands out, another each time  (no link: its card has one)
@@ -28,6 +29,7 @@ import * as games from "./games.js";
 import * as compare from "./compare.js";
 import * as mystate from "./myState.js";
 import * as split from "./split.js";
+import * as two from "./two.js";
 import * as animals from "./animals.js";
 import * as printMap from "./printMap.js";
 import * as picture from "../picture/index.js";
@@ -50,6 +52,7 @@ const ITEMS = [
   { id: "3d", icon: "hills", name: pick("India in 3D", "3D में भारत"), text: pick("The land as a model to turn, figures as heights, and cuts across the country.", "घुमाकर देखने का मॉडल, ऊंचाई में आंकड़े, और देश की काट।"), mod: { setup: (app) => ({ open: () => app.india3d?.open(), close() {}, isOpen: false }) } }, // ext/india3d: its address closes it
   { id: "citymaps", icon: "map", name: pick("Illustrated city maps", "चित्रों वाले शहर के नक्शे"), text: pick("Every city on this map as a drawn picture, with its places and facts.", "इस नक्शे का हर शहर चित्र के रूप में, उसकी जगहों और तथ्यों के साथ।"), mod: { setup: (app) => ({ open: () => app.cityMap?.open(), close() {}, isOpen: false }) } }, // ext/cityMap: its address closes it
   { id: "split", icon: "layers", name: "Two lenses side by side", text: "Drag a line between, say, literacy and poverty.", mod: split },
+  { id: "two", icon: "nine", name: pick("Two measures in one map", "एक नक्शे में दो आंकड़े"), text: pick("Say, where many can read and where few women live, in nine colours.", "जैसे कहां ज़्यादा लोग पढ़ सकते हैं और कहां महिलाएं कम हैं, नौ रंगों में।"), mod: two },
   { id: "animals", icon: "l-forest", name: "Find the animals", text: "For children: press an animal, see where it has been seen.", mod: animals },
   { id: "print", icon: "print", name: "Map to print", text: "A white outline map of India or a state, with names or blank.", mod: printMap },
   { id: "picture", icon: "share", name: pick("My district poster", "मेरे ज़िले का पोस्टर"), text: pick("Its shape, best ranks and a fact, to send; or the map as a picture.", "उसका आकार, सबसे अच्छे स्थान और एक तथ्य, भेजने के लिए; या नक्शे का चित्र।"), mod: picture },

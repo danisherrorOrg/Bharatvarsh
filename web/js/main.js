@@ -785,6 +785,7 @@ async function main() {
 
   // What the lens that is on says of district k: {value, own, hexes}, or null (facts.js lensInDistrict).
   function lensOfDistrict(k, row = districtRow(k), lens = state.lens) {
+    if (lens?.ofDistrict) return { value: lens.ofDistrict[k], own: true, hexes: 0 }; // two lenses in one map
     const col = lens && Object.keys(DISTRICT_LENS).find((c) => DISTRICT_LENS[c] === lens.id);
     return lensInDistrict(lens, row, districtCells(k, row), col);
   }
@@ -888,7 +889,7 @@ async function main() {
           district: state.selectedDistrict != null ? w.raw.counties[state.selectedDistrict].code : null,
         } : {};
       return {
-        lens: state.lens?.id || null,
+        lens: state.lens?.pair ? null : state.lens?.id || null, // two in one map have an address of their own (ext/explore/two.js)
         ...sel,
         // at = [x km, y km, log2(scale / home-fit scale)]; during a flight, where it will land.
         at: userMoved ? (cam.flight ? [cam.flight.x1, cam.flight.y1, Math.log2(cam.flight.s1 / fitScale())]
