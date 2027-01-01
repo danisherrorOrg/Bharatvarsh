@@ -30,6 +30,8 @@ const STATE_SOURCE = { population_2026: "population_projections", mpi_poor: "nit
 // https://pib.gov.in/PressReleasePage.aspx?PRID=1823047 ; the census of houses (2011):
 // https://www.domain-b.com/economy/infrastructure/hsg/20120313_houselisting.html
 const INDIA_SAYS = { stunting: 0.36, institutional_births: 0.89, clean_fuel: 0.59, sanitation: 0.7, electricity: 0.67, phone: 0.63, two_wheeler: 0.21 };
+/** One of them as a fraction, or null (app/standoutModel.js). */
+export const indiaShare = (key) => INDIA_SAYS[key] ?? null;
 const indiaSays = (key) => (INDIA_SAYS[key] == null ? null : pct(INDIA_SAYS[key], 0));
 // The same columns of a state, when states.json has none: the mean of its districts, by their households (≈).
 const BY_HOMES = ["electricity", "phone", "two_wheeler"];

@@ -40,6 +40,7 @@ const TOPICS = [
   ["Industry and energy", "उद्योग और ऊर्जा", "A chapter of Study", "industries, industry, iron and steel, steel plants, gondwana coal, mineral belts, thermal power, renewable energy, उद्योग, इस्पात, गोंडवाना कोयला, नवीकरणीय ऊर्जा", study("minerals")],
   ["Population: a lesson", "जनसंख्या: एक पाठ", "A chapter of Study", "population density, population growth, migration, urbanisation, urbanization, scheduled languages, eighth schedule, प्रवास, नगरीकरण, जनसंख्या घनत्व, आठवीं अनुसूची", study("people")],
   ["Quiz: find the place", "प्रश्नोत्तरी: जगह खोजें", "Explore", "quiz, game, games, test, play, क्विज़, खेल, प्रश्नोत्तरी", explore("quiz")],
+  ["Surprise me", "चौंकाइए", "Explore", "surprise, random, random place, random district, discover, discover something, anything, lucky, चौंकाओ, कोई भी जगह, कुछ नया", explore("surprise")],
   ["Show me around", "साइट की सैर", "How this map works", "help, how to use, how to, guide, tutorial, tour of the site, start, beginner, मदद, कैसे इस्तेमाल करें, सैर, गाइड", explore("tour")],
   ["Guided stories", "कहानियां", "Explore", "story, stories, tour, trip, trips, itinerary, tourism, travel, कहानी, कहानियां, यात्रा, घूमना, पर्यटन", explore("stories")],
   ["My India", "मेरा भारत", "Mark the places you have been", "my india, been, visited, places i have been, bucket list, travel map, checklist, घूमी हुई जगहें, मेरा भारत", explore("mine")],

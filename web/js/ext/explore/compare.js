@@ -409,6 +409,8 @@ export function setup(app, { opened }) {
     set: (v) => { if (!v) close(); else if (!isOpen || link() !== v) open(v.split(","), { focus: false, link: true }); },
   });
   return {
+    /** These places, ["d:<code>", …]. */
+    show: (list) => open(list),
     /** Start from what is open, else from the places looked at since the last time, else from the last comparison. */
     open: () => {
       const r = viewing();
