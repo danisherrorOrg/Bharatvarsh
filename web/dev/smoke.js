@@ -306,7 +306,6 @@ const TESTS = {
     assert(!c.isOpen && p.app.state.showResources && !/cyclones=/.test(p.win.location.hash), "the map of before is not back");
     return p;
   },
-<<<<<<< HEAD
   async "the cricket grounds: a card from the address, with its switch on"() {
     const p = await open("?lang=en", "#site=cricket:Q2035004");
     await until("the card of Eden Gardens", () => /Eden Gardens/.test(p.text("#site-card")) && /1934/.test(p.text("#site-card")));
@@ -324,7 +323,8 @@ const TESTS = {
     p.$(".eras [data-close]").click();
     p.app.hash.flush();
     assert(!e.isOpen && !p.app.state.lessonNames && p.app.state.showResources && !/era=/.test(p.win.location.hash), "the map of before is not back");
-=======
+    return p;
+  },
   async "from Gondwana to the Himalaya: over a lesson, step by step, on to the 3D view, and Back to the lesson"() {
     const p = await open("?lang=en", "#study=physical.2"), t = () => p.text(".gw-t");
     (await until("the button of the lesson", () => p.$(".study [data-drift]"))).click();
@@ -338,7 +338,6 @@ const TESTS = {
     await until("today", () => /still moving/.test(t()));
     p.$(".gw [data-3d]").click();
     await until("the 3D view", () => !p.$(".gw") && p.app.india3d.isOpen);
->>>>>>> origin/main
     return p;
   },
   async "the mystery district: a miss opens a clue, the answer its card, and the address does not tell"() {
