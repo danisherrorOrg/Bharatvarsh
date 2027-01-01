@@ -1,0 +1,45 @@
+// The texts of the distances (data/nearest.json, their entries in sources.json) in Hindi, sentence by sentence. Loaded only in the Hindi interface.
+export const NEAREST_HI = {
+  // names and labels
+  "Distance": "दूरी", "Nearest railway station": "सबसे पास रेलवे स्टेशन", "Nearest airport": "सबसे पास हवाई अड्डा", "Nearest seaport": "सबसे पास समुद्री बंदरगाह",
+  "Nearest airport: which": "सबसे पास हवाई अड्डा: कौन सा", "Nearest seaport: which": "सबसे पास समुद्री बंदरगाह: कौन सा", "the distances": "दूरियां",
+  "How far to the nearest": "सबसे पास कितनी दूर", "Railway station": "रेलवे स्टेशन", "Airport": "हवाई अड्डा", "Seaport": "समुद्री बंदरगाह",
+  // the lenses' notes
+  "A straight line; the way by road is longer, in the hills much longer.": "सीधी रेखा; सड़क का रास्ता लंबा है, पहाड़ों में बहुत लंबा।",
+  "Small halts count too, and not every train stops there.": "छोटे हॉल्ट भी गिने गए हैं, और हर ट्रेन वहां नहीं रुकती।",
+  "Small airports count too, though some have only a few flights a week.": "छोटे हवाई अड्डे भी गिने गए हैं, हालांकि कुछ पर हफ़्ते में कुछ ही उड़ानें हैं।",
+  "Small ports count too, and a few may still be planned.": "छोटे बंदरगाह भी गिने गए हैं, और कुछ शायद अभी बने न हों।",
+  // the lenses' and the columns' descriptions
+  "Distance to the nearest railway station, of the 9,432 in Wikidata with an Indian Railways code, small halts included.": "सबसे पास के रेलवे स्टेशन की दूरी: Wikidata में भारतीय रेल के कोड वाले 9,432 स्टेशन, छोटे हॉल्ट भी।",
+  "The Andaman and Nicobar Islands and Lakshadweep have no railway: there it is the distance over the sea to the mainland.": "अंडमान और निकोबार द्वीपसमूह और लक्षद्वीप में रेल नहीं है: वहां यह समुद्र पार मुख्य भूमि तक की दूरी है।",
+  "Distance to the nearest airport with passenger flights: those with 1,000 passengers or more in the Airports Authority of India's table for 2024–25 that still have flights, and the seven opened since (up to December 2026).": "यात्री उड़ानों वाले सबसे पास के हवाई अड्डे की दूरी: भारतीय विमानपत्तन प्राधिकरण की 2024–25 की तालिका में 1,000 या ज़्यादा यात्रियों वाले, जिन पर अब भी उड़ानें हैं, और उसके बाद खुले सात (दिसंबर 2026 तक)।",
+  "Distance to the nearest seaport: the Major Ports, the smaller ones named as ports in OpenStreetMap, and four it lacks (Mundra, Kattupalli, Sri Vijaya Puram and Kavaratti).": "सबसे पास के समुद्री बंदरगाह की दूरी: बड़े बंदरगाह, OpenStreetMap में बंदरगाह नाम वाले छोटे, और चार जो उसमें नहीं हैं (मुंद्रा, काटुपल्ली, श्री विजय पुरम और कवरत्ती)।",
+  "Fishing harbours, river ports and ports known to be still under construction are left out.": "मछली बंदरगाह, नदी के बंदरगाह और वे बंदरगाह जो अभी बन रहे हैं, नहीं गिने गए।",
+  "Each hex shows the distance from its centre.": "हर षट्भुज अपने बीच से दूरी दिखाता है।",
+  "Gilgit-Baltistan and Pakistan-occupied Kashmir have no data: the lists do not cover them.": "गिलगित-बाल्टिस्तान और पाकिस्तान अधिकृत कश्मीर के आंकड़े नहीं हैं: सूचियों में वे शामिल नहीं हैं।",
+  "Only places in India are counted, not those across a border.": "केवल भारत की जगहें गिनी गई हैं, सीमा पार की नहीं।",
+  "Colours run from 0 to the 98th percentile of hexes; longer distances are drawn at the end colour.": "रंग 0 से षट्भुजों के 98वें प्रतिशतक तक चलते हैं; उससे लंबी दूरियां आख़िरी रंग में हैं।",
+  "Most places are close, so each step of the colours stands for a longer and longer stretch.": "ज़्यादातर जगहें पास हैं, इसलिए रंग का हर अगला क़दम पहले से लंबी दूरी के लिए है।",
+  "The mean over the district's land, in a straight line; only places in India are counted.": "ज़िले की ज़मीन का औसत, सीधी रेखा में; केवल भारत की जगहें गिनी गई हैं।",
+  "The one that is nearest for most of the district's land.": "वह जो ज़िले की ज़्यादातर ज़मीन के सबसे पास है।",
+  // places that no other list of the site has in Hindi
+  "Ghaziabad (Hindon)": "ग़ाज़ियाबाद (हिंडन)", "Noida (Jewar)": "नोएडा (जेवर)", "Ludhiana (Halwara)": "लुधियाना (हलवारा)", "Visakhapatnam (Bhogapuram)": "विशाखापत्तनम (भोगापुरम)", "Goa (Mopa)": "गोवा (मोपा)",
+  "Goa (Dabolim)": "गोवा (दाबोलिम)", "Jalandhar (Adampur)": "जालंधर (आदमपुर)",
+  "Vidyanagar": "विद्यानगर", "Krishnapatnam": "कृष्णापटनम", "Kadapa": "कडपा", "Gangavaram": "गंगावरम", "Tezu": "तेज़ू", "Pasighat": "पासीघाट", "Tezpur": "तेज़पुर", "North Lakhimpur": "उत्तर लखीमपुर",
+  "Rupsi": "रूपसी", "Purnea": "पूर्णिया", "Bagdogra": "बागडोगरा", "Dhamra": "धामरा", "Jagdalpur": "जगदलपुर", "Jharsuguda": "झारसुगुड़ा", "Gondia": "गोंदिया", "Navlakhi": "नवलखी",
+  "Magdalla": "मगदल्ला", "Chhara": "छारा", "Dahej": "दहेज", "Mormugao": "मोरमुगाओ", "Ghogha": "घोघा", "Victor": "विक्टर", "Keshod": "केशोद", "Veraval": "वेरावल",
+  "Kullu": "कुल्लू", "Haldia": "हल्दिया", "Tadadi": "तदडी", "Jaigad": "जयगड", "Beypore": "बेपूर", "New Mangalore": "न्यू मंगलूर", "Amadalli": "अमदल्ली", "Belekeri": "बेलेकेरी",
+  "Cochin": "कोचीन", "Muthalapozhi": "मुतलपोड़ी", "Agatti": "अगत्ती", "Shirdi": "शिरडी", "Dharamtar": "धरमतर", "Nhava Sheva": "न्हावा शेवा", "Vijaydurg": "विजयदुर्ग", "Dighi": "दिघी",
+  "Sindhudurg": "सिंधुदुर्ग", "Khajuraho": "खजुराहो", "Utkela": "उत्केला", "Paradip": "पारादीप", "Jeypore": "जेपोर", "Karaikal": "कराईकल", "Kishangarh": "किशनगढ़", "Jaisalmer": "जैसलमेर",
+  "Kandla": "कांडला", "Pakyong": "पाक्योंग", "Cuddalore": "कुड्डालोर", "Colachel": "कोलाचेल", "Thoothukudi": "तूतुक्कुडि", "Nagapattinam": "नागपट्टिनम", "Pithoragarh": "पिथौरागढ़", "Cooch Behar": "कूच बिहार",
+  "Kulpi": "कुल्पी", "Mundra": "मुंद्रा", "Kattupalli": "काटुपल्ली",
+  // sources.json
+  "Every railway station of India in Wikidata": "Wikidata में भारत का हर रेलवे स्टेशन", "Airports of India with passenger flights": "भारत के यात्री उड़ानों वाले हवाई अड्डे",
+  "Four seaports that OpenStreetMap's ports do not name": "चार समुद्री बंदरगाह जो OpenStreetMap की सूची में नहीं हैं",
+  "Distance to the nearest railway station": "सबसे पास के रेलवे स्टेशन की दूरी", "Distance to the nearest airport": "सबसे पास के हवाई अड्डे की दूरी", "Distance to the nearest seaport": "सबसे पास के समुद्री बंदरगाह की दूरी",
+  "Airports Authority of India; positions: Wikidata contributors": "भारतीय विमानपत्तन प्राधिकरण; स्थितियां: Wikidata के योगदानकर्ता",
+  "Wikidata, 1 January 2027": "Wikidata, 1 जनवरी 2027", "AAI, April 2024–March 2025, with the changes up to December 2026": "AAI, अप्रैल 2024–मार्च 2025, दिसंबर 2026 तक के बदलावों के साथ",
+  "The 9,432 places with an Indian Railways station code and a position inside India's official boundary, small halts included, whether or not a Wikipedia has an article on them; those closed or still being built are left out. Queried on 1 January 2027.": "भारत की आधिकारिक सीमा के भीतर भारतीय रेल के कोड वाले 9,432 स्टेशन, छोटे हॉल्ट भी, चाहे उन पर विकिपीडिया में लेख हो या न हो; बंद या बन रहे स्टेशन नहीं हैं। 1 जनवरी 2027 को लिए गए।",
+  "The airports with 1,000 passengers or more in AAI's table for April 2024 to March 2025, without those that have no scheduled flights any more or only charter, private or helicopter flights, and with the seven that opened or took up flights since: Hisar, Amravati, Purnea, Navi Mumbai, Noida, Halwara and Bhogapuram (in place of Visakhapatnam's old airport).": "AAI की अप्रैल 2024 से मार्च 2025 की तालिका में 1,000 या ज़्यादा यात्रियों वाले हवाई अड्डे; वे नहीं जिन पर अब नियमित उड़ानें नहीं हैं या केवल चार्टर, निजी या हेलीकॉप्टर उड़ानें हैं; और उसके बाद शुरू हुए सात: हिसार, अमरावती, पूर्णिया, नवी मुंबई, नोएडा, हलवारा और भोगापुरम (विशाखापत्तनम के पुराने हवाई अड्डे की जगह)।",
+  "Mundra, India's largest private port, Kattupalli, and the ports of Sri Vijaya Puram (Port Blair) and Kavaratti, where the ships of the islands call. For Kattupalli it is the position of its shipyard, for Kavaratti that of the town.": "मुंद्रा, भारत का सबसे बड़ा निजी बंदरगाह, काटुपल्ली, और श्री विजय पुरम (पोर्ट ब्लेयर) और कवरत्ती के बंदरगाह, जहां द्वीपों के जहाज़ आते हैं। काटुपल्ली के लिए उसके जहाज़ कारखाने की स्थिति है, कवरत्ती के लिए शहर की।",
+};

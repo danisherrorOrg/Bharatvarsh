@@ -319,6 +319,15 @@ official outline. Coordinates of lines are whole 1/10,000 degrees: a position, t
 * `harbours.csv`: `harbours_osm.csv` and the ports of Wikidata that OpenStreetMap lacks (`source` says which); the pipeline
   reads this one.
 
+## `services/`: where the nearest station, airport and port are
+
+Made on 2027-01-01; the docstring of each script gives its rules. Positions are Wikidata's (CC0).
+
+* `stations.csv` (`make_stations.py`): every station with an Indian Railways code, with or without a Wikipedia article, that is not closed or being built.
+* `airports.csv` (`make_airports.py`): airports with 1,000 passengers or more in AAI's table of 2024-25, without those that lost their flights and with
+  the seven opened since; `since` is the page that says so.
+* `seaports.csv`: four ports that `transport/harbours.csv` lacks, by hand.
+
 ## `capitals/`: capitals of the states and union territories
 
 * `capitals.csv`: one row per capital of each of the 36 states and UTs, from Wikipedia's *List of state and union

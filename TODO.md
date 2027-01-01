@@ -1729,6 +1729,19 @@ Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/20, after the 
 
 ---
 
+## Issue 36: How far is the nearest station, airport, port or hospital?
+
+Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/36, after https://jspinoza.github.io/mapa-servicios-chile/.
+
+- [x] Three lenses and a section on each district's card: the nearest railway station, airport and seaport in a straight line (`pipeline/build/nearest.py`,
+      `nearest.json`, `web/js/nearest.js`, `#lens=near_airport`). Also in the printed brief, the Explorer and "Two measures".
+- [x] The stations on the map are only those with a Wikipedia article (4,256); the distance counts all 9,432 that Wikidata knows. The airports are the
+      124 with passenger flights at the end of 2026, not only the 85 busiest. Ports that are planned or still being built are left out, each with its page.
+- [ ] Hospitals: needs positions with a licence that allows reuse.
+- [ ] A Hindi reader's check of the new texts.
+
+---
+
 ## Milestones at a glance
 
 1. **Map only** (Phases 1–3): terrain, states, districts and rivers for India. *Estimate: 2–4 days.*

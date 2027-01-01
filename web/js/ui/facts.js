@@ -2,6 +2,7 @@
 // one-page brief. A district's come from counties.json, a state's from states.json. No DOM.
 import { int, money, pct, points } from "../format.js";
 import { pick } from "../i18n/index.js";
+import { km } from "../nearest.js";
 import { approxOf, yearOf } from "../ext/advisors/core/provenance.js";
 
 import { AS_ON, CEA, FUELS, INDIA, installedIn } from "../ext/advisors/core/installed.js";
@@ -15,6 +16,7 @@ const DISTRICT = [
   ["Homes and health", [["mpi_poor", "Multidimensionally poor", pct], ["tap_water", "Tap water", pct], ["latrine", "Latrine at home", pct], ["sanitation", "Improved sanitation", pct],
     ["electricity", "Electricity", pct], ["clean_fuel", "Clean cooking fuel", pct], ["two_wheeler", "Two-wheeler", pct], ["phone", "Phone", pct], ["stunting", "Children too short for their age (stunting)", pct], ["stunting_change", "Stunting since 2019–21", points], ["institutional_births", "Births in hospital", pct], ["institutional_births_change", "Births in hospital since 2019–21", points]]],
   ["Work and farming", [["employed", "Main workers", n0], ["food", "Farm workers", n0], ["top_crops", "Biggest crops", names]]],
+  ["How far to the nearest", [["near_hospital", "Hospital", km], ["near_station", "Railway station", km], ["near_airport", "Airport", km], ["near_port", "Seaport", km]]], // straight lines, on average
 ];
 const STATE = [
   ["People", [["population", "People", n0, "2011"], ["population_2026", "People 2026 (projected)", n0, "2026", "projection"], ["urban_share", "Urban share", pct, "2011"], ["sex_ratio", "Females per 1,000 males", n0, "2011"],
