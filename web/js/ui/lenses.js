@@ -103,7 +103,8 @@ export function initLensDock(opts) {
     : l.ramp.map(esc).join(","));
   const isActive = (l) => (l.id ?? null) === (active?.id ?? null);
   // The word under the icon on a phone (style.css, [data-short]): one word of the name.
-  const SHORT = { density: ["People", "आबादी"], religion: ["Religion", "धर्म"], language: ["Language", "भाषा"], main_crop: ["Crops", "फ़सल"] };
+  const SHORT = { density: ["People", "आबादी"], religion: ["Religion", "धर्म"], language: ["Language", "भाषा"], main_crop: ["Crops", "फ़सल"],
+    stunting_change: ["Stunting", "बौनापन"], institutional_births: ["Births", "प्रसव"], institutional_births_change: ["Births", "प्रसव"] };
   const short = (l) => (SHORT[l.id] ? said(...SHORT[l.id]) : drawn(l.name).split(" ")[0]);
   const quickBtn = (l) =>
     `<button class="lens-btn ${isActive(l) ? "active" : ""}" data-short="${esc(short(l))}" data-id="${esc(l.id ?? "")}" aria-pressed="${isActive(l)}"
