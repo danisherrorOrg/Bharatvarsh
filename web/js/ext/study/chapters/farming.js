@@ -19,7 +19,7 @@ export default {
       text: p("Left of the line is rice, right of it wheat. Drag the line to see each over the whole country. Rice needs warmth and much water: it is a kharif crop, sown with the monsoon and cut in autumn. Wheat needs a cool time to grow: it is a rabi crop, sown in winter and cut in spring.",
         "रेखा के बाईं ओर धान है, दाईं ओर गेहूं। पूरे देश में किसी एक को देखने के लिए रेखा खींचें। धान को गर्मी और बहुत पानी चाहिए: वह खरीफ़ की फसल है, जो मानसून के साथ बोई और शरद में काटी जाती है। गेहूं को बढ़ने के लिए ठंड चाहिए: वह रबी की फसल है, जो सर्दी में बोई और वसंत में काटी जाती है।"),
       keep: [p("Zaid: a short season in the summer months between rabi and kharif, for melons, cucumbers and fodder.", "ज़ायद: रबी और खरीफ़ के बीच गर्मी की छोटी ऋतु, जिसमें तरबूज़, खीरा और चारा उगाते हैं।")],
-      src: [W + "Kharif_crop", W + "Rabi_crop", W + "Agriculture_in_India"] },
+      world: "cereals", src: [W + "Kharif_crop", W + "Rabi_crop", W + "Agriculture_in_India"] },
     { t: p("Millets for dry land", "सूखी ज़मीन के मोटे अनाज"), home: true, lens: "crop_millets", layers: [],
       text: p("Jowar, bajra and ragi are millets. They need little water and grow on poor soil, so they belong to dry Rajasthan and the dry Deccan. They are rich in minerals and fibre.",
         "ज्वार, बाजरा और रागी मोटे अनाज हैं। उन्हें कम पानी चाहिए और वे कमज़ोर मिट्टी पर भी उगते हैं, इसलिए वे राजस्थान और सूखे दक्कन की फसलें हैं। उनमें खनिज और रेशा भरपूर होता है।"),

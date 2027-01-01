@@ -1650,6 +1650,21 @@ Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/17. Every figu
 
 ---
 
+## Issue 15: India in the world
+
+Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/15, after EarthCiv's page on India.
+
+- [x] `india_world.json`: ten measures of every country from the World Bank's API (`pipeline/sources/world_bank.py`, `pipeline/build/india_world.py`).
+      `uv run python -m pipeline fetch world_bank --force`, then `process` and `build india_world`, brings newer figures.
+- [x] "India in the world" (`web/js/ext/explore/indiaWorld.js`, `#world=all`): India's rank, its figure, its share of the world, and the highest, the
+      average and the lowest country. A press on a measure lists every country in order. English and Hindi.
+- [x] It opens from Explore, the search box, the national reports of the top bar (India has no other card) and three lessons of Study.
+
+All countries are compared in the same year. A newer one waits until at least 90% as many countries have a figure as in the years before, and for totals until the ten highest do:
+in December 2026 the exports of 2025 still lacked the United States and Japan, which would have put India 8th instead of 11th.
+
+---
+
 ## Issue 26: Follow a raindrop to the sea
 
 https://github.com/danisherrorOrg/Bharatvarsh/issues/26
@@ -1686,6 +1701,18 @@ Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/22, after the 
 - [ ] A Hindi reader's check of the new texts.
 
 Literacy is of men and women together: the built data has no literacy of women by district.
+
+---
+
+## Issue 34: Where would suit you?
+
+Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/34, after https://spainciv.djinnfoundry.com/, https://soneifos.github.io/tunisiaciv/ and https://fixedoxygen.github.io/CHINACIV/.
+
+- [x] Fifteen things to choose, each from "not at all" to "a lot" (`web/js/ext/explore/suit.js`, `#suit=summer3,rain-2`); rain, winters and crowds can be
+      asked for either way. The map is coloured by the match, and the ten best districts are listed and numbered on it.
+- [x] A missing figure is left out, never counted as zero; each district says how many of the figures it has. Under two thirds of the weight: grey, not ranked.
+- [x] The page says what is not covered (rents, jobs, safety, air, schools) and that it is not advice. Religion, caste and language are left out on purpose.
+- [ ] A Hindi reader's check of the new texts.
 
 ---
 

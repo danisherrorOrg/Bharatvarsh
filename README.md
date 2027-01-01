@@ -102,6 +102,8 @@ the same way.
     districts like it, which one button puts side by side (`web/js/app/standoutModel.js`).
   - **My state's ranks**: choose your state once and see its rank and figure on about 60 measures in one table, beside the highest, the average and
     the lowest state. Press a measure for all the states in order. The choice stays in the browser and marks your state in the other rankings (`#ranks=KL`).
+  - **India in the world**: India's rank, figure and share on ten measures (people, GDP, life expectancy, harvest and more), beside the highest, the
+    average and the lowest country. Press a measure for all the countries in order. Also in the top bar's reports and in Study (`#world=gdp`).
   - **Sail down a river.** Press a river: it glows and its card opens. "Sail this river" puts a boat on it that follows the river's real course
     and stops at the cities and towns on its banks; each lights up and the card tells about it. Pause, go to the next stop, or pull the
     boat along the slider. About 670 rivers can be sailed; Explore lists the best known (`#sail=Ganga`).
@@ -127,6 +129,8 @@ the same way.
   - **Two lenses side by side**, with a line to drag between them.
   - **Two measures in one map**: any two lenses of numbers, each in thirds of the districts, in nine colours (`#two=literacy,sex_ratio`). Press a
     colour to see only its districts. It works with the patterns for colour-blind readers.
+  - **Where would suit you?** Fifteen sliders, from cool summers to a big city nearby, each from "not at all" to "a lot". The map shows how well every
+    district matches and numbers the ten best, each with its figures and how many it has; a missing one is left out, never counted as zero (`#suit=summer3,literacy2`).
 - **Hindi.** The button हिन्दी (or `?lang=hi` in the address) turns the interface, the stories, the Almanac, the notes and
   sources, and the names of places, power plants, mines and factories to Hindi. The longer notes of some advisors and the
   publishers' licence texts are still in English.
@@ -319,7 +323,7 @@ since the published data was built.
 
 ## Data sources
 
-All are public and none needs an API key: 56 sources in all. The Almanac (open it from the top bar) lists the exact
+All are public and none needs an API key: 57 sources in all. The Almanac (open it from the top bar) lists the exact
 files, URLs, checksums and caveats.
 
 | Source | Publisher | Used for |
@@ -327,6 +331,7 @@ files, URLs, checksums and caveats.
 | States/UTs and districts (ADM1, ADM2) | geoBoundaries, from DataMeet India and Pathways Data | Land vs. water, state borders, district lookup |
 | Countries (India point-of-view file), lakes, rivers | Natural Earth | Neighbouring countries, lakes, rivers |
 | Countries of the world, 1:10m (India point-of-view file) | Natural Earth | True size: countries to compare with |
+| World Development Indicators | World Bank (CC BY 4.0) | India among the countries of the world |
 | HydroLAKES v1.0 | HydroSHEDS (CC BY 4.0) | Every lake, tank and reservoir of 10 hectares or more |
 | Dams and barrages | Wikidata (CC0), © OpenStreetMap contributors (ODbL) | Dams |
 | Rivers, snapshot of 1 January 2021 | © OpenStreetMap contributors (ODbL) | Rivers and lake names |
@@ -453,7 +458,7 @@ which is published with the site. In short:
 | Districts (geoBoundaries ADM2, Pathways Data) | **ODbL 1.0**: credit, and share derived boundary data alike |
 | National Highway numbers, rivers, canals, waterfalls, protected areas, forests, zoos, metros and harbours, © OpenStreetMap contributors | **ODbL 1.0** |
 | States/UTs (geoBoundaries ADM1), 2011 districts: DataMeet India | CC BY 2.5 India |
-| ESA WorldCover, WRI Global Power Plant Database, GeoNames | CC BY 4.0 |
+| ESA WorldCover, WRI Global Power Plant Database, GeoNames, World Bank | CC BY 4.0 |
 | Animal sightings from GBIF.org (CC0 and CC BY records only; datasets listed in the licences file) | CC BY 4.0 / CC0 |
 | UNESCO World Heritage List, positions from Wikipedia | CC BY-SA 4.0 |
 | District Flood Severity Index, IIT Delhi | **CC BY-NC 4.0: non-commercial use only** |

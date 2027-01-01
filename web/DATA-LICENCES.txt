@@ -90,6 +90,9 @@ None of these publishers endorses Bharatvarsh.
                               Changed: only India's; outlines simplified; names from OpenStreetMap and Wikidata (CC0).
    [wri_gppd]                 Global Power Plant Database v1.3, World Resources Institute. CC BY 4.0.
                               Changed: only large plants in India; one position corrected.
+   [world_bank]               "India in the world": The World Bank, World Development Indicators,
+                              https://datacatalog.worldbank.org/search/dataset/0037712. CC BY 4.0.
+                              Changed: one year for each measure, rounded to six figures; ranks and averages are ours.
    [geonames_cities]          City positions, and the towns in towns.json with their population: GeoNames,
                               https://www.geonames.org/. CC BY 4.0.
    [nfhs5_districts]          CSV conversion of the NFHS-5 fact sheets: phase 1 by Pratap Vardhan, CC BY 4.0
