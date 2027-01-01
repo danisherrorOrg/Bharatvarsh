@@ -279,6 +279,19 @@ const TESTS = {
     await until("the lens of before", () => !p.$(".suit") && p.app.state.lens?.id === "rainfall");
     return p;
   },
+  async "hear the languages: a press on a place shows its words, a language without recordings says so, and the map comes back"() {
+    const p = await open("?lang=en", "#hear=telugu.TS"), h = p.app.explore.hear, press = (abbr) => { const c = p.app.w.raw.counties.findIndex((d) => d.state === `IN-${abbr}`); p.app.state.onClick({ cell: p.app.w.raw.county.indexOf(c) }); };
+    await until("Telugu", () => h.now?.lang === "telugu" && /nīḷḷu/.test(p.text(".lv-card")) && /Telangana/.test(p.text(".lv-card")));
+    assert(!h.now.playing && p.app.state.lens?.id === "language", "a link made a sound, or the lens is not on");
+    press("TN");
+    await until("Tamil and its address", () => h.now.lang === "tamil" && /hear=tamil\.TN/.test(p.win.location.hash));
+    press("MZ");
+    assert(!h.now.lang && /Nobody has given a free recording/.test(p.text(".lv-card")), `the card says: ${p.text(".lv-card")}`);
+    p.$(".lv [data-close]").click();
+    p.app.hash.flush();
+    assert(!h.isOpen && !p.app.state.onClick && !/hear=/.test(p.win.location.hash), "the map of before is not back");
+    return p;
+  },
   async "cyclones year by year: they play, a year and a storm have links, and the map comes back"() {
     const p = await open("?lang=en", "#cyclones=2019"), c = p.app.explore.cyclones, list = () => p.win.document.querySelectorAll(".cyc [data-storm]");
     await until("the eight storms of 2019", () => list().length === 8 && /8 cyclones: Bay of Bengal 3, Arabian Sea 5/.test(p.text(".cy-count")));

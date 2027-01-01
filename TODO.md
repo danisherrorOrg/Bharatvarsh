@@ -1748,6 +1748,19 @@ Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/20, after the 
 
 ---
 
+## Issue 29: Hear the languages
+
+Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/29, after Radio Garden (https://en.wikipedia.org/wiki/Radio_Garden).
+
+- [x] Which languages have free recordings: 22 have some on Lingua Libre, 12 of them hello or water; each has its licence and speaker
+      (`data/manual/language_words/words.csv`). Most languages of the north-east, Kashmiri and Dogri have none, and the page says so.
+- [x] Press a place with the Main language lens on and hear hello, water and the state's name, written in its own script (`web/js/ext/languages/`).
+- [x] One word in every language in turn, with the word written over the map.
+- [ ] Gujarati, Punjabi, Assamese, Nepali and Konkani lack hello and water: look again when somebody has recorded them.
+- [ ] A speaker's check of the words and their Latin spelling, language by language.
+
+---
+
 ## Checks across the issues
 
 - [x] Back closed the card of a peak with its 3D view, when the view was opened while the map was still flying there. The card now has its own

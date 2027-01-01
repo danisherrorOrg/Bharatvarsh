@@ -235,6 +235,12 @@ None of these publishers endorses Bharatvarsh.
    Figures for today's districts, and district and city GDP, are this project's estimates from these tables, not the publishers' own.
 
 
+   Recordings, each under its own licence:
+   [language_voices]         The sound files in data/voices/: words recorded by volunteers of Lingua Libre (https://lingualibre.org/), from Wikimedia
+                             Commons, unchanged but for Commons' own conversion to MP3. CC BY-SA 4.0, CC BY 4.0 or CC0: data/voices.json has the
+                             speaker, licence and page of every file, and the page "Hear the languages" shows them.
+
+
 6. PUBLIC DOMAIN (credit given as a courtesy)
 
    [natural_earth], [natural_earth_roads], [natural_earth_regions],

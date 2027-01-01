@@ -989,6 +989,21 @@ Outlines of India, its states and 173 countries, to lay one over another (`pipel
 * India and the states come from outlines.json, the countries from Natural Earth's India-view file. Countries under 2,000 km² are left out (but for
   Singapore, Hong Kong and Bahrain). `check` fails if India's outline misses a boundary point, if a country holds one, or if a shape's drawn area is off by 3%.
 
+### voices.json and voices/ (when "Hear the languages" is opened)
+
+Words spoken in the languages of India (`pipeline/build/language_voices.py`); read by `web/js/ext/languages/model.js`.
+
+```jsonc
+{"version": 1, "vintage": "…", "sources": ["language_voices"],
+ "words": [{"id": "hello", "en": "Hello", "hi": "नमस्ते", "shared": 1}, …],   // in the order shown; shared: offered for "One word, all over India"
+ "licences": {"CC BY-SA 4.0": "https://…", "CC0": "https://…"},
+ "languages": [{"id": "telugu", "en": "Telugu", "hi": "तेलुगु", "own": "తెలుగు",   // id: as `language` in counties.json
+   "words": {"hello": {"text": "నమస్కారం", "latin": "namaskāram", "file": "voices/tel/hello.mp3", "voice": "V Bhavya", "licence": "CC0", "page": "https://commons…"}},
+   "states": {"TS": {…}}}]}   // the names of states, by abbr
+```
+
+* A word or a language without a free recording is left out; the page says so. `check` fails if a sound file, a speaker or a licence is missing.
+
 ### india_world.json (when "India in the world" is opened)
 
 Ten figures of every country (`pipeline/build/india_world.py` from the `world_bank` source); read by `web/js/ext/explore/indiaWorldModel.js`, which works out the ranks.
@@ -1324,6 +1339,7 @@ hash), e.g. an advisor's "show roads and rail" button; false if no toggle has th
 * `mine=1`: the page "My India" (`ext/myIndia`). The marks are never in the address or in a file, only in the browser (`localStorage`
   `bharatvarsh.been`: `{v: 1, been: [{k, n, s, x, y, w}]}`, see `ext/myIndia/model.js`).
 * `world=all`, or the key of a measure (`world=gdp`): "India in the world" (`ext/explore/indiaWorld.js`), the table or every country in order.
+* `hear=telugu`, `hear=telugu.TS` (with a state) or `hear=all`: "Hear the languages" (`ext/languages`), by the ids of voices.json.
 * `size=RJ-DEU`: "True size" (`ext/trueSize`), the place that is moved and the one it lies on, by their ids in true_size.json.
 * When the hash is written: during a fly-to the link names the **destination** right away (within one 350 ms debounce
   of the flight starting); after a pan or wheel zoom it catches up 350 ms after the camera settles; `app.setMode`
