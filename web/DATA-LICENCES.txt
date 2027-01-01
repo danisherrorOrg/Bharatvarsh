@@ -90,6 +90,8 @@ None of these publishers endorses Bharatvarsh.
                               Changed: only India's; outlines simplified; names from OpenStreetMap and Wikidata (CC0).
    [wri_gppd]                 Global Power Plant Database v1.3, World Resources Institute. CC BY 4.0.
                               Changed: only large plants in India; one position corrected.
+   [city_growth]              The people of 129 cities in 2001: Wikipedia, List of cities in India by population and List of
+                              million-plus urban agglomerations in India, from the Census of India. CC BY-SA 4.0.
    [world_bank]               "India in the world": The World Bank, World Development Indicators,
                               https://datacatalog.worldbank.org/search/dataset/0037712. CC BY 4.0.
                               Changed: one year for each measure, rounded to six figures; ranks and averages are ours.

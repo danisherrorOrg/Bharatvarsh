@@ -2,7 +2,7 @@
 // texts and names are in lenses.hi.js, notes.hi.js, pedia.hi.js and places.hi.js. What is in none of them stays English.
 export const UI_HI = {
   // top bar
-  "people, 2011": "लोग, 2011", "farm workers": "खेती में कामगार", "industry workers": "उद्योग में कामगार", "GDP of the states": "राज्यों की GDP",
+  "farm workers": "खेती में कामगार", "industry workers": "उद्योग में कामगार", "GDP of the states": "राज्यों की GDP",
   "IT & finance workers": "IT और वित्त में कामगार", "arts & service workers": "कला और सेवा में कामगार", "literate, age 7+": "साक्षर, आयु 7+", "yearly output": "सालाना उत्पादन",
   Search: "खोजें", "Search places": "जगहें खोजें", "Search cities, districts, rivers": "शहर, ज़िले, नदियां खोजें",
   Advisors: "सलाहकार", "States & UTs": "राज्य और UT", Explore: "खोजबीन", Share: "साझा करें", Almanac: "ज्ञानकोश",

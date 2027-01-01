@@ -1703,6 +1703,19 @@ Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/20, after the 
 
 ---
 
+## Issue 19: Small touches
+
+Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/19, after EarthCiv (https://earthciv.org).
+
+- [x] Arrows on the city plates for the growth of 2001–11, two from a quarter upwards, with the years in the tip and on the card (`web/js/ext/growth/`).
+      They are on 129 of the 468 cities: those whose count of 2001 could be read from a list that has the Census's own count of 2011.
+- [ ] The other cities, from the Census's table A-04 (https://censusindia.gov.in/nada/index.php/catalog/42876, `CLASS_I.xlsx`), which the cloud cannot
+      download. Its counts then replace `data/manual/city_growth/cities_2001.csv`.
+- [x] The year of every figure in the top bar.
+- [x] "Place of the day" on the welcome card and in Explore: a city, a peak or a monument with its fact, the same for everyone until midnight in India.
+
+---
+
 ## Milestones at a glance
 
 1. **Map only** (Phases 1–3): terrain, states, districts and rivers for India. *Estimate: 2–4 days.*

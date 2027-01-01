@@ -17,6 +17,7 @@
 //   cyclones.js every cyclone since 1990, year by year        #cyclones=1999
 //   animals.js  for children: where each animal has been seen   (no link; #animal=tiger shows one)
 //   printMap.js a white outline map, with names or blank      (no link)
+//   placeOfDay.js a city, a peak or a monument, another each day   (no link; also on the welcome card)
 //   surprise.js a district that stands out, another each time  (no link: its card has one)
 // Each exports setup(app, ui) → {open(), close(), isOpen}; only one is open at a time. close(true): another one takes its place.
 // app.explore has them by name (app.explore.quiz.open("states") starts a round) and addLoose(), below.
@@ -39,6 +40,7 @@ import * as cyclones from "./cyclones.js";
 import * as animals from "./animals.js";
 import * as printMap from "./printMap.js";
 import * as picture from "../picture/index.js";
+import * as placeOfDay from "./placeOfDay.js";
 import * as surprise from "./surprise.js";
 import * as study from "../study/index.js";
 import * as raindrop from "../raindrop/index.js";
@@ -52,6 +54,7 @@ const ITEMS = [
   { id: "sail", icon: "boat", name: pick("Sail down a river", "नाव से नदी की यात्रा"), text: pick("A boat follows the river and stops at the cities on its banks.", "नाव नदी के साथ चलती है और किनारे के शहरों पर रुकती है।"), mod: sail },
   { id: "rain", icon: "l-rain", name: pick("Follow a raindrop", "बारिश की बूंद के साथ"), text: pick("Press anywhere: a drop falls there and runs to the sea.", "कहीं भी दबाएं: वहां एक बूंद गिरती है और समुद्र तक जाती है।"), mod: raindrop },
   { id: "mine", icon: "check", name: pick("My India", "मेरा भारत"), text: pick("Mark the places you have been, and watch the map fill.", "जहां आप जा चुके हैं वहां निशान लगाएं, और नक्शा भरते देखें।"), mod: myIndia },
+  { id: "today", icon: "w-landmark", name: pick("Place of the day", "आज की जगह"), text: pick("A city, a peak or a monument, another one each day.", "एक शहर, चोटी या धरोहर, हर दिन नई।"), mod: placeOfDay },
   { id: "surprise", icon: "die", name: pick("Surprise me", "चौंकाइए"), text: pick("Jump to a district that stands out, and see why.", "किसी ख़ास ज़िले पर पहुंचिए और देखिए कि वह ख़ास क्यों है।"), mod: surprise },
   { id: "quiz", icon: "help", name: "Quiz: find the place", text: "Ten questions on states, cities, rivers, peaks and more.", mod: quiz },
   { id: "mystery", icon: "search", name: pick("Mystery district of the day", "आज का रहस्यमय ज़िला"), text: pick("One hidden district, six guesses, a clue after each miss.", "एक छिपा ज़िला, छह कोशिशें, हर चूक पर एक सुराग।"), mod: mystery },

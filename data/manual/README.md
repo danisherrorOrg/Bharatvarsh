@@ -351,3 +351,9 @@ Service (CC0). Labels not in Devanagari are left out, and so are words in bracke
 * `facts.csv`: one fact a row, in English and in Hindi, in our own words, with the page it was read from (mostly the place's English
   Wikipedia article; read 2026-12-23). `layer` and `id` are the place's, as in a `#site=` link. Where a page contradicts itself, the fact
   is left out. `pipeline/build/place_facts.py` turns it into `place_facts.json`.
+
+## `city_growth/`: people of cities in 2001
+
+* `cities_2001.csv`: read on 2027-01-01 from the tables of two Wikipedia pages (the page is on each row), which give the census counts of 2001 and 2011.
+  Only rows whose count of 2011 equals `population` in cities.json to the last person were taken, so that both counts are about the same town or
+  urban agglomeration. Left out by hand: Panvel, which the list joins to the count of another town (Navi Mumbai Panvel Raigarh).

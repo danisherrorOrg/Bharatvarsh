@@ -139,6 +139,19 @@ const TESTS = {
     p.win.localStorage.removeItem("bharatvarsh.mystate");
     return p;
   },
+  async "small touches: a year on each figure of the top bar, the growth of a city, the place of the day"() {
+    const p = await open("?lang=en"), slot = () => p.$("#welcome [data-today]");
+    assert([...p.win.document.querySelectorAll("#yields .yv")].every((e) => /\b20\d\d/.test(e.innerText)), "a figure of the top bar has no year");
+    await until("the growth", () => p.app.data.cities.some((c) => c.grown > 0));
+    p.app.selectCity(p.app.data.cities.find((c) => c.name === "Kolkata").id);
+    await until("the growth on the card", () => /6\.1% from 2001 to 2011/.test(p.text("#city-panel .growth")));
+    p.$("#btn-explore").click();
+    const row = await until("the place in the menu", () => /: ./.test(p.text('#explore-pop [data-go="today"] small')) && p.$('#explore-pop [data-go="today"]'));
+    row.click();
+    p.$("#welcome").hidden = false; // as on a first visit
+    await until("the place on the welcome card", () => !slot().disabled && slot().querySelector("span").textContent.length > 20);
+    return p;
+  },
   async "India in the world: a table, every country on one measure, and the way in from the top bar"() {
     const p = await open("?lang=en", "#world=all");
     await until("the table", () => p.win.document.querySelectorAll(".iw-panel [data-measure]").length === 10);
