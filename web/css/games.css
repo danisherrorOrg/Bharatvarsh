@@ -1,0 +1,36 @@
+/* The games (js/ext/explore/games.js), in the panel of the quiz (explore.css .guide). */
+body.games-on :is(#lens-area, #minimap-wrap, .minimap-toggle) { display: none; }
+body.games-on .guide { width: 340px; max-height: calc(100vh - var(--topbar-h) - 24px); }
+.games .chip { min-height: 32px; }
+.gm-heads { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 6px; }
+.gm-heads > div { display: flex; flex-direction: column; align-items: center; padding: 6px; text-align: center; background: rgba(0,0,0,.28); border: 1px solid var(--c); border-top-width: 4px; border-radius: 5px; }
+.gm-heads :is(svg, .gm-back) { width: 100%; height: 62px; }
+.gm-heads b { font: normal 15px/1.2 var(--serif); }
+.gm-heads small { color: var(--ink-dim); }
+.gm-back { font: normal 44px/62px var(--serif); color: var(--c); background: repeating-linear-gradient(45deg, rgba(111,208,255,.14) 0 6px, transparent 6px 12px); border-radius: 3px; }
+.gm-rows { display: grid; gap: 3px; margin-bottom: 8px; }
+.gm-row { display: grid; grid-template-columns: 1fr 1.15fr 1fr; align-items: center; gap: 6px; min-height: 32px; padding: 3px 7px; font: 13px/1.25 var(--sans); color: var(--ink); text-align: center; background: rgba(0,0,0,.25); border: 1px solid rgba(201,164,92,.3); border-radius: 4px; }
+button.gm-row { cursor: pointer; border-color: rgba(201,164,92,.65); }
+button.gm-row:is(:hover, :focus-visible) { border-color: var(--gold-bright); background: rgba(201,164,92,.2); }
+.gm-row em { font-style: normal; font-size: 12px; color: var(--ink-dim); }
+.gm-row span { font-weight: 600; font-variant-numeric: tabular-nums; }
+.gm-row.on { border: 2px solid var(--gold-bright); background: rgba(201,164,92,.2); }
+.gm-row .win { color: #9be88f; }
+.gm-row .win::after { content: " ✓"; }
+.gm-ramp { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 12.5px; }
+.gm-ramp i { height: 12px; border: 1px solid rgba(0,0,0,.5); border-radius: 2px; }
+.gm-list { margin-bottom: 8px; }
+.gm-yes { color: #9be88f; } .gm-no { color: #ffb08a; }
+.gm-guess { display: block; margin: 4px 0; font: normal 30px/1.2 var(--serif); text-align: center; color: #ffcf4d; }
+.gm-slider { display: block; width: 100%; height: 34px; margin: 0; accent-color: #ffcf4d; cursor: pointer; }
+.gm-ends { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 12px; color: var(--ink-dim); }
+.gm-line { position: relative; height: 4px; margin: 14px 9px 16px; background: rgba(201,164,92,.5); border-radius: 2px; }
+.gm-line i { position: absolute; top: -7px; width: 18px; height: 18px; margin-left: -9px; background: var(--c); border: 2px solid #10141c; border-radius: 50%; }
+.gm-dot { display: inline-block; width: 11px; height: 11px; margin-right: 7px; background: var(--c); border-radius: 50%; }
+.gm-cities { display: flex; flex-wrap: wrap; gap: 5px; }
+@media (max-width: 700px) {
+  body.games-on .guide { width: auto; bottom: 10px; max-height: 52vh; }
+  .gm-heads :is(svg, .gm-back) { height: 34px; }
+  .gm-back { font-size: 26px; line-height: 34px; }
+  .games .chip { min-height: 38px; }
+}

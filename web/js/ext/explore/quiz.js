@@ -150,7 +150,7 @@ export function setup(app, { opened }) {
     el.innerHTML = `${head(pick("Quiz", "प्रश्नोत्तरी"))}<h2>${pick("How well do you know India?", "भारत को कितना जानते हैं?")}</h2>
       <button type="button" class="wl-step" data-kind="daily"><span><b>${pick("Today's ten", "आज के दस")}</b><small>${d ? pick("Again, as practice: the first try of the day counts", "फिर से, अभ्यास के लिए: दिन की पहली कोशिश गिनी जाती है") : pick("The same for everyone in India until midnight", "आधी रात तक भारत में सबके लिए वही सवाल")}</small></span>${
         d ? badge(d.done < N ? pick(`${d.score} right of ${d.done}`, `${d.done} में ${d.score} सही`) : `${pick("Today", "आज")} ${d.score}/${N}`) : ""}</button>
-      ${app.explore?.mystery.row() || ""}
+      ${app.explore?.mystery.row() || ""}${app.explore?.games.row() || ""}
       ${n ? `<button type="button" class="wl-step qz-again" data-kind="practice"><span><b>${pick(`Practise my mistakes (${int(n)})`, `मेरी ग़लतियों का अभ्यास (${int(n)})`)}</b><small>${pick("Two right answers in a row take a place off this list", "लगातार दो सही जवाब पर जगह इस सूची से हट जाती है")}</small></span></button>` : ""}
       ${GROUPS.map((g) => `<details class="qz-group" name="qz-group"><summary><b>${pick(...g.name)}</b><small>${pick(...g.text)}</small></summary>
         <div class="qz-kinds">${g.kinds.map(([id, name, text]) => `<button type="button" class="qz-kind" data-kind="${id}"><b>${esc(said(name))}</b>${b[id] != null ? badge(`${pick("Best", "सर्वश्रेष्ठ")} ${b[id]}/${N}`) : ""}<small>${esc(said(text))}</small></button>`).join("")}</div>${
@@ -372,6 +372,7 @@ export function setup(app, { opened }) {
     if ("close" in b.dataset) close();
     else if ("menu" in b.dataset) menu();
     else if ("mystery" in b.dataset) app.explore.mystery.open();
+    else if ("games" in b.dataset) app.explore.games.open();
     else if (b.dataset.kind) start(b.dataset.kind);
     else if (b.dataset.opt) choose(+b.dataset.opt);
     else if (b.dataset.missed) { el.querySelectorAll("[data-missed]").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); lookAt(missedNow[+b.dataset.missed]); }
