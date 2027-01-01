@@ -122,6 +122,8 @@ the same way.
   - **Two lenses side by side**, with a line to drag between them.
   - **Two measures in one map**: any two lenses of numbers, each in thirds of the districts, in nine colours (`#two=literacy,sex_ratio`). Press a
     colour to see only its districts. It works with the patterns for colour-blind readers.
+  - **Where would suit you?** Fifteen sliders, from cool summers to a big city nearby, each from "not at all" to "a lot". The map shows how well every
+    district matches and numbers the ten best, each with its figures and how many it has; a missing one is left out, never counted as zero (`#suit=summer3,literacy2`).
 - **Hindi.** The button हिन्दी (or `?lang=hi` in the address) turns the interface, the stories, the Almanac, the notes and
   sources, and the names of places, power plants, mines and factories to Hindi. The longer notes of some advisors and the
   publishers' licence texts are still in English.

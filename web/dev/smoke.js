@@ -248,6 +248,23 @@ const TESTS = {
     assert(p.app.state.lens?.id === "rainfall", "the lens of before is not back");
     return p;
   },
+  async "where would suit you: a slider moves the match and the ten, and Back closes it"() {
+    const p = await open("?lang=en", "#lens=rainfall"), first = () => p.text(".suit-top li button");
+    await p.app.explore.suit.open();
+    await until("the ten", () => p.win.document.querySelectorAll(".suit-top li button").length === 10 && /4 of 4 figures/.test(first()));
+    await until("the address", () => /suit=summer3/.test(p.win.location.hash));
+    const before = first(), sea = p.$('.suit input[data-id="sea"]'), steps = p.win.history.length;
+    sea.value = 3;
+    sea.dispatchEvent(new p.win.Event("input", { bubbles: true }));
+    await until("another ten", () => first() !== before && /sea3/.test(decodeURIComponent(p.win.location.hash)));
+    assert(p.$('.suit input[data-id="sea"]') === sea, "the slider was drawn anew under the finger");
+    assert(p.win.history.length === steps, "a slider made a history entry");
+    p.$(".suit [data-clear]").click();
+    assert(/Move a slider/.test(p.text(".suit-top")) && p.app.state.lens.values.every((v) => v == null), "nothing asked for still has a match");
+    p.win.history.back();
+    await until("the lens of before", () => !p.$(".suit") && p.app.state.lens?.id === "rainfall");
+    return p;
+  },
   async "the mystery district: a miss opens a clue, the answer its card, and the address does not tell"() {
     const p = await open("?lang=en", "#mystery=today"), names = p.app.w.raw.counties;
     await until("the game", () => p.$("#my-input"));
