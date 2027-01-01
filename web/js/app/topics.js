@@ -47,6 +47,7 @@ const TOPICS = [
   ["My state's ranks", "मेरे राज्य के स्थान", "Explore", "my state, state ranks, state ranking, rank of my state, best state, मेरा राज्य, राज्यों का क्रम, राज्य का स्थान", explore("mystate")],
   ["Find the animals", "जानवर खोजें", "Explore", "animals, animal, wildlife, जानवर, पशु, वन्यजीव", explore("animals")],
   ["Map to print", "छापने का नक्शा", "Explore", "print, outline map, blank map, worksheet, map to print, outline, छापना, प्रिंट", explore("print")],
+  ["My district poster", "मेरे ज़िले का पोस्टर", "Explore", "poster, my district, share, picture, image, whatsapp, instagram, status, qr code, पोस्टर, मेरा ज़िला, चित्र, तस्वीर, फ़ोटो", (app) => app.explore?.picture.open("poster")],
   ["Almanac", "ज्ञानकोश", "What every number means and where it comes from", "almanac, sources, data sources, help, about, licence, स्रोत, मदद", (app) => app.pedia?.open()],
   ["India", "भारत", "The whole country", "bharat, bharatvarsh, hindustan, whole india, भारत, हिंदुस्तान, इंडिया, भारतवर्ष", (app) => { app.clearSelection(); app.home(); }],
   ["Weather now", "अभी का मौसम", "Rain, temperature and air, live", "weather, weather today, forecast, aqi, air quality, pollution, मौसम, प्रदूषण, वायु प्रदूषण", (app) => {

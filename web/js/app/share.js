@@ -1,8 +1,10 @@
-// Share popover: copy a link to the current view, or download a 1600×900 PNG of it with a caption strip.
+// Share popover: copy a link to the current view, cite it, or make a picture of it (ext/picture: three shapes and a poster).
+// The wide picture, 1600×900 with a caption strip, is composed here.
 import { yearOf } from "../ext/advisors/core/provenance.js";
 import { NO_DATA_CSS } from "../world.js";
 import { drawIcon, hasIcon } from "../icons.js";
 import { icon } from "../ui/icon.js";
+import { drawn, lang, pick, placeName } from "../i18n/index.js";
 
 // The address printed on shared images. Set it to the published site (e.g. "example.com/bharatvarsh"); when left
 // empty, the page's own host and path are used, except on a local dev server, where SITE_FALLBACK is printed.
@@ -25,6 +27,7 @@ export function siteLabel() {
 export const IMG_W = 1600;
 export const IMG_H = 900;
 export const CAPTION_H = 118;
+export const NO_DATA = pick("No data", "आंकड़े नहीं");
 const SERIF = '"Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif';
 const SANS = '-apple-system, "Segoe UI", system-ui, sans-serif';
 const MAP_CREDIT = "map: ESA, geoBoundaries";
@@ -53,7 +56,7 @@ export function lensSays(lens) {
 
 /** The named colours of a category lens, in a box on the map's left edge above the caption. */
 function drawCategories(ctx, lens, bottom, pattern) {
-  const used = new Set(lens.values), list = [...lens.categories.map((c, k) => ({ ...c, k })).filter((c) => used.has(c.k)), { name: "No data", color: NO_DATA_CSS, k: -1 }];
+  const used = new Set(lens.values), list = [...lens.categories.map((c, k) => ({ ...c, k })).filter((c) => used.has(c.k)), { name: NO_DATA, color: NO_DATA_CSS, k: -1 }].map((c) => ({ ...c, name: drawn(c.name) }));
   const cols = list.length > 16 ? 2 : 1, rows = Math.ceil(list.length / cols), row = 25;
   ctx.font = `16px ${SANS}`;
   const colW = Math.max(...list.map((c) => ctx.measureText(c.name).width)) + 56, w = cols * colW + 14, h = rows * row + 20, x0 = 24, y0 = bottom - h - 22;
@@ -112,7 +115,8 @@ export async function copyText(text) {
 }
 
 function spaced(ctx, px) {
-  if ("letterSpacing" in ctx) ctx.letterSpacing = px + "px";
+  if ("letterSpacing" in ctx && lang() !== "hi") // it would pull the letters of a Hindi word apart
+    ctx.letterSpacing = px + "px";
 }
 
 /**
@@ -159,29 +163,17 @@ export function composeImage(info, { height = IMG_H } = {}) {
 
   // Emblem + title
   const ex = 64;
-  ctx.beginPath();
-  ctx.arc(ex, cy, 30, 0, Math.PI * 2);
-  ctx.fillStyle = "#120d06";
-  ctx.fill();
-  ctx.beginPath();
-  ctx.arc(ex, cy, 28, 0, Math.PI * 2);
-  ctx.fillStyle = "#c9a45c";
-  ctx.fill();
-  ctx.beginPath();
-  ctx.arc(ex, cy, 24.5, 0, Math.PI * 2);
-  ctx.fillStyle = "#2a4d8f";
-  ctx.fill();
-  star(ctx, ex, cy + 1, 14, 6, "#f8f0d8");
+  emblem(ctx, ex, cy, 30);
 
   ctx.textBaseline = "alphabetic";
   ctx.fillStyle = "#ecd08e";
   ctx.font = `bold 36px ${SERIF}`;
   spaced(ctx, 5);
-  ctx.fillText("BHARATVARSH", 112, cy + 2);
+  ctx.fillText(pick("BHARATVARSH", "भारतवर्ष"), 112, cy + 2);
   spaced(ctx, 0);
   ctx.fillStyle = "#b9ab88";
   ctx.font = `italic 17px ${SERIF}`;
-  ctx.fillText("A strategy-map atlas of the real India", 114, cy + 28);
+  ctx.fillText(pick("A strategy-map atlas of the real India", "असली भारत का एटलस, खेल के नक्शे जैसा"), 114, cy + 28);
 
   // Lens + legend ramp
   const mx = 640;
@@ -192,17 +184,17 @@ export function composeImage(info, { height = IMG_H } = {}) {
   ctx.fillStyle = "#ecd08e";
   ctx.font = `24px ${SERIF}`;
   spaced(ctx, 1.5);
-  ctx.fillText((lens ? lens.name : "Terrain").toUpperCase() + (lens ? " LENS" : ""), mx + 50, cy - 8);
+  ctx.fillText((lens ? drawn(lens.name) : pick("Terrain", "भू-भाग")).toUpperCase() + (lens ? pick(" LENS", "") : ""), mx + 50, cy - 8);
   spaced(ctx, 0);
   if (lens?.categories?.length) {
     drawCategories(ctx, lens, mapH, info.pattern);
     ctx.font = `15px ${SANS}`;
     ctx.fillStyle = "#b9ab88";
-    ctx.fillText(fit(ctx, lensSays(lens), 420), mx + 50, cy + 16);
+    ctx.fillText(fit(ctx, drawn(lensSays(lens)), 420), mx + 50, cy + 16);
   } else if (lens?.ramp?.length) {
     ctx.font = `15px ${SANS}`;
     ctx.fillStyle = "#d8cba8";
-    ctx.fillText(fit(ctx, lensSays(lens), 420), mx + 50, cy + 11);
+    ctx.fillText(fit(ctx, drawn(lensSays(lens)), 420), mx + 50, cy + 11);
     const rx = mx + 50, ry = cy + 19, rw = 270, rh = 11;
     const rg = ctx.createLinearGradient(rx, 0, rx + rw, 0);
     lens.ramp.forEach((c, i) => rg.addColorStop(i / (lens.ramp.length - 1), c));
@@ -222,11 +214,11 @@ export function composeImage(info, { height = IMG_H } = {}) {
     ctx.fillStyle = NO_DATA_CSS;
     ctx.fillRect(rx + rw + 18, ry - 1, 15, 13);
     ctx.fillStyle = "#d8cba8";
-    ctx.fillText("No data", rx + rw + 40, ry + 11);
+    ctx.fillText(NO_DATA, rx + rw + 40, ry + 11);
   } else {
     ctx.font = `15px ${SANS}`;
     ctx.fillStyle = "#b9ab88";
-    ctx.fillText("Land cover, relief, rivers and resources", mx + 50, cy + 16);
+    ctx.fillText(pick("Land cover, relief, rivers and resources", "ज़मीन, ऊंचाई, नदियां और संसाधन"), mx + 50, cy + 16);
   }
 
   // Selection, credits, site
@@ -237,15 +229,15 @@ export function composeImage(info, { height = IMG_H } = {}) {
     ctx.font = `13px ${SANS}`;
     ctx.fillStyle = "#b9ab88";
     spaced(ctx, 2);
-    ctx.fillText((sel.sub || (sel.kind === "state" ? "State" : "City")).toUpperCase(), rx, cy - 30);
+    ctx.fillText(drawn(sel.sub || (sel.kind === "state" ? "State" : "City")).toUpperCase(), rx, cy - 30);
     spaced(ctx, 0);
     ctx.font = `bold 24px ${SERIF}`;
     ctx.fillStyle = "#f3e6c4";
-    ctx.fillText(fit(ctx, sel.name, 460), rx, cy - 6);
+    ctx.fillText(fit(ctx, placeName(sel.name), 460), rx, cy - 6);
   }
   ctx.font = `13px ${SANS}`;
   ctx.fillStyle = "#b9ab88";
-  ctx.fillText(fit(ctx, creditFor(lens), 525), rx, cy + 20);
+  ctx.fillText(fit(ctx, drawn(creditFor(lens)), 525), rx, cy + 20);
   ctx.font = `bold 17px ${SERIF}`;
   ctx.fillStyle = "#c9a45c";
   spaced(ctx, 1);
@@ -267,6 +259,17 @@ function fit(ctx, text, maxW) {
   return t + "…";
 }
 
+/** The site's sign: a star on blue in a gold ring, r px to its edge. */
+export function emblem(ctx, x, y, r) {
+  for (const [part, color] of [[1, "#120d06"], [28 / 30, "#c9a45c"], [24.5 / 30, "#2a4d8f"]]) {
+    ctx.beginPath();
+    ctx.arc(x, y, r * part, 0, Math.PI * 2);
+    ctx.fillStyle = color;
+    ctx.fill();
+  }
+  star(ctx, x, y + r / 30, r * (14 / 30), r * 0.2, "#f8f0d8");
+}
+
 function star(ctx, x, y, R, r, color) {
   ctx.beginPath();
   for (let i = 0; i < 10; i++) {
@@ -280,12 +283,12 @@ function star(ctx, x, y, R, r, color) {
 }
 
 // The phone's own share menu takes a picture (Web Share API, level 2): https://developer.mozilla.org/docs/Web/API/Navigator/canShare
-const canSend = () => {
+export const canSend = () => {
   try { return !!navigator.canShare?.({ files: [new File([""], "map.png", { type: "image/png" })] }); } catch { return false; }
 };
 
 /**
- * opts: {button, getInfo() → composeImage info, fileName() → string, shareText() → string, onCite(), onToast(msg)}
+ * opts: {button, fileName() → string, shareText() → string, onPicture(), onCite(), onToast(msg)}
  */
 export function initShare(opts) {
   const btn = opts.button;
@@ -296,9 +299,8 @@ export function initShare(opts) {
   pop.innerHTML = `
     <div class="sp-title">Share this view</div>
     <button class="sp-item" data-act="copy">${icon("share", "🔗", { size: 16 })}<span>Copy link</span></button>
-    ${canSend() ? `<button class="sp-item" data-act="send">${icon("share", "🔗", { size: 16 })}<span>Send a picture</span></button>` : ""}
     <button class="sp-item" data-act="cite">${icon("pedia", "❝", { size: 16 })}<span>Cite this view</span></button>
-    <button class="sp-item" data-act="image">${icon("terrain", "🖼️", { size: 16 })}<span>Download image <span class="muted">1600×900 PNG</span></span></button>
+    <button class="sp-item" data-act="image">${icon("terrain", "🖼️", { size: 16 })}<span>${pick("Make a picture", "चित्र बनाएं")} <span class="muted">${pick("wide, square or tall", "चौड़ा, चौकोर या लंबा")}</span></span></button>
     <div class="sp-status" role="status" aria-live="polite"></div>
     <input class="sp-url" type="text" readonly hidden aria-label="Link to this view">`;
   const status = pop.querySelector(".sp-status");
@@ -351,32 +353,17 @@ export function initShare(opts) {
       opts.beforeCopy?.();
       opts.onCite?.();
       close();
-    } else if (b.dataset.act === "image" || b.dataset.act === "send") {
-      status.textContent = "Drawing the map…";
-      await new Promise((r) => setTimeout(r, 30)); // let the status paint
-      try {
-        const cv = composeImage(opts.getInfo());
-        const blob = await new Promise((r) => cv.toBlob(r, "image/png"));
-        if (!blob) throw new Error("toBlob failed");
-        const name = opts.fileName();
-        if (b.dataset.act === "send") {
-          await navigator.share({ files: [new File([blob], name, { type: "image/png" })], title: "Bharatvarsh", text: opts.shareText?.() || "", url: location.href });
-          status.textContent = "";
-          return close();
-        }
-        saveFile(blob, name);
-        status.textContent = `Saved ${name}`;
-      } catch (err) {
-        if (err.name === "AbortError") { status.textContent = ""; return; } // the reader closed the phone's share menu
-        console.warn(err);
-        status.textContent = "Could not create the image in this browser.";
-      }
+    } else if (b.dataset.act === "image") {
+      close();
+      opts.onPicture?.();
     }
   });
 
   return {
     open,
     close,
+    fileName: opts.fileName,
+    shareText: opts.shareText,
     get isOpen() { return !pop.hidden; },
   };
 }
