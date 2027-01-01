@@ -11,6 +11,7 @@ import { meter, bar } from "./charts.js";
 import { rankCount, resourceValue, LAND } from "./model.js";
 import { citizensHtml, mountCitizens } from "./citizens.js";
 import { badgeHtml, cityDistricts, districtsHtml } from "./districts.js";
+import { cityTitle } from "../../app/placeTitles.js";
 
 const TABS = [
   ["citizens", "Citizens", "pop"],
@@ -392,7 +393,8 @@ export function render(el, m, h) {
   Promise.resolve(h.loadData?.("districts")).then((dd) => {
     if (!dHost.isConnected) return;
     dHost.innerHTML = districtsHtml(m, dd ?? null);
-    typeSlot.innerHTML = badgeHtml(m, dd ?? null);
+    const known = cityTitle(m.city); // what it is known for, before the badge from its workers
+    typeSlot.innerHTML = (known ? `<span class="cv-type" data-en title="${esc(known.url)}">${esc(known.text)}</span> ` : "") + badgeHtml(m, dd ?? null);
     h.onDistricts?.(dd ? cityDistricts(dd, m.city.id) : []);
   }, () => { if (dHost.isConnected) dHost.innerHTML = districtsHtml(m, null); });
 

@@ -8,7 +8,10 @@ import { createScatter } from "../core/scatter.js";
 import { section, segmented, selectBox, sourcesHtml, frameBtn } from "../core/view.js";
 import { rowsHighlight, extendData } from "../core/data.js";
 import { approxOf, otherYear, yearOf, toCsv } from "../core/provenance.js";
+import { relation, relationText } from "../core/relation.js";
+import { firstOf, questionsFor, questionText } from "../core/questions.js";
 import { saveFile } from "../../../app/share.js";
+import { drawn, lang, pick, placeName } from "../../../i18n/index.js";
 
 const DEFAULT_COLS = {
   states: ["population", "growth", "gdp", "pc_nsdp", "literacy"],
@@ -119,6 +122,39 @@ export async function mount(ctx) {
   summary.className = "cn-note cn-summary";
   top.appendChild(summary);
 
+  // --- ready-made questions (core/questions.js) -----------------------------------------------------------------
+  const askBox = document.createElement("div");
+  askBox.className = "cn-ask";
+  askBox.dataset.en = "";
+  askBox.lang = lang();
+  lvRow.before(askBox);
+  const asks = questionsFor(avail, (l, k) => !!data.levels[l].field(k));
+  askBox.innerHTML = `<p class="cn-note">${pick("Press a question, or ask your own below.", "कोई सवाल दबाएं, या नीचे अपना सवाल बनाएं।")}</p><div class="cn-asks">${asks.map((q) => `<button type="button" class="cn-mini" data-ask="${q.id}" aria-pressed="false">${esc(questionText(q))}</button>`).join("")}</div><div class="cn-answer" role="status"></div>`;
+  let asked = null;
+  askBox.addEventListener("click", (e) => {
+    const q = asks.find((x) => x.id === e.target.closest("[data-ask]")?.dataset.ask);
+    if (!q) return;
+    Object.assign(st, { level: q.level, sel: null, query: "", sort: q.top ? { key: q.top[0], dir: q.top[1] } : null, filters: (q.filters || []).map(([key, op, value]) => ({ key, op, value })) });
+    if (q.cols || q.x) st.cols = { ...st.cols, [q.level]: q.cols || [...new Set([q.level === "states" ? null : q.level === "cities" ? "states" : "state", q.x, q.y, "population"].filter(Boolean))] };
+    if (q.x) st.xy = { ...st.xy, [q.level]: { x: q.x, y: q.y, s: q.s, c: q.c } };
+    levelBox.set(q.level);
+    asked = null;
+    rebuild();
+    asked = q;
+    answer();
+  });
+  // The answer stands under the questions until the chart or the table asks something else.
+  function answer(words = null) {
+    const box = askBox.querySelector(".cn-answer");
+    askBox.querySelectorAll("[data-ask]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.ask === asked?.id)));
+    if (!asked) return box.replaceChildren();
+    if (asked.top) {
+      const f = L().field(asked.top[0]);
+      box.innerHTML = `<p><b>${esc(drawn(f.label))}:</b> ${firstOf(filtered(), asked.top).map((r) => `${esc(placeName(r.name))} (${esc(fmtF(f, r.value))})`).join(", ")}.</p><p class="cn-note">${pick("The table below has all of them in this order.", "नीचे की तालिका में सभी इसी क्रम में हैं।")}</p>`;
+    } else box.innerHTML = relationHtml(words || related());
+  }
+  const relationHtml = (w) => `<p><b>${esc(w.head)}</b> ${esc(w.text)}</p>${w.note ? `<p class="cn-note">${esc(w.note)}</p>` : ""}`;
+
   // --- table ----------------------------------------------------------------------------------------------------
   const tBody = section(el, { title: "Table" });
   const selRow = document.createElement("div");
@@ -146,6 +182,11 @@ export async function mount(ctx) {
   cBody.appendChild(axes);
   const scatterHost = document.createElement("div");
   cBody.appendChild(scatterHost);
+  const linkEl = document.createElement("div"); // how strong the link between the axes is, in words
+  linkEl.className = "cn-rel";
+  linkEl.dataset.en = "";
+  linkEl.lang = lang();
+  cBody.appendChild(linkEl);
   const legendEl = document.createElement("div");
   cBody.appendChild(legendEl);
   const lensRow = document.createElement("div");
@@ -389,7 +430,16 @@ export async function mount(ctx) {
     return !!e && all.every((v) => v > 0) && e[1] / e[0] > 60;
   };
 
+  function related() {
+    const { x, y } = st.xy[st.level], lv = L();
+    return relationText(relation(filtered().map((r) => [val(r, x), val(r, y)])), drawn(lv.field(x).label), drawn(lv.field(y).label), st.level === "states" ? "states and territories" : st.level, x === y);
+  }
+
   function drawScatter() {
+    asked = null;
+    const words = related();
+    linkEl.innerHTML = relationHtml(words);
+    answer();
     const lv = L();
     const xy = st.xy[st.level];
     const rows = filtered();

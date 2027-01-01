@@ -17,6 +17,7 @@ import { openCityPanel, closeCityPanel } from "./ui/cityPanel.js";
 import { openStatePanel, openDistrictPanel } from "./ui/statePanel.js";
 import { lensInDistrict, peersOf } from "./ui/facts.js";
 import { standoutSections } from "./app/standout.js";
+import { setupHonours } from "./app/honours.js";
 import { inDistrict, mapsUrl, middleOf } from "./app/around.js";
 import { DISTRICT_LENS } from "./ext/advisors/core/provenance.js";
 import { installSheetSwipe, refocus } from "./ui/infoPanel.js";
@@ -200,7 +201,8 @@ async function main() {
   const pedia = initPedia({ world, nation, lenses: lensFile, sources: sources || [], w, resources, states, waters: () => app.waters, mountains: () => app.mountains,
     nature: () => app.nature, heritage: () => app.heritage,
     // The lists of the layers' things need the layers' files, which load only when wanted.
-    ensure: (names) => Promise.all(names.map((n) => app.ensure?.(n))) });
+    counties: () => app.data.counties, onLens: (id) => app.setLens(id),
+    ensure: (names) => Promise.all(names.map((n) => (n === "counties" ? app.loadCounties() : app.ensure?.(n)))) });
   const help = initHelp();
 
   // --- static layer cache ----------------------------------------------------------------------------------------
@@ -650,6 +652,7 @@ async function main() {
     onPick: (lens) => setLens(lens),
     onBand: (band) => setBand(band),
     onPatterns: () => requestDraw(),
+    onLegend: (el, lens) => app.onLegend?.(el, lens), // ext/explore/lensTable.js
   });
 
   let minimapQueued = false;
@@ -732,6 +735,7 @@ async function main() {
     onPoster: () => extensionsIn.then(() => app.explore?.picture.open("poster")),
     onCite: () => citeView(),
     near: nearPlaces,
+    honours: (kind, what) => app.honours?.(kind, what) || "",
     onPlaceEntry: (e) => pickPlace(app, e),
     // The lists of ui/placesHere.js: the search entries, the regions, and a state's rivers.
     entries: () => allPlaces(),
@@ -814,7 +818,7 @@ async function main() {
       const kd = state.selectedDistrict, name = w.raw.counties[kd].name, lens = state.lens;
       const mine = new Set(districtCells(kd, d)); // of the small districts, those on this district's own hexes
       const at = Number.isInteger(d.cell) ? d.cell : districtCells(kd, d)[0]; // a hex near its middle
-      app.panels.district(d, { ...ctx, smallDistricts: ctx.smallDistricts.filter((s) => mine.has(districtRow(s.k)?.cell)), stateIdx: idx, standout: standoutSections(app, kd), lens, lensValue: lensOfDistrict(kd, d),
+      app.panels.district(d, { ...ctx, smallDistricts: ctx.smallDistricts.filter((s) => mine.has(districtRow(s.k)?.cell)), stateIdx: idx, k: kd, standout: standoutSections(app, kd), lens, lensValue: lensOfDistrict(kd, d),
         lens2: state.lens2, lensValue2: state.lens2 ? lensOfDistrict(kd, d, state.lens2) : null,
         rainYear: lensInDistrict(lensById.get("rainfall"), d, districtCells(kd, d), null)?.value ?? null,
         rivers: () => loadData("waters").then((f) => riverEntries(riversIn(f, w.grid, districtCells(kd, d)))),
@@ -1817,6 +1821,8 @@ async function main() {
     setClean,
     flyTo(x, y, scale = cam.scale, ms = 750) { flyToVisible(x, y, scale, ms); },
     fitBounds,
+    districtCells: (k) => districtCells(k, districtRow(k)),
+    redrawLegend: () => dock.redrawLegend(),
     home() { const h = homeView(); cam.flyTo(h.x, h.y, h.s, 750); userMoved = false; requestDraw(); },
     visibleArea: () => visibleArea(),
     isMobile,
@@ -1890,7 +1896,7 @@ async function main() {
   setLens(null);
   dock.render(null, null);
   const plainVisit = location.hash.length < 2; // a shared link opens on its own view, without the welcome
-  url.mapFirst(["advisor", "compare", "ranks", "world", "story", "view3d", "citymap", "size", "drift"]);
+  url.mapFirst(["advisor", "compare", "ranks", "world", "story", "view3d", "citymap", "size", "drift", "table", "running"]);
   url.applyCurrent(true); // after the home fit, so "at" zoom is relative to it
   document.getElementById("loading").remove();
   // Small optional map-layer files load once the first frame is on screen (extensions can await app.loadData).
@@ -1913,6 +1919,7 @@ async function main() {
       loadData("waters").then((d) => d && addNames(Object.entries(n.rivers)));
     });
   }
+  setupHonours(app);
   const extensions = installExtensions(app);
   extensions.then(extensionsDone, extensionsDone);
   let reopen = null;
