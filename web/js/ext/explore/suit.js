@@ -176,7 +176,8 @@ export function setup(app, { opened }) {
   });
   app.hash.register("suit", {
     oneEntry: true, // the sliders make no history of their own: Back closes the panel
-    get: () => wants && formatWants(wants),
+    // While the figures load the lens of before is still on: the address stays as it is, or it would name both and take two entries.
+    get: () => (lens ? formatWants(wants) : wants && app.hash.value("suit")),
     set: (v) => {
       if (!v) return close();
       const next = parseWants(v);
