@@ -1559,6 +1559,19 @@ Asked for 2027-01-01, https://github.com/danisherrorOrg/Bharatvarsh/issues/35 (`
 
 ---
 
+## Issue 37: Battle cards and guessing games
+
+Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/37. In Explore, in the quiz's menu and in the search box; address `#game=menu, cards, topic, number, trip`.
+The menu and the panel are in `explore/games.js`, each game in a file of its own, the rules in `gamesModel.js`.
+
+- [x] Battle cards: ten cards each of states, the 60 biggest cities or districts, six measures; the computer sees only its own card. A place without all six has no card.
+- [x] Guess the topic: eight maps without a legend, four answers each; two maps that look alike never stand side by side. Religion, caste and tribe are left out.
+- [x] Guess the number: eight figures of states, cities and peaks on a slider, 100 points each.
+- [x] Shortest round trip: eight cities, straight lines over the round earth, compared with the best of all 2,520 orders.
+- [ ] A Hindi reader's check of the new texts.
+
+---
+
 ## Issue 33: My India, the places you have been
 
 - [x] "I have been here" on the card of every place, city, district and state, and in the City View (`web/js/ext/myIndia`).
