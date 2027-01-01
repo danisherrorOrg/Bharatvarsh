@@ -1298,7 +1298,7 @@ def check_survey6(r: Report, doc, ctx: dict | None, source_ids: set | None, coun
 
 
 def check_more_lenses(r: Report, doc, ctx: dict | None, source_ids: set | None, counties, name: str = "more_lenses.json",
-                      extra: tuple = (), most: float = 20, terms: tuple = ("provisional", "Copyright-Policy")) -> None:
+                      extra: tuple = (), most: float = 100, terms: tuple = ("provisional", "Copyright-Policy")) -> None:
     """more_lenses.json and newer.json: the lenses written out for every hex are checked like those of lenses.json; then the districts' figures.
     extra: the columns that no lens shows; most: the largest figure that is not a share; terms: what the terms must say."""
     if not need_keys(r, name, doc, ["vintage", "terms", "groups", "columns", "fields", "rows", "lenses"]):
@@ -1328,9 +1328,9 @@ def check_more_lenses(r: Report, doc, ctx: dict | None, source_ids: set | None, 
     if doc["columns"] != [lens["id"] for lens in doc["lenses"] if "land" in lens] + list(extra) or [f.get("key") for f in doc["fields"]] != doc["columns"]:
         r.fail(f"{name}: columns and fields must be the ids of the lenses with land, in their order, then {list(extra)}")
     else:
-        shares = [f["format"] == "pct" for f in doc["fields"]]
-        if any(len(row) != len(shares) or any(v is not None and not (is_num(v) and 0 <= v <= (1 if s else most)) for v, s in zip(row, shares)) for row in doc["rows"]):
-            r.fail(f"{name} rows: shares must be 0..1, other figures up to {most}, or null")
+        limits = [1 if f["format"] == "pct" else {"household_size": 20}.get(f["key"], most) for f in doc["fields"]]
+        if any(len(row) != len(limits) or any(v is not None and not (is_num(v) and 0 <= v <= m) for v, m in zip(row, limits)) for row in doc["rows"]):
+            r.fail(f"{name} rows: shares must be 0..1, people per home up to 20, other figures up to {most}, or null")
     if isinstance(counties, dict) and len(doc["rows"]) != len(counties.get("rows") or []):
         r.fail(f"{name}: needs one row for each counties.json row")
     if not all(t in doc["terms"] for t in terms):

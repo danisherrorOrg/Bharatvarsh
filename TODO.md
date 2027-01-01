@@ -1666,7 +1666,7 @@ Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/17. Every figu
 
 ## Issue 25: More lenses
 
-Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/25. 17 lenses, in a file of their own (`pipeline/build/more_lenses.py`, `web/data/more_lenses.json`,
+Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/25. 18 lenses, in a file of their own (`pipeline/build/more_lenses.py`, `web/data/more_lenses.json`,
 `web/js/moreLenses.js`). How the tables were read and checked: `data/manual/README.md`, `state_lenses`.
 
 - [x] Women with 10 or more years of school, full vaccination and health insurance (NFHS-6, 2023–24), anaemia in women (NFHS-5: the new sheets print none).
@@ -1676,8 +1676,8 @@ Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/25. 17 lenses,
 - [x] People under 15 and over 60, by district (NFHS-6).
 - [x] Women in paid work, by state (NFHS-6).
 - [x] Unemployment and the labour force survey's own rate of women at work (PLFS 2025): done with issue 17, in `web/data/newer.json`.
-- [ ] Night lights: a yearly satellite picture whose licence allows reuse (figshare.com holds candidates; to be checked).
-- [ ] Landslides: NASA's Global Landslide Catalog, on data.nasa.gov.
+- [x] Night lights (2024), by district: VIIRS pictures in the public domain, averaged by a project on GitHub. They follow how densely people live (rank correlation 0.81 over 556 districts).
+- [ ] Landslides: NASA's catalog is no longer on data.nasa.gov; its map server maps.nccs.nasa.gov has it. It holds what the news reported. ISRO's Landslide Atlas of India (https://www.isro.gov.in/ISRO_EN/Landslide_Atlas_India.html) is the other choice. Terms of both to be read.
 - [ ] Graduates, and the population pyramid: Census tables C-08 and C-13/C-14, on censusindia.gov.in, which drops connections from the cloud.
 - [ ] Tourism: visits by state, Ministry of Tourism.
 
