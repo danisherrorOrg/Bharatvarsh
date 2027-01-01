@@ -115,6 +115,8 @@ the same way.
   - **Mystery district of the day**: one hidden district, the same for everyone until midnight in India, and six guesses. Each miss shows the distance,
     the direction and a clue; the result can be shared as coloured squares (`#mystery=today`).
   - **Compare two places**: any two states, districts or cities, side by side.
+  - **Cyclones year by year**: the 148 cyclones of both seas since 1990 move over the map, at three speeds. Pull the slider to a year, or follow a
+    well-known one such as Phailin or Amphan (`#cyclones=2020`).
   - **Two lenses side by side**, with a line to drag between them.
   - **Two measures in one map**: any two lenses of numbers, each in thirds of the districts, in nine colours (`#two=literacy,sex_ratio`). Press a
     colour to see only its districts. It works with the patterns for colour-blind readers.
@@ -340,7 +342,7 @@ files, URLs, checksums and caveats.
 | Multidimensional Poverty Index 2023 | NITI Aayog | Poverty lens |
 | Local Government Directory (LGD) district codes | Ministry of Panchayati Raj, copy by India Data Portal | District codes in the CSV files |
 | District Flood Severity Index (1967–2023) | IIT Delhi, from IMD records | Flood lens |
-| IBTrACS v04r01, North Indian Ocean | NOAA NCEI, from IMD best tracks | Cyclone lens |
+| IBTrACS v04r01, North Indian Ocean | NOAA NCEI, from IMD best tracks | Cyclone lens, cyclones year by year |
 | Earthquake catalogue (ComCat), M5+ | U.S. Geological Survey | Earthquake lens |
 | Crop area, production and yield (APY), 2017-18 to 2022-23 | Directorate of Economics & Statistics, MoA&FW, via India Data Portal (ODC-By 1.0) | Crop lenses, biggest crops of each district |
 | CRU CL 2.0, 1961–1990 climate means | Climatic Research Unit, University of East Anglia (ODbL) | Rainfall, monsoon and temperature lenses |
