@@ -130,6 +130,8 @@ the same way.
     2016, with a clock, three speeds and the way of each train (`#trains=08:30`, `#trains=12301`).
   - **Cyclones year by year**: the 148 cyclones of both seas since 1990 move over the map, at three speeds. Pull the slider to a year, or follow a
     well-known one such as Phailin or Amphan (`#cyclones=2020`).
+  - **Hear the languages**: press a place to hear hello, water and the name of its state in the language most people there speak, each written in its own
+    script, or play one word in every language in turn. Volunteers of Lingua Libre recorded them; where a language has no free recording, the page says so (`#hear=telugu`).
   - **Cricket grounds** (Map menu, off at first): 30 grounds in use for international matches, with the year of the first and the seats.
   - **India through the ages**: sixteen eras from the Indus cities to the Republic, each with its realms, capitals and the sites of its time. The old
     borders are drawn by hand from written descriptions and are approximate (`#era=mauryas`).
@@ -334,7 +336,7 @@ since the published data was built.
 
 ## Data sources
 
-All are public and none needs an API key: 72 sources in all. The Almanac (open it from the top bar) lists the exact
+All are public and none needs an API key: 73 sources in all. The Almanac (open it from the top bar) lists the exact
 files, URLs, checksums and caveats.
 
 | Source | Publisher | Used for |
@@ -372,6 +374,7 @@ files, URLs, checksums and caveats.
 | Multidimensional Poverty Index 2023 | NITI Aayog | Poverty lens |
 | Local Government Directory (LGD) district codes | Ministry of Panchayati Raj, copy by India Data Portal | District codes in the CSV files |
 | District Flood Severity Index (1967–2023) | IIT Delhi, from IMD records | Flood lens |
+| Lingua Libre recordings, on Wikimedia Commons | The speakers, each named on the page | Hear the languages |
 | Indian Railways timetable of 2016: stations, trains, schedules | DataMeet (CC0) | Trains through a day |
 | IBTrACS v04r01, North Indian Ocean | NOAA NCEI, from IMD best tracks | Cyclone lens, cyclones year by year |
 | Earthquake catalogue (ComCat), M5+ | U.S. Geological Survey | Earthquake lens |
@@ -410,8 +413,8 @@ temperature (with feels-like, humidity, rain and wind) and air quality (India's 
 browser fetches them, and the rain forecast of the next 7 days on the card of a city or district, from [Open-Meteo](https://open-meteo.com/) while the map is open. Open-Meteo needs no key and allows
 browser requests from any site.
 
-- **Privacy.** Open-Meteo is the only outside service the site contacts, and only for this. It sees the visitor's IP
-  address. It does not run until a city is hovered or opened, a district's card is opened, or a live lens is turned on.
+- **Privacy.** Open-Meteo is used only for this, and sees the visitor's IP address. The only other outside service is
+  Wikimedia Commons, when a visitor plays a sound of Hear the languages. It does not run until a city is hovered or opened, a district's card is opened, or a live lens is turned on.
 - **Model values, not stations.** The weather comes from forecast models, and the air from CAMS (Copernicus) model values
   about 45 km apart. The AQI is worked out in the browser with CPCB's method and breakpoints
   ([CPCB 2019 report, p. 83](https://static.pib.gov.in/WriteReadData/userfiles/NAAQS.pdf)). The station feeds, OpenAQ and

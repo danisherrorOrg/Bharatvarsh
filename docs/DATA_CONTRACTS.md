@@ -1093,6 +1093,23 @@ Outlines of India, its states and 173 countries, to lay one over another (`pipel
 * India and the states come from outlines.json, the countries from Natural Earth's India-view file. Countries under 2,000 km² are left out (but for
   Singapore, Hong Kong and Bahrain). `check` fails if India's outline misses a boundary point, if a country holds one, or if a shape's drawn area is off by 3%.
 
+### voices.json (when "Hear the languages" is opened)
+
+Words spoken in the languages of India (`pipeline/build/language_voices.py`); read by `web/js/ext/languages/model.js`.
+
+```jsonc
+{"version": 1, "vintage": "…", "sources": ["language_voices"],
+ "words": [{"id": "hello", "en": "Hello", "hi": "नमस्ते", "shared": 1}, …],   // in the order shown; shared: offered for "One word, all over India"
+ "licences": {"CC BY-SA 4.0": "https://…", "CC0": "https://…"},
+ "languages": [{"id": "telugu", "en": "Telugu", "hi": "तेलुगु", "own": "తెలుగు",   // id: as `language` in counties.json
+   "words": {"hello": {"text": "నమస్కారం", "latin": "namaskāram", "sound": "https://upload.wikimedia.org/…/….wav.mp3", "voice": "V Bhavya", "licence": "CC0", "page": "https://commons…"}},
+   "states": {"TS": {…}}}]}   // the names of states, by abbr
+```
+
+* A word or a language without a free recording is left out; the page says so. `check` fails if an address, a speaker or a licence is missing.
+* `sound` is the MP3 that Wikimedia Commons makes of the recording. The browser plays it from there, so the Content-Security-Policy
+  (`pipeline/site_headers.py`) allows that one host.
+
 ### city_growth.json (soon after the start)
 
 `pipeline/build/city_growth.py` from the `city_growth` source; read by `web/js/ext/growth/`. `{"version": 1, "vintage": "…", "sources": ["city_growth"], "years": [2001, 2011],
@@ -1462,6 +1479,8 @@ hash), e.g. an advisor's "show roads and rail" button; false if no toggle has th
 * `mine=1`: the page "My India" (`ext/myIndia`). The marks are never in the address or in a file, only in the browser (`localStorage`
   `bharatvarsh.been`: `{v: 1, been: [{k, n, s, x, y, w}]}`, see `ext/myIndia/model.js`).
 * `world=all`, or the key of a measure (`world=gdp`): "India in the world" (`ext/explore/indiaWorld.js`), the table or every country in order.
+* `hear=telugu`, `hear=telugu.TS` (with a state) or `hear=all`: "Hear the languages" (`ext/languages`), by the ids of voices.json.
+
 * `drift=66`: "From Gondwana to the Himalaya" (`ext/gondwana`), at an age in million years (0 to 300). It may stand over a lesson of Study.
 * `size=RJ-DEU`: "True size" (`ext/trueSize`), the place that is moved and the one it lies on, by their ids in true_size.json.
 * When the hash is written: during a fly-to the link names the **destination** right away (within one 350 ms debounce
