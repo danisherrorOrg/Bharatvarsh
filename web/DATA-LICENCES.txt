@@ -254,6 +254,8 @@ None of these publishers endorses Bharatvarsh.
                        https://github.com/tilezen/joerd/blob/master/docs/attribution.md).
    [relief_tiles]      The ground of "India in 3D" (data/relief.json): the same Terrain Tiles, at a coarser zoom, with the
                        same credits.
+   [train_timetable]   Indian Railways data (stations, trains, schedules), August 2016, gathered by Sanjay Bhangar and Sajjad Anwar for
+                       DataMeet: CC0 1.0. https://github.com/datameet/railways
    [ibtracs_ni]        IBTrACS v04r01, NOAA NCEI (Knapp et al. 2010; Gahtan et al. 2024).
    [usgs_earthquakes]  ANSS Comprehensive Earthquake Catalog, U.S. Geological Survey.
    [aai_airports]      Airport positions: OurAirports, https://ourairports.com/data/
