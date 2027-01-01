@@ -66,3 +66,9 @@ body.ms-on .welcome { display: none; }
   .ms-head .btn, .ms-row, .ms-sorts .chip { min-height: 40px; }
   body.ms-on #legend { display: none; }
 }
+
+/* India in the world (js/ext/explore/indiaWorld.js): the same look, with rows that cannot be pressed. */
+.iw-panel .ms-val small { display: block; }
+.iw-panel a { color: var(--gold-bright); }
+.iw-panel .iw-row { cursor: default; }
+.iw-panel .iw-row:not(.on):hover { background: none; border-color: transparent; }

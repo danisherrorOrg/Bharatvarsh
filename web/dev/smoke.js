@@ -139,6 +139,19 @@ const TESTS = {
     p.win.localStorage.removeItem("bharatvarsh.mystate");
     return p;
   },
+  async "India in the world: a table, every country on one measure, and the way in from the top bar"() {
+    const p = await open("?lang=en", "#world=all");
+    await until("the table", () => p.win.document.querySelectorAll(".iw-panel [data-measure]").length === 10);
+    p.$('.iw-panel [data-measure="life"]').click();
+    const row = await until("India in the list", () => p.$(".iw-row.on")), box = p.$(".iw-panel .ms-body").getBoundingClientRect(), r = row.getBoundingClientRect();
+    assert(/India/.test(row.innerText) && r.top >= box.top && r.bottom <= box.bottom, "India is not in sight");
+    await until("the address", () => /world=life/.test(p.win.location.hash));
+    p.$(".iw-panel [data-close]").click();
+    p.$('[data-report="gold"]').click();
+    p.$("#yield-report [data-world]").click();
+    await until("the GDP of every country", () => /United States[\s\S]*China/.test(p.$(".iw-panel .ms-list")?.innerText));
+    return p;
+  },
   async "the map paints itself again after its pixels are lost"() {
     const p = await open("", "#at=1500,1500,2");
     const small = p.app.minimap.canvas, colours = () => {

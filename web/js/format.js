@@ -73,12 +73,14 @@ export function setUsdShown(on) {
   try { globalThis.localStorage?.setItem(USD_KEY, usdOn ? "1" : "0"); } catch { /* lasts for this page only */ }
 }
 const DOLLAR = [
-  [1e12, "trillion", () => 2],
-  [1e9, "billion", (a) => (a >= 1e11 ? 0 : 1)],
-  [1e6, "million", (a) => (a >= 1e8 ? 0 : 1)],
+  [1e12, pick("trillion", "ट्रिलियन"), () => 2],
+  [1e9, pick("billion", "बिलियन"), (a) => (a >= 1e11 ? 0 : 1)],
+  [1e6, pick("million", "मिलियन"), (a) => (a >= 1e8 ? 0 : 1)],
 ];
 /** A rupee amount in US dollars, short: US$3.7 trillion, US$2,004. */
 export const usd = (inr) => scaled(inr == null ? null : inr / USD_RATE.inr, DOLLAR, "US$");
+/** An amount that is in US dollars already (the World Bank's figures). */
+export const dollars = (v) => scaled(v, DOLLAR, "US$");
 const withUsd = (text, n) => (usdOn && Number.isFinite(n) ? `${text} (${usd(n)})` : text);
 
 // Rupees, short, with US$ when the switch is on.

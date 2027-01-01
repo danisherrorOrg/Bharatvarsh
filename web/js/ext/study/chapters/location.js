@@ -8,7 +8,7 @@ export default {
       text: p("India lies wholly in the northern and the eastern hemisphere. The mainland reaches from 8°4′ N to 37°6′ N, and from 68°7′ E to 97°25′ E.",
         "भारत पूरा का पूरा उत्तरी और पूर्वी गोलार्ध में है। मुख्य भूमि 8°4′ उत्तर से 37°6′ उत्तर तक और 68°7′ पूर्व से 97°25′ पूर्व तक फैली है।"),
       keep: [p("Area: 32,87,263 km², the seventh-largest country in the world.", "क्षेत्रफल: 32,87,263 वर्ग किमी, दुनिया का सातवां सबसे बड़ा देश।"), p("3,214 km from north to south, 2,933 km from east to west.", "उत्तर से दक्षिण 3,214 किमी, पूरब से पश्चिम 2,933 किमी।")],
-      src: [W + "Geography_of_India"] },
+      world: "area", src: [W + "Geography_of_India"] },
     { t: p("The Tropic of Cancer", "कर्क रेखा"), at: [1750, 1690, 0.36], layers: ["capitals"], mark: "tropic-of-cancer",
       text: p("The Tropic of Cancer, at about 23.4° N, cuts India almost in half. South of it the sun stands straight overhead on two days of the year; north of it, never.",
         "लगभग 23.4° उत्तर की कर्क रेखा भारत को लगभग बीच से काटती है। इसके दक्षिण में साल में दो दिन सूरज ठीक सिर के ऊपर आता है; इसके उत्तर में कभी नहीं।"),
