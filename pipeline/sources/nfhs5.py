@@ -16,6 +16,14 @@ and the second block is Saraikela-Kharsawan (`DISTRICT` "Saraikela-kharsawan_24"
 Jammu & Kashmir (all zeros) is dropped, and "Chhattisgarh " (trailing space) is Chhattisgarh. `DT_CEN_CD` is a serial
 within the state, not the Census district code, so districts are matched to the map by name
 (pipeline/build/health.py).
+
+Eight district sheets carry a neighbour's name (TRUE_NAME). The NFHS-6 sheets print the same NFHS-5 figures under other names, and those are right:
+* Delhi: IIPS's later NFHS-5 report on Delhi (https://dhsprogram.com/pubs/pdf/FR374/FR374_Delhi.pdf, "Contraceptive Prevalence Rate by District") has
+  North lowest (57%) and South East highest (84%). On the first sheets those figures stand under North West and South.
+* Mahrajganj: NITI Aayog's profile (https://www.niti.gov.in/sites/default/files/2022-07/Mahrajganj-Uttar%20Pradesh.pdf) has 1,116 females per 1,000
+  males, 40% stunted and 67% with sanitation: the sheet named Mahoba. It is also like Mahrajganj's neighbours (Gorakhpur 1,089, Kushinagar 1,145),
+  and the other like Mahoba's (Banda 956, Hamirpur 1,003).
+Read on 2027-01-01.
 """
 
 from __future__ import annotations
@@ -59,6 +67,14 @@ STATES = {
 }
 
 
+# (NFHS state, name on the sheet) → the district it describes; see the top of this file.
+TRUE_NAME = {
+    ("NCT of Delhi", "North West"): "North", ("NCT of Delhi", "North"): "North East", ("NCT of Delhi", "North East"): "North West",
+    ("NCT of Delhi", "South West"): "South", ("NCT of Delhi", "South"): "South East", ("NCT of Delhi", "South East"): "South West",
+    ("Uttar Pradesh", "Mahoba"): "Mahrajganj", ("Uttar Pradesh", "Mahrajganj"): "Mahoba",
+}
+
+
 def _num(v: str) -> float | None:
     v = re.sub(r"[()*,\s]", "", v or "")
     try:
@@ -80,7 +96,8 @@ class NFHS5Districts(Source):
         "June 2019 to April 2021: children under 5 who are stunted (height for age), births in a health facility, "
         "households cooking with clean fuel (electricity, LPG/natural gas, biogas), and people in households using "
         "an improved sanitation facility. Survey estimates from a sample of about 1,500-1,800 households per "
-        "district, so each carries sampling error; the fact sheets mark values based on few cases.",
+        "district, so each carries sampling error; the fact sheets mark values based on few cases. "
+        "Eight sheets (six of Delhi, Mahoba and Mahrajganj) carry a neighbour's name; here their figures are under the right one.",
         used_for=["Health lenses", "District health figures"],
     )
 
@@ -101,6 +118,7 @@ class NFHS5Districts(Source):
             name = " ".join(r["District"].split())
             if state == "Jharkhand" and r["DISTRICT"].lower().startswith("saraikela"):
                 name = "Saraikela-Kharsawan"
+            name = TRUE_NAME.get((state, name), name)
             if name == "Data Not Available":
                 continue
             if state not in STATES:

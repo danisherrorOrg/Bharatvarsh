@@ -5,8 +5,7 @@ adds the change between the two surveys; without the file the map shows NFHS-5, 
 provisional, and because they come on IIPS's own terms, not the government's open licence (pipeline/sources/nfhs6.py).
 
 A change is the difference of the two figures printed on the same NFHS-6 fact sheet, so it is IIPS's own comparison. It is null
-where the sheet prints no older figure because the district's borders changed. For eight districts (six in Delhi; Mahoba and
-Mahrajganj) the older figure on the sheet is the one that our NFHS-5 table has under a neighbour's name.
+where the sheet prints no older figure because the district's borders changed.
 """
 
 from __future__ import annotations

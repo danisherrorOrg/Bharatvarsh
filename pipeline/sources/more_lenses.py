@@ -100,6 +100,7 @@ class NFHS5Anaemia(Source):
                 state, name = " ".join(r["State"].split()), " ".join(r["District"].split())
                 if state == "Jharkhand" and r["DISTRICT"].lower().startswith("saraikela"):
                     name = "Saraikela-Kharsawan"  # the file's flaw, see nfhs5.py
+                name = nfhs5.TRUE_NAME.get((state, name), name)
                 if name == "Data Not Available":
                     continue
                 if (state, name) in districts:

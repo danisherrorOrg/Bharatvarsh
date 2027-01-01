@@ -135,8 +135,8 @@ are behind a guest form that asks for a name, phone number and e-mail, so they w
 
 * Chandigarh, Lakshadweep, and Dadra and Nagar Haveli and Daman and Diu, whose tables are in the PDF above too: all equal.
 * The NFHS-5 figure on each new sheet against our NFHS-5 table: 1,344 of 1,360 equal. The other 16 are Delhi's North, North East, North West, South,
-  South East and South West, and Uttar Pradesh's Mahoba and Mahrajganj: the same figures, each under a neighbour's name. Either the older sheets or the newer
-  ones have the names mixed up; the change uses what the new sheet prints.
+  South East and South West, and Uttar Pradesh's Mahoba and Mahrajganj: the same figures, each under a neighbour's name. The older sheets have
+  the names mixed up; `TRUE_NAME` in `pipeline/sources/nfhs5.py` puts them right and says how it was found. With it all 1,360 are equal.
 * Its four tables named "Dadra & Nagar Haveli And Daman & Diu" are the union territory and its three districts, told apart by their NFHS-5 figures.
 * It lacks one of the 715 districts surveyed: Puducherry (its parser took it for the union territory's own table).
 
