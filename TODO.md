@@ -1807,7 +1807,7 @@ Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/36, after http
 Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/43, which names the map each idea is from.
 
 - [x] A title from a place's work: about 80 written by hand, each read on the Wikipedia page that the card links (`web/js/app/placeTitles.js`), the rest from the
-      district's crops and workers, with the figure beside it. 83 districts of mixed work and the cities without a clear trade have none.
+      district's crops and workers, with the figure beside it. 108 districts of mixed work and the cities without a clear trade have none.
 - [x] Each district, city and state shows its own best rank (`placeBest.js`, `honours.js`). Nothing on religion or caste.
 - [x] The legend marks India's figure and names the three highest and lowest places. Where India has no published figure here it is an average (≈) and says
       of what; lenses for which an average says nothing (counts of cyclones, groundwater) have none.

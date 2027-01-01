@@ -27,7 +27,7 @@ export function setup(app, { opened }) {
   const seen = new Set(), told = new Set();
 
   const light = (h) => { if (app.state.highlight === lit || h) app.setHighlight(h); lit = h; };
-  const caption = (over, title, lines) => { say.innerHTML = `<small>${esc(over)}</small><b>${esc(title)}</b>${lines.filter(Boolean).map((l) => `<p>${esc(l)}</p>`).join("")}`; };
+  const caption = (over, title, lines) => { say.innerHTML = `<div><small>${esc(over)}</small><b>${esc(title)}</b></div><div>${lines.filter(Boolean).map((l) => `<p>${esc(l)}</p>`).join("")}</div>`; };
   const words = (lens) => (v) => `${formatLensValue(["int", "float"].includes(lens.format) ? { ...lens, unit: null } : lens, v)}`;
 
   // The whole country, and any box of the map (km) above the caption: by the height the caption has once it is written.

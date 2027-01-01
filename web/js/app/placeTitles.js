@@ -106,14 +106,15 @@ function cropTitle(d) {
 }
 
 // What the workers of a district do more than India's (districts.json `counties`): the kind, from how many times India's share, and the title.
+// Teachers and nurses are a big share of the few salaried workers in the hills: only where they are many do they make a title.
 const KINDS = [["industrial_zone", 1.8, "Workshop and factory district", "कारख़ानों और कारीगरों का ज़िला", "in workshops, factories and mines", "कारख़ानों और खदानों में हैं"],
   ["entertainment_complex", 2.5, "Hotels and travel district", "होटल और पर्यटन का ज़िला", "in hotels and restaurants", "होटलों और रेस्तरां में काम करते हैं"],
   ["commercial_hub", 1.6, "Trading district", "व्यापार का ज़िला", "in trade and finance", "व्यापार या वित्त में हैं"],
-  ["campus", 1.8, "Schools, hospitals and IT district", "स्कूलों, अस्पतालों और आईटी का ज़िला", "in schools, hospitals and IT", "स्कूलों, अस्पतालों और आईटी में हैं"]];
+  ["campus", 2, "Schools, hospitals and IT district", "स्कूलों, अस्पतालों और आईटी का ज़िला", "in schools, hospitals and IT", "स्कूलों, अस्पतालों और आईटी में हैं"]];
 function workTitle(d, kinds) {
   const farm = d.employed ? d.food / d.employed : null;
   if (farm == null) return null;
-  const hit = farm < 0.5 && KINDS.map(([id, least, ...words]) => ({ lq: kinds?.find((x) => x[0] === id)?.[1] ?? 0, least, words })).filter((x) => x.lq >= x.least).sort((a, b) => b.lq / b.least - a.lq / a.least)[0];
+  const hit = farm < 0.5 && KINDS.map(([id, least, ...words]) => { const [, lq = 0, n = 0] = kinds?.find((x) => x[0] === id) || []; return { lq: id === "campus" && n < 30000 ? 0 : lq, least, words }; }).filter((x) => x.lq >= x.least).sort((a, b) => b.lq / b.least - a.lq / a.least)[0];
   if (hit) return { text: pick(hit.words[0], hit.words[1]), why: pick(`${hit.lq.toFixed(1)} times India's share of workers ${hit.words[2]} (2011)`, `भारत के मुक़ाबले ${hit.lq.toFixed(1)} गुना कामगार ${hit.words[3]} (2011)`) };
   const p = Math.round(farm * 100);
   return farm >= 0.5 ? { text: pick("Farming district", "खेती का ज़िला"), why: pick(`${p} of 100 main workers farm (2011)`, `100 में ${p} मुख्य कामगार खेती करते हैं (2011)`) } : null;

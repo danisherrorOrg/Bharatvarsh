@@ -53,7 +53,7 @@ body.lt-on .welcome { display: none; }
 
 .ki-panel { position: fixed; z-index: 30; left: 50%; bottom: 20px; transform: translateX(-50%); width: min(900px, calc(100vw - 32px)); box-sizing: border-box; padding: 14px 20px 10px; }
 .ki-panel[hidden] { display: none; }
-.ki-say { min-height: 118px; }
+.ki-say { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 4px 24px; align-items: center; min-height: 84px; }
 .ki-say small { display: block; font: normal 14px var(--serif); letter-spacing: .1em; color: var(--gold); }
 .ki-say b { display: block; margin: 2px 0 6px; font: normal 34px/1.15 var(--serif); color: var(--gold-bright); }
 .ki-say p { margin: 0 0 3px; font-size: 19px; line-height: 1.4; }
@@ -68,7 +68,7 @@ body.ki-paused .ki-panel { bottom: auto; top: calc(var(--topbar-h) + 10px); left
 @media (max-width: 700px) {
   .ki-panel { bottom: 8px; width: calc(100vw - 16px); padding: 10px 12px 8px; }
   body.ki-paused .ki-panel { left: 12px; }
-  .ki-say { min-height: 130px; }
+  .ki-say { display: block; min-height: 130px; }
   .ki-say b { font-size: 23px; }
   .ki-say p { font-size: 15px; }
   .ki-bar .btn { min-height: 40px; }
