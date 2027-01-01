@@ -47,6 +47,7 @@ const TOPICS = [
   ["Follow a raindrop to the sea", "बूंद के साथ समुद्र तक", "Explore", "raindrop, drop rain, river runner, watershed, water divide, drainage divide, catchment, where does rain go, बूंद, जल विभाजक", explore("rain")],
   ["My India", "मेरा भारत", "Mark the places you have been", "my india, been, visited, places i have been, bucket list, travel map, checklist, घूमी हुई जगहें, मेरा भारत", explore("mine")],
   ["Compare two places", "दो जगहों की तुलना", "Explore", "compare, comparison, vs, versus, तुलना", explore("compare")],
+  ["My state's ranks", "मेरे राज्य के स्थान", "Explore", "my state, state ranks, state ranking, rank of my state, best state, मेरा राज्य, राज्यों का क्रम, राज्य का स्थान", explore("mystate")],
   ["Find the animals", "जानवर खोजें", "Explore", "animals, animal, wildlife, जानवर, पशु, वन्यजीव", explore("animals")],
   ["Map to print", "छापने का नक्शा", "Explore", "print, outline map, blank map, worksheet, map to print, outline, छापना, प्रिंट", explore("print")],
   ["My district poster", "मेरे ज़िले का पोस्टर", "Explore", "poster, my district, share, picture, image, whatsapp, instagram, status, qr code, पोस्टर, मेरा ज़िला, चित्र, तस्वीर, फ़ोटो", (app) => app.explore?.picture.open("poster")],

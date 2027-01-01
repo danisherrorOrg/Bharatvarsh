@@ -722,6 +722,7 @@ async function main() {
     onCity: (city) => selectCity(city, { fly: true }),
     onPlace: (x, y) => flyToVisible(x, y, Math.max(cam.scale, 4)),
     onRank: () => rankDistricts(),
+    onRanks: (abbr) => app.explore?.mystate.show(abbr),
     onBrief: () => showBrief(),
     onPoster: () => extensionsIn.then(() => app.explore?.picture.open("poster")),
     onCite: () => citeView(),
@@ -1883,7 +1884,7 @@ async function main() {
   setLens(null);
   dock.render(null, null);
   const plainVisit = location.hash.length < 2; // a shared link opens on its own view, without the welcome
-  url.mapFirst(["advisor", "compare", "story", "view3d", "citymap"]);
+  url.mapFirst(["advisor", "compare", "ranks", "story", "view3d", "citymap"]);
   url.applyCurrent(true); // after the home fit, so "at" zoom is relative to it
   document.getElementById("loading").remove();
   // Small optional map-layer files load once the first frame is on screen (extensions can await app.loadData).

@@ -1593,6 +1593,19 @@ Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/23, after Samv
 
 Religion and caste are left out of all three on purpose. A figure that is only the parent district's is never said to stand out.
 
+## Issue 16: Pick your state, see its rank on everything
+
+Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/16, after EarthCiv's World Rankings.
+
+- [x] "My state's ranks" in Explore, in the search box and on every state's card: one table with the state's rank, its figure, and the highest,
+      the average and the lowest state for each of 61 measures (`web/js/ext/explore/myState.js`). Worked out in the browser from files that were there already.
+- [x] A press on a measure shows all the states in order, with the state marked.
+- [x] The state is chosen once, kept in the browser, and marked in the other rankings: the advisors' tables and bars, and the reports of the
+      top bar, which show it below the first eight when it is not among them (`web/js/app/myState.js`). A link to another state's table does not change the choice.
+
+The average counts every state once, so it is not India's figure; the page says so. The mapped power plants are left out (only the big ones are
+mapped), and the installed capacity is used instead. Religion and caste are in the table, but not in the sentence above it.
+
 ---
 
 ## Issue 26: Follow a raindrop to the sea
