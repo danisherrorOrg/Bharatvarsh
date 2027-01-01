@@ -1,0 +1,49 @@
+/* "Where would suit you?" (ext/explore/suit.js): it stands where the legend of a lens does. */
+.legend:has(> .suit) { width: 400px; max-height: calc(100vh - var(--topbar-h) - 90px); overflow-y: auto; font-size: 12px; }
+.suit .icon-btn { width: 24px; height: 24px; flex: none; }
+.suit .lg-head { position: sticky; top: -8px; z-index: 1; margin: -8px -10px 4px; padding: 8px 10px 4px; background: #16202c; }
+.suit-key { display: flex; align-items: center; gap: 8px; margin: 2px 0 6px; color: var(--ink-dim); white-space: nowrap; }
+.suit-key[hidden] { display: none; }
+.suit-key i { flex: 1; height: 11px; border: 1px solid rgba(0,0,0,.5); border-radius: 2px; }
+.suit-tabs { display: none; gap: 6px; margin-bottom: 6px; }
+.suit-tabs .btn { flex: 1; min-height: 36px; }
+.suit-tabs .btn[aria-pressed="true"] { border-color: var(--gold-bright); color: var(--gold-bright); }
+.suit-lead { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 0 0 2px; }
+.suit-lead button, .suit-name button { padding: 2px 0; border: 0; background: none; color: var(--gold-bright); font: inherit; text-align: left; cursor: pointer; }
+.suit fieldset { margin: 0; padding: 0; border: 0; }
+.suit fieldset legend, .suit-top h4 { margin: 4px 0 0; padding: 0; color: var(--ink-dim); font: 600 11px var(--sans); letter-spacing: .04em; }
+.suit-row { display: grid; grid-template-columns: 138px 1fr 64px; align-items: center; gap: 8px; min-height: 22px; }
+.suit-row input { width: 100%; min-width: 0; margin: 0; accent-color: #ffcf4d; cursor: pointer; }
+.suit-row output { color: var(--ink-dim); font-size: 11px; }
+.suit-row.on output { color: var(--ink); font-weight: 600; }
+.suit-top ol { margin: 2px 0 0; padding: 0; list-style: none; }
+.suit-top li button { display: flex; gap: 8px; align-items: flex-start; width: 100%; padding: 4px; border: 0; border-top: 1px solid var(--line); background: none; color: var(--ink); font: 13px/1.35 var(--sans); text-align: left; cursor: pointer; }
+.suit-top li button:hover { background: rgba(201,164,92,.16); }
+.suit-top li button > span:nth-child(2) { flex: 1; min-width: 0; }
+.suit-top li button > span:nth-child(2) > small { display: block; }
+.suit-top small { color: var(--ink-dim); font-size: 11px; }
+.suit-n { display: grid; place-items: center; flex: none; width: 20px; height: 20px; border: 2px solid #ffcf4d; border-radius: 50%; background: #14110b; color: #fff3cf; font-size: 11px; }
+.suit-pct { flex: none; text-align: right; }
+.suit-pct b, .suit-pct small { display: block; }
+.suit-none { padding: 6px 0; color: var(--ink-dim); }
+.suit-not { margin: 8px 0 4px; line-height: 1.4; }
+.suit details { color: var(--ink-dim); line-height: 1.4; }
+.suit summary { color: var(--gold-bright); cursor: pointer; }
+.suit details p { margin: 4px 0; }
+.suit details ul { margin: 0; padding-left: 16px; }
+.suit details b { color: var(--ink); }
+/* A card stands beside it: lower, so the district that was pressed stays in sight. */
+@media (min-width: 701px) { body.panel-open .legend:has(> .suit) { width: 330px; max-height: 42vh; } body.panel-open .suit-row { grid-template-columns: 118px 1fr 58px; } }
+@media (max-width: 700px) {
+  .legend:has(> .suit) { width: auto; max-height: 46vh; max-height: 46dvh; }
+  .suit .icon-btn { width: 32px; height: 32px; }
+  .suit-tabs { display: flex; }
+  .suit[data-tab="ask"] .suit-top, .suit[data-tab="top"] .suit-ask, .suit-top h4 { display: none; }
+  .suit-row { min-height: 36px; }
+  .suit-row input { height: 32px; }
+  .suit-name button, .suit-lead button { min-height: 32px; }
+  .suit-top li button { padding: 8px 2px; }
+  .suit summary { padding: 8px 0; }
+  /* Under the top bar, while a card covers the bottom: the colours only. */
+  .legend-top .suit > :not(.lg-head, .suit-key) { display: none; }
+}

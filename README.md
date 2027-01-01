@@ -94,7 +94,8 @@ the same way.
   - It also shows the workforce, resource sites, peer cities and the city's hexes on the map.
 - **Advisors.** Docked dashboards for Economy, Prosperity & Homes, Commerce, Energy & Resources, People, Knowledge, Culture and Land,
   each linked both ways with the map. The **Explorer** turns any column of states, cities or 736 districts into
-  a table and a scatter plot, and highlights your selection on the map.
+  a table and a scatter plot, and highlights your selection on the map. **Better than expected** lists the districts that do better than their
+  homes and towns explain, in reading, births, children's growth and cooking fuel, with the method and its limits (`#advisor=beyond`).
 - **Explore** (the compass in the top bar).
   - **Show me around**: six short steps on how the map works, each with something to try.
   - **Surprise me** jumps to a district that stands out. Every district's card says in one sentence what stands out about it, and lists up to four
@@ -128,6 +129,8 @@ the same way.
   - **Two lenses side by side**, with a line to drag between them.
   - **Two measures in one map**: any two lenses of numbers, each in thirds of the districts, in nine colours (`#two=literacy,sex_ratio`). Press a
     colour to see only its districts. It works with the patterns for colour-blind readers.
+  - **Where would suit you?** Fifteen sliders, from cool summers to a big city nearby, each from "not at all" to "a lot". The map shows how well every
+    district matches and numbers the ten best, each with its figures and how many it has; a missing one is left out, never counted as zero (`#suit=summer3,literacy2`).
 - **Hindi.** The button हिन्दी (or `?lang=hi` in the address) turns the interface, the stories, the Almanac, the notes and
   sources, and the names of places, power plants, mines and factories to Hindi. The longer notes of some advisors and the
   publishers' licence texts are still in English.
