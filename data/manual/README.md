@@ -128,6 +128,8 @@ PDF: https://www.nfhsiips.in/nfhsuser/assets/National%20Family%20Health%20Survey
   Manipur). Read on 2027-01-01 from the PDF's text layer (`pdftotext -layout`, a one-off outside the pipeline); `pdf_page` is on each row.
   Checked: the NFHS-5 column equals the NFHS-5 state file's in 69 of 70 figures (Andaman and Nicobar's births: 98.9 here, 99.0 there).
 
+The same PDF's women who worked and were paid in cash are in `state_lenses/nfhs6_women_paid.csv`, read and laid out in the same way on 2027-01-01.
+
 How the volunteer's district file (`pipeline/sources/nfhs6.py`) was checked against the official figures, on 2027-01-01. The district PDFs themselves
 are behind a guest form that asks for a name, phone number and e-mail, so they were not opened:
 
@@ -137,6 +139,22 @@ are behind a guest form that asks for a name, phone number and e-mail, so they w
   ones have the names mixed up; the change uses what the new sheet prints.
 * Its four tables named "Dadra & Nagar Haveli And Daman & Diu" are the union territory and its three districts, told apart by their NFHS-5 figures.
 * It lacks one of the 715 districts surveyed: Puducherry (its parser took it for the union territory's own table).
+
+## `state_lenses/`: figures that exist for whole states only (issue 25)
+
+Four tables of RBI's *Handbook of Statistics on Indian States*. RBI's server refuses scripts, so on 2027-01-01 they were read through a web page reader, not from
+the PDF's text layer, and each was read twice with different questions; both readings gave the same numbers.
+
+* `infant_mortality_2024.csv`: edition 2025-26, table 4 (SRS Bulletin), deaths under one year per 1,000 live births. The smaller states' are of 2022–24.
+  https://rbidocs.rbi.org.in/rdocs/Publications/PDFs/4T_HSI30112026F0BCEB4E566B4896AF35CA626413553C.PDF
+* `life_expectancy_2019_23.csv`: edition 2024-25, table 7 (SRS Abridged Life Tables 2019-23), years at birth. https://www.rbi.org.in/Scripts/PublicationsView.aspx?id=23456
+  The table for 2020-24 (edition 2025-26) was not found at a readable address. Every total lies between the men's and the women's figure.
+* `irrigation_2022_23.csv`: edition 2024-25, tables 56 and 54 (Land Use Statistics at a Glance), thousand hectares. https://www.rbi.org.in/Scripts/PublicationsView.aspx?id=23505
+  and https://www.rbi.org.in/Scripts/PublicationsView.aspx?id=23503. The states add up to 79,287 and 140,645, the printed All India totals, which also hold the
+  territories not listed, are 79,312 and 140,705. The provisional 2023-24 column is not used: Maharashtra's irrigated area goes from 3,095 to 6,496 in it.
+* `groundwater_2024.csv`: edition 2024-25, table 107 (Central Ground Water Board), billion cubic metres and per cent. https://rbi.org.in/Scripts/PublicationsView.aspx?id=23556
+  The states add up to the All India row (406.19 and 245.63), and each percentage is the one amount over the other, within rounding.
+* `nfhs6_women_paid.csv`: see `nfhs6_2024/` above.
 
 ## `metal_mines/`: major metal-mining centres
 

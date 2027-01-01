@@ -1650,6 +1650,23 @@ Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/17. Every figu
 
 ---
 
+## Issue 25: More lenses
+
+Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/25. 17 lenses, in a file of their own (`pipeline/build/more_lenses.py`, `web/data/more_lenses.json`,
+`web/js/moreLenses.js`). How the tables were read and checked: `data/manual/README.md`, `state_lenses`.
+
+- [x] Women with 10 or more years of school, full vaccination and health insurance (NFHS-6, 2023–24), anaemia in women (NFHS-5: the new sheets print none).
+- [x] Infant deaths (2024) and life expectancy (2019–23), by state. The life table of 2020–24 is out (RBI Handbook 2025-26, table 7): put it in when its address is known.
+- [x] Household size, one-room homes, rented homes, internet at home (Census 2011), and women who have used the internet (NFHS-6).
+- [x] Income per person, and irrigated farmland and groundwater used up (the water stress of the issue), by state.
+- [x] People under 15 and over 60, by district (NFHS-6).
+- [x] Women in paid work, by state (NFHS-6).
+- [ ] Unemployment and the labour force survey's own rate of women at work (PLFS 2025): RBI's table 8 has the villages only; the state tables are on www.mospi.gov.in.
+- [ ] Night lights: a yearly satellite picture under an open licence (figshare.com has one, CC BY 4.0).
+- [ ] Landslides: NASA's Global Landslide Catalog, on data.nasa.gov.
+- [ ] Graduates, and the population pyramid: Census tables C-08 and C-13/C-14, on censusindia.gov.in, which drops connections from the cloud.
+- [ ] Tourism: visits by state, Ministry of Tourism.
+
 ## Issue 26: Follow a raindrop to the sea
 
 https://github.com/danisherrorOrg/Bharatvarsh/issues/26

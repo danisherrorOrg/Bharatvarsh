@@ -361,6 +361,27 @@ followed by its change. Apart from those files because the results are provision
 Format `points` is the change of a share (−0.062 is 6.2 percentage points less), −1..1: the two figures printed on one NFHS-6 fact sheet. It is null where
 the sheet has no older figure, because the district's borders changed. `nfhs6_match` is as `nfhs_match` in counties.json.
 
+## more_lenses.json
+
+Built by `pipeline/build/more_lenses.py` (issue 25). Optional for the browser: `web/js/moreLenses.js` puts its lenses after those of lenses.json and its
+columns after those of counties.json.
+
+```jsonc
+{
+  "vintage": "…", "terms": "…",
+  "groups": [{"id": "work", "name": "Work and income", "icon": "y-gold", "after": "knowledge"}],   // new groups of the picker, and the group each follows
+  "columns": ["age_under15", …], "fields": [{..., "group": "People"}],   // like counties.json; `group` is the Explorer's
+  "rows": [[0.208, 0.147, 3.9, …]],                 // one per counties.json row, in that order
+  "lenses": [
+    {"id": "age_under15", …, "land": [0.21, null, …]},        // like lenses.json, but `land` for `values`: India's hexes only (owner ≥ 0), in the order of world.json
+    {"id": "infant_deaths", …, "states": {"KL": 8, …}}        // one figure for a whole state or union territory; every hex of it gets that
+  ]
+}
+```
+
+The ids of the lenses with `land` are `columns`, in that order. Format `years` is a number of years. In the browser a lens with `states` says the state's figure
+for each of its districts, and its card says so.
+
 ## resources.json
 
 Built by `pipeline/build/resources.py` from `wri_gppd` (power plants), `coal_directory` (coalfields),
