@@ -471,7 +471,7 @@ export function createUi(app, { toast, onLayout }) {
 
 // The Map menu's sections, by switch id; a switch no section names goes under "Other".
 const SECTIONS = [
-  ["Places", ["capitals", "towns", "heritage", "wonders"]],
+  ["Places", ["capitals", "towns", "heritage", "wonders", "cricket"]],
   ["Transport", ["roads", "rail", "stations", "metro", "airports", "ports", "harbours"]],
   ["Water", ["waters", "dams"]],
   ["Nature", ["mountains", "passes", "forests", "protected", "ramsar", "wildlife", "zoos"]],

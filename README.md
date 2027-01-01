@@ -126,6 +126,7 @@ the same way.
   - **Compare two places**: any two states, districts or cities, side by side.
   - **Cyclones year by year**: the 148 cyclones of both seas since 1990 move over the map, at three speeds. Pull the slider to a year, or follow a
     well-known one such as Phailin or Amphan (`#cyclones=2020`).
+  - **Cricket grounds** (Map menu, off at first): 30 grounds in use for international matches, with the year of the first and the seats.
   - **India through the ages**: sixteen eras from the Indus cities to the Republic, each with its realms, capitals and the sites of its time. The old
     borders are drawn by hand from written descriptions and are approximate (`#era=mauryas`).
   - **From Gondwana to the Himalaya**: a globe to turn, on which India leaves the South Pole's neighbourhood, crosses the ocean and meets Asia, in nine

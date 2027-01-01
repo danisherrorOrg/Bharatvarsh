@@ -61,6 +61,7 @@ const TOPICS = [
   ["Find the animals", "जानवर खोजें", "Explore", "animals, animal, wildlife, जानवर, पशु, वन्यजीव", explore("animals")],
   ["Map to print", "छापने का नक्शा", "Explore", "print, outline map, blank map, worksheet, map to print, outline, छापना, प्रिंट", explore("print")],
   ["My district poster", "मेरे ज़िले का पोस्टर", "Explore", "poster, my district, share, picture, image, whatsapp, instagram, status, qr code, पोस्टर, मेरा ज़िला, चित्र, तस्वीर, फ़ोटो", (app) => app.explore?.picture.open("poster")],
+  ["Cricket grounds", "क्रिकेट मैदान", "Explore", "cricket, cricket stadium, stadium, stadiums, sports, क्रिकेट, स्टेडियम, खेल", (app) => { app.ui.setMapToggle("cricket", true); app.home(); }],
   ["Almanac", "ज्ञानकोश", "What every number means and where it comes from", "almanac, sources, data sources, help, about, licence, स्रोत, मदद", (app) => app.pedia?.open()],
   ["India", "भारत", "The whole country", "bharat, bharatvarsh, hindustan, whole india, भारत, हिंदुस्तान, इंडिया, भारतवर्ष", (app) => { app.clearSelection(); app.home(); }],
   ["Weather now", "अभी का मौसम", "Rain, temperature and air, live", "weather, weather today, forecast, aqi, air quality, pollution, मौसम, प्रदूषण, वायु प्रदूषण", (app) => {
@@ -76,7 +77,7 @@ const NO_DATA = [
   [/\b(unemployment|unemployed|jobless)\b|बेरोज़?गारी/, "unemployment", "What people work at is in the Economy advisor.", "बेरोज़गारी", "लोग क्या काम करते हैं, यह अर्थव्यवस्था सलाहकार में है।"],
   [/\b(hospitals?|doctors?|clinics?|medical)\b|अस्पताल|डॉक्टर/, "hospitals", "The nearest lenses are Institutional births, Stunting and Improved sanitation.", "अस्पताल", "सबसे पास के लेंस संस्थागत प्रसव, ठिगनापन और बेहतर शौचालय हैं।"],
   [/\b(rents?|salary|salaries|wages?|house prices?|property|cost of living)\b|किराया|वेतन|तनख़?्वाह/, "rents or wages", "Compare two places shows what the open data has on cities.", "किराया या वेतन", "दो जगहों की तुलना में शहरों के उपलब्ध आंकड़े हैं।"],
-  [/\b(festivals?|food|cuisine|recipes?|dance|music|cricket|stadiums?|hotels?|restaurants?)\b|त्योहार|त्यौहार|खाना|नृत्य|संगीत|क्रिकेट|होटल/, "festivals, food, sport or hotels", "The Culture advisor and Guided stories are the nearest.", "त्योहार, खाना, खेल या होटल", "संस्कृति सलाहकार और कहानियां सबसे पास हैं।"],
+  [/\b(festivals?|food|cuisine|recipes?|dance|music|hotels?|restaurants?)\b|त्योहार|त्यौहार|खाना|नृत्य|संगीत|होटल/, "festivals, food or hotels", "The Culture advisor and Guided stories are the nearest.", "त्योहार, खाना या होटल", "संस्कृति सलाहकार और कहानियां सबसे पास हैं।"],
   [/^(schools?|school list|school near me|स्कूल|विद्यालय)$/, "single schools", "Literacy is a lens, and the Knowledge advisor says how far people studied.", "अलग-अलग स्कूलों", "साक्षरता एक लेंस है, और लोग कहां तक पढ़े, यह ज्ञान सलाहकार में है।"],
   [/\b(irrigation|irrigated|tube ?wells?)\b|सिंचाई|नलकूप/, "irrigated land", "Canals, dams and reservoirs are on the map, under Waters and Dams.", "सिंचित ज़मीन", "नहरें, बांध और जलाशय नक्शे पर हैं।"],
   [/\b(ground ?water|water table|borewells?)\b|भूजल|भू-जल|जलस्तर/, "groundwater", "The Rainfall and Tap water lenses are the nearest.", "भूजल", "वर्षा और नल के पानी के लेंस सबसे पास हैं।"],

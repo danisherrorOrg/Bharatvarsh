@@ -1783,7 +1783,8 @@ Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/18.
 - [x] A strip of sixteen eras along the foot of the map, each with its realms, capitals, a text in both languages and its sources (`#era=mauryas`).
 - [x] The heritage sites of each era light up and are listed: the dates come from Wikidata, and those of note without one were named by hand.
 - [ ] A historian's check of the outlines and the texts (checked against Wikipedia only).
-- [ ] Cricket grounds as places with cards.
+- [x] Cricket grounds as places with cards: 30 of the 31 in use (`web/js/ext/cricket/`, switch off at first). The new ground at Kotambi, Vadodara, waits for a
+      published position.
 
 ---
 

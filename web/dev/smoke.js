@@ -307,6 +307,12 @@ const TESTS = {
     return p;
   },
 <<<<<<< HEAD
+  async "the cricket grounds: a card from the address, with its switch on"() {
+    const p = await open("?lang=en", "#site=cricket:Q2035004");
+    await until("the card of Eden Gardens", () => /Eden Gardens/.test(p.text("#site-card")) && /1934/.test(p.text("#site-card")));
+    assert(p.app.ui.mapToggles().find((t) => t.id === "cricket").on, "the switch is off");
+    return p;
+  },
   async "India through the ages: an era, its sites, the next one, and the map comes back"() {
     const p = await open("?lang=en", "#era=mauryas"), e = p.app.explore.eras;
     await until("the Mauryas", () => e.now === "mauryas" && /Pataliputra/.test(p.text(".eras")) && /approximate/.test(p.text(".eras")));
