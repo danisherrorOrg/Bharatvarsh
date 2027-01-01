@@ -363,18 +363,18 @@ the sheet has no older figure, because the district's borders changed. `nfhs6_ma
 
 ## nearest.json
 
-How far the nearest railway station, airport and seaport are (`pipeline/build/nearest.py`). Optional for the browser: `web/js/nearest.js` adds the
+How far the nearest hospital, railway station, airport and seaport are (`pipeline/build/nearest.py`). Optional for the browser: `web/js/nearest.js` adds the
 lenses, in a group of their own, and the columns to those of counties.json as they load.
 
 ```jsonc
 {
-  "version": 1, "vintage": {"wikidata_all_stations": "…", "flight_airports": "…"}, "sources": ["…"],
-  "counts": {"near_station": 9432, …},          // places measured to
+  "version": 1, "vintage": {"osm_hospitals": "…", "wikidata_all_stations": "…", "flight_airports": "…"}, "sources": ["…"],
+  "counts": {"near_hospital": 42831, "near_station": 9432, …},          // places measured to
   "group": {"id": "distance", "name": "Distance", "icon": "t-station"},
   "lenses": [{"id": "near_station", …}],        // like those of lenses.json: km in a straight line from the hex's centre
-  "columns": ["near_station", "near_airport", "near_airport_name", "near_port", "near_port_name"],
+  "columns": ["near_hospital", "near_station", "near_airport", "near_airport_name", "near_port", "near_port_name"],
   "fields": [{...}],                            // like counties.json `fields`
-  "rows": [[21, 73, "Jodhpur", 485, "Navlakhi"]]   // one per counties.json row: the mean over its land, and the place nearest for most of it
+  "rows": [[14, 21, 73, "Jodhpur", 485, "Navlakhi"]]   // one per counties.json row: the mean over its land, and the place nearest for most of it
 }
 ```
 
@@ -1002,6 +1002,27 @@ wonders.json. Shown by `web/js/ext/explore/eras.js`.
 * The outlines are approximate and the page must say so. Where a realm's border is India's official boundary of today, `states` gives it, never a hand-drawn line.
 * `sites`: first those named by hand for the era, then every heritage site with a date in `years`, the best known first.
 
+### trains.json (when "Trains through a day" is opened)
+
+Every train of the timetable of 2016 with its way, minute by minute (`pipeline/build/trains.py`), from the source `train_timetable`. Played by
+`web/js/ext/moving/trains.js`. It is a timetable, not where trains are, and the page must say so.
+
+```jsonc
+{"version": 1, "vintage": "…", "sources": ["train_timetable"], "year": 2016, "kinds": ["fast", "superfast", "express", "local"],
+ "stations": [["HWH", "Howrah", 2455.5, 1762.3, "Q986105"], …],   // code, name, x and y (map km), Wikidata id (for the Hindi name) or null
+ "lines": [0, 1, 1, 2, …],                   // the railway: pairs of stations next to each other
+ "trains": [["12301", "Howrah – New Delhi Rajdhani Express", 0, 1447,       // number, name, kind, km (or null)
+   1015,                                     // when it starts, minutes after midnight (Indian time)
+   [3218, -3, 62, 17, …],   // its stations: the first, then each as a step from the one before
+   [0, 6, 9, 30, …],   // minutes on the way to each station, from when it left the one before
+   [0, 0, 2, …]]]}   // minutes it stands there; 0: it passes
+```
+
+* Between two stations a train is on the straight line between them, at an even speed. A station it only passes is left out where that moves it by
+  no more than 2 km. Where the timetable is silent for over 15 km, the way follows `lines`.
+* Left out: specials (numbers that begin with 0), slip coaches, trains with too few known stations, and everything outside India.
+* The source has no days of the week, so the page runs every train every day and says so.
+
 ### outlines.json (when the map to print is opened)
 
 The real borders of districts, states and India (`pipeline/build/outlines.py`), from geoBoundaries' districts, for paper. The map itself never uses them.
@@ -1035,6 +1056,18 @@ Outlines of India, its states and 173 countries, to lay one over another (`pipel
 * `km2` is the area of the outline before it is simplified, inland waters included. Official areas differ by a few per cent.
 * India and the states come from outlines.json, the countries from Natural Earth's India-view file. Countries under 2,000 km² are left out (but for
   Singapore, Hong Kong and Bahrain). `check` fails if India's outline misses a boundary point, if a country holds one, or if a shape's drawn area is off by 3%.
+
+### city_growth.json (soon after the start)
+
+`pipeline/build/city_growth.py` from the `city_growth` source; read by `web/js/ext/growth/`. `{"version": 1, "vintage": "…", "sources": ["city_growth"], "years": [2001, 2011],
+"people": {"27-501300000": 16434386, …}}`: the people of 2001 by the id of cities.json, whose `population` is the count of 2011. A city that is not
+there has no arrow: its count is not known, or of another area than that of 2011 (Kerala's urban agglomerations, cities that more than doubled).
+
+### place_of_day.json (when the welcome card or the Explore menu opens)
+
+`pipeline/build/place_of_day.py` from web/data's own files; read by `web/js/ext/explore/placeOfDay.js`. `{"version": 1, "vintage": "…", "places": {"city": […], "peak": […],
+"monument": […]}}`, each `{"layer": "peaks", "id": "Q1061065", "en", "hi" (or null), "state": "LA", "fact", "fact_hi"}`: the first fact of place_facts.json. The day
+chooses the kind and the place.
 
 ### gondwana.json (when "From Gondwana to the Himalaya" is opened)
 
@@ -1385,6 +1418,7 @@ hash), e.g. an advisor's "show roads and rail" button; false if no toggle has th
 * The Explore screens' hash keys: `story` (`ganga.2`, story and step), `compare` (`s:JK,s:KL`; `s:` a state, `d:` a district,
   `c:` a city) and `lens2` (the lens right of the split line, with `lens` on the left), and `two` (`literacy,sex_ratio`: two lenses in one map, without `lens`) and `suit` (`summer3,rain-2`: "Where would suit you?", what matters and how much, 1 to 3, with a minus for the opposite; `none` for nothing yet). The language is not in the hash but
   in the query (`?lang=hi`).
+* `moving=1`: the menu "Things that move" (`ext/moving`). `trains`: `08:30` (all trains at that time) or `12301` (one train, by its number in trains.json).
 * `cyclones`: `1999` (a year, all its storms) or `1999298N12099` (one storm, by its id in cyclones.json).
 * `layers=cricket` and `site=cricket:Q2035004`: the cricket grounds, by Wikidata item. They are not a data file: `web/js/ext/cricket/grounds.js`.
 * `era`: `mauryas`, an era of eras.json ("India through the ages").
