@@ -1,0 +1,53 @@
+/* "My India" (ext/myIndia): the button on the cards, and the page with its lists. */
+.mi-box { display: inline-grid; place-items: center; flex: none; width: 17px; height: 17px; border: 1.5px solid var(--gold); border-radius: 4px; background: rgba(0,0,0,.3); color: transparent; }
+[aria-pressed="true"] > .mi-box { background: var(--gold-bright); border-color: var(--gold-bright); color: #1a1208; }
+.mi-been .btn { display: inline-flex; align-items: center; gap: 7px; }
+.mi-been .btn[aria-pressed="true"] { background: linear-gradient(180deg, #5a4a24, #3a2f15); border-color: var(--gold-bright); }
+.mi-been small { display: block; margin-top: 3px; font-size: 11.5px; }
+.mi-head { display: block; margin-top: 8px; }
+.mi-head .btn { width: 100%; justify-content: center; min-height: 34px; }
+.sc-row .mi-site { display: inline-block; }
+
+.guide.mine { max-height: calc(100vh - var(--topbar-h) - 24px); }
+body.mine-on #minimap-wrap { display: none; }
+.mi-top { clear: both; display: flex; gap: 8px; margin: 4px 0 10px; }
+.mi-top > div { flex: 1; padding: 7px 4px 6px; text-align: center; background: rgba(0,0,0,.25); border-radius: 6px; }
+.mi-top b { font: normal 25px/1 var(--serif); color: var(--gold-bright); }
+.mi-top small { margin-left: 3px; color: var(--ink-dim); }
+.mi-top span { display: block; margin-top: 3px; font-size: 11.5px; color: var(--ink-dim); }
+.mi-do { margin: 0 0 10px; }
+.mi-do .btn { flex: 1; justify-content: center; min-height: 36px; }
+.mi-pic { margin-bottom: 10px; }
+.mi-pic img { display: block; width: 100%; margin-bottom: 8px; border-radius: 6px; }
+.mi-set { margin-bottom: 5px; border: 1px solid rgba(201,164,92,.35); border-radius: 5px; background: rgba(0,0,0,.18); }
+.mi-set summary { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; align-items: baseline; padding: 8px 10px; cursor: pointer; list-style: none; }
+.mi-set summary::-webkit-details-marker { display: none; }
+.mi-set summary:is(:hover, :focus-visible) { background: rgba(201,164,92,.12); }
+.mi-set summary b { font: normal 15px var(--serif); color: var(--gold-bright); }
+.mi-n { font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.mi-bar { grid-column: 1 / -1; display: block; height: 5px; border-radius: 3px; overflow: hidden; background: rgba(255,255,255,.13); }
+.mi-bar i { display: block; height: 100%; background: var(--gold-bright); }
+.mi-set.full .mi-n { color: #9be88f; }
+.mi-set.full .mi-n::before { content: "★ "; }
+.mi-set.full .mi-bar i { background: #9be88f; }
+.mi-list { padding: 2px 8px 8px; }
+.mi-list p { margin: 4px 2px 8px; font-size: 12.5px; }
+.mi-list ul { margin: 0; padding: 0; list-style: none; }
+.mi-list li { display: flex; align-items: center; gap: 4px; border-top: 1px solid rgba(201,164,92,.16); }
+.mi-list li > span { flex: 1; min-width: 0; padding: 5px 2px; }
+.mi-list li b { font-weight: 600; }
+.mi-list li small { display: block; font-size: 11.5px; color: var(--ink-dim); }
+.mi-tick { flex: 1; min-width: 0; display: flex; align-items: center; gap: 9px; min-height: 38px; padding: 4px 2px; text-align: left; background: none; border: 0; cursor: pointer; }
+.mi-tick:hover b { color: var(--gold-bright); }
+.via .mi-box { border-style: dashed; color: var(--gold-bright); } /* counted by another place */
+.mi-list .icon-btn { flex: none; width: 30px; height: 30px; }
+.mi-find { width: 100%; margin-bottom: 4px; padding: 7px 9px; font: 14px var(--sans); color: var(--ink); background: rgba(0,0,0,.35); border: 1px solid var(--line); border-radius: 4px; }
+.mi-sure { align-items: center; }
+.mi-note { margin-top: 10px !important; font-size: 12px; }
+@media (max-width: 700px) {
+  .guide.mine { max-height: 37vh; max-height: 37dvh; bottom: 10px; }
+  .mi-list .icon-btn { width: 40px; height: 40px; }
+  .mi-find { font-size: 16px; } /* a phone zooms into a smaller one */
+  body.mine-on .whole-btn { display: none; }
+}
+@media (pointer: coarse) { .mi-head .btn, .mi-site .btn { min-height: 40px; } }

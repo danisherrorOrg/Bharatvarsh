@@ -106,6 +106,8 @@ the same way.
     carved out of rock. The way is drawn on the map with numbered stops; a story can play by itself and be read aloud by a voice of
     the device (English or Hindi, where it has one), and ends with a question. The statistics in them are worked out from the map's data.
   - **Quizzes**: find or name ten places on a map with its names hidden, compare two, guess the animal, or practise what you got wrong.
+  - **My India**: press "I have been here" on any card. The map colours your states, counts your cities and fills sets such as the
+    twelve Jyotirlingas and the World Heritage Sites, and makes a picture to share. The marks stay in your browser.
   - **Compare two places**: any two states, districts or cities, side by side.
   - **Two lenses side by side**, with a line to drag between them.
 - **Hindi.** The button हिन्दी (or `?lang=hi` in the address) turns the interface, the stories, the Almanac, the notes and

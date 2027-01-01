@@ -1550,6 +1550,16 @@ Asked for 2026-12-25, after https://github.com/danisherrorOrg/Bharatvarsh/issues
 
 ---
 
+## Issue 33: My India, the places you have been
+
+- [x] "I have been here" on the card of every place, city, district and state, and in the City View (`web/js/ext/myIndia`).
+- [x] The page My India in Explore (`#mine=1`): the states in colour, counts of states and cities, and sets: capitals, Char Dham, the twelve
+      Jyotirlingas, World Heritage Sites, tiger reserves (the 35 of 58 on the map) and hill stations. One mark counts wherever it belongs:
+      Amber Fort for Rajasthan and for the Hill Forts of Rajasthan.
+- [x] A picture to save or share, drawn in the browser on the official borders. The marks stay in the browser (`localStorage`).
+
+---
+
 ## Milestones at a glance
 
 1. **Map only** (Phases 1–3): terrain, states, districts and rivers for India. *Estimate: 2–4 days.*

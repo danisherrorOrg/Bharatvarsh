@@ -283,6 +283,23 @@ const TESTS = {
     await until("the map as it was", () => !p.$(".study:not([hidden])") && !p.app.state.lens && !/study/.test(at()));
     return p;
   },
+  async "My India: a mark on a card colours its state, is kept, and can be taken off"() {
+    const KEY = "bharatvarsh.been", had = localStorage.getItem(KEY);
+    localStorage.removeItem(KEY);
+    try {
+      const p = await open("", "#site=heritage:Q456817");
+      await until("the button on the card", () => p.$("#site-card .mi-been button"));
+      p.$("#site-card .mi-been button").click();
+      assert(/Q456817/.test(localStorage.getItem(KEY)), "the mark is not kept");
+      await p.app.explore.mine.open();
+      await until("the counts", () => /1 \/ 36/.test(p.text('.mine [data-set="states"]')) && /1 \/ 45/.test(p.text('.mine [data-set="heritage"]')));
+      await until("an address that holds the page, not the marks", () => /mine=1/.test(p.win.location.hash) && !/Q456817/.test(p.win.location.hash));
+      p.$(".mine [data-off]").click();
+      assert(localStorage.getItem(KEY) == null, "the mark is still there");
+      p.app.explore.mine.close();
+      return p;
+    } finally { had == null ? localStorage.removeItem(KEY) : localStorage.setItem(KEY, had); }
+  },
   async "on a phone a lens with many categories leaves the map in sight"() {
     const p = await open("", "#lens=language", 375);
     await until("the legend", () => p.$("#legend .lg-cat"));
