@@ -33,6 +33,7 @@ export const WORDS = {
   phone: [["more homes with a phone", "fewer homes with a phone"], ["फ़ोन वाले घर ज़्यादा", "फ़ोन वाले घर कम"]],
   two_wheeler: [["more homes with a two-wheeler", "fewer homes with a two-wheeler"], ["दोपहिया वाले घर ज़्यादा", "दोपहिया वाले घर कम"]],
   no_assets: [["more homes that own very little", "fewer homes that own very little"], ["बिना सामान वाले घर ज़्यादा", "बिना सामान वाले घर कम"]],
+  landslides: [["less exposed to landslides", "more exposed to landslides"], ["भूस्खलन का ख़तरा कम", "भूस्खलन का ख़तरा ज़्यादा"]],
   floods: [["worse floods", "milder floods"], ["बाढ़ ज़्यादा गंभीर", "बाढ़ कम गंभीर"]],
   near_hospital: [["far from a hospital", "near a hospital"], ["अस्पताल दूर", "अस्पताल पास"]],
   near_station: [["far from a railway station", "near a railway station"], ["रेलवे स्टेशन दूर", "रेलवे स्टेशन पास"]],

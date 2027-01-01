@@ -321,7 +321,7 @@ a coverage summary, and a NOTE for any expected lens missing.
 
 ## floods.json
 
-Built by `pipeline/build/floods.py` from `flood_severity`. The only data here under **CC BY-NC 4.0** (no commercial use), so it is
+Built by `pipeline/build/floods.py` from `flood_severity`. Data under **CC BY-NC 4.0** (no commercial use), so it is
 kept apart from the ODbL district data: no other file may hold flood figures (`tests/test_release.py`), and deleting this one
 removes them all. Optional for the browser: `web/js/floods.js` adds the lens to those of lenses.json (before the first lens of its
 group) and the column to counties.json (after `mpi_poor`) as they load.
@@ -339,6 +339,14 @@ group) and the column to counties.json (after `mpi_poor`) as they load.
 Matched to today's districts by name (`pipeline/build/district_names.py`). A value is null for twelve districts whose name another
 state also has: the source gives such a name two conflicting values. The lens is the mean of the districts in the hex, weighted
 by people, like the other district lenses.
+
+## landslides.json
+
+Built by `pipeline/build/landslides.py` from `landslide_atlas` (Landslide Atlas of India, NRSC/ISRO 2023: educational or non-profit use only, so it is apart,
+like floods.json). The same shape as floods.json, added by the same functions. `field.key` is `landslide_rank`, the lens `landslides`.
+
+Values are ranks, whole numbers from 1 (the most exposed) to 147, or null: the atlas ranks hill districts only. Its districts are those of about 2001; one made
+since has the rank of the district it was part of, so a rank can appear more than once.
 
 ## nfhs6.json
 

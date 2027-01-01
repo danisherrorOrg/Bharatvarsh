@@ -849,6 +849,7 @@ and does not hide it. Extracts by `data/manual/nature/make_nature.py`.
       is a one-time export of 2016, of rain-triggered slides found in the news, and its export asks users to agree to
       "Terms and Conditions" that are not published where it can be read (checked 2026-12-22; gpm.nasa.gov/landslides
       returns 404). ISRO's Landslide Atlas of India and the GSI inventory (Bhukosh) give no open licence.
+      Taken up again on 2027-01-01 with the atlas's own terms (no commercial use), in a file of its own: see issue 25 below.
 - [x] **Smaller ports and fishing harbours:** only 13 ports are shown.
       Done 2026-12-22 in transport.json (`osm_transport`, switch "Harbours"): 92 ports and harbours beside the Major Ports
       (53 ports, 20 harbours, 19 fishing harbours): OpenStreetMap's named ones (Geofabrik's India snapshot of 21 December
@@ -1666,7 +1667,7 @@ Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/17. Every figu
 
 ## Issue 25: More lenses
 
-Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/25. 18 lenses, in a file of their own (`pipeline/build/more_lenses.py`, `web/data/more_lenses.json`,
+Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/25. 19 lenses, 18 of them in a file of their own (`pipeline/build/more_lenses.py`, `web/data/more_lenses.json`,
 `web/js/moreLenses.js`). How the tables were read and checked: `data/manual/README.md`, `state_lenses`.
 
 - [x] Women with 10 or more years of school, full vaccination and health insurance (NFHS-6, 2023–24), anaemia in women (NFHS-5: the new sheets print none).
@@ -1677,7 +1678,7 @@ Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/25. 18 lenses,
 - [x] Women in paid work, by state (NFHS-6).
 - [x] Unemployment and the labour force survey's own rate of women at work (PLFS 2025): done with issue 17, in `web/data/newer.json`.
 - [x] Night lights (2024), by district: VIIRS pictures in the public domain, averaged by a project on GitHub. They follow how densely people live (rank correlation 0.81 over 556 districts).
-- [ ] Landslides: NASA's catalog is no longer on data.nasa.gov; its map server maps.nccs.nasa.gov has it. It holds what the news reported. ISRO's Landslide Atlas of India (https://www.isro.gov.in/ISRO_EN/Landslide_Atlas_India.html) is the other choice. Terms of both to be read.
+- [x] Landslides: the rank of 147 hill districts in ISRO's Landslide Atlas of India, in `landslides.json` (no commercial use). NASA's catalog is no longer on data.nasa.gov.
 - [ ] Graduates, and the population pyramid: Census tables C-08 and C-13/C-14, on censusindia.gov.in, which drops connections from the cloud.
 - [ ] Tourism: visits by state, Ministry of Tourism.
 
