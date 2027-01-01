@@ -727,6 +727,12 @@ export const SOURCES_HI = {
   "Railway stations of India with an Indian Railways station code (Wikidata)": "भारतीय रेल के स्टेशन कोड वाले भारत के रेलवे स्टेशन (विकिडेटा)",
   "Wikidata contributors": "विकिडेटा के योगदानकर्ता",
   "Every railway station that has an Indian Railways station code (NDLS, HWH, CSMT …), a position and an article in the English Wikipedia, inside India's official boundary; queried in December 2026. The map shows first the stations that the most Wikipedias (in any language) have an article on, as a stand-in for how important a station is: Indian Railways' own station categories (NSG-1 to NSG-6) are published only zone by zone, as PDFs.": "भारत की आधिकारिक सीमा के भीतर हर रेलवे स्टेशन जिसका भारतीय रेल का कोड (NDLS, HWH, CSMT …), स्थिति और अंग्रेज़ी विकिपीडिया में लेख है; दिसंबर 2026 में लिया गया। नक्शा पहले वे स्टेशन दिखाता है जिन पर सबसे ज़्यादा विकिपीडिया (किसी भी भाषा में) में लेख है, स्टेशन के महत्व के मोटे माप के रूप में: भारतीय रेल की अपनी श्रेणियां (NSG-1 से NSG-6) केवल ज़ोन के अनुसार PDF में छपती हैं।",
+  // world_bank
+  "World Development Indicators": "विश्व विकास संकेतक",
+  "The World Bank": "विश्व बैंक",
+  "World Development Indicators, updated 2026-12-16": "विश्व विकास संकेतक, 2026-12-16 तक",
+  "Ten figures of every country: population, life expectancy, GDP, GDP per person, exports, imports, science articles, internet users, land area and cereal harvest. The World Bank collects them from the United Nations, the FAO, the ITU, the US National Science Foundation and the countries' own statistics offices.": "हर देश के दस आंकड़े: जनसंख्या, जीवन प्रत्याशा, GDP, प्रति व्यक्ति GDP, निर्यात, आयात, विज्ञान के लेख, इंटरनेट इस्तेमाल करने वाले, भूमि क्षेत्रफल और अनाज की उपज। विश्व बैंक इन्हें संयुक्त राष्ट्र, FAO, ITU, अमेरिका के नेशनल साइंस फ़ाउंडेशन और देशों के अपने सांख्यिकी कार्यालयों से जुटाता है।",
+  "India in the world": "दुनिया में भारत",
   // worldcover
   "ESA WorldCover 2021 v200 (10 m land cover)": "ESA WorldCover 2021 v200 (10 मीटर भू-आवरण)",
   "European Space Agency (ESA) WorldCover consortium": "यूरोपीय अंतरिक्ष एजेंसी (ESA) WorldCover संघ",
