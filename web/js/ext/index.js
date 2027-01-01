@@ -7,12 +7,14 @@
 // transport/: railway stations, metro systems, smaller ports and fishing harbours. towns/: towns of 15,000 people or more.
 // heritage/: temples, mosques, gurdwaras, churches, forts, palaces, protected monuments and pilgrimage circuits.
 // capitals/: the state and UT capitals on the map, and the States & UTs list in the top bar.
+// cricket/: the grounds in use for international matches.
 // explore/: stories, the quiz, comparing two places and two lenses side by side (the "Explore" menu).
 // india3d/: India as a relief model, and figures as heights, full screen (its files load when it is opened).
 // cityMap/: every city as a drawn picture map, full screen (its files load when one is opened; before cityView, which shows its button).
+// growth/: how each city grew from 2001 to 2011 (the arrow on its plate; before live, whose lines stand under it).
 // live/: the weather and air of each city now (after cityView, whose city panel it adds to).
 const MODULES = ["./cityMap/index.js", "./cityView/index.js", "./advisors/index.js", "./layers/index.js", "./waters/index.js", "./mountains/index.js",
-  "./nature/index.js", "./towns/index.js", "./heritage/index.js", "./transport/index.js", "./capitals/index.js", "./live/index.js", "./india3d/index.js", "./explore/index.js"];
+  "./nature/index.js", "./towns/index.js", "./heritage/index.js", "./transport/index.js", "./capitals/index.js", "./cricket/index.js", "./growth/index.js", "./live/index.js", "./india3d/index.js", "./explore/index.js"];
 
 export async function installExtensions(app, list = MODULES) {
   const loads = list.map((spec) => import(spec).then((m) => ({ m }), (err) => ({ err })));

@@ -44,8 +44,8 @@ const POINTER = 4; // height of the little pointer under the banner
 const TAB_H = 11; // the city-type tab above the plate (its foot tucks under the plate's top rim)
 const TAB_FONT = `700 7.6px ${SANS}`;
 const PAD = 6; // sprite margin for the shadow and the selection glow
-const GROWTH_FLAT = 0.005; // |growth| (fraction) under this reads as flat
-const GROWTH_FAST = 0.05; // ...and at or over this as fast (a double chevron)
+const GROWTH_FLAT = 0.01; // |growth| in the ten years (fraction) under this reads as flat
+const GROWTH_FAST = 0.25; // ...and at or over this as fast (a double chevron)
 
 // De-cluttering
 const TIER_MAX = 7; // yield tiers for at most this many cities in view (plus the selected and hovered ones)...
@@ -108,13 +108,8 @@ export function specialty(city, nation) {
   return best && best.lq >= 1.15 ? best : null;
 }
 
-/** city.growth as a fraction (accepts a number, a percent > 1.5, or {rate|pct|value}); null when absent. */
-function growthOf(city) {
-  let g = city.growth;
-  if (g && typeof g === "object") g = g.rate ?? (g.pct != null ? g.pct / 100 : g.value);
-  if (!Number.isFinite(g)) return null;
-  return Math.abs(g) > 1.5 ? g / 100 : g;
-}
+/** The city's growth from the census of 2001 to that of 2011 as a fraction (ext/growth sets it); null when it is not known. */
+const growthOf = (city) => (Number.isFinite(city.grown) ? city.grown : null);
 
 // --- measuring ------------------------------------------------------------------------------------------------------
 
@@ -137,7 +132,7 @@ const metrics = new Map(); // `${city.id}|${layout}` -> measured layout (fonts a
 function measure(ctx, city, yields, nation, L) {
   const key = `${city.id}|${L.name}`;
   let m = metrics.get(key);
-  if (m && m.nation === nation && m.yields === yields && m.cityRef === placeName(city.name) + city.population) return m;
+  if (m && m.nation === nation && m.yields === yields && m.growth === growthOf(city) && m.cityRef === placeName(city.name) + city.population) return m;
   ctx.save();
   const runs = smallCapRuns(placeName(city.name));
   let nameW = 0;

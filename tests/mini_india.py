@@ -256,6 +256,13 @@ def interims() -> dict[str, dict]:
                      "states": {"IN-TS": 5.88, "IN-AP": 6.06}, "nation": 14.96},
         "flood_severity": {"districts": [{"state": "IN-TS", "name": "Khammam", "dfsi": 9.0},
                                          {"state": "IN-AP", "name": "Visakhapatnam", "dfsi": 14.5}]},
+        # Projections: 1 °C more around 2050 than now, 20 more hot days, and the measured rain.
+        "climate_2050": {"cells": (squares := [[i, j] for i in range(64, 77) for j in range(316, 337)]), "fields": {
+            f"{v}.{when}.{p}": [[n + k * step + (10 if "2040" in when else 0) * step] * len(squares) for n in row]
+            for v, row, step in (("hd35", [100], 2), ("tr26", [50], 2), ("prpercnt", [10], 1), ("tas", [250], 1), ("tasmax", [250, 350, 330, 300], 1),
+                                 ("tasmin", [150, 250, 250, 200], 1), ("pr", [40, 40, 700, 100], 0))
+            for when in ("historical.1995-2014", "ssp126.2020-2039", "ssp126.2040-2059", "ssp370.2020-2039", "ssp370.2040-2059")
+            for k, p in enumerate(("p10", "median", "p90"))}},
         "ibtracs_ni": {"first_season": 1990, "last_season": 2025, "cyclonic_kt": 34, "storms": [
             {"sid": "2014279N11096", "season": 2014, "name": "HUDHUD", "points": [[85.0, 16.5, 95], [83.3, 17.7, 100], [82.5, 18.7, 50]],
              "times": ["2014-10-12 00:00:00", "2014-10-12 06:00:00", "2014-10-12 12:00:00"]}]},
@@ -270,6 +277,7 @@ def interims() -> dict[str, dict]:
         "ppac_oil_gas": {"years": ["2024-25", "2025-26"], "crude_tmt": {}, "positions": {"KG offshore": {
             "name": "Krishna–Godavari offshore", "state": "AP", "lon": 82.4, "lat": 16.6, "offshore": True, "note": None}},
                          "gas_mmscm": {"KG offshore": {"kind": "offshore", "2024-25": 11000.0, "2025-26": 10500.0}}},
+        "city_growth": {"cities": {}},
         "world_bank": {"countries": {"IND": {"code": "IN", "name": "India"}, "LKA": {"code": "LK", "name": "Sri Lanka"}},
                        "indicators": {k: {"2024": {"IND": 60.0, "LKA": 40.0, "WLD": 50.0 if k in ("life", "gdp_person", "internet") else 100.0}} for k in
                                       ("population", "life", "gdp", "gdp_person", "exports", "imports", "articles", "internet", "area", "cereals")}},
@@ -400,6 +408,7 @@ def interims() -> dict[str, dict]:
                                        {"number": "02001", "name": "Special", "type": "Exp", "km": 360, "calls": [["VSKP", 1, 60.0, 60.0], ["KMT", 1, 400.0, 400.0]]}]},
         "wikidata_all_stations": {"stations": [{"id": "Q2", "name": "Khammam", "code": "KMT", "lon": 80.15, "lat": 17.25},
                                                {"id": "Q4", "name": "Araku", "code": "ARK", "lon": 82.9, "lat": 18.2}]},
+        "osm_hospitals": {"hospitals": [{"lon": 80.15, "lat": 17.25}, {"lon": 83.3, "lat": 17.7}]},
         "flight_airports": {"airports": [{"iata": "VTZ", "id": "Q5", "place": "Visakhapatnam", "name": "Visakhapatnam Airport", "lon": 83.22, "lat": 17.72}]},
         "more_seaports": {"ports": [{"id": "Q6", "place": "Far Port", "lon": 93.0, "lat": 11.0}]},
         "osm_transport": {

@@ -739,12 +739,24 @@ export const SOURCES_HI = {
   "Railway stations of India with an Indian Railways station code (Wikidata)": "भारतीय रेल के स्टेशन कोड वाले भारत के रेलवे स्टेशन (विकिडेटा)",
   "Wikidata contributors": "विकिडेटा के योगदानकर्ता",
   "Every railway station that has an Indian Railways station code (NDLS, HWH, CSMT …), a position and an article in the English Wikipedia, inside India's official boundary; queried in December 2026. The map shows first the stations that the most Wikipedias (in any language) have an article on, as a stand-in for how important a station is: Indian Railways' own station categories (NSG-1 to NSG-6) are published only zone by zone, as PDFs.": "भारत की आधिकारिक सीमा के भीतर हर रेलवे स्टेशन जिसका भारतीय रेल का कोड (NDLS, HWH, CSMT …), स्थिति और अंग्रेज़ी विकिपीडिया में लेख है; दिसंबर 2026 में लिया गया। नक्शा पहले वे स्टेशन दिखाता है जिन पर सबसे ज़्यादा विकिपीडिया (किसी भी भाषा में) में लेख है, स्टेशन के महत्व के मोटे माप के रूप में: भारतीय रेल की अपनी श्रेणियां (NSG-1 से NSG-6) केवल ज़ोन के अनुसार PDF में छपती हैं।",
+  // city_growth
+  "People of Indian cities in the censuses of 2001 and 2011": "2001 और 2011 की जनगणनाओं में भारत के शहरों के लोग",
+  "Thomas Brinkhoff: City Population, from the Census of India": "थॉमस ब्रिंकहॉफ़: City Population, भारत की जनगणना से",
+  "The census counts of 2001 and 2011 of cities and urban agglomerations. Only cities whose count of 2011 is the same as in the Census's own table are used. No growth is shown where the two counts are of different areas: for the urban agglomerations of Kerala, which were drawn anew for 2011, and for cities that more than doubled.": "शहरों और नगर समूहों की 2001 और 2011 की जनगणना की गिनती। केवल वे शहर लिए गए हैं जिनकी 2011 की गिनती जनगणना की अपनी तालिका जैसी ही है। जहां दोनों गिनतियां अलग-अलग इलाक़ों की हैं वहां वृद्धि नहीं दिखाई जाती: केरल के नगर समूह, जिनकी सीमाएं 2011 के लिए नए सिरे से खींची गईं, और वे शहर जो दोगुने से ज़्यादा हुए।",
+  "Censuses of 2001 and 2011": "2001 और 2011 की जनगणनाएं",
+  "City plates: growth 2001-2011": "शहरों की पट्टियां: 2001–2011 की वृद्धि",
   // world_bank
   "World Development Indicators": "विश्व विकास संकेतक",
   "The World Bank": "विश्व बैंक",
   "World Development Indicators, updated 2026-12-16": "विश्व विकास संकेतक, 2026-12-16 तक",
   "Ten figures of every country: population, life expectancy, GDP, GDP per person, exports, imports, science articles, internet users, land area and cereal harvest. The World Bank collects them from the United Nations, the FAO, the ITU, the US National Science Foundation and the countries' own statistics offices.": "हर देश के दस आंकड़े: जनसंख्या, जीवन प्रत्याशा, GDP, प्रति व्यक्ति GDP, निर्यात, आयात, विज्ञान के लेख, इंटरनेट इस्तेमाल करने वाले, भूमि क्षेत्रफल और अनाज की उपज। विश्व बैंक इन्हें संयुक्त राष्ट्र, FAO, ITU, अमेरिका के नेशनल साइंस फ़ाउंडेशन और देशों के अपने सांख्यिकी कार्यालयों से जुटाता है।",
   "India in the world": "दुनिया में भारत",
+  // climate_2050
+  "Projected climate data, CMIP6 0.25-degree (Climate Change Knowledge Portal)": "अनुमानित जलवायु आंकड़े, CMIP6, 0.25 अंश (विश्व बैंक का जलवायु परिवर्तन ज्ञान पोर्टल)",
+  "The World Bank, Climate Change Knowledge Portal; from NASA's NEX-GDDP-CMIP6": "विश्व बैंक, जलवायु परिवर्तन ज्ञान पोर्टल; नासा के NEX-GDDP-CMIP6 से",
+  "CMIP6 0.25-degree, means of 1995-2014, 2020-2039 and 2040-2059": "CMIP6, 0.25 अंश, 1995–2014, 2020–2039 और 2040–2059 के औसत",
+  "What about 25 climate models say of 1995-2014, 2020-2039 and 2040-2059 if the world's emissions fall fast (SSP1-2.6) or keep rising (SSP3-7.0): days of 35 °C and more, nights that stay at 26 °C and more, the mean temperature, the change in rain, and the temperatures and rain of the four seasons, on squares of about 28 km. Each as the median of the models and as the 10th and 90th percentile. NASA corrected the models with observations (Thrasher et al. 2022, https://doi.org/10.1038/s41597-022-01393-4).": "लगभग 25 जलवायु मॉडल 1995–2014, 2020–2039 और 2040–2059 के बारे में क्या कहते हैं, अगर दुनिया का उत्सर्जन तेज़ी से घटे (SSP1-2.6) या बढ़ता रहे (SSP3-7.0): 35 °से और उससे गर्म दिन, रातें जो 26 °से से ठंडी नहीं होतीं, औसत तापमान, बारिश में बदलाव, और चारों ऋतुओं के तापमान और बारिश, लगभग 28 किमी के चौकोरों पर। हर आंकड़ा मॉडलों की माध्यिका और 10वें व 90वें प्रतिशतक के रूप में। नासा ने मॉडलों को प्रेक्षणों से सुधारा है (Thrasher और साथी 2022, https://doi.org/10.1038/s41597-022-01393-4)।",
+  "Your city in 2050": "2050 में आपका शहर",
   // worldcover
   "ESA WorldCover 2021 v200 (10 m land cover)": "ESA WorldCover 2021 v200 (10 मीटर भू-आवरण)",
   "European Space Agency (ESA) WorldCover consortium": "यूरोपीय अंतरिक्ष एजेंसी (ESA) WorldCover संघ",

@@ -162,6 +162,11 @@ the PDF's text layer, and each was read twice with different questions; both rea
   or USGS MRDS); `evidence` is a page that says what is mined there. Barbil-Joda is placed at the town of Barbil,
   Panchpatmali at the middle of its South Block lease. Rampura Agucha (zinc) has no reliable published position, so it is left out.
 
+## `climate_2050/`: the climate of the past, now and around 2050 over India (CC BY 4.0)
+
+`grid.json.gz`, made on 2027-01-01 by `make_grid.py` (in the folder; its docstring has the addresses and the licences) from 86 files of the World
+Bank's Climate Change Knowledge Portal: for each 0.25-degree square under the map's land, hot days, warm nights, temperatures and rain.
+
 ## `cru_ts/`: each year's rainfall and temperature over India, 1901-2025 (CRU TS 4.10, ODbL)
 
 Made on 2026-12-22 by `make_rain.py` (in the folder; its docstring gives the file's layout and the checks) from the 210 MB
@@ -337,13 +342,15 @@ official outline. Coordinates of lines are whole 1/10,000 degrees: a position, t
 * `harbours.csv`: `harbours_osm.csv` and the ports of Wikidata that OpenStreetMap lacks (`source` says which); the pipeline
   reads this one.
 
-## `services/`: where the nearest station, airport and port are
+## `services/`: where the nearest hospital, station, airport and port are
 
-Made on 2027-01-01; the docstring of each script gives its rules. Positions are Wikidata's (CC0).
+Made on 2027-01-01; the docstring of each script gives its rules. Positions are Wikidata's (CC0), the hospitals' OpenStreetMap's (ODbL).
 
 * `stations.csv` (`make_stations.py`): every station with an Indian Railways code, with or without a Wikipedia article, that is not closed or being built.
 * `airports.csv` (`make_airports.py`): airports with 1,000 passengers or more in AAI's table of 2024-25, without those that lost their flights and with
   the seven opened since; `since` is the page that says so.
+* `hospitals.csv` (`make_hospitals.py`): where OpenStreetMap has a hospital or a Community Health Centre, positions only, from the extract of
+  9 October 2026 on the Humanitarian Data Exchange (Geofabrik's own server drops the connection from the cloud).
 * `seaports.csv`: four ports that `transport/harbours.csv` lacks, by hand.
 
 ## `capitals/`: capitals of the states and union territories
@@ -382,8 +389,21 @@ Service (CC0). Labels not in Devanagari are left out, and so are words in bracke
 - Checked: the shares of table 27 add up to 100 in every state, and unemployment is 1 − people at work ÷ labour force within the rounding of the
   tables. `pipeline/sources/plfs.py` repeats the second check on every run.
 
+## `eras/`: India's history in sixteen eras
+
+* `eras.json`: the texts in English and Hindi, in our own words, and the realms of each era with outlines in longitude and latitude. The outlines were
+  drawn by hand on 1 January 2027 from what the Wikipedia pages named in `src` (and the page of each realm) say of its extent: rivers, towns and neighbours. No map was
+  traced, and the historical-basemaps data (GPL-3.0) was not used. `sure` says how well an outline is known. `sites` are ids of heritage.json and
+  wonders.json that belong to the era but have no date in Wikidata. `pipeline/build/eras.py` turns it into `eras.json`.
+
 ## `place_facts/`: written facts about the best known places
 
 * `facts.csv`: one fact a row, in English and in Hindi, in our own words, with the page it was read from (mostly the place's English
   Wikipedia article; read 2026-12-23). `layer` and `id` are the place's, as in a `#site=` link. Where a page contradicts itself, the fact
   is left out. `pipeline/build/place_facts.py` turns it into `place_facts.json`.
+
+## `city_growth/`: people of cities in 2001
+
+* `cities_2001.csv`: read on 2027-01-01 from the tables of City Population (CC BY 3.0, https://www.citypopulation.de/en/help/termsofuse/), one page for
+  each state, which give the census counts of 1991, 2001 and 2011 (the page is on each row). Only rows whose count of 2011 equals `population` in
+  cities.json to the last person were taken. Not there: Ranchi and Chandigarh (another count of 2011), Vasai-Virar and Greater Noida (none of 2001).

@@ -1,0 +1,38 @@
+/* "Your city in 2050" (ext/explore/future.js): it stands where the legend of a lens does. */
+.legend:has(> .fut) { width: 390px; max-height: calc(100vh - var(--topbar-h) - 90px); overflow-y: auto; font-size: 13px; }
+.fut .icon-btn { width: 24px; height: 24px; flex: none; }
+.fut .lg-head { position: sticky; top: -8px; z-index: 1; margin: -8px -10px 4px; padding: 8px 10px 4px; background: #16202c; }
+.fut-seg { display: flex; gap: 4px; margin: 4px 0; }
+.fut-seg .btn { flex: 1 1 auto; min-height: 30px; padding: 3px 6px; font-size: 12px; white-space: nowrap; justify-content: center; text-align: center; }
+.fut-seg .btn[aria-pressed="true"] { border-color: var(--gold-bright); background: rgba(201,164,92,.38); color: #fff3cf; font-weight: 700; }
+.fut-seg .btn:disabled { opacity: .45; cursor: default; }
+.fut-seg [data-play] { flex: none; width: 36px; }
+.fut-key { display: flex; align-items: center; gap: 8px; margin: 6px 0 0; white-space: nowrap; }
+.fut-key i { flex: 1; height: 11px; border: 1px solid rgba(0,0,0,.5); border-radius: 2px; }
+.fut-unit { margin: 2px 0 8px; color: var(--ink-dim); font-size: 11px; }
+.fut-pick { display: flex; padding-top: 8px; border-top: 1px solid var(--line); }
+.fut-pick select { flex: 1; min-width: 0; min-height: 32px; padding: 2px 6px; border: 1px solid var(--line); border-radius: 4px; background: #0f1720; color: var(--ink); font: 600 14px var(--sans); }
+.fut-twin { margin: 8px 0 2px; font: 600 15px/1.35 var(--sans); }
+.fut-ends { margin: 0 0 8px; color: var(--ink-dim); line-height: 1.4; }
+.fut table { width: 100%; border-collapse: collapse; }
+.fut th { padding: 3px 4px; color: var(--ink-dim); font: 600 11px/1.3 var(--sans); text-align: left; vertical-align: bottom; }
+.fut td { padding: 4px; border-top: 1px solid var(--line); vertical-align: top; }
+.fut tbody th { border-top: 1px solid var(--line); vertical-align: top; }
+.fut td b { display: block; font-size: 14px; white-space: nowrap; }
+.fut td small { color: var(--ink-dim); font-size: 11px; }
+.fut td.on { background: rgba(201,164,92,.2); }
+.fut-not { margin: 8px 0 4px; line-height: 1.4; }
+.fut details { color: var(--ink-dim); line-height: 1.45; }
+.fut summary { color: var(--gold-bright); cursor: pointer; }
+.fut details p { margin: 4px 0; }
+.fut details a { color: var(--gold-bright); }
+@media (min-width: 701px) { body.panel-open .legend:has(> .fut) { width: 340px; max-height: 48vh; } }
+@media (max-width: 700px) {
+  .legend:has(> .fut) { width: auto; max-height: 50vh; max-height: 50dvh; }
+  .fut .icon-btn { width: 32px; height: 32px; }
+  .fut-seg .btn { min-height: 38px; padding: 3px 4px; }
+  .fut-pick select { min-height: 40px; }
+  .fut summary { padding: 8px 0; }
+  /* Under the top bar, while a card covers the bottom: the colours only. */
+  .legend-top .fut > :not(.lg-head, .fut-key) { display: none; }
+}
