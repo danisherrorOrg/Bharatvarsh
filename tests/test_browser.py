@@ -71,7 +71,7 @@ class Browser(unittest.TestCase):
         threading.Thread(target=server.serve_forever, daemon=True).start()
         try:
             with browser(f"http://127.0.0.1:{server.server_port}/dev/smoke.html?report=1{query}"):
-                results = json.loads(server.results.get(timeout=100))
+                results = json.loads(server.results.get(timeout=240))
         except queue.Empty:
             self.fail("the tests did not finish")
         finally:

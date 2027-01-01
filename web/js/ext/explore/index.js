@@ -24,7 +24,7 @@
 //   ../moving   a menu of what plays over time; trains by the timetable  #moving=1, #trains=08:30, 12301
 //   animals.js  for children: where each animal has been seen   (no link; #animal=tiger shows one)
 //   printMap.js a white outline map, with names or blank      (no link)
-//   lensTable.js  any lens as a table, and the legend's averages #lens=literacy&table=1
+//   lensTable.js  any lens as a table, and the legend's averages #lens=literacy&list=1
 //   kiosk.js    the map runs by itself, for a class or a hall    #running=1
 //   placeOfDay.js a city, a peak or a monument, another each day   (no link; also on the welcome card)
 //   surprise.js a district that stands out, another each time  (no link: its card has one)

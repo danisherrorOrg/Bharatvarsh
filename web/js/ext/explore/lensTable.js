@@ -1,6 +1,6 @@
 // Any lens as a table, on the map itself: every district (or state) with its figure, sorted, searched and saved as CSV (issue 43). It also
 // writes into the legend: India's figure marked on the colours, the three highest and lowest places, and the button that opens the table.
-//   #lens=literacy&table=1
+//   #lens=literacy&list=1
 import { countText, canTable, endsOf, indiaOf, isCategory, lensCsv, lensRows, nameOfLens, placeOn, placesOf, sorted } from "../../app/lensTable.js";
 import { saveFile } from "../../app/share.js";
 import { esc, int } from "../../format.js";
@@ -167,7 +167,7 @@ export function setup(app, { opened }) {
     app.hash.update();
   }
   app.on("lens", (lens) => { if (isOpen) canTable(lens) ? render() : close(); });
-  app.hash.register("table", { get: () => (isOpen ? "1" : null), set: (v) => { if (!v) close(); else if (!isOpen) open(); } });
+  app.hash.register("list", { get: () => (isOpen ? "1" : null), set: (v) => { if (!v) close(); else if (!isOpen) open(); } });
   if (app.state.lens) app.redrawLegend();
   return { open, close, get isOpen() { return isOpen; } };
 }
