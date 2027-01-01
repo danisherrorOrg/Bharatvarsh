@@ -43,7 +43,7 @@ const TOPICS = [
   ["Surprise me", "चौंकाइए", "Explore", "surprise, random, random place, random district, discover, discover something, anything, lucky, चौंकाओ, कोई भी जगह, कुछ नया", explore("surprise")],
   ["Show me around", "साइट की सैर", "How this map works", "help, how to use, how to, guide, tutorial, tour of the site, start, beginner, मदद, कैसे इस्तेमाल करें, सैर, गाइड", explore("tour")],
   ["Guided stories", "कहानियां", "Explore", "story, stories, tour, trip, trips, itinerary, tourism, travel, कहानी, कहानियां, यात्रा, घूमना, पर्यटन", explore("stories")],
-  ["Follow a raindrop to the sea", "बारिश की बूंद के साथ समुद्र तक", "Explore", "rain, raindrop, drop rain, river runner, watershed, water divide, drainage divide, catchment, where does rain go, बारिश, बूंद, जल विभाजक", explore("rain")],
+  ["Follow a raindrop to the sea", "बूंद के साथ समुद्र तक", "Explore", "raindrop, drop rain, river runner, watershed, water divide, drainage divide, catchment, where does rain go, बूंद, जल विभाजक", explore("rain")],
   ["Compare two places", "दो जगहों की तुलना", "Explore", "compare, comparison, vs, versus, तुलना", explore("compare")],
   ["Find the animals", "जानवर खोजें", "Explore", "animals, animal, wildlife, जानवर, पशु, वन्यजीव", explore("animals")],
   ["Map to print", "छापने का नक्शा", "Explore", "print, outline map, blank map, worksheet, map to print, outline, छापना, प्रिंट", explore("print")],
