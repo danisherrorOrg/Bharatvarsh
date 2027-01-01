@@ -326,6 +326,25 @@ const TESTS = {
     assert(!c.isOpen && p.app.state.showResources && !/cyclones=/.test(p.win.location.hash), "the map of before is not back");
     return p;
   },
+  async "the cricket grounds: a card from the address, with its switch on"() {
+    const p = await open("?lang=en", "#site=cricket:Q2035004");
+    await until("the card of Eden Gardens", () => /Eden Gardens/.test(p.text("#site-card")) && /1934/.test(p.text("#site-card")));
+    assert(p.app.ui.mapToggles().find((t) => t.id === "cricket").on, "the switch is off");
+    return p;
+  },
+  async "India through the ages: an era, its sites, the next one, and the map comes back"() {
+    const p = await open("?lang=en", "#era=mauryas"), e = p.app.explore.eras;
+    await until("the Mauryas", () => e.now === "mauryas" && /Pataliputra/.test(p.text(".eras")) && /approximate/.test(p.text(".eras")));
+    assert(p.win.document.querySelectorAll('.era-strip button').length === 16, "the strip has not sixteen eras");
+    p.$(".eras [data-site]").click();
+    await until("the card of Sanchi", () => p.app.siteCard.isOpen && /Sanchi/.test(p.text("#site-card")));
+    p.$('.eras [data-go="1"]').click();
+    await until("the next era and its address", () => e.now === "kushans" && /era=kushans/.test(p.win.location.hash) && !p.app.siteCard.isOpen);
+    p.$(".eras [data-close]").click();
+    p.app.hash.flush();
+    assert(!e.isOpen && !p.app.state.lessonNames && p.app.state.showResources && !/era=/.test(p.win.location.hash), "the map of before is not back");
+    return p;
+  },
   async "things that move: the menu, the trains by the clock, one train alone, and the map comes back"() {
     const p = await open("?lang=en", "#trains=08:30"), m = p.app.explore.moving, tr = m.trains;
     await until("the trains of 08:30", () => tr.now && p.text(".trn .mv-clock") === "08:30" && /^2,\d{3} trains on the way$/.test(p.text(".trn .mv-sum")));

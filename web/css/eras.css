@@ -1,0 +1,32 @@
+/* India through the ages (js/ext/explore/eras.js): the panel of the guided stories (explore.css .guide), and the strip of eras at the foot. */
+body.eras-on :is(#lens-area, #minimap-wrap, .minimap-toggle) { display: none; }
+.guide.eras { max-height: calc(100vh - var(--topbar-h) - 102px); }
+.era-strip { position: fixed; z-index: 13; left: 12px; right: 12px; bottom: 12px; display: flex; gap: 4px; padding: 6px; overflow-x: auto; scrollbar-width: thin; overscroll-behavior-x: contain; }
+.era-strip[hidden] { display: none; }
+.era-strip button { flex: 1 0 auto; padding: 6px 11px; border: 1px solid rgba(201,164,92,.35); border-radius: 5px; background: rgba(0,0,0,.28); color: var(--ink); text-align: left; cursor: pointer; }
+.era-strip button:hover { border-color: var(--gold-bright); }
+.era-strip small { display: block; font: 11px/1.3 var(--sans); color: var(--ink-dim); white-space: nowrap; }
+.era-strip b { font: 600 13px/1.3 var(--sans); white-space: nowrap; }
+.era-strip [aria-current] { color: #1a1208; background: var(--gold-bright); border-color: var(--gold-bright); }
+.era-strip [aria-current] small { color: #3d2f14; }
+.eras .er-when { margin: -2px 0 8px; font-size: 12.5px; color: var(--ink-dim); }
+.er-key { margin: 0 0 8px; padding: 0; list-style: none; }
+.er-key li { display: flex; gap: 8px; align-items: baseline; padding: 2px 0; font-size: 13px; line-height: 1.35; }
+.er-key i { flex: none; width: 12px; height: 12px; border: 1px solid #0c1119; border-radius: 3px; transform: translateY(1px); }
+.er-key small { display: block; font-size: 11.5px; color: var(--ink-dim); }
+.er-cap { white-space: nowrap; }
+.eras .er-warn { padding: 6px 9px; border-left: 3px solid var(--gold); background: rgba(201,164,92,.12); font-size: 12px; line-height: 1.4; }
+.eras h3 { margin: 12px 0 4px; font: normal 16px var(--serif); color: var(--gold-bright); }
+.eras h3 small { font: 12px var(--sans); color: var(--ink-dim); }
+.er-sites button { display: block; width: 100%; padding: 4px 5px; border: 0; border-radius: 4px; background: none; color: var(--ink); font: 13px/1.35 var(--sans); text-align: left; cursor: pointer; }
+.er-sites button:hover { background: rgba(201,164,92,.16); }
+.er-sites i { display: inline-block; width: 7px; height: 7px; margin: 0 8px 1px 2px; background: #ffe08a; transform: rotate(45deg); }
+.er-sites small { color: var(--ink-dim); }
+.eras .er-src { margin-top: 10px; font-size: 11.5px; line-height: 1.4; }
+@media (max-width: 700px) {
+  .guide.eras { bottom: 74px; max-height: 40vh; max-height: 40dvh; }
+  .era-strip { left: 8px; right: 8px; bottom: 8px; scrollbar-width: none; }
+  .era-strip button { min-height: 44px; }
+  .er-sites button { padding: 8px 5px; }
+  body.guide-more .era-strip { display: none; }
+}

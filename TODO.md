@@ -1345,7 +1345,7 @@ it now paints itself again when Chrome drops its canvases (`web/js/render/recove
 
 **Wishes**, not decided
 
-- [ ] Browse heritage by period or dynasty
+- [x] Browse heritage by period (issue 18: "India through the ages")
 - [ ] A list of stops for each circuit
 - [ ] More nearby places on a card
 - [ ] Mandi prices
@@ -1786,6 +1786,20 @@ Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/20, after the 
 - [x] A step on cyclones in the climate chapter of Study, with a button that plays the one of Odisha 1999.
 - [x] Power plants by year were checked and left out: WRI's database has an opening year for 496 of its 1,589 Indian plants, for 4 of 851
       solar and none of 108 wind plants, so the wind and the sun would seem never to have come.
+
+---
+
+## Issue 18: India's history, era by era
+
+Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/18.
+
+- [x] The outlines: historical-basemaps is GPL-3.0 (https://github.com/aourednik/historical-basemaps), so 57 outlines of realms were drawn by hand
+      (`data/manual/eras/eras.json`). Soft edges and broken lines show that they are approximate, each says how well it is known, and the official boundary stays.
+- [x] A strip of sixteen eras along the foot of the map, each with its realms, capitals, a text in both languages and its sources (`#era=mauryas`).
+- [x] The heritage sites of each era light up and are listed: the dates come from Wikidata, and those of note without one were named by hand.
+- [ ] A historian's check of the outlines and the texts (checked against Wikipedia only).
+- [x] Cricket grounds as places with cards: 30 of the 31 in use (`web/js/ext/cricket/`, switch off at first). The new ground at Kotambi, Vadodara, waits for a
+      published position.
 
 ---
 
