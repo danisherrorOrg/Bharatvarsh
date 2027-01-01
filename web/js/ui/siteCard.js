@@ -113,6 +113,7 @@ export function initSiteCard(app, { visibleArea, flyTo, openDistrict, near, maps
       // On a phone the list opens below the edge of the card, where nobody would see it.
       el.scrollTo({ top: el.scrollTop + box.getBoundingClientRect().top - el.getBoundingClientRect().top - 44, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     } });
+    if (!info.list && app.explore?.rain) actions.push({ label: pick("Drop rain here", "यहां बारिश गिराएं"), icon: "l-rain", run: () => app.explore.rain.open([info.x, info.y]) });
     if (cite) actions.push({ label: "Cite this", icon: "pedia", run: () => cite() });
     const place = !info.list && openDistrict.at(info.x, info.y, info.district);
     if (place) actions.push({ label: place.label.replace(/ District district$/, " District"), icon: "hills", run: place.open });
