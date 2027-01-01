@@ -5,6 +5,8 @@ is ~1.1-1.2 km here. Every cell of STEP_KM is the mean of SUB x SUB points in it
 shows the lie of the land, and the peaks are named with their surveyed heights.
 
 process() → `h`: rows from the north, columns from the west, whole metres. A cell of sea is null; a point below sea level counts as 0.
+`low` is the same ground in squares of LOW_KM, each with the lowest of its LOW_SUB x LOW_SUB points (below 0 too): a valley keeps its
+floor, so water can be followed down it (build/raindrop.py).
 """
 
 from __future__ import annotations
@@ -18,6 +20,8 @@ from .terrain_tiles import URL, decode_png, terrarium
 ZOOM = 7
 STEP_KM = 4.0
 SUB = 3
+LOW_KM = 2.0
+LOW_SUB = 2
 SEA_SHARE = 0.5  # a cell with at least this much of it at or below sea level is sea
 
 
@@ -62,7 +66,7 @@ class ReliefTiles(Source):
         license="Public domain sources with attribution (https://github.com/tilezen/joerd/blob/master/docs/attribution.md)",
         description=f"Elevation tiles at zoom {ZOOM} (a pixel is ~1.1 km in India), averaged over squares of {STEP_KM:g} km for the "
         "3D model of the whole country. A square is the mean of its ground, so a peak in the model is lower than its summit.",
-        used_for=["India in 3D"],
+        used_for=["India in 3D", "Follow a raindrop"],
     )
 
     def fetch(self, force=False):
@@ -87,5 +91,7 @@ class ReliefTiles(Source):
 
         off = [(k + 0.5) / SUB for k in range(SUB)]
         out = [[cell_height([at((j + a) * STEP_KM, (i + b) * STEP_KM) for a in off for b in off]) for j in range(cols)] for i in range(rows)]
+        k, near = round(STEP_KM / LOW_KM), [(n + 0.5) / LOW_SUB for n in range(LOW_SUB)]
+        low = [[round(min(at((j + a) * LOW_KM, (i + b) * LOW_KM) for a in near for b in near)) for j in range(cols * k)] for i in range(rows * k)]
         return {"vintage": f"Terrain Tiles, zoom {ZOOM}", "_files": sorted(tile_file(*t) for t in cache),
-                "step_km": STEP_KM, "cols": cols, "rows": rows, "h": out}
+                "step_km": STEP_KM, "cols": cols, "rows": rows, "h": out, "low_km": LOW_KM, "low": low}

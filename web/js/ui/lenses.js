@@ -314,6 +314,7 @@ export function initLensDock(opts) {
       return;
     }
     const l = active;
+    if (l.legend) { legend.hidden = false; return l.legend(legend); } // one that draws its own (ext/explore/two.js)
     if (isCategorical(l)) return renderCategoricalLegend(l);
     const ticks = [0, 0.25, 0.5, 0.75, 1]
       .map((t, k) => `<span style="left:${t * 100}%;transform:translateX(-${t * 100}%)">${esc(formatLensTick(l, t, k))}</span>`)

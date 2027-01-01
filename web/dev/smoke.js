@@ -183,6 +183,16 @@ const TESTS = {
     assert(!p.app.explore.stories.isOpen && !p.app.ui.mapToggles().some((t) => t.on), "the map is not as it was");
     return p;
   },
+  async "a raindrop runs to the river, and the boat takes it to the sea"() {
+    const p = await open("?lang=en", "#rain=1780.4,1753.0"), { sail, rain } = p.app.explore;
+    await until("the drop", () => /falls here/.test(p.text(".sail")) && /Narmada/.test(p.text(".sail")) && /Arabian Sea/.test(p.text(".sail")));
+    sail.close();
+    rain.open();
+    await until("the places to begin with", () => p.$('.rain [data-spot="7"]') && p.app.state.onClick);
+    rain.close();
+    assert(!p.app.state.onClick && !p.app.ui.mapToggles().some((t) => t.on), "the map is not as it was");
+    return p;
+  },
   async "the tour of the site notices what is tried, and gives the map back"() {
     const p = await open("?lang=en");
     p.app.setLens(p.app.lensById.get("rainfall"));
@@ -218,6 +228,24 @@ const TESTS = {
     assert(/Did you know/.test(p.text(".quiz")), "no fact after the answer");
     quiz.close();
     await until("the two lenses again", () => p.app.explore.split.isOpen && !p.app.state.clean && p.app.state.lens?.id === "literacy" && p.app.state.split === 0.4);
+    return p;
+  },
+  async "two measures in one map: nine colours with their districts, and the way back"() {
+    const p = await open("?lang=en", "#two=literacy,sex_ratio"), on = () => p.app.explore.two.isOpen && p.app.state.lens?.pair;
+    await until("the square", () => on() && p.win.document.querySelectorAll(".two-cell").length === 9);
+    p.$('.two-cell[data-k="2"]').click();
+    assert(p.app.state.band && /High literacy, fewer women: \d+ districts/.test(p.text(".two-only")), `it says: ${p.text(".two-only")}`);
+    await p.app.explore.quiz.open();
+    assert(!on(), "the quiz still has the colours");
+    p.app.explore.quiz.close();
+    await until("the two again", on);
+    p.app.setLens("rainfall");
+    assert(!p.app.explore.two.isOpen && !p.$(".two"), "another lens did not end it");
+    p.app.hash.flush();
+    assert(!/two=/.test(p.win.location.hash), `the address is ${p.win.location.hash}`);
+    await p.app.explore.two.open("mpi_poor", "banking");
+    p.$(".two [data-close]").click();
+    assert(p.app.state.lens?.id === "rainfall", "the lens of before is not back");
     return p;
   },
   async "the mystery district: a miss opens a clue, the answer its card, and the address does not tell"() {
@@ -338,6 +366,20 @@ const TESTS = {
     await until("the right answer", () => p.$(".study .right"));
     p.app.explore.study.close();
     await until("the map as it was", () => !p.$(".study:not([hidden])") && !p.app.state.lens && !/study/.test(at()));
+    return p;
+  },
+  async "true size: a state over a country, dragged, swapped, and closed by Back"() {
+    const p = await open("", "#size=RJ-DEU");
+    await until("the sentence", () => /Rajasthan is about as large as Germany/.test(p.text(".ts-says")));
+    const cv = p.$(".ts canvas"), lit = () => { const d = cv.getContext("2d").getImageData(0, cv.height >> 1, cv.width, 1).data; let x = 0; while (x < cv.width && d[x * 4] < 90) x++; return x; };
+    await until("the drawing", () => cv.width > 300 && lit() < cv.width);
+    const before = lit();
+    for (let i = 0; i < 9; i++) cv.dispatchEvent(new p.win.KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+    assert(lit() > before, "the state did not move");
+    p.$(".ts [data-swap]").click();
+    await until("the address", () => /size=DEU-RJ/.test(p.win.location.hash));
+    p.win.history.back();
+    await until("the map again", () => !p.$("#true-size"));
     return p;
   },
   async "My India: a mark on a card colours its state, is kept, and can be taken off"() {

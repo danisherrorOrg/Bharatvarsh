@@ -227,7 +227,8 @@ None of these publishers endorses Bharatvarsh.
 
 6. PUBLIC DOMAIN (credit given as a courtesy)
 
-   [natural_earth], [natural_earth_roads], [natural_earth_regions]
+   [natural_earth], [natural_earth_roads], [natural_earth_regions],
+   [country_outlines]
                                            Made with Natural Earth, https://www.naturalearthdata.com/. The country outlines
                                            are from its India point-of-view file.
    [etopo]             ETOPO1 Global Relief Model, NOAA National Centers for Environmental Information.

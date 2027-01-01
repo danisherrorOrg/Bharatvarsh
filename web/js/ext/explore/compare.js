@@ -212,7 +212,7 @@ export function setup(app, { opened }) {
       <p class="muted">${pick("Bars compare the values of a row with each other. ≈ marks an estimate. The small year is when it was measured.", "पट्टियां एक पंक्ति के मानों की आपस में तुलना करती हैं। ≈ अनुमान है। छोटा साल बताता है कि माप कब का है।")} ${
         isTouch() ? pick("Tap a row for what it measures.", "क्या मापा गया, यह जानने के लिए पंक्ति पर टैप करें।") : pick("Point at a row for what it measures.", "क्या मापा गया, यह जानने के लिए माउस पंक्ति पर ले जाएं।")}${
         shared ? pick(" No income is published for a city or a district: the figure is its whole state's, so it has no bar.", " शहर या ज़िले की आय प्रकाशित नहीं होती: यह पूरे राज्य का आंकड़ा है, इसलिए इसकी पट्टी नहीं है।") : ""}</p>
-      <p class="sc-row"><button type="button" class="btn" data-print>${pick("Print the table", "तालिका छापें")}</button><button type="button" class="btn" data-csv>${pick("Download CSV", "CSV डाउनलोड करें")}</button></p>
+      <p class="sc-row"><button type="button" class="btn" data-print>${pick("Print the table", "तालिका छापें")}</button><button type="button" class="btn" data-csv>${pick("Download CSV", "CSV डाउनलोड करें")}</button>${list.some((p) => p.kind === "s") ? `<button type="button" class="btn" data-size>${pick("True size", "असली आकार")}</button>` : ""}</p>
       <p class="muted cmp-src"><b>${pick("Sources", "स्रोत")}:</b> ${sourcesOf(rows).map((id) => `<span>${esc(sourceTitle(id))}</span>`).join("; ")}.</p>`;
     body.scrollTop = top;
     head.querySelectorAll("input").forEach((i) => wire(i));
@@ -223,6 +223,7 @@ export function setup(app, { opened }) {
     if ("close" in b.dataset) return close();
     if ("csv" in b.dataset) return download();
     if ("print" in b.dataset) return print();
+    if ("size" in b.dataset) return app.explore.size.open(shown().filter((p) => p.kind === "s").slice(0, 2).map((p) => p.row.key).join("-")); // ext/trueSize
     if ("add" in b.dataset) { adding = true; render(); head.querySelector(`input[data-k="${refs.length}"]`).focus(); }
     if (b.dataset.remove) {
       const k = +b.dataset.remove, gone = at(refs[k]);

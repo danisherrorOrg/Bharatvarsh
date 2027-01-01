@@ -45,7 +45,9 @@ const SOURCE_CREDIT = {
   census2011_a02: "Census of India 2011", des_apy: "Ministry of Agriculture (DES)", nfhs5_districts: "NFHS-5, 2019–21 (IIPS)", nfhs6_districts: "NFHS-6, 2023–24, provisional (IIPS)", niti_mpi: "NITI Aayog MPI (NFHS-5, 2019–21)",
   cru_ts_rain: "CRU TS 4.10, 1901–2025, Univ. of East Anglia", cru_cl2: "CRU CL 2.0, 1961–90, Univ. of East Anglia", worldcover: "ESA WorldCover 2021", ibtracs_ni: "IBTrACS (NOAA), IMD", usgs_earthquakes: "U.S. Geological Survey",
 };
-export const creditFor = (lens) => !lens ? CREDIT : LENS_CREDIT[lens.id]
+// Two lenses in one map: whose figures both are, first the one whose licence asks for it.
+const bothCredits = (pair) => `Data: ${[...new Set([...pair].sort((a, b) => (b.id in LENS_CREDIT) - (a.id in LENS_CREDIT)).map((l) => creditFor(l).split("; map:")[0].replace("Data: ", "")))].join("; ")}; ${MAP_CREDIT}`;
+export const creditFor = (lens) => !lens ? CREDIT : lens.pair ? bothCredits(lens.pair) : LENS_CREDIT[lens.id]
   || (SOURCE_CREDIT[lens.source] ? `Data: ${SOURCE_CREDIT[lens.source]}; ${MAP_CREDIT}` : CREDIT);
 
 /** What a lens measures and when, for the picture: "of people aged 7+ · 2011". A lens whose unit names its years says them once. */
@@ -237,7 +239,9 @@ export function composeImage(info, { height = IMG_H } = {}) {
   }
   ctx.font = `13px ${SANS}`;
   ctx.fillStyle = "#b9ab88";
-  ctx.fillText(fit(ctx, drawn(creditFor(lens)), 525), rx, cy + 20);
+  const credit = drawn(creditFor(lens)), room = lens?.pair ? 640 : 525;
+  if (lens?.pair) ctx.font = `${Math.max(10, Math.min(13, (13 * room) / ctx.measureText(credit).width))}px ${SANS}`; // the sources of two: smaller, never cut off
+  ctx.fillText(fit(ctx, credit, room), rx, cy + 20);
   ctx.font = `bold 17px ${SERIF}`;
   ctx.fillStyle = "#c9a45c";
   spaced(ctx, 1);

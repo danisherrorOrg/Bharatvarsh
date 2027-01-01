@@ -931,6 +931,22 @@ The real borders of districts, states and India (`pipeline/build/outlines.py`), 
 * Simplified by at most a thousandth of the longer side of the smallest state they touch (0.03–0.8 km). Islets under 0.5 km² are left out, unless a
   district has nothing larger. `check` fails if India's outline misses a boundary point or is more than 0.5% off the official area.
 
+### true_size.json (when "True size" is opened)
+
+Outlines of India, its states and 173 countries, to lay one over another (`pipeline/build/true_size.py`; drawn by `web/js/ext/trueSize/`).
+
+```jsonc
+{"version": 1, "vintage": "…", "sources": ["india_boundaries", "country_outlines"],
+ "india": [{"id": "IND", "en": "India", "km2": 3281232, "at": [82.1, 22.9], "unit_km": 1.0, "rings": [[x0, y0, dx, dy, …], …]}, …],   // India, then the states of world.json by abbr
+ "countries": [{"id": "DEU", "en": "Germany", "hi": "जर्मनी", "far": 1, …}, …]}   // the same keys; far: parts over 900 km from the rest are left out
+```
+
+* Every shape is in km (times `unit_km`, steps as in outlines.json) in a Lambert azimuthal equal-area projection around its own middle `at` (lon, lat),
+  north up, y down. So all shapes can be drawn at one scale. The first point is not repeated; the largest ring comes first, holes are by the even-odd rule.
+* `km2` is the area of the outline before it is simplified, inland waters included. Official areas differ by a few per cent.
+* India and the states come from outlines.json, the countries from Natural Earth's India-view file. Countries under 2,000 km² are left out (but for
+  Singapore, Hong Kong and Bahrain). `check` fails if India's outline misses a boundary point, if a country holds one, or if a shape's drawn area is off by 3%.
+
 ### relief.json (when "India in 3D" is opened)
 
 The ground of India every 4 km and its long rivers (`pipeline/build/relief.py` from the `relief_tiles` source, `outlines.json` and `waters.json`); drawn by
@@ -948,6 +964,30 @@ The ground of India every 4 km and its long rivers (`pipeline/build/relief.py` f
 
 * A height is the mean of its cell, so a peak is lower than its summit (Kanchenjunga is 8,586 m): the view draws the peaks of `mountains.json` with their own.
 * `check` fails if a cell of India's official outline has no height, or if the grid does not cover the map of `world.json`.
+
+### raindrop.json (when "Follow a raindrop" is opened)
+
+Which way rain runs off the ground, and which river runs into which (`pipeline/build/raindrop.py` from the `relief_tiles` source, `outlines.json` and `waters.json`); read by
+`web/js/ext/raindrop/model.js`. Worked out, not surveyed. It changes no hex.
+
+```jsonc
+{"version": 1, "vintage": "Terrain Tiles, zoom 7", "sources": ["relief_tiles", "india_boundaries", "osm_rivers"], "rule": "…",
+ "step_km": 2, "cols": 1868, "rows": 1866,
+ "india": [[], [540, 7], …],               // a row: [first square, how many, …] of the squares of the file: India's official outline and 3 squares around it
+ "flow": "6665r…",                         // one letter for each of them, row by row
+ "unit": 0.05,                             // km per whole step of the lists of points below
+ "ends": ["dry", "lake:Pangong Tso", "out:BD", "rann", "sand", "sea:Arabian Sea", …],
+ "joins": [[1204, 37], [-4], [88, 0, [x, y, …]], null, …],   // one for each piece of river of waters.json: its `rivers` in order, and the `parts` of each
+ "arms": [[22, 569, 124, 0]]}              // [piece, point, piece, point]: the Ganga is left there for the Hooghly, which reaches the sea inside India
+```
+
+* **`flow`**: `0` to `7` the next square (`0` north, then clockwise by 45°), or where the way over the ground ends: `r` a mapped river, `s` `a` `g` `i` the Bay of Bengal,
+  Arabian Sea, Gulf of Mannar and Andaman Sea, `l` a lake without an outflow, `k` the Rann of Kutch, `d` dry ground in the Thar, `P` `C` `N` `T` `B` `M` Pakistan, China, Nepal,
+  Bhutan, Bangladesh, Myanmar.
+* **`joins`**: `[piece, point]` the river it runs into and the point of that line (from 0) where it does, or `[-1 - k]` for `ends[k]`. A list of points (`x, y, x, y`, whole
+  `unit`s, not steps) after either is the way between, where the line stops short. `null`: a coarse piece of Natural Earth abroad.
+* **`ends`**: `sea:` and `lake:` with the name, `out:` with the country's ISO code, `rann`, `sand` (dries up), `dry` (the map does not know the way on).
+* `check` fails if water runs in a circle, or if `joins` and the pieces of `waters.json` differ: after `build waters`, `build raindrop` too.
 
 ### citymaps.json (the list of illustrated city maps)
 
@@ -1222,10 +1262,11 @@ hash), e.g. an advisor's "show roads and rail" button; false if no toggle has th
   absolute scale (css px per km) that `app.flyTo(x, y, scale)` and `camera.scale` use. Convert with
   `scale = fitScale × 2^z`. `at` is written only once the user (or an extension) has moved the camera.
 * The Explore screens' hash keys: `story` (`ganga.2`, story and step), `compare` (`s:JK,s:KL`; `s:` a state, `d:` a district,
-  `c:` a city) and `lens2` (the lens right of the split line, with `lens` on the left). The language is not in the hash but
+  `c:` a city) and `lens2` (the lens right of the split line, with `lens` on the left), and `two` (`literacy,sex_ratio`: two lenses in one map, without `lens`). The language is not in the hash but
   in the query (`?lang=hi`).
 * `mine=1`: the page "My India" (`ext/myIndia`). The marks are never in the address or in a file, only in the browser (`localStorage`
   `bharatvarsh.been`: `{v: 1, been: [{k, n, s, x, y, w}]}`, see `ext/myIndia/model.js`).
+* `size=RJ-DEU`: "True size" (`ext/trueSize`), the place that is moved and the one it lies on, by their ids in true_size.json.
 * When the hash is written: during a fly-to the link names the **destination** right away (within one 350 ms debounce
   of the flight starting); after a pan or wheel zoom it catches up 350 ms after the camera settles; `app.setMode`
   writes it on the next task. Lens, selection and mode changes push a history entry (Back undoes them); camera moves

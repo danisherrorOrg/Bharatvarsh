@@ -1581,6 +1581,19 @@ Asked for 2027-01-01, https://github.com/danisherrorOrg/Bharatvarsh/issues/35 (`
 
 ---
 
+## Issue 27: True size, a state laid over another place
+
+Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/27, after https://thetruesize.com/.
+
+- [x] Pick up a state (or India) and lay it over another state or one of 173 countries: drag it, turn it, swap the two (`web/js/ext/trueSize/`, `#size=RJ-DEU`).
+      A sentence says how they compare, and buttons offer the places closest in size. In Explore, in the search box and as a button in Compare.
+- [x] Every outline is equal-area around its own middle (`true_size.json`). India and the states are the official outline, the countries Natural Earth's
+      India-view file, and `check` fails if one of them holds land of India.
+- [x] A square picture to save or send, in English and Hindi.
+- [ ] A Hindi reader's check of the new texts and the names of the countries.
+
+---
+
 ## Issue 23: What stands out about a district
 
 Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/23, after Samvev, a map of Scandinavia.
@@ -1621,6 +1634,31 @@ Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/17. Every figu
       clean fuel and sanitation figures there may be swapped.
 - [ ] 2025 population: GHS-POP (https://human-settlement.emergency.copernicus.eu/), whose download server was unavailable on 2027-01-01.
 - [ ] Work figures by state from PLFS 2025 (with issue 25).
+
+---
+
+## Issue 26: Follow a raindrop to the sea
+
+https://github.com/danisherrorOrg/Bharatvarsh/issues/26
+
+- [x] `raindrop.json` (`pipeline/build/raindrop.py`): the way of water over the ground in squares of 2 km, and which river runs into which. Our own heights
+      and rivers; nothing of River Runner's data.
+- [x] "Follow a raindrop" in Explore, "Drop rain here" on the card of a place, address `#rain=x,y` (`web/js/ext/raindrop/`): the drop, then the boat of
+      `explore/sail.js`. Honest endings: lakes without an outflow, the Rann, dry ground, the border. The last six ways stay on the map in the colour of their sea.
+- [ ] A real phone, and a Hindi reader's check of the new texts.
+
+---
+
+## Issue 42: Two measures in one map
+
+Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/42, after https://kankan.seolcoding.com/, a map of South Korea.
+
+- [x] Any two lenses of numbers, each cut into a low, a middle and a high third of the districts, in nine colours (`web/js/ext/explore/two.js`,
+      `#two=literacy,sex_ratio`). The legend is a square with the number of districts in each colour; its corners are said in words.
+- [x] Press a colour: only its districts stay on the map, with their names. The pointer gives both figures.
+- [x] The nine colours stay apart for the three kinds of colour blindness (measured in `tests/test_two_js.py`), and each has a pattern of its own.
+
+Lenses of categories (religion, language, main crop) and the live weather cannot be cut into thirds, so they are not offered.
 
 ---
 
