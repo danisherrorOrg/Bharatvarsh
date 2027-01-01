@@ -246,7 +246,8 @@ export function initPedia(data) {
       <p>Census of India 2011, NFHS-5, MoSPI, NITI Aayog and the other Government of India publications are used on the terms of the
       <a href="https://www.data.gov.in/Godl" target="_blank" rel="noopener">Government Open Data License – India</a>; some of them do not
       name a licence themselves. State GDP is from the Reserve Bank of India's Handbook, reproduced under
-      <a href="https://www.rbi.org.in/Scripts/Disclaimer.aspx" target="_blank" rel="noopener">RBI's own terms</a>.</p>
+      <a href="https://www.rbi.org.in/Scripts/Disclaimer.aspx" target="_blank" rel="noopener">RBI's own terms</a>. The newest health figures, stunting and births in hospital, are from <b>NFHS-6 (2023–24, provisional)</b>,
+      International Institute for Population Sciences, reproduced under <a href="https://www.iipsdata.ac.in/Copyright-Policy" target="_blank" rel="noopener">its copyright policy</a>.</p>
       <p>Natural Earth, OurAirports, ETOPO1, IBTrACS and the USGS earthquake catalogue are in the public domain.</p>
       <h4>Non-commercial data</h4>
       <p>The <b>flood severity</b> figures (India Flood Inventory, IIT Delhi) are <b>CC BY-NC 4.0</b>: no commercial use. They are all in <code>data/floods.json</code>; the map works without that file.</p>

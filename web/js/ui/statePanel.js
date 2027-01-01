@@ -73,7 +73,7 @@ export function openDistrictPanel(d, ctx) {
       small && { title: "Small districts", html: small },
       { title: "More", html: `<div class="city-list">${moreButton("state", `All of ${state.name}`)}${moreButton("rank", `Rank the districts of ${state.name}`)}${moreButton("brief", "One-page brief to print")}${moreButton("poster", pick("Poster to send", "भेजने लायक पोस्टर"))}${moreButton("cite", "Cite these figures")}</div>` },
     ] : [{ title: "Data", html: `<p class="muted">No census data: the Census of India could not count here.</p>` }, small && { title: "Small districts", html: small }],
-    foot: `Sources: Census of India 2011 (houses: 2010), NFHS-5, NITI Aayog MPI 2023, DES crop statistics, CRU CL 2.0 (rain). Districts as they were in 2021: states have made new ones since.`,
+    foot: `Sources: Census of India 2011 (houses: 2010), NFHS-5 and NFHS-6, NITI Aayog MPI 2023, DES crop statistics, CRU CL 2.0 (rain). Districts as they were in 2021: states have made new ones since.`,
     onClose: ctx.onClose,
     onPedia: ctx.onPedia,
     wire(panel) {

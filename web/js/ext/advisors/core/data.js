@@ -20,10 +20,10 @@ const ROLLUP = [
   ...["hindu", "muslim", "christian", "sikh", "buddhist", "jain"].map((k) => [k, "population", false]),
   ...["electricity", "tap_water", "latrine", "banking", "tv", "phone", "computer", "two_wheeler", "car", "no_assets"].map((k) => [k, "households", false]),
   ["clean_fuel", "households", true], ["sanitation", "population", true],
-  ["stunting", "population", true], ["institutional_births", "population", true],
+  ["stunting", "population", true], ["stunting_change", "population", true], ["institutional_births", "population", true], ["institutional_births_change", "population", true],
 ];
 // Columns states.json has from the census or the survey itself: no mean of the districts stands in for them.
-const OWN = ["tap_water", "latrine", "stunting", "institutional_births", "clean_fuel", "sanitation"];
+const OWN = ["tap_water", "latrine", "stunting", "stunting_change", "institutional_births", "institutional_births_change", "clean_fuel", "sanitation"];
 // What the four counts of workers are, in words: "Science" alone reads as scientists.
 const WORKERS = Object.fromEntries(["food", "production", "science", "culture"].map((k) => [k, yieldCounts(k).replace(/^./, (c) => c.toUpperCase())]));
 const LAND_KEYS = ["forest", "crop", "grass", "shrub", "wetland", "developed"];
@@ -237,7 +237,7 @@ export function buildData(app) {
     const rowByWorld = new Map(rows.map((r) => [r.ref, r]));
     // Districts smaller than a hex own no cell: counties.json `cell` (the hex nearest the district's centre) stands in.
     const cellsOf = (r) => districtCells.get(r.ref) || (Number.isInteger(r.v.cell) ? [r.v.cell] : []);
-    const skip = new Set(["code", "cell", "census_2011", "lgd", "people_match", "nfhs_match", "nfhs_district", "mpi_match", "crops_match"]);
+    const skip = new Set(["code", "cell", "census_2011", "lgd", "people_match", "nfhs_match", "nfhs_district", "nfhs6_match", "mpi_match", "crops_match"]);
     const relabel = { city: "City", crop: "Cropland", gold: "GSDP ≈", ...WORKERS };
     const fields = districtFile.fields.filter((f) => !skip.has(f.key)).map((f) => F(f.key, relabel[f.key] || f.label, f.format, {
       unit: f.unit, higher_is: f.higher_is, source: f.source, lens: DISTRICT_LENS[f.key], group: groupOf(f.key),
@@ -292,7 +292,7 @@ function groupOf(k) {
   if (k === "literacy") return "Knowledge";
   if (["hindu", "muslim", "christian", "sikh", "buddhist", "jain", "other_religions", "religion_not_stated", "religion"].includes(k)) return "Religion";
   if (["electricity", "tap_water", "latrine", "banking", "tv", "phone", "computer", "two_wheeler", "car", "no_assets", "clean_fuel", "sanitation"].includes(k)) return "Homes";
-  if (["stunting", "institutional_births"].includes(k)) return "Health";
+  if (["stunting", "stunting_change", "institutional_births", "institutional_births_change"].includes(k)) return "Health";
   if (k === "mpi_poor") return "Prosperity";
   if (k === "flood_severity") return "Hazards";
   if (["language", "language_share", "other_language", "top_languages", "mother_tongue"].includes(k)) return "Language";

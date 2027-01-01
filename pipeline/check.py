@@ -89,7 +89,7 @@ PROJECTION_TOLERANCE = 20_000  # the table is in thousands, rounded per state
 AREA_TOLERANCE = 0.005  # Indian land hexes vs the official area (0.07% off); 25 hexes
 
 REQUIRED = ["world.json", "cities.json", "states.json", "nation.json", "lenses.json", "sources.json"]
-OPTIONAL = ["resources.json", "counties.json", "floods.json"]
+OPTIONAL = ["resources.json", "counties.json", "floods.json", "nfhs6.json"]
 
 WATER_IDS = range(0, 4)
 RELIEF_IDS = range(0, 4)
@@ -99,7 +99,7 @@ COVER_KEYS = [
 ]
 PCT_KEYS = ["forest", "crop", "pasture", "grass", "shrub", "wetland", "developed"]
 YIELD_KEYS = ["food", "production", "gold", "science", "culture"]
-LENS_FORMATS = {"int", "inr", "pct", "signed", "float", "category"}  # signed: a change, ≥ −1
+LENS_FORMATS = {"int", "inr", "pct", "signed", "points", "float", "category"}  # signed: a change, ≥ −1; points: the change of a share, −1..1
 LENS_SCALES = {"log", "linear"}
 HIGHER_IS = {"good", "bad", "neutral"}
 RESOURCE_CATEGORIES = {"energy", "mineral", "agri", "industry"}
@@ -1272,6 +1272,35 @@ def check_floods(r: Report, doc, ctx: dict | None, source_ids: set | None, count
         r.ok(f"floods.json: {sum(v is not None for v in values)} of {len(values)} districts, and the floods lens ({doc['license']})")
 
 
+def check_survey6(r: Report, doc, ctx: dict | None, source_ids: set | None, counties) -> None:
+    """nfhs6.json: four lenses (checked like those of lenses.json), and the same four figures for the districts, the states and India."""
+    if not need_keys(r, "nfhs6.json", doc, ["vintage", "years", "terms", "columns", "fields", "rows", "states", "nation", "lenses"]):
+        return
+    before = r.count("FAIL")
+    inner = Report(quiet=True)
+    check_lenses(inner, {"vintage": doc["vintage"], "groups": [{"id": "health", "name": "-"}], "lenses": doc["lenses"]}, ctx, source_ids)
+    for level, msg in inner.lines:
+        if level in ("WARN", "FAIL"):
+            (r.warn if level == "WARN" else r.fail)(msg.replace("lenses.json", "nfhs6.json"))
+    figures = [lens.get("id") for lens in doc["lenses"]]
+    if doc["columns"] != [*figures, "nfhs6_match"] or [f.get("key") for f in doc["fields"]] != doc["columns"]:
+        r.fail("nfhs6.json: columns and fields must be the lenses' ids, then nfhs6_match")
+    elif "provisional" not in doc["terms"] or "Copyright-Policy" not in doc["terms"] or not all(lens.get("note") for lens in doc["lenses"]):
+        r.fail("nfhs6.json: needs IIPS's terms, the word provisional, and a note on every lens")
+    elif any(len(row) != len(doc["columns"]) or not _shares(dict(zip(doc["columns"], row))) for row in doc["rows"]):
+        r.fail("nfhs6.json rows: shares must be 0..1, changes −1..1, or null")
+    elif isinstance(counties, dict) and len(doc["rows"]) != len(counties.get("rows") or []):
+        r.fail("nfhs6.json: needs one row for each counties.json row")
+    if not all(set(s) == set(figures) and _shares(s) for s in (*doc["states"].values(), doc["nation"])):
+        r.fail("nfhs6.json: each state and the nation needs the four figures")
+    if r.count("FAIL") == before:
+        r.ok(f"nfhs6.json: {sum(row[0] is not None for row in doc['rows'])} of {len(doc['rows'])} districts, {len(doc['states'])} states ({doc['vintage']})")
+
+
+def _shares(rec: dict) -> bool:
+    return all(v is None or k == "nfhs6_match" or (is_num(v) and (-1 if k.endswith("_change") else 0) <= v <= 1) for k, v in rec.items())
+
+
 def quality_lens_nulls(r: Report, ctx: dict, lenses: dict) -> None:
     if not ctx["owner"]:
         return
@@ -1396,6 +1425,8 @@ def run(web_dir: Path = WEB_DATA, interim_dir: Path = INTERIM, quiet: bool = Fal
         _guard(r, "resources.json", check_resources, docs["resources.json"], ctx, source_ids, city_ids)
     if docs["counties.json"] is not None:
         _guard(r, "counties.json", check_counties, docs["counties.json"], ctx, city_ids)
+    if docs["nfhs6.json"] is not None:
+        _guard(r, "nfhs6.json", check_survey6, docs["nfhs6.json"], ctx, source_ids, docs["counties.json"])
     if docs["floods.json"] is not None:
         _guard(r, "floods.json", check_floods, docs["floods.json"], ctx, source_ids, docs["counties.json"], india)
     _guard(r, "growth", check_growth, docs)

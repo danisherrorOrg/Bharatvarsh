@@ -17,6 +17,8 @@ export const WORDS = {
   other_language: [["many languages side by side", "mostly one language"], ["कई भाषाएं साथ-साथ", "ज़्यादातर एक ही भाषा"]],
   stunting: [["more stunted children", "fewer stunted children"], ["कम लंबाई वाले बच्चे ज़्यादा", "कम लंबाई वाले बच्चे कम"]],
   institutional_births: [["more births in hospital", "fewer births in hospital"], ["अस्पताल में जन्म ज़्यादा", "अस्पताल में जन्म कम"]],
+  stunting_change: [["stunting rose most or fell least", "stunting fell most or rose least"], ["कम लंबाई वाले बच्चे सबसे ज़्यादा बढ़े या सबसे कम घटे", "कम लंबाई वाले बच्चे सबसे ज़्यादा घटे या सबसे कम बढ़े"]],
+  institutional_births_change: [["hospital births rose most or fell least", "hospital births fell most or rose least"], ["अस्पताल में जन्म सबसे ज़्यादा बढ़े या सबसे कम घटे", "अस्पताल में जन्म सबसे ज़्यादा घटे या सबसे कम बढ़े"]],
   mpi_poor: [["more poverty", "less poverty"], ["ग़रीबी ज़्यादा", "ग़रीबी कम"]],
   clean_fuel: [["more clean cooking fuel", "less clean cooking fuel"], ["साफ़ ईंधन ज़्यादा", "साफ़ ईंधन कम"]],
   sanitation: [["better sanitation", "poorer sanitation"], ["बेहतर स्वच्छता", "कमज़ोर स्वच्छता"]],

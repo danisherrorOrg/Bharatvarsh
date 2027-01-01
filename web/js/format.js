@@ -110,3 +110,6 @@ export const popShort = (n) => scaled(n, POP);
 
 export const esc = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+/** A change of a share, −0.062, as percentage points: "−6.2 points". */
+export const points = (v) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v * 100).toFixed(1)} ${pick("points", "अंक")}`;

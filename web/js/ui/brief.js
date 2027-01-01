@@ -3,8 +3,8 @@ import { esc, int } from "../format.js";
 import { pick, placeName } from "../i18n/index.js";
 import { icon } from "./icon.js";
 
-const SHORT = pick({ census2011_pca: "Census", census2011_hl: "Census (houses)", census2011_c16: "Census C-16", census2011_b04: "Census B-04", census_by_area: "Census people ÷ area on the map", nfhs5_districts: "NFHS-5", niti_mpi: "NITI Aayog MPI", population_projections: "NCP/MoHFW projections", rbi_gsdp: "RBI", des_apy: "DES, Min. of Agriculture", cea_installed: "CEA" },
-{ census2011_pca: "जनगणना", census2011_hl: "जनगणना (घर)", census2011_c16: "जनगणना C-16", census2011_b04: "जनगणना B-04", census_by_area: "जनगणना के लोग ÷ नक्शे का क्षेत्रफल", nfhs5_districts: "NFHS-5", niti_mpi: "नीति आयोग MPI", population_projections: "NCP/MoHFW अनुमान", rbi_gsdp: "RBI", des_apy: "DES, कृषि मंत्रालय", cea_installed: "CEA" });
+const SHORT = pick({ census2011_pca: "Census", census2011_hl: "Census (houses)", census2011_c16: "Census C-16", census2011_b04: "Census B-04", census_by_area: "Census people ÷ area on the map", nfhs5_districts: "NFHS-5", nfhs6_districts: "NFHS-6 (provisional)", niti_mpi: "NITI Aayog MPI", population_projections: "NCP/MoHFW projections", rbi_gsdp: "RBI", des_apy: "DES, Min. of Agriculture", cea_installed: "CEA" },
+{ census2011_pca: "जनगणना", census2011_hl: "जनगणना (घर)", census2011_c16: "जनगणना C-16", census2011_b04: "जनगणना B-04", census_by_area: "जनगणना के लोग ÷ नक्शे का क्षेत्रफल", nfhs5_districts: "NFHS-5", nfhs6_districts: "NFHS-6 (अस्थायी)", niti_mpi: "नीति आयोग MPI", population_projections: "NCP/MoHFW अनुमान", rbi_gsdp: "RBI", des_apy: "DES, कृषि मंत्रालय", cea_installed: "CEA" });
 
 /** Opens a white page over the map, to print or save as PDF. `bar` is the HTML of more controls beside its buttons. Returns the page. */
 export function printPage(label, html, bar = "") {

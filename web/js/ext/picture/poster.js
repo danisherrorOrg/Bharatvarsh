@@ -7,7 +7,7 @@ import { qrCode } from "./qr.js";
 import { DIM, frame, GOLD, ground, INK, linesOf, rule, SANS, SERIF, SHAPES, write } from "./shapes.js";
 
 // How the poster says where its ranks are from (sources.json ids). The census's tables are one source to a reader.
-const SOURCES = { census: pick("Census of India", "भारत की जनगणना"), nfhs5: "NFHS-5", niti: pick("NITI Aayog", "नीति आयोग"), des: pick("Ministry of Agriculture", "कृषि मंत्रालय"), worldcover: "ESA WorldCover" };
+const SOURCES = { census: pick("Census of India", "भारत की जनगणना"), nfhs5: "NFHS-5", nfhs6: "NFHS-6", niti: pick("NITI Aayog", "नीति आयोग"), des: pick("Ministry of Agriculture", "कृषि मंत्रालय"), worldcover: "ESA WorldCover" };
 const sourceNames = (ids) => [...new Set(ids.map((id) => SOURCES[Object.keys(SOURCES).find((s) => id.startsWith(s))]).filter(Boolean))];
 
 const M = 56, [W, H] = SHAPES.tall;

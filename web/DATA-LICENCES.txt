@@ -211,6 +211,17 @@ None of these publishers endorses Bharatvarsh.
                              district or city is not RBI's: it is our estimate, the state's GDP shared out by people or jobs,
                              and is marked ≈ on the site. Quote it as this project's, never as the Reserve Bank's.
 
+   Not under GODL-India, but under the terms of the International Institute for Population Sciences (IIPS,
+   https://www.iipsdata.ac.in/Copyright-Policy: material may be reproduced free of charge, accurately, not in a misleading
+   context, and with the source prominently acknowledged):
+   [nfhs6_districts]         Source: IIPS, National Family Health Survey (NFHS-6), 2023-24, fact sheets, provisional results.
+                             Two indicators, as printed, and the difference from the NFHS-5 figures printed beside them. All of it
+                             is in nfhs6.json: the map works without that file, and then shows NFHS-5. The district sheets were read into
+                             CSV by Nabin Kumar Patra (https://github.com/nabinpatra007/nfhs6-district-data-india; the MIT licence
+                             there covers the code, not the survey's figures). IIPS's form for the survey's unit-level records has a stricter
+                             notice (no commercial use, no derived work without permission); no such records are used here.
+                             Ask IIPS before any commercial use.
+
    Figures for today's districts, and district and city GDP, are this project's estimates from these tables, not the publishers' own.
 
 

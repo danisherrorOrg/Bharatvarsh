@@ -1,0 +1,85 @@
+"""The newest health survey: its builder's sums, the built file, and web/js/survey6.js (needs Node)."""
+
+import csv
+import json
+import shutil
+import subprocess
+import unittest
+from pathlib import Path
+
+from pipeline.build import survey6
+from pipeline.core.paths import MANUAL, WEB
+
+KEYS = ["stunting", "stunting_change", "institutional_births", "institutional_births_change"]
+
+
+class Figures(unittest.TestCase):
+    def test_a_change_needs_both_surveys(self):
+        rec = {"stunting": 29.3, "stunting_before": 35.5, "institutional_births": 90.0, "institutional_births_before": None}
+        self.assertEqual(survey6.figures(rec), {"stunting": 0.293, "stunting_change": -0.062, "institutional_births": 0.9,
+                                                "institutional_births_change": None})
+        self.assertEqual(set(survey6.figures({}).values()), {None})
+
+    def test_no_change_is_the_middle_of_the_colours(self):
+        lo, hi = survey6.symmetric([-0.2, 0.05, None, 0.1])
+        self.assertEqual(lo, -hi)
+
+
+class BuiltFile(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.doc = json.loads((WEB / "data" / "nfhs6.json").read_text())
+        counties = json.loads((WEB / "data" / "counties.json").read_text())
+        at = [counties["columns"].index(k) for k in ("state", "name")]
+        cls.rows = {tuple(c[i] for i in at): dict(zip(cls.doc["columns"], r)) for c, r in zip(counties["rows"], cls.doc["rows"])}
+
+    def test_states_are_the_official_fact_sheets(self):
+        with open(MANUAL / "nfhs6_2024" / "states.csv", encoding="utf-8", newline="") as f:
+            india = {r["indicator"]: r for r in csv.DictReader(f) if r["name"] == "India"}
+        self.assertEqual(self.doc["nation"]["stunting"], float(india["stunting"]["nfhs6_total"]) / 100)
+        self.assertEqual((len(self.doc["states"]), "MN" in self.doc["states"]), (35, False))
+
+    def test_places_without_a_figure(self):
+        none = {k for k, r in self.rows.items() if r["stunting"] is None}
+        self.assertEqual({s for s, _ in none}, {"MN", "PY", "LA", "JK"})  # the last two: Gilgit-Baltistan and PoK
+        self.assertIsNone(self.rows["PY", "Puducherry"]["stunting"])  # not in the volunteer's table
+        kalimpong = self.rows["WB", "Kalimpong"]  # its borders are new, so there is no older figure to compare with
+        self.assertEqual((kalimpong["stunting"], kalimpong["stunting_change"], kalimpong["nfhs6_match"]), (0.148, None, "district"))
+
+    def test_the_three_districts_told_by_their_older_figures(self):
+        self.assertEqual([self.rows["DH", n]["stunting"] for n in ("Dadra & Nagar Haveli", "Daman", "Diu")], [0.397, 0.317, 0.252])
+
+
+@unittest.skipUnless(shutil.which("node"), "Node is not installed")
+class Survey6Js(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        script = Path(__file__).parent / "js" / "survey6_cases.mjs"
+        cls.got = json.loads(subprocess.run(["node", str(script)], capture_output=True, text=True, check=True).stdout)
+
+    def test_columns(self):
+        d = self.got
+        self.assertEqual(d["columns"], d["fieldKeys"])
+        self.assertEqual(d["rowLengths"], [len(d["columns"])])
+        self.assertEqual(len(d["columns"]), len(set(d["columns"])))
+        i = d["columns"].index("stunting")
+        self.assertEqual(d["columns"][i:i + 4], KEYS)
+        self.assertTrue(d["rest"] and d["mine"] and d["without"] and d["twice"])
+        self.assertEqual(d["sources"], ["nfhs6_districts"])
+
+    def test_lenses(self):
+        self.assertEqual(self.got["lensIds"], [[k, "nfhs6_districts"] for k in KEYS])
+        self.assertEqual(self.got["format"], ["−6.2 points", "+0.4 points", "≤ −17.0 points", "0 points"])
+        self.assertEqual(self.got["noHindi"], [])
+
+    def test_cards(self):
+        d = self.got
+        self.assertEqual(d["kerala"]["stunting"], ["20.1%", "29.3%", "2023–24", "nfhs6_districts"])
+        self.assertEqual(d["kerala"]["stunting_change"], ["−3.3 points", "−6.2 points", "2023–24", "nfhs6_districts"])
+        self.assertEqual(d["manipur"], {})  # not surveyed
+        self.assertEqual(d["old"]["stunting"][2:], ["2019–21", "nfhs5_districts"])  # without the file: the older survey, and its years
+        self.assertEqual([v[2] for v in d["jodhpur"].values()], ["2023–24"] * 4)
+
+
+if __name__ == "__main__":
+    unittest.main()
