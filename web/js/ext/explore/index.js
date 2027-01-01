@@ -2,6 +2,7 @@
 //   siteTour.js six steps that show how the site works         (no link)
 //   ../myIndia  the places you have been to, and sets to complete  #mine=1
 //   ../study    lessons by chapters, memory cards, questions  #study=physical.3
+//   ../gondwana  a globe: India from Gondwana to Asia       #drift=66
 //   stories.js  short guided tours, step by step              #story=ganga, ganga.2
 //   lives.js    great lives as such tours, from place to place  #story=lives, life-gandhi.3
 //   sail.js     a boat down a river, from city to city         #sail=Ganga
@@ -49,10 +50,12 @@ import * as study from "../study/index.js";
 import * as raindrop from "../raindrop/index.js";
 import * as myIndia from "../myIndia/index.js";
 import * as trueSize from "../trueSize/index.js";
+import * as drift from "../gondwana/index.js";
 
 const ITEMS = [
   { id: "tour", icon: "gate", name: pick("Show me around", "साइट की सैर"), text: pick("How this map works, in six short steps.", "यह नक्शा कैसे चलता है, छह छोटे क़दमों में।"), mod: siteTour },
   { id: "study", icon: "l-literacy", name: pick("Study", "पढ़ाई"), text: pick("Geography by chapters: lessons on the map, memory cards, questions.", "अध्यायों में भूगोल: नक्शे पर पाठ, याद करने के कार्ड, सवाल।"), mod: study },
+  { id: "drift", icon: "drift", name: pick("From Gondwana to the Himalaya", "गोंडवाना से हिमालय तक"), text: pick("A globe on which India crosses the ocean and meets Asia.", "ग्लोब, जिस पर भारत समुद्र पार कर एशिया से मिलता है।"), mod: drift },
   { id: "stories", icon: "pedia", name: "Guided stories", text: pick("Trips and tales: the Ganga, the road to freedom, the monsoon.", "यात्राएं और कहानियां: गंगा, आज़ादी की राह, मानसून।"), mod: stories },
   { id: "lives", icon: "people", name: pick("Great lives", "महान जीवन"), text: pick("The Buddha, Lakshmibai, Gandhi and 16 others, followed from place to place.", "बुद्ध, लक्ष्मीबाई, गांधी और 16 दूसरे, एक जगह से दूसरी जगह।"), mod: { setup: (app) => ({ open: () => app.explore.stories.open("lives"), close() {}, isOpen: false }) } },
   { id: "sail", icon: "boat", name: pick("Sail down a river", "नाव से नदी की यात्रा"), text: pick("A boat follows the river and stops at the cities on its banks.", "नाव नदी के साथ चलती है और किनारे के शहरों पर रुकती है।"), mod: sail },

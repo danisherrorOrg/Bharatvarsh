@@ -1016,6 +1016,24 @@ Outlines of India, its states and 173 countries, to lay one over another (`pipel
 * India and the states come from outlines.json, the countries from Natural Earth's India-view file. Countries under 2,000 km² are left out (but for
   Singapore, Hong Kong and Bahrain). `check` fails if India's outline misses a boundary point, if a country holds one, or if a shape's drawn area is off by 3%.
 
+### gondwana.json (when "From Gondwana to the Himalaya" is opened)
+
+Where the land stood over the last 300 million years (`pipeline/build/gondwana.py` from the `plate_model` source; drawn by `web/js/ext/gondwana/`).
+
+```jsonc
+{"version": 1, "vintage": "…", "sources": ["plate_model", "india_boundaries"],
+ "ages": [0, 5, …, 300],                        // million years ago, evenly spaced
+ "india_plate": 501,
+ "india": [[lon, lat, lon, lat, …], …],         // the official outline of today, tenths of a degree
+ "names": {"africa": {"plate": 701, "at": [24, -2]}, …},   // where a name stands today (degrees), and the plate it moves with
+ "plates": [{"id": 501, "turns": [[x, y, z] | null, …],    // one for each age: how to turn today's points to where they stood
+             "pieces": [{"from": 250, "ring": [lon, lat, …]}, …]}, …]}   // today's coastline; from: the age it came to be, where that is later than the start
+```
+
+* A turn is the x, y, z of a unit quaternion times 10,000; w is the positive rest. `null`: the model does not say where the plate was, and it is not drawn.
+* Plates that never part by more than half a degree are stored as one. Pieces under 4,000 km² are left out; lines are simplified to 18 km.
+* `check` fails if India's outline misses a boundary point, if a plate is not at its place today, or if India does not go north as in the model.
+
 ### india_world.json (when "India in the world" is opened)
 
 Ten figures of every country (`pipeline/build/india_world.py` from the `world_bank` source); read by `web/js/ext/explore/indiaWorldModel.js`, which works out the ranks.
@@ -1352,6 +1370,7 @@ hash), e.g. an advisor's "show roads and rail" button; false if no toggle has th
 * `mine=1`: the page "My India" (`ext/myIndia`). The marks are never in the address or in a file, only in the browser (`localStorage`
   `bharatvarsh.been`: `{v: 1, been: [{k, n, s, x, y, w}]}`, see `ext/myIndia/model.js`).
 * `world=all`, or the key of a measure (`world=gdp`): "India in the world" (`ext/explore/indiaWorld.js`), the table or every country in order.
+* `drift=66`: "From Gondwana to the Himalaya" (`ext/gondwana`), at an age in million years (0 to 300). It may stand over a lesson of Study.
 * `size=RJ-DEU`: "True size" (`ext/trueSize`), the place that is moved and the one it lies on, by their ids in true_size.json.
 * When the hash is written: during a fly-to the link names the **destination** right away (within one 350 ms debounce
   of the flight starting); after a pan or wheel zoom it catches up 350 ms after the camera settles; `app.setMode`

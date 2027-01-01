@@ -98,6 +98,10 @@ None of these publishers endorses Bharatvarsh.
    [world_bank]               "India in the world": The World Bank, World Development Indicators,
                               https://datacatalog.worldbank.org/search/dataset/0037712. CC BY 4.0.
                               Changed: one year for each measure, rounded to six figures; ranks and averages are ours.
+   [plate_model]              "From Gondwana to the Himalaya": plate model of Merdith, A.S. et al. (2021), EarthByte Group, University of
+                              Sydney, https://www.earthbyte.org/?p=10100. CC BY 3.0, https://creativecommons.org/licenses/by/3.0/
+                              Earth-Science Reviews 214: 103477, doi:10.1016/j.earscirev.2020.103477.
+                              Changed: the last 300 million years, every 5 million years; coastlines simplified, small pieces left out.
    [geonames_cities]          City positions, and the towns in towns.json with their population: GeoNames,
                               https://www.geonames.org/. CC BY 4.0.
    [nfhs5_districts]          CSV conversion of the NFHS-5 fact sheets: phase 1 by Pratap Vardhan, CC BY 4.0
