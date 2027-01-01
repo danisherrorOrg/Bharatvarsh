@@ -47,6 +47,7 @@ const TOPICS = [
   ["Follow a raindrop to the sea", "बूंद के साथ समुद्र तक", "Explore", "raindrop, drop rain, river runner, watershed, water divide, drainage divide, catchment, where does rain go, बूंद, जल विभाजक", explore("rain")],
   ["My India", "मेरा भारत", "Mark the places you have been", "my india, been, visited, places i have been, bucket list, travel map, checklist, घूमी हुई जगहें, मेरा भारत", explore("mine")],
   ["Compare two places", "दो जगहों की तुलना", "Explore", "compare, comparison, vs, versus, तुलना", explore("compare")],
+  ["True size", "असली आकार", "Lay a state over another state or a country", "true size, size, area, how big, how large, bigger, overlay, size comparison, countries, largest state, आकार, क्षेत्रफल, कितना बड़ा, देश, असली आकार", explore("size")],
   ["Two measures in one map", "एक नक्शे में दो आंकड़े", "Explore", "bivariate, bivariate map, two lenses, two measures, correlation, relation, nine colours, overlay, दो लेंस, दो आंकड़े, संबंध", explore("two")],
   ["My state's ranks", "मेरे राज्य के स्थान", "Explore", "my state, state ranks, state ranking, rank of my state, best state, मेरा राज्य, राज्यों का क्रम, राज्य का स्थान", explore("mystate")],
   ["Find the animals", "जानवर खोजें", "Explore", "animals, animal, wildlife, जानवर, पशु, वन्यजीव", explore("animals")],

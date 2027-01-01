@@ -1581,6 +1581,19 @@ Asked for 2027-01-01, https://github.com/danisherrorOrg/Bharatvarsh/issues/35 (`
 
 ---
 
+## Issue 27: True size, a state laid over another place
+
+Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/27, after https://thetruesize.com/.
+
+- [x] Pick up a state (or India) and lay it over another state or one of 173 countries: drag it, turn it, swap the two (`web/js/ext/trueSize/`, `#size=RJ-DEU`).
+      A sentence says how they compare, and buttons offer the places closest in size. In Explore, in the search box and as a button in Compare.
+- [x] Every outline is equal-area around its own middle (`true_size.json`). India and the states are the official outline, the countries Natural Earth's
+      India-view file, and `check` fails if one of them holds land of India.
+- [x] A square picture to save or send, in English and Hindi.
+- [ ] A Hindi reader's check of the new texts and the names of the countries.
+
+---
+
 ## Issue 23: What stands out about a district
 
 Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/23, after Samvev, a map of Scandinavia.

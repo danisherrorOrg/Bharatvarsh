@@ -117,6 +117,8 @@ the same way.
   - **Mystery district of the day**: one hidden district, the same for everyone until midnight in India, and six guesses. Each miss shows the distance,
     the direction and a clue; the result can be shared as coloured squares (`#mystery=today`).
   - **Compare two places**: any two states, districts or cities, side by side.
+  - **True size**: lay a state over another state, India or any of 173 countries, both at one scale, then drag and turn it, and send the
+    picture. Rajasthan is about as large as Germany (`#size=RJ-DEU`).
   - **Two lenses side by side**, with a line to drag between them.
   - **Two measures in one map**: any two lenses of numbers, each in thirds of the districts, in nine colours (`#two=literacy,sex_ratio`). Press a
     colour to see only its districts. It works with the patterns for colour-blind readers.
@@ -312,13 +314,14 @@ since the published data was built.
 
 ## Data sources
 
-All are public and none needs an API key: 54 sources in all. The Almanac (open it from the top bar) lists the exact
+All are public and none needs an API key: 55 sources in all. The Almanac (open it from the top bar) lists the exact
 files, URLs, checksums and caveats.
 
 | Source | Publisher | Used for |
 |---|---|---|
 | States/UTs and districts (ADM1, ADM2) | geoBoundaries, from DataMeet India and Pathways Data | Land vs. water, state borders, district lookup |
 | Countries (India point-of-view file), lakes, rivers | Natural Earth | Neighbouring countries, lakes, rivers |
+| Countries of the world, 1:10m (India point-of-view file) | Natural Earth | True size: countries to compare with |
 | HydroLAKES v1.0 | HydroSHEDS (CC BY 4.0) | Every lake, tank and reservoir of 10 hectares or more |
 | Dams and barrages | Wikidata (CC0), © OpenStreetMap contributors (ODbL) | Dams |
 | Rivers, snapshot of 1 January 2021 | © OpenStreetMap contributors (ODbL) | Rivers and lake names |
