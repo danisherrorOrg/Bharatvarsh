@@ -19,6 +19,7 @@
 //   suit.js     sliders for what matters, and the districts that match  #suit=summer3,rain-2
 //   ../languages words of each language, by pressing the map     #hear=all, hear=telugu
 //   future.js   hot days, warm nights and rain around 2050, and the city like that today  #future=hot,rise,2050,33-500100000
+//   ../built    India and each city built over, from 1975 to 2020  #growing=india,1990, #growing=07-500100000
 //   cyclones.js every cyclone since 1990, year by year        #cyclones=1999
 //   eras.js     who ruled where, in sixteen eras             #era=mauryas
 //   ../moving   a menu of what plays over time; trains by the timetable  #moving=1, #trains=08:30, 12301
@@ -61,6 +62,7 @@ import * as myIndia from "../myIndia/index.js";
 import * as trueSize from "../trueSize/index.js";
 import * as languages from "../languages/index.js";
 import * as moving from "../moving/index.js";
+import * as built from "../built/index.js";
 import * as drift from "../gondwana/index.js";
 import * as lensTable from "./lensTable.js";
 import * as kiosk from "./kiosk.js";
@@ -91,6 +93,7 @@ const ITEMS = [
   { id: "moving", icon: "t-metro", name: pick("Things that move", "चलती-फिरती चीज़ें"), text: pick("Trains through a day by the timetable, cyclones, boats, raindrops.", "समय-सारणी से दिन भर की ट्रेनें, चक्रवात, नावें, बारिश की बूंदें।"), mod: moving },
   { id: "suit", icon: "sliders", name: pick("Where would suit you?", "आपके लिए कौन सी जगह?"), text: pick("Say what matters to you, and see the ten districts that match best.", "बताएं कि आपके लिए क्या ज़रूरी है, और दस सबसे मिलते ज़िले देखें।"), mod: suit },
   { id: "hear", icon: "l-language", name: pick("Hear the languages", "भाषाएं सुनिए"), text: pick("Press a state and hear hello and water in its language.", "किसी राज्य को दबाएं और उसकी भाषा में नमस्ते और पानी सुनें।"), mod: languages },
+  { id: "grow", icon: "l-developed", name: pick("Cities growing since 1975", "1975 से बढ़ते शहर"), text: pick("Watch a city, or all India, being built over, as satellites saw it.", "किसी शहर या पूरे भारत को फैलते देखें, उपग्रहों की नज़र से।"), mod: built },
   { id: "future", icon: "l-temperature", name: pick("Your city in 2050", "2050 में आपका शहर"), text: pick("How hot it may get, and the city that already feels like that.", "कितनी गर्मी हो सकती है, और वह शहर जो आज ही वैसा है।"), mod: future },
   { id: "cyclones", icon: "cyclone", name: pick("Cyclones year by year", "साल-दर-साल चक्रवात"), text: pick("Watch the storms cross both seas since 1990, and follow the known ones.", "1990 से दोनों सागरों के तूफ़ान चलते देखें, और जाने-माने तूफ़ानों के साथ चलें।"), mod: cyclones },
   { id: "eras", icon: "pedia", name: pick("India through the ages", "युगों में भारत"), text: pick("Sixteen eras on the map: realms, capitals, and what still stands.", "नक्शे पर सोलह युग: राज्य, राजधानियां, और जो आज भी खड़ा है।"), mod: eras },
@@ -103,7 +106,7 @@ const ITEMS = [
 ];
 
 // The menu: three columns of two headings each on a wide screen; on a phone the headings fold, one open at a time. What is in ITEMS and not here
-// (the cyclones, the boat, the raindrop) is in the menu of "Things that move", and the search box finds it.
+// (the growing cities, the cyclones, the boat, the raindrop) is in the menu of "Things that move", and the search box finds it.
 const COLUMNS = [
   [[pick("Learn", "सीखें"), ["tour", "study", "stories", "lives", "eras", "drift"]],
     [pick("See and hear", "देखें और सुनें"), ["moving", "3d", "citymaps", "hear"]]],

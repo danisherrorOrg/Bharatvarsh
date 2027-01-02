@@ -747,6 +747,12 @@ export const SOURCES_HI = {
   "Railway stations of India with an Indian Railways station code (Wikidata)": "भारतीय रेल के स्टेशन कोड वाले भारत के रेलवे स्टेशन (विकिडेटा)",
   "Wikidata contributors": "विकिडेटा के योगदानकर्ता",
   "Every railway station that has an Indian Railways station code (NDLS, HWH, CSMT …), a position and an article in the English Wikipedia, inside India's official boundary; queried in December 2026. The map shows first the stations that the most Wikipedias (in any language) have an article on, as a stand-in for how important a station is: Indian Railways' own station categories (NSG-1 to NSG-6) are published only zone by zone, as PDFs.": "भारत की आधिकारिक सीमा के भीतर हर रेलवे स्टेशन जिसका भारतीय रेल का कोड (NDLS, HWH, CSMT …), स्थिति और अंग्रेज़ी विकिपीडिया में लेख है; दिसंबर 2026 में लिया गया। नक्शा पहले वे स्टेशन दिखाता है जिन पर सबसे ज़्यादा विकिपीडिया (किसी भी भाषा में) में लेख है, स्टेशन के महत्व के मोटे माप के रूप में: भारतीय रेल की अपनी श्रेणियां (NSG-1 से NSG-6) केवल ज़ोन के अनुसार PDF में छपती हैं।",
+  // built_up
+  "GHS-BUILT-S R2023A, built-up surface 1975-2020 (Global Human Settlement Layer)": "GHS-BUILT-S R2023A, निर्मित सतह 1975–2020 (वैश्विक मानव बस्ती परत, GHSL)",
+  "European Commission, Joint Research Centre": "यूरोपीय आयोग, संयुक्त अनुसंधान केंद्र",
+  "R2023A, 1975 to 2020": "R2023A, 1975 से 2020",
+  "The ground that stands under buildings, every five years, seen by satellites: Landsat around 1975, 1990, 2000 and 2014, and Sentinel-2 in 2018. The years between, and 2020, were worked out from these by the publisher. In this data ground that is built over stays so. The projections for 2025 and 2030 are left out.": "इमारतों के नीचे की ज़मीन, हर पांच साल पर, उपग्रहों की नज़र से: 1975, 1990, 2000 और 2014 के आसपास Landsat से, और 2018 में Sentinel-2 से। बीच के साल और 2020 प्रकाशक ने इन्हीं से निकाले हैं। इन आंकड़ों में एक बार बनी ज़मीन बनी ही रहती है। 2025 और 2030 के अनुमान छोड़ दिए गए हैं।",
+  "Cities growing since 1975": "1975 से बढ़ते शहर",
   // city_growth
   "People of Indian cities in the censuses of 2001 and 2011": "2001 और 2011 की जनगणनाओं में भारत के शहरों के लोग",
   "Thomas Brinkhoff: City Population, from the Census of India": "थॉमस ब्रिंकहॉफ़: City Population, भारत की जनगणना से",

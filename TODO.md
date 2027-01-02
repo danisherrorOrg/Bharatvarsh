@@ -1916,6 +1916,20 @@ Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/41, after http
 
 ---
 
+## Issue 28: Cities growing since 1975
+
+Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/28, after Google Earth's Timelapse.
+
+- [x] Source and licence checked. The European Commission's own server was down; its public bucket on Amazon has the same files under CC BY 4.0
+      (https://registry.opendata.aws/ghs-built-s/). Only India's pieces are read: 2.8 MB kept of 30 GB.
+- [x] All India on the map, from 1975 to 2020 in steps of five years, with a play button (`#growing=india,1990`).
+- [x] Each of the 468 cities as a picture, coloured by when each spot was built over, with a button on the city's card (`#growing=07-500100000`).
+- [x] The page says which years satellites saw and which were worked out from them. The years after 2020 are projections and left out.
+- [x] The list of large cities that spread most starts from 1990: the coarse pictures of 1975 miss small places, and made Nashik grow 14 times.
+- [ ] A Hindi reader's check of the new texts.
+
+---
+
 ## Checks across the issues
 
 - [x] The Explore menu had grown to 33 entries in one list. It has six headings now: three columns on a wide screen, folded on a phone. The cyclones, the boat and
