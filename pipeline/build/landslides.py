@@ -12,7 +12,7 @@ from collections import Counter
 from ..core.paths import WEB_DATA
 from ..core.store import load_interim, load_interim_payload, write_web
 from . import district_names
-from .lenses import SPREAD, spread_mean, spread_population
+from .lenses import SPREAD, own_district, spread_mean
 
 REQUIRES = ["_world", "india_boundaries", "landslide_atlas", "counties.json"]
 PRODUCES = ["landslides.json"]
@@ -37,7 +37,7 @@ FIELD = {"key": "landslide_rank", "label": "Landslide exposure rank", "format": 
 LENS = {"id": "landslides", "group": "hazards", "name": "Landslide exposure", "icon": "g-land", "emoji": "⛰️", "unit": "of 147 (1 is worst)",
         "format": "int", "scale": "linear", "higher_is": "neutral", "source": "landslide_atlas", "note": NOTE,
         "ramp": ["#4a1410", "#8c2f1b", "#c9602c", "#e6a04f", "#f2d08c", "#fbf0cf"], "domain": [1, 147],
-        "description": ABOUT + NOT_RANKED + CARVED + SPREAD.split(" Gilgit")[0].replace("their values", "their ranks")}
+        "description": ABOUT + NOT_RANKED + CARVED + SPREAD.split(" Gilgit")[0]}
 
 
 def ranks(rows: list[dict], bounds: list[dict], parent_name: dict[str, str | None]) -> dict[str, int | None]:
@@ -68,9 +68,9 @@ def build() -> None:
     payload = load_interim_payload("landslide_atlas")
     by_code = ranks(payload["data"]["districts"], [bounds[r["code"]] for r in rows], parent_name)
     values = [by_code[r["code"]] for r in rows]
-    _, weights = spread_population(world, [r["population"] for r in rows], [r["cell"] for r in rows])
+    weights = own_district(world)
     write_web("landslides.json", {
         "vintage": payload["vintage"],
         "license": "© 2023 NRSC/ISRO: educational or non-profit use with the citation, no commercial use",
-        "field": FIELD, "values": values, "lens": {**LENS, "values": [None if v is None else round(v) for v in spread_mean(weights, values, 1)]},
+        "field": FIELD, "values": values, "lens": {**LENS, "flat": True, "values": [None if v is None else round(v) for v in spread_mean(weights, values, 1)]},
     })

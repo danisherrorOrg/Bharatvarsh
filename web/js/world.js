@@ -199,6 +199,8 @@ export function applyLens(w, lens, band = null) {
     const stops = lens.ramp.map(parseHex);
     const t = lensScale(lens);
     const { owner } = w.raw;
+    // A figure of a whole district or state is one flat colour, the legend's: hill shading would look like finer data.
+    const relief = lens.flat || lens.states ? 0 : 0.6;
     for (let i = 0; i < n; i++) {
       const base = w.terrainColors[i];
       if (owner[i] < 0) {
@@ -213,7 +215,7 @@ export function applyLens(w, lens, band = null) {
         c = mix(desaturate(c, 0.92), DIM_RGB, 0.66);
         dim[i] = 1;
       }
-      rgb[i] = shade(c, w.shadeK[i] * 0.6);
+      rgb[i] = shade(c, w.shadeK[i] * relief);
     }
   }
   w.rgb = rgb;

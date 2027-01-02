@@ -23,7 +23,7 @@ from ..core.paths import WEB_DATA
 from ..core.store import load_interim, load_interim_payload, write_web
 from . import district_names
 from .health import match_nfhs
-from .lenses import APPROX, CENSUS_NOTE, DOMAIN_NOTE, HL_NOTE, NFHS_NOTE, SPREAD, percentile_domain, spread_mean, spread_population
+from .lenses import APPROX, CENSUS_NOTE, DOMAIN_NOTE, HL_NOTE, NFHS_NOTE, SPREAD, own_district, percentile_domain, spread_mean
 
 REQUIRES = ["_world", "india_boundaries", "nfhs6_more", "nfhs5_anaemia", "census2011_houses", "night_lights", "rbi_social", "nfhs6_women_paid", "tourist_visits",
             "counties.json", "states.json"]
@@ -220,11 +220,11 @@ def build() -> None:
 
     owner = world["owner"]
     land = [i for i, o in enumerate(owner) if o >= 0]
-    _, weights = spread_population(world, [r["population"] for r in rows], [r["cell"] for r in rows])
+    weights = own_district(world)
     lenses, fields = [], []
     for lens in DISTRICT_LENSES:
         hexes = spread_mean(weights, figures[lens["id"]], 2 if lens["format"] == "float" else 3)
-        lenses.append({**lens, "domain": percentile_domain(hexes, lens["scale"] == "log"), "land": [hexes[i] for i in land]})
+        lenses.append({**lens, "flat": True, "domain": percentile_domain(hexes, lens["scale"] == "log"), "land": [hexes[i] for i in land]})
         about = lens["description"].split(" A hex covering")[0]
         fields.append({"key": lens["id"], "label": lens["name"], "format": lens["format"], "unit": lens["unit"],
                        "higher_is": lens["higher_is"], "source": lens["source"], "group": GROUP_NAMES[lens["group"]],

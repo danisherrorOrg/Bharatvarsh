@@ -14,7 +14,7 @@ from ..core.paths import WEB_DATA
 from ..core.store import load_interim, load_interim_payload, write_web
 from . import district_names
 from .counties import BY_NAME
-from .lenses import DOMAIN_NOTE, SPREAD, percentile_domain, spread_mean, spread_population
+from .lenses import DOMAIN_NOTE, SPREAD, own_district, percentile_domain, spread_mean
 
 REQUIRES = ["_world", "_census_districts", "india_boundaries", "census2011_pca", "flood_severity", "counties.json"]
 PRODUCES = ["floods.json"]
@@ -55,11 +55,11 @@ def build() -> None:
     print(f"    flood_severity match: {dict(Counter(kind for _, kind in m.values()))}")
     by_code = district_names.values(m, "dfsi")
     values = [None if by_code[c] is None else round(by_code[c], 1) for c in world["counties"]]
-    _, weights = spread_population(world, [r["population"] for r in rows], [r["cell"] for r in rows])
+    weights = own_district(world)
     hexes = spread_mean(weights, values, 1)
     write_web("floods.json", {
         "vintage": payload.get("vintage"),
         "license": "CC BY-NC 4.0 (non-commercial use only)",
         "field": FIELD, "values": values,
-        "lens": {**LENS, "domain": percentile_domain(hexes, False), "values": hexes},
+        "lens": {**LENS, "flat": True, "domain": percentile_domain(hexes, False), "values": hexes},
     })
