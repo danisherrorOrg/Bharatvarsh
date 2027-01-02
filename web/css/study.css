@@ -53,9 +53,9 @@ body.study-on .site-card { left: 364px; }
 }
 @media (prefers-reduced-motion: reduce) { .st-card.turned { animation: none; } }
 /* "Pick your class" and the page of a class (classPage.js). */
-.st-classes { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 2px 0 12px; }
-.st-classes span { flex: 1 0 100%; color: var(--gold-bright); font: normal 14px var(--serif); }
-.st-classes .btn { flex: 1; min-width: 34px; min-height: 36px; padding: 4px 0; justify-content: center; text-align: center; }
+.st-classes { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 2px 0 12px; }
+.st-classes span { grid-column: 1 / -1; color: var(--gold-bright); font: normal 14px var(--serif); }
+.st-classes .btn { min-width: 0; min-height: 36px; padding: 4px 0; justify-content: center; text-align: center; }
 .st-classes .st-mine { border-color: var(--gold-bright); background: rgba(201,164,92,.25); }
 .study .st-warn { margin: 6px 0 10px !important; padding: 7px 10px; border-left: 3px solid var(--gold); background: rgba(201,164,92,.12); }
 .st-book h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin: 14px 0 4px; color: var(--gold-bright); font: normal 15px var(--serif); }
