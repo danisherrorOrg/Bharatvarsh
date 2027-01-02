@@ -40,6 +40,12 @@ class Improvements(unittest.TestCase):
             for b in self.got[kind]:
                 self.assertTrue(b and 1 <= b["n"] <= b["of"] / 2, b)
 
+    def test_the_state_that_leads_a_lens_of_districts(self):
+        top, own, unknown, empty = self.got["topState"]
+        self.assertEqual(top["name"], "Keralam")
+        self.assertAlmostEqual(top["value"], 0.94, places=2)
+        self.assertEqual([own, unknown, empty], [None, None, None])  # a lens of states says it by itself; no figure, no name
+
     def test_india_stands_between_the_lowest_and_the_highest_place(self):
         for lens, t in self.got["tables"].items():
             with self.subTest(lens):

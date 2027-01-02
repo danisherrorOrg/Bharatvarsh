@@ -28,6 +28,9 @@ async function open(query = "", hash = "", width = 1200) {
   const $ = (s) => win.document.querySelector(s);
   return { win, app: win.__app, $, errors, text: (s) => ($(s) && !$(s).hidden ? $(s).innerText : ""), close: () => f.remove() };
 }
+// The card of a district or a state keeps its later parts folded: a visitor opens them.
+function unfold(p) { p.win.document.querySelectorAll("#city-panel details.cp-fold:not([open]) > summary").forEach((s) => s.click()); return true; }
+const wordsOnCard = (p) => unfold(p) && p.text("#city-panel");
 function assert(ok, what) { if (!ok) throw new Error(what); }
 
 const TESTS = {
@@ -80,13 +83,13 @@ const TESTS = {
     const p = await open("?lang=en", "#lens=near_airport"), k = p.app.w.raw.counties.findIndex((c) => c.name === "Jodhpur");
     await until("the legend", () => /Nearest airport/.test(p.text("#legend")) && /km/.test(p.text("#legend")));
     p.win.location.hash = `state=IN-RJ&lens=near_airport&district=${p.app.w.raw.counties[k].code}`;
-    await until("the card", () => /How far to the nearest/i.test(p.text("#city-panel")) && /Hospital\s*[\d.]+ km[^]*Airport\s*Jodhpur\s*\d+ km/.test(p.text("#city-panel")));
+    await until("the card", () => /How far to the nearest/i.test(wordsOnCard(p)) && /Hospital\s*[\d.]+ km[^]*Airport\s*Jodhpur\s*\d+ km/.test(p.text("#city-panel")));
     return p;
   },
   async "work in 2025: the unemployment lens, and the state's card beside India"() {
     const p = await open("?lang=en", "#lens=unemployment&state=IN-KL");
     await until("the legend", () => /Unemployment/.test(p.text("#legend")));
-    await until("the card", () => /Unemployment\s*4\.4%\s*▲ India 3\.1%/.test(p.text("#city-panel")));
+    await until("the card", () => /Unemployment\s*4\.4%\s*▲ India 3\.1%/.test(wordsOnCard(p)));
     return p;
   },
   async "every advisor opens with something in it"() {
@@ -159,7 +162,7 @@ const TESTS = {
     p.app.selectCity(p.app.data.cities.find((c) => c.name === "Kolkata").id);
     await until("the growth on the card", () => /6\.5% from 2001 to 2011/.test(p.text("#city-panel .growth")));
     p.$("#btn-explore").click();
-    const row = await until("the place in the menu", () => /: ./.test(p.text('#explore-pop [data-go="today"] small')) && p.$('#explore-pop [data-go="today"]'));
+    const row = await until("the place in the menu", () => /: ./.test(p.$('#explore-pop [data-go="today"]').title) && p.$('#explore-pop [data-go="today"]'));
     row.click();
     p.$("#welcome").hidden = false; // as on a first visit
     await until("the place on the welcome card", () => !slot().disabled && slot().querySelector("span").textContent.length > 20);
@@ -393,7 +396,7 @@ const TESTS = {
     p.$(".ppl [data-close]").click();
     assert(!p.$(".ppl"), "it did not close");
     p.app.selectState(p.app.w.raw.states.findIndex((s) => s.abbr === "RJ"));
-    await until("the bars on the card", () => { p.$("[data-since]").scrollIntoView(); return /6\.7 times as many/.test(p.text("[data-since]")); });
+    await until("the bars on the card", () => { unfold(p); p.$("[data-since]").scrollIntoView(); return /6\.7 times as many/.test(p.text("[data-since]")); });
     return p;
   },
   async "cyclones year by year: they play, a year and a storm have links, and the map comes back"() {
@@ -710,11 +713,58 @@ const TESTS = {
     const q = await open("?lang=hi", "", 390);
     q.$("#btn-explore").click();
     const open1 = () => at(q, "[data-go]").filter((b) => b.offsetParent).map((b) => b.dataset.go);
-    assert(open1().length === 6 && open1()[0] === "tour", `unfolded: ${open1()}`);
-    at(q, "[data-fold]")[2].click();
-    assert(open1()[0] === "quiz" && open1().length === 4, `after a press: ${open1()}`);
+    assert(`${open1()}` === "citymaps,stories,3d,games,compare,ask", `unfolded: ${open1()}`);
+    assert(q.$("#explore-pop").scrollHeight <= q.$("#explore-pop").clientHeight + 1, "the first view does not fit a phone of 390 × 800");
+    at(q, "[data-fold]")[0].click();
+    assert(open1().includes("tour") && open1().length > 7, `after a press: ${open1()}`);
     q.$('#explore-pop [data-go="games"]').click();
     await until("the games", () => q.app.explore.games.isOpen && q.$("#explore-pop").hidden);
+    return q;
+  },
+  async "the star starts again: every panel shuts, and the map is the whole of India"() {
+    const p = await open("?lang=en", "#lens=rainfall&state=IN-RJ");
+    await until("the card", () => p.$("body.panel-open"));
+    p.app.explore.moving.trains.open();
+    await until("the trains", () => p.app.explore.moving.trains.isOpen);
+    p.$("#btn-home").click();
+    await until("the plain map", () => !p.app.explore.moving.trains.isOpen && !p.$("body.panel-open") && p.app.state.lens == null);
+    await until("its address", () => { p.app.hash.flush(); return !/lens=|state=|trains/.test(p.win.location.hash); });
+    return p;
+  },
+  async "one panel at a time: the newest is in front and the older one is shut"() {
+    const p = await open("?lang=en"), pop = (id) => { p.$("#btn-explore").click(); p.$(`#explore-pop [data-go="${id}"]`).click(); };
+    p.app.setMode("advisor", { id: "energy" });
+    await until("the advisor", () => p.$(".cn-body"));
+    p.app.explore.moving.trains.open();
+    await until("the trains alone", () => p.app.explore.moving.trains.isOpen && !p.$(".cn-body"));
+    pop("compare");
+    await until("the comparison", () => p.app.explore.compare.isOpen);
+    p.app.selectCity(p.app.data.cities.find((c) => c.name === "Kolkata").id);
+    await until("the city alone", () => !p.app.explore.compare.isOpen && /Kolkata/i.test(p.text("#city-panel h2")));
+    return p;
+  },
+  async "on a phone a place opens over the city's card, and its button goes back"() {
+    const p = await open("?lang=en", "", 390), seen = (s) => p.$(s) && p.win.getComputedStyle(p.$(s)).visibility !== "hidden" && p.$(s).getBoundingClientRect().height > 40;
+    p.app.selectCity(p.app.data.cities.find((c) => c.name === "Pune").id);
+    await until("the city", () => p.$("body.panel-open") && /pune/i.test(p.text("#city-panel h2")));
+    await p.app.openSite("dams", "Q69091", { fly: true });
+    await until("the place in front", () => seen("#site-card") && !seen("#city-panel") && /Back to Pune/.test(p.text(".sc-back")));
+    p.$(".sc-back").click();
+    await until("the city again", () => !p.app.siteCard.isOpen && seen("#city-panel") && /pune/i.test(p.text("#city-panel h2")));
+    return p;
+  },
+  async "the top bar shows three figures, More shows the rest, and a phone has them in Explore"() {
+    const p = await open("?lang=en"), shown = () => [...p.win.document.querySelectorAll("#yields .yv")].filter((b) => b.offsetParent).length;
+    assert(shown() === 3, `figures at first: ${shown()}`);
+    p.$("#btn-figures").click();
+    assert(shown() === 7 && p.$("#btn-figures").getAttribute("aria-expanded") === "true", `figures after More: ${shown()}`);
+    p.$("#btn-figures").click();
+    p.close();
+    const q = await open("?lang=en", "", 390);
+    assert(!q.$("#yields").offsetParent, "the figures are on a phone at once");
+    q.$("#btn-explore").click();
+    q.$('#explore-pop [data-go="figures"]').click();
+    await until("a report", () => !q.$("#yield-report").hidden && q.$("#yields").offsetParent);
     return q;
   },
   async "left running, the map changes by itself and waits for a visitor"() {

@@ -4,7 +4,7 @@ import { DISTRICT_LENS } from "../../web/js/ext/advisors/core/provenance.js";
 import { firstOf, QUESTIONS } from "../../web/js/ext/advisors/core/questions.js";
 import { relation, relationText } from "../../web/js/ext/advisors/core/relation.js";
 import { GROUPS } from "../../web/js/app/glossary.js";
-import { endsOf, indiaOf, lensCsv, lensRows, placeOn, placesOf, sorted } from "../../web/js/app/lensTable.js";
+import { endsOf, highestState, indiaOf, lensCsv, lensRows, placeOn, placesOf, sorted } from "../../web/js/app/lensTable.js";
 import { cityBest, stateBest } from "../../web/js/app/placeBest.js";
 import { cityTitle, districtTitle, WRITTEN } from "../../web/js/app/placeTitles.js";
 import { coverage, LISTED, statusOf } from "../../web/js/app/sourceStatus.js";
@@ -29,6 +29,7 @@ const literacy = file.lenses.find((l) => l.id === "literacy"), lit = lensRows(li
 const names = { name: (r) => r.name, state: (r) => r.state, value: (r) => r.value }, ids = new Set([...file.lenses.map((l) => l.id), ...read("nearest").lenses.map((l) => l.id)]);
 const line = (n, f) => Array.from({ length: n }, (_, i) => [i, f(i)]);
 console.log(JSON.stringify({
+  topState: [highestState(literacy, states), highestState({ ...literacy, states: true }, states), highestState({ id: "rainfall" }, states), highestState(literacy, [{ abbr: "XX", name: "X", literacy: null }])],
   written: Object.entries(WRITTEN).flatMap(([kind, m]) => [...m.keys()].map((n) => [kind, n, (kind === "city" ? cities : rows).filter((x) => x.name === n).length])),
   titles: Object.fromEntries(["Kozhikode", "Surat", "Nagpur", "Jorhat", "Mumbai Suburban"].map((n) => { const k = rows.findIndex((r) => r.name === n); return [n, districtTitle(rows[k], work.counties[raw.counties[k].code]?.districts)]; })),
   titled: rows.filter((d, k) => districtTitle(d, work.counties[raw.counties[k].code]?.districts)).length, untitled: districtTitle(rows.find((r) => r.method == null)),
