@@ -24,6 +24,12 @@ class StudyJs(unittest.TestCase):
         self.assertEqual(self.got["bad"], [])
         self.assertEqual(sorted(self.got["ids"]), self.got["files"])  # a chapter that is written is in the list
 
+    def test_classes(self):
+        """Pick your class: Classes 6 to 12, and each has lenses enough to run by itself. What they name is checked with the chapters."""
+        c = self.got["classes"]
+        self.assertEqual((c["numbers"], c["of"]), ([6, 7, 8, 9, 10, 11, 12], [9, 12, None, None]))
+        self.assertGreaterEqual(min(c["lenses"]), 3)
+
     def test_memory_cards(self):
         c = self.got["cards"]
         self.assertEqual(c["first"], ["a", "b"])  # two new ones at a time

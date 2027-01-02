@@ -1959,3 +1959,23 @@ Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/41, after http
   sha256 in the manifest, and let `fetch()` use the cached copy. This keeps builds repeatable.
 - **Land cover** is the biggest download (Phase 3). Do it once, offline.
 - **Boundary compliance** (Phase 0). Never ship a build that fails the boundary check.
+
+---
+
+## Issue 24: Pick your class
+
+Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/24, after the map of South Korea at https://kankan.seolcoding.com/.
+
+- [x] The geography chapters of the NCERT books of Classes 6 to 12 for 2026–27. ncert.nic.in could not be opened from the cloud, so each list was compared on
+      two or more other pages on 2 January 2027: the board's syllabus (https://cbseacademic.nic.in), NCERT's audio books (https://ciet.ncert.gov.in), the Delhi
+      government's syllabus (https://edustud.nic.in) and school sites. All of them are in `web/js/ext/study/classes.js` and on the page. The second parts of
+      Classes 7, 8 and 9 stand on school sites alone.
+- [x] Each chapter with the lessons, lenses, layers and other parts of this map that go with it, and quizzes for the class (`#study=class9`). Where the map has
+      nothing, as for most of world geography, the page says so. Only titles are NCERT's; no text is copied.
+- [x] Hands-free for a classroom screen: the lenses of the class one after another (`#running=class9`).
+- [ ] A geography teacher's look at the matching. The page says that there has been none.
+- [ ] April 2027: read the lists again. New books of Classes 10 and 11 are due for 2027–28 (https://www.learnify.bh/blog/new-ncert-textbooks-class-1-to-12).
+      From 1 April the page says by itself that the books may have changed.
+- [ ] The titles of the Hindi editions: the page shows the English ones in Hindi, too, because the Hindi lists were not compared.
+
+**Done when:** a teacher has looked at the matching and the lists are those of the running school year.
