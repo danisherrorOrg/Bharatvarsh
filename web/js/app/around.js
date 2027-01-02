@@ -7,6 +7,8 @@ import { unproject } from "../ext/live/model.js";
 const FAITH = ["temple", "mosque", "dargah", "gurdwara", "church", "buddhist", "ashram", "shared", "jain", "synagogue", "place"];
 const PARKS = ["national_park", "wonder_park", "tiger_reserve", "wildlife_sanctuary"];
 // [name of the group, its kinds, how many are named in a district, and near a place when that is not two]
+// World Heritage Sites that the search file holds once, as the fort or the tomb of the same name (pipeline/build/search_index.py SAME_KM).
+export const LISTED_AS = new Set("Q184427 Q189616 Q171857 Q9141 Q179046 Q649384".split(" ")); // Ajanta Caves, Ellora Caves, Agra Fort, Taj Mahal, Fatehpur Sikri, Elephanta Caves
 export const GROUPS = [
   ["World Heritage Sites", ["world_heritage"], 3], ["Temples and other sacred places", FAITH, 4, 4], ["Forts, palaces and monuments", ["fort", "palace", "tomb", "monument", "museum"], 4, 4],
   ["Parks and sanctuaries", PARKS, 3, 3], ["Waterfalls", ["waterfall"], 3], ["Rivers", ["river"], 3, 3], ["Lakes and reservoirs", ["lake", "lagoon", "reservoir"], 3], ["Dams", ["dam"], 3],
@@ -46,7 +48,7 @@ export function nearby(entries, x, y, { max = 100, self = null, each = 2 } = {})
   return GROUPS.map(([group, kinds, , more]) => {
     const seen = new Set();
     // The famous before the merely nearest: Mahakaleshwar, not the shrine round the corner from it. What everybody knows counts as up to sixteen times as near.
-    const of = near.filter((e) => kinds.includes(e.kind));
+    const of = near.filter((e) => (LISTED_AS.has(String(e.id)) ? kinds[0] === "world_heritage" : kinds.includes(e.kind)));
     const items = (kinds === FAITH || kinds.includes("fort") ? withNames(of) : of).sort((a, b) => far(a) - far(b)).filter((e) => !seen.has(e.name) && seen.add(e.name)).slice(0, more || each).map(named)
       .sort((a, b) => a.km - b.km);
     return { group, items };

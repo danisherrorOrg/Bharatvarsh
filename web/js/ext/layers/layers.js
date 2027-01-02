@@ -106,7 +106,7 @@ export function makeLayers(model, on, { tips = {}, app = null } = {}) {
     hit: (x, y, Rpx) => hitSites(wonders.list(Rpx), x, y, Rpx, grid()),
     tooltip: (it) => moved(it, tips.wonder?.(it.data, m, animalsOf(it.data)) ?? null),
     find: (id) => { const it = m.wonders.find((x) => x.data.id === id); return it ? { ...it } : null; },
-    card: (it) => ({ id: it.data.id, x: it.x, y: it.y, district: it.data.district, links: /^whc-\d+$/.test(it.data.id)
+    card: (it) => ({ id: it.data.id, x: it.data.x ?? it.x, y: it.data.y ?? it.y, district: it.data.district, links: /^whc-\d+$/.test(it.data.id)
       ? [{ label: "UNESCO page", url: `https://whc.unesco.org/en/list/${it.data.id.slice(4)}` }] : [] }),
   };
   // Name plates under the wonders, laid out together in one pass (by

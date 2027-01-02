@@ -61,5 +61,59 @@ console.log(JSON.stringify(out));"""], cwd=ROOT, capture_output=True, text=True)
         self.assertIn("Pench National Park", got["list-parks"]["mp"])
 
 
+    def test_places_keep_their_true_position(self):
+        w = {x["id"]: x for x in read("wonders")["wonders"]}
+        self.assertLess(abs(w["whc-232"]["x"] - 1346.0) + abs(w["whc-232"]["y"] - 1096.5), 1)  # 28.593 N, 77.251 E, south of the middle of Delhi
+        moved = [i for i in read("resources")["items"] if "at" in i]
+        self.assertGreater(len(moved), 30)
+        self.assertEqual([i["name"] for i in moved if i["at"] == [i["x"], i["y"]]], [])
+
+    def test_famous_sights(self):
+        f = read("heritage")
+        by = {s[0]: dict(zip(f["columns"], s)) for s in f["sites"]}
+        for q in ("Q1356352", "Q4141623", "Q7604504", "Q3345501", "Q10904104", "Q245347"):  # Victoria Memorial, Golconda, Statue of Unity …
+            self.assertIn(q, by)
+        names = {d["code"]: d["name"] for d in read("world")["counties"]}
+        fort = next(s for s in by.values() if s["name"].startswith("Old Fort, Jumerati"))
+        self.assertIn(list(names.values())[fort["district"]], ("Narmadapuram", "Hoshangabad"))
+        self.assertEqual(f["built"]["Q179046"][0], "1571")
+
+    def test_world_heritage_sites_found_once_are_still_named_as_such(self):
+        """around.js LISTED_AS: the sites that the search file holds only under their heritage entry."""
+        f = read("heritage")
+        here, rows = {}, {r[1] for r in read("search")["rows"] if r[0] == "world_heritage"}
+        for s in f["sites"]:
+            here.setdefault(s[1].lower(), s[0])
+        want = {here[x["name"].lower()] for x in read("wonders")["wonders"] if x["rule"] == "world_heritage" and x["id"] not in rows}
+        line = re.search(r'LISTED_AS = new Set\("([^"]+)"', (ROOT / "web/js/app/around.js").read_text())[1]
+        self.assertEqual(set(line.split()), want)
+
+    def test_dams_and_names(self):
+        w = read("waters")
+        high = {d["name"]: d["height_m"] for d in w["dams"]}
+        self.assertEqual((high["Nagarjuna Sagar Dam"], high["Koyna Dam"], high["Rihand Dam"]), (124, 103.2, 91.46))
+        named = [c["name"] for c in w["canals"]] + [x[w["lake_columns"].index("name")] for x in w["lakes"]]
+        self.assertEqual([n for n in named if n and re.search(r"pump ?house|water plant", n, re.I)], [])
+
+    def test_facts_in_two_languages_and_nameless_sites(self):
+        out = subprocess.run(["node", "--input-type=module", "-e", """
+import { SITE_FACTS } from "./web/js/ext/heritage/siteFacts.js";
+import { passStates } from "./web/js/ext/mountains/passFacts.js";
+import { nameless, withNames } from "./web/js/app/nameless.js";
+import { MONUMENTS, builderQuestions } from "./web/js/ext/study/monuments.js";
+console.log(JSON.stringify({ ids: Object.keys(SITE_FACTS), bad: Object.entries(SITE_FACTS).filter(([, t]) => t.length !== 2 || !/[\u0900-\u097F]/.test(t[1])).map((e) => e[0]),
+  zoji: passStates({ id: "Q867075", state: "JK" }), other: passStates({ id: "x", state: "SK" }),
+  nameless: ["Ancient Mound", "Three high conical mounds of brick which are evidently the ruins of stupas", "Painted Rock Shelters, Buddhist stupas and other remains", "Agroha Mound", "Rani ki Vav", "A Temple"].map(nameless),
+  only: withNames([{ name: "Ancient Mound" }]).length, n: MONUMENTS.length, dull: builderQuestions().filter((q) => new Set(q.a.map((a) => a[0])).size !== 4).length }));"""], cwd=ROOT, capture_output=True, text=True)
+        self.assertEqual(out.returncode, 0, out.stderr)
+        got = json.loads(out.stdout)
+        have = {s[0] for s in read("heritage")["sites"]}
+        self.assertEqual((got["bad"], [i for i in got["ids"] if i not in have]), ([], []))
+        self.assertEqual((got["zoji"], got["other"]), (["JK", "LA"], ["SK"]))
+        self.assertEqual(got["nameless"], [True, True, True, False, False, False])
+        self.assertEqual((got["only"], got["dull"]), (1, 0))
+        self.assertGreaterEqual(got["n"], 30)
+
+
 if __name__ == "__main__":
     unittest.main()

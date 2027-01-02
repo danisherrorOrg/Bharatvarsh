@@ -67,15 +67,15 @@ def read_districts(sites: Sites) -> dict[str, dict]:
         at.setdefault(district_name(d["state_code"], d["name"]), {})[sites.abbrs[sites.state_codes.index(d["state_code"])]] = index[d["code"]]
     with open(DISTRICTS, encoding="utf-8", newline="") as f:
         rows = list(csv.DictReader(f))
-    if unknown := {r["district"] for r in rows} - set(at):
-        raise ValueError(f"districts.csv: no such districts: {sorted(unknown)}")
-    return {r["id"]: at[r["district"]] for r in rows}
+    return {r["id"]: at.get(r["district"]) for r in rows}  # None: no such district, which stops the build when the site is on the map
 
 
 def build() -> None:
     sites = Sites(load_interim("_world"), cities=[])
     by_hand = read_districts(sites)
     src = load_interim("wikidata_heritage")
+    if wrong := [s["name"] for s in src["sites"] if s["id"] in by_hand and not by_hand[s["id"]]]:
+        raise ValueError(f"districts.csv: no such district for: {wrong}")
     rows, off = [], []
     for s in src["sites"]:
         x, y = sites.proj(s["lon"], s["lat"])

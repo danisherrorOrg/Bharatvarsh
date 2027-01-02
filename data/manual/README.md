@@ -459,6 +459,7 @@ Service (CC0). Labels not in Devanagari are left out, and so are words in bracke
 Each row has the page it was checked against in `source`.
 
 * `dates.csv` in `heritage/`: dates and builders of monuments that Wikidata has wrong ("-" empties a field, an empty field leaves it).
+* `districts.csv` in `heritage/`: the district of sites by a border that the district outlines put on the wrong side, from the site's own Wikidata item or article.
 * `dam_fixes.csv` in `water_bodies/`: dams whose river, state, district, position or height was wrong, dams that were missing, and doubles to leave out.
 * `area_fixes.csv` in `nature/`: protected areas with a wrong name, kind or state.
 * `list.csv` in `national_parks/`: the national parks of https://en.wikipedia.org/wiki/List_of_national_parks_of_India with their states, the
