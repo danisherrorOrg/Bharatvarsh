@@ -422,7 +422,7 @@ Service (CC0). Labels not in Devanagari are left out, and so are words in bracke
 * `eras.json`: the texts in English and Hindi, in our own words, and the realms of each era with outlines in longitude and latitude. The outlines were
   drawn by hand on 1 January 2027 from what the Wikipedia pages named in `src` (and the page of each realm) say of its extent: rivers, towns and neighbours. No map was
   traced, and the historical-basemaps data (GPL-3.0) was not used. `sure` says how well an outline is known. `sites` are ids of heritage.json and
-  wonders.json that belong to the era but have no date in Wikidata. `pipeline/build/eras.py` turns it into `eras.json`.
+  wonders.json that belong to the era but have no date in Wikidata. `site_eras.csv` names the era of dated sites that the date alone would file wrongly. `pipeline/build/eras.py` turns it into `eras.json`.
 
 ## `place_facts/`: written facts about the best known places
 

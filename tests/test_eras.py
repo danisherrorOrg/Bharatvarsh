@@ -10,7 +10,16 @@ from pipeline.core.paths import WEB_DATA
 
 class Shapes(unittest.TestCase):
     def test_years(self):
-        self.assertEqual([eras.year_of(w) for w in ("1631", "1650s", "c13", "c1")], [1631, 1650, 1201, 1])
+        drawn = json.loads(eras.DRAWN.read_text(encoding="utf-8"))
+        self.assertEqual([eras.era_of(w, drawn) for w in ("1631", "1650s", "c13", "c1", "c8", "c18", "1206", "1205")],
+                         ["akbar", "akbar", "delhi", "kushans", None, None, "delhi", "cholas"])  # a century that could be either: none
+
+    def test_famous_sites_stand_under_their_rulers(self):
+        by = {e["id"]: [s[2] for s in e["sites"]] for e in json.loads((WEB_DATA / "eras.json").read_text(encoding="utf-8"))["eras"]}
+        for era, name in (("delhi", "Konark Sun Temple"), ("three", "Kailasa Temple, Ellora"), ("cholas", "Thousand Pillar Temple"),
+                          ("harsha", "Shore Temple"), ("delhi", "Adhai Din Ka Jhonpra"), ("akbar", "Mecca Masjid"), ("aurangzeb", "Shaniwar Wada")):
+            self.assertEqual([e for e in by if name in by[e]], [era], name)
+        self.assertEqual(by["akbar"].count("Taj Mahal"), 1)
 
     def test_a_line_only_over_land(self):
         square = [(0, 0), (100, 0), (100, 100), (0, 100)]
