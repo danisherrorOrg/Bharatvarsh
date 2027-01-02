@@ -163,6 +163,8 @@ PLACES_BY_HAND = {
 # Rivers without a Hindi label: https://www.gktoday.in/hindi/तवा-नदी/ (Denwa), https://studyhub.net.in/mp-gk/study-of-the-drainage-system-of-narmada-river-in-madhya-pradesh/
 # (Dudhi), https://www.indianemployees.com/news/details/मुख्यमंत्री-श्री-चौहान-ने-मोरण्ड-गंजाल-सिंचाई-परियोजना-को-दी-स्वीकृति (Morand, Ganjal), https://hi.wikipedia.org/wiki/कोसी_नदी
 RIVERS_BY_HAND = {
+    "Sharavati": "शरावती", "Idamalayar": "इडमलयार", "Cheruthony": "चेरुतोनी", "Kakki": "कक्की", "Pykara": "पायकारा", "Machkund": "मचकुंड",
+    "Kolab": "कोलाब",
     "Gandak": "गंडक", "Kaveri": "कावेरी", "Manjira": "मांजरा", "Tapi": "तापी", "Tapti": "ताप्ती", "Penganga": "पैनगंगा", "Ramganga": "रामगंगा",
     "Rapti": "राप्ती", "Yarlung Tsangpo": "यारलुंग त्सांगपो", "Kunwari": "क्वारी", "Ghaggar": "घग्गर", "Bagmati": "बागमती", "Purna": "पूर्णा",
     "Sengur": "सेंगुर", "Rind": "रिंद", "Sina": "सीना", "Ghataprabha": "घटप्रभा", "Vedavati": "वेदवती", "Watrak": "वात्रक", "Gopat": "गोपद",

@@ -83,8 +83,8 @@ export function drawSite(ctx, x, y, size, kind, group, ring = false) {
 
 function tip(s, stateName, circuitName) {
   const lines = [`<b>${esc(placeOf(s.id, s.name))}</b> ${muted(esc(s.label))}`];
-  if (stateName) lines.push(esc(stateName));
   if (SITE_FACTS[s.id]) lines.push(esc(pick(...SITE_FACTS[s.id])));
+  if (stateName) lines.push(esc(stateName));
   for (const c of s.circuits) lines.push(`<b>${esc(circuitName(c))}</b>`);
   if (s.built) lines.push(`${esc(builtText(s.built))} ${muted("(Wikidata)")}`);
   if (s.note) lines.push(esc(s.note));

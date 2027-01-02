@@ -242,10 +242,10 @@ export function createView(app, { onClose, onChange }) {
     if (!s) return;
     fold(false);
     const p = s.place, from = !p.source ? "" : /wikipedia\.org/.test(p.source) ? pick("Wikipedia", "विकिपीडिया") : /wikidata\.org/.test(p.source) ? pick("Wikidata", "विकिडेटा") : pick("Source", "स्रोत");
-    const kind = KIND_NAMES[p.kind], text = [kind && `${pick(...kind)}.`, p.fact_en && pick(p.fact_en, p.fact_hi)].filter(Boolean).join(" ") || pick("We have no checked fact about this place yet.", "इस जगह के बारे में अभी कोई जांचा हुआ तथ्य नहीं है।");
+    const kind = KIND_NAMES[p.kind], text = [kind && `${pick(...kind)}.`, p.fact_en && pick(p.fact_en, p.fact_hi)].filter(Boolean).join(" ");
     card.innerHTML = `<button type="button" class="icon-btn cm-x" aria-label="${pick("Close this card", "यह कार्ड बंद करें")}">${icon("close", "✕", { size: 12 })}</button>
       <h3 tabindex="-1"><i aria-hidden="true">${i + 1}</i>${esc(nameOf(p))}</h3>${p.hi ? `<p class="cm-other" lang="${lang() === "hi" ? "en" : "hi"}">${esc(pick(p.hi, p.en))}</p>` : ""}
-      <p>${esc(text)}</p>
+      ${text ? `<p>${esc(text)}</p>` : ""}
       <div class="cm-row">${p.source ? `<a href="${esc(p.source)}" target="_blank" rel="noopener">${from} ↗</a>` : "<span></span>"}
         <span><button type="button" class="btn" data-step="-1" aria-label="${pick("Previous place", "पिछली जगह")}">‹</button> <button type="button" class="btn" data-step="1" aria-label="${pick("Next place", "अगली जगह")}">›</button></span></div>`;
     if (focus) card.querySelector("h3").focus({ preventScroll: true });

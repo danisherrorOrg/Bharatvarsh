@@ -5,6 +5,8 @@
 // The same city gives the same picture every time: what is not in the data (trees, people, boats, the colour of a house)
 // comes from random numbers with a fixed seed.
 import { createKit, random, shade } from "./art/kit.js";
+import { lang } from "../../i18n/index.js";
+import { secondName } from "./localNames.js";
 import { drawLandmark } from "./art/landmarks.js";
 
 export const TILT = 0.72;
@@ -323,17 +325,18 @@ export function createScene(data, style) {
     for (let i = 0; i < 9; i++) k.bird(W * (0.4 + r() * 0.55), top + W * 0.015 + r() * W * 0.07, 16);
   }
 
-  // The city's name in the sky, in both scripts, and a compass: some of these maps are turned.
+  // The city's name in the sky, in English and in the language of its state, and a compass: some of these maps are turned.
   function title(k) {
     const c = k.ctx, u = W * 0.034, x = W * 0.025, y = top + W * 0.047;
     c.save(); c.textBaseline = "alphabetic"; c.lineJoin = "round";
     const word = (text, font, size, wx, wy, fill) => {
-      c.font = `${font} ${size}px Georgia, "Noto Serif", "Noto Serif Devanagari", "Kohinoor Devanagari", "Nirmala UI", serif`;
+      c.font = `${font} ${size}px Georgia, "Noto Serif", "Noto Serif Devanagari", "Kohinoor Devanagari", "Nirmala UI", "Noto Sans", serif`;
       c.lineWidth = size * 0.16; c.strokeStyle = "#fff6e2"; c.strokeText(text, wx, wy); c.fillStyle = fill; c.fillText(text, wx, wy);
       return c.measureText(text).width;
     };
     const wide = word(data.en, "700", u * 1.15, x, y, style.title || "#8a3b22");
-    word(data.hi, "700", u * 0.8, x + wide + u * 0.5, y, k.ink);
+    const second = lang() === "hi" ? data.hi : secondName(data);
+    if (second) word(second, "700", u * 0.8, x + wide + u * 0.5, y, k.ink);
     const cx0 = W * 0.965, cy0 = top + W * 0.032, r = W * 0.02;
     c.translate(cx0, cy0); k.oval(0, 0, r, r, "#fff6e2"); c.rotate((-data.up * Math.PI) / 180);
     for (let i = 0; i < 4; i++) { const l = r * (i ? 0.62 : 0.9); k.poly([0, -l, r * 0.17, -r * 0.17, 0, 0], i ? "#d8b985" : "#c8443c"); k.poly([0, -l, -r * 0.17, -r * 0.17, 0, 0], i ? "#fbeccb" : "#e4776c"); c.rotate(Math.PI / 2); }

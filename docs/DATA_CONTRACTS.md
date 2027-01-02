@@ -1040,6 +1040,10 @@ What climate models say of each city and district (`pipeline/build/climate_2050.
 Sixteen eras of India's history (`pipeline/build/eras.py`), from `data/manual/eras/eras.json` (texts, and outlines drawn by hand in longitude and latitude), heritage.json and
 wonders.json. Shown by `web/js/ext/explore/eras.js`.
 
+An era may carry `edicts`: `[[name_en, name_hi], x, y, "rock" | "pillar"]`, the best-known places where a king's words are
+cut in stone (the Mauryas: Ashoka's edicts). In search.json a national park that lies in two states names the second one
+in `also`.
+
 ```jsonc
 {"version": 1, "sources": ["wikidata_heritage", "unesco_whc"],
  "eras": [{                                 // the oldest first; `years` never overlap
