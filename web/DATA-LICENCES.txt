@@ -249,7 +249,8 @@ None of these publishers endorses Bharatvarsh.
                              Two indicators, as printed, and the difference from the NFHS-5 figures printed beside them. All of it
                              is in nfhs6.json: the map works without that file, and then shows NFHS-5. The district sheets were read into
                              CSV by Nabin Kumar Patra (https://github.com/nabinpatra007/nfhs6-district-data-india; the MIT licence
-                             there covers the code, not the survey's figures). IIPS's form for the survey's unit-level records has a stricter
+                             there covers the code, not the survey's figures); Puducherry district by Sravan Pallapothu
+                             (https://github.com/sravanpallapothu/nfhs-public-dashboard, no licence stated). IIPS's form for the survey's unit-level records has a stricter
                              notice (no commercial use, no derived work without permission); no such records are used here.
                              Ask IIPS before any commercial use.
    [nfhs6_more]              The same sheets and terms: six more indicators, as printed, in more_lenses.json.

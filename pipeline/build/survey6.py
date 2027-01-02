@@ -48,8 +48,7 @@ FIELDS = [
            "How the NFHS-6 figures were found: \"district\" (the fact sheet of this district), \"merged\" (the mean of the sheets "
            "of the districts it covers: Bhiwani), \"parent\" (the sheet of the district it was carved from, ≈) or null (none)."),
 ]
-NOTE = ("NFHS-6 survey of 2023–24: provisional, and a sample estimate with sampling error. Manipur was not surveyed, and the "
-        "district of Puducherry is missing in the table used.")
+NOTE = ("NFHS-6 survey of 2023–24: provisional, and a sample estimate with sampling error. Manipur was not surveyed.")
 CHANGE_NOTE = ("Both surveys are samples, so a change of a few points can be chance. Empty where borders changed between the "
                "surveys, and in Manipur, which was not surveyed in 2023–24.")
 SPREAD_NFHS = SPREAD.replace("the Census and NFHS could not count there", "the survey could not go there")
