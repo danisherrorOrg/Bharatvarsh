@@ -51,7 +51,7 @@ export function initSearch(opts) {
     if (!ruler) return; // no canvas: the tests
     const css = getComputedStyle(input), room = input.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight) - 2;
     ruler.font = `${css.fontSize} ${css.fontFamily}`;
-    const text = ["Search cities, districts, rivers", "Search places"].find((t) => ruler.measureText((lang() === "hi" && toHindi(t)) || t).width <= room) || "Search";
+    const text = ["Search a place or a topic", "Search places"].find((t) => ruler.measureText((lang() === "hi" && toHindi(t)) || t).width <= room) || "Search";
     if (input.dataset.hint !== text) { input.dataset.hint = text; input.placeholder = text; }
   };
   setPlaceholder();

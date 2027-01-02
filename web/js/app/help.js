@@ -14,6 +14,7 @@ const ROWS = [
     [["Two fingers"], "Pinch to zoom, drag to pan (touch)"],
     [["Tab", "Enter"], "With the map in focus: open what is under the cross in the middle"],
     [["H"], "Back to the whole of India"],
+    [["★"], "The star at the top: close everything and start again"],
     [["Minimap"], "Click or drag to jump"],
   ]],
   ["Explore", [
@@ -25,8 +26,8 @@ const ROWS = [
     [["L", "Shift L"], "Next / previous lens"],
     [["Legend"], "Point at the scale, drag along it or use the arrow keys, to show only that range"],
     [["R"], "Show or hide resources"],
-    [["C"], "Clean map: hide every marking, or show them again"],
-    [["Compass"], "Stories, a quiz, two places or two lenses side by side"],
+    [["C"], "Hide labels: every name, sign and road goes, or comes back"],
+    [["Compass"], "Stories, games, two places or two lenses side by side"],
     [["हिन्दी"], "The interface in Hindi, and back (on a phone: in the compass menu)"],
     [["Drag on minimap"], "Draw a box to show that area"],
   ]],

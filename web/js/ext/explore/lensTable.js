@@ -1,7 +1,7 @@
 // Any lens as a table, on the map itself: every district (or state) with its figure, sorted, searched and saved as CSV (issue 43). It also
 // writes into the legend: India's figure marked on the colours, the three highest and lowest places, and the button that opens the table.
 //   #lens=literacy&list=1
-import { countText, canTable, endsOf, indiaOf, isCategory, lensCsv, lensRows, nameOfLens, placeOn, placesOf, sorted } from "../../app/lensTable.js";
+import { countText, canTable, endsOf, highestState, indiaOf, isCategory, lensCsv, lensRows, nameOfLens, placeOn, placesOf, sorted } from "../../app/lensTable.js";
 import { saveFile } from "../../app/share.js";
 import { esc, int } from "../../format.js";
 import { drawn, lang, pick, placeName } from "../../i18n/index.js";
@@ -67,12 +67,14 @@ export function setup(app, { opened }) {
       box.querySelector(".lg-scale .ramp").insertAdjacentHTML("beforeend", `<i class="lg-avg" style="left:${at.toFixed(1)}%" aria-hidden="true"></i>`);
     }
     if (!ends && !india) return;
-    const list = (e, k) => `<div class="lg-end" data-en lang="${lang()}"><span>${k ? pick("Lowest", "सबसे नीचे") : pick("Highest", "सबसे ऊपर")}</span><span>${e.rows.map((r) => `<button type="button" data-k="${r.k}">${esc(placeName(r.name))}${
+    const list = (e, k) => `<div class="lg-end" data-en lang="${lang()}"><span>${lens.states ? (k ? pick("Lowest states", "सबसे नीचे के राज्य") : pick("Highest states", "सबसे ऊपर के राज्य")) : k ? pick("Lowest districts", "सबसे नीचे के ज़िले") : pick("Highest districts", "सबसे ऊपर के ज़िले")}</span><span>${e.rows.map((r) => `<button type="button" data-k="${r.k}">${esc(placeName(r.name))}${
       e.more ? "" : ` <b>${esc(say(lens)(r.value))}</b>`}</button>`).join(", ")}${e.more ? ` ${pick(`and ${int(e.more)} more`, `और ${int(e.more)} दूसरे`)} <b>${esc(say(lens)(e.rows[0].value))}</b>` : ""}</span></div>`;
+    const top = highestState(lens, app.data.states || []);
+    const state = top ? `<div class="lg-end" data-en lang="${lang()}"><span>${pick("Highest state", "सबसे ऊपर का राज्य")}</span><span><button type="button" data-s="${esc(top.abbr)}">${esc(placeName(top.name))} <b>${esc(say(lens)(top.value))}</b></button></span></div>` : "";
     const div = document.createElement("div");
     div.className = "lg-ends";
-    div.innerHTML = `${india ? `<div class="lg-india" data-en lang="${lang()}"><i aria-hidden="true"></i><span>${pick("India", "भारत")} <b>${esc(indiaText(lens, india))}</b>${india.own ? "" : ` <small>${esc(india.how)}</small>`}</span></div>` : ""}${ends ? list(ends.high, 0) + list(ends.low, 1) : ""}`;
-    div.onclick = (e) => { const k = e.target.closest("[data-k]")?.dataset.k; if (k != null) openPlace(lens, rows.find((r) => r.k === +k)); };
+    div.innerHTML = `${india ? `<div class="lg-india" data-en lang="${lang()}"><i aria-hidden="true"></i><span>${pick("India", "भारत")} <b>${esc(indiaText(lens, india))}</b>${india.own ? "" : ` <small>${esc(india.how)}</small>`}</span></div>` : ""}${state}${ends ? list(ends.high, 0) + list(ends.low, 1) : ""}`;
+    div.onclick = (e) => { const s = e.target.closest("[data-s]")?.dataset.s; if (s) { if (isOpen) close(); return app.selectState(s, { fly: true }); } const k = e.target.closest("[data-k]")?.dataset.k; if (k != null) openPlace(lens, rows.find((r) => r.k === +k)); };
     (box.querySelector(".lg-nodata") || box.querySelector(".lg-unit") || box.querySelector(".lg-meta"))?.before(div);
   }
   app.onLegend = legend;

@@ -361,7 +361,7 @@ export function createModes(app) {
 
 // The word under an icon of the top bar or the toolbar on a phone, which has no room for the whole label (style.css, [data-short]).
 const SHORT = { "btn-advisors": ["Advisors", "सलाह"], "btn-states": ["States", "राज्य"], "btn-study": ["Study", "पढ़ाई"], "btn-explore": ["Explore", "खोजबीन"], "btn-share": ["Share", "साझा"], "btn-help": ["Help", "मदद"], "btn-pedia": ["Almanac", "कोश"],
-  "btn-res": ["Resources", "संसाधन"], "btn-clean": ["Clean", "साफ़"], "btn-lenses": ["Lenses", "लेंस"], "btn-maplayers": ["Map", "परतें"] };
+  "btn-lenses": ["Lenses", "लेंस"], "btn-maplayers": ["Layers", "परतें"] };
 export function shortLabel(b) {
   if (b && SHORT[b.id]) b.dataset.short = pick(...SHORT[b.id]);
 }
@@ -470,7 +470,7 @@ export function createUi(app, { toast, onLayout }) {
 
 // --- map layer toggles -------------------------------------------------------------------------------------------
 
-// The Map menu's sections, by switch id; a switch no section names goes under "Other".
+// The sections of the layers menu, by switch id; a switch no section names goes under "Other".
 const SECTIONS = [
   ["Places", ["capitals", "towns", "heritage", "wonders", "cricket"]],
   ["Transport", ["roads", "rail", "stations", "metro", "airports", "ports", "harbours"]],
@@ -489,7 +489,7 @@ const PRESETS = [
 
 /**
  * app.ui.addMapToggle({id, label, icon, get() → bool, set(on), title?, default?}) → remove function
- *   A switch for a map layer, listed in the "Map layers" menu next to the Resources toggle in the lens dock (one
+ *   A switch for a map layer, listed in the "Layers" menu at the start of the lens dock, under Resources and Hide labels (one
  *   button that opens a small menu, so any number of layers fits on a phone). `icon` is an icons.js id or a short
  *   text / emoji. `set(on)` is yours: flip your layer's state (its visible()/sig() then change and the static map
  *   re-renders; main also calls app.requestDraw()). `default` is the state when the URL says nothing (defaults to
@@ -500,10 +500,10 @@ const PRESETS = [
  * app.ui.setMapToggle(id, on) → bool       switch one from code, as the menu would (false if no such toggle)
  * app.ui.mapToggles() → [{id, label, on}]   for debugging and tests
  *
- * opts: {dock (the #lens-dock element), after (element to insert the button after), area (#lens-area),
- *        hash: {register, update, value}, onChange()}
+ * opts: {dock (the #lens-dock element), first (the element with the menu's first two rows, Resources and Hide labels), area (#lens-area),
+ *        hash: {register, update, value}, onChange(), onPick() after the visitor switched something on in the menu}
  */
-export function createMapToggles({ dock, after, area, hash, onChange }) {
+export function createMapToggles({ dock, first, area, hash, onChange, onPick }) {
   const toggles = new Map(); // id → {id, label, icon, title, get, set, def}
   let btn = null, pop = null, restoreFocus = null;
   // The ids the URL asked for (a Set), or null when the URL has no layers= key. Ids of toggles that are not
@@ -552,19 +552,21 @@ export function createMapToggles({ dock, after, area, hash, onChange }) {
     btn.setAttribute("aria-expanded", "false");
     btn.setAttribute("aria-controls", "map-layers-pop");
     btn.title = "Map layers: roads, rail, wonders and more";
-    dock.insertBefore(btn, after && after.parentNode === dock ? after.nextSibling : dock.firstChild);
+    dock.insertBefore(btn, dock.firstChild);
     pop = document.createElement("div");
     pop.id = "map-layers-pop";
     pop.className = "panel map-layers-pop";
     pop.hidden = true;
     pop.setAttribute("role", "menu");
     pop.setAttribute("aria-label", "Map layers");
+    pop.innerHTML = `<div class="ml-head"><span>Map layers</span><button type="button" class="ml-off" data-off>Turn all off</button></div><div class="ml-rest"></div>`;
+    if (first) { pop.insertBefore(first, pop.lastChild); first.hidden = false; }
     (area || document.body).insertBefore(pop, (area || document.body).firstChild);
     btn.onclick = () => (pop.hidden ? open() : close());
     pop.onclick = (e) => {
       if (e.target.closest("[data-off]")) return only([]);
       const pre = PRESETS.find((p) => p[0] === e.target.closest("[data-preset]")?.dataset.preset);
-      if (pre) return only(isPreset(pre[2]) ? [] : pre[2]);
+      if (pre) { const on = !isPreset(pre[2]); only(on ? pre[2] : []); if (on) onPick?.(); return; }
       const row = e.target.closest("[data-toggle]");
       if (!row) return;
       const t = toggles.get(row.dataset.toggle);
@@ -573,10 +575,11 @@ export function createMapToggles({ dock, after, area, hash, onChange }) {
       syncWanted();
       render();
       onChange?.();
+      if (isOn(t)) onPick?.();
       hash.update();
     };
     pop.addEventListener("keydown", (e) => {
-      const rows = [...pop.querySelectorAll("[data-toggle]")];
+      const rows = [...pop.querySelectorAll(".ml-row")].filter((r) => !r.hidden);
       const k = rows.indexOf(document.activeElement);
       const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
       if (step && k >= 0) {
@@ -592,11 +595,11 @@ export function createMapToggles({ dock, after, area, hash, onChange }) {
   function render() {
     if (!btn) return;
     const list = [...toggles.values()];
-    btn.hidden = !list.length;
+    btn.hidden = !list.length && !first;
     const nOn = list.filter(isOn).length;
     btn.classList.toggle("active", nOn > 0);
     btn.setAttribute("aria-label", `Map layers (${nOn} of ${list.length} on)`);
-    btn.innerHTML = `${glyph("map-layers", 15)}<span>Map</span>${nOn ? `<b class="ml-count">${nOn}</b>` : ""}`;
+    btn.innerHTML = `${glyph("map-layers", 15)}<span>Layers</span>${nOn ? `<b class="ml-count">${nOn}</b>` : ""}`;
     if (pop.hidden) return;
     const at = document.activeElement?.closest?.("#map-layers-pop [data-toggle], #map-layers-pop [data-preset]");
     const back = at && (at.dataset.toggle ? `[data-toggle="${at.dataset.toggle}"]` : `[data-preset="${at.dataset.preset}"]`);
@@ -609,14 +612,14 @@ export function createMapToggles({ dock, after, area, hash, onChange }) {
     };
     const named = new Set(SECTIONS.flatMap((s) => s[1])), rest = list.filter((t) => !named.has(t.id)).map((t) => t.id);
     const sections = [...SECTIONS, ["Other", rest]].map(([name, ids]) => [name, ids.map((id) => toggles.get(id)).filter(Boolean)]).filter((s) => s[1].length);
-    pop.innerHTML = `<div class="ml-head"><span>Map layers</span><button type="button" class="ml-off" data-off ${nOn ? "" : "disabled"}>Turn all off</button></div>
-      <div class="ml-presets" role="group" aria-label="Ready-made sets">${PRESETS.filter((p) => p[2].every((id) => toggles.has(id))).map(([name, ic, ids]) => {
+    pop.querySelector("[data-off]").disabled = !nOn;
+    pop.querySelector(".ml-rest").innerHTML = `<div class="ml-presets" role="group" aria-label="Ready-made sets">${PRESETS.filter((p) => p[2].every((id) => toggles.has(id))).map(([name, ic, ids]) => {
         const on = isPreset(ids);
         return `<button type="button" class="ml-preset${on ? " on" : ""}" aria-pressed="${on}" data-preset="${esc(name)}">${glyph(ic, 14)}${esc(name)}</button>`;
       }).join("")}</div>
       <div class="ml-body">${sections.map(([name, ts]) => `<section role="group" aria-label="${esc(name)}"><h4>${esc(name)}</h4>${ts.map(row).join("")}</section>`).join("")}</div>`;
     if (back) pop.querySelector(back)?.focus();
-    else if (hadOff) pop.querySelector("[data-off]:not([disabled]), [data-preset], [data-toggle]")?.focus(); // "Turn all off" is spent
+    else if (hadOff) pop.querySelector("[data-preset], [data-toggle]")?.focus(); // "Turn all off" is spent
   }
   const isPreset = (ids) => [...toggles.values()].every((t) => isOn(t) === ids.includes(t.id));
   function only(ids) {
@@ -636,7 +639,7 @@ export function createMapToggles({ dock, after, area, hash, onChange }) {
     legend(true);
     btn.setAttribute("aria-expanded", "true");
     render();
-    pop.querySelector("[data-toggle]")?.focus();
+    pop.querySelector(".ml-row:not([hidden])")?.focus();
   }
   function close(restore = true) {
     if (!pop || pop.hidden) return false;

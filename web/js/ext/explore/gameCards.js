@@ -1,4 +1,4 @@
-// Battle cards (games.js): ten cards each, of states, cities or districts, with six measures. Whoever took the last cards picks a measure of
+// Battle cards (games.js): ten cards each, of states, cities or districts, with six measures. You and the computer take turns to pick a measure of
 // the top card; the higher figure takes both. Equal figures leave the cards on the table for the next winner. The rules: gamesModel.js.
 import { esc } from "../../format.js";
 import { pick, placeName } from "../../i18n/index.js";
@@ -14,8 +14,8 @@ export function setup(app, ui) {
   function start() {
     g = null;
     ui.show(pick("Battle cards", "तुरुप के पत्ते"), `<h2>${pick("Which cards?", "कौन-से पत्ते?")}</h2>
-      <p>${pick("You and the computer get ten cards each. On your turn, pick the figure you think is higher on your card. The higher one takes both cards, and its side picks next. After ten rounds, the side with more cards wins.",
-        "आपको और कंप्यूटर को दस-दस पत्ते मिलते हैं। अपनी बारी पर वह आंकड़ा चुनें, जो आपके पत्ते पर बड़ा लगे। बड़ा आंकड़ा दोनों पत्ते जीतता है, और अगली बारी उसी की होती है। दस दौर के बाद जिसके पास ज़्यादा पत्ते, वह जीता।")}</p>
+      <p>${pick("You and the computer get ten cards each. On your turn, pick the figure you think is higher on your card. The higher one takes both cards. You take turns to pick, and you begin. After ten rounds, the side with more cards wins.",
+        "आपको और कंप्यूटर को दस-दस पत्ते मिलते हैं। अपनी बारी पर वह आंकड़ा चुनें, जो आपके पत्ते पर बड़ा लगे। बड़ा आंकड़ा दोनों पत्ते जीतता है। चुनने की बारी एक-एक करके आती है, पहली आपकी। दस दौर के बाद जिसके पास ज़्यादा पत्ते, वह जीता।")}</p>
       <div class="qz-opts">${Object.keys(NAMES).map((d) => `<button type="button" class="qz-opt" data-deck="${d}">${pick(...NAMES[d])}</button>`).join("")}</div>${ui.end()}`);
     ui.frameIndia();
   }
@@ -66,7 +66,7 @@ export function setup(app, ui) {
     const a = g.mine[g.i], b = g.theirs[g.i], m = g.measure, pot = 2 + g.table;
     g.shown = true;
     g.result = duel(m, a, b);
-    if (g.result) { g.won[g.result > 0 ? 0 : 1] += pot; g.table = 0; g.turn = g.result > 0 ? 0 : 1; } else g.table = pot;
+    if (g.result) { g.won[g.result > 0 ? 0 : 1] += pot; g.table = 0; } else g.table = pot;
     const title = g.result > 0 ? pick(`You take ${pot} cards`, `आपने ${pot} पत्ते जीते`) : g.result ? pick(`The computer takes ${pot} cards`, `कंप्यूटर ने ${pot} पत्ते जीते`) : pick("Equal: the cards stay on the table", "बराबर: पत्ते मेज़ पर रहते हैं");
     ui.show(head(), `<h2 class="${g.result > 0 ? "good" : g.result ? "bad" : ""}">${title}</h2><div class="sc-row sc-main"><button type="button" class="btn" data-next>${g.i + 1 === ROUNDS ? pick("See who won", "देखें कौन जीता") : pick("Next cards", "अगले पत्ते")}</button></div>${table(false)}<p class="muted">${pick(...m.name)}: ${pick(...m.note)}</p>`, "[data-next]");
     ui.mark([{ cells: a.cells, color: MINE }, { cells: b.cells, color: THEIRS }], [tag(a, MINE), tag(b, THEIRS)]);
@@ -92,7 +92,7 @@ export function setup(app, ui) {
       if (b.dataset.deck) begin(b.dataset.deck);
       else if (b.dataset.measure) choose(+b.dataset.measure);
       else if ("turn" in b.dataset) reveal();
-      else if ("next" in b.dataset) { if (++g.i < ROUNDS) turn(); else finish(); }
+      else if ("next" in b.dataset) { g.turn = 1 - g.turn; if (++g.i < ROUNDS) turn(); else finish(); }
     },
   };
 }

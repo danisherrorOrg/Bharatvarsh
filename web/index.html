@@ -33,14 +33,15 @@
 <body>
   <a class="skip" href="#map" data-skip="map">Skip to the map</a>
   <a class="skip" href="#search-input" data-skip="search-input">Skip to the search</a>
+  <button type="button" class="skip" data-bigtext aria-pressed="false">Bigger text</button>
   <a class="skip" href="places/index.html">Plain pages of every place, without the map</a>
   <header id="topbar">
-    <div class="brand" title="Bharatvarsh"><span class="brand-emblem" aria-hidden="true">★</span><span class="brand-text">Bharatvarsh</span></div>
+    <button type="button" id="btn-home" class="brand" aria-label="Whole map, start again" title="Whole map, start again"><span class="brand-emblem" aria-hidden="true">★</span><span class="brand-text" aria-hidden="true">Bharatvarsh</span></button>
     <div id="yields" class="yields" aria-label="National yields"></div>
     <div class="spacer"></div>
     <div class="search" role="search">
       <span class="search-ic" aria-hidden="true"></span>
-      <input id="search-input" type="search" placeholder="Search" autocomplete="off" spellcheck="false"
+      <input id="search-input" type="search" placeholder="Search a place or a topic" autocomplete="off" spellcheck="false"
         role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="search-results" aria-label="Search every place on the map and the lenses (/ or Ctrl K)">
       <kbd class="search-kbd" aria-hidden="true">/</kbd>
     </div>
@@ -64,12 +65,16 @@
 
   <div id="lens-area">
     <div id="lens-picker" class="panel lens-picker" hidden role="dialog" aria-label="Choose a lens"></div>
-    <div id="legend" class="panel legend" hidden role="group" aria-label="Lens legend"></div>
     <div id="lens-dock" class="panel lens-dock" role="toolbar" aria-label="Map lenses">
-      <button id="btn-res" class="lens-btn res-toggle" aria-pressed="true" aria-label="Resources on tiles (R)" title="Show or hide resources on tiles (R)" hidden></button>
-      <button id="btn-clean" class="lens-btn res-toggle" aria-pressed="false" aria-label="Clean map (C)" title="Hide every marking (names, banners, icons, roads) to see the land itself (C)"></button>
       <div id="lens-quick" class="lens-quick"></div>
       <button id="btn-lenses" class="lens-btn lens-more" aria-haspopup="dialog" aria-expanded="false" aria-controls="lens-picker"></button>
+    </div>
+    <!-- after the lens buttons for the Tab key; on the screen it stands above them (style.css) -->
+    <div id="legend" class="panel legend" hidden role="group" aria-label="Lens legend"></div>
+    <!-- the first rows of the layers menu, which app/api.js takes in -->
+    <div id="ml-first" class="ml-first" hidden>
+      <button type="button" id="btn-res" class="ml-row" role="menuitemcheckbox" aria-checked="true" aria-label="Resources on tiles (R)" title="Show or hide resources on tiles (R)" hidden></button>
+      <button type="button" id="btn-clean" class="ml-row" role="menuitemcheckbox" aria-checked="false" aria-label="Hide labels (C)" title="Hide every marking (names, banners, icons, roads) to see the land itself (C)"></button>
     </div>
   </div>
 

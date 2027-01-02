@@ -8,7 +8,7 @@ export const UI_HI = {
   // top bar
   "farm workers": "खेती में कामगार", "industry workers": "उद्योग में कामगार", "GDP of the states": "राज्यों की GDP",
   "IT & finance workers": "IT और वित्त में कामगार", "arts & service workers": "कला और सेवा में कामगार", "literate, age 7+": "साक्षर, आयु 7+", "yearly output": "सालाना उत्पादन",
-  Search: "खोजें", "Search places": "जगहें खोजें", "Search cities, districts, rivers": "शहर, ज़िले, नदियां खोजें",
+  Search: "खोजें", "Search places": "जगहें खोजें", "Search a place or a topic": "जगह या विषय खोजें", "Whole map, start again": "पूरा नक्शा, फिर से शुरू",
   Advisors: "सलाहकार", "States & UTs": "राज्य और UT", Explore: "खोजबीन", Share: "साझा करें", Almanac: "ज्ञानकोश",
   "Stories, a quiz, and ways to compare": "कहानियां, प्रश्नोत्तरी और तुलना", "Share: copy a link or download an image": "साझा करें: लिंक कॉपी करें या चित्र डाउनलोड करें",
   "What every number means and where it comes from": "हर संख्या का अर्थ और स्रोत", "Share this view": "यह दृश्य साझा करें", "Copy link": "लिंक कॉपी करें", "Download image": "चित्र डाउनलोड करें",
@@ -52,7 +52,7 @@ export const UI_HI = {
   "Loading the figures…": "आंकड़े आ रहे हैं…",
 
   // dock, legend, layers
-  Resources: "संसाधन", Map: "परतें", "Clean map": "साफ़ नक्शा", Terrain: "भूभाग", Lenses: "लेंस", "Choose a lens": "लेंस चुनें", "Base map": "मूल नक्शा",
+  Resources: "संसाधन", Layers: "परतें", "Hide labels": "नाम छिपाएं", Terrain: "भूभाग", Lenses: "लेंस", "Choose a lens": "लेंस चुनें", "Base map": "मूल नक्शा",
   "Map layers": "नक्शे की परतें", "Turn all off": "सब बंद करें", Pilgrimage: "तीर्थयात्रा", Travel: "यात्रा", "Mountains and rivers": "पहाड़ और नदियां",
   Places: "जगहें", Transport: "परिवहन", Water: "जल", Nature: "प्रकृति", Energy: "ऊर्जा", Other: "अन्य",
   Capitals: "राजधानियां", Towns: "कस्बे", Heritage: "धरोहर", Wonders: "अजूबे", Roads: "सड़कें", Railways: "रेलमार्ग", Stations: "स्टेशन", Metro: "मेट्रो", Airports: "हवाई अड्डे",
@@ -84,7 +84,7 @@ export const UI_HI = {
 
   // panels
   State: "राज्य", "Union territory": "केंद्र शासित प्रदेश", City: "शहर", District: "ज़िला", Capital: "राजधानी", "Summer capital": "ग्रीष्मकालीन राजधानी", "Winter capital": "शीतकालीन राजधानी",
-  "Joint capital": "संयुक्त राजधानी", Legislature: "विधानमंडल", "Small districts": "छोटे ज़िले", "Biggest cities": "सबसे बड़े शहर", "Member towns": "सदस्य कस्बे",
+  "Joint capital": "संयुक्त राजधानी", Legislature: "विधानमंडल", "Small districts": "छोटे ज़िले", "Biggest cities": "सबसे बड़े शहर", "Capital and biggest cities": "राजधानी और सबसे बड़े शहर", "Member towns": "सदस्य कस्बे",
   "People & income": "लोग और आय", Yields: "उपज", "Yields · rank among 36 states & UTs": "उपज · 36 राज्यों और UT में स्थान", "Top industries · main workers, 2011": "प्रमुख उद्योग · मुख्य कामगार, 2011",
   Food: "खाद्य", Production: "उत्पादन", Gold: "स्वर्ण", Science: "विज्ञान", Culture: "संस्कृति",
   "People (2011)": "लोग (2011)", "People 2026 ≈ (projected)": "लोग 2026 ≈ (अनुमानित)", "Population 2026 ≈ (projected)": "जनसंख्या 2026 ≈ (अनुमानित)", "People per km²": "प्रति वर्ग किमी लोग",
@@ -118,7 +118,7 @@ export const UI_HI = {
   "Languages (census groups)": "भाषाएं (जनगणना के समूह)", "Biggest single mother tongue": "सबसे बड़ी एक मातृभाषा",
   "1 lakh = 1,00,000 and 1 crore (cr) = 1,00,00,000. People and workers are from the 2011 census, the newest. ≈ marks an estimate.": "लोगों और कामगारों के आंकड़े 2011 की जनगणना के हैं, जो सबसे नई है। ≈ अनुमान का चिह्न है।",
   Controls: "नियंत्रण", Move: "चलें", Panels: "पैनल", "Pan the map": "नक्शा खिसकाएं", "Zoom in and out": "पास और दूर", "Zoom in on a spot": "एक जगह को पास से देखें", "Show the welcome card": "स्वागत कार्ड दिखाएं",
-  Compass: "कंपास", "Stories, a quiz, two places or two lenses side by side": "कहानियां, प्रश्नोत्तरी, दो जगहें या दो लेंस साथ-साथ",
+  Compass: "कंपास", "The star at the top: close everything and start again": "ऊपर का तारा: सब बंद करके फिर से शुरू करें", "Stories, games, two places or two lenses side by side": "कहानियां, खेल, दो जगहें या दो लेंस साथ-साथ",
   "The interface in Hindi, and back (on a phone: in the compass menu)": "इंटरफ़ेस हिन्दी में, और वापस (फ़ोन पर: कंपास के मेनू में)",
   "Click city": "शहर पर क्लिक", "Click land": "ज़मीन पर क्लिक", "Click a site": "स्थल पर क्लिक", "Open the city screen": "शहर का पृष्ठ खोलें", "Open that district and its state": "वह ज़िला और उसका राज्य खोलें",
   "Open its card, with links to read more": "उसका कार्ड खोलें, और पढ़ने के लिंक के साथ", "Next / previous lens": "अगला / पिछला लेंस", "Show or hide resources": "संसाधन दिखाएं या छिपाएं", "This help": "यह सहायता",

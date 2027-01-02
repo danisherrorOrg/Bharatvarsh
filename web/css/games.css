@@ -1,4 +1,11 @@
 /* The games (js/ext/explore/games.js), in the panel of the quiz (explore.css .guide). */
+.games h3 { margin: 12px 0 5px; font: normal 12px var(--serif); letter-spacing: .1em; text-transform: uppercase; color: var(--gold); }
+.games h2 + h3 { margin-top: 4px; }
+.pl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+.pl-grid > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+.pl-tile { margin: 0; padding: 7px; gap: 7px; min-height: 38px; }
+@media (min-width: 701px) { .pl-tile b { font-size: 13.5px; } }
+.pl-tile b { line-height: 1.2; }
 body.games-on :is(#lens-area, #minimap-wrap, .minimap-toggle) { display: none; }
 body.games-on .guide { width: 340px; max-height: calc(100vh - var(--topbar-h) - 24px); }
 .games .chip { min-height: 32px; }

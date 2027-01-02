@@ -10,11 +10,14 @@ import { UI_HI, PATTERNS_HI } from "./ui.hi.js";
 const KEY = "bharatvarsh.lang";
 const LANGS = ["en", "hi"];
 let current = "en";
+// Nothing chosen yet: a browser that is set to Hindi gets the Hindi site. (In a page only: the tests run in Node.)
+const hindiBrowser = !!globalThis.document && /^hi\b/i.test(globalThis.navigator?.language || "");
 try {
+  if (hindiBrowser) current = "hi";
   const q = new URLSearchParams(globalThis.location?.search || "").get("lang");
   if (LANGS.includes(q)) current = q;
   else if (LANGS.includes(globalThis.localStorage?.getItem(KEY))) current = localStorage.getItem(KEY);
-} catch { /* storage blocked: English */ }
+} catch { /* storage blocked: the browser's language */ }
 
 export const lang = () => current;
 export const pick = (en, hi) => (current === "hi" ? hi : en);
@@ -31,7 +34,7 @@ export function setLang(l) {
   if (!LANGS.includes(l) || l === current) return;
   try { localStorage.setItem(KEY, l); } catch { /* storage blocked: the address carries it */ }
   const u = new URL(location.href);
-  l === "en" ? u.searchParams.delete("lang") : u.searchParams.set("lang", l);
+  l === "en" && !hindiBrowser ? u.searchParams.delete("lang") : u.searchParams.set("lang", l);
   if (u.href === location.href) location.reload();
   else { history.replaceState(null, "", u); location.reload(); }
 }

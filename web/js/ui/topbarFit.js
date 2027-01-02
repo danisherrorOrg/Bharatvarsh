@@ -3,7 +3,7 @@
 // Phones (700 px or less) have a two-line bar of their own in style.css and need none of this.
 
 // Each step adds one body class (style.css, "top bar steps"); the earlier ones stay on.
-export const STEPS = ["tb-no-turn", "tb-no-brand", "tb-short", "tb-tight", "tb-icons", "tb-scroll"];
+export const STEPS = ["tb-no-turn", "tb-no-brand", "tb-short", "tb-tight", "tb-icons", "tb-two", "tb-one", "tb-scroll"];
 
 /** How many steps the bar needs: the first k for which fits(k) is true, or all of them. fits(k) is asked in order. */
 export function stepsNeeded(n, fits) {
@@ -28,6 +28,7 @@ export function initTopbarFit(bar = document.getElementById("topbar")) {
   addEventListener("bv-text", fit); // "Bigger text", pressed while the page is open
   // Buttons arrive with the extensions, and their labels change with the language.
   new MutationObserver(fit).observe(bar, { childList: true, subtree: true, characterData: true });
+  document.getElementById("btn-figures")?.addEventListener("click", fit); // three figures or all
   document.fonts?.ready?.then(fit);
   fit();
   return fit;

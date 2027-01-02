@@ -25,7 +25,7 @@ export function frameBox(app, el, [x0, y0, x1, y1], opts = {}) {
 
 let land = null;
 /** The whole of India, clear of the panel. */
-export function frameIndia(app, el) {
+export function frameIndia(app, el, opts = {}) {
   if (!land) {
     const g = app.w.grid;
     land = [Infinity, Infinity, -Infinity, -Infinity];
@@ -33,7 +33,7 @@ export function frameIndia(app, el) {
       if (o >= 0) land = [Math.min(land[0], g.cx(i)), Math.min(land[1], g.cy(i)), Math.max(land[2], g.cx(i)), Math.max(land[3], g.cy(i))];
     });
   }
-  frameBox(app, el, land, app.isMobile() ? { padLeft: 6, padRight: 6, padTop: 6 } : { padTop: 12, padBottom: 12 });
+  frameBox(app, el, land, app.isMobile() ? { padLeft: 6, padRight: 6, padTop: 6, ...opts } : { padTop: 12, padBottom: 12, ...opts });
 }
 
 /** A finger that wipes the panel sideways: go(1) to the left, go(-1) to the right. Scrolling up and down stays the browser's (css touch-action). */

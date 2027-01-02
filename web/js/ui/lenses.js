@@ -511,6 +511,8 @@ export function initLensDock(opts) {
     },
     openPicker,
     closePicker,
+    /** The legend back to its short form: a card has opened and needs the room. */
+    fold() { if (legendExpanded) { legendExpanded = false; renderLegend(); showBand(); } },
     redrawLegend() { renderLegend(); showBand(); },
     clearBand() { setBand(null); },
     get pickerOpen() { return !picker.hidden; },

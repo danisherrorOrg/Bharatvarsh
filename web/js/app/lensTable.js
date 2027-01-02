@@ -70,6 +70,17 @@ export function indiaOf(lens, rows, { nation, districts, people = {}, owner = []
 /** Where a value stands on the lens's colours, 0 to 1. */
 export const placeOn = (lens, v) => Math.max(0, Math.min(1, lensScale(lens)(v)));
 
+// The lenses whose measure states.json has for whole states, too, of the same year: [lens id → field].
+const STATE_FIELD = { literacy: "literacy", sex_ratio: "sex_ratio", urban: "urban_share", sc: "sc_share", st: "st_share", tap_water: "tap_water", latrine: "latrine", mpi_poor: "mpi_poor",
+  stunting: "stunting", institutional_births: "institutional_births", clean_fuel: "clean_fuel", sanitation: "sanitation" };
+/** The state or territory that stands highest on a lens of districts, {abbr, name, value}, or null where there is no figure for states. */
+export function highestState(lens, states = []) {
+  const key = !lens.states && STATE_FIELD[lens.id], list = key ? states.filter((s) => s[key] != null) : [];
+  if (!list.length) return null;
+  const top = list.reduce((m, s) => (s[key] > m[key] ? s : m));
+  return { abbr: top.abbr, name: top.name, value: top[key] };
+}
+
 /** A lens of ranks: 1 is the top, so the smallest figure counts as the highest. */
 const topOf = (lens) => (lens?.id === "landslides" ? -1 : 1);
 /** The `n` highest and the `n` lowest places: {high, low}, each {rows, more}: where more than `n` share the same figure as it is shown, `rows` is

@@ -1490,7 +1490,7 @@ const off = app.registerStaticLayer({
   click(item, ev) { return true; },             // optional; true consumes the click (see below)
   warm(ctx, vp, w, o) {},      // optional; paint sprites for vp's zoom in idle time (stamps may land anywhere)
   snapshot: true,              // default true: drawn into share images too
-  keepClean: false,            // true: still drawn on the clean map (C), which hides every other layer; only for the
+  keepClean: false,            // true: still drawn with the labels hidden (C), which hides every other layer; only for the
                                // land itself (lakes, forests), never names, icons or routes
 });
 off();   // or app.unregisterStaticLayer("roads" | layer)
@@ -1520,7 +1520,7 @@ first (true consumes it), then the `"mapclick"` handlers, then the default (sele
 (City View, advisors) the `"mapclick"` handlers go first and the layer's `click` only after them.
 
 **Map toggles.** `app.ui.addMapToggle({id, label, icon, get() → bool, set(on), title?, default?}) → remove()`: a switch
-in the "Map" menu next to the Resources toggle in the lens dock (one button + a small menu, so it fits phones). `set` is
+in the "Layers" menu of the lens dock, under its first two rows, Resources and Hide labels (one button + a small menu, so it fits phones). `set` is
 yours (flip the state your layer's `visible()` reads); main redraws. **Every switch starts off** (`set(false)` when it is
 added; `default` is ignored), so the first view is a clean map. The hash key `layers` lists the switches that are on
 (`#layers=roads,rail,wonders`, `layers=none`) and is written only while some switch is on; switches

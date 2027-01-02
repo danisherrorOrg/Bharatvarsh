@@ -556,7 +556,7 @@ async function main() {
     const d = docks === true ? dockState() : docks || NO_DOCKS;
     if (isMobile()) {
       const sheet = panelOpen || d.open;
-      const card = docks && !sheet ? document.getElementById("site-card") : null, top = card && !card.hidden ? card.getBoundingClientRect().top : 0;
+      const card = docks && !d.open ? document.getElementById("site-card") : null, top = card && !card.hidden ? card.getBoundingClientRect().top : 0;
       if (top > 200) return { x0: 0, y0: topbarH() + legendTop(), x1: cam.w, y1: top };
       return { x0: 0, y0: topbarH() + (docks ? legendTop() : 0), x1: cam.w, y1: sheet ? cam.h * 0.45 : cam.h - 56 };
     }
@@ -757,8 +757,15 @@ async function main() {
     app: () => app, w, state, states, nation, resources, flushUrl: () => url.flush(), loadData, stateName, districtRow, toast: (msg) => toast(msg),
   });
 
+  /** A card is about to open: the legend folds, and on a phone the card of a place, which would stand in front, closes. */
+  function makeRoom() {
+    dock.fold();
+    if (isMobile()) siteCard?.close();
+  }
+
   function selectCity(city, { fly = true } = {}) {
     if (!city) return clearSelection();
+    makeRoom();
     state.selectedCity = city;
     state.selectedState = null;
     app.panels.city(city, panelCtx());
@@ -804,6 +811,7 @@ async function main() {
 
   function selectState(idx, { fly = false, cell = null, district = null } = {}) {
     if (idx == null || !w.raw.states[idx]) return clearSelection();
+    makeRoom();
     state.selectedCity = null;
     state.selectedState = idx;
     // A cell owned by one state but sampled into another state's district (border slivers) shows the state only.
@@ -1194,17 +1202,15 @@ async function main() {
     },
   });
 
-  // First-visit card: what the map is and three places to start. Help opens it again.
+  // First-visit card: what the map is and where to start. Help opens it again.
   welcome = initWelcome({
-    city: () => { const c = cities.find((x) => x.name === "Mumbai") || cities[0]; if (c) selectCity(c, { fly: true }); },
-    lens: () => { const l = lensById.get("literacy"); if (l) { setLens(l); dock.remember(l.id); canvas.focus({ preventScroll: true }); } },
+    find: () => search.focus(),
     tour: () => extensionsIn.then(() => app.explore?.tour.open()),
     story: () => extensionsIn.then(() => app.explore?.stories.open()),
     citymaps: () => extensionsIn.then(() => app.cityMap?.open()),
     study: () => extensionsIn.then(() => app.explore?.study.open()),
-    india3d: () => extensionsIn.then(() => app.india3d?.open()),
-    animals: () => extensionsIn.then(() => app.explore?.animals.open()),
-    quiz: () => extensionsIn.then(() => app.explore?.quiz.open()),
+    play: () => extensionsIn.then(() => app.explore?.games.open()),
+    ask: () => extensionsIn.then(() => app.setMode("advisor", { id: "explorer" })),
   });
   new MutationObserver(() => { if (!userMoved && !isMobile() && !cam.moving) { const h = homeView(); cam.flyTo(h.x, h.y, h.s, 450); requestDraw(); } })
     .observe(document.getElementById("welcome"), { attributes: true, attributeFilter: ["hidden"] });
@@ -1218,6 +1224,7 @@ async function main() {
     resize();
     announce(bigText() ? pick("Bigger text on", "बड़े अक्षर चालू") : pick("Bigger text off", "बड़े अक्षर बंद"));
   });
+  document.querySelector(".skip[data-bigtext]").setAttribute("aria-pressed", String(bigText()));
   for (const a of document.querySelectorAll("[data-skip]")) {
     a.addEventListener("click", (e) => { // not by the address: it holds the view
       e.preventDefault();
@@ -1231,43 +1238,43 @@ async function main() {
     tour ? extensionsIn.then(() => { welcome.close(false); app.explore?.tour.open(); }) : welcome.open();
   });
 
+  document.getElementById("btn-home").onclick = () => startAgain();
   document.getElementById("btn-help").onclick = () => help.toggle();
   document.getElementById("btn-pedia").onclick = () => pedia.open();
 
-  // --- resources toggle + minimap toggle -------------------------------------------------------------------------
-  const resBtn = document.getElementById("btn-res");
-  if (resBtn) {
-    resBtn.hidden = !w.resources;
-    shortLabel(resBtn);
-    resBtn.innerHTML = `${icon("resources", "⛏️", { size: 15 })}<span>Resources</span>`;
-    const sync = () => {
-      resBtn.classList.toggle("active", state.showResources);
-      resBtn.setAttribute("aria-pressed", String(state.showResources));
-    };
-    resBtn.onclick = () => {
-      state.showResources = !state.showResources;
-      sync();
-      requestDraw();
-    };
-    sync();
-  }
-  // The clean map (C): everything drawn on top of the land goes, so the land itself is easy to read.
-  const cleanBtn = document.getElementById("btn-clean");
+  // --- the first two rows of the layers menu: resources, and hiding all labels ------------------------------------
+  const resBtn = document.getElementById("btn-res"), cleanBtn = document.getElementById("btn-clean");
+  const firstRow = (b, sign, text) => { b.innerHTML = `<span class="ml-ic">${icon(sign, "•", { size: 16 })}</span><span class="ml-lbl">${text}</span><span class="ml-switch" aria-hidden="true"></span>`; };
+  const syncRow = (b, on) => { b.classList.toggle("on", on); b.setAttribute("aria-checked", String(on)); };
+  const syncRows = () => { // no resource shows while the labels are hidden: then its switch is off too
+    syncRow(resBtn, showRes());
+    syncRow(cleanBtn, state.clean);
+  };
+  const setRes = (on) => {
+    state.showResources = !!on;
+    syncRows();
+    requestDraw();
+  };
+  resBtn.hidden = !w.resources;
+  firstRow(resBtn, "resources", "Resources");
+  firstRow(cleanBtn, "clean", "Hide labels");
+  resBtn.onclick = () => {
+    const on = !showRes();
+    if (on && state.clean) setClean(false);
+    setRes(on);
+  };
+  // Hide labels (C): everything drawn on top of the land goes, so the land itself is easy to read.
   const setClean = (on) => {
     state.clean = !!on;
-    cleanBtn?.classList.toggle("active", state.clean);
-    cleanBtn?.setAttribute("aria-pressed", String(state.clean));
+    syncRows();
     document.body.classList.toggle("map-clean", state.clean);
     hideTooltip();
     requestDraw();
     url.schedule();
-    announce(state.clean ? "Clean map: markings hidden." : "Markings shown.");
+    announce(state.clean ? pick("Labels hidden.", "नाम छिपे हैं।") : pick("Labels shown.", "नाम दिख रहे हैं।"));
   };
-  if (cleanBtn) {
-    shortLabel(cleanBtn);
-    cleanBtn.innerHTML = `${icon("clean", "🗺️", { size: 15 })}<span>Clean map</span>`;
-    cleanBtn.onclick = () => setClean(!state.clean);
-  }
+  cleanBtn.onclick = () => setClean(!state.clean);
+  syncRows();
   url.register("clean", { get: () => (state.clean ? "1" : null), set: (v) => { if ((v === "1") !== state.clean) setClean(v === "1"); } });
   const mmBtn = document.getElementById("btn-minimap");
   if (mmBtn) {
@@ -1281,7 +1288,7 @@ async function main() {
     };
   }
 
-  // Map layer switches (app.ui.addMapToggle), in a menu next to the Resources toggle; kept in the hash (layers=).
+  // Map layer switches (app.ui.addMapToggle), in the layers menu; kept in the hash (layers=).
   // Layers that only a search switched on: they go off when the card it opened closes, or with the next search. Once the visitor
   // switches one in the menu, or opens another place of it on the map, it is theirs and stays.
   const lent = new Set();
@@ -1298,9 +1305,10 @@ async function main() {
     for (const id of layersOn()) if (!before.has(id)) lent.add(id);
   }
   const mapToggles = createMapToggles({
-    dock: document.getElementById("lens-dock"), after: resBtn, area: document.getElementById("lens-area"),
+    dock: document.getElementById("lens-dock"), first: document.getElementById("ml-first"), area: document.getElementById("lens-area"),
     hash: { register: url.register, update: url.schedule, value: url.value },
     onChange: () => { requestDraw(); if (lent.size) { const on = layersOn(); lent.forEach((id) => on.has(id) || lent.delete(id)); } },
+    onPick: () => { if (state.clean) setClean(false); }, // what was switched on would not show
   });
   ui.addMapToggle = mapToggles.add;
   ui.mapToggles = mapToggles.list;
@@ -1324,7 +1332,7 @@ async function main() {
     for (const [id, label, sign] of MINES) {
       ui.addMapToggle({ id, label, icon: sign, get: () => minesOn.has(id), set(on) {
         on ? minesOn.add(id) : minesOn.delete(id);
-        if (on && !state.showResources) resBtn?.click();
+        if (on && !state.showResources) setRes(true);
         hideResources();
       } });
     }
@@ -1635,6 +1643,40 @@ async function main() {
     if (welcome.isOpen) welcome.close();
   }
 
+  // The star in the top bar: everything closed and switched off, and the whole of India, as on a first visit.
+  function startAgain() {
+    help.close();
+    pedia.close();
+    share.close();
+    reports.close(false);
+    welcome.close(false);
+    ui.closeMenus();
+    events.emit("startagain", {}); // the extensions' own panels and views
+    if (modes.mode) modes.setMode(null);
+    siteCard.close();
+    clearSelection();
+    const input = document.getElementById("search-input");
+    input.value = "";
+    search.close();
+    const plain = () => {
+      app.setSplit(null);
+      mapToggles.only([]);
+      setLens(null);
+      setClean(false);
+      setRes(true);
+      app.circuit?.clear();
+      app.regions?.mark(null);
+      app.stepMarks?.();
+      app.setHighlight(null);
+      app.setResourceFilter(null);
+      app.home();
+    };
+    plain();
+    setTimeout(plain, 60); // what closed may have put its own view back a moment later
+    setTimeout(() => { if (!userMoved && !modes.mode) app.home(); }, 450); // and a dock that goes shifts the map
+    announce(pick("Whole of India in view.", "पूरा भारत दिख रहा है।"));
+  }
+
   // +, −: what the map shows now, said for those who cannot see it move.
   const zoomKey = (f) => {
     cam.zoomBy(cam.w / 2, cam.h / 2, f);
@@ -1671,7 +1713,7 @@ async function main() {
       setLens(all[(all.indexOf(state.lens) + step + all.length) % all.length]);
     } else if (k === "r" && w.resources) {
       resBtn?.click();
-      announce(state.showResources ? pick("Resources shown.", "संसाधन दिख रहे हैं।") : pick("Resources hidden.", "संसाधन छिपे हैं।"));
+      announce(showRes() ? pick("Resources shown.", "संसाधन दिख रहे हैं।") : pick("Resources hidden.", "संसाधन छिपे हैं।"));
     }
     else if (k === "c") cleanBtn?.click();
     else if (k === "h") { app.home(); announce(pick("Whole of India in view.", "पूरा भारत दिख रहा है।")); }
@@ -1793,7 +1835,7 @@ async function main() {
       hideResources();
     },
     setShowResources(on) {
-      if (!!on !== state.showResources && w.resources) resBtn?.click();
+      if (!!on !== state.showResources && w.resources) setRes(on);
     },
     // selection, lenses, camera
     selectCity(city, { fly = true } = {}) {
@@ -1860,6 +1902,7 @@ async function main() {
     flyTo: (x, y, s = Math.max(cam.scale, 4)) => flyToVisible(x, y, s),
     near: nearPlaces,
     cite: () => citeView(),
+    panelName: () => (panelEl.hidden ? null : state.selectedCity?.name ?? (state.selectedDistrict != null ? w.raw.counties[state.selectedDistrict].name : state.selectedState != null ? stateName(state.selectedState) : null)),
     mapsUrl: (x, y) => mapsUrl(w.raw.projection, x, y),
     openDistrict: {
       // The district of the place itself, not of the 32 km hex under it, which may be a neighbour's.
@@ -1884,7 +1927,7 @@ async function main() {
       }
     } else if (prev && (!at || at === document.body || inDock)) refocus(modeOpener);
   });
-  events.on("site", (name) => { if (name) { welcome.close(false); announceSelected(placeName(name)); } });
+  events.on("site", (name) => { if (name) { dock.fold(); welcome.close(false); announceSelected(placeName(name)); } });
   app.siteCard = siteCard;
   new MutationObserver(() => { nameTab(); if (!siteCard.isOpen) dropLent(); }).observe(document.getElementById("site-card"), { attributes: true, attributeFilter: ["hidden", "aria-label"] });
   app.openSite = siteCard.openSite;

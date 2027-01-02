@@ -463,6 +463,7 @@ export function initYieldReports(opts) {
     }
     current = { key, btn, rep };
     for (const b of buttons()) b.classList.toggle("open", b === btn);
+    document.body.classList.add("report-open"); // on a phone the strip of figures shows now (style.css)
     btn.setAttribute("aria-expanded", "true");
     pop.setAttribute("aria-labelledby", "yr-title");
     render();
@@ -479,10 +480,11 @@ export function initYieldReports(opts) {
     const { btn } = current;
     btn.setAttribute("aria-expanded", "false");
     btn.classList.remove("open");
+    document.body.classList.remove("report-open");
     current = null;
     pop.hidden = true;
     pop.innerHTML = "";
-    if (restoreFocus && document.contains(btn)) btn.focus();
+    if (restoreFocus) (btn.getClientRects().length ? btn : document.getElementById("btn-explore"))?.focus();
   }
 
   bar.addEventListener("click", (e) => {

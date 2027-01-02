@@ -8,7 +8,7 @@ import { saveFile } from "../../app/share.js";
 import { bars, beside, compareCsv, findPlaces, known, MAX, neighbour, rowsOf, sharedOut, startFrom, stateFromDistricts, twice } from "./compareModel.js";
 import { printPage } from "../../ui/brief.js";
 import { AS_ON, CEA, FUELS, installedIn } from "../advisors/core/installed.js";
-import { closeButton, frameBox, isTouch } from "./touch.js";
+import { closeButton, frameBox, frameIndia, isTouch } from "./touch.js";
 
 const LEVEL = { s: "states", d: "districts", c: "cities" };
 const COLORS = ["#ffcf4d", "#6fd0ff", "#ff8fb8", "#8fe388"];
@@ -167,10 +167,11 @@ export function setup(app, { opened }) {
     const line = ({ f, values, cells }) => {
       const years = cells.filter((c) => c.value != null).map((c) => c.year), one = years.every((y) => y === years[0]) ? years[0] : ""; // years that differ stand by each value
       const width = bars(f, values, list.map((p) => p.row));
-      return `<tr title="${esc([f.unit, f.description].filter(Boolean).join(". "))}"><th scope="row" class="cmp-l"><span>${esc(f.label.replace(/ ≈$/, ""))}</span>${one && !f.label.includes(one) ? ` <small>${esc(one)}</small>` : ""}</th>${
+      const about = [f.unit, f.description].filter(Boolean).join(". ");
+      return `<tr title="${esc(about)}"><th scope="row" class="cmp-l"><span>${esc(f.label.replace(/ ≈$/, ""))}</span>${one && !f.label.includes(one) ? ` <small>${esc(one)}</small>` : ""}${about ? `<small class="cmp-d">${esc(about)}</small>` : ""}</th>${
         cells.map((c, k) => (c.value == null ? `<td class="cmp-v none"><span aria-label="${pick("no figure", "आंकड़ा नहीं")}">–</span></td>`
           : `<td class="cmp-v" style="--c:${COLORS[k]}"${c.why ? ` title="≈ ${esc(c.why)}"` : ""}><span>${c.why && !c.lent ? "≈ " : ""}${text(f, c.value)}</span>${
-            !one && c.year ? ` <small>${esc(c.year)}</small>` : ""}${c.note ? `<small class="cmp-share">${esc(c.note)}</small>` : ""}${
+            !one && c.year ? ` <small>${esc(c.year)}</small>` : ""}${c.note ? `<small class="cmp-share">${esc(c.note)}</small>` : ""}${c.why ? `<small class="cmp-d">≈ ${esc(c.why)}</small>` : ""}${
             width[k] == null ? "" : `<i style="width:${(width[k] * 100).toFixed(1)}%"></i>`}</td>`)).join("")}</tr>`;
     };
     const groups = [...new Set(rows.map((r) => r.f.group))];
@@ -185,6 +186,7 @@ export function setup(app, { opened }) {
     return parts.length ? `<p class="muted cmp-near">${pick("Cities of their own here, not in these figures:", "यहां अलग शहर, इन आंकड़ों में शामिल नहीं:")} ${esc(parts.join("; "))}${pick(".", "।")}</p>` : "";
   }
 
+  let what = false; // each row says what it measures, in words that everybody can reach: a tooltip needs a mouse
   function render() {
     const list = shown();
     el.classList.remove("cmp-typing"); // the figures are these places' now
@@ -205,12 +207,13 @@ export function setup(app, { opened }) {
       return;
     }
     head.innerHTML = warn + same + boxes + (adding && list.length < MAX ? box(list.length, null) : "")
-      + (list.length < MAX && !adding ? `<button type="button" class="btn cmp-add" data-add>+ ${pick("Add a place", "एक जगह जोड़ें")}</button>` : "");
+      + (list.length < MAX && !adding ? `<button type="button" class="btn cmp-add" data-add>+ ${pick("Add a place", "एक जगह जोड़ें")}</button>` : "")
+      + `<button type="button" class="btn cmp-add cmp-what" data-what aria-pressed="${what}">? ${pick("What the rows mean", "पंक्तियों का मतलब")}</button>`;
     const rows = figures(list), top = body.scrollTop;
     const shared = rows.some((r) => list.some((p, k) => r.values[k] != null && sharedOut(r.f, p.row)));
     body.innerHTML = `${besideNote(list)}${table(list, rows)}
       <p class="muted">${pick("Bars compare the values of a row with each other. ≈ marks an estimate. The small year is when it was measured.", "पट्टियां एक पंक्ति के मानों की आपस में तुलना करती हैं। ≈ अनुमान है। छोटा साल बताता है कि माप कब का है।")} ${
-        isTouch() ? pick("Tap a row for what it measures.", "क्या मापा गया, यह जानने के लिए पंक्ति पर टैप करें।") : pick("Point at a row for what it measures.", "क्या मापा गया, यह जानने के लिए माउस पंक्ति पर ले जाएं।")}${
+        isTouch() ? pick("Tap a row for what it measures, or “What the rows mean” for all.", "क्या मापा गया, यह जानने के लिए पंक्ति पर टैप करें, या सबके लिए “पंक्तियों का मतलब”।") : pick("Point at a row for what it measures, or press “What the rows mean” for all.", "क्या मापा गया, यह जानने के लिए माउस पंक्ति पर ले जाएं, या सबके लिए “पंक्तियों का मतलब” दबाएं।")}${
         shared ? pick(" No income is published for a city or a district: the figure is its whole state's, so it has no bar.", " शहर या ज़िले की आय प्रकाशित नहीं होती: यह पूरे राज्य का आंकड़ा है, इसलिए इसकी पट्टी नहीं है।") : ""}</p>
       <p class="sc-row"><button type="button" class="btn" data-print>${pick("Print the table", "तालिका छापें")}</button><button type="button" class="btn" data-csv>${pick("Download CSV", "CSV डाउनलोड करें")}</button>${list.some((p) => p.kind === "s") ? `<button type="button" class="btn" data-size>${pick("True size", "असली आकार")}</button>` : ""}</p>
       <p class="muted cmp-src"><b>${pick("Sources", "स्रोत")}:</b> ${sourcesOf(rows).map((id) => `<span>${esc(sourceTitle(id))}</span>`).join("; ")}.</p>`;
@@ -224,6 +227,7 @@ export function setup(app, { opened }) {
     if ("csv" in b.dataset) return download();
     if ("print" in b.dataset) return print();
     if ("size" in b.dataset) return app.explore.size.open(shown().filter((p) => p.kind === "s").slice(0, 2).map((p) => p.row.key).join("-")); // ext/trueSize
+    if ("what" in b.dataset) { what = !what; el.classList.toggle("cmp-explain", what); return b.setAttribute("aria-pressed", String(what)); }
     if ("add" in b.dataset) { adding = true; render(); head.querySelector(`input[data-k="${refs.length}"]`).focus(); }
     if (b.dataset.remove) {
       const k = +b.dataset.remove, gone = at(refs[k]);
@@ -332,7 +336,9 @@ export function setup(app, { opened }) {
       });
     },
   });
+  let whole = false; // just opened, by hand and not from a state: all of India stays in view until a place is chosen
   function frame() {
+    if (whole) return frameIndia(app, el, app.isMobile() ? {} : { padRight: Math.max(24, app.visibleArea().x1 - el.getBoundingClientRect().left + 24) });
     let b = null;
     const { grid } = app.w;
     for (const p of shown()) for (const c of p.level.cellsOf(p.row) || []) {
@@ -358,6 +364,7 @@ export function setup(app, { opened }) {
     app.requestDraw();
   }
   async function open(next = refs, { focus = true, link: linked = false } = {}) {
+    const framed = isOpen || app.state.selectedState != null;
     opened();
     if (!isOpen) {
       const from = document.activeElement;
@@ -378,7 +385,9 @@ export function setup(app, { opened }) {
     lost = linked ? next.filter((x) => x && !at(x)).map((x) => x.slice(0, 30)) : [];
     fresh = false;
     again = linked ? twice(next, at) : [];
+    whole = !linked && !framed;
     set(lost.length || again.length ? known(next, at) : complete(next));
+    whole = false;
     if (document.activeElement === el && focus && !isTouch()) head.querySelector("input").focus({ preventScroll: true });
     say();
   }
