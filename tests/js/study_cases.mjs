@@ -2,6 +2,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { helpers } from "../../web/js/ext/explore/storyData.js";
 import { CHAPTERS } from "../../web/js/ext/study/chapters.js";
+import { CLASSES, classOf, lensesOf, QUIZZES } from "../../web/js/ext/study/classes.js";
 import { createCards, mixed } from "../../web/js/ext/study/cards.js";
 import { CUTS, LOOKS } from "../../web/js/ext/india3d/content.js";
 import { hasIcon } from "../../web/js/icons.js";
@@ -65,6 +66,27 @@ for (const c of CHAPTERS) {
   }
 }
 
+// The classes: everything a chapter of the school books is matched with is there.
+const all = new Set([...lensIds, ...["more_lenses", "nearest", "newer", "nfhs6"].flatMap((f) => read(f).lenses.map((l) => l.id)), read("landslides").lens.id]);
+const quizzes = readFileSync(new URL("../../web/js/ext/explore/quiz.js", import.meta.url), "utf8"), explore = readFileSync(new URL("../../web/js/ext/explore/index.js", import.meta.url), "utf8");
+for (const c of CLASSES) {
+  const at = `class ${c.n}`;
+  if (c.src.length < 2 || !c.src.every((u) => /^https:\/\/\S+$/.test(u))) bad.push(`${at}: fewer than two sources`);
+  if (c.left) pair(at, c.left);
+  for (const q of c.quiz) { if (!QUIZZES[q] || !quizzes.includes(`["${q}", `)) bad.push(`${at}: no quiz ${q}`); else pair(`${at}: ${q}`, QUIZZES[q]); }
+  for (const b of c.books) {
+    const nrs = b.chapters.map((x) => x[0]);
+    if (nrs.some((n, i) => i && n <= nrs[i - 1])) bad.push(`${at}: ${b.name}: the chapters are not in order`);
+    for (const [, title, has] of b.chapters) for (const x of has) {
+      if (x.t) pair(`${at}: ${title}`, x.t);
+      const k = x.kind === "lesson" && CHAPTERS.find((y) => y.id === x.id);
+      if (!{ lens: () => all.has(x.id), lesson: () => k && x.step <= k.steps.length, layers: () => x.layers.length && x.layers.every((l) => LAYERS.includes(l)),
+        open: () => explore.includes(`{ id: "${x.part}", `) && (x.part !== "world" || read("india_world").measures.some((m) => m.key === x.what)) }[x.kind]()) bad.push(`${at}: ${title}: ${JSON.stringify(x)}`);
+    }
+  }
+}
+const classes = { numbers: CLASSES.map((c) => c.n), of: [classOf("class9")?.n, classOf("12")?.n, classOf("class5"), classOf("")], lenses: CLASSES.map((c) => lensesOf(c).filter((id) => !["divisions", "main_crop"].includes(id)).length) };
+
 // Memory cards over some days.
 const store = new Map(), storage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v), removeItem: (k) => store.delete(k) };
 let now = Date.parse("2026-01-01T06:00:00Z");
@@ -88,6 +110,6 @@ const d = divisions(w), share = DIVISIONS.map((_, k) => d.filter((x) => x === k)
   raw.county.forEach((c, i) => { if (k >= 0 && c === k) n[DIVISIONS[d[i]].id] = (n[DIVISIONS[d[i]].id] || 0) + 1; });
   return Object.entries(n).sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
 };
-console.log(JSON.stringify({ bad, ids: CHAPTERS.map((c) => c.id), files, cards: out, share, outside: d.filter((x, i) => raw.owner[i] < 0 && x != null).length, none: d.filter((x, i) => raw.owner[i] >= 0 && x == null).length,
+console.log(JSON.stringify({ bad, classes, ids: CHAPTERS.map((c) => c.id), files, cards: out, share, outside: d.filter((x, i) => raw.owner[i] < 0 && x != null).length, none: d.filter((x, i) => raw.owner[i] >= 0 && x == null).length,
   districts: Object.fromEntries(["Shimla", "Patna", "Ludhiana", "Jaisalmer", "Pune", "Nagpur", "Ranchi", "East Khasi Hills", "Nicobars", "Puri", "Alappuzha", "Leh(Ladakh)"].map((n) => [n, at(n)])),
   regions: ["Indo-Gangetic Plain", "Thar Desert", "Himalayas"].map((n) => cellsOf(w, n).length > 100), ring: cellsOf(w, "Malwa") }));
