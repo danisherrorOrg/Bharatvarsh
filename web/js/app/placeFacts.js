@@ -69,9 +69,9 @@ const by = {
     if (l.parts) { // a river
       const seen = new Map();
       for (const r of c.waters.rivers) if (r.full && !seen.has(r.name)) seen.set(r.name, r);
-      const dams = c.waters.dams.filter((d) => d.river === l.name && d.name), top = dams.filter((d) => d.height_m != null).sort((a, b) => b.height_m - a.height_m)[0];
+      const held = (d) => d.water?.volume ?? 0, dams = c.waters.dams.filter((d) => d.river === l.name && d.name).sort((a, b) => held(b) - held(a) || (b.height_m ?? 0) - (a.height_m ?? 0)), top = dams.filter((d) => d.height_m != null).sort((a, b) => b.height_m - a.height_m)[0];
       return [l.full ? pick(`The ${rankOf([...seen.values()], (r) => r.full, l).n === 1 ? "" : `${nth(rankOf([...seen.values()], (r) => r.full, l).n)} `}longest of the ${seen.size} rivers on this map with a published length.`, `लंबाई में ${hiNth(rankOf([...seen.values()], (r) => r.full, l).n)} स्थान: प्रकाशित लंबाई वाली ${seen.size} नदियों में।`) : null,
-        dams.length ? pick(`Dams on it here: ${names(dams)}.`, `इस पर बने बांध: ${names(dams)}।`) : null,
+        dams.length ? pick(`Dams on it here, the biggest reservoir first: ${names(dams, 6)}.`, `इस पर बने बांध, सबसे बड़े जलाशय से शुरू: ${names(dams, 6)}।`) : null,
         dams.length > 1 && top ? pick(`The highest of them is ${top.name}, ${int(top.height_m)} m.`, `इनमें सबसे ऊंचा: ${placeOf(top.id, top.name)}, ${int(top.height_m)} मी।`) : null];
     }
     const area = (x) => x.figures?.area_km2 ?? x.area, dams = c.waters.dams.filter((d) => d.water === l && d.name);
