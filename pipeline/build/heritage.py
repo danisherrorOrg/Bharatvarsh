@@ -12,16 +12,20 @@ marked `whs` and is not a second wonder.
 
 from __future__ import annotations
 
+import csv
 import json
 import re
 from pathlib import Path
 
+from ..core.paths import ROOT
 from ..core.store import load_interim, write_web
+from .official_names import district_name
 from .sites import Sites, district_ok
 
 REQUIRES = ["_world", "india_boundaries", "wikidata_heritage"]
 PRODUCES = ["heritage.json"]
 
+DISTRICTS = ROOT / "data" / "manual" / "heritage" / "districts.csv"
 COLUMNS = ["id", "name", "kind", "sitelinks", "state", "x", "y", "asi", "whs", "circuits", "listed", "district", "note"]
 # kind → (label, group). Groups: the faith of a place of worship, or "heritage" for a fort, palace, tomb or monument.
 KINDS = {
@@ -29,7 +33,7 @@ KINDS = {
     "gurdwara": ("Gurdwara", "sikh"), "church": ("Church", "christian"), "buddhist": ("Buddhist site", "buddhist"),
     "ashram": ("Ashram", "hindu"), "jain": ("Jain site", "jain"), "synagogue": ("Synagogue", "jewish"), "fort": ("Fort", "heritage"),
     "place": ("Sacred place", "hindu"), "palace": ("Palace", "heritage"), "tomb": ("Tomb", "heritage"), "monument": ("Monument", "heritage"),
-    "shared": ("Site of several faiths", "heritage"),
+    "museum": ("Museum", "heritage"), "shared": ("Site of several faiths", "heritage"),
 }
 
 
@@ -55,8 +59,22 @@ def doubtful(kind: str, built: list) -> str | None:
     return None
 
 
+def read_districts(sites: Sites) -> dict[str, dict]:
+    """districts.csv: {site: {state: district index}}. The district outlines (geoBoundaries) are a kilometre or two off in places, so a site
+    by a border can fall on its wrong side (Old Fort in Narmadapuram, across the river from Sehore); there Wikidata's own district counts."""
+    index, at = {c: k for k, c in enumerate(sites.codes)}, {}
+    for d in load_interim("india_boundaries")["districts"]:
+        at.setdefault(district_name(d["state_code"], d["name"]), {})[sites.abbrs[sites.state_codes.index(d["state_code"])]] = index[d["code"]]
+    with open(DISTRICTS, encoding="utf-8", newline="") as f:
+        rows = list(csv.DictReader(f))
+    if unknown := {r["district"] for r in rows} - set(at):
+        raise ValueError(f"districts.csv: no such districts: {sorted(unknown)}")
+    return {r["id"]: at[r["district"]] for r in rows}
+
+
 def build() -> None:
     sites = Sites(load_interim("_world"), cities=[])
+    by_hand = read_districts(sites)
     src = load_interim("wikidata_heritage")
     rows, off = [], []
     for s in src["sites"]:
@@ -69,7 +87,7 @@ def build() -> None:
                 continue
             k = sites.owner[cell]
         rows.append([s["id"], s["name"], s["kind"], s["sitelinks"], sites.abbrs[k], round(x, 2), round(y, 2), s["asi"],
-                     s["whs"], s["circuits"], s["listed"], sites.district_of(x, y, sites.abbrs[k]), s.get("note")])
+                     s["whs"], s["circuits"], s["listed"], by_hand[s["id"]][sites.abbrs[k]] if s["id"] in by_hand else sites.district_of(x, y, sites.abbrs[k]), s.get("note")])
     built = {s["id"]: s["built"] for s in src["sites"] if s.get("built")}
     rows.sort(key=lambda r: (-r[3], r[1], r[0]))
     count = {k: sum(1 for r in rows if r[2] == k) for k in KINDS}

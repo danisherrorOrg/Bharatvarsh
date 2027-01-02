@@ -1,5 +1,6 @@
 // What lies in a district and what is near a point, from the search entries (app/searchIndex.js entriesFrom). No DOM: tested
 // in Node. Distances are straight lines on the map, not by road.
+import { nameless as unnamed, withNames } from "./nameless.js";
 import { placeOf } from "../i18n/index.js";
 import { unproject } from "../ext/live/model.js";
 
@@ -7,7 +8,7 @@ const FAITH = ["temple", "mosque", "dargah", "gurdwara", "church", "buddhist", "
 const PARKS = ["national_park", "wonder_park", "tiger_reserve", "wildlife_sanctuary"];
 // [name of the group, its kinds, how many are named in a district, and near a place when that is not two]
 export const GROUPS = [
-  ["World Heritage Sites", ["world_heritage"], 3], ["Temples and other sacred places", FAITH, 4, 4], ["Forts, palaces and monuments", ["fort", "palace", "tomb", "monument"], 4, 4],
+  ["World Heritage Sites", ["world_heritage"], 3], ["Temples and other sacred places", FAITH, 4, 4], ["Forts, palaces and monuments", ["fort", "palace", "tomb", "monument", "museum"], 4, 4],
   ["Parks and sanctuaries", PARKS, 3, 3], ["Waterfalls", ["waterfall"], 3], ["Rivers", ["river"], 3, 3], ["Lakes and reservoirs", ["lake", "lagoon", "reservoir"], 3], ["Dams", ["dam"], 3],
   ["Railway stations", ["station"], 3], ["Airports", ["airport"], 2], ["Cities and towns", ["city", "town"], 8, 3],
 ];
@@ -23,16 +24,17 @@ const named = (e) => {
   return said === plain ? e : { ...e, name: said + tail };
 };
 const byWeight = (a, b) => b.weight - a.weight;
-// What the Survey lists by what it is, not by a name ("Ancient Mound", "Ancient site remains"): never named as a place to see while others are there.
-const NAMELESS = /^(an? )?(ancient|old|ruined|excavated)( (site|sites|mounds?|ruins|remains|structural|buddhist|and|temples?|mosque|caves?|fort|buildings?|tank|well))+\.?$/i;
+const SEEN = [...FAITH, "fort", "palace", "tomb", "monument"];
+// What the Survey lists by what it is, not by a name: never named as a place to see while others are there.
+const nameless = (e) => SEEN.includes(e.kind) && unnamed(e.name);
 /** [{group, total, items}] of the entries whose own place is in district `name` of `state` (its best known first). */
 export function inDistrict(entries, name, state) {
   const here = entries.filter((e) => e.district === name && e.state === state && e.x != null);
   return [...GROUPS, ...AT_WORK].map(([group, kinds, n]) => {
-    const all = here.filter((e) => kinds.includes(e.kind)).sort((a, b) => NAMELESS.test(a.name) - NAMELESS.test(b.name) || byWeight(a, b));
-    const known = all.filter((e) => !NAMELESS.test(e.name));
+    const all = here.filter((e) => kinds.includes(e.kind)).sort((a, b) => nameless(a) - nameless(b) || byWeight(a, b));
+    const known = all.filter((e) => !nameless(e));
     const list = (known.length ? known : all).map(named);
-    return { group, total: all.length, items: list.slice(0, n), all: known.length < all.length && known.length ? [...list, ...all.filter((e) => NAMELESS.test(e.name)).map(named)] : list };
+    return { group, total: all.length, items: list.slice(0, n), all: known.length < all.length && known.length ? [...list, ...all.filter((e) => nameless(e)).map(named)] : list };
   }).filter((g) => g.total);
 }
 
@@ -44,7 +46,8 @@ export function nearby(entries, x, y, { max = 100, self = null, each = 2 } = {})
   return GROUPS.map(([group, kinds, , more]) => {
     const seen = new Set();
     // The famous before the merely nearest: Mahakaleshwar, not the shrine round the corner from it. What everybody knows counts as up to sixteen times as near.
-    const items = near.filter((e) => kinds.includes(e.kind)).sort((a, b) => far(a) - far(b)).filter((e) => !seen.has(e.name) && seen.add(e.name)).slice(0, more || each).map(named)
+    const of = near.filter((e) => kinds.includes(e.kind));
+    const items = (kinds === FAITH || kinds.includes("fort") ? withNames(of) : of).sort((a, b) => far(a) - far(b)).filter((e) => !seen.has(e.name) && seen.add(e.name)).slice(0, more || each).map(named)
       .sort((a, b) => a.km - b.km);
     return { group, items };
   }).filter((g) => g.items.length);

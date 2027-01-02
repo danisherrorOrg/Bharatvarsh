@@ -86,6 +86,16 @@ export function initSiteCard(app, { visibleArea, flyTo, openDistrict, near, maps
   const inEnglish = (l) => /^https:\/\/en\.wikipedia\.org/.test(l.url) && pick("", " (अंग्रेज़ी)");
   const link = (l) => `<a class="btn sc-btn" href="${esc(l.url)}"${l.title ? ` title="${esc(l.title)}"` : ""} target="_blank" rel="noopener">${esc(inEnglish(l) ? `विकिपीडिया${inEnglish(l)}` : l.label)} <span aria-hidden="true">↗</span></a>`;
 
+  /** Said where the pin and the land of the map do not meet: the map is made of hexes some 30 km wide. */
+  function offMap(info) {
+    if (info.list || info.ring) return "";
+    const k = app.w.grid.cellAt(info.x, info.y);
+    if (k >= 0 && app.w.raw.owner[k] >= 0) return "";
+    if (info.district == null || info.district < 0) return "";
+    return pick("The map is drawn in hexes about 30 km wide, too coarse for this island or coast. The pin stands at the true place, so it looks as if it were outside the land.",
+      "नक़्शा लगभग 30 किमी चौड़े षट्भुजों से बना है, जो इस द्वीप या तट के लिए बहुत मोटे हैं। पिन असली जगह पर है, इसलिए वह ज़मीन से बाहर दिखता है।");
+  }
+
   function show(layer, item, { focus = false } = {}) {
     let info = null, html = null;
     try {
@@ -129,7 +139,7 @@ export function initSiteCard(app, { visibleArea, flyTo, openDistrict, near, maps
     el.innerHTML = `<div class="cp-bar"><span class="cp-bar-name" aria-hidden="true"></span><button type="button" class="icon-btn sc-close" aria-label="${matchMedia("(pointer: coarse)").matches ? "Close the card" : "Close the card (Esc)"}">${icon("close", "✕", { size: 12 })}</button></div>
       ${behind ? `<button type="button" class="btn sc-back" data-en><span aria-hidden="true">‹</span> ${esc(pick(`Back to ${placeName(behind)}`, `${placeName(behind)} पर लौटें`))}</button>` : ""}
       <div class="sc-text">${main ? text.replace("<br>", () => `<div class="sc-row sc-main">${main}</div>`) : text}</div>${info.list?.length ? `<div class="here sc-list">${info.list.map((m, k) => `<button type="button" class="chip" data-m="${k}">${esc(m.label)}</button>`).join("")}${info.more ? ` <span class="muted">${pick(`and ${info.more} more on the map`, `और ${info.more} नक्शे पर`)}</span>` : ""}</div>` : ""}
-      <p class="sc-lead" hidden></p><div class="sc-row">${actions.filter((a) => !a.main && !a.minor).map(act).join("")}
+      ${offMap(info) ? `<p class="muted sc-off">${esc(offMap(info))}</p>` : ""}<p class="sc-lead" hidden></p><div class="sc-row">${actions.filter((a) => !a.main && !a.minor).map(act).join("")}
         ${links.slice(0, 1).map(link).join("")}</div><details class="sc-more"><summary>${pick("More", "और")}</summary><div class="sc-row">${actions.filter((a) => a.minor).map(act).join("")}${links.slice(1).map(link).join("")}</div></details><div class="sc-near" hidden></div><div class="sc-facts" hidden></div>`;
     el.querySelectorAll("[data-a]").forEach((b) => (b.onclick = () => actions[+b.dataset.a].run(b)));
     el.querySelectorAll("[data-m]").forEach((b) => (b.onclick = () => info.list[+b.dataset.m].run()));
@@ -214,7 +224,7 @@ export function initSiteCard(app, { visibleArea, flyTo, openDistrict, near, maps
   const resourceLayer = {
     id: "resources",
     find: (id) => items[+id] || null,
-    card: (it) => ({ id: items.indexOf(it), x: it.x, y: it.y, district: it.district }),
+    card: (it) => ({ id: items.indexOf(it), x: it.at?.[0] ?? it.x, y: it.at?.[1] ?? it.y, district: it.district }),
     tooltip(it) {
       const t = types.get(it.type) || {}, state = app.w.raw.states.find((s) => s.abbr === it.state)?.name;
       return [`<b>${esc(it.name || t.name)}</b>`, `<span class="muted">${esc(t.name || "")}</span>`,

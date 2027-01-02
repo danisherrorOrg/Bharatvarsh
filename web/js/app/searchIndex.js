@@ -45,7 +45,7 @@ export const KINDS = {
   temple: site("Temple"), mosque: site("Mosque"), dargah: site("Dargah"), gurdwara: site("Gurdwara"), church: site("Church"),
   buddhist: site("Buddhist site"), ashram: site("Ashram"), shared: site("Site of several faiths"), jain: site("Jain site"), synagogue: site("Synagogue"),
   place: site("Sacred place"), fort: site("Fort", "w-landmark"), palace: site("Palace", "w-landmark"), tomb: site("Tomb", "w-landmark"),
-  monument: site("Monument", "w-landmark"),
+  monument: site("Monument", "w-landmark"), museum: site("Museum", "w-landmark"),
   circuit: { label: "Pilgrimage circuit", icon: "l-faith", text: (v) => `${int(v)} sites`, base: 0.95, toggle: "heritage", picker: "circuit" },
   major_port: { label: "Major port", icon: "t-port", layer: "hubs", toggle: "ports", text: (v) => `${compact(v)} tonnes a year`, base: 0.6 },
   airport: { label: "Airport", icon: "t-airport", layer: "hubs", toggle: "airports", text: (v) => `${compact(v)} passengers a year`, top: 8e7, base: 0.3 },

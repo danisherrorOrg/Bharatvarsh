@@ -157,6 +157,7 @@ export function setup(app, { opened }) {
         ${s.see3d && app.india3d ? btn("data-3d", pick("See it in 3D", "3D में देखें")) : ""}
         ${s.world ? btn("data-world", pick("India and other countries", "भारत और दूसरे देश")) : ""}
         ${s.drift !== undefined && app.explore.drift ? btn("data-drift", pick("Watch India drift", "भारत को खिसकते देखें")) : ""}
+        ${s.era && app.explore.eras ? btn("data-era", pick("See this time on the map", "इस समय का नक़्शा देखें")) : ""}
         ${s.cyclone && app.explore.cyclones ? btn("data-cyclone", pick("Watch one move", "एक को चलते देखें")) : ""}
         ${btn(`data-listen ${canSpeak() ? "" : "hidden"}`, `${icon("listen", "♪", { size: 14 })}${pick("Listen", "सुनें")}`)}</div>
       ${s.src?.length ? `<p class="st-src muted">${pick("Read more", "और पढ़ें (अंग्रेज़ी में)")}: ${s.src.map((u) => `<a href="${esc(u)}" target="_blank" rel="noopener" data-en>${esc(sourceName(u))}</a>`).join(", ")}</p>` : ""}`);
@@ -204,6 +205,7 @@ export function setup(app, { opened }) {
   function check() {
     page = "check"; token++;
     run = { at: 0, right: 0, wrong: [], list: chapter.ask.map((q, i) => ({ q, c: chapter, i })) };
+    if (chapter.each) run.list = run.list.map((x) => [Math.random(), x]).sort((a, b) => a[0] - b[0]).slice(0, chapter.each).map((x) => x[1]); // some of many, others next time
     ask();
   }
   /** The questions of the chapters that were answered wrongly; the places that were missed are the quiz's. */
@@ -273,6 +275,7 @@ export function setup(app, { opened }) {
     else if (d.go) step(k + +d.go);
     else if ("listen" in d) { listening = !listening; read(); }
     else if ("drift" in d) app.explore.drift.open(chapter?.steps[k]?.drift);
+    else if ("era" in d) app.explore.eras.open(chapter.steps[k].era);
     else if ("cyclone" in d) app.explore.cyclones.open(chapter.steps[k].cyclone);
     else if ("3d" in d) app.india3d.open(chapter.steps[k].see3d);
     else if ("world" in d) app.explore.world.open(chapter.steps[k].world);

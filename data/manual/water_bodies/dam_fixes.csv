@@ -14,7 +14,7 @@ Q13119860,Majalgaon Dam,,,,,Sindphana,,,,,https://en.wikipedia.org/wiki/Majalgao
 Q6965574,Narayanpur Dam,,,,,Krishna,,,,,https://en.wikipedia.org/wiki/Basava_Sagara
 Q7426132,Sathanur Dam,,,,,Ponnaiyar,,,,,https://en.wikipedia.org/wiki/Sathanur_Dam
 Q7403717,Salaulim Dam,,,,,Guleli,,,,,https://en.wikipedia.org/wiki/Salaulim_Dam
-Q60774833,Kolab Dam,,,,,Kolab,,,,,https://en.wikipedia.org/wiki/Kolab_Dam
+Q60774833,Kolab Dam,,,54.5,,Kolab,,,,,https://en.wikipedia.org/wiki/Kolab_Dam
 Q7530600,Sirpur Dam,,,,,Bagh,,,,,https://en.wikipedia.org/wiki/Sirpur_Dam
 Q7461442,Shahanoor Dam,,,,,Shahnur,,,,,https://en.wikipedia.org/wiki/Shahanoor_Dam
 Q5102364,Chitri Dam,,,,,Chitri,,,,,https://en.wikipedia.org/wiki/Chitri_Dam
@@ -22,10 +22,10 @@ Q3530977,Malampuzha Dam,,,,,Malampuzha,,,,,https://en.wikipedia.org/wiki/Malampu
 Q6746942,Manar Dam,,,,,Manar,,,,,https://en.wikipedia.org/wiki/Manar_Dam
 Q5071317,Chandrabhaga Dam,,,,,Chandrabhaga,,,,,https://en.wikipedia.org/wiki/Chandrabhaga_Dam_(Amravati)
 Q7802789,"Tillari Dam, Dodamarg",,,,,Tillari,,,,,https://en.wikipedia.org/wiki/Tillari_(Main)_Dam
-Q6934337,Mulshi Dam,,,,,Mula,,,,,https://en.wikipedia.org/wiki/Mulshi_Dam
+Q6934337,Mulshi Dam,,,48.8,,Mula,,,,,https://en.wikipedia.org/wiki/Mulshi_Dam
 Q4802215,Arunawati Dam,,,,,Arunavati,,,,,https://en.wikipedia.org/wiki/Arunawati_Dam
 Q4738365,Alwandi Dam,,,,,Vaitarna,,,,,https://en.wikipedia.org/wiki/Alwandi_Dam
-Q7898979,Upper Vaitarana Dam,,,,,Vaitarna,,,,,https://en.wikipedia.org/wiki/Upper_Vaitarna_Dam
+Q7898979,Upper Vaitarana Dam,,,41,,Vaitarna,,,,,https://en.wikipedia.org/wiki/Upper_Vaitarna_Dam
 Q4739428,Amalocalalla Dam,,,,,Amalnalla,,,,,https://en.wikipedia.org/wiki/Amalocalalla_Dam
 Q7229110,Popatkhed Dam,,,,,Dather,,,,,https://en.wikipedia.org/wiki/Popatkhed_Dam
 Q6444346,Kundlika Dam,,,,,Kundalika,,,,,https://en.wikipedia.org/wiki/Kundlika_Dam
@@ -35,7 +35,7 @@ Q5384823,Irai Dam,,,,,Irai,,,,,https://en.wikipedia.org/wiki/Irai_Dam
 Q7132000,Panzara Dam,,,,,Panzara,,,,,https://en.wikipedia.org/wiki/Panzara_Dam
 Q5556942,Ghorazari Dam,,,,,Ghodazari,,,,,https://en.wikipedia.org/wiki/Ghodazari_Dam
 Q12060960,Karapuzha Dam,,,,,Karapuzha,,,,,https://en.wikipedia.org/wiki/Karapuzha_Dam
-Q4901399,Bhatghar Dam,,,,,Yelwande,,,,,https://en.wikipedia.org/wiki/Bhatghar_Dam
+Q4901399,Bhatghar Dam,,,57.92,,Yelwande,,,,,https://en.wikipedia.org/wiki/Bhatghar_Dam
 Q6127058,Jam Dam,,,,,Jam,,,,,https://en.wikipedia.org/wiki/Jam_Dam
 Q6353128,Kalisarar Dam,,,,,Kalisarar,,,,,https://en.wikipedia.org/wiki/Kalisarar_Dam
 Q4783874,Aralakalmodi Dam,,,,,Arala,,,,,https://en.wikipedia.org/wiki/Aralakalmodi_Dam
@@ -146,7 +146,7 @@ Q97276962,Panam Dam,,,,,,GJ,Mahisagar,,,https://en.wikipedia.org/wiki/Panam_Dam
 Q1310412,Lakhwar Dam,77.91444,30.52083,,,,UK,Dehradun,1,,https://en.wikipedia.org/wiki/Lakhwar_Dam
 Q13117001,Gose Khurd Dam,,,,,,MH,Bhandara,,,https://en.wikipedia.org/wiki/Gose_Khurd_Dam
 Q13111065,Kallarkutty Dam,77.00139,9.98,,,Mudirapuzha,KL,Idukki,,,https://en.wikipedia.org/wiki/Kallarkutty_Dam
-Q7802028,Tilaiya Dam,,,,1953,,JH,Kodarma,,,https://en.wikipedia.org/wiki/Tilaiya_Dam
+Q7802028,Tilaiya Dam,,,30.28,1953,,JH,Kodarma,,,https://en.wikipedia.org/wiki/Tilaiya_Dam
 Q16310015,Sothuparai Dam,,,,,,TN,Theni,,,https://en.wikipedia.org/wiki/Sothuparai_Dam
 Q5311743,Dudhawa Dam,,,,1964,,CG,Uttar Bastar Kanker,,,https://en.wikipedia.org/wiki/Dudhawa_Dam
 Q48731730,Okhla Barrage,,,,1874,,DL,South East,,,https://en.wikipedia.org/wiki/Okhla_barrage
@@ -167,3 +167,24 @@ Q7586469,Sripada Yellampalli Barrage,79.36806,18.84583,26.3,2016,Godavari,,,,,ht
 Q7137024,Parichha Dam,78.7745,25.5108,,,Betwa,,,,,https://en.wikipedia.org/wiki/Parichha_Dam
 osm135955950,Pochampad Dam,,,,,,,,,1,https://en.wikipedia.org/wiki/Sriram_Sagar_Project
 osm53187751,Narayanapura Dam,,,,,,,,,1,https://en.wikipedia.org/wiki/Narayanpur_Dam
+Q1112896,Nagarjuna Sagar Dam,,,124,,,,,,,https://en.wikipedia.org/wiki/Nagarjuna_Sagar_Dam
+Q1785742,Koyna Dam,,,103.2,,,,,,,https://en.wikipedia.org/wiki/Koyna_Dam
+Q1735166,Rihand Dam,,,91.46,,,,,,,https://en.wikipedia.org/wiki/Rihand_Dam
+Q7313195,Rengali Dam,,,70.5,,,,,,,https://en.wikipedia.org/wiki/Rengali_Dam
+Q2271770,Bargi Dam,,,69.8,,,,,,,https://en.wikipedia.org/wiki/Bargi_Dam
+Q26797712,Sriram Sagar Dam,,,43,,,,,,,https://en.wikipedia.org/wiki/Sriram_Sagar_Project
+Q7878222,Ujjani Dam,,,56.4,,,,,,,https://en.wikipedia.org/wiki/Ujjani_Dam
+Q7290656,Rana Pratap Sagar Dam,,,53.8,,,,,,,https://en.wikipedia.org/wiki/Rana_Pratap_Sagar_Dam
+Q22952129,Indravati Dam,,,45,,,,,,,https://en.wikipedia.org/wiki/Indravati_Dam
+Q6786153,Matatila Dam,,,35,,,,,,,https://en.wikipedia.org/wiki/Matatila_Dam
+Q4917185,Bisalpur Dam,,,39.5,,,,,,,https://en.wikipedia.org/wiki/Bisalpur_Dam
+Q28180176,Mukutmanipur Dam,,,38,,,,,,,https://en.wikipedia.org/wiki/Kangsabati_River
+Q8051454,Yeldari Dam,,,51.2,,,,,,,https://en.wikipedia.org/wiki/Yeldari_Dam
+Q5521182,Gangrel Dam,,,30.5,,,,,,,https://en.wikipedia.org/wiki/Gangrel_Dam
+Q7524285,Singur Dam,,,33,,,,,,,https://en.wikipedia.org/wiki/Singur_Dam
+osm269001331,Mari Kanive Dam,,,44.2,,,,,,,https://en.wikipedia.org/wiki/Vani_Vilasa_Sagara
+Q6933701,Mula Dam,,,48.17,,,,,,,https://en.wikipedia.org/wiki/Mula_Dam
+Q4901429,Bhatsa Dam,,,88.5,,,,,,,https://en.wikipedia.org/wiki/Bhatsa_Dam
+Q3532394,Panshet Dam,,,63.56,,,,,,,https://en.wikipedia.org/wiki/Panshet_Dam
+Q15991653,Mahi Bajaj Sagar Dam,,,43,,,,,,,https://en.wikipedia.org/wiki/Mahi_Bajaj_Sagar_Dam
+Q7403509,Salal Hydroelectric Power Station,,,113,,,,,,,https://en.wikipedia.org/wiki/Salal_Dam

@@ -14,7 +14,7 @@ Three published rules, both quotable in the UI (`rules[].text`):
 A site's `cell` is the Indian land cell at its point, else the nearest within SITE_RINGS hexes; `state`, `county`
 and `cbsa` come from that cell (pipeline/build/sites.py). A 16 km hex near a state border can belong to the
 neighbouring state (Humayun's Tomb, Delhi, falls in a hex of Uttar Pradesh), so when the point's own state (from
-the official state outlines) differs from the hex's, the site moves to the nearest adjacent hex of its own state.
+the official state outlines) differs from the hex's, the site counts for the nearest adjacent hex of its own state (`cell`); x/y stay its true position, and so does its pin.
 """
 
 from __future__ import annotations
@@ -101,8 +101,6 @@ def _at(sites: Sites, state_of: StateOf, lon: float, lat: float) -> dict | None:
         return None
     own = sites.where(cell)
     district = sites.district_of(x, y, own["state"])  # of the true point, before it moves to a hex's centre
-    if cell != sites.land_cell(x, y, SITE_RINGS):  # moved to its own state's hex: x/y must fall in the cell it names
-        x, y = sites.grid.center(*sites.grid.col_row(cell))
     return {"x": round(x, 1), "y": round(y, 1), "cell": cell, **own, "district": district}
 
 

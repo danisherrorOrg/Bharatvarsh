@@ -38,4 +38,6 @@ export const HISTORY_TOPICS = [
   ["Birsa Munda", "बिरसा मुंडा", "A life, from place to place", "birsa munda, birsa, बिरसा", story("life-birsa")],
   ["India's road to space", "अंतरिक्ष तक भारत की राह", "A guided story", "space, rocket, rockets, isro, satellite, satellites, chandrayaan, mangalyaan, moon mission, space centre, अंतरिक्ष, रॉकेट, इसरो, उपग्रह, चंद्रयान, मंगलयान", story("space")],
   ["A year of festivals", "त्योहारों का साल", "A guided story", "festival, festivals, fairs, mela, chhath, chhath puja, kumbh, kumbh mela, durga puja, onam, bihu, rath yatra, hemis, pushkar fair, hornbill, त्योहार, त्यौहार, मेला, मेले, छठ, छठ पूजा, कुंभ, कुंभ मेला, दुर्गा पूजा, ओणम, बिहू, रथ यात्रा", story("festivals")],
+  ["Dinosaurs of India", "भारत के डायनासोर", "A guided story", "dinosaur, dinosaurs, fossil, fossils, rajasaurus, raiyoli, balasinor, lameta, kota formation, barapasaurus, डायनासोर, डाइनासोर, जीवाश्म, रैयोली, बालासिनोर", story("dinosaurs")],
+  ["History and culture", "इतिहास और संस्कृति", "A lesson of Study", "history, indian history, history lesson, monuments, who built, इतिहास, भारत का इतिहास, स्मारक, किसने बनवाया", (app) => app.explore?.study.open("history")],
 ];

@@ -42,7 +42,11 @@ export function installRoute(app) {
       const pts = stops.map((s) => cam.toScreen(s.x, s.y));
       if (apart) pts.forEach((p, i) => { for (let n = 0; n < i && pts.slice(0, i).some((q) => Math.hypot(q[0] - p[0], q[1] - p[1]) < 20); n++) p[0] += 22; }); // two stays in one town: both numbers show
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      // Stops at one place have one mark, and it has the number of the open step, or of the next one there.
+      const same = (i) => stops.flatMap((t, j) => (j === i || (!apart && Math.hypot(pts[j][0] - pts[i][0], pts[j][1] - pts[i][1]) < 12) ? [t.k] : []));
       stops.forEach((s, i) => {
+        const here = same(i);
+        if (here.length > 1 && s.k !== (here.includes(at) ? at : here.find((k) => k > at) ?? Math.max(...here))) return;
         if (s.k === at && (app.siteCard.isOpen || app.state.lessonNames)) return; // its pin or its name marks it
         const [x, y] = pts[i], r = s.k === at ? 14 : 11;
         ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);

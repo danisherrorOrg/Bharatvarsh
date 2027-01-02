@@ -773,8 +773,8 @@ About 31 kB.
   (`wonders.CAMPUS`, from Wikipedia/Wikidata coordinates) or else at the most populous GeoNames place of their city's
   name; either must lie in NIRF's state (a build error otherwise).
 * `cell` is Indian land (`owner >= 0`). If the hex at the point belongs to a state other than the one whose official
-  outline holds the point (a 16 km hex at Delhi's edge can be Uttar Pradesh's), the site moves to the nearest adjacent
-  hex of its own state, and x/y to that hex's centre. `state`, `county` and `cbsa` come from the cell, as in
+  outline holds the point (a 16 km hex at Delhi's edge can be Uttar Pradesh's), `cell` is the nearest adjacent
+  hex of its own state; x/y stay the true position, where the pin stands. `state`, `county` and `cbsa` come from the cell, as in
   resources.json. Ranks are distinct within a rule. `check` fails on an unknown rule, a kind the rule does not allow,
   a non-land cell, an unknown state, district or city, or x/y more than 3 hexes from the cell.
 * Front end: `ext/layers/model.js` `WONDER_MOTIF_BY_ID` picks each site's sprite by id; `ext/layers/tips.js` writes
