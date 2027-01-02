@@ -376,7 +376,7 @@ files, URLs, checksums and caveats.
 | Population Projections 2011–2036 | National Commission on Population, MoHFW | Population 2026 (≈), growth since 2011 |
 | Handbook of Statistics on Indian States 2025-26 | Reserve Bank of India, from MoSPI | Gold yield (GSDP 2024-25; 2023-24 for Ladakh and Nagaland), income per person |
 | NFHS-5 (2019–21) district fact sheets | IIPS for the Ministry of Health and Family Welfare | Health lenses |
-| NFHS-6 (2023–24, provisional) fact sheets | IIPS; district sheets as CSV by [Nabin Kumar Patra](https://github.com/nabinpatra007/nfhs6-district-data-india) | Stunting, births in hospital and their change since 2019–21; age, schooling, internet, insurance, vaccination, women in paid work |
+| NFHS-6 (2023–24, provisional) fact sheets | IIPS; district sheets as CSV by [Nabin Kumar Patra](https://github.com/nabinpatra007/nfhs6-district-data-india), Puducherry by [Sravan Pallapothu](https://github.com/sravanpallapothu/nfhs-public-dashboard) | Stunting, births in hospital and their change since 2019–21; age, schooling, internet, insurance, vaccination, women in paid work |
 | Census 2011 houselisting abstract, copied by [pigshell/india-census-2011](https://github.com/pigshell/india-census-2011) | Registrar General of India | One-room homes, rented homes, internet at home |
 | Handbook of Statistics on Indian States, tables 4, 7, 54, 56 and 107 | Reserve Bank of India, from SRS, the Ministry of Agriculture and CGWB | Infant deaths, life expectancy, irrigated farmland, groundwater |
 | GHS-POP R2023A, 2025 (a modelled estimate) | European Commission, Joint Research Centre | People of 2025 by district (≈) |

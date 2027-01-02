@@ -53,7 +53,7 @@ class BuiltFile(unittest.TestCase):
 
     def test_places_without_a_figure(self):
         none = lambda k: {s for (s, _), r in self.rows.items() if r[k] is None}  # noqa: E731
-        self.assertEqual(none("women_school10"), {"MN", "PY", "LA", "JK"})  # the last two: Gilgit-Baltistan and PoK
+        self.assertEqual(none("women_school10"), {"MN", "LA", "JK"})  # the last two: Gilgit-Baltistan and PoK
         self.assertEqual(none("rented"), {"LA", "JK"})
         self.assertIsNone(self.states["women_paid"]["MN"])
         self.assertIsNone(self.states["life_expectancy"]["GA"])

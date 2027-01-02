@@ -34,7 +34,7 @@ SAME = 0.0011  # the houses file has one decimal of a per cent
 CLOSE = 0.03   # how far the estimate for a new district may be from the one of census_districts.py
 
 GROUPS = [{"id": "work", "name": "Work and income", "icon": "y-gold", "after": "knowledge"}]
-NFHS6_NOTE = "NFHS-6 survey of 2023–24: provisional, and a sample estimate with sampling error. Manipur was not surveyed, and the district of Puducherry is missing in the table used."
+NFHS6_NOTE = "NFHS-6 survey of 2023–24: provisional, and a sample estimate with sampling error. Manipur was not surveyed."
 STATE = " One figure for the whole state or union territory: every district of it has the same colour, though its districts differ."
 SURVEY_SPREAD = SPREAD.replace("the Census and NFHS could not count there", "the survey could not go there")
 NFHS6 = SURVEY_SPREAD + DOMAIN_NOTE
@@ -71,7 +71,7 @@ DISTRICT_LENSES = [
           "Women of 15 to 49 who have ever used the internet, on any device (NFHS-6 district fact sheets, 2023–24)." + NFHS6),
     _lens("vaccinated", "health", "Children fully vaccinated", "l-births", "💉", "of children aged 1", "pct", "good", "nfhs6_more",
           "NFHS-6 survey of 2023–24: provisional, and from few children per district, so differences of several points can be chance. Empty "
-          "where too few children were asked about, and in Manipur, which was not surveyed.", GREENS,
+          "where too few children were asked about, and in Manipur, which was not surveyed. Puducherry district's figure is missing in the table used.", GREENS,
           "Children of 12 to 23 months with all basic vaccinations: BCG, three doses each against polio and with the pentavalent vaccine, and a "
           "first dose against measles, by the vaccination card or the mother's memory (NFHS-6 district fact sheets, 2023–24)." + NFHS6),
     _lens("health_insurance", "health", "Health insurance", "l-uninsured", "🛡️", "of homes", "pct", "good", "nfhs6_more", NFHS6_NOTE, BLUES,

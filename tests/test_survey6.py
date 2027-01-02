@@ -41,10 +41,13 @@ class BuiltFile(unittest.TestCase):
 
     def test_places_without_a_figure(self):
         none = {k for k, r in self.rows.items() if r["stunting"] is None}
-        self.assertEqual({s for s, _ in none}, {"MN", "PY", "LA", "JK"})  # the last two: Gilgit-Baltistan and PoK
-        self.assertIsNone(self.rows["PY", "Puducherry"]["stunting"])  # not in the volunteer's table
+        self.assertEqual({s for s, _ in none}, {"MN", "LA", "JK"})  # the last two: Gilgit-Baltistan and PoK
         kalimpong = self.rows["WB", "Kalimpong"]  # its borders are new, so there is no older figure to compare with
         self.assertEqual((kalimpong["stunting"], kalimpong["stunting_change"], kalimpong["nfhs6_match"]), (0.148, None, "district"))
+
+    def test_puducherry_district_is_not_the_union_territory(self):
+        r = self.rows["PY", "Puducherry"]  # from data/manual/nfhs6_2024/puducherry.csv
+        self.assertEqual((r["stunting"], r["stunting_change"], r["institutional_births"], r["nfhs6_match"]), (0.137, -0.033, 1.0, "district"))
 
     def test_both_surveys_have_the_same_older_figure_for_a_district(self):
         """The NFHS-6 sheet prints the NFHS-5 figure again: eight NFHS-5 sheets had a neighbour's name (TRUE_NAME in sources/nfhs5.py)."""

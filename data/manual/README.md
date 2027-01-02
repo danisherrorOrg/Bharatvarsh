@@ -140,6 +140,13 @@ are behind a guest form that asks for a name, phone number and e-mail, so they w
 * Its four tables named "Dadra & Nagar Haveli And Daman & Diu" are the union territory and its three districts, told apart by their NFHS-5 figures.
 * It lacks one of the 715 districts surveyed: Puducherry (its parser took it for the union territory's own table).
 
+* `puducherry.csv`: that district, copied on 2027-01-02 from the public table behind Sravan Pallapothu's NFHS dashboard
+  (https://github.com/sravanpallapothu/nfhs-public-dashboard, no licence stated; the table's address is `PY_URL` in `pipeline/sources/nfhs6.py`), where it is
+  called "Pondicherry". He read IIPS's state compendiums of the same sheets on his own. Checked: in the 691 districts that have one name in
+  both tables, all 4,963 figures of the indicators used here are equal. The district is not the union territory: stunting 13.7% against 16.6%.
+  The NFHS-5 figures are those of the district's NFHS-5 sheet, because this table does not have what the new sheet prints beside them.
+  Full vaccination is blank: the table lacks it for most districts.
+
 ## `landslide_atlas/`: districts by exposure to landslides (issue 25)
 
 `exposure_rank.csv` is table 3 (pages 60 and 61) of NRSC/ISRO's *Landslide Atlas of India*, 2023, https://www.isro.gov.in/media_isro/pdf/LandslideAtlas_2023.pdf, read from

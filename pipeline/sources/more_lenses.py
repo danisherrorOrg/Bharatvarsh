@@ -41,7 +41,7 @@ class NFHS6More(Source):
         publisher=nfhs6.NFHS6Districts.info.publisher,
         homepage=nfhs6.NFHS6Districts.info.homepage,
         license=nfhs6.NFHS6Districts.info.license,
-        description="Six more rows of the NFHS-6 district fact sheets, for 714 districts, surveyed May 2023 to December 2024: people "
+        description="Six more rows of the NFHS-6 district fact sheets, for 715 districts, surveyed May 2023 to December 2024: people "
         "under 15 and people of 60 and over, women with 10 or more years of school, women who have ever used the internet, homes with "
         "health insurance, and children fully vaccinated. IIPS calls these results provisional. Estimates from a sample. Manipur was "
         "not surveyed.",
@@ -50,10 +50,10 @@ class NFHS6More(Source):
 
     def fetch(self, force=False):
         self.download(nfhs6.URL, nfhs6.FILE, force=force)
+        copy_manual(self, "nfhs6_2024", {nfhs6.PY_FILE: nfhs6.PY_URL}, force=force, transcribed_from="CSV")
 
     def process(self):
-        with open(self.raw_dir / nfhs6.FILE, encoding="utf-8-sig", newline="") as f:
-            rows = list(csv.DictReader(f))
+        rows = nfhs6.read_rows(self.raw_dir)
         districts: dict[tuple[str, str], dict] = {}
         table = -1  # which of DH's four tables (nfhs6.DH_TABLES)
         for r in rows:
@@ -73,9 +73,9 @@ class NFHS6More(Source):
             d[key] = nfhs6._num(r["nfhs6_value"])
         out = sorted(districts.values(), key=lambda d: (d["state"], d["name"]))
         short = [(d["name"], k) for d in out for k in NFHS6_ROWS if k not in d or (d[k] is None and k not in MAY_BE_MISSING)]
-        if len(out) != 714 or short:
-            raise ValueError(f"expected 714 NFHS-6 districts with six rows, got {len(out)}; missing: {short[:10]}")
-        return {"vintage": "NFHS-6 (2023-24) fact sheets, provisional", "_files": [nfhs6.FILE], "districts": out}
+        if len(out) != 715 or short:
+            raise ValueError(f"expected 715 NFHS-6 districts with six rows, got {len(out)}; missing: {short[:10]}")
+        return {"vintage": "NFHS-6 (2023-24) fact sheets, provisional", "_files": [nfhs6.FILE, nfhs6.PY_FILE], "districts": out}
 
 
 class NFHS5Anaemia(Source):

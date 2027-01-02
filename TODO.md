@@ -1656,7 +1656,8 @@ Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/17. Every figu
 - [x] Stunting and births in hospital are NFHS-6's now, for districts, states and India, with two new lenses for the change since 2019–21
       (`pipeline/build/survey6.py`, `web/data/nfhs6.json`, `web/js/survey6.js`). Manipur was not surveyed and is empty.
 - [ ] Clean cooking fuel and improved sanitation stay at NFHS-5: the NFHS-6 fact sheets do not print them. Look again when the full report is out.
-- [ ] Puducherry district: read its sheet by hand (https://www.nfhsiips.in/nfhsuser/publication.php, guest login).
+- [x] Puducherry district, missing in the first volunteer's file, is from a second one's (`data/manual/README.md`, `nfhs6_2024/puducherry.csv`), for stunting,
+      births, age, schooling, internet and insurance. Its share of fully vaccinated children is not in that table and stays empty.
 - [x] Delhi (six districts), Mahoba and Mahrajganj: their NFHS-5 sheets carry a neighbour's name, and the newer sheets are right (the evidence is at the top of
       `pipeline/sources/nfhs5.py`). Stunting, births, clean fuel, sanitation and anaemia of NFHS-5 are under the right names now.
 - [x] 2025 population by district and hex from GHS-POP, read from its copy on AWS (https://registry.opendata.aws/ghs-pop/), because the JRC's own server was
