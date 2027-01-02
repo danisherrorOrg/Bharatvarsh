@@ -2,6 +2,7 @@
 // writes into the legend: India's figure marked on the colours, the three highest and lowest places, and the button that opens the table.
 //   #lens=literacy&list=1          #lens=crop_rice&list=states   its states in order
 import { areaText, countText, canTable, endsOf, highestState, indiaOf, isCategory, isCrop, lensCsv, lensRows, nameOfLens, placeOn, placesOf, sorted, stateRows, topSentence } from "../../app/lensTable.js";
+import { leadingOilseeds } from "../../app/oilseeds.js";
 import { copyText, saveFile } from "../../app/share.js";
 import { count3, esc, int, pct } from "../../format.js";
 import { drawn, lang, pick, placeName } from "../../i18n/index.js";
@@ -90,8 +91,14 @@ export function setup(app, { opened }) {
     const div = document.createElement("div");
     div.className = "lg-ends";
     div.innerHTML = `${india ? `<div class="lg-india" data-en lang="${lang()}"><i aria-hidden="true"></i><span>${pick("India", "भारत")} <b>${esc(indiaText(lens, india))}</b>${india.own ? "" : ` <small>${esc(india.how)}</small>`}</span></div>` : ""}${state}${ends ? list(ends.high, 0) + list(ends.low, 1) : ""}`;
+    if (lens.id === "crop_oilseeds") div.insertAdjacentHTML("beforeend", oilseedHtml());
     div.onclick = (e) => { const s = e.target.closest("[data-s]")?.dataset.s; if (s) { if (isOpen) close(); return app.selectState(s, { fly: true }); } const k = e.target.closest("[data-k]")?.dataset.k; if (k != null) openPlace(lens, rows.find((r) => r.k === +k)); };
     (box.querySelector(".lg-nodata") || box.querySelector(".lg-unit") || box.querySelector(".lg-meta"))?.before(div);
+  }
+  /** The oilseeds are one lens; this says which of them leads where, as far as the districts' three biggest crops tell. */
+  function oilseedHtml() {
+    const lead = [...leadingOilseeds(peersOf(app.data.counties, null))];
+    return lead.length ? `<p class="muted">${pick("Which oilseed is sown most:", "कौन सा तिलहन सबसे ज़्यादा बोया जाता है:")} ${lead.map(([n, codes]) => `<b>${esc(drawn(n))}</b> ${pick("in", "–")} ${codes.slice(0, 5).map((a) => esc(placeName(stateName(a)))).join(", ")}`).join("; ")}${pick(". Only where the three biggest crops of the districts settle it.", "। केवल वहां जहां ज़िलों की तीन सबसे बड़ी फ़सलों से यह तय होता है।")}</p>` : "";
   }
   app.onLegend = legend;
 

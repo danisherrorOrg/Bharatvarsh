@@ -7,6 +7,7 @@ import { NEWER_NAMES_HI } from "./newerNames.hi.js";
 export const UI_HI = {
   // the climate columns, the toilets and the rows of Compare
   "Rain in a year, 1961–90 (mm)": "साल की बारिश, 1961–90 (मिमी)",
+  "1961–90 to 1991–2020": "1961–90 से 1991–2020",
   "Rain in a year, 1991–2020 (mm)": "साल की बारिश, 1991–2020 (मिमी)",
   "Rain in a year (mm)": "साल की बारिश (मिमी)",
   "Monsoon share of the rain": "बारिश में मानसून का हिस्सा",

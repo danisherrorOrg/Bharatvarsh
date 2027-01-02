@@ -253,7 +253,7 @@
   text-transform: uppercase; font-weight: 600; width: 100%; white-space: normal; hyphens: manual; overflow-wrap: normal;
   display: block; overflow-wrap: break-word; hyphens: auto;
 }
-.cn-thead .th small { display: block; font-size: 9px; font-weight: 400; letter-spacing: 0; text-transform: none; white-space: nowrap; opacity: .85; }
+.cn-thead .th small { display: block; font-size: 9px; font-weight: 400; letter-spacing: 0; text-transform: none; white-space: normal; opacity: .85; }
 body.cn-wide .app-dock.cn-dock { width: 100vw; max-width: none; }
 body.cn-wide #lens-area { display: none; }
 .cn-thead .th.r button { text-align: right; }

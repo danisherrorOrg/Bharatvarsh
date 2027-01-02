@@ -149,6 +149,8 @@ export function setup(app, { opened }) {
     return [
       ...(list.every((p) => p.kind === "c") ? HOME.filter(([key]) => field(key)).map(([key, label]) => own(`home_${key}`, label, ITS_DISTRICT, "pct", field(key).source, home(key), field(key).description)) : []),
       ...ofLens("infant_deaths", "Health", "Babies who die in their first year, of 1,000", "2024"), ...ofLens("life_expectancy", "Health", "Life expectancy", "2019–23"), ...ofLens("anaemia_women", "Health", "Women with anaemia", "2019–21"),
+      // Among states the crops are added up from the districts: no district stands in the table to bring the rows.
+      ...(list.every((p) => p.kind === "s") ? (data.levels.districts?.fields || []).filter((f) => /^crop_/.test(f.key)).map((f) => own(f.key, f.label, "Farming", f.format, f.source, (p) => (p.more[f.key] == null ? null : { value: p.more[f.key], why: ADDED, year: p.cropYears }), f.description, "", f.unit)) : []),
       own("built_1975", "Ground under buildings", "Land", "float", "built_up", built((a) => a), "Seen by satellite around the city's middle (Cities growing since 1975). It is the ground that buildings stand on, not the whole of the town", "1975", "km²"),
       own("built_2020", "Ground under buildings", "Land", "float", "built_up", built((a, b) => b), "The same area, 45 years later", "2020", "km²"),
       own("built_times", "Growth of the built-up ground", "Land", "signed", "built_up", built((a, b) => b / a - 1), "How much more ground is under buildings than in 1975", "1975–2020"),
