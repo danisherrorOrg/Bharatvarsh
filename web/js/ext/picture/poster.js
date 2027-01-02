@@ -7,8 +7,8 @@ import { qrCode } from "./qr.js";
 import { DIM, frame, GOLD, ground, INK, linesOf, rule, SANS, SERIF, SHAPES, write } from "./shapes.js";
 
 // How the poster says where its ranks are from (sources.json ids). The census's tables are one source to a reader.
-const SOURCES = { census: pick("Census of India", "भारत की जनगणना"), nfhs5: "NFHS-5", nfhs6: "NFHS-6", niti: pick("NITI Aayog", "नीति आयोग"), des: pick("Ministry of Agriculture", "कृषि मंत्रालय"), worldcover: "ESA WorldCover" };
-const sourceNames = (ids) => [...new Set(ids.map((id) => SOURCES[Object.keys(SOURCES).find((s) => id.startsWith(s))]).filter(Boolean))];
+const SOURCES = { census: pick("Census of India", "भारत की जनगणना"), nfhs5: "NFHS-5", nfhs6: "NFHS-6", niti: pick("NITI Aayog", "नीति आयोग"), des: pick("Ministry of Agriculture", "कृषि मंत्रालय"), worldcover: "ESA WorldCover", cru: "CRU TS" };
+const sourceNames = (ids) => [...new Set(ids.filter(Boolean).map((id) => SOURCES[Object.keys(SOURCES).find((s) => id.startsWith(s))]).filter(Boolean))];
 
 const M = 56, [W, H] = SHAPES.tall;
 
@@ -62,10 +62,23 @@ export function drawPoster(spec) {
 
   // --- its best ranks
   let y = 980;
+  const ranks = spec.farm ? spec.ranks.slice(0, 1) : spec.ranks;
+  if (spec.farm) { // most people farm here: what they grow and the water come first
+    write(ctx, pick("A farming district", "खेती का ज़िला"), M, y, { size: 34, color: GOLD });
+    y += 22;
+    const tall = spec.farm.length * 50 + 20;
+    ctx.fillStyle = "rgba(0,0,0,.25)"; ctx.fillRect(M, y, W - 2 * M, tall);
+    ctx.fillStyle = "#ffb52e"; ctx.fillRect(M, y, 6, tall);
+    spec.farm.forEach(([what, text], i) => {
+      write(ctx, what, M + 30, y + 46 + i * 50, { size: 28, font: SANS, color: GOLD, max: 190 });
+      write(ctx, text, M + 236, y + 46 + i * 50, { size: 32, max: W - 2 * M - 256 });
+    });
+    y += tall + 46;
+  }
   write(ctx, pick("Where it ranks best", "इसके सबसे अच्छे स्थान"), M, y, { size: 34, color: GOLD });
   y += 22;
   if (!spec.ranks.length) write(ctx, spec.counted ? pick("In none of our figures is it in the upper half.", "हमारे किसी आंकड़े में यह ऊपरी आधे में नहीं है।") : pick("No figures: the census could not count here.", "आंकड़े नहीं हैं: यहां जनगणना नहीं हो सकी।"), M, y + 50, { size: 30, font: SANS, max: W - 2 * M });
-  for (const k of spec.ranks) {
+  for (const k of ranks) {
     ctx.fillStyle = "rgba(0,0,0,.25)"; ctx.fillRect(M, y, W - 2 * M, 104);
     ctx.fillStyle = "#ffb52e"; ctx.fillRect(M, y, 6, 104);
     write(ctx, `#${k.n}`, M + 104, y + 70, { size: 54, weight: "bold", color: "#ffb52e", align: "center", max: 160 });
@@ -90,7 +103,7 @@ export function drawPoster(spec) {
   const tx = M + q + 32, room = W - M - tx;
   write(ctx, pick("Scan to open it on the map", "नक्शे पर देखने के लिए स्कैन करें"), tx, qy + 44, { size: 38, max: room });
   write(ctx, siteLabel(), tx, qy + 92, { size: 32, weight: "bold", color: GOLD, max: room });
-  const notes = [`${pick("Sources", "स्रोत")}: ${[...sourceNames([...spec.ranks.map((k) => k.source), spec.fact && !spec.fact.name ? "census" : ""]), spec.fact?.source, "geoBoundaries"].filter(Boolean).join(", ")}${pick(".", "।")}`,
+  const notes = [`${pick("Sources", "स्रोत")}: ${[...sourceNames([...ranks.map((k) => k.source), spec.farm && "des", spec.farm && "cru", spec.fact && !spec.fact.name ? "census" : ""]), spec.fact?.source, "geoBoundaries"].filter(Boolean).join(", ")}${pick(".", "।")}`,
     [pick("Districts of 2021.", "2021 के ज़िले।"), spec.ranks.some((k) => k.approx) && pick("≈ an estimate: its borders changed after 2011.", "≈ अनुमान: इसकी सीमाएं 2011 के बाद बदलीं।")].filter(Boolean).join(" ")];
   ctx.font = `20px ${SANS}`;
   notes.flatMap((n) => linesOf(ctx, n, room)).forEach((l, i) => write(ctx, l, tx, qy + 136 + i * 27, { size: 20, font: SANS, color: DIM }));

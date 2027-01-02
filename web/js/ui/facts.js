@@ -18,7 +18,7 @@ const names = (s) => (s ? s.replaceAll("; ", ", ") : null);
 const DISTRICT = [
   ["People", [["population", "People", n0], ["population_2026", "People, if it grew as its state", n0], ["density", "People per km², by the map's area", n0], ["urban", "Urban share", pct],
     ["sex_ratio", "Females per 1,000 males", n0], ["literacy", "Literacy (age 7+)", pct], ["sc", "Scheduled Castes", pct], ["st", "Scheduled Tribes", pct], ["top_languages", "Languages (census groups)", names], ["mother_tongue", "Biggest single mother tongue", names]]],
-  ["Homes and health", [["mpi_poor", "Multidimensionally poor", pct], ["tap_water", "Tap water", pct], ["latrine", "Latrine at home", pct], ["sanitation", "Improved sanitation", pct],
+  ["Homes and health", [["mpi_poor", "Multidimensionally poor", pct], ["tap_water", "Tap water", pct], ["sanitation", "Improved toilet, not shared", pct], ["latrine", "Latrine at home", pct],
     ["electricity", "Electricity", pct], ["clean_fuel", "Clean cooking fuel", pct], ["two_wheeler", "Two-wheeler", pct], ["phone", "Phone", pct], ["stunting", "Children too short for their age (stunting)", pct], ["stunting_change", "Stunting since 2019–21", points], ["institutional_births", "Births in hospital", pct], ["institutional_births_change", "Births in hospital since 2019–21", points]]],
   ["Work and farming", [["employed", "Main workers", n0], ["food", "Farm workers", n0], ["top_crops", "Biggest crops", names]]],
   ["How far to the nearest", [["near_hospital", "Hospital", km], ["near_station", "Railway station", km], ["near_airport", "Airport", km], ["near_port", "Seaport", km]]], // straight lines, on average
@@ -26,7 +26,7 @@ const DISTRICT = [
 const STATE = [
   ["People", [["population", "People", n0, "2011"], ["population_2026", "People 2026 (projected)", n0, "2026", "projection"], ["urban_share", "Urban share", pct, "2011"], ["sex_ratio", "Females per 1,000 males", n0, "2011"],
     ["literacy", "Literacy (age 7+)", pct, "2011"], ["sc_share", "Scheduled Castes", pct, "2011"], ["st_share", "Scheduled Tribes", pct, "2011"]]],
-  ["Homes and health", [["mpi_poor", "Multidimensionally poor", pct, "2019–21"], ["tap_water", "Tap water", pct, "2010"], ["latrine", "Latrine at home", pct, "2010"], ["sanitation", "Improved sanitation", pct, "2019–21"],
+  ["Homes and health", [["mpi_poor", "Multidimensionally poor", pct, "2019–21"], ["tap_water", "Tap water", pct, "2010"], ["sanitation", "Improved toilet, not shared", pct, "2019–21"], ["latrine", "Latrine at home", pct, "2010"],
     ["clean_fuel", "Clean cooking fuel", pct, "2019–21"], ["stunting", "Children too short for their age (stunting)", pct, "health"], ["stunting_change", "Stunting since 2019–21", points, "health"],
     ["institutional_births", "Births in hospital", pct, "health"], ["institutional_births_change", "Births in hospital since 2019–21", points, "health"]]],
   ["Work and income", [["employed", "Main workers", n0, "2011"], ...WORK_ROWS.map(([key, label, year]) => [key, label, pct, year]), ["gdp", "GSDP", money, "gdp"], ["pc_nsdp", "Income per person (NSDP)", money, "gdp"]]],
@@ -95,6 +95,12 @@ function powerRows(abbr, india) {
   const row = (key, label, v, all) => ({ key, label, value: mw(v), india: india ? mw(all) : null, year: AS_ON, approx: null, source: CEA.id });
   return [row("cea_total", c.withLadakh ? "All fuels, with Ladakh" : "All fuels", c.total, INDIA.total), ...FUELS.filter((f) => c.parts[f.key]).sort((a, b) => c.parts[b.key] - c.parts[a.key]).map((f) => row(`cea_${f.key}`, f.label, c.parts[f.key], INDIA.parts[f.key]))];
 }
+
+/** How the two figures on toilets differ, where a card has both. What the survey counts is in the footnote of its district sheets:
+ *  https://www.dhsprogram.com/pubs/pdf/OF43/RJ_Ajmer.pdf */
+export const toiletNote = (rows) => (["sanitation", "latrine"].every((k) => rows.some((r) => r.key === k))
+  ? `<p class="muted">${pick("Toilets, asked in two ways. 2019–21: people in a home with an improved toilet that no other home shares. 2010: homes with any latrine. So the two do not show the change.",
+    "शौचालय, दो तरह से पूछे गए। 2019–21: उन घरों के लोग जिनमें बेहतर शौचालय है और किसी दूसरे घर के साथ साझा नहीं। 2010: वे घर जिनमें कोई भी शौचालय है। इसलिए दोनों से बदलाव का पता नहीं चलता।")}</p>` : "");
 
 /** Why a projection stands out, or "". The report projected the smallest union territories by carrying on the growth of 1981–2011, not by births,
  *  deaths and moves (chapter 2 and table 8: 344 + 243 thousand in 2011, 836 + 705 in 2026): https://nhm.gov.in/New_Updates_2018/Report_Population_Projection_2019.pdf */

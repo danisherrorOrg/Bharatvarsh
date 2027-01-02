@@ -5,6 +5,30 @@ import { FIGURES_HI, FIGURES_PATTERNS_HI } from "./figures.hi.js";
 import { NEWER_NAMES_HI } from "./newerNames.hi.js";
 
 export const UI_HI = {
+  // the climate columns, the toilets and the rows of Compare
+  "Rain in a year, 1961–90 (mm)": "साल की बारिश, 1961–90 (मिमी)",
+  "1961–90 to 1991–2020": "1961–90 से 1991–2020",
+  "Rain in a year, 1991–2020 (mm)": "साल की बारिश, 1991–2020 (मिमी)",
+  "Rain in a year (mm)": "साल की बारिश (मिमी)",
+  "Monsoon share of the rain": "बारिश में मानसून का हिस्सा",
+  "Mean temperature, 1961–90 (°C)": "औसत तापमान, 1961–90 (°से)",
+  "Mean temperature, 1991–2020 (°C)": "औसत तापमान, 1991–2020 (°से)",
+  "Mean temperature (°C)": "औसत तापमान (°से)",
+  "Warming (°C)": "तापमान में बढ़त (°से)",
+  "Hottest month, by day (°C)": "सबसे गर्म महीना, दिन में (°से)",
+  "Coldest month, by night (°C)": "सबसे ठंडा महीना, रात में (°से)",
+  "The mean of the district's hexes, from a coarse grid between weather stations.": "ज़िले के षट्भुजों का औसत, मौसम केंद्रों के बीच के मोटे ग्रिड से।",
+  "Improved toilet, not shared": "बेहतर शौचालय, साझा नहीं",
+  "Babies who die in their first year, of 1,000": "पहले साल में मरने वाले शिशु, 1,000 में से",
+  "Life expectancy": "औसत आयु",
+  "Women with anaemia": "ख़ून की कमी वाली महिलाएं",
+  "Ground under buildings": "इमारतों से ढकी ज़मीन",
+  "Growth of the built-up ground": "इमारतों वाली ज़मीन की बढ़त",
+  "Seen by satellite around the city's middle (Cities growing since 1975). It is the ground that buildings stand on, not the whole of the town": "सैटेलाइट से, शहर के केंद्र के आसपास (1975 से बढ़ते शहर)। यह वह ज़मीन है जिस पर इमारतें खड़ी हैं, पूरा शहर नहीं",
+  "The same area, 45 years later": "वही इलाक़ा, 45 साल बाद",
+  "How much more ground is under buildings than in 1975": "1975 से कितनी ज़्यादा ज़मीन पर इमारतें हैं",
+  "Side by side, every figure": "साथ-साथ, हर आंकड़ा",
+  "The ground under buildings, year by year": "इमारतों से ढकी ज़मीन, साल दर साल",
   ...MORE_NAMES_HI, ...NEWER_NAMES_HI, ...FIGURES_HI,
   // top bar
   "farm workers": "खेती में कामगार", "industry workers": "उद्योग में कामगार", "GDP of the states": "राज्यों की GDP",

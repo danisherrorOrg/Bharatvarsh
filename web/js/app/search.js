@@ -9,8 +9,9 @@ import { refocus } from "../ui/infoPanel.js";
 import { fuzzyDistance } from "./fuzzy.js";
 import { HI_NAMES } from "../i18n/names.hi.js";
 import { UI_HI } from "../i18n/ui.hi.js";
-import { lang, toHindi } from "../i18n/index.js";
+import { lang, pick, toHindi } from "../i18n/index.js";
 import { aliasOf, HILL_CITIES, HILL_WORDS, hindiAliasOf } from "./aliases.js";
+import { asksOf } from "./searchAsks.js";
 import { hintOn, noDataOn, withoutNoData } from "./topics.js";
 
 // Hindi is written with a half nasal letter or a dot (इन्दौर, इंदौर; मुम्बई, मुंबई): both are read as the dot. Long and
@@ -30,7 +31,8 @@ const LENS_WORDS = {
   unemployment: "unemployed jobless jobs बेरोजगारी बेरोज़गार", youth_unemployment: "unemployed jobless jobs young बेरोजगारी युवा", at_work: "jobs employment workers रोज़गार", women_at_work: "jobs employment महिला रोज़गार", farm_workers: "farmers agriculture jobs किसान खेती", density_2025: "people today आबादी जनसंख्या",
   crop_rice: "paddy dhan धान चावल", crop_wheat: "gehu गेहूं", crop_millets: "bajra jowar ragi बाजरा ज्वार रागी मोटा अनाज", crop_pulses: "dal gram chana tur arhar moong urad lentil दाल चना अरहर तूर मूंग उड़द मसूर",
   crop_oilseeds: "soybean soyabean soya groundnut mustard sesame sunflower सोयाबीन सोया मूंगफली सरसों तिल सूरजमुखी", crop_cotton: "kapas कपास रुई", crop_sugarcane: "ganna ईख गन्ना",
-  main_crop: "farming agriculture फसल खेती", rainfall: "best time to visit when to visit घूमने का सही समय drought dry सूखा rain बारिश बरसात वर्षा", monsoon: "rain बारिश बरसात मानसून", floods: "flood बाढ़", temperature: "weather heat तापमान मौसम", warming: "climate change global warming जलवायु बदलाव गर्मी", rainfall_change: "climate change drought जलवायु बदलाव सूखा", rainfall_recent: "rain बारिश", temperature_recent: "weather heat मौसम", hottest: "best time to visit when to visit घूमने का सही समय summer heat गर्मी लू", coldest: "best time to visit when to visit घूमने का सही समय winter frost सर्दी ठंड",
+  income_per_person: "income per capita richest rich earnings आय आमदनी अमीर", irrigated: "irrigation irrigated tubewell tubewells सिंचाई नलकूप", groundwater: "ground water table borewell भूजल जलस्तर",
+  main_crop: "crops crop food grain farming agriculture फसल खेती", rainfall: "best time to visit when to visit घूमने का सही समय drought dry सूखा rain बारिश बरसात वर्षा", monsoon: "rain बारिश बरसात मानसून", floods: "flood बाढ़", temperature: "weather heat तापमान मौसम", warming: "climate change global warming जलवायु बदलाव गर्मी", rainfall_change: "climate change drought जलवायु बदलाव सूखा", rainfall_recent: "rain बारिश", temperature_recent: "weather heat मौसम", hottest: "best time to visit when to visit घूमने का सही समय summer heat गर्मी लू", coldest: "best time to visit when to visit घूमने का सही समय winter frost सर्दी ठंड",
   stunting: "malnutrition nutrition hunger children health undernourished कुपोषण पोषण भूख बच्चे स्वास्थ्य", literacy: "education school read reading शिक्षा पढ़ाई", language: "languages english speakers hindi speakers speakers speak spoken mother tongue भाषा बोली", religion: "religions faith धर्म", urban: "urbanisation urbanization cities शहरीकरण", decadal_growth: "population growth जनसंख्या वृद्धि",
   phone: "mobile internet फोन मोबाइल", electricity: "power light बिजली", banking: "bank account बैंक", clean_fuel: "lpg gas cylinder ujjwala गैस", institutional_births: "hospital births maternal health अस्पताल", st: "tribal tribe tribes adivasi आदिवासी जनजाति", sc: "dalit अनुसूचित जाति", sex_ratio: "gender women लिंगानुपात महिला",
   near_hospital: "nearest hospital distance to hospital health doctor अस्पताल दूरी", near_station: "nearest station distance to railway train रेल स्टेशन दूरी", near_airport: "nearest airport distance to airport flight हवाई अड्डा दूरी", near_port: "nearest port distance to port harbour बंदरगाह दूरी",
@@ -217,7 +219,44 @@ export function initSearch(opts) {
     return [{ kind: "place", name: `${lens.name}, ${at.name}`, label: `${lens.name}: ${at.label}`, hiLabel: `${lens.hiLabel || lens.name}: ${at.hiLabel || at.name}`, sub: "The lens, with the card of the place", icon: lens.icon, pop: 0, exact: new Set(), place: { kind: "both", name: `${lens.name}: ${at.name}`, pick: go } }];
   }
 
+  // "compare A and B", "places near X", "Ahmedabad growth", "richest states", "crops" (searchAsks.js), or null.
+  const LEVELS = { city: 0, state: 1, district: 2 };
+  function named(text, kinds) {
+    const q = norm(text), fits = (e) => kinds.includes(e.kind) && (e.kind !== "place" || e.place.x != null);
+    if (!q) return [];
+    const whole = entries.filter((e) => fits(e) && (e.exact.has(q) || e.abbr === q));
+    const list = whole.length ? whole : entries.filter((e) => fits(e) && e.kind !== "place" && fuzzyDistance(q, isHindi(q) ? [e.hi] : [e.n, e.alias]) >= 0);
+    return list.sort((a, b) => (LEVELS[a.kind] ?? 3) - (LEVELS[b.kind] ?? 3) || b.pop - a.pop);
+  }
+  const own = (name, hi, sub, ic, go) => ({ kind: "place", name, label: name, hiLabel: hi, sub, icon: ic, pop: 0, exact: new Set(), place: { kind: "both", name, hi, pick: go } });
+  function asked2(text) {
+    const ask = asksOf(text);
+    if (!ask) return null;
+    if (ask.kind === "lenses") {
+      const list = ask.first.map((id) => entries.find((e) => e.lens?.id === id) || topic(id)).filter(Boolean);
+      return ask.table ? list.map((e) => (e.kind === "lens" ? { ...e, sub: "Lens, with the states in order", table: ask.table } : e)) : list;
+    }
+    if (ask.kind === "compare") {
+      const a = named(ask.a, ["city", "state", "district"]), b = named(ask.b, ["city", "state", "district"]);
+      // Both at one level: that of the words, else the first that both have.
+      const level = [ask.level, "city", "state", "district"].find((k) => k && a.some((e) => e.kind === k) && b.some((e) => e.kind === k));
+      const x = a.find((e) => !level || e.kind === level), y = b.find((e) => e !== x && (!level || e.kind === level));
+      if (!x || !y) return null;
+      const hi = (e) => e.hiLabel || e.name, go = (app) => app.explore?.compare.show([x, y].map((e) => (e.kind === "city" ? `c:${e.city.id}` : e.kind === "state" ? `s:${e.abbr.toUpperCase()}` : `d:${app.w.raw.counties[e.index].code}`)));
+      return [own(`Compare ${x.name} and ${y.name}`, `${hi(x)} और ${hi(y)} की तुलना`, "Side by side, every figure", "table", go), x, y];
+    }
+    if (ask.kind === "near") {
+      const at = named(ask.at, ["city", "state", "district", "place"]);
+      return at.length ? at.slice(0, 3).map((e, i) => (i ? e : { ...e, sub: [e.sub, pick("sights on its card", "देखने की जगहें कार्ड में")].filter(Boolean).join(" · ") })) : null;
+    }
+    const city = named(ask.at, ["city"])[0];
+    if (!city || !(city.exact.has(norm(ask.at)))) return null;
+    return [own(`${city.name}: growth since 1975`, `${city.hiLabel || city.name}: 1975 से बढ़त`, "The ground under buildings, year by year", "l-developed", (app) => app.explore?.grow.open(city.city.id)), city];
+  }
+
   function query(text) {
+    const got = loading ? null : asked2(text);
+    if (got) { guessed = nearest = false; pair = null; return got.slice(0, MAX); }
     const out = answer(text), hint = loading ? null : hintOn(text.toLowerCase());
     if (!hint) return out;
     const first = hint.first.map((id) => entries.find((e) => e.lens?.id === id) || topic(id)).filter(Boolean);
@@ -411,7 +450,7 @@ export function initSearch(opts) {
     sayT = setTimeout(() => {
       if (loading || box.hidden || !input.value.trim()) return;
       const n = results.length, note = box.querySelector(".sr-guess, .sr-empty")?.textContent || "";
-      opts.announce([note, n ? say(`${n} result${n === 1 ? "" : "s"}. First: ${labelOf(results[0])}.`, `${n} नतीजे। पहला: ${labelOf(results[0])}।`) : ""].filter(Boolean).join(" "));
+      opts.announce([note, n ? say(`${n} result${n === 1 ? "" : "s"}. First: ${labelOf(results[0])}.`, `${n} ${n === 1 ? "नतीजा" : "नतीजे"}। पहला: ${labelOf(results[0])}।`) : ""].filter(Boolean).join(" "));
     }, 700);
   }
   function ask() {

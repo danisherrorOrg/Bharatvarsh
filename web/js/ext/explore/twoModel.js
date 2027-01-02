@@ -71,7 +71,7 @@ export const bandOf = (k) => [k === 0 ? -Infinity : (k - 0.5) / 8, k === 8 ? Inf
 export function pairLens(a, b, classes, county) {
   return {
     id: `${a.id}-and-${b.id}`, pair: [a, b], ofDistrict: classes.of, classes,
-    name: `${drawn(a.name)} × ${drawn(b.name)}`, icon: "nine", emoji: "▦", format: "category", scale: "linear", domain: [0, 8], higher_is: "neutral",
+    name: `${drawn(a.name)} × ${drawn(b.name)}`, icon: "nine", emoji: "▦", flat: true, format: "category", scale: "linear", domain: [0, 8], higher_is: "neutral",
     unit: pick("each in thirds of the districts", "हर एक ज़िलों की तिहाइयों में"), description: "", ramp: NINE,
     categories: NINE.map((color, k) => ({ id: String(k), name: classText(a, b, k), color })),
     values: county.map((d) => (d >= 0 ? classes.of[d] : null)),

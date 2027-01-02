@@ -1,7 +1,8 @@
 // What the "My district" poster says and draws: the district's best ranks, a fact, its outline and its address. No DOM, so
 // tests/test_picture_js.py runs it in Node.
 import { int, pct } from "../../format.js";
-import { lang, pick, placeName, placeOf } from "../../i18n/index.js";
+import { nthHi } from "../../app/rankWords.js";
+import { drawn, lang, pick, placeName, placeOf } from "../../i18n/index.js";
 import { approxOf, yearOf } from "../advisors/core/provenance.js";
 import { readLines } from "../explore/printModel.js";
 
@@ -60,7 +61,17 @@ export function bestRanks(d, all, fields, n = 3) {
 const nth = (n) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th"}`;
 /** "3rd of 734 in India", "joint 1st of 33 in Rajasthan". */
 export const rankText = (r, state) => pick(`${r.joint ? "joint " : ""}${nth(r.n)} of ${r.of} in ${r.india ? "India" : state}`,
-  `${r.india ? "भारत" : placeName(state)} के ${r.of} में ${r.joint ? "संयुक्त " : ""}स्थान ${r.n}`);
+  `${r.india ? "भारत" : placeName(state)} के ${r.of} ज़िलों में ${r.joint ? "संयुक्त रूप से " : ""}${r.n === 1 ? "पहला" : nthHi(r.n)}`);
+
+/** What a farming district's poster leads with: [[what, text], …] of its crops, rain and rivers, or null where most people do other work.
+ *  rivers: names, the biggest first. */
+export function farmLines(d, rivers = []) {
+  if (!(d.employed > 0) || !(d.food / d.employed >= 0.5) || !d.top_crops) return null;
+  const crops = d.top_crops.split("; ").map((c) => drawn(c)).join(", ");
+  return [[pick("Main crops", "मुख्य फ़सलें"), `${crops}${d.crops_year ? ` (${d.crops_year})` : ""}`],
+    d.rainfall_recent != null && [pick("Rain", "बारिश"), pick(`about ${int(Math.round(d.rainfall_recent / 10) * 10)} mm in a year (1991–2020)`, `साल में लगभग ${int(Math.round(d.rainfall_recent / 10) * 10)} मिमी (1991–2020)`)],
+    rivers.length > 0 && [pick("Rivers", "नदियां"), rivers.slice(0, 4).map(placeName).join(", ")]].filter(Boolean);
+}
 
 /**
  * A fact about the district: of its World Heritage Site, its city, else its best known place, as they are written in place_facts.json;

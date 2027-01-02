@@ -7,7 +7,7 @@ import { createTable } from "../core/table.js";
 import { createScatter } from "../core/scatter.js";
 import { section, segmented, selectBox, sourcesHtml, frameBtn } from "../core/view.js";
 import { rowsHighlight, extendData } from "../core/data.js";
-import { approxOf, otherYear, yearOf, toCsv } from "../core/provenance.js";
+import { PROVISIONAL, approxOf, otherYear, yearOf, toCsv } from "../core/provenance.js";
 import { relation, relationText } from "../core/relation.js";
 import { addStrength, bigMetros, BIG_METROS, firstOf, questionsFor, questionText } from "../core/questions.js";
 import { saveFile } from "../../../app/share.js";
@@ -125,6 +125,18 @@ export async function mount(ctx) {
   colsBox.className = "cn-cols";
   lvRow.appendChild(colsBox);
 
+  // The table over the whole window, the map behind it: for those who came for the figures.
+  if (!app.isMobile()) {
+    const wide = document.createElement("button");
+    wide.type = "button";
+    wide.className = "cn-mini cn-widebtn";
+    const say = () => { const on = document.body.classList.contains("cn-wide"); wide.textContent = on ? pick("Show the map", "नक्शा दिखाएं") : pick("Wide table", "चौड़ी तालिका"); wide.setAttribute("aria-pressed", String(on)); };
+    wide.addEventListener("click", () => { document.body.classList.toggle("cn-wide"); say(); });
+    say();
+    lvRow.appendChild(wide);
+    ctx.cleanup(() => document.body.classList.remove("cn-wide"));
+  }
+
   const fRow = document.createElement("div");
   fRow.className = "cn-fbuild";
   top.appendChild(fRow);
@@ -210,8 +222,13 @@ export async function mount(ctx) {
   linkEl.dataset.en = "";
   linkEl.lang = lang();
   cBody.appendChild(linkEl);
+  const shotRow = document.createElement("div");
+  shotRow.className = "cn-row";
+  shotRow.innerHTML = `<button type="button" class="cn-mini" data-shot>${pick("Save the chart as a picture", "चार्ट का चित्र सेव करें")}</button>`;
+  shotRow.firstChild.addEventListener("click", () => chartPicture().toBlob((b) => b && saveFile(b, `bharatvarsh-chart-${st.level}.png`), "image/png"));
   const legendEl = document.createElement("div");
   cBody.appendChild(legendEl);
+  cBody.appendChild(shotRow);
   const lensRow = document.createElement("div");
   lensRow.className = "cn-row";
   cBody.appendChild(lensRow);
@@ -400,7 +417,8 @@ export async function mount(ctx) {
       ...keys.map((k) => {
         const f = lv.field(k);
         const title = `${withYear(f)}${f.unit ? ` (${f.unit})` : ""}. Click to sort.`;
-        const short = SHORT[k] || (k.startsWith("y_") ? esc(f.label.replace(/ workers$/, "")) : null);
+        const y = year(f), name = SHORT[k] || (k.startsWith("y_") ? esc(f.label.replace(/ workers$/, "")) : esc(y ? f.label.replace(`, ${y}`, "") : f.label));
+        const short = `${name}${y && !isState(k) && !name.includes(y) ? `<small>${esc(y)}</small>` : ""}`; // each column says its year
         // The name column already carries the state as a suffix, so a state column goes first when space is short.
         return numeric(f)
           ? { key: k, label: f.label, short, title, width: `minmax(${Math.ceil(wide(f, k))}px,1fr)`, value: (r) => val(r, k), text: (r) => rowMark(f, r) + fmtCell(f.format, val(r, k), f.unit) + otherYear(f, r, data.nat.gdp_year), tip: (r) => tipF(f, r), bar: k === sortKey ? { max: maxOf(k), color: "rgba(154,123,201,.32)" } : null }
@@ -531,6 +549,28 @@ export async function mount(ctx) {
     ]);
   }
 
+  /** The chart with its name, what it says and its sources, on one picture. */
+  function chartPicture() {
+    const { x, y, s, c } = st.xy[st.level], f = (k) => L().field(k), src = scatter.canvas, k = src.width / src.clientWidth, w = src.width, pad = 14 * k, cv = document.createElement("canvas"), g = cv.getContext("2d");
+    const words = related(), text = (v) => drawn(v), more = [s && `${pick("Size", "आकार")}: ${text(withYear(f(s)))}`, c && `${pick("Colour", "रंग")}: ${text(withYear(f(c)))}`].filter(Boolean).join(" · ");
+    const from = [...new Set([x, y, s, c].filter(Boolean).map((v) => f(v).source).filter(Boolean))].map((id) => `${data.source(id)?.title || id}${PROVISIONAL(id)}`);
+    const wrap = (t, size, bold = "") => { g.font = `${bold} ${size * k}px system-ui, sans-serif`; const out = [""]; for (const word of t.split(" ")) { const next = `${out.at(-1)} ${word}`.trim(); g.measureText(next).width > w - 2 * pad && out.at(-1) ? out.push(word) : (out[out.length - 1] = next); } return out.map((l) => [l, size, bold]); };
+    const head = [...wrap(`${text(withYear(f(y)))} × ${text(withYear(f(x)))}`, 15, "bold"), ...wrap(`${drawn(L().label)}, ${int(filtered().length)}. ${words.head} ${words.note}`, 11)];
+    const foot = [...(more ? wrap(more, 11) : []), ...wrap(`${pick("Sources", "स्रोत")}: ${from.join("; ")}. Bharatvarsh, ${location.host}`, 10)], tall = (l) => l.reduce((a, [, size]) => a + size * 1.4 * k, 0);
+    cv.width = w;
+    cv.height = Math.round(tall(head) + src.height + tall(foot) + 3 * pad);
+    g.fillStyle = "#14202c";
+    g.fillRect(0, 0, cv.width, cv.height);
+    let at = pad;
+    const write = (l, color) => { for (const [t, size, bold] of l) { g.font = `${bold} ${size * k}px system-ui, sans-serif`; g.fillStyle = color; at += size * 1.4 * k; g.fillText(t, pad, at - size * 0.35 * k); } };
+    write(head, "#f3e6c4");
+    at += pad / 2;
+    g.drawImage(src, 0, at);
+    at += src.height;
+    write(foot, "#c9bfa6");
+    return cv;
+  }
+
   function applySelection() {
     const lv = L();
     const sel = st.sel ? lv.rows.filter((r) => st.sel.has(r.key)) : [];
@@ -601,7 +641,7 @@ export async function mount(ctx) {
       const fs = st.cols[st.level].map((k) => L().field(k)).filter(Boolean);
       const cond = st.filters.map((f) => `${L().field(f.key)?.label || f.key} ${f.op} ${numeric(L().field(f.key)) ? fmtShort(L().field(f.key).format, f.value) : isState(f.key) ? statesMatching(f.value).map(stateName).join(", ") || f.value : f.value}`);
       const est = table.rows.some((r) => fs.some((f) => approxOf(f, r)));
-      return { what: `${L().label}${cond.length ? ` with ${cond.join(" and ")}` : ""}: ${fs.map(withYear).join(", ")}${est ? " (some values are estimates, ≈)" : ""}`, sources: fs.map((f) => f.source).filter(Boolean) };
+      return { what: `${L().label}${cond.length ? ` with ${cond.join(" and ")}` : ""}: ${fs.map(withYear).join(", ")}${est ? " (some values are estimates, ≈)" : ""}`, brief: `table of ${L().label.toLowerCase()}`, sources: fs.map((f) => f.source).filter(Boolean) };
     },
     onMapHover(h) {
       const r = hostRowAt(h.cell);

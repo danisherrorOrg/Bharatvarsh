@@ -6,6 +6,8 @@ import { formatLensValue } from "../../ui/lenses.js";
 import { patternsOn, setPatterns, swatch } from "../../ui/patterns.js";
 import { luminance, parseHex } from "../../color.js";
 import { drawn, pick, placeName } from "../../i18n/index.js";
+import { relation, relationLine } from "../advisors/core/relation.js";
+import { yearOf } from "../advisors/core/provenance.js";
 import { bandOf, canCut, classText, CORNERS, districtsText, districtValues, NINE, nine, pairLens, statesNote } from "./twoModel.js";
 
 const START = ["literacy", "sex_ratio", "mpi_poor"]; // the pair a first visit opens on, and what stands in for one that is taken
@@ -88,6 +90,7 @@ export function setup(app, { opened }) {
       <div class="two-pick">${select("a", pick("First measure", "पहला आंकड़ा"), a.id)}
         <button type="button" class="icon-btn" data-swap title="${pick("Swap the two", "दोनों की अदला-बदली")}" aria-label="${pick("Swap the two", "दोनों की अदला-बदली")}">⇄</button>${select("b", pick("Second measure", "दूसरा आंकड़ा"), b.id)}</div>
       ${statesNote(a, b) ? `<p class="two-states">${esc(statesNote(a, b))}</p>` : ""}
+      <p class="two-rel" data-en>${esc([relationLine(relation(valuesOf(a).map((v, k) => [v, valuesOf(b)[k]]))), [a, b].map((l) => [l, yearOf({ key: l.id, source: l.source })]).filter(([, y]) => y).map(([l, y]) => `${drawn(l.name)}: ${y}`).join(", ")].filter(Boolean).join(" · "))}</p>
       <div class="two-main"><div class="two-sq">
           <span class="two-y" aria-hidden="true">${esc(drawn(b.name))} →</span>
           <div class="two-grid" role="group" aria-label="${pick("Nine colours with their number of districts: press one to see only it", "नौ रंग और उनके ज़िलों की संख्या: केवल उसे देखने के लिए एक दबाएं")}">${[6, 7, 8, 3, 4, 5, 0, 1, 2].map(cell).join("")}</div>

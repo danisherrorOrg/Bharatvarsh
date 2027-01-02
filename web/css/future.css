@@ -21,6 +21,7 @@
 .fut td b { display: block; font-size: 14px; white-space: nowrap; }
 .fut td small { color: var(--ink-dim); font-size: 11px; }
 .fut td.on { background: rgba(201,164,92,.2); }
+.fut-not.fut-heat { padding-left: 8px; border-left: 2px solid var(--gold); }
 .fut-not { margin: 8px 0 4px; line-height: 1.4; }
 .fut details { color: var(--ink-dim); line-height: 1.45; }
 .fut summary { color: var(--gold-bright); cursor: pointer; }

@@ -7,7 +7,8 @@ import { pick, placeName } from "../../i18n/index.js";
 import { peersOf } from "../../ui/facts.js";
 import { icon } from "../../ui/icon.js";
 import { drawPoster } from "./poster.js";
-import { bestRanks, districtUrl, posterFact, shapesOf } from "./posterModel.js";
+import { riversIn } from "../../ui/placesHere.js";
+import { bestRanks, districtUrl, farmLines, posterFact, shapesOf } from "./posterModel.js";
 import { composeShape, SHAPES } from "./shapes.js";
 
 const NAMES = { wide: pick("Wide", "चौड़ी"), square: pick("Square", "चौकोर"), tall: pick("Tall", "लंबी"), poster: pick("My district", "मेरा ज़िला") };
@@ -31,7 +32,9 @@ export function setup(app) {
     const all = peersOf(file, null), d = all[k], c = counties[k], st = states.find((s) => s.code === c.state).name;
     const city = (app.data.cities || []).find((x) => x.id === d.city) || null;
     const fact = posterFact(d, { entries: await app.allPlaces(), facts: facts?.facts, city, state: st, name: c.name }) || districtFact(file, k);
-    return drawPoster({ name: plain(c.name), state: st, shapes: shapesOf(app.w, outlines, k), ranks: bestRanks(d, all, file.fields), fact, counted: d.method != null,
+    const waters = d.food / d.employed >= 0.5 ? await app.loadData("waters").catch(() => null) : null;
+    const cells = app.w.raw.county.flatMap((j, i) => (j === k ? [i] : [])), rivers = riversIn(waters, app.w.grid, cells).map((r) => r.name);
+    return drawPoster({ name: plain(c.name), state: st, shapes: shapesOf(app.w, outlines, k), farm: farmLines(d, rivers), ranks: bestRanks(d, all, file.fields), fact, counted: d.method != null,
       url: districtUrl(SITE_URL || siteLabel(), c) });
   }
 
@@ -59,6 +62,8 @@ export function setup(app) {
     view.append(canvas);
     say("");
     ready(true);
+    const name = shape === "poster" && placeName(plain(counties[district].name)), link = shape === "poster" ? districtUrl(SITE_URL || siteLabel(), counties[district]) : location.href;
+    el.querySelector(".pc-wa").href = `https://wa.me/?text=${encodeURIComponent(`${name ? pick(`${name} district on Bharatvarsh`, `भारतवर्ष पर ${name} ज़िला`) : "Bharatvarsh"}: ${link}`)}`;
   }
 
   async function give(send) {
@@ -110,7 +115,7 @@ export function setup(app) {
       <div class="pc-where" hidden><select data-state aria-label="${pick("State", "राज्य")}"></select><select data-district aria-label="${pick("District", "ज़िला")}"></select></div>
       <div class="pc-view"></div>
       <p class="pc-say" role="status"></p>
-      <footer>${canSend() ? `<button type="button" class="btn" data-do="send">${pick("Send", "भेजें")}</button>` : ""}<button type="button" class="btn" data-do="save">${pick("Save the picture", "चित्र सेव करें")}</button></footer></div>`;
+      <footer>${canSend() ? `<button type="button" class="btn" data-do="send">${pick("Send", "भेजें")}</button>` : ""}<button type="button" class="btn" data-do="save">${pick("Save the picture", "चित्र सेव करें")}</button><a class="btn pc-wa" target="_blank" rel="noopener">${pick("Link on WhatsApp", "WhatsApp पर लिंक")}</a></footer></div>`;
     document.body.append(el);
     behind = [...document.body.children].filter((c) => c !== el && c.id !== "toast" && c.id !== "announce" && !c.inert);
     for (const c of behind) c.inert = true;

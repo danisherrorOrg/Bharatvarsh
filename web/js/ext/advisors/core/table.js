@@ -143,6 +143,7 @@ export function createTable(host, opts) {
     const k = b.dataset.sort;
     const c = cols.find((x) => x.key === k);
     sort = sort?.key === k ? { key: k, dir: sort.dir === "desc" ? "asc" : "desc" } : { key: k, dir: c?.align === "l" ? "asc" : "desc" };
+    body.scrollTop = 0; // the new order is read from its first row
     renderHead();
     compute();
     opts.onSort?.(sort);

@@ -16,7 +16,7 @@ from collections import Counter
 from ..core.paths import WEB_DATA
 from ..core.store import load_interim, load_interim_payload, write_web
 from . import district_names
-from .lenses import DOMAIN_NOTE, SPREAD, percentile_domain, spread_mean, spread_population
+from .lenses import DOMAIN_NOTE, SPREAD, own_district, percentile_domain, spread_mean
 
 REQUIRES = ["_world", "india_boundaries", "nfhs6_districts", "counties.json"]
 PRODUCES = ["nfhs6.json"]
@@ -111,13 +111,13 @@ def build() -> None:
         code = r["code"]
         v = figures({f: mean[f][code] for f in mean}) | {"nfhs6_match": m[code][1]}
         table.append([v[f["key"]] for f in FIELDS])
-    _, weights = spread_population(world, [r["population"] for r in rows], [r["cell"] for r in rows])
+    weights = own_district(world)
     at = {f["key"]: i for i, f in enumerate(FIELDS)}
     lenses = []
     for lens in LENSES:
         hexes = spread_mean(weights, [t[at[lens["id"]]] for t in table], 3)
         change = lens["format"] == "points"
-        lenses.append({**lens, "group": "health", "scale": "linear", "source": SOURCE,
+        lenses.append({**lens, "flat": True, "group": "health", "scale": "linear", "source": SOURCE,
                        "description": lens["description"] + SPREAD_NFHS + ("" if change else DOMAIN_NOTE),
                        "domain": symmetric(hexes) if change else percentile_domain(hexes, False), "values": hexes})
     write_web("nfhs6.json", {

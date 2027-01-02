@@ -28,6 +28,23 @@ class SpreadTest(unittest.TestCase):
         self.assertIsNone(vals[2])  # a district with no population is no data, never 0
         self.assertIsNone(lenses.spread_mean(weights, [None, None, None], 4)[0])
 
+    def test_a_district_is_one_colour(self):
+        world = {"county": [0, 0, 1, -1]}
+        weights = lenses.own_district(world)
+        self.assertEqual(lenses.spread_mean(weights, [0.45, 0.1], 4), [0.45, 0.45, 0.1, None])
+        self.assertEqual(lenses.spread_mean(weights, [None, 0.1], 4), [None, None, 0.1, None])
+
+    def test_the_built_lenses_are_flat(self):
+        web = Path(__file__).resolve().parent.parent / "web" / "data"
+        county = json.loads((web / "world.json").read_text())["county"]
+        flat = [l for l in json.loads((web / "lenses.json").read_text())["lenses"] if l.get("flat")]
+        self.assertGreater(len(flat), 25)
+        for lens in flat:
+            seen = {}
+            for k, v in zip(county, lens["values"]):
+                if k is not None and k >= 0:
+                    self.assertEqual(seen.setdefault(k, v), v, lens["id"])
+
     def test_largest_religion_sums_people(self):
         _, weights = lenses.spread_population(self.world, [700, 1100], [0, 1])
         shares = {rid: [0.0, 0.0] for rid in counties.RELIGION_IDS}

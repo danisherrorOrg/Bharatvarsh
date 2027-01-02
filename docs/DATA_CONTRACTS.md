@@ -267,6 +267,7 @@ interims (`ibtracs_ni`, `usgs_earthquakes`).
     "ramp": ["#..", "..."], "higher_is": "good|bad|neutral",
     "source": "census2011_pca", "description": "...",
     "note": "...",                 // required: the caveat the legend always shows (year of the data, what it does not measure)
+    "flat": true,                  // only where every hex shows its district's own figure: the map then draws it without hill shading
     "values": [number|null]        // per cell; null off India's land and where there is no data (never 0 for missing)
   }]
 }
@@ -280,9 +281,9 @@ of this.
 
 **How a hex gets its value.** Each Indian hex has 7 sample points (world.py). A district's 2011 population is spread
 over its hexes by its share of sample points; a district no point hits is placed whole on its counties.json `cell`, so
-the density lens conserves the census total exactly (`check`: "density conservation"). A district lens is the mean of
-the districts in the hex weighted by those people. Crop lenses weigh the districts by land instead (how many of the
-hex's sample points fall in each), since crops grow on land, not where people live. Climate lenses are the mean of the CRU grid cells (10′) under the
+the density lens conserves the census total exactly (`check`: "density conservation"). A district lens (`flat`) gives each
+hex the figure of the district that holds most of it (world.json `county`), never a mean of neighbours, so that a district
+is one colour and the legend is true for it. Climate lenses are the mean of the CRU grid cells (10′) under the
 hex's 7 sample points. Land lenses are the hex's own WorldCover shares; hazard lenses count
 events within 100 km of the hex centre (0 is a real zero on land).
 
@@ -296,7 +297,7 @@ the yield reports and the advisors' `DISTRICT_LENS`). Each comes from the counti
 | `urban`, `sc`, `st` | people | `pct` | `census2011_pca` | urban, Scheduled Caste, Scheduled Tribe share of people |
 | `sex_ratio` | people | `int` | `census2011_pca` | females per 1,000 males |
 | `literacy` | knowledge | `pct` | `census2011_pca` | literates among people aged 7+ |
-| `religion` | faith | `category`: `hindu, muslim, christian, sikh, buddhist, jain, other_religions` | `census2011_c01` | the religion with most people summed over the hex's district parts ("not stated" never wins) |
+| `religion` | faith | `category`: `hindu, muslim, christian, sikh, buddhist, jain, other_religions` | `census2011_c01` | the religion with most people in the district ("not stated" never wins) |
 | `hindu`, `muslim`, `christian`, `sikh`, `buddhist` | faith | `pct` | `census2011_c01` | share of people |
 | `language` | language | `category`: the languages largest in ≥ 15 hexes or of the Eighth Schedule, then `other_languages` (always last) | `census2011_c16` | the language with most speakers summed over the hex's district parts |
 | `other_language` | language | `pct` | `census2011_c16` | share of people whose language is not their district's main one |

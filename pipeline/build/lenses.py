@@ -70,8 +70,7 @@ HAZARD_DOMAIN_NOTE = (" Colours run from 0 to the 98th percentile of hexes; high
                       "colour.")
 COUNTED = (" A district made or changed since 2011 has the census's own count of the sub-districts that went into it; for 32 districts, "
            "where a sub-district was divided, it is an estimate (≈; the Almanac names them).")
-SPREAD = (" A hex covering several districts shows the mean of their values, weighted by their 2011 population in "
-          "the hex."
+SPREAD = (" Each district has one colour: a hex on a border shows the district that holds most of it."
           " Gilgit-Baltistan and Pakistan-occupied Kashmir have no data: the Census and NFHS could not count there.")
 APPROX = (" Districts whose borders changed since 2011 carry figures apportioned from their 2011 district(s) (≈, "
           "see the district panel).")
@@ -161,7 +160,7 @@ DISTRICT_LENSES: dict[str, tuple[str, dict]] = {
         "group": "homes", "name": "Improved sanitation", "icon": "l-sanitation", "emoji": "🚽", "unit": "of people",
         **_PCT, "higher_is": "good", "source": "nfhs5_districts", "note": NFHS_NOTE,
         "ramp": ["#0b2a2e", "#165a5c", "#2f8f83", "#7cc29a", "#d4ecb0", "#ffffe0"],
-        "description": "People in households using an improved sanitation facility, own or shared (NFHS-5 district "
+        "description": "People in households using an improved sanitation facility that no other household shares (NFHS-5 district "
         "fact sheets, 2019–21). Compare 'Latrine at home', the 2011 census measure." + SPREAD}),
     "electricity": ("electricity", {
         "group": "homes", "name": "Electricity", "icon": "l-electricity", "emoji": "💡", "unit": "of households",
@@ -211,8 +210,7 @@ DISTRICT_LENSES: dict[str, tuple[str, dict]] = {
 
 CROP_NOTE = ("DES district crop statistics, newest full year 2017-18 to 2022-23 (mostly 2022-23): the area of the "
              "crops the district reports, not its sown area. Tea, coffee and rubber are not in them.")
-CROP_SPREAD = (" A hex covering several districts shows the mean of their shares, weighted by how much of each "
-               "district's land the hex covers. Delhi, Lakshadweep and a few city districts report no crops; a "
+CROP_SPREAD = (" Each district has one colour: a hex on a border shows the district that holds most of it. Delhi, Lakshadweep and a few city districts report no crops; a "
                "district the statistics do not list (made since) shows the district it was carved from.")
 CROP_LENSES = {col: (kid, {
     "name": KINDS[kid][0], "emoji": emoji,
@@ -289,8 +287,14 @@ def spread_population(world: dict, pops: list, cells: list) -> tuple[list, list]
     return people, weights
 
 
+def own_district(world: dict) -> list[list[tuple[int, int]]]:
+    """[(the hex's district, 1)] per hex, or [] where it has none: the `weights` of every lens that shows a district's own figure.
+    A mean of the neighbours would draw a shade inside a district that no figure of its has, as if the data were finer than it is."""
+    return [[(k, 1)] if k is not None and k >= 0 else [] for k in world["county"]]
+
+
 def spread_mean(weights, vals: list, digits: int) -> list:
-    """Population-weighted mean of the district values over each hex's parts (None where no part has a value)."""
+    """Weighted mean of the district values over each hex's parts (None where no part has a value)."""
     out = [None] * len(weights)
     for i, parts in enumerate(weights):
         have = [(vals[k], p) for k, p in parts if vals[k] is not None]
@@ -347,22 +351,6 @@ def largest_language(weights, people: list[dict], names: dict) -> tuple[list, li
                                                                    and slug(names[c]) == lid) for lid in rest) + "."})
     index = {c["id"]: i for i, c in enumerate(cats)}
     return [None if c is None else index.get(slug(names[c]), len(cats) - 1) for c in win], cats
-
-
-def land_weights(world: dict) -> list[list[tuple[int, int]]]:
-    """[(district index, sample points of the hex in it)] per hex: how much of each district's land the hex covers."""
-    return [sorted(Counter(k for k in s if k >= 0).items()) for s in world["county_samples"]]
-
-
-def area_mean(weights, vals: list, digits: int = 4) -> list:
-    """Mean of the district values over each hex's district parts, weighted by land (None where none has a value)."""
-    out = [None] * len(weights)
-    for i, parts in enumerate(weights):
-        have = [(vals[k], n) for k, n in parts if vals[k] is not None]
-        n = sum(w for _, w in have)
-        if n:
-            out[i] = round(sum(v * w for v, w in have) / n, digits)
-    return out
 
 
 def main_kind(weights, kinds: list) -> list:
@@ -626,7 +614,8 @@ def build() -> None:
     hex_area = 1.5 * math.sqrt(3) * grid.radius ** 2
 
     pops = [r["population"] for r in rows]
-    people, weights = spread_population(world, pops, [r["cell"] for r in rows])
+    people, _ = spread_population(world, pops, [r["cell"] for r in rows])
+    weights = own_district(world)
     density = [None] * grid.size
     for i, s in enumerate(samples):
         if people[i] is not None:
@@ -650,7 +639,7 @@ def build() -> None:
         values = spread_mean(weights, vals, 4 if meta["format"] in ("pct", "signed") else 0)
         if meta["format"] == "int":
             values = [None if v is None else int(v) for v in values]
-        lenses.append({"id": lid, **meta, "values": values})
+        lenses.append({"id": lid, **meta, "flat": True, "values": values})
         if lid == "buddhist":  # the categorical lens sits right after the shares
             shares = {rid: [r[rid] for r in rows] for rid in RELIGION_IDS}
             cats = [{"id": rid, "name": RELIGIONS[rid][1], "color": RELIGION_COLORS[rid]} for rid in RELIGION_IDS]
@@ -660,10 +649,9 @@ def build() -> None:
                 "higher_is": "neutral", "source": "census2011_c01", "note": FAITH_NOTE,
                 "categories": cats, "ramp": [c["color"] for c in cats], "domain": [0, len(cats) - 1],
                 "description": "The religion stated by the most people in 2011 (Census table C-01: Hindu, Muslim, "
-                "Christian, Sikh, Buddhist, Jain, other religions and persuasions), summing each religion's people "
-                "over the districts in the hex in proportion to how much of each district the hex covers. 'Largest' "
-                "can be a plurality, not a majority; 'religion not stated' is never counted as the largest." + APPROX,
-                "values": largest_religion(weights, shares, pops),
+                "Christian, Sikh, Buddhist, Jain, other religions and persuasions) in the "
+                "district that holds most of the hex. 'Largest' can be a plurality, not a majority; 'religion not stated' is never counted as the largest." + APPROX,
+                "flat": True, "values": largest_religion(weights, shares, pops),
             })
 
     census = {r["code"]: r for r in load_interim("_census_districts")["districts"]}
@@ -676,12 +664,11 @@ def build() -> None:
         "unit": "language with the most speakers", "format": "category", "scale": "linear", "higher_is": "neutral",
         "source": "census2011_c16", "note": LANG_NOTE, "categories": cats, "ramp": [c["color"] for c in cats],
         "domain": [0, len(cats) - 1],
-        "description": "The language most people of the hex speak as their mother tongue, 2011 (Census table C-16), "
-        "summing each language's speakers over the districts in the hex in proportion to how much of each district "
-        "the hex covers. 'Language' is the Census's grouping of mother tongues: the 22 languages of the Eighth "
+        "description": "The language most people of the district speak as their mother tongue, 2011 (Census table C-16). "
+        "'Language' is the Census's grouping of mother tongues: the 22 languages of the Eighth "
         "Schedule and 99 others. The district panel names the main single mother tongue too (Bhojpuri, Marwari, "
         "Chhattisgarhi …). 'Largest' can be a plurality, not a majority." + APPROX,
-        "values": values,
+        "flat": True, "values": values,
     }, {
         "id": "other_language", "group": "language", "name": "Language mix", "icon": "l-language", "emoji": "💬",
         "unit": "of people speak another language", **_PCT, "higher_is": "neutral", "source": "census2011_c16",
@@ -689,10 +676,9 @@ def build() -> None:
         "description": "Share of people whose mother tongue is in another language than their district's main one, "
         "2011 (Census table C-16): low where nearly everyone shares a language, high in cities, on language borders "
         "and where many tribal languages are spoken." + SPREAD + APPROX,
-        "values": spread_mean(weights, [r["other_language"] for r in rows], 4),
+        "flat": True, "values": spread_mean(weights, [r["other_language"] for r in rows], 4),
     }]
 
-    land = land_weights(world)
     cats = [{"id": k, "name": KINDS[k][0], "color": KINDS[k][1]} for k in KIND_IDS]
     lenses.append({
         "id": "main_crop", "group": "farming", "name": "Main crop", "icon": "l-crop", "emoji": "🌾",
@@ -704,15 +690,15 @@ def build() -> None:
         "spices, fruit and vegetables). The district panel names its three biggest single crops. Tea, coffee and rubber "
         "are not in the statistics, so the tea districts of Assam and Darjeeling show rice and Kodagu black pepper. "
         "Source: Directorate of Economics & Statistics, Ministry of Agriculture, district-wise crop statistics, as "
-        "republished by India Data Portal. A hex covering several districts shows the main crop of the district(s) "
-        "covering most of its land.",
-        "values": main_kind(land, [r["main_crop"] for r in rows]),
+        "republished by India Data Portal. A hex on a border shows the district that "
+        "holds most of it.",
+        "flat": True, "values": main_kind(weights, [r["main_crop"] for r in rows]),
     })
     for col, (kid, meta) in CROP_LENSES.items():
         lenses.append({"id": col, "group": "farming", **meta, "icon": "l-crop", "unit": "of reported crop area",
                        **_PCT, "higher_is": "neutral", "source": "des_apy", "note": CROP_NOTE,
                        "ramp": CROP_RAMPS[kid],
-                       "values": area_mean(land, [r[col] for r in rows])})
+                       "flat": True, "values": spread_mean(weights, [r[col] for r in rows], 4)})
 
     climate = climate_values(grid, proj, owner, load_interim("cru_cl2"))
     for lid, meta in CLIMATE_LENSES.items():

@@ -65,13 +65,13 @@ export const MORE_LENSES_HI = {
   "The districts add up to the state's figures, and the states to India's, to the last person.": "ज़िलों का जोड़ राज्य के आंकड़े के और राज्यों का जोड़ भारत के आंकड़े के ठीक बराबर है, एक व्यक्ति का भी फ़र्क़ नहीं।",
   "Many people round their age to one that ends in 0 or 5.": "कई लोग अपनी उम्र 0 या 5 पर ख़त्म होने वाली बताते हैं।",
   // landslides.json
+  "Each district has one colour: a hex on a border shows the district that holds most of it.": "हर ज़िले का एक ही रंग है: सीमा पर का षट्भुज उस ज़िले को दिखाता है जिसका हिस्सा उसमें सबसे बड़ा है।",
   "An order, not a forecast: rank 2 is not half as exposed as rank 1.": "यह क्रम है, भविष्यवाणी नहीं: क्रमांक 2 पर ख़तरा क्रमांक 1 का आधा नहीं है।",
   "Only hill districts are ranked.": "केवल पहाड़ी ज़िलों का क्रमांक है।", "Data for educational and non-profit use only (NRSC/ISRO).": "आंकड़े केवल पढ़ाई और बिना मुनाफ़े के उपयोग के लिए (NRSC/ISRO)।",
   "147 hill districts in the order of what landslides can hit there, 1 being the most exposed.": "147 पहाड़ी ज़िले, इस क्रम में कि भूस्खलन वहां कितना नुक़सान कर सकता है; 1 पर सबसे ज़्यादा ख़तरा।",
   "ISRO worked it out from the landslides it mapped from satellite pictures and from the people, workers and houses of each district (Landslide Atlas of India, 2023).": "ISRO ने इसे उपग्रह तस्वीरों से दर्ज भूस्खलनों और हर ज़िले के लोगों, कामगारों और घरों से निकाला (Landslide Atlas of India, 2023)।",
   "A district without a rank was not ranked, which does not mean that landslides never happen there.": "जिस ज़िले का क्रमांक नहीं, उसे क्रम में रखा नहीं गया; इसका मतलब यह नहीं कि वहां भूस्खलन नहीं होता।",
   "A district made since 2001 has the rank of the district it was part of.": "2001 के बाद बने ज़िले पर उस ज़िले का क्रमांक है जिसका वह हिस्सा था।",
-  "A hex covering several districts shows the mean of their ranks, weighted by their 2011 population in the hex.": "कई ज़िलों वाला षट्भुज उनके क्रमांकों का औसत दिखाता है, षट्भुज में उनकी 2011 की आबादी के भार से।",
   // sources.json
   "Landslide Atlas of India: districts by exposure to landslides": "भारत का भूस्खलन एटलस: भूस्खलन के ख़तरे से ज़िलों का क्रम", "Landslide Atlas of India, February 2023": "भारत का भूस्खलन एटलस, फ़रवरी 2023",
   "National Remote Sensing Centre, Indian Space Research Organisation (ISRO)": "राष्ट्रीय सुदूर संवेदन केंद्र, भारतीय अंतरिक्ष अनुसंधान संगठन (ISRO)",

@@ -103,6 +103,10 @@ body.split-on #legend { display: none; } /* each half has its own key beside the
 .cmp-v.none { font-weight: 400; color: var(--ink-dim); }
 .cmp-v i { display: block; height: 4px; margin-top: 3px; border-radius: 2px; background: var(--c); }
 .cmp-v .cmp-share { display: block; white-space: normal; }
+.cmp-secs, .cmp-doors { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 2px 0 8px; font-size: 12px; }
+.cmp-secs .chip, .cmp-doors .chip { cursor: pointer; min-height: 28px; }
+.cmp-hint { margin: 2px 0 10px; padding: 7px 9px; font-size: 12.5px; line-height: 1.4; border-left: 3px solid var(--gold); background: rgba(201,164,92,.1); }
+.cmp-hint .btn { margin-left: 4px; }
 .cmp-src { font-size: 11.5px; }
 .cmp-lost { grid-column: 1 / -1; margin: 0; padding: 7px 9px; color: #ffd9a8; background: rgba(255,154,90,.14); border-left: 4px solid #ff9a5a; border-radius: 5px; }
 /* The same table on paper (ui/brief.js): the figures under their places' names. */

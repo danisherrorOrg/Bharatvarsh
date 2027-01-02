@@ -15,7 +15,7 @@ const read = (f) => JSON.parse(readFileSync(new URL(`../../web/data/${f}.json`, 
 const w = read("world"), states = read("states"), resources = read("resources");
 const names = new Map(w.states.map((s) => [s.code, s.name])), types = new Map(resources.types.map((t) => [t.id, t]));
 const search = initSearch({
-  cities: read("cities"), lenses: read("lenses").lenses,
+  cities: read("cities"), lenses: [...read("lenses").lenses, ...read("more_lenses").lenses],
   states: w.states.map((s, i) => ({ name: s.name, abbr: s.abbr, population: states[i]?.population })),
   districts: w.counties.map((d) => ({ name: d.name, state: names.get(d.state) })),
   loadNames: async () => read("names_hi"),

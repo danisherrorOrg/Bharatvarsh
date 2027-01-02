@@ -5,7 +5,7 @@ import { refocus } from "../../ui/infoPanel.js";
 import { lang, pick, placeName, toHindi } from "../../i18n/index.js";
 import { norm } from "../../app/search.js";
 import { saveFile } from "../../app/share.js";
-import { bars, beside, compareCsv, findPlaces, known, MAX, neighbour, rowsOf, sharedOut, startFrom, stateFromDistricts, twice } from "./compareModel.js";
+import { bars, beside, compareCsv, findPlaces, known, MAX, mostlyEmpty, neighbour, neighbours, rowsOf, sharedOut, startFrom, stateFromDistricts, twice } from "./compareModel.js";
 import { NOT_TOGETHER } from "../../newer.js";
 import { printPage } from "../../ui/brief.js";
 import { AS_ON, CEA, FUELS, installedIn } from "../advisors/core/installed.js";
@@ -19,11 +19,15 @@ const CITIES = ["Delhi", "Mumbai"], STATES = ["s:MH", "s:TN"];
 const DISTRICT = "the mix of work of the district the city is in";
 const ITS_STATE = "its state's figure", ADDED = "added up from its districts";
 // What people ask of a city first, above the rest of its figures.
-const CITY_FIRST = ["population", "decadal_growth", "top_languages", "pc_nsdp", "it", "finance", "maker", "trader", "graduates", "literacy", "airport"];
+const CITY_FIRST = ["population", "decadal_growth", "top_languages", "pc_nsdp", "it", "finance", "maker", "trader", "graduates_25", "literacy", "airport"];
 // Figures a city has none of its own of: those of the district it is in, in a group that says so.
 const ITS_DISTRICT = "Its district (the city has no figure of its own)";
 const HOME = [["car", "Homes with a car"], ["internet_home", "Homes with internet"], ["mpi_poor", "Multidimensionally poor"]];
-const GROUPS = ["At a glance", ITS_DISTRICT, "People", "Economy", "Prosperity", "Knowledge", "Homes", "Health", "Farming", "Land", "Energy", "Hazards", "Religion", "Language", "Other"];
+const GROUPS = ["At a glance", ITS_DISTRICT, "People", "Health", "Knowledge", "Economy", "Prosperity", "Homes", "Farming", "Land", "Climate", "Energy", "Hazards", "Religion", "Language", "Other"];
+
+// The buttons over the table: [name, its groups, which stand one after the other].
+const SECTIONS = [[pick("Health and schooling", "स्वास्थ्य और शिक्षा"), ["Health", "Knowledge"]], [pick("Money and work", "पैसा और काम"), ["Economy", "Prosperity"]], [pick("Homes", "घर"), ["Homes", ITS_DISTRICT]], [pick("Farming", "खेती"), ["Farming"]],
+  [pick("Land and climate", "ज़मीन और जलवायु"), ["Land", "Climate"]], [pick("Power", "बिजली"), ["Energy"]], [pick("Religion and language", "धर्म और भाषा"), ["Religion", "Language"]]];
 
 const listed = (a) => `${a.slice(0, -1).join(", ")} and ${a.at(-1)}`;
 
@@ -49,7 +53,7 @@ export function setup(app, { opened }) {
   async function load() {
     if (data) return;
     const [m, f, p] = await Promise.all([import("../advisors/core/data.js"), import("../advisors/core/fmt.js"), import("../advisors/core/provenance.js"), app.loadCounties(), app.loadData("citizens"),
-      app.loadData("infrastructure"), lang() === "hi" ? app.loadData("names_hi") : null]);
+      app.loadData("infrastructure"), app.loadData("built_up"), lang() === "hi" ? app.loadData("names_hi") : null]);
     if (data) return; // opened twice while loading
     kit = f;
     prov = p;
@@ -131,13 +135,30 @@ export function setup(app, { opened }) {
       return d?.[key] == null ? null : { value: d[key], year: f ? prov.yearOf(f, r, null) : "", why: "its district's", note: p.row.o.counties.length > 1 ? pick(`${placeName(d.name)} district, one of several it covers`, `${placeName(d.name)} ज़िला, उसके कई ज़िलों में से एक`) : pick(`${placeName(d.name)} district`, `${placeName(d.name)} ज़िला`) };
     };
     const field = (key) => data.levels.districts?.field(key);
+    // What the state cards take from the lenses: one figure a state; anaemia has the districts' own, too.
+    const ofLens = (id, group, label, year) => {
+      const lens = app.lensById.get(id);
+      if (!lens || !list.some((p) => p.kind === "s")) return [];
+      return [own(id, label, group, lens.format, lens.source, (p) => {
+        if (p.kind === "d") return p.row.v[id] ?? null;
+        const r = p.kind === "s" ? app.explore?.table.ofState(lens, app.w.raw.states.findIndex((s) => s.abbr === p.row.key)) : null;
+        return r ? { value: r.value, why: lens.states ? null : ADDED } : null;
+      }, String(lens.description || "").split(/(?<=\.) /)[0], year, lens.unit)];
+    };
+    const built = (of) => (p) => { const b = p.kind === "c" && app.data.built_up?.cities?.[p.ref.slice(2)]?.built_km2; return b?.[0] > 0 ? of(b[0], b.at(-1)) : null; };
     return [
       ...(list.every((p) => p.kind === "c") ? HOME.filter(([key]) => field(key)).map(([key, label]) => own(`home_${key}`, label, ITS_DISTRICT, "pct", field(key).source, home(key), field(key).description)) : []),
+      ...ofLens("infant_deaths", "Health", "Babies who die in their first year, of 1,000", "2024"), ...ofLens("life_expectancy", "Health", "Life expectancy", "2019–23"), ...ofLens("anaemia_women", "Health", "Women with anaemia", "2019–21"),
+      // Among states the crops are added up from the districts: no district stands in the table to bring the rows.
+      ...(list.every((p) => p.kind === "s") ? (data.levels.districts?.fields || []).filter((f) => /^crop_/.test(f.key)).map((f) => own(f.key, f.label, "Farming", f.format, f.source, (p) => (p.more[f.key] == null ? null : { value: p.more[f.key], why: ADDED, year: p.cropYears }), f.description, "", f.unit)) : []),
+      own("built_1975", "Ground under buildings", "Land", "float", "built_up", built((a) => a), "Seen by satellite around the city's middle (Cities growing since 1975). It is the ground that buildings stand on, not the whole of the town", "1975", "km²"),
+      own("built_2020", "Ground under buildings", "Land", "float", "built_up", built((a, b) => b), "The same area, 45 years later", "2020", "km²"),
+      own("built_times", "Growth of the built-up ground", "Land", "signed", "built_up", built((a, b) => b / a - 1), "How much more ground is under buildings than in 1975", "1975–2020"),
       own("top_languages", "Biggest languages", "Language", "text", "census2011_c16", spoken, "The languages with the most speakers, by mother tongue"),
       own("pc_nsdp", "State income per person", "Prosperity", "money", "rbi_gsdp", income, "Net State Domestic Product per person, current prices. An average of output, not what a typical person earns. A city or district has no figure of its own"),
       own("median_age", "Median age", "People", "float", "census2011_cities", (p) => one(p).age?.median, "Half of the people are younger than this"),
       own("young", "Aged 15 to 29", "People", "pct", "census2011_cities", (p) => one(p).age?.shares?.young, "Share of the people"),
-      own("graduates", "Graduates (25+)", "Knowledge", "pct", "census2011_cities", (p) => one(p).education?.graduates, "Share of the people of 25 and over with a degree"),
+      own("graduates_25", "Graduates (25+)", "Knowledge", "pct", "census2011_cities", (p) => one(p).education?.graduates, "Share of the people of 25 and over with a degree"),
       own("it", "IT and communication (share of workers)", "Economy", "pct", "census2011_b04", share("information"), "Software, IT services, telecoms, publishing and broadcasting"),
       own("finance", "Finance, property and professional work (share of workers)", "Economy", "pct", "census2011_b04", share("finance_professional"), "Banks, insurance, property, law, accounts, engineering and science"),
       own("maker", "Factories, workshops and mines (share of workers)", "Economy", "pct", "census2011_b04", share("manufacturing", "mining"), "Household industry counts, too"),
@@ -165,7 +186,7 @@ export function setup(app, { opened }) {
         : r.f.group === "Yields" ? { ...r.f, group: "Economy" } : r.f;
       return { key: r.key, f, cells, values: cells.map((c) => c.value) };
     });
-    const all = [...rows, ...made].filter((r) => r.values.some((v) => v != null) && (r.f.group !== "Energy" || r.values.some(Boolean))); // no power plant in any place says nothing
+    const all = [...rows, ...made].filter((r) => r.values.some(Boolean)); // a row of dashes and zeros says nothing
     const first = list.every((p) => p.kind === "c") ? CITY_FIRST : [];
     for (const r of all) if (first.includes(r.key)) r.f = { ...r.f, group: GROUPS[0] };
     const order = (r) => { const k = GROUPS.indexOf(r.f.group); return (k < 0 ? GROUPS.length : k) * 100 + first.indexOf(r.key) + 1; };
@@ -190,7 +211,7 @@ export function setup(app, { opened }) {
     };
     const groups = [...new Set(rows.map((r) => r.f.group))];
     return `<table style="--n:${list.length}"><caption class="sr-only">${esc(list.map(nameOf).join(", "))}</caption><thead><tr><td class="cmp-l"></td>${list.map((p, k) => `<th scope="col" style="--c:${COLORS[k]}">${esc(nameOf(p))}</th>`).join("")}</tr></thead>${
-      groups.map((g) => `<tbody><tr class="cmp-g"><th colspan="${list.length + 1}" scope="colgroup"><span>${esc(g)}</span></th></tr>${rows.filter((r) => r.f.group === g).map(line).join("")}</tbody>`).join("")}</table>`;
+      groups.map((g) => `<tbody data-g="${esc(g)}"><tr class="cmp-g"><th colspan="${list.length + 1}" scope="colgroup"><span>${esc(g)}</span></th></tr>${rows.filter((r) => r.f.group === g).map(line).join("")}</tbody>`).join("")}</table>`;
   }
 
   /** The cities next door that have figures of their own: "Chandigarh" here is not the tricity. */
@@ -198,6 +219,29 @@ export function setup(app, { opened }) {
     const parts = list.filter((p) => p.kind === "c").map((p) => [p, beside(p.row.o, app.data.cities || [])]).filter(([, near]) => near.length)
       .map(([p, near]) => { const names = near.map((c) => placeName(c.name)).join(", "); return pick(`${names} (beside ${nameOf(p)})`, `${names} (${nameOf(p)} के पास)`); });
     return parts.length ? `<p class="muted cmp-near">${pick("Cities of their own here, not in these figures:", "यहां अलग शहर, इन आंकड़ों में शामिल नहीं:")} ${esc(parts.join("; "))}${pick(".", "।")}</p>` : "";
+  }
+
+  /** The district a city lies in, as a place; a district itself; null for a state. */
+  const districtOf = (p) => (p.kind === "d" ? p : p.kind === "c" ? at(`d:${p.row.o.district ?? p.row.o.counties?.[0]}`) : null);
+  /** Cities have few figures of their own, and a city beside a district fewer still in common: one press makes districts of them. */
+  function asDistricts(list, rows) {
+    const to = list.map(districtOf);
+    if (!list.some((p) => p.kind === "c") || to.some((p) => !p) || new Set(to).size < to.length) {
+      return mostlyEmpty(rows) && new Set(list.map((p) => p.kind)).size > 1 ? `<p class="cmp-hint">${pick("Many dashes: these places are of different kinds, and few figures exist for both. Two states, two districts or two cities have more in common.", "कई डैश हैं: ये जगहें अलग-अलग तरह की हैं, और कम आंकड़े दोनों के हैं। दो राज्य, दो ज़िले या दो शहर चुनने पर ज़्यादा आंकड़े मिलेंगे।")}</p>` : "";
+    }
+    const mixed = list.some((p) => p.kind === "d");
+    return `<p class="cmp-hint">${mixed ? pick("A city beside a district: few figures exist for both, hence the dashes.", "एक शहर और एक ज़िला: कम आंकड़े दोनों के हैं, इसलिए इतने डैश।") : pick("Districts have more figures than cities: health, homes, farming.", "शहरों से ज़्यादा आंकड़े ज़िलों के हैं: स्वास्थ्य, घर, खेती।")} <button type="button" class="btn" data-districts="${esc(to.map((p) => p.ref).join(","))}">${list.length > 2 ? pick("Compare all as districts", "सबकी ज़िलों के रूप में तुलना करें") : pick("Compare both as districts", "दोनों की ज़िलों के रूप में तुलना करें")}</button></p>`;
+  }
+  /** The districts that share a border with the first of two, the one with most people first: refs. */
+  function doors(p) {
+    const { raw, grid } = app.w, k = raw.counties.findIndex((c) => `d:${c.code}` === p.ref);
+    return k < 0 ? [] : neighbours(grid, raw.county, k).map((j) => at(`d:${raw.counties[j].code}`)).filter((x) => x?.pop).sort((a, b) => b.pop - a.pop);
+  }
+  function nextDoor(list) {
+    if (list.length !== 2 || list.some((p) => p.kind !== "d")) return "";
+    const near = doors(list[0]), rest = near.filter((p) => p !== list[1]);
+    if (!near.includes(list[1]) || !rest.length) return "";
+    return `<div class="cmp-doors"><span>${pick(`Other neighbours of ${esc(nameOf(list[0]))}:`, `${esc(nameOf(list[0]))} के दूसरे पड़ोसी:`)}</span> ${rest.map((p) => `<button type="button" class="chip" data-door="${esc(p.ref)}">${esc(nameOf(p))}</button>`).join("")}</div>`;
   }
 
   let what = false; // each row says what it measures, in words that everybody can reach: a tooltip needs a mouse
@@ -225,7 +269,8 @@ export function setup(app, { opened }) {
       + `<button type="button" class="btn cmp-add cmp-what" data-what aria-pressed="${what}">? ${pick("What the rows mean", "पंक्तियों का मतलब")}</button>`;
     const rows = figures(list), top = body.scrollTop;
     const shared = rows.some((r) => list.some((p, k) => r.values[k] != null && sharedOut(r.f, p.row)));
-    body.innerHTML = `${besideNote(list)}${table(list, rows)}
+    const parts = SECTIONS.map(([name, groups], i) => [name, i, groups.some((g) => rows.some((r) => r.f.group === g))]).filter(([, , has]) => has);
+    body.innerHTML = `${asDistricts(list, rows)}${nextDoor(list)}<div class="cmp-secs" role="group" aria-label="${pick("Parts of the table", "तालिका के हिस्से")}">${parts.map(([name, i]) => `<button type="button" class="chip" data-sec="${i}">${name}</button>`).join("")}</div>${besideNote(list)}${table(list, rows)}
       <p class="muted">${pick("Bars compare the values of a row with each other. ≈ marks an estimate. The small year is when it was measured.", "पट्टियां एक पंक्ति के मानों की आपस में तुलना करती हैं। ≈ अनुमान है। छोटा साल बताता है कि माप कब का है।")} ${
         isTouch() ? pick("Tap a row for what it measures, or “What the rows mean” for all.", "क्या मापा गया, यह जानने के लिए पंक्ति पर टैप करें, या सबके लिए “पंक्तियों का मतलब”।") : pick("Point at a row for what it measures, or press “What the rows mean” for all.", "क्या मापा गया, यह जानने के लिए माउस पंक्ति पर ले जाएं, या सबके लिए “पंक्तियों का मतलब” दबाएं।")}${
         rows.some((r) => r.key.startsWith("near_")) ? pick(" Distances are straight lines, averaged over all the land of the district, not from its main town.", " दूरियां सीधी रेखा में हैं, ज़िले की पूरी ज़मीन का औसत, उसके मुख्य शहर से नहीं।") : ""}${
@@ -243,6 +288,9 @@ export function setup(app, { opened }) {
     if ("csv" in b.dataset) return download();
     if ("print" in b.dataset) return print();
     if ("size" in b.dataset) return app.explore.size.open(shown().filter((p) => p.kind === "s").slice(0, 2).map((p) => p.row.key).join("-")); // ext/trueSize
+    if (b.dataset.sec) { const g = SECTIONS[+b.dataset.sec][1], to = [...body.querySelectorAll("tbody")].find((t) => g.includes(t.dataset.g)); if (to) body.scrollTop += to.getBoundingClientRect().top - body.getBoundingClientRect().top - (body.querySelector("thead")?.offsetHeight || 0); return; }
+    if (b.dataset.districts) { adding = false; set(b.dataset.districts.split(",")); body.scrollTop = 0; return say(); }
+    if (b.dataset.door) { set([refs[0], b.dataset.door]); return say(); }
     if ("what" in b.dataset) { what = !what; el.classList.toggle("cmp-explain", what); return b.setAttribute("aria-pressed", String(what)); }
     if ("add" in b.dataset) { adding = true; render(); head.querySelector(`input[data-k="${refs.length}"]`).focus(); }
     if (b.dataset.remove) {
@@ -435,6 +483,8 @@ export function setup(app, { opened }) {
     set: (v) => { if (!v) close(); else if (!isOpen || link() !== v) open(v.split(","), { focus: false, link: true }); },
   });
   return {
+    /** A district beside its neighbour with most people; the panel names the others. */
+    async withNeighbour(code) { await load(); const p = at(`d:${code}`), best = p && doors(p)[0]; return open(best ? [p.ref, best.ref] : [`d:${code}`]); },
     /** These places, ["d:<code>", …]. */
     show: (list) => open(list),
     /** Start from what is open, else from the places looked at since the last time, else from the last comparison. */
@@ -446,6 +496,7 @@ export function setup(app, { opened }) {
     /** For "Cite this view": the places and the sources of every figure in the table; null when the panel is closed. */
     cite: () => (isOpen && data && shown().length > 1 ? {
       what: `Comparison of ${listed(shown().map((p) => `${p.row.name} (${p.kind === "s" ? p.row.v.type.toLowerCase() : `${p.kind === "c" ? "city" : "district"}, ${p.row.sub}`})`))}`,
+      brief: `${listed(shown().map((p) => p.row.name))} compared`,
       sources: sourcesOf(figures(shown())),
     } : null),
     get isOpen() { return isOpen; },

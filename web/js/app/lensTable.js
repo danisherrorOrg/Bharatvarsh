@@ -2,7 +2,7 @@
 // (issue 43). The legend and the table on the map show it (ui/lensTable.js). No DOM, so tests/test_lens_table_js.py runs it in Node.
 import { count3, int } from "../format.js";
 import { drawn, pick, placeName } from "../i18n/index.js";
-import { DISTRICT_LENS, approxOf, csvOf, yearOf } from "../ext/advisors/core/provenance.js";
+import { DISTRICT_LENS, PROVISIONAL, approxOf, csvOf, yearOf } from "../ext/advisors/core/provenance.js";
 import { indiaShare, lensInDistrict } from "../ui/facts.js";
 import { lensScale } from "../world.js";
 
@@ -178,7 +178,7 @@ export function lensCsv(lens, rows, { stateName, code, source, india, states = B
     ...(crop ? [["Area grown, hectares", (r) => (r.amount == null ? null : Math.round(r.amount))]] : []), ...(crop && states ? [["Share of India's area of it, %", (r) => (r.share == null ? null : +(r.share * 100).toFixed(1))]] : []),
     ...(part ? [[`${lens.name}, %`, (r) => (r.value == null ? null : +(r.value * 100).toFixed(1))]] : []),
     [part ? `${lens.name}, share 0 to 1` : lens.name, (r) => (cat ? lens.categories[r.value]?.name ?? null : typeof r.value === "number" ? +r.value.toFixed(6) : r.value)], ...(many ? [["Year", (r) => (r.value == null ? null : r.year)]] : []), ...(rows.some((r) => r.approx) ? [["Estimate", (r) => r.approx]] : [])];
-  return csvOf(cols.map(([h]) => h), rows.map((r) => cols.map(([, of]) => of(r))), [["Measure", lens.name], ["Unit", `${part ? "per cent, and the same as a share 0 to 1" : ""}${part && lens.unit ? ", " : ""}${lens.unit || ""}`], ...(many || !one ? [] : [["Year", one]]), ["Source", source],
+  return csvOf(cols.map(([h]) => h), rows.map((r) => cols.map(([, of]) => of(r))), [["Measure", lens.name], ["Unit", `${part ? "per cent, and the same as a share 0 to 1" : ""}${part && lens.unit ? ", " : ""}${lens.unit || ""}`], ...(many || !one ? [] : [["Year", one]]), ["Source", `${source}${PROVISIONAL(lens.source)}`],
     ...(crop ? [["Note", "The share is of the crop area each district reports; the area grown is that share of it. Newest full year of each district, 2017-18 to 2022-23. Area is not harvest."]] : []),
     ...(india ? [["India", india.value, india.own ? "as published" : `an average: ${india.how}`]] : [])]);
 }

@@ -114,7 +114,7 @@ class ExploreJs(unittest.TestCase):
     def test_a_short_citation(self):
         self.assertEqual(self.got["short"], "Pune (Bharatvarsh, 2026), u")
         # With its data: whose and of which year; the tables of one census are named once.
-        self.assertEqual(self.got["shortData"], "Literacy, of people (data: Census of India 2011; MPI Progress Review 2023 (NFHS-5, 2019–21) and 1 more; map: Bharatvarsh, 2026), u")
+        self.assertEqual(self.got["shortData"], "Census of India 2011; NITI Aayog, National MPI 2023 (NFHS-5, 2019–21) and 1 more, via Bharatvarsh (2026): Literacy, of people, u")
 
     def test_the_sources_of_a_card(self):
         for card in ("state", "district", "city"):

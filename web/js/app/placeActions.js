@@ -112,7 +112,8 @@ export function createPlaceActions({ app, w, state, states, nation, resources, f
     if (table) first.push(...lenses.map((l) => l.source));
     flushUrl();
     const live = lenses.filter((l) => l.source_label).map((l) => ({ title: l.source_label }));
-    const view = { what: parts.join("; ") || "Map of India", sources: [...[...new Set(first)].map(by).filter(Boolean), ...live], url: location.href };
+    const where = parts.filter((x) => !names.includes(x));
+    const view = { what: parts.join("; ") || "Map of India", brief: [...lenses.map((l) => l.name), table?.brief || where[0]].filter(Boolean).join(", ") || null, sources: [...[...new Set(first)].map(by).filter(Boolean), ...live], url: location.href };
     const all = [...new Set([...first, ...ids])].map(by).filter(Boolean);
     showCitation(citation(view), shortCitation(view), { copy: copyText, toast, all: all.length + live.length > view.sources.length ? citation({ ...view, sources: [...all, ...live] }) : null, count: all.length + live.length });
   }
