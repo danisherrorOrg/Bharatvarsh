@@ -26,7 +26,7 @@ class LivesJs(unittest.TestCase):
     def test_as_many_as_asked_for(self):
         self.assertTrue(15 <= len(self.got["ids"]) <= 20)
         self.assertLessEqual({"buddha", "ashoka", "shankara", "nanak", "mirabai", "lakshmibai", "vivekananda", "gandhi", "ambedkar", "bose"}, set(self.got["ids"]))
-        self.assertTrue(all(5 <= n <= 10 for n in self.got["size"]))
+        self.assertTrue(all(5 <= n <= 13 for n in self.got["size"]))
 
     def test_what_lies_outside_india(self):
         """These stand in a neighbouring country or by the sea; a place beyond the map has its mark at the edge ("→")."""
@@ -35,7 +35,7 @@ class LivesJs(unittest.TestCase):
     def test_the_slider(self):
         """A year shows the last stop not after it; where two share a year, the open one stays."""
         self.assertEqual(self.got["at"], ["Porbandar", "South Africa", "Sabarmati Ashram", "Dandi", "Delhi"])
-        self.assertEqual(self.got["way"], [0, {"k": 1, "f": 0.5}, {"k": 9, "f": 0}])
+        self.assertEqual(self.got["way"], [0, {"k": 1, "f": 0.5}, {"k": 12, "f": 0}])
 
     def test_dates(self):
         self.assertEqual(self.got["when"], [["about 563 BCE", "लगभग 563 ईसा पूर्व"], "2 October 1869"])

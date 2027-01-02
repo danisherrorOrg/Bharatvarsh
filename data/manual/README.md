@@ -458,8 +458,8 @@ Service (CC0). Labels not in Devanagari are left out, and so are words in bracke
 
 Each row has the page it was checked against in `source`.
 
-* `heritage/dates.csv`: dates and builders of monuments that Wikidata has wrong ("-" empties a field, an empty field leaves it).
-* `water_bodies/dam_fixes.csv`: dams whose river, state, district, position or height was wrong, dams that were missing, and doubles to leave out.
-* `nature/area_fixes.csv`: protected areas with a wrong name, kind or state.
-* `national_parks/list.csv`: the national parks of https://en.wikipedia.org/wiki/List_of_national_parks_of_India with their states, the
+* `dates.csv` in `heritage/`: dates and builders of monuments that Wikidata has wrong ("-" empties a field, an empty field leaves it).
+* `dam_fixes.csv` in `water_bodies/`: dams whose river, state, district, position or height was wrong, dams that were missing, and doubles to leave out.
+* `area_fixes.csv` in `nature/`: protected areas with a wrong name, kind or state.
+* `list.csv` in `national_parks/`: the national parks of https://en.wikipedia.org/wiki/List_of_national_parks_of_India with their states, the
   outline on this map (`map_id`, OpenStreetMap) or else a position (Wikidata, CC0). Pench is one row with two states; India counts it twice.

@@ -1,5 +1,5 @@
 // "Lists to remember" in Study: national parks, peaks, dams, rivers, passes and tiger reserves, each to filter by state, with every row on the map
-// and with memory cards and questions of its own (index.js runs those as it does a chapter's). No DOM: tests/test_study_lists.py runs it in Node.
+// and with memory cards and questions of its own (index.js runs those as it does a chapter's). No DOM: tests/test_facts_js.py runs it in Node.
 import { int } from "../../format.js";
 import { pick, placeName, placeOf } from "../../i18n/index.js";
 import { passFact } from "../mountains/passFacts.js";

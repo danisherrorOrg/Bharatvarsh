@@ -72,8 +72,11 @@ class SearchJs(unittest.TestCase):
             "golden temple": "gurdwara:Harmandir Sahib", "vijayanagara": "monument:Hampi", "devagiri": "fort:Daulatabad Fort", "sohra": "town:Cherrapunji",
             "mahabaleshwar": "town:Mahabaleshwar", "omkareshwar": "temple:Omkareshwar Temple", "elephant": "animal:Asian elephant",
             "Amer Fort": "palace:Amber Fort", "Kalka Shimla railway": "region:Kalka–Shimla Railway", "hill stations in kerala": "town:Munnar", "मूंग": "lens:Pulses", "ganna": "lens:Sugarcane", "केदारनाथ": "temple:Kedarnath Temple",
-            "Bom Di La": "region:Bomdi La", "Kosi river": "river:Koshi", "lion": "animal:Asiatic lion", "monkey": "animal:Lion-tailed macaque", "passes in himachal": "pass:Borasu Pass", "rivers in kerala": "river:Periyar",
+            "Bom Di La": "region:Bomdi La", "Kosi river": "river:Koshi", "lion": "animal:Asiatic lion", "monkey": "animal:Lion-tailed macaque", "passes in himachal": "pass:Borasu Pass", "rivers in kerala": "topic:Rivers of Keralam",
             "tiger reserves in madhya pradesh": "wildlife_sanctuary:Noradehi WLS", "garo": "region:Garo", "biggest dams": "dam:Tehri Dam", "पिपरिया": "town:Pipariā", "तवा बांध": "reservoir:Tawa Reservoir", "photu la": "pass:Fotu La", "मंदिर": "temple:Elephanta Caves",
+            # the lists of Study, the eras, lives, space and festivals
+            "highest peak": "topic:Highest peaks of India", "national parks": "topic:National parks by state", "maurya": "topic:Mauryas", "ashoka": "topic:Ashoka", "chola": "topic:Cholas", "gandhi": "topic:Mahatma Gandhi", "isro": "topic:India's road to space", "chandrayaan": "topic:India's road to space", "छठ": "topic:A year of festivals",
+            "राष्ट्रीय उद्यान": "topic:National parks by state", "मध्य प्रदेश की नदियां": "topic:Rivers of Madhya Pradesh", "सबसे ऊंची चोटी": "topic:Highest peaks of India", "सोनपुर मेला": "region:Sonepur Mela", "हरिहरनाथ": "region:Sonepur Mela",
             "waterfall": "waterfall:Elephant Falls", "delhi": "state:Delhi", "hydrabad": "city:Hyderabad", "taj mahal agra": "tomb:Taj Mahal",
         }
         got = json.loads(subprocess.run(["node", str(SCRIPT.with_name("search_box_cases.mjs")), *first], capture_output=True, text=True, check=True).stdout)

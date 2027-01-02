@@ -11,7 +11,7 @@ const SUB = "Lists to remember";
 export const LIST_TOPICS = [
   ["National parks by state", "राज्यों के राष्ट्रीय उद्यान", SUB, "national parks, national park, list of national parks, national parks of india, राष्ट्रीय उद्यान, राष्ट्रीय उद्यानों की सूची, नेशनल पार्क", open("list-parks")],
   ["Highest peaks of India", "भारत की सबसे ऊंची चोटियां", SUB, "highest peak, highest peaks, highest peak of india, highest mountain in india, list of peaks, सबसे ऊंची चोटी, सबसे ऊंची चोटियां, भारत की सबसे ऊंची चोटी, सर्वोच्च शिखर", open("list-peaks")],
-  ["Major rivers: source, mouth and length", "बड़ी नदियां: उद्गम, मुहाना और लंबाई", SUB, "longest river, longest rivers, major rivers, rivers of india, list of rivers, river lengths, origin of rivers, सबसे लंबी नदी, भारत की नदियां, नदियों की सूची, नदियों के उद्गम", open("list-rivers")],
+  ["Major rivers: source, mouth and length", "बड़ी नदियां: उद्गम, मुहाना और लंबाई", SUB, "longest rivers, major rivers, rivers of india, list of rivers, river lengths, origin of rivers, सबसे लंबी नदी, भारत की नदियां, नदियों की सूची, नदियों के उद्गम", open("list-rivers")],
   ["Big dams and their rivers", "बड़े बांध और उनकी नदियां", SUB, "dams of india, list of dams, big dams, highest dam, dams and rivers, भारत के बांध, बांधों की सूची, सबसे ऊंचा बांध", open("list-dams")],
   ["Mountain passes of India", "भारत के दर्रे", SUB, "passes, mountain passes, list of passes, passes of india, दर्रे, पहाड़ी दर्रे, भारत के दर्रे", open("list-passes")],
   ["Tiger reserves of India", "भारत के बाघ अभयारण्य", SUB, "tiger reserves, list of tiger reserves, project tiger, बाघ अभयारण्य, टाइगर रिज़र्व, बाघ परियोजना", open("list-tigers")],
