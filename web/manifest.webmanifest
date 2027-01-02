@@ -1,0 +1,16 @@
+{
+  "name": "Bharatvarsh: India as a strategy-game map",
+  "short_name": "Bharatvarsh",
+  "description": "Real India drawn like a strategy map: states, districts, cities, lenses and lessons, all from public data.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#131e2a",
+  "theme_color": "#131e2a",
+  "categories": ["education", "travel"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

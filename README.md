@@ -42,6 +42,8 @@ the same way.
   three cuts that show the heights from side to side; or its states and districts as columns, as high as their figures.
 
   ![India in 3D: the Himalaya above the northern plains](docs/images/india-3d.jpg)
+- **A plain page for every place.** Each state, district and city has a light page in English and Hindi with its figures, their years and sources, two small
+  maps and a link to the big map: [the list](https://bharatvarsh-seven.vercel.app/places/index.html). For slow phones, screen readers and search engines.
 - **Illustrated city maps.** All 468 cities of the site, and Jaisalmer, as drawn picture maps: their real streets, water, hills and walls
   (OpenStreetMap, Overture Maps), their best known places, a fact about the city with its source, and its figures. Sixteen of them
   (Jodhpur, Jaipur, Udaipur, Varanasi, Delhi, Agra and others) have our own drawing of each landmark; in the others a temple, a fort or a station is drawn as one of its kind.
@@ -158,7 +160,8 @@ the same way.
     lenses: words in any order, a district or state added ("taj mahal agra"), station and airport codes, old names (Bombay,
     Madras, Calcutta…), Hindi names of the main places, and small misspellings. A place opens a card with links to read more.
   - Press `?` for keyboard help.
-  - Works on phones.
+  - Works on phones, and without internet: Explore › "Use without internet" puts it on the home screen and keeps a copy on the device (about 8 MB
+    to download, 32 MB kept; city maps and peaks once opened). A new version replaces the copy by itself.
 - **Art gallery** at `/dev/art.html`: every terrain, city, water, icon, banner and map-layer specimen at four zoom
   levels, for working on the art.
 - **Trailer maker** at `/dev/trailer.html`: renders a 30-second 1080p MP4 trailer of the map frame by frame,
@@ -186,7 +189,7 @@ uv run python -m pipeline package      # → bharatvarsh.zip: one file to upload
 
 `bharatvarsh.zip` unzips to a `bharatvarsh/` folder: `web/` without the dev pages, plus the code's licence. The in-app help
 links to the source code on GitHub, https://github.com/danisherrorOrg/Bharatvarsh. If you host it at another address,
-put that address in `web/index.html` (the social-card tags), in `SITE_URL` in `web/js/app/share.js` (printed on share images) and in
+put that address in `web/index.html` (the social-card tags), in `SITE_URL` in `web/js/app/share.js` (printed on share images), in `SITE` in `pipeline/pages/__init__.py` and in
 `web/dev/trailer/storyboard.js`, and package again. The live site is on Vercel, which builds the package
 and publishes it on every push to `main`, and a preview of every pull request (`vercel.json`, `pipeline/vercel_build.sh`). It runs `check` but not the
 tests: merge only what GitHub's tests have passed. To deploy by hand, from the package (Vercel keeps its own files there; `package` leaves them, and writes a `.vercelignore` so that its login token is not uploaded):
@@ -200,6 +203,11 @@ vercel deploy --prod
 `python -m pipeline package` first runs `check` and the tests, and makes nothing if either fails. In the package the code and the data are in a folder
 named by their content (`v/<hash>/`), which browsers may keep for a year; only `index.html` is asked for again. `vercel.json` in the
 package sets that and the security headers (`pipeline/site_headers.py`).
+
+Only the package can be kept on a device, not the preview of `web/`: `offline.json` in that folder lists its files. `web/sw.js` answers from
+the copy and `web/js/app/offline/copy.js` makes and replaces it. `index.html` is asked of the network first, so a release shows at once. Never just
+delete `sw.js`: browsers that have it would keep it. To switch it off, publish one that removes its caches (`bharatvarsh-copy-…`) and calls
+`self.registration.unregister()`.
 
 **Releases and rolling back.** GitHub runs the tests on every push (`.github/workflows/tests.yml`). Tag what you deploy, so that each
 live version can be found again:

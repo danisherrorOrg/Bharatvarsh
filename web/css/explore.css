@@ -1,6 +1,18 @@
 /* The Explore menu (ext/explore): stories, the quiz, comparing two places, two lenses side by side. */
-.ex-pop { position: fixed; z-index: 40; width: min(320px, calc(100vw - 16px)); max-height: calc(100vh - var(--topbar-h) - 14px); max-height: calc(100dvh - var(--topbar-h) - 14px); overflow-y: auto; padding: 8px; }
-.ex-pop .wl-step:last-child { margin-bottom: 0; }
+.ex-pop { position: fixed; z-index: 40; width: min(1120px, calc(100vw - 16px)); max-height: calc(100vh - var(--topbar-h) - 14px); max-height: calc(100dvh - var(--topbar-h) - 14px); overflow-y: auto; padding: 8px; }
+.ex-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr)); gap: 0 12px; }
+.ex-group h3 { margin: 4px 0 5px; }
+.ex-group h3 button { width: 100%; padding: 2px; text-align: left; font: normal 12px var(--serif); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-dim); background: none; border: 0; }
+.ex-items[hidden] { display: none; }
+.ex-foot { display: flex; gap: 8px; }
+.ex-foot .wl-step { margin-bottom: 0; }
+@media (min-width: 721px) { .ex-pop .wl-step { min-height: 0; margin-bottom: 4px; padding: 4px 9px; } }
+@media (max-width: 720px) {
+  .ex-group h3 button { display: flex; justify-content: space-between; align-items: center; min-height: 42px; padding: 0 10px; font-size: 15px; letter-spacing: 0; text-transform: none; color: var(--gold-bright); cursor: pointer; border-radius: 5px; background: rgba(0,0,0,.25); border: 1px solid rgba(201,164,92,.35); }
+  .ex-group h3 button::after { content: "+"; font-size: 18px; }
+  .ex-group h3 button[aria-expanded="true"]::after { content: "−"; }
+  .ex-items { padding-left: 8px; }
+}
 .ex-lang { display: none; }
 
 /* The card of a story or the quiz: over the sea at the left, where the site card would be; the site card moves under it. */

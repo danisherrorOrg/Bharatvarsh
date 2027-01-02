@@ -1323,6 +1323,14 @@ circuit list in `data/manual/heritage/`) and drawn by `web/js/ext/heritage/` (sw
 * `check` fails on an unknown kind, state or circuit, a point off the map, a repeated id, an order that is not most
   Wikipedias first, a circuit member that is not `listed`, a malformed `unmapped`, or a circuit with no site.
 
+## Plain pages (places/…, made when the site is packaged)
+
+`pipeline/pages/` writes HTML from the files above, and nothing else, into the package; the preview server makes a page when it is asked for one. None is in
+web/. `places/index.html`, `places/<state>.html`, `places/<state>/<district>.html`, `places/<state>/cities/<city>.html`, the same under `places/hi/`, the ground
+of the maps as `places/map/<state>.svg` and `places/map/india.svg`, and `sitemap.xml` and `robots.txt`. A name in an address is in lower case with a hyphen for
+everything but letters and digits: `slug()` in `pipeline/pages/__init__.py` and in `web/js/app/placePage.js` must stay the same. The two districts without a census
+have no page. A column renamed in counties.json or a sister file must be renamed in `pipeline/pages/figures.py`.
+
 ## Live data (fetched by the browser; never in web/data)
 
 The weather and air of each city **now** come from Open-Meteo, a free service that needs no key and allows browser
@@ -1489,6 +1497,7 @@ hash), e.g. an advisor's "show roads and rail" button; false if no toggle has th
 * `world=all`, or the key of a measure (`world=gdp`): "India in the world" (`ext/explore/indiaWorld.js`), the table or every country in order.
 * `hear=telugu`, `hear=telugu.TS` (with a state) or `hear=all`: "Hear the languages" (`ext/languages`), by the ids of voices.json.
 
+* `offline=1`: "Use without internet" (`ext/explore/offline.js`).
 * `drift=66`: "From Gondwana to the Himalaya" (`ext/gondwana`), at an age in million years (0 to 300). It may stand over a lesson of Study.
 * `size=RJ-DEU`: "True size" (`ext/trueSize`), the place that is moved and the one it lies on, by their ids in true_size.json.
 * When the hash is written: during a fly-to the link names the **destination** right away (within one 350 ms debounce

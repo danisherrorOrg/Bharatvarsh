@@ -44,6 +44,7 @@ import { withLiveLenses } from "./live.js";
 import { withDivisions } from "./app/physio.js";
 import { initHelp } from "./app/help.js";
 import { initWelcome } from "./app/welcome.js";
+import "./app/offline/install.js"; // the browser offers to install the site before the extensions are there
 import { addNames, addPlaceNames, drawn, initI18n, lang, pick, placeName, setLang } from "./i18n/index.js";
 import { pickPlace } from "./app/searchIndex.js";
 import { aliasOf } from "./app/aliases.js";

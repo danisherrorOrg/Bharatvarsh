@@ -1,8 +1,10 @@
 """Build the deploy package: one file, bharatvarsh.zip in the project root. It unzips to a bharatvarsh/ folder holding the static
 site, ready to upload as /bharatvarsh/. (dist/bharatvarsh/ is the same folder unzipped, kept for local testing.)
 
-Its js/, css/ and data/ go into v/<hash of their contents>/, which browsers may keep for a year (site_headers.py): a second visit asks
+Its js/, css/ and data/ go into v/<hash of the site's files>/, which browsers may keep for a year (site_headers.py): a second visit asks
 only for index.html, and a new release has a new folder. index.html is rewritten to point there.
+
+offline.json in that folder lists the files that a visitor's own copy of the site holds (offline_list below, web/sw.js).
 
 The source code is not copied onto the site: the in-app help links to its repository, https://github.com/danisherrorOrg/Bharatvarsh.
 The zip is deterministic (sorted entries, fixed timestamps), so rebuilding from unchanged files gives a byte-identical archive.
@@ -10,13 +12,16 @@ The zip is deterministic (sorted entries, fixed timestamps), so rebuilding from 
 
 from __future__ import annotations
 
+import gzip
 import hashlib
+import json
 import re
 import shutil
 import zipfile
 from pathlib import Path
 
 from .core.paths import ROOT, WEB
+from .pages import write as write_pages
 from .site_headers import text, vercel_json
 
 NAME = "bharatvarsh"
@@ -68,6 +73,26 @@ def _version(files: list[Path]) -> str:
     return h.hexdigest()[:12]
 
 
+# Too many to fetch at once (33 MB): a copy of the site keeps those that were opened.
+ONCE_OPENED = ("data/citymaps/", "data/terrain3d/")
+
+
+def offline_list(folder: Path, root: list[str]) -> dict:
+    """offline.json, for web/js/app/offline/copy.js. files: {path in the folder: [hash, bytes]}, all in the copy; opened: {path: hash},
+    kept once opened; root: files beside index.html; bytes, and download: about what the files take on the line (gzip)."""
+    files, opened, total, download = {}, {}, 0, 0
+    for f in _files(folder, sorted(VERSIONED_DIRS)):
+        path, body = f.relative_to(folder).as_posix(), f.read_bytes()
+        digest = hashlib.sha256(body).hexdigest()[:12]
+        if path.startswith(ONCE_OPENED):
+            opened[path] = digest
+            continue
+        files[path] = [digest, len(body)]
+        total += len(body)
+        download += len(gzip.compress(body, 6, mtime=0))
+    return {"bytes": total, "download": round(download, -5), "files": files, "opened": opened, "root": root}
+
+
 def _index(html: str, folder: str) -> str:
     """index.html with its links to js/ and css/ pointing into the versioned folder."""
     out, n = re.subn(r'((?:href|src)=")((?:js|css|data)/)', rf"\1{folder}/\2", html)
@@ -88,7 +113,7 @@ def cmd_package() -> None:
 
     # 1. The site: web/ without the dev pages.
     site = [f for f in _files(WEB, ["."]) if f.relative_to(WEB).parts[0] not in SITE_SKIP_DIRS]
-    folder = f"v/{_version([f for f in site if f.relative_to(WEB).parts[0] in VERSIONED_DIRS])}"
+    folder = f"v/{_version(site)}"
     n_site = 0
     for f in site:
         rel = f.relative_to(WEB)
@@ -101,6 +126,10 @@ def cmd_package() -> None:
     n_site += 1
     index = SITE / "index.html"
     index.write_text(_index(index.read_text(encoding="utf-8"), folder), encoding="utf-8")
+    root = sorted(p for p in ("LICENSE.txt", *(f.relative_to(WEB).as_posix() for f in site if f.relative_to(WEB).parts[0] not in VERSIONED_DIRS))
+                  if p not in ("index.html", "sw.js", "og-image.png"))
+    (SITE / folder / "offline.json").write_text(json.dumps(offline_list(SITE / folder, root), separators=(",", ":")), encoding="utf-8")
+    n_pages = write_pages(SITE)  # a plain page for each state, district and city, from web/data (pipeline/pages)
     (SITE / "vercel.json").write_text(text(vercel_json(folder)), encoding="utf-8")
     # `vercel link` writes a login token into .env.local here: the deploy must leave it out (https://vercel.com/docs/deployments/vercel-ignore).
     (SITE / ".vercelignore").write_text(".env*\n.vercel\n", encoding="utf-8")
@@ -111,4 +140,4 @@ def cmd_package() -> None:
     (DIST / f"{NAME}-site.zip").unlink(missing_ok=True)  # older layout
 
     mb = lambda b: f"{b / 1e6:.1f} MB"
-    print(f"{bundle.name}  ({mb(site_size)})  ← upload this: it unzips to {NAME}/ ({n_site} site files)")
+    print(f"{bundle.name}  ({mb(site_size)})  ← upload this: it unzips to {NAME}/ ({n_site} site files and {n_pages} of the plain pages)")
