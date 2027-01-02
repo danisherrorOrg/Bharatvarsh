@@ -244,7 +244,6 @@ None of these publishers endorses Bharatvarsh.
                              and is marked ≈ on the site. Quote it as this project's, never as the Reserve Bank's.
    [rbi_social]              Source: Reserve Bank of India, the same Handbook, editions 2024-25 and 2025-26, tables 4, 7, 54, 56 and 107; figures
                              of the Registrar General of India (SRS), the Ministry of Agriculture and the Central Ground Water Board.
-
    [tourist_visits]          Source: Reserve Bank of India, the same Handbook, edition 2025-26, tables 13 and 178; figures of the Ministry of Tourism.
 
    Not under GODL-India, but under the terms of the International Institute for Population Sciences (IIPS,

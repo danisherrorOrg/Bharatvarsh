@@ -25,7 +25,7 @@ export function setup(app, { opened }) {
   el.setAttribute("role", "dialog");
   el.setAttribute("aria-label", TITLE);
   el.innerHTML = `${closeButton(["Close", "बंद करें"], "ms-close")}<h2>${TITLE}</h2>
-    <div class="ap-pick"><select data-state aria-label="${pick("India or a state", "भारत या राज्य")}"></select><select data-district aria-label="${pick("District", "ज़िला")}"></select></div>
+    <div class="ap-pick"><select data-ap="state" aria-label="${pick("India or a state", "भारत या राज्य")}"></select><select data-ap="district" aria-label="${pick("District", "ज़िला")}"></select></div>
     <div class="ms-body" tabindex="0" role="region" aria-label="${pick("The pyramid", "पिरामिड")}"></div>`;
   document.body.append(el);
   const body = el.querySelector(".ms-body"), [stateBox, districtBox] = el.querySelectorAll("select");

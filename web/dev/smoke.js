@@ -183,14 +183,14 @@ const TESTS = {
     await until("Keralam's pyramid", () => p.win.document.querySelectorAll(".ap-chart g").length === 17 && /Half of the people of Keral/.test(p.text(".ap-say")));
     p.$(".ap-chart g").dispatchEvent(new p.win.MouseEvent("click", { bubbles: true }));
     assert(/India \d/.test(p.text(".ap-read")), "a bar does not say its figures");
-    const box = p.$("[data-district]");
+    const box = p.$('[data-ap="district"]');
     box.value = box.options[1].value;
     box.dispatchEvent(new p.win.Event("change"));
     await until("the district's address", () => p.win.location.hash.includes(`ages=${box.value}`));
     p.$(".ap-panel [data-close]").click();
     p.app.selectState(0);
     (await until("the button on the card", () => p.$('#city-panel [data-more="ages"]'))).click();
-    await until("the state of the card", () => p.$(".ap-panel [data-state]").value === p.app.w.raw.states[0].abbr && !p.$(".ap-panel").hidden);
+    await until("the state of the card", () => p.$('[data-ap="state"]').value === p.app.w.raw.states[0].abbr && !p.$(".ap-panel").hidden);
     return p;
   },
   async "the map paints itself again after its pixels are lost"() {

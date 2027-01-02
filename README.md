@@ -383,7 +383,7 @@ files, URLs, checksums and caveats.
 | Census 2011, table C-14, from a copy on GitHub | Registrar General of India | Age pyramids |
 | RBI Handbook 2025-26, tables 13 and 178 | Reserve Bank of India, from the Ministry of Tourism | Visits by tourists by state, 2024 |
 | GHS-POP R2023A, 2025 (a modelled estimate) | European Commission, Joint Research Centre | People of 2025 by district (≈) |
-| Periodic Labour Force Survey, annual report 2025 | National Statistics Office, MoSPI | Unemployment, people at work, women at work, workers on farms, by state |
+| Periodic Labour Force Survey, annual report 2025 | National Statistics Office, MoSPI | Unemployment, people at work, women at work, workers on farms, graduates, by state |
 | NFHS-5 (2019–21) state fact sheets | IIPS; CSV by [Pratap Vardhan and Bhanu K](https://github.com/pratapvardhan/NFHS-5) | Health figures of the states |
 | Multidimensional Poverty Index 2023 | NITI Aayog | Poverty lens |
 | Local Government Directory (LGD) district codes | Ministry of Panchayati Raj, copy by India Data Portal | District codes in the CSV files |
