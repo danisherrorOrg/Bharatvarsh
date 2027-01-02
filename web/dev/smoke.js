@@ -560,6 +560,22 @@ const TESTS = {
     await until("the map again", () => !p.app.india3d.isOpen && !p.$("#india3d") && !p.$("#map").inert);
     return p;
   },
+  async "Pick your class: the chapters of the school books open lenses, lessons and the maps that run by themselves"() {
+    const p = await open("?lang=en", "#study=all"), at = () => p.win.location.hash, has = (t) => [...p.win.document.querySelectorAll(".study .st-chip")].find((b) => b.innerText.trim() === t);
+    (await until("the classes", () => p.$('.study [data-class="10"]'))).click();
+    await until("the class", () => /study=class10/.test(at()) && /Contemporary India II/.test(p.text(".study")));
+    has("Cotton").click();
+    await until("the lens", () => p.app.state.lens?.id === "crop_cotton" && has("Cotton").getAttribute("aria-pressed") === "true");
+    has("Dams").click();
+    await until("the dams", () => !p.app.state.lens && p.app.ui.mapToggles().find((t) => t.id === "dams").on);
+    has("Lesson: Soils and farming").click();
+    (await until("the way back", () => p.$('.study [data-page="class"]'))).click();
+    p.$(".study [data-run]").click();
+    await until("the maps run", () => /running=class10/.test(at()) && /Class 10/i.test(p.text(".ki-say")));
+    p.$(".ki-panel [data-do=stop]").click();
+    await until("the map as it was", () => !/running|study/.test(at()) && !p.app.state.lens);
+    return p;
+  },
   async "Study: a step from a link shows its lens, the questions follow, and closing gives the map back"() {
     const p = await open("", "#study=climate.4"), at = () => p.win.location.hash;
     await until("the step", () => /Rain shadow/.test(p.text(".study h2")) && p.app.state.lens?.id === "rainfall");

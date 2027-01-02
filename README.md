@@ -36,6 +36,8 @@ the same way.
 - **Study.** Geography by chapters, in English and Hindi: where India is, physical features, rivers, climate, forests, farming,
   minerals and people. Every step of a lesson moves the map to what it speaks of, names it there and links its sources. Each chapter ends in
   questions and has memory cards that come back after some days, notes to print and a list of your own mistakes. Progress stays in the browser.
+  **Pick your class** (6 to 12, `#study=class9`) lists the geography chapters of the NCERT books of 2026–27, each with the lessons, lenses and layers
+  that go with it, then quizzes, and can run its maps by itself on a classroom screen. No teacher has checked the matching yet.
 
   ![A lesson: arrows on the map show the two branches of the monsoon over the rainfall of India](docs/images/study.jpg)
 - **India in 3D.** The whole country as a relief model you can turn, with five views (Himalaya, Ganga plain, North-east, Ghats, Deccan) and
