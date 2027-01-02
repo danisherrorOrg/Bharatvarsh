@@ -10,4 +10,6 @@ export const MORE_NAMES_HI = {
   "Income per person": "प्रति व्यक्ति आय", "a year, in rupees": "साल में, रुपये", "Women in paid work": "कमाने वाली महिलाएं", "Infant deaths": "शिशु मृत्यु", "per 1,000 births": "प्रति 1,000 जन्म",
   "Life expectancy": "औसत उम्र", "years at birth": "साल, जन्म के समय", "Irrigated farmland": "सिंचित खेत", "of the sown land": "बोई ज़मीन में",
   "Groundwater used up": "भूजल की खपत", "% of a year's supply": "% साल भर की आपूर्ति का",
+  "Visits by Indian tourists": "भारतीय पर्यटकों की यात्राएं", "Visits by foreign tourists": "विदेशी पर्यटकों की यात्राएं", "visits in 2024": "यात्राएं, 2024 में",
+  "Graduates": "स्नातक", "Graduates, age 15+": "स्नातक, उम्र 15+",
 };

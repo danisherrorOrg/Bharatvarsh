@@ -178,6 +178,21 @@ const TESTS = {
     await until("the GDP of every country", () => /United States[\s\S]*China/.test(p.$(".iw-panel .ms-list")?.innerText));
     return p;
   },
+  async "Age pyramid: India, a state, a district, and the button on its card"() {
+    const p = await open("?lang=en", "#ages=KL");
+    await until("Keralam's pyramid", () => p.win.document.querySelectorAll(".ap-chart g").length === 17 && /Half of the people of Keral/.test(p.text(".ap-say")));
+    p.$(".ap-chart g").dispatchEvent(new p.win.MouseEvent("click", { bubbles: true }));
+    assert(/India \d/.test(p.text(".ap-read")), "a bar does not say its figures");
+    const box = p.$("[data-district]");
+    box.value = box.options[1].value;
+    box.dispatchEvent(new p.win.Event("change"));
+    await until("the district's address", () => p.win.location.hash.includes(`ages=${box.value}`));
+    p.$(".ap-panel [data-close]").click();
+    p.app.selectState(0);
+    (await until("the button on the card", () => p.$('#city-panel [data-more="ages"]'))).click();
+    await until("the state of the card", () => p.$(".ap-panel [data-state]").value === p.app.w.raw.states[0].abbr && !p.$(".ap-panel").hidden);
+    return p;
+  },
   async "the map paints itself again after its pixels are lost"() {
     const p = await open("", "#at=1500,1500,2");
     const small = p.app.minimap.canvas, colours = () => {

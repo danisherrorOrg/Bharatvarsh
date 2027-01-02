@@ -8,7 +8,7 @@ export const NEWER_COLUMNS = { density_2025: "density_2025", population_2025: "d
 export const NEWER_YEARS = { ghs_pop: "2025", plfs_2025: "2025" };
 export const NEWER_CREDITS = { ghs_pop: "GHS-POP R2023A, 2025 (European Commission, JRC)", plfs_2025: "PLFS 2025 (National Statistics Office)" };
 /** The work figures of a state: states.json's keys once withNewerStates has run, and the ids of their lenses. */
-export const WORK = ["at_work", "women_at_work", "unemployment", "youth_unemployment", "farm_workers"];
+export const WORK = ["at_work", "women_at_work", "unemployment", "youth_unemployment", "farm_workers", "graduates"];
 
 const workLenses = (newer) => (newer?.lenses || []).filter((l) => WORK.includes(l.id));
 
@@ -22,12 +22,12 @@ export const withNewerNation = (nation, newer) => (nation && newer?.nation ? { .
 export const workFields = (F, lensById) => WORK.map((id) => lensById?.get(id)).filter((l) => l?.states).map((l) => F(l.id, l.name, "pct",
   { unit: l.unit, higher_is: l.higher_is, source: l.source, lens: l.id, group: "Economy", description: l.description }));
 /** Rows of a state's card: [key, label, year]. */
-export const WORK_ROWS = [["at_work", "People at work, age 15+"], ["women_at_work", "Women at work, age 15+"], ["unemployment", "Unemployment"], ["youth_unemployment", "Unemployment, ages 15–29"], ["farm_workers", "Workers on farms"]]
+export const WORK_ROWS = [["at_work", "People at work, age 15+"], ["women_at_work", "Women at work, age 15+"], ["unemployment", "Unemployment"], ["youth_unemployment", "Unemployment, ages 15–29"], ["farm_workers", "Workers on farms"], ["graduates", "Graduates, age 15+"]]
   .map(([key, label]) => [key, label, NEWER_YEARS.plfs_2025]);
 
 /** The state card's section on work: a row of each figure beside India's. statRow, pct: the card's own. */
-export const WORK_TITLE = pick("Work in 2025", "2025 में काम");
-const ROW_LOOKS = { at_work: ["i-construction", null], women_at_work: ["i-construction", null], unemployment: ["unemployment", false], youth_unemployment: ["unemployment", false], farm_workers: ["y-food", null] };
+export const WORK_TITLE = pick("Work and degrees in 2025", "2025 में काम और डिग्री");
+const ROW_LOOKS = { at_work: ["i-construction", null], women_at_work: ["i-construction", null], unemployment: ["unemployment", false], youth_unemployment: ["unemployment", false], farm_workers: ["y-food", null], graduates: ["l-degrees", true] };
 export const workHtml = (s, india, statRow, pct) => WORK_ROWS.filter(([key]) => s[key] != null).map(([key, label]) => statRow(ROW_LOOKS[key][0], "", label, s[key], india?.[key], pct, ROW_LOOKS[key][1])).join("")
   + `<p class="muted">${pick("A sample survey, uncertain in small states: PLFS 2025, National Statistics Office.", "नमूना सर्वेक्षण, जो छोटे राज्यों में अनिश्चित है: PLFS 2025, राष्ट्रीय सांख्यिकी कार्यालय।")}</p>`;
 
@@ -39,8 +39,9 @@ export const NEWER_WORDS = {
   at_work: [["more people at work", "fewer people at work"], ["काम करने वाले ज़्यादा", "काम करने वाले कम"]],
   women_at_work: [["more women at work", "fewer women at work"], ["काम करने वाली महिलाएं ज़्यादा", "काम करने वाली महिलाएं कम"]],
   farm_workers: [["more workers on farms", "fewer workers on farms"], ["खेतों में काम करने वाले ज़्यादा", "खेतों में काम करने वाले कम"]],
+  graduates: [["more graduates", "fewer graduates"], ["स्नातक ज़्यादा", "स्नातक कम"]],
 };
 /** The short names of the buttons on a phone (ui/lenses.js). */
-export const NEWER_SHORT = { density_2025: ["2025", "2025"], unemployment: ["Jobless", "बेरोज़गार"], youth_unemployment: ["Youth", "युवा"], at_work: ["Work", "काम"], women_at_work: ["Women", "महिलाएं"], farm_workers: ["Farms", "खेती"] };
+export const NEWER_SHORT = { density_2025: ["2025", "2025"], unemployment: ["Jobless", "बेरोज़गार"], youth_unemployment: ["Youth", "युवा"], at_work: ["Work", "काम"], women_at_work: ["Women", "महिलाएं"], farm_workers: ["Farms", "खेती"], graduates: ["Degrees", "स्नातक"] };
 /** Why the people of 2025 are marked ≈. */
 export const modelled = () => pick("a modelled estimate, not a count", "मॉडल से निकाला अनुमान, गिनती नहीं");

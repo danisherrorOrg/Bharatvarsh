@@ -18,4 +18,6 @@ export const MORE_WORDS = {
   life_expectancy: [["longer lives", "shorter lives"], ["लंबी उम्र", "कम उम्र"]],
   irrigated: [["more irrigated farmland", "less irrigated farmland"], ["सिंचित खेत ज़्यादा", "सिंचित खेत कम"]],
   groundwater: [["more groundwater used up", "less groundwater used up"], ["भूजल की खपत ज़्यादा", "भूजल की खपत कम"]],
+  indian_visits: [["more visits by Indian tourists", "fewer visits by Indian tourists"], ["भारतीय पर्यटक ज़्यादा", "भारतीय पर्यटक कम"]],
+  foreign_visits: [["more visits by foreign tourists", "fewer visits by foreign tourists"], ["विदेशी पर्यटक ज़्यादा", "विदेशी पर्यटक कम"]],
 };

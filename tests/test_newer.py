@@ -55,7 +55,7 @@ class BuiltFile(unittest.TestCase):
         self.assertTrue(all(v is not None for r in self.doc["rows"] for v in r))
 
     def test_the_survey_s_printed_figures(self):
-        self.assertEqual([self.doc["nation"][k] for k in ("unemployment", "youth_unemployment", "at_work")], [0.031, 0.099, 0.574])
+        self.assertEqual([self.doc["nation"][k] for k in ("unemployment", "youth_unemployment", "at_work", "graduates")], [0.031, 0.099, 0.574, 0.141])
         for lens in self.doc["lenses"][1:]:
             self.assertEqual(sum(v is not None for v in lens["states"].values()), 36, lens["id"])
 
@@ -69,7 +69,7 @@ class InTheBrowser(unittest.TestCase):
 
     def test_lenses_and_columns(self):
         d = self.got
-        self.assertEqual(d["ids"], ["density_2025", "unemployment", "youth_unemployment", "at_work", "women_at_work", "farm_workers"])
+        self.assertEqual(d["ids"], ["density_2025", "unemployment", "youth_unemployment", "at_work", "women_at_work", "farm_workers", "graduates"])
         self.assertEqual(d["work"], [1, 1])  # the group is there once, and also when more_lenses.json is not
         self.assertTrue(d["without"] and d["columns"] and d["rows"])
         self.assertEqual(d["years"], ["2025", "2025"])

@@ -37,6 +37,8 @@ const LIST = {
   world_bank: ["India as a whole, among the countries that have a figure", "पूरा भारत, उन देशों के बीच जिनके आंकड़े हैं", YEARLY], more_seaports: ["Four seaports", "चार बंदरगाह", LIVING],
   night_lights: ["districts", "", { kind: "out", en: "The satellite takes new pictures every month; this map uses those of 2024.", hi: "उपग्रह हर महीने नई तस्वीरें लेता है; इस नक्शे में 2024 की हैं।" }],
   ghs_pop: ["districts", "", { ...CENSUS, en: "It is worked out from the census of 2011; the people counted for Census 2027 will replace it.", hi: "यह 2011 की जनगणना से निकाला गया है; जनगणना 2027 की गिनती इसकी जगह लेगी।" }],
+  census_ages: ["The 640 districts of 2011", "2011 के 640 ज़िले", CENSUS],
+  tourist_visits: ["All 36 states and territories", "सभी 36 राज्य और केंद्र शासित प्रदेश", { kind: "out", en: "The table has 2025 too, but its foreign visits of 2025 are only an estimate for every state.", hi: "तालिका में 2025 भी है, पर उसमें 2025 के विदेशी पर्यटक हर राज्य के लिए केवल अनुमान हैं।" }],
   plfs_2025: ["All 36 states and territories", "सभी 36 राज्य और केंद्र शासित प्रदेश", YEARLY],
   city_growth: ["Cities whose area stayed the same between the two censuses", "वे शहर जिनका इलाक़ा दोनों जनगणनाओं में एक ही रहा", CENSUS],
   climate_2050: ["All of India, in squares of about 28 km", "पूरा भारत, लगभग 28 किमी के चौकोर में", FIXED],

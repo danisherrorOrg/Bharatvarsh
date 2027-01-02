@@ -1668,7 +1668,7 @@ Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/17. Every figu
 
 ## Issue 25: More lenses
 
-Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/25. 19 lenses, 18 of them in a file of their own (`pipeline/build/more_lenses.py`, `web/data/more_lenses.json`,
+Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/25. 22 lenses, 20 of them in a file of their own (`pipeline/build/more_lenses.py`, `web/data/more_lenses.json`,
 `web/js/moreLenses.js`). How the tables were read and checked: `data/manual/README.md`, `state_lenses`.
 
 - [x] Women with 10 or more years of school, full vaccination and health insurance (NFHS-6, 2023–24), anaemia in women (NFHS-5: the new sheets print none).
@@ -1680,8 +1680,10 @@ Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/25. 19 lenses,
 - [x] Unemployment and the labour force survey's own rate of women at work (PLFS 2025): done with issue 17, in `web/data/newer.json`.
 - [x] Night lights (2024), by district: VIIRS pictures in the public domain, averaged by a project on GitHub. They follow how densely people live (rank correlation 0.81 over 556 districts).
 - [x] Landslides: the rank of 147 hill districts in ISRO's Landslide Atlas of India, in `landslides.json` (no commercial use). NASA's catalog is no longer on data.nasa.gov.
-- [ ] Graduates, and the population pyramid: Census tables C-08 and C-13/C-14, on censusindia.gov.in, which drops connections from the cloud.
-- [ ] Tourism: visits by state, Ministry of Tourism.
+- [x] Graduates, by state (PLFS 2025, table 8), in `newer.json`. Not by district: the Census's table C-08 is on censusindia.gov.in, which drops connections from the
+      cloud, and the one copy found elsewhere counts 7% too many literate people (Bihar 23%).
+- [x] Tourism: visits by Indian and by foreign tourists in 2024, by state (RBI Handbook 2025-26, from the Ministry of Tourism).
+- [x] Age pyramid of India, every state and every district (`#ages=IN`, `web/js/ext/explore/pyramid.js`, `ages.json`), Census 2011, table C-14.
 
 ---
 

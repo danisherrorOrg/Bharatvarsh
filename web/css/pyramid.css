@@ -1,0 +1,33 @@
+/* "Age pyramid" (ext/explore/pyramid.js). The panel is that of "My state's ranks" (mystate.css), narrower. */
+.ap-panel { --ms-w: min(520px, 46vw); }
+.ap-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+.ap-pick select { width: 100%; min-height: 34px; padding: 4px 8px; font: 14px var(--sans); color: var(--ink); background: #14202c; border: 1px solid rgba(201,164,92,.45); border-radius: 6px; }
+.ap-say { margin: 2px 0 8px; font-size: 14px; line-height: 1.45; }
+.ap-parts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 0 0 10px; }
+.ap-parts div { padding: 6px 8px; background: rgba(255,255,255,.04); border-radius: 6px; }
+.ap-parts b { display: block; font-size: 17px; color: var(--gold-bright); }
+.ap-chart { display: block; width: 100%; height: auto; }
+.ap-chart text { font: 11px var(--sans); fill: var(--ink-dim); }
+.ap-chart .ap-side { font-weight: 600; font-size: 12.5px; fill: var(--ink); }
+.ap-chart .men { fill: #4f93d2; }
+.ap-chart .women { fill: #e08a4f; }
+.ap-chart .grid { stroke: rgba(255,255,255,.1); }
+.ap-chart .india { fill: none; stroke: #fff3cf; stroke-width: 1.8; stroke-dasharray: 4 3; }
+.ap-chart .hit { fill: transparent; }
+.ap-chart g:hover .hit, .ap-chart g.on .hit { fill: rgba(255,255,255,.08); }
+.ap-read { min-height: 2.8em; margin: 4px 0 8px; line-height: 1.4; }
+.ap-key { display: inline-block; width: 22px; margin-right: 6px; vertical-align: middle; border-top: 2px dashed #fff3cf; }
+.ap-panel details table { margin-top: 6px; }
+.ap-panel details thead th:is(:first-child, :nth-child(2)) { width: auto; }
+.ap-panel a { color: var(--gold-bright); }
+@media (min-width: 701px) { body.ap-on :is(#lens-area, #legend) { right: calc(min(520px, 46vw) + 26px); } }
+@media (max-width: 700px) {
+  .ap-panel { height: 78dvh; }
+  .ap-pick select { min-height: 44px; font-size: 16px; }
+  .ap-parts { grid-template-columns: 1fr 1fr; }
+  .ap-panel details thead { position: static; width: auto; height: auto; clip-path: none; display: table-header-group; }
+  .ap-panel details table { display: table; }
+  .ap-panel details tbody { display: table-row-group; }
+  .ap-panel details tbody tr:not(.ms-g) { display: table-row; }
+  .ap-panel details tbody tr:not(.ms-g) > * { display: table-cell; padding: 6px 6px 6px 0; }
+}

@@ -415,8 +415,8 @@ Built by `pipeline/build/newer.py` (issue 17) from `ghs_pop` and `plfs_2025`. Sh
 `web/js/moreLenses.js` put it in. What differs:
 
 - `columns` are `density_2025` (people per km², the lens of that id) and `population_2025` (people, no lens). Both are modelled estimates.
-- The other lenses (`unemployment`, `youth_unemployment`, `at_work`, `women_at_work`, `farm_workers`) have `states`.
-- `nation` holds India's figure of each of these five, and `population_2025`. India's are the report's own, not averages of the states.
+- The other lenses (`unemployment`, `youth_unemployment`, `at_work`, `women_at_work`, `farm_workers`, `graduates`) have `states`.
+- `nation` holds India's figure of each of these six, and `population_2025`. India's are the report's own, not averages of the states.
 
 ## resources.json
 
@@ -991,6 +991,19 @@ Every cyclone of the Bay of Bengal and the Arabian Sea, 1990–2025, hour by hou
 * Between two points more than `gap_h` hours apart the storm had died down: nothing is drawn there.
 * `over` is as exact as a hex (16 km): islets without a hex of their own are missing, so an empty list does not say that India was spared.
 
+### ages.json (when "Age pyramid" is opened)
+
+Men and women of each age, Census of 2011 (`pipeline/build/ages.py` from the source `census_ages`). Shown by `web/js/ext/explore/pyramid.js`. Optional.
+
+```jsonc
+{"vintage": "…", "license": "…", "groups": ["0–4", …, "75–79", "80+"],   // 17 groups
+ "unknown": 4489802,                                // people of India whose age is not known: in none of the lists
+ "states": {"IN": [34 numbers], "AN": […], …},       // men of each group, then women. The states of today; "IN" is India
+ "districts": {"001": […], …}}                       // the 640 districts of 2011, by the codes in `census_2011` of counties.json
+```
+
+The districts add up to India, and so do the states. A district of today has the sum of its districts of 2011, and the page says so where it has changed since.
+
 ### climate_2050.json (when "Your city in 2050" is opened)
 
 What climate models say of each city and district (`pipeline/build/climate_2050.py`), from the source `climate_2050` (the extract in
@@ -1494,6 +1507,7 @@ hash), e.g. an advisor's "show roads and rail" button; false if no toggle has th
 * `era`: `mauryas`, an era of eras.json ("India through the ages").
 * `mine=1`: the page "My India" (`ext/myIndia`). The marks are never in the address or in a file, only in the browser (`localStorage`
   `bharatvarsh.been`: `{v: 1, been: [{k, n, s, x, y, w}]}`, see `ext/myIndia/model.js`).
+* `ages=IN`, a state's letters (`ages=KL`) or the code of a district: "Age pyramid" (`ext/explore/pyramid.js`).
 * `world=all`, or the key of a measure (`world=gdp`): "India in the world" (`ext/explore/indiaWorld.js`), the table or every country in order.
 * `hear=telugu`, `hear=telugu.TS` (with a state) or `hear=all`: "Hear the languages" (`ext/languages`), by the ids of voices.json.
 

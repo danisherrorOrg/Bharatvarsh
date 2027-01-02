@@ -26,6 +26,7 @@ const isHindi = (s) => /[\u0900-\u097f]/.test(s);
 
 // Words people type for a lens that its name does not have, in both languages: a crop inside a group, an everyday word.
 const LENS_WORDS = {
+  indian_visits: "tourism tourist travel holiday pilgrims visitors पर्यटन पर्यटक घूमना तीर्थ", foreign_visits: "tourism tourist travel foreigners visitors पर्यटन पर्यटक विदेशी", graduates: "education degree college university graduate शिक्षा पढ़ाई डिग्री कॉलेज स्नातक",
   unemployment: "unemployed jobless jobs बेरोजगारी बेरोज़गार", youth_unemployment: "unemployed jobless jobs young बेरोजगारी युवा", at_work: "jobs employment workers रोज़गार", women_at_work: "jobs employment महिला रोज़गार", farm_workers: "farmers agriculture jobs किसान खेती", density_2025: "people today आबादी जनसंख्या",
   crop_rice: "paddy dhan धान चावल", crop_wheat: "gehu गेहूं", crop_millets: "bajra jowar ragi बाजरा ज्वार रागी मोटा अनाज", crop_pulses: "dal gram chana tur arhar moong urad lentil दाल चना अरहर तूर मूंग उड़द मसूर",
   crop_oilseeds: "soybean soyabean soya groundnut mustard sesame sunflower सोयाबीन सोया मूंगफली सरसों तिल सूरजमुखी", crop_cotton: "kapas कपास रुई", crop_sugarcane: "ganna ईख गन्ना",
