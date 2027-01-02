@@ -1,11 +1,12 @@
 // "Your city in 2050": hot days, warm nights, the mean temperature and rain of every district in the past, now and around 2050, by two ways the
 // world's emissions may go, and for a city or district the city that has such a climate today. It stands where the legend of a lens does.
 // Address: #future=hot,rise,2050,33-500100000. The words and the sums are in futureModel.js.
+import { saveFile } from "../../app/share.js";
 import { esc } from "../../format.js";
 import { icon } from "../../ui/icon.js";
 import { LABEL_FONT } from "../../world.js";
 import { drawn, pick, placeName } from "../../i18n/index.js";
-import { figure, fit, formatView, futureLens, MEASURES, measureOf, parseView, placesOf, rangeText, START, TIMES, TIME_NAMES, twinOf, WAYS, WAY_NAMES } from "./futureModel.js";
+import { futureCsv, figure, fit, formatView, futureLens, MEASURES, measureOf, parseView, placesOf, rangeText, START, TIMES, TIME_NAMES, twinOf, WAYS, WAY_NAMES } from "./futureModel.js";
 
 const STEP_MS = 1600; // how long each time stays while it plays
 const FIRST = "07-500100000"; // Delhi, when nothing is open on the map
@@ -117,14 +118,16 @@ export function setup(app, { opened }) {
       <div class="fut-key"><span></span><i aria-hidden="true"></i><span></span></div><p class="fut-unit"></p>
       <div class="fut-pick"><select aria-label="${pick("Choose a city", "शहर चुनें")}"></select></div>
       <div class="fut-place" aria-live="polite"></div>
+      <p class="fut-not fut-heat">${pick("The heat of streets and buildings is not in these figures: in the middle of a big city it is hotter, above all at night.", "सड़कों और इमारतों की गर्मी इन आंकड़ों में नहीं है: बड़े शहर के बीच में, ख़ासकर रात को, इससे ज़्यादा गर्मी होती है।")}</p>
       <p class="fut-not">${pick("Not a forecast: it is what climate models expect. The real figure can fall outside their range.", "यह भविष्यवाणी नहीं है: यह जलवायु मॉडलों का अनुमान है। असली आंकड़ा उनके दायरे से बाहर भी हो सकता है।")}</p>
+      <p class="sc-row"><button type="button" class="btn" data-csv>${pick("Download CSV", "CSV डाउनलोड करें")}</button></p>
       <details><summary>${pick("How it is worked out", "यह कैसे निकाला गया")}</summary>
-        <p>${pick(`Each figure is a mean of twenty years: 1995–2014, 2020–2039 ("now") and 2040–2059 ("around 2050"). The large figure is the middle one of at least ${doc.models.rise} climate models. One model in ten is under the range below it, and one in ten over it.`,
-    `हर आंकड़ा बीस साल का औसत है: 1995–2014, 2020–2039 ("अभी") और 2040–2059 ("2050 के आसपास")। बड़ा आंकड़ा कम से कम ${doc.models.rise} जलवायु मॉडलों के बीच का है। दस में से एक मॉडल नीचे लिखे दायरे से कम और एक उससे ज़्यादा बताता है।`)}</p>
+        <p>${pick(`Each figure is a mean of twenty years: 1995–2014, 2020–2039 (now, modelled) and 2040–2059 ("around 2050"). The large figure is the middle one of at least ${doc.models.rise} climate models. One model in ten is under the range below it, and one in ten over it.`,
+    `हर आंकड़ा बीस साल का औसत है: 1995–2014, 2020–2039 (अभी, मॉडल से) और 2040–2059 ("2050 के आसपास")। बड़ा आंकड़ा कम से कम ${doc.models.rise} जलवायु मॉडलों के बीच का है। दस में से एक मॉडल नीचे लिखे दायरे से कम और एक उससे ज़्यादा बताता है।`)}</p>
         <p>${pick("The two ways are scenarios of the UN's climate panel. In one (SSP1-2.6) the world cuts its emissions fast, in the other (SSP3-7.0) they keep rising. Around 2050 they are still close to each other; later they part widely.",
     "दोनों राहें संयुक्त राष्ट्र के जलवायु पैनल के परिदृश्य हैं। एक में (एसएसपी 1-2.6) दुनिया उत्सर्जन तेज़ी से घटाती है, दूसरी में (एसएसपी 3-7.0) वह बढ़ता रहता है। 2050 के आसपास दोनों पास-पास हैं, उसके बाद बहुत अलग होती हैं।")}</p>
-        <p>${pick("A figure is for a square of about 28 km, and for a district the mean of its squares. By the coast a square takes in the sea, and in the hills higher or lower land, so a city there can have more hot days than it says. The heat of streets and buildings is not in it.",
-    "हर आंकड़ा लगभग 28 किमी के चौकोर का है, और ज़िले के लिए उसके चौकोरों का औसत। तट पर चौकोर में समुद्र और पहाड़ों में ऊंची-नीची ज़मीन भी आती है, इसलिए वहां के शहर में गर्म दिन इससे ज़्यादा हो सकते हैं। सड़कों और इमारतों की गर्मी इसमें नहीं है।")}</p>
+        <p>${pick("A figure is for a square of about 28 km, and for a district the mean of its squares. By the coast a square takes in the sea, and in the hills higher or lower land, so a city there can have more hot days than it says.",
+    "हर आंकड़ा लगभग 28 किमी के चौकोर का है, और ज़िले के लिए उसके चौकोरों का औसत। तट पर चौकोर में समुद्र और पहाड़ों में ऊंची-नीची ज़मीन भी आती है, इसलिए वहां के शहर में गर्म दिन इससे ज़्यादा हो सकते हैं।")}</p>
         <p>${pick(`The twin is the city, at least ${doc.apart_km} km away, whose climate now is nearest to the place's around 2050: by the day and night temperatures and the rain of the four seasons, hot days and warm nights. How much each counts is our own choice. Rain is the least certain: for many places some models expect more of it and others less.`,
     `जुड़वां वह शहर है, कम से कम ${doc.apart_km} किमी दूर, जिसकी आज की जलवायु उस जगह की 2050 की जलवायु के सबसे पास है: चारों ऋतुओं के दिन-रात के तापमान और बारिश, गर्म दिनों और गर्म रातों से। किसका कितना वज़न हो, यह हमने चुना है। बारिश सबसे अनिश्चित है: कई जगहों के लिए कुछ मॉडल ज़्यादा और कुछ कम बताते हैं।`)}</p>
         <p data-en>${pick("Data:", "आंकड़े:")} <a href="https://datacatalog.worldbank.org/search/dataset/0042297" target="_blank" rel="noopener">World Bank, Climate Change Knowledge Portal</a> (CC BY 4.0), <a href="https://doi.org/10.1038/s41597-022-01393-4" target="_blank" rel="noopener">NASA NEX-GDDP-CMIP6</a></p></details>`;
@@ -134,6 +137,7 @@ export function setup(app, { opened }) {
       if (!b) return;
       if ("close" in b.dataset) { close(); document.getElementById("map")?.focus({ preventScroll: true }); }
       else if ("play" in b.dataset) play();
+      else if ("csv" in b.dataset) { const p = places.get(view.place); saveFile(new Blob([futureCsv(p)], { type: "text/csv;charset=utf-8" }), `bharatvarsh-2050-${view.place}.csv`); }
       else {
         stop();
         change(b.dataset.way ? { way: b.dataset.way, time: "2050" } : b.dataset.time ? { time: b.dataset.time } : { measure: b.dataset.measure });

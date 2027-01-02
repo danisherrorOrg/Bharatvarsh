@@ -160,7 +160,7 @@ DISTRICT_LENSES: dict[str, tuple[str, dict]] = {
         "group": "homes", "name": "Improved sanitation", "icon": "l-sanitation", "emoji": "🚽", "unit": "of people",
         **_PCT, "higher_is": "good", "source": "nfhs5_districts", "note": NFHS_NOTE,
         "ramp": ["#0b2a2e", "#165a5c", "#2f8f83", "#7cc29a", "#d4ecb0", "#ffffe0"],
-        "description": "People in households using an improved sanitation facility, own or shared (NFHS-5 district "
+        "description": "People in households using an improved sanitation facility that no other household shares (NFHS-5 district "
         "fact sheets, 2019–21). Compare 'Latrine at home', the 2011 census measure." + SPREAD}),
     "electricity": ("electricity", {
         "group": "homes", "name": "Electricity", "icon": "l-electricity", "emoji": "💡", "unit": "of households",

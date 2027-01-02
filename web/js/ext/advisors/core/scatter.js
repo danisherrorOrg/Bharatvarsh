@@ -361,6 +361,7 @@ export function createScatter(host, opts) {
   layout();
 
   return {
+    get canvas() { return cv; },
     el: root,
     update(next) { o = { ...o, ...next }; layout(); },
     setHot(key) {

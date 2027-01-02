@@ -84,6 +84,19 @@ export function neighbour(grid, owner, k, sameState = () => true) {
   return best ? best[0] : -1;
 }
 
+/** All districts (indexes) that share a border with district k, the longest border first. */
+export function neighbours(grid, owner, k) {
+  const touch = new Map();
+  for (let i = 0; i < owner.length; i++) {
+    if (owner[i] !== k) continue;
+    for (let e = 0; e < 6; e++) { const j = grid.neighbour(i, e), o = j >= 0 ? owner[j] : -1; if (o >= 0 && o !== k) touch.set(o, (touch.get(o) || 0) + 1); }
+  }
+  return [...touch].sort((a, b) => b[1] - a[1]).map(([o]) => o);
+}
+
+/** Is most of the table dashes: more than half of its rows lack a figure of one of the places. rows: [{values}]. */
+export const mostlyEmpty = (rows) => rows.length > 0 && rows.filter((r) => r.values.some((v) => v == null)).length > rows.length / 2;
+
 /** What the panel starts with: the open place (or null), beside those looked at last (newest first), of the same kind. refs → at most two. */
 export function startFrom(open, recent) {
   const first = open || recent[0];

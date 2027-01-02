@@ -37,6 +37,7 @@ import { installExtensions } from "./ext/index.js";
 import { initShare } from "./app/share.js";
 import { withFloodColumn, withFloodLens } from "./floods.js";
 import { withNearestColumns, withNearestLenses } from "./nearest.js";
+import { withClimateColumns } from "./climateColumns.js";
 import { withMoreColumns, withMoreLenses } from "./moreLenses.js";
 import { withNewerNation, withNewerStates } from "./newer.js";
 import { withSurvey6Columns, withSurvey6Lenses, withSurvey6Nation, withSurvey6States } from "./survey6.js";
@@ -736,7 +737,7 @@ async function main() {
     onAges: () => extensionsIn.then(() => app.explore?.ages.open()),
     since1901: (el, place) => extensionsIn.then(() => app.explore?.people.card(el, place)), // ext/moving/people.js
     onBrief: () => showBrief(),
-    onPoster: () => extensionsIn.then(() => app.explore?.picture.open("poster")),
+    onNeighbour: () => app.explore?.compare.withNeighbour(w.raw.counties[state.selectedDistrict].code), onPoster: () => extensionsIn.then(() => app.explore?.picture.open("poster")),
     onCite: () => citeView(),
     near: nearPlaces,
     honours: (kind, what) => app.honours?.(kind, what) || "",
@@ -832,7 +833,7 @@ async function main() {
       const at = Number.isInteger(d.cell) ? d.cell : districtCells(kd, d)[0]; // a hex near its middle
       app.panels.district(d, { ...ctx, smallDistricts: ctx.smallDistricts.filter((s) => mine.has(districtRow(s.k)?.cell)), stateIdx: idx, k: kd, standout: standoutSections(app, kd), lens, lensValue: lensOfDistrict(kd, d),
         lens2: state.lens2, lensValue2: state.lens2 ? lensOfDistrict(kd, d, state.lens2) : null,
-        rainYear: lensInDistrict(lensById.get("rainfall"), d, districtCells(kd, d), null)?.value ?? null,
+        rainYear: d?.rainfall_recent ?? null,
         rivers: () => loadData("waters").then((f) => riverEntries(riversIn(f, w.grid, districtCells(kd, d)))),
         rain: at == null ? null : async (el) => {
           await extensionsIn; // a link may open the card before the live weather is there
@@ -1745,7 +1746,7 @@ async function main() {
         loadFailed(name, () => resolve(get()));
       }));
       dataLoads.set(name, get().then((d) => {
-        if (name === "counties") d = withNearestColumns(withMoreColumns(withMoreColumns(withSurvey6Columns(withFloodColumn(withFloodColumn(d, landslides), floods), survey6), more), newer), nearest);
+        if (name === "counties") d = withClimateColumns(withNearestColumns(withMoreColumns(withMoreColumns(withSurvey6Columns(withFloodColumn(withFloodColumn(d, landslides), floods), survey6), more), newer), nearest), lensById, w.raw);
         app.data[name] = d ?? null;
         if (name === "infrastructure") w.highways = highwaysByCell(d?.roads); // for the tile tooltip
         events.emit("data", { name, data: app.data[name] });

@@ -1,5 +1,6 @@
 // "Your city in 2050": what the page says of a place, the map's colours and the address. No DOM, so tests/test_climate_2050.py runs it in Node.
 // The figures are climate_2050.json (pipeline/build/climate_2050.py). Each is [the low end of the models, their median, the high end].
+import { csvOf } from "../advisors/core/provenance.js";
 import { pick, placeName } from "../../i18n/index.js";
 
 const days = (v) => String(v), deg = (v) => pick(`${v.toFixed(1)} °C`, `${v.toFixed(1)} °से`), change = (v) => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v) + "%";
@@ -16,7 +17,7 @@ export const MEASURES = [
 ];
 export const TIMES = ["past", "now", "2050"];
 export const WAYS = ["fall", "rise"];
-export const TIME_NAMES = { past: pick("1995–2014", "1995–2014"), now: pick("Now", "अभी"), 2050: pick("Around 2050", "2050 के आसपास") };
+export const TIME_NAMES = { past: pick("1995–2014", "1995–2014"), now: pick("2020–2039, modelled", "2020–2039, मॉडल से"), 2050: pick("Around 2050", "2050 के आसपास") };
 export const WAY_NAMES = { fall: pick("Emissions fall fast", "उत्सर्जन तेज़ी से घटे"), rise: pick("Emissions keep rising", "उत्सर्जन बढ़ता रहे") };
 export const START = { measure: "hot", way: "rise", time: "2050", place: null };
 export const measureOf = (id) => MEASURES.find((m) => m.id === id);
@@ -39,6 +40,17 @@ export function figure(place, { measure, way, time }) {
   const k = time === "2050" ? 2 + WAYS.indexOf(way) : TIMES.indexOf(time);
   return rows?.[k - first] ?? null;
 }
+/** One place's every figure as CSV: each measure, time and way with the low end, the middle and the high end of the models. */
+export function futureCsv(place) {
+  const YEARS = { past: "1995–2014", now: "2020–2039", 2050: "2040–2059" }, PATH = { fall: "SSP1-2.6 (emissions fall fast)", rise: "SSP3-7.0 (emissions keep rising)" }, rows = [];
+  const UNIT = { hot: "days a year of 35 °C and more", warm: "nights a year at 26 °C and more", temp: "°C, mean of the year", rain: "per cent more or less rain in a year than in 1995–2014" };
+  for (const m of MEASURES) for (const time of TIMES) for (const way of time === "2050" ? WAYS : ["rise"]) {
+    const r = figure(place.figures, { measure: m.id, way, time });
+    if (r) rows.push([place.full, UNIT[m.id], YEARS[time], time === "2050" ? PATH[way] : "", r[0], r[1], r[2]]);
+  }
+  return csvOf(["Place", "Measure", "Years", "Scenario", "Low end of the models (1 in 10 is lower)", "Middle model", "High end of the models (1 in 10 is higher)"], rows,
+    [["Source", "World Bank, Climate Change Knowledge Portal (CC BY 4.0), from NASA NEX-GDDP-CMIP6"], ["Note", "Modelled, not measured, also for 1995–2014 and 2020–2039. The heat of streets and buildings is not in it."]]);
+}
 export const rangeText = (m, r) => (r[0] === r[2] ? pick("all models agree", "सब मॉडल एक जैसे") : pick(`${(m.low || m.say)(r[0])} to ${m.say(r[2])}`, `${(m.low || m.say)(r[0])} से ${m.say(r[2])}`));
 
 /** The view as a lens, one colour for each district. `pair` names the source, and keeps it out of `lens=`. */
@@ -46,7 +58,7 @@ export function futureLens(view, doc, county) {
   const m = measureOf(view.measure), of = doc.districts.map((p) => { const r = figure(p, view); return r ? r[1] * m.per : null; });
   return {
     id: `future-${[view.measure, view.way, view.time].join("_")}`, name: `${m.long}, ${TIME_NAMES[view.time]}${view.time === "2050" ? ` (${WAY_NAMES[view.way]})` : ""}`, icon: "l-temperature", emoji: "🌡️",
-    format: m.format, scale: "linear", domain: m.domain, higher_is: "neutral", unit: m.unit, description: "", ramp: m.ramp, source: "climate_2050",
+    flat: true, format: m.format, scale: "linear", domain: m.domain, higher_is: "neutral", unit: m.unit, description: "", ramp: m.ramp, source: "climate_2050",
     pair: [{ id: "future", name: m.long, unit: m.unit, source: "climate_2050" }], ofDistrict: of, values: county.map((d) => (d >= 0 ? of[d] : null)),
   };
 }

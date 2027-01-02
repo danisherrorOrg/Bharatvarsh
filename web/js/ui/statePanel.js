@@ -9,7 +9,7 @@ import { pageRow } from "../app/placePage.js";
 import { formatLensValue } from "./lenses.js";
 import { WORK_TITLE, workHtml } from "../newer.js";
 import { NEAREST_TITLE, nearestHtml } from "../nearest.js";
-import { borderNote, districtFacts, projectionNote } from "./facts.js";
+import { borderNote, districtFacts, projectionNote, toiletNote } from "./facts.js";
 import { AS_ON, FUELS, installedIn } from "../ext/advisors/core/installed.js";
 import { mw } from "../ext/advisors/core/fmt.js";
 import { fillPlaces, hasMines, landAndPeople, minedIn, minerals, toVisit } from "./placesHere.js";
@@ -47,7 +47,7 @@ export function openDistrictPanel(d, ctx) {
   const isCaste = (k) => k === "sc" || k === "st";
   const own = ctx.beside?.state;
   const land = [rows("Work and farming", (k) => k === "top_crops"),
-    ctx.rainYear != null && `<div class="stat-row" title="CRU CL 2.0, 1961–1990: the mean of the district's hexes"><span class="sl">Rain in a year <small class="yr">1961–90</small></span><span><b>≈ ${int(Math.round(ctx.rainYear / 10) * 10)} ${pick("mm", "मिमी")}</b></span></div>`,
+    ctx.rainYear != null && `<div class="stat-row" title="CRU TS 4.10: the mean of the district's hexes"><span class="sl">Rain in a year <small class="yr">1991–2020</small></span><span><b>≈ ${int(Math.round(ctx.rainYear / 10) * 10)} ${pick("mm", "मिमी")}</b></span></div>`,
     ctx.rivers && `<div data-rivers></div>`].filter(Boolean).join("");
   const section = (title, html) => html && { title, html }, folded = (s) => s && { ...s, fold: true };
   const fact = (key, label) => { const r = Object.values(facts).flat().find((x) => x.key === key); return r && { label: `${label}${r.year ? `, ${r.year}` : ""}`, value: `${r.approx ? "≈ " : ""}${r.value}`, beside: r.india != null ? pick(`India ${r.india}`, `भारत ${r.india}`) : "" }; };
@@ -77,12 +77,12 @@ export function openDistrictPanel(d, ctx) {
       folded(section("People", rows("People", (k) => !isCaste(k)) + (ctx.onAges ? `<div class="city-list">${moreButton("ages", AGES)}</div>` : ""))),
       folded(SINCE),
       folded({ title: "Work", html: `<div class="yield-grid four">${yields}</div>${rows("Work and farming", (k) => k !== "top_crops")}<p class="muted">${how}</p>` }),
-      folded(section("Homes and health", rows("Homes and health", () => true) + oldNote(facts["Homes and health"] || []))),
+      folded(section("Homes and health", rows("Homes and health", () => true) + toiletNote(facts["Homes and health"] || []) + oldNote(facts["Homes and health"] || []))),
       folded(section("Scheduled Castes and Tribes", rows("People", isCaste))),
       stateMoney && folded({ title: "State income", html: `${stateMoney}<p class="muted">These are the state's own figures. None is published for a district.</p>` }),
-      { title: "More", html: `<div class="city-list">${moreButton("state", `All of ${state.name}`)}${moreButton("rank", `Rank the districts of ${state.name}`)}${moreButton("brief", "One-page brief to print")}${moreButton("poster", pick("Poster to send", "भेजने लायक पोस्टर"))}${moreButton("cite", "Cite these figures")}${pageRow("district", state.name, d.name)}</div>` },
+      { title: "More", html: `<div class="city-list">${moreButton("state", `All of ${state.name}`)}${moreButton("rank", `Rank the districts of ${state.name}`)}${ctx.onNeighbour ? moreButton("neighbour", pick("Compare with a neighbour", "पड़ोसी ज़िले से तुलना")) : ""}${moreButton("brief", "One-page brief to print")}${moreButton("poster", pick("Poster to send", "भेजने लायक पोस्टर"))}${moreButton("cite", "Cite these figures")}${pageRow("district", state.name, d.name)}</div>` },
     ] : [{ title: "Data", html: `<p class="muted">No census data: the Census of India could not count here.</p>` }, small && { title: "Small districts", html: small }],
-    foot: `Sources: Census of India 2011 (houses: 2010), NFHS-5 and NFHS-6, NITI Aayog MPI 2023, DES crop statistics, CRU CL 2.0 (rain). Districts as they were in 2021: states have made new ones since.`,
+    foot: `Sources: Census of India 2011 (houses: 2010), NFHS-5 and NFHS-6, NITI Aayog MPI 2023, DES crop statistics, CRU TS 4.10 (rain). Districts as they were in 2021: states have made new ones since.`,
     onClose: ctx.onClose,
     onPedia: ctx.onPedia,
     wire(panel) {
@@ -90,7 +90,7 @@ export function openDistrictPanel(d, ctx) {
       ctx.standout?.wire(panel);
       wireSince(panel, ctx, d.code);
       panel.querySelector("[data-state]").onclick = () => ctx.onState(ctx.stateIdx);
-      const run = { ages: ctx.onAges, state: () => ctx.onState(ctx.stateIdx), rank: ctx.onRank, brief: ctx.onBrief, poster: ctx.onPoster, cite: ctx.onCite };
+      const run = { ages: ctx.onAges, state: () => ctx.onState(ctx.stateIdx), rank: ctx.onRank, brief: ctx.onBrief, poster: ctx.onPoster, neighbour: ctx.onNeighbour, cite: ctx.onCite };
       panel.querySelectorAll("[data-more]").forEach((b) => { b.onclick = () => run[b.dataset.more]?.(); });
       const rain = panel.querySelector("[data-rain]");
       whenSeen(rain, () => ctx.rain(rain));

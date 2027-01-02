@@ -11,7 +11,7 @@ import { peersOf } from "../../ui/facts.js";
 import { refocus } from "../../ui/infoPanel.js";
 import { yearOf } from "../advisors/core/provenance.js";
 import { OLD_HOMES, oldText } from "../../app/oldFigures.js";
-import { closeButton } from "./touch.js";
+import { closeButton, isTouch } from "./touch.js";
 
 export function setup(app, { opened }) {
   const { raw } = app.w, abbrIndex = new Map(raw.states.map((s, i) => [s.abbr, i])), stateName = (a) => raw.states[abbrIndex.get(a)]?.name || "";
@@ -109,7 +109,7 @@ export function setup(app, { opened }) {
   }
   function rowsHtml(lens, rows, places, within) {
     const cat = isCategory(lens), words = say(lens), list = visible(lens, rows), st = onStates(lens), key = rankKey(lens);
-    const area = (r) => (isCrop(lens) ? `<td class="v">${count3(r.amount)}${st && r.share != null ? ` <small>${pick(`${pct(r.share, 0)} of India's`, `भारत का ${pct(r.share, 0)}`)}</small>` : ""}</td>` : "");
+    const area = (r) => (isCrop(lens) ? `<td class="v">${count3(r.amount)}${st && r.share != null ? ` <small>${r.share > 0 && r.share < 0.005 ? pick("under 1% of India's", "भारत का 1% से कम") : pick(`${pct(r.share, 0)} of India's`, `भारत का ${pct(r.share, 0)}`)}</small>` : ""}</td>` : "");
     return [list, list.map((r) => `<tr><td class="n">${cat || r[key] == null ? "" : within ? `${within.get(r[key])}<small title="${pick("Rank in India", "भारत में स्थान")}">${places.get(r[key])}</small>` : places.get(r[key])}</td><th scope="row"><button type="button" data-k="${r.k}">${esc(placeName(r.name))}</button></th>${st ? "" : `<td>${esc(placeName(stateName(r.state)))}</td>`}${st ? area(r) : ""}<td class="v"${
       r.approx ? ` title="≈ ${esc(drawn(r.approx))}"` : ""}>${r.value == null ? `<small>${pick("no data", "आंकड़ा नहीं")}</small>` : `${r.approx ? "≈ " : ""}${esc(words(r.value))}`}</td>${st ? "" : area(r)}</tr>`).join("")];
   }
@@ -127,7 +127,7 @@ export function setup(app, { opened }) {
       <button type="button" class="btn" data-csv>${pick("Download CSV", "CSV डाउनलोड करें")}</button></div><p class="sr-only" role="status"></p>
       <div class="lt-body" tabindex="0" role="region" aria-label="${pick("The table", "तालिका")}"><table data-en lang="${lang()}"><thead><tr><th scope="col" class="n">${isCategory(lens) ? "" : only && !st ? `#<small>${pick("India", "भारत")}</small>` : "#"}</th>${heads(lens).map(([k, h]) =>
         `<th scope="col" class="${k === "value" || k === "amount" ? "v" : ""}" aria-sort="${sort.key === k ? (sort.down ? "descending" : "ascending") : "none"}"><button type="button" data-sort="${k}">${esc(h)} <span aria-hidden="true">${sort.key === k ? (sort.down ? "▼" : "▲") : ""}</span></button></th>`).join("")}</tr></thead><tbody></tbody></table>
-      <p class="muted">${isCategory(lens) ? "" : lens.id === "landslides" ? pick("1 is the most exposed district. ", "1 सबसे ज़्यादा ख़तरे वाला ज़िला है। ") : pick("1 is the highest figure, not always the best. ", "1 सबसे ऊंचा आंकड़ा है, हमेशा सबसे अच्छा नहीं। ")}${pick("≈ marks an estimate; point at it to read why.", "≈ अनुमान है; कारण पढ़ने के लिए उस पर माउस ले जाएं।")} ${src ? `${pick("Source", "स्रोत")}: <a href="${esc(src.homepage)}" target="_blank" rel="noopener">${esc(src.title)}</a>` : ""}</p></div>`;
+      <p class="muted">${isCategory(lens) ? "" : lens.id === "landslides" ? pick("1 is the most exposed district. ", "1 सबसे ज़्यादा ख़तरे वाला ज़िला है। ") : pick("1 is the highest figure, not always the best. ", "1 सबसे ऊंचा आंकड़ा है, हमेशा सबसे अच्छा नहीं। ")}${isTouch() ? pick("≈ marks an estimate; the CSV says why.", "≈ अनुमान है; कारण CSV में लिखा है।") : pick("≈ marks an estimate; point at it to read why.", "≈ अनुमान है; कारण पढ़ने के लिए उस पर माउस ले जाएं।")} ${src ? `${pick("Source", "स्रोत")}: <a href="${esc(src.homepage)}" target="_blank" rel="noopener">${esc(src.title)}</a>` : ""}</p></div>`;
     fill();
   }
   /** What the order says and does not say, and the first five states as a sentence to copy. */

@@ -23,7 +23,14 @@ export function relation(pairs) {
   return { r: aa && bb ? ab / Math.sqrt(aa * bb) : null, n };
 }
 
-const WORDS = [[0.1, "no link to speak of", "कोई ख़ास रिश्ता नहीं"], [0.3, "a weak link", "कमज़ोर रिश्ता"], [0.5, "a moderate link", "मध्यम रिश्ता"], [0.7, "a strong link", "मज़बूत रिश्ता"], [Infinity, "a very strong link", "बहुत मज़बूत रिश्ता"]];
+// The scale: weak below 0.4, moderate from 0.4, strong from 0.6, very strong from 0.8; below 0.1 there is no link to speak of. The note says it, too.
+const WORDS = [[0.1, "no link to speak of", "कोई ख़ास रिश्ता नहीं"], [0.4, "a weak link", "कमज़ोर रिश्ता"], [0.6, "a moderate link", "मध्यम रिश्ता"], [0.8, "a strong link", "मज़बूत रिश्ता"], [Infinity, "a very strong link", "बहुत मज़बूत रिश्ता"]];
+/** "A weak link (rank correlation 0.32)", or "" where there are too few places: the same words wherever two measures meet. */
+export function relationLine({ r }) {
+  if (r == null) return "";
+  const size = Math.abs(r), [, en, hi] = WORDS.find(([to]) => size < to), n = `${r < 0 ? "−" : ""}${size.toFixed(2)}`;
+  return pick(`${en[0].toUpperCase()}${en.slice(1)} (rank correlation ${n})`, `${hi} (रैंक सहसंबंध ${n})`);
+}
 /** What the chart shows, in sentences: {head, text, note}. x, y: the names of the columns; what: "districts"; same: both axes are one column. */
 export function relationText({ r, n }, x, y, what, same = false) {
   if (same) return { head: pick("Both axes show the same column.", "दोनों अक्षों पर एक ही कॉलम है।"), text: pick("Choose two different ones to see how they go together.", "दो अलग कॉलम चुनें और देखें कि उनका रिश्ता कैसा है।"), note: "" };
@@ -32,9 +39,9 @@ export function relationText({ r, n }, x, y, what, same = false) {
   return {
     head: pick(`${en[0].toUpperCase()}${en.slice(1)}.`, `${hi}।`),
     text: none ? pick(`Knowing “${x}” tells you almost nothing about “${y}” in these ${n} ${what}.`, `इन ${n} जगहों में “${x}” से “${y}” का लगभग कुछ पता नहीं चलता।`)
-      : pick(`Of these ${n} ${what}, those with a higher “${x}” tend to have a ${r > 0 ? "higher" : "lower"} “${y}”${size < 0.3 ? ", but with very many exceptions" : size < 0.5 ? ", with many exceptions" : size < 0.7 ? ", with some exceptions" : ""}.`,
-        `इन ${n} जगहों में जहां “${x}” ज़्यादा है, वहां “${y}” अक्सर ${r > 0 ? "ज़्यादा" : "कम"} है${size < 0.3 ? ", पर अपवाद बहुत ज़्यादा हैं" : size < 0.5 ? ", पर अपवाद कई हैं" : size < 0.7 ? ", कुछ अपवादों के साथ" : ""}।`),
-    note: pick(`This does not prove a cause: something else may drive both. Rank correlation ${r < 0 ? "−" : ""}${size.toFixed(2)}, on a scale from −1 to 1.`,
-      `इससे कारण साबित नहीं होता: दोनों के पीछे कोई तीसरी बात हो सकती है। रैंक सहसंबंध ${r < 0 ? "−" : ""}${size.toFixed(2)}, −1 से 1 के पैमाने पर।`),
+      : pick(`Of these ${n} ${what}, those with a higher “${x}” tend to have a ${r > 0 ? "higher" : "lower"} “${y}”${size < 0.4 ? ", but with very many exceptions" : size < 0.6 ? ", with many exceptions" : size < 0.8 ? ", with some exceptions" : ""}.`,
+        `इन ${n} जगहों में जहां “${x}” ज़्यादा है, वहां “${y}” अक्सर ${r > 0 ? "ज़्यादा" : "कम"} है${size < 0.4 ? ", पर अपवाद बहुत ज़्यादा हैं" : size < 0.6 ? ", पर अपवाद कई हैं" : size < 0.8 ? ", कुछ अपवादों के साथ" : ""}।`),
+    note: pick(`This does not prove a cause: something else may drive both. Rank correlation ${r < 0 ? "−" : ""}${size.toFixed(2)}, on a scale from −1 to 1 (weak below 0.4, strong from 0.6).`,
+      `इससे कारण साबित नहीं होता: दोनों के पीछे कोई तीसरी बात हो सकती है। रैंक सहसंबंध ${r < 0 ? "−" : ""}${size.toFixed(2)}, −1 से 1 के पैमाने पर (0.4 से कम कमज़ोर, 0.6 से ऊपर मज़बूत)।`),
   };
 }
