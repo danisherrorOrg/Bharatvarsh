@@ -19,7 +19,7 @@ export const DISTRICT_LENS = {
 
 const YEAR = {
   census2011_pca: "2011", census2011_b04: "2011", census2011_c01: "2011", census2011_c16: "2011", census2011_cities: "2011",
-  census2011_hl: "2010", census2011_a02: "2001–11", nfhs5_districts: "2019–21", nfhs6_districts: "2023–24", niti_mpi: "2019–21", worldcover: "2021",
+  census2011_hl: "2010", census2011_a02: "2001–11", city_growth: "2001–11", nfhs5_districts: "2019–21", nfhs6_districts: "2023–24", niti_mpi: "2019–21", worldcover: "2021",
   india_boundaries: "2021", wri_gppd: "2019", flood_severity: "1967–2023", cea_installed: "2026", ...MORE_YEARS, ...NEWER_YEARS,
   wikidata_all_stations: "2027", flight_airports: "2026", osm_transport: "2026", osm_hospitals: "2026",
 };

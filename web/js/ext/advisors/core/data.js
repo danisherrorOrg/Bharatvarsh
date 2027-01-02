@@ -13,6 +13,7 @@ import { WORK, workFields } from "../../../newer.js";
 import { CEA, FUELS, installedIn } from "./installed.js";
 import { aliasOf } from "../../../app/aliases.js";
 import { yieldCounts } from "../../../format.js";
+import { grownOf } from "../../growth/model.js";
 
 // District shares rolled up to states: Σ share × weight ÷ Σ weight. Census shares are weighted by the very count they
 // are a share of (2011 households or people), so the state's figure is exact. The surveys' shares (NFHS-5, MPI) are
@@ -340,11 +341,20 @@ export async function extendData(data, names) {
     try {
       if (n === "districts") extendDistricts(data, files[n]);
       if (n === "citizens") extendCitizens(data, files[n]);
+      if (n === "city_growth") extendGrowth(data, files[n]);
     } catch (err) {
       console.error(`advisors: could not add the ${n} columns`, err);
     }
   }
   return files;
+}
+
+// How each city grew between two censuses: under the districts' key, so that Compare puts both in one row.
+function extendGrowth(data, file) {
+  const { cities } = data.levels;
+  cities.addFields([F4("decadal_growth", "Growth 2001–11", "signed", { unit: "change in people", source: "city_growth", group: "People",
+    description: "People counted in the city in 2011 against 2001. Each census counted the city within its borders of that year, so a big change can also be new borders. Blank where the two counts are of different areas." })]);
+  for (const r of cities.rows) r.v.decadal_growth = grownOf(file, r.ref);
 }
 
 function extendDistricts(data, d) {
