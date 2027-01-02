@@ -1,6 +1,6 @@
 // "Things that move": a small menu of what plays over time on this map. The trains are here (trains.js); the others are parts of Explore of their own.
 //   #moving=1   the menu        #trains=08:30, #trains=12301   the trains, see trains.js
-// A new one (the people of India since 1901, once its figures are there) is a line in THINGS.
+// A new one is a line in THINGS. people.js, the people since 1901, is a part of Explore too: other places open it.
 import { esc } from "../../format.js";
 import { icon } from "../../ui/icon.js";
 import { refocus } from "../../ui/infoPanel.js";
@@ -10,6 +10,7 @@ import * as trainsPart from "./trains.js";
 
 const THINGS = [
   { id: "trains", icon: "t-metro", name: pick("Trains through a day", "दिन भर की ट्रेनें"), text: pick("Some 4,900 trains by the clock, and the way of each one.", "घड़ी के साथ चलती क़रीब 4,900 ट्रेनें, और हर एक का रास्ता।") },
+  { id: "people", icon: "l-people", name: pick("People since 1901", "1901 से अब तक लोग"), text: pick("How full each district was in the twelve censuses to 2011.", "2011 तक की बारह जनगणनाओं में हर ज़िला कितना भरा था।") },
   { id: "cyclones", icon: "cyclone", name: pick("Cyclones year by year", "साल-दर-साल चक्रवात"), text: pick("The storms of both seas since 1990.", "1990 से दोनों सागरों के तूफ़ान।") },
   { id: "sail", icon: "boat", name: pick("Sail down a river", "नाव से नदी की यात्रा"), text: pick("A boat from city to city, to the sea.", "शहर-दर-शहर समुद्र तक जाती नाव।") },
   { id: "rain", icon: "l-rain", name: pick("Follow a raindrop", "बारिश की बूंद के साथ"), text: pick("From wherever you press to the sea.", "जहां दबाएं, वहां से समुद्र तक।") },
