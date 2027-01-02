@@ -7,6 +7,7 @@
 import { esc, int } from "../../format.js";
 import { copyText } from "../../app/share.js";
 import { dayInIndia, studyLog } from "../../app/studyLog.js";
+import { MYSTERY_STORE as STORE, mysteryToday } from "../../app/mysteryDay.js";
 import { addNames, lang, pick, placeName } from "../../i18n/index.js";
 import { refocus } from "../../ui/infoPanel.js";
 import { textScale } from "../../ui/bigText.js";
@@ -15,7 +16,6 @@ import { way } from "./quizModel.js";
 import { keepMap } from "./showStep.js";
 import { closeButton, frameBox, frameIndia, isTouch } from "./touch.js";
 
-const STORE = "bharatvarsh.mystery";
 const FILES = ["wonders", "heritage", "nature", "mountains", "towns"]; // what the clue "What is there" is made of
 
 export function setup(app, { opened }) {
@@ -46,9 +46,7 @@ export function setup(app, { opened }) {
 
   /** The row in the quiz's menu, with how today went. */
   function row() {
-    let d = null;
-    try { d = JSON.parse(memory ?? localStorage.getItem(STORE) ?? "null"); } catch { /* blocked or broken: as if not played */ }
-    const n = d?.day === dayInIndia() && Array.isArray(d.codes) ? d.codes.length : 0, badge = d?.day !== dayInIndia() || (!n && !d.over) ? "" : d.over ? `${pick("Today", "आज")} ${d.won ? n : "X"}/${TRIES}` : pick(`${n} of ${TRIES} guesses`, `${TRIES} में ${n} कोशिशें`);
+    const badge = mysteryToday(memory).text;
     return `<button type="button" class="wl-step" data-mystery><span><b>${pick("Mystery district of the day", "आज का रहस्यमय ज़िला")}</b><small>${pick("One hidden district, six guesses, a clue after each miss", "एक छिपा ज़िला, छह कोशिशें, हर चूक पर एक सुराग")}</small></span>${badge ? `<span class="qz-best">${badge}</span>` : ""}</button>`;
   }
 
@@ -298,5 +296,5 @@ export function setup(app, { opened }) {
       if (!isOpen) app.extensions ? open() : app.on("extensions", () => { open(); });
     },
   });
-  return { open, close, row, get isOpen() { return isOpen; }, get inStory() { return isOpen; } };
+  return { open, close, row, today: () => mysteryToday(memory), get isOpen() { return isOpen; }, get inStory() { return isOpen; } };
 }

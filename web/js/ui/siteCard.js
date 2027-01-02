@@ -40,6 +40,9 @@ export function initSiteCard(app, { visibleArea, flyTo, openDistrict, near, maps
   document.body.appendChild(el);
   el.addEventListener("scroll", () => el.classList.toggle("scrolled", el.scrollTop > 24), { passive: true });
   let open = null; // {layer, item, info, name, src: the layer itself}
+  let moved = false; // did the visitor scroll this card? Text that comes later leaves it where it is then
+  for (const type of ["wheel", "touchmove", "keydown"]) el.addEventListener(type, () => (moved = true), { passive: true });
+  const top = () => { moved = false; el.scrollTo({ top: 0, behavior: "instant" }); };
   const regions = installRegions(app);
   let restore = null;
 
@@ -111,6 +114,7 @@ export function initSiteCard(app, { visibleArea, flyTo, openDistrict, near, maps
       const groups = await near(info.x, info.y, info.id);
       if (open !== was) return;
       fillNear(box, groups, (e) => { close(); pickPlace(app, e); });
+      moved = true;
       // On a phone the list opens below the edge of the card, where nobody would see it.
       el.scrollTo({ top: el.scrollTop + box.getBoundingClientRect().top - el.getBoundingClientRect().top - 44, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     } });
@@ -141,10 +145,12 @@ export function initSiteCard(app, { visibleArea, flyTo, openDistrict, near, maps
     open.name = name;
     open.labelW = nameWidth(name);
     el.querySelector(".cp-bar-name").textContent = name;
-    el.scrollTop = 0;
     el.classList.remove("scrolled");
     el.setAttribute("aria-label", name);
     el.hidden = false;
+    // Only now: a hidden box cannot be scrolled, and the browser gives it its old place back (also in the middle of a smooth scroll).
+    top();
+    requestAnimationFrame(() => { if (open?.item === item) top(); });
     document.body.classList.add("site-open");
     if (focus) { // the name, so that a screen reader says what opened, not "Close"
       const head = el.querySelector(".sc-text b") || el.querySelector(".sc-text");
@@ -173,7 +179,7 @@ export function initSiteCard(app, { visibleArea, flyTo, openDistrict, near, maps
     const box = el.querySelector(".sc-facts"), { layer, item, info } = open;
     if (!asked) {
       asked = true;
-      app.loadData("place_facts").then((d) => { written = d?.facts || {}; if (open) showFacts(); }, () => { asked = false; });
+      app.loadData("place_facts").then((d) => { written = d?.facts || {}; if (open) { showFacts(); if (!moved) top(); } }, () => { asked = false; });
     }
     // A river known to be one is drawn in pieces ("river:Indus:4"); its written facts are under the first ("river:Indus").
     const id = item.kind === "river" && item.data.full ? String(info.id).replace(/:\d+$/, "") : info.id, w = written?.[`${layer}:${id}`];

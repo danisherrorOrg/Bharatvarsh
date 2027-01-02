@@ -44,6 +44,7 @@ import { withLiveLenses } from "./live.js";
 import { withDivisions } from "./app/physio.js";
 import { initHelp } from "./app/help.js";
 import { initWelcome } from "./app/welcome.js";
+import { dayChip } from "./app/dayChip.js";
 import "./app/offline/install.js"; // the browser offers to install the site before the extensions are there
 import { millionsShown, setMillions } from "./format.js";
 import { addNames, addPlaceNames, drawn, initI18n, lang, pick, placeName, setLang } from "./i18n/index.js";
@@ -721,7 +722,7 @@ async function main() {
   function nameTab() {
     const site = siteCard?.current?.name, place = state.selectedCity?.name ?? (state.selectedDistrict != null ? w.raw.counties[state.selectedDistrict].name : state.selectedState != null ? stateName(state.selectedState) : null);
     const what = site ? drawn(placeName(site)) : place ? placeName(place) : state.lens ? drawn(state.lens.name) : null;
-    document.title = what ? `${what} · ${pick("Bharatvarsh", "भारतवर्ष")}` : pick("Bharatvarsh — India as a strategy game", "भारतवर्ष — भारत, एक रणनीति खेल की तरह");
+    document.title = what ? `${what} · ${pick("Bharatvarsh", "भारतवर्ष")}` : pick("Bharatvarsh: The real India, drawn like a game map", "भारतवर्ष: असली भारत, खेल के नक्शे जैसा");
   }
 
   const panelCtx = () => ({
@@ -1212,6 +1213,8 @@ async function main() {
     citymaps: () => extensionsIn.then(() => app.cityMap?.open()),
     study: () => extensionsIn.then(() => app.explore?.study.open()),
     play: () => extensionsIn.then(() => app.explore?.games.open()),
+    mystery: () => extensionsIn.then(() => app.explore?.mystery.open()),
+    millions: () => app.switchMillions(),
     ask: () => extensionsIn.then(() => app.setMode("advisor", { id: "explorer" })),
   });
   new MutationObserver(() => { if (!userMoved && !isMobile() && !cam.moving) { const h = homeView(); cam.flyTo(h.x, h.y, h.s, 450); requestDraw(); } })
@@ -1525,14 +1528,22 @@ async function main() {
     openAt(mx, my, e.pointerType);
   });
   // Open what is at a point of the screen: a click, or Enter with the map in focus.
-  function openAt(mx, my, pointerType) {
+  const targetAt = (mx, my) => {
+    const cell = cellAt(mx, my), banner = hitCity(mx, my);
+    return { cell, city: banner || w.cityByCell.get(cell), lh: banner ? null : hitLayer(mx, my), resource: hitResource(mx, my) }; // a layer's site wins over the city tile under it, not its banner
+  };
+  /** The name of the site or the mine at a target, as its card will have it. */
+  const siteAt = ({ lh, resource }) => {
+    if (modes.mode) return "";
+    const html = lh?.layer.card?.(lh.item) && lh.layer.tooltip?.(lh.item), name = html && /<b>([^<]*)<\/b>/.exec(html)?.[1];
+    if (name) return placeName(new DOMParser().parseFromString(name, "text/html").body.textContent);
+    return !lh && resource ? placeName(resource.name || resources.types.find((t) => t.id === resource.type)?.name || "") : "";
+  };
+  /** target: what was read out a moment ago (the keyboard), so that exactly that opens. */
+  function openAt(mx, my, pointerType, target = null) {
     // Resolve the target from the release position now; act once we know it was not a double click.
-    const cell = cellAt(mx, my);
-    const banner = hitCity(mx, my);
-    const lh = banner ? null : hitLayer(mx, my); // a layer's site wins over the city tile under it, not its banner
-    const city = banner || w.cityByCell.get(cell);
+    const { cell, city, lh, resource } = target ?? targetAt(mx, my);
     const owner = cell >= 0 ? w.raw.owner[cell] : -1;
-    const resource = hitResource(mx, my);
     clearTimeout(pendingTap);
     pendingTap = setTimeout(() => {
       // Extensions (e.g. a mode) may take the click: a "mapclick" handler that returns true consumes it.
@@ -1597,6 +1608,7 @@ async function main() {
     ArrowLeft: [-1, 0], a: [-1, 0], ArrowRight: [1, 0], d: [1, 0], ArrowUp: [0, -1], w: [0, -1], ArrowDown: [0, 1], s: [0, 1],
   };
   const held = new Set();
+  let spoken = null; // what was read out last, and where the map stood
   let panFrom = null; // where the keys began to move the map, until the move is read out
   const WAYS = [["east", "पूर्व"], ["south-east", "दक्षिण-पूर्व"], ["south", "दक्षिण"], ["south-west", "दक्षिण-पश्चिम"], ["west", "पश्चिम"], ["north-west", "उत्तर-पश्चिम"], ["north", "उत्तर"], ["north-east", "उत्तर-पूर्व"]];
   /** "40 km east": a move of the map by (dx, dy) km. */
@@ -1607,13 +1619,17 @@ async function main() {
   // A cross in the middle of the free map while the keyboard drives it; what lies under it is read out, and Enter opens it.
   const middle = () => { const a = visibleArea(true); return [(a.x0 + a.x1) / 2, (a.y0 + a.y1) / 2]; };
   const keyCross = createKeyCross({ overlays, middle, redraw: () => requestDraw(), say(x, y) {
-    const cell = cellAt(x, y), s = cell >= 0 ? w.raw.owner[cell] : -1;
+    const target = targetAt(x, y), { cell, city } = target, s = cell >= 0 ? w.raw.owner[cell] : -1, site = siteAt(target);
+    spoken = { target, x: cam.x, y: cam.y, scale: cam.scale };
     const went = panFrom ? wayTo(cam.x - panFrom[0], cam.y - panFrom[1]) : "";
     panFrom = null;
-    if (s < 0) return announce([went, pick("Outside India", "भारत के बाहर")].filter(Boolean).join(", "));
-    const city = w.cityByCell.get(cell), k = w.raw.county[cell], d = w.raw.counties[k], lens = state.lens;
+    if (s < 0 && !city && !site) return announce([went, pick("Outside India", "भारत के बाहर")].filter(Boolean).join(", "));
+    const k = w.raw.county[cell], d = w.raw.counties[k], lens = state.lens;
     const v = lens && d ? lensOfDistrict(k)?.value : null;
     const said = lens && d ? `${drawn(lens.name)}: ${v == null ? pick("no data", "आंकड़ा नहीं") : drawn(formatLensValue(lens, v))}` : ""; // the colour, in words
+    // What Enter opens comes first. A city's plate may lie over another district: then only the city is named.
+    if (site) return announce([went, site].filter(Boolean).join(", "));
+    if (city && w.cityByCell.get(cell) !== city) return announce([went, pick(`${placeName(city.name)}, city`, `${placeName(city.name)}, शहर`)].filter(Boolean).join(", "));
     announce([went, city && placeName(city.name), d && pick(`${d.name} district`, `${placeName(d.name)} ज़िला`), placeName(stateName(s)), said].filter(Boolean).join(", "));
   } });
   canvas.addEventListener("focus", () => { if (canvas.matches(":focus-visible")) keyCross(true); });
@@ -1677,6 +1693,7 @@ async function main() {
     plain();
     setTimeout(plain, 60); // what closed may have put its own view back a moment later
     setTimeout(() => { if (!userMoved && !modes.mode) app.home(); }, 450); // and a dock that goes shifts the map
+    welcome.open(); // the ways in, as on the first visit
     announce(pick("Whole of India in view.", "पूरा भारत दिख रहा है।"));
   }
 
@@ -1723,7 +1740,7 @@ async function main() {
     else if (k === "Enter" && e.target === canvas) {
       e.preventDefault();
       const [x, y] = middle();
-      openAt(x, y, "keyboard");
+      openAt(x, y, "keyboard", spoken && spoken.x === cam.x && spoken.y === cam.y && spoken.scale === cam.scale ? spoken.target : null);
     }
   });
   window.addEventListener("keyup", (e) => {
@@ -1932,6 +1949,10 @@ async function main() {
       }
     } else if (prev && (!at || at === document.body || inDock)) refocus(modeOpener);
   });
+  // Between a phone and a laptop there is no room for an advisor and a card with the map between them: the older of the two goes.
+  const tight = () => innerWidth > 700 && innerWidth < 1000 && modes.mode === "advisor" && !panelEl.hidden;
+  events.on("mode", () => { if (tight()) clearSelection(); });
+  events.on("viewed", () => { if (tight()) modes.setMode(null); });
   events.on("site", (name) => { if (name) { dock.fold(); welcome.close(false); announceSelected(placeName(name)); } });
   app.siteCard = siteCard;
   new MutationObserver(() => { nameTab(); if (!siteCard.isOpen) dropLent(); }).observe(document.getElementById("site-card"), { attributes: true, attributeFilter: ["hidden", "aria-label"] });
@@ -1978,7 +1999,7 @@ async function main() {
   if (reopen) {
     // After the extensions: the report links to the advisors.
     extensions.then(() => { reports.open(reopen); document.querySelector("#yield-report [data-usd]")?.focus(); });
-  } else if (plainVisit) welcome.openOnce();
+  } else if (welcome.openOnce(plainVisit) === false && plainVisit) extensions.then(() => dayChip(app));
 }
 
 main().catch((err) => {

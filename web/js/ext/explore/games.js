@@ -98,7 +98,7 @@ export function setup(app, { opened }) {
       <div class="pl-grid">${tile('data-quiz="whoami"', pic("help"), pick("Which animal am I?", "मैं कौन-सा जानवर हूं?"))}${tile("data-animals", pic("paw"), pick("Find the animals", "जानवर खोजें"))}
         ${tile('data-quiz="animals"', pic("l-forest"), pick("Where do they live?", "वे कहां रहते हैं?"))}${tile('data-quiz="rivers_easy"', pic("boat"), pick("The great rivers", "बड़ी नदियां"))}${tile('data-quiz="cities_easy"', pic("gate"), pick("The famous cities", "मशहूर शहर"))}</div>
       <h3>${pick("New every day", "हर दिन नया")}</h3>
-      <div class="pl-grid">${tile('data-quiz="daily"', pic("check"), pick("Today's ten", "आज के दस सवाल"))}${tile("data-mystery", pic("search"), pick("Mystery district", "रहस्यमय ज़िला"))}</div>
+      <div class="pl-grid">${tile('data-quiz="daily"', pic("check"), pick("Today's ten", "आज के दस सवाल"))}${tile("data-mystery", pic("search"), pick("Mystery district", "रहस्यमय ज़िला"), app.explore.mystery.today().text)}</div>
       <h3>${pick("Quiz and games", "प्रश्नोत्तरी और खेल")}</h3>
       <div class="pl-grid">${tile("data-quiz", pic("map"), pick("Find the place", "जगह खोजें"), "", pick("States, cities, rivers, peaks: ten questions a round.", "राज्य, शहर, नदियां, चोटियां: एक दौर में दस सवाल।"))}${
         GAMES.map((g) => tile(`data-game="${g.id}"`, pic(g.icon), g.name, g.badge(r) || "", g.text)).join("")}</div>

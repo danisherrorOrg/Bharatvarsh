@@ -110,7 +110,7 @@ export const UI_HI = {
   "Lens: colours the map": "लेंस: नक्शे को रंगता है", "Looking through the places on the map…": "नक्शे की जगहें देखी जा रही हैं…",
 
   // welcome and help
-  "India, as a strategy game": "भारत, एक रणनीति खेल की तरह", "This is a map to explore, not a game to win. Every number on it is real and comes from public data.": "यह घूमने का नक्शा है, जीतने का खेल नहीं। इसकी हर संख्या असली है और सार्वजनिक आंकड़ों से आती है।",
+  "The real India, drawn like a game map": "असली भारत, खेल के नक्शे जैसा", "This is a map to explore, not a game to win. Every number on it is real and comes from public data.": "यह घूमने का नक्शा है, जीतने का खेल नहीं। इसकी हर संख्या असली है और सार्वजनिक आंकड़ों से आती है।",
   "Start here": "यहां से शुरू करें", "Open a city": "एक शहर खोलें", "See Mumbai's people, work and industries. Or click any city or place.": "मुंबई के लोग, काम और उद्योग देखें। या किसी भी शहर या जगह पर क्लिक करें।",
   "Colour the map": "नक्शे को रंगें", "Show literacy by district. More maps are under Lenses.": "ज़िलों की साक्षरता देखें। और नक्शे लेंस में हैं।", "Follow a story": "एक कहानी देखें",
   "Travel down the Ganga, step by step. More under Explore.": "कदम-कदम गंगा के साथ चलें। और कहानियां खोजबीन में।",

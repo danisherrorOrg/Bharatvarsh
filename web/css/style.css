@@ -900,3 +900,8 @@ body.dock-open .whole-btn { display: none; }
 .sc-more summary::after { content: " +"; }
 .sc-more[open] summary::after { content: " −"; }
 .sc-more .sc-row { margin-top: 4px; }
+.wl-mystery { margin: 5px 0 0; }
+.day-chip { padding: 4px 5px; gap: 4px; }
+@media (min-width: 701px) { .day-chip { left: 12px; transform: none; } } /* the empty west, where the welcome card stood */
+body:is(.panel-open, .site-open, .dock-open, .guide-on) .day-chip { display: none; }
+.site-card { overflow-anchor: none; } /* text that comes later does not move a card that was just opened */

@@ -119,7 +119,7 @@ export function initPedia(data) {
   const pages = {
     "About this map": () => `
       ${h2("pedia", "📖", "About this map")}
-      <p>This is the real India, drawn like a strategy game. Nothing is invented: every tile, city and
+      <p>This is the real India, drawn like a game map. Nothing is invented: every tile, city and
       number comes from public data, listed under <i>Sources</i>.</p>
       <h4>How it's built</h4>
       <p>India, within its official boundary, is projected (Albers equal-area) and cut into ${data.world.grid.cols}×${data.world.grid.rows}
