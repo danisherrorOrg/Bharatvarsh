@@ -1725,6 +1725,20 @@ Lenses of categories (religion, language, main crop) and the live weather cannot
 
 ---
 
+## Issue 21: People since 1901
+
+Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/21, after India Civ (https://0xanto.github.io/india-civ/).
+
+- [x] Source: the Census's table A-2. censusindia.gov.in drops connections from the cloud, so it is read from the copy in
+      https://github.com/0xanto/india-civ (MIT) and checked against our own Census tables and Wikipedia's (`data/manual/README.md`).
+- [x] People per km² of every district in twelve censuses, with a slider and a play button, and the count of India, a state or a district (`#people=1951,RJ`).
+- [x] Districts that were split: the Census worked the older counts out on the borders of 2011. A district made since 2011 shows its former district's figures and says so.
+- [x] Districts without a count of their own (48 in the early censuses, Assam's in 1981) have a marked estimate; those without any (Arunachal Pradesh before 1961) stay grey.
+- [x] The same bars on the cards of states and districts.
+- [ ] A Hindi reader's check.
+
+---
+
 ## Issue 32: Things that move
 
 Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/32, after the map of Poland (https://softonsofa.com/pol-civ/).
@@ -1733,7 +1747,7 @@ Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/32, after the 
 - [x] A menu "Things that move" in Explore (`web/js/ext/moving/`, `#moving=1`): the trains, the cyclones (issue 20), the boats and the raindrop.
 - [x] Trains through a day (`trains.json`, `#trains=08:30`, `#trains=12301`): 4,883 trains by the clock with play, pause and three speeds, by kind, each with
       its way and its stations. The page says that it is the timetable of 2016 and not where the trains are.
-- [ ] The people of India since 1901: waits for issue 21, since censusindia.gov.in drops connections from the cloud. A line in `THINGS` of `ext/moving/index.js` adds it.
+- [x] The people of India since 1901 (issue 21), by a line in `THINGS` of `ext/moving/index.js`.
 - [x] Looked for a newer timetable. The newest of the Ministry of Railways on data.gov.in (https://www.data.gov.in/catalog/indian-railways-train-time-table) is of
       1 November 2017 and holds only trains that can be reserved, so no passenger or local trains. One year newer but with fewer trains: not used.
 - [ ] A Hindi reader's check.

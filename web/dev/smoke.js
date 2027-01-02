@@ -366,6 +366,21 @@ const TESTS = {
     await until("the map of before", () => !p.$(".bu") && p.app.state.lens?.id === "rainfall" && !p.app.explore.grow.isOpen);
     return p;
   },
+  async "people since 1901: a census, the districts pressed and the bars on the card"() {
+    const p = await open("?lang=en", "#lens=rainfall"), now = () => p.text(".ppl-now");
+    p.win.location.hash = "people=1951,RJ";
+    await until("Rajasthan in 1951", () => /1951\s+1\.6 cr people/.test(now()) && p.app.state.lens.id === "people-1951");
+    const at = (name) => p.app.w.raw.county.indexOf(p.app.w.raw.counties.findIndex((c) => c.name === name));
+    p.app.emit("mapclick", { cell: at("Jodhpur"), city: null });
+    await until("Jodhpur", () => /6\.7 lakh people/.test(now()));
+    p.$('.ppl [data-go="1"]').click();
+    assert(/^1961/.test(now()) && p.app.state.lens.id === "people-1961", `the next census: ${now()}`);
+    p.$(".ppl [data-close]").click();
+    assert(!p.$(".ppl"), "it did not close");
+    p.app.selectState(p.app.w.raw.states.findIndex((s) => s.abbr === "RJ"));
+    await until("the bars on the card", () => { p.$("[data-since]").scrollIntoView(); return /6\.7 times as many/.test(p.text("[data-since]")); });
+    return p;
+  },
   async "cyclones year by year: they play, a year and a storm have links, and the map comes back"() {
     const p = await open("?lang=en", "#cyclones=2019"), c = p.app.explore.cyclones, list = () => p.win.document.querySelectorAll(".cyc [data-storm]");
     await until("the eight storms of 2019", () => list().length === 8 && /8 cyclones: Bay of Bengal 3, Arabian Sea 5/.test(p.text(".cy-count")));
@@ -412,7 +427,7 @@ const TESTS = {
     assert(tr.now.alone === "12301" && /Howrah/.test(p.text(".trn")) && /Kanpur/.test(p.text(".mv-halts")), `the card says: ${p.text(".trn")}`);
     await until("its address", () => /trains=12301/.test(p.win.location.hash));
     p.$(".trn [data-menu]").click();
-    assert(!tr.isOpen && p.app.state.showResources && p.win.document.querySelectorAll(".mv-thing").length === 5, "the menu, or the map of before, is not back");
+    assert(!tr.isOpen && p.app.state.showResources && p.win.document.querySelectorAll(".mv-thing").length === 6, "the menu, or the map of before, is not back");
     p.$('[data-thing="cyclones"]').click();
     assert(p.app.explore.cyclones.isOpen && !m.isOpen, "the menu does not give way to the cyclones");
     p.app.explore.cyclones.close();

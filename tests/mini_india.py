@@ -294,6 +294,12 @@ def interims() -> dict[str, dict]:
         # A picture of 2 by 1 spots: one built over by 1975, one by 2020.
         "built_up": {"years": list(range(1975, 2021, 5)), "share": 0.1, "pictures": dict.fromkeys(CITY_IDS, tiny_picture()), "hexes": {},
                      "cities": {i: {"km": 0, "built_km2": [1.0 + k for k in range(10)]} for i in CITY_IDS}},
+        # Khammam has no count of its own in 1901, Visakhapatnam none at all.
+        "people_1901": {"years": list(range(1901, 2012, 10)), "districts": {
+            "541": {"state": "TS", "name": "Khammam", "people": [None] + [1_000_000] * 9 + [2_500_000, 2_600_000]},
+            "544": {"state": "AP", "name": "Visakhapatnam", "people": [None] + [2_000_000] * 9 + [3_500_000, 4_200_000]}},
+            "states": {"IN": [3_000_000] * 10 + [6_000_000, 6_800_000], "TS": [900_000] + [1_000_000] * 9 + [2_500_000, 2_600_000],
+                       "AP": [None] + [2_000_000] * 9 + [3_500_000, 4_200_000]}},
         "world_bank": {"countries": {"IND": {"code": "IN", "name": "India"}, "LKA": {"code": "LK", "name": "Sri Lanka"}},
                        "indicators": {k: {"2024": {"IND": 60.0, "LKA": 40.0, "WLD": 50.0 if k in ("life", "gdp_person", "internet") else 100.0}} for k in
                                       ("population", "life", "gdp", "gdp_person", "exports", "imports", "articles", "internet", "area", "cereals")}},

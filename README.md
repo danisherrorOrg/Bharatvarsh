@@ -137,6 +137,8 @@ the same way.
     India on the map, or for any of the 468 cities as a picture in which the colour says when each spot was built over (`#growing=07-500100000`).
   - **Things that move** (`#moving=1`): a menu of what plays over time. Its own are the **trains through a day**: some 4,900 trains by the timetable of
     2016, with a clock, three speeds and the way of each train (`#trains=08:30`, `#trains=12301`).
+  - **People since 1901**: how full each district was in the twelve censuses from 1901 to 2011, with a slider and a play button, and the count of India,
+    a state or the district you press (`#people=1951`, `#people=1951,RJ`). The cards of states and districts have the same bars.
   - **Cyclones year by year**: the 148 cyclones of both seas since 1990 move over the map, at three speeds. Pull the slider to a year, or follow a
     well-known one such as Phailin or Amphan (`#cyclones=2020`).
   - **Hear the languages**: press a place to hear hello, water and the name of its state in the language most people there speak, each written in its own
@@ -351,7 +353,7 @@ since the published data was built.
 
 ## Data sources
 
-All are public and none needs an API key: 76 sources in all. The Almanac (open it from the top bar) lists the exact
+All are public and none needs an API key: 77 sources in all. The Almanac (open it from the top bar) lists the exact
 files, URLs, checksums and caveats.
 
 | Source | Publisher | Used for |
@@ -394,6 +396,7 @@ files, URLs, checksums and caveats.
 | IBTrACS v04r01, North Indian Ocean | NOAA NCEI, from IMD best tracks | Cyclone lens, cyclones year by year |
 | Earthquake catalogue (ComCat), M5+ | U.S. Geological Survey | Earthquake lens |
 | Crop area, production and yield (APY), 2017-18 to 2022-23 | Directorate of Economics & Statistics, MoA&FW, via India Data Portal (ODC-By 1.0) | Crop lenses, biggest crops of each district |
+| Decadal variation in population since 1901 (table A-2) | Census of India 2011, from the copy of [India Civ](https://github.com/0xanto/india-civ) (MIT) | People since 1901 |
 | CMIP6 0.25-degree climate projections, from NASA NEX-GDDP-CMIP6 | World Bank Climate Change Knowledge Portal (CC BY 4.0) | Your city in 2050 |
 | GHS-BUILT-S R2023A, built-up surface 1975–2020 | European Commission, Joint Research Centre (CC BY 4.0) | Cities growing since 1975 |
 | CRU CL 2.0, 1961–1990 climate means | Climatic Research Unit, University of East Anglia (ODbL) | Rainfall, monsoon and temperature lenses |

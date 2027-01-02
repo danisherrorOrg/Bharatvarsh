@@ -1138,6 +1138,25 @@ Shown by `web/js/ext/built/`.
 * A picture is grey with 4 bits a pixel, about 93 m high and a little less wide: 0 not built over by 2020, 1 by 1975, 2 by 1980 … 10 by 2020. It reaches `km`
   to each side of the middle. In the source ground that is built over stays so, so a figure never falls.
 
+### people_1901.json (when "People since 1901" is opened, or the bars on a state's or district's card come into view)
+
+The people of the twelve censuses from 1901 to 2011 (`pipeline/build/people_1901.py`), from the source `people_1901` (`data/manual/people_1901/`).
+Shown by `web/js/ext/moving/people.js`; the sums are in `peopleModel.js`.
+
+```jsonc
+{"version": 1, "vintage": "…", "sources": ["people_1901"],
+ "years": [1901, 1911, …, 2011],           // every row below has one count for each
+ "india": [238396327, …],
+ "states": {"RJ": [10294090, …], …},       // by abbr. null: no count (Arunachal Pradesh before 1961)
+ "districts": {"001": [110979, …], …},     // by the code of the district of 2011; on the borders of 2011 in every year
+ "estimated": {"090": [0, 1, 2, 3, 4, 5]}, // the places in `years` where a district has no count of its own and its state's rest was shared out
+ "was": ["638", "255;249", null, …],       // for each district of world.json's `counties`: the 2011 district(s) it was. null: never counted
+ "same": [1, 0, …]}                        // 1: it still is that district; 0: made or changed since, so the figures are its former district's
+```
+
+* `check` holds 2001 and 2011 against counties.json for every district that is the same.
+* No census was held in Jammu and Kashmir (with Ladakh) in 1951 and 1991 or in Assam in 1981. The Census's own figures between the counts stand there; the page marks them ≈.
+
 ### city_growth.json (soon after the start)
 
 `pipeline/build/city_growth.py` from the `city_growth` source; read by `web/js/ext/growth/`. `{"version": 1, "vintage": "…", "sources": ["city_growth"], "years": [2001, 2011],
@@ -1510,6 +1529,7 @@ hash), e.g. an advisor's "show roads and rail" button; false if no toggle has th
 * `future`: `hot,rise,2050,33-500100000` ("Your city in 2050": `hot`, `warm`, `temp` or `rain`; `fall` or `rise`; `past`, `now` or `2050`; a city id or the code of a district, or none).
 * `growing`: `india`, `india,1990`, `07-500100000` or `07-500100000,1990` ("Cities growing since 1975": all India or a city id, and a year of built_up.json; without one it is 2020, and a city plays from 1975).
 * `moving=1`: the menu "Things that move" (`ext/moving`). `trains`: `08:30` (all trains at that time) or `12301` (one train, by its number in trains.json).
+* `people`: `1951`, or `1951,RJ` (a census, and a state by its abbr or a district by its code; "People since 1901").
 * `cyclones`: `1999` (a year, all its storms) or `1999298N12099` (one storm, by its id in cyclones.json).
 * `layers=cricket` and `site=cricket:Q2035004`: the cricket grounds, by Wikidata item. They are not a data file: `web/js/ext/cricket/grounds.js`.
 * `era`: `mauryas`, an era of eras.json ("India through the ages").

@@ -315,6 +315,11 @@ class MiniIndiaTest(unittest.TestCase):
         self.assertEqual(doc["nation"]["women_at_work"], 0.388)
         self.assertEqual(len(lens["density_2025"]["land"]), sum(o >= 0 for o in self.owner))
 
+    def test_people_since_1901(self):
+        doc = self.doc["people_1901"]
+        self.assertEqual((doc["districts"]["541"][0], doc["estimated"]), (900_000, {"541": [0]}))  # all that its state has
+        self.assertIsNone(doc["districts"]["544"][0])
+
     def test_people_of_cities(self):
         c = self.cities["Khammam"]
         self.assertEqual((c["population"], c["population_2026"], c["employed"], c["literacy"], c["sex_ratio"]),

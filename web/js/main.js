@@ -247,7 +247,7 @@ async function main() {
     const pin = pinAt(at), z = textScale();
     // The opened pin writes its own name (ui/siteCard.js): the layer does not write it once more.
     const named = pin ? [{ x: pin[0] - 12, y: pin[1] - 40 * z, w: pin[2] + 26, h: 40 * z, city: { name: siteCard.current.item?.data?.name ?? siteCard.current.item?.name ?? "" } }] : [];
-    return [...named, ...drawBanners(ctx, at, w, { ...state, ...(stepBack(vp.s) && { cities: [] }), hoverCell: -1, bannerBounds: null, pin }, nation.yields, nation, { layoutOnly: true })];
+    return [...named, ...drawBanners(ctx, at, w, { ...state, ...((stepBack(vp.s) || state.lens?.past) && { cities: [] }), hoverCell: -1, bannerBounds: null, pin }, nation.yields, nation, { layoutOnly: true })];
   }
 
   // lead: [-1|0|1, -1|0|1], the direction a pan ran off the cache; the new cache reaches further that way (and less
@@ -363,7 +363,7 @@ async function main() {
     const d = isMobile() ? null : dockState();
     state.bannerBounds = d && d.open ? { x0: d.l, x1: cam.w - d.r } : null;
     state.pin = pinAt(cam);
-    hits = state.clean ? [] : drawBanners(ctx, cam, w, stepBack(s) ? { ...state, cities: [] } : state, nation.yields, nation);
+    hits = state.clean ? [] : drawBanners(ctx, cam, w, stepBack(s) || state.lens?.past ? { ...state, cities: [] } : state, nation.yields, nation);
     if (overlays.length) drawOverlays(ctx, cam, overlays, app, { dpr, zMin: 100 });
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     minimap.draw();
@@ -732,6 +732,7 @@ async function main() {
     onPlace: (x, y) => flyToVisible(x, y, Math.max(cam.scale, 4)),
     onRank: () => rankDistricts(),
     onRanks: (abbr) => app.explore?.mystate.show(abbr),
+    since1901: (el, place) => extensionsIn.then(() => app.explore?.people.card(el, place)), // ext/moving/people.js
     onBrief: () => showBrief(),
     onPoster: () => extensionsIn.then(() => app.explore?.picture.open("poster")),
     onCite: () => citeView(),
@@ -1109,7 +1110,7 @@ async function main() {
     c.setTransform(1, 0, 0, 1, 0, 0);
     shareVignette(c, W, H, snap, k);
     c.setTransform(k, 0, 0, k, 0, 0);
-    if (!state.clean) drawBanners(c, snap, w, shot, nation.yields, nation);
+    if (!state.clean) drawBanners(c, snap, w, state.lens?.past ? { ...shot, cities: [] } : shot, nation.yields, nation);
     c.setTransform(1, 0, 0, 1, 0, 0);
     return true;
   }
