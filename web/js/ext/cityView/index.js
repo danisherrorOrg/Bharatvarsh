@@ -395,6 +395,7 @@ export async function install(app) {
   app.on("mapclick", (e) => {
     if (app.mode && app.mode !== MODE) return false; // another extension's mode owns the clicks
     if (app.mode !== MODE) {
+      if (e.city && app.state.lens?.picks) return false; // a panel of Explore takes the city (ext/built, explore/future.js)
       if (e.city) {
         openCityView(e.city);
         return true;

@@ -133,6 +133,8 @@ the same way.
   - **Compare two places**: any two states, districts or cities, side by side.
   - **Your city in 2050**: hot days, warm nights, mean temperature and rain in the past, now and around 2050, if emissions fall fast or keep rising,
     always with the range of the climate models, and the city whose climate today is most like it: Delhi's becomes like Agra's (`#future=hot,rise,2050`).
+  - **Cities growing since 1975** (`#growing=india`, under "Things that move" and on each city's card): the ground under buildings as satellites saw it, in steps of five years to 2020. Play it for all
+    India on the map, or for any of the 468 cities as a picture in which the colour says when each spot was built over (`#growing=07-500100000`).
   - **Things that move** (`#moving=1`): a menu of what plays over time. Its own are the **trains through a day**: some 4,900 trains by the timetable of
     2016, with a clock, three speeds and the way of each train (`#trains=08:30`, `#trains=12301`).
   - **People since 1901**: how full each district was in the twelve censuses from 1901 to 2011, with a slider and a play button, and the count of India,
@@ -182,7 +184,7 @@ installing.
 uv run python -m pipeline serve        # http://127.0.0.1:8765
 ```
 
-The built data (`web/data/`, about 25 MB, 10 MB of it the 3D views of the peaks) is included, so that is all it takes to run it. `web/` is a self-contained
+The built data (`web/data/`, about 65 MB, most of it the city maps and the 3D views of the peaks) is included, so that is all it takes to run it. `web/` is a self-contained
 static site that you can upload to any static host (Netlify, S3, GitHub Pages…).
 
 To make a deploy package:
@@ -351,7 +353,7 @@ since the published data was built.
 
 ## Data sources
 
-All are public and none needs an API key: 76 sources in all. The Almanac (open it from the top bar) lists the exact
+All are public and none needs an API key: 77 sources in all. The Almanac (open it from the top bar) lists the exact
 files, URLs, checksums and caveats.
 
 | Source | Publisher | Used for |
@@ -396,6 +398,7 @@ files, URLs, checksums and caveats.
 | Crop area, production and yield (APY), 2017-18 to 2022-23 | Directorate of Economics & Statistics, MoA&FW, via India Data Portal (ODC-By 1.0) | Crop lenses, biggest crops of each district |
 | Decadal variation in population since 1901 (table A-2) | Census of India 2011, from the copy of [India Civ](https://github.com/0xanto/india-civ) (MIT) | People since 1901 |
 | CMIP6 0.25-degree climate projections, from NASA NEX-GDDP-CMIP6 | World Bank Climate Change Knowledge Portal (CC BY 4.0) | Your city in 2050 |
+| GHS-BUILT-S R2023A, built-up surface 1975–2020 | European Commission, Joint Research Centre (CC BY 4.0) | Cities growing since 1975 |
 | CRU CL 2.0, 1961–1990 climate means | Climatic Research Unit, University of East Anglia (ODbL) | Rainfall, monsoon and temperature lenses |
 | Hindi names of districts, towns, rivers, stations and sites | Wikidata (CC0) | Hindi search and interface |
 | Peaks and mountain passes | Wikidata (CC0) | Peaks and passes |

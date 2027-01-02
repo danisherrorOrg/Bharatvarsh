@@ -46,7 +46,7 @@ export function setup(app, { opened }) {
     return [open, FIRST, places.list[0][0]].find((id) => id && places.known(id));
   }
   function paint() {
-    lens = Object.assign(futureLens(view, doc, w.raw.county), { legend });
+    lens = Object.assign(futureLens(view, doc, w.raw.county), { legend, picks: true });
     app.setLens(lens, { remember: false });
     app.hash.update();
   }

@@ -41,6 +41,7 @@ const LIST = {
   city_growth: ["Cities whose area stayed the same between the two censuses", "वे शहर जिनका इलाक़ा दोनों जनगणनाओं में एक ही रहा", CENSUS],
   people_1901: ["The 640 districts of 2011; 68 to 69 of them have no count of their own before 1951", "2011 के 640 ज़िले; 1951 से पहले इनमें 68 से 69 की अलग गिनती नहीं है", CENSUS],
   climate_2050: ["All of India, in squares of about 28 km", "पूरा भारत, लगभग 28 किमी के चौकोर में", FIXED],
+  built_up: ["All of India, and 468 cities up close", "पूरा भारत, और पास से 468 शहर", FIXED],
   language_voices: ["Languages in which a volunteer has given a recording", "वे भाषाएं जिनमें किसी स्वयंसेवक ने रिकॉर्डिंग दी है", LIVING],
   osm_hospitals: ["42,823 hospitals drawn by volunteers; the list is not complete", "स्वयंसेवकों के दर्ज किए 42,823 अस्पताल; सूची पूरी नहीं है", LIVING],
   train_timetable: ["5,208 trains, without most suburban ones", "5,208 ट्रेनें, ज़्यादातर लोकल ट्रेनों के बिना", { kind: "out", en: "Trains run to newer timetables now; this is the one of 2016.", hi: "ट्रेनें अब नई समय-सारणी से चलती हैं; यह 2016 की है।" }],

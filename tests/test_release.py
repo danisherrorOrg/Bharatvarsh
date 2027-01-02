@@ -181,7 +181,7 @@ class Package(unittest.TestCase):
         # The copy a visitor can keep on the device: every file of the folder, the city maps and peaks only once opened, and small enough to say so.
         inside = {n.removeprefix(f"{package.NAME}/{folder}/") for n in names if n.startswith(f"{package.NAME}/{folder}/")} - {"offline.json"}
         self.assertEqual(set(listed["files"]) | set(listed["opened"]), inside)
-        self.assertEqual({p.split("/")[1] for p in listed["opened"]}, {"citymaps", "terrain3d"})
+        self.assertEqual({p.split("/")[1] for p in listed["opened"]}, {"built", "citymaps", "terrain3d"})
         self.assertLess(listed["download"], 12e6)
         self.assertEqual({f"{package.NAME}/{p}" for p in listed["root"]} - names, set())
         rules = {r["source"]: {h["key"]: h["value"] for h in r["headers"]} for r in json.loads(config)["headers"]}

@@ -16,6 +16,7 @@ and Visakhapatnam (544) is unchanged. So the fixture has an apportioned pair ("e
 from __future__ import annotations
 
 import base64
+import struct
 import zlib
 from array import array
 
@@ -79,6 +80,16 @@ def _relief(step=40.0):
     cols, rows = math.ceil(width / step), math.ceil(height / step)
     return {"step_km": step, "cols": cols, "rows": rows, "h": [[None if i == rows - 1 else 100 * j for j in range(cols)] for i in range(rows)],
             "low_km": step / 2, "low": [[-5 if i >= 2 * rows - 2 else 50 * j for j in range(2 * cols)] for i in range(2 * rows)]}
+
+
+CITY_IDS = ("28-802947", "28-502300000", "28-802900", "28-802901", "28-802902", "28-802903")
+
+
+def tiny_picture() -> str:
+    """A grey picture of 4 bits, as data/manual/built_up/make_extract.py writes them."""
+    chunk = lambda kind, body: struct.pack(">I", len(body)) + kind + body + struct.pack(">I", zlib.crc32(kind + body))  # noqa: E731
+    return base64.b64encode(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", 2, 1, 4, 0, 0, 0, 0))
+                            + chunk(b"IDAT", zlib.compress(b"\0\x1a")) + chunk(b"IEND", b"")).decode()
 
 
 def interims() -> dict[str, dict]:
@@ -280,6 +291,9 @@ def interims() -> dict[str, dict]:
             "name": "Krishna–Godavari offshore", "state": "AP", "lon": 82.4, "lat": 16.6, "offshore": True, "note": None}},
                          "gas_mmscm": {"KG offshore": {"kind": "offshore", "2024-25": 11000.0, "2025-26": 10500.0}}},
         "city_growth": {"cities": {}},
+        # A picture of 2 by 1 spots: one built over by 1975, one by 2020.
+        "built_up": {"years": list(range(1975, 2021, 5)), "share": 0.1, "pictures": dict.fromkeys(CITY_IDS, tiny_picture()), "hexes": {},
+                     "cities": {i: {"km": 0, "built_km2": [1.0 + k for k in range(10)]} for i in CITY_IDS}},
         # Khammam has no count of its own in 1901, Visakhapatnam none at all.
         "people_1901": {"years": list(range(1901, 2012, 10)), "districts": {
             "541": {"state": "TS", "name": "Khammam", "people": [None] + [1_000_000] * 9 + [2_500_000, 2_600_000]},

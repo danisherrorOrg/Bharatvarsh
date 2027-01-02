@@ -340,10 +340,30 @@ const TESTS = {
     assert(p.$('.fut [data-time="past"]').disabled && p.app.state.lens.format === "signed", "the rain is not a change");
     p.$('.fut [data-way="fall"]').click();
     const churu = p.app.w.raw.counties.findIndex((c) => c.name === "Churu"), cell = p.app.w.raw.county.indexOf(churu);
+    p.app.emit("mapclick", { cell: 0, city: p.app.data.cities.find((c) => c.name === "Jodhpur") });
+    assert(/^Jodhpur/.test(says()) && !p.app.mode, `a city was pressed: ${says()}`);
     p.app.emit("mapclick", { cell, city: null });
     assert(/^Churu/.test(says()) && /Churu district, Rajasthan/.test(p.text(".fut select")) && p.win.history.state?.mark === 1, `a press on the map: ${says()}`);
     p.win.history.back();
     await until("the lens of before", () => !p.$(".fut") && p.app.state.lens?.id === "rainfall");
+    return p;
+  },
+  async "cities growing: India by year, a city's picture, and Escape and Back lead back"() {
+    const p = await open("?lang=en", "#lens=rainfall"), says = (s) => p.text(`${s} .bu-says`);
+    await p.app.explore.grow.open();
+    await until("its address", () => /growing=india/.test(p.win.location.hash));
+    p.$('.bu [data-step="3"]').click();
+    assert(/^1990 India: 16,7\d\d km²/.test(says(".bu")) && p.app.state.lens.id === "growing-1990", `a year was pressed: ${says(".bu")}`);
+    const city = p.app.data.cities.find((c) => c.name === "Jodhpur"), pixel = () => [...p.$(".bu-city canvas").getContext("2d").getImageData(200, 200, 1, 1).data];
+    p.app.emit("mapclick", { cell: city.cell, city });
+    await until("Jodhpur's picture", () => p.text(".bu-city h2") === "Jodhpur" && !p.text(".bu-wait") && pixel()[3] === 255);
+    await until("its address", () => /growing=\d\d-\d+/.test(p.win.location.hash));
+    p.$('.bu-city [data-step="0"]').click();
+    assert(/19 km² under buildings in 1975/.test(says(".bu-city")), `1975: ${says(".bu-city")}`);
+    p.$(".bu-city").dispatchEvent(new p.win.KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+    assert(!p.$(".bu-city") && p.$(".bu") && p.app.explore.grow.isOpen, "Escape does not lead back to India");
+    p.win.history.back();
+    await until("the map of before", () => !p.$(".bu") && p.app.state.lens?.id === "rainfall" && !p.app.explore.grow.isOpen);
     return p;
   },
   async "people since 1901: a census, the districts pressed and the bars on the card"() {
@@ -407,7 +427,7 @@ const TESTS = {
     assert(tr.now.alone === "12301" && /Howrah/.test(p.text(".trn")) && /Kanpur/.test(p.text(".mv-halts")), `the card says: ${p.text(".trn")}`);
     await until("its address", () => /trains=12301/.test(p.win.location.hash));
     p.$(".trn [data-menu]").click();
-    assert(!tr.isOpen && p.app.state.showResources && p.win.document.querySelectorAll(".mv-thing").length === 5, "the menu, or the map of before, is not back");
+    assert(!tr.isOpen && p.app.state.showResources && p.win.document.querySelectorAll(".mv-thing").length === 6, "the menu, or the map of before, is not back");
     p.$('[data-thing="cyclones"]').click();
     assert(p.app.explore.cyclones.isOpen && !m.isOpen, "the menu does not give way to the cyclones");
     p.app.explore.cyclones.close();
