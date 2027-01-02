@@ -22,22 +22,22 @@ export function shortCitation({ what, sources = [], url, date = new Date() }) {
   return `${name} (${data}Bharatvarsh, ${date.getFullYear()}), ${url}`;
 }
 
-/** Both versions in a small box, each with its own Copy. copy(text) → a promise of true when it is on the clipboard. */
-export function showCitation(full, short, { copy, toast }) {
+/** Both versions in a small box, each with its own Copy; `all`: the text with every source of the open card (`count` of them), folded away. copy(text) → a promise of true when it is on the clipboard. */
+export function showCitation(full, short, { copy, toast, all = null, count = 0 }) {
   document.getElementById("cite-box")?.close();
   const box = document.createElement("dialog"), back = document.activeElement;
   box.id = "cite-box";
   box.className = "panel cite-box";
   box.setAttribute("aria-label", pick("Cite this", "हवाला दें"));
-  const part = (id, name, text) => `<section><h3>${name}</h3><p data-en tabindex="0">${esc(text)}</p><button type="button" class="btn" data-copy="${id}">${pick("Copy", "कॉपी करें")}</button></section>`;
-  box.innerHTML = `<h2>${pick("Cite this", "हवाला दें")}</h2>${part("short", pick("Short", "छोटा"), short)}${part("full", pick("With its sources", "स्रोतों के साथ"), full)}
+  const part = (id, name, text) => `<section><h3>${name}</h3><p data-en tabindex="0">${esc(text)}</p><button type="button" class="btn" data-copy="${id}">${pick("Copy", "कॉपी करें")}</button></section>`, texts = { short, full, all };
+  box.innerHTML = `<h2>${pick("Cite this", "हवाला दें")}</h2>${part("short", pick("Short", "छोटा"), short)}${part("full", pick("With its source", "स्रोत के साथ"), full)}${all ? `<details class="cite-all"><summary>${pick(`All ${count} sources of what is open`, `जो खुला है उसके सभी ${count} स्रोत`)}</summary>${part("all", pick("With all sources", "सभी स्रोतों के साथ"), all)}</details>` : ""}
     <button type="button" class="btn" data-close>${pick("Close", "बंद करें")}</button>`;
   document.body.appendChild(box);
   box.addEventListener("click", async (e) => {
     const b = e.target.closest("button");
     if (!b) return void (e.target === box && box.close()); // beside the box
     if ("close" in b.dataset) return box.close();
-    if (!await copy(b.dataset.copy === "full" ? full : short)) return getSelection().selectAllChildren(b.previousElementSibling); // no clipboard: ready for Ctrl+C
+    if (!await copy(texts[b.dataset.copy])) return getSelection().selectAllChildren(b.previousElementSibling); // no clipboard: ready for Ctrl+C
     b.textContent = pick("Copied", "कॉपी हो गया");
     toast(pick("Citation copied", "हवाला कॉपी हो गया"));
   });
