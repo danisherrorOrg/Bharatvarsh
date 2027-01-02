@@ -20,6 +20,7 @@ export async function showStep(app, el, s, live) {
   (app.stepMarks ??= installMarks(app))(s);
   if (app.explore?.split.isOpen && !s.lens2) app.explore.split.close();
   app.setLens(s.lens || null, { remember: false }); // the row of lenses stays the visitor's own
+  app.stepLens = s.lens || null;
   app.ui.setMapLayers(s.layers || []);
   if (s.resources != null) app.setShowResources(s.resources);
   app.hash.update();
@@ -42,16 +43,20 @@ export async function showStep(app, el, s, live) {
 export const lensKey = (l) => `<div class="st-colours"><b>${esc(l.name)}</b>${l.format === "category" ? (l.id === "divisions" ? l.categories.map((x) => `<span><i style="background:${esc(x.color)}"></i>${esc(x.name)}</span>`).join("") : "")
   : `<span>${esc(formatLensTick(l, 0, 0))}</span><i class="ramp" style="background:linear-gradient(90deg, ${l.ramp.map(esc).join(",")})"></i><span>${esc(formatLensTick(l, 1))}</span>`}</div>`;
 
-/** The lens and the layers as they are now; call what it returns to have them back. */
-export function keepMap(app) {
-  const lens = app.state.lens?.id ?? null, resources = app.state.showResources, layers = app.ui.mapToggles().filter((t) => t.on).map((t) => t.id);
+/** The lens and the layers as they are now; call what it returns to have them back. own: a lens that the visitor chose meanwhile, which is not
+ *  the one of the last step, stays. */
+export function keepMap(app, { own = false } = {}) {
+  const lens = app.state.lens?.id ?? null;
+  app.stepLens = lens;
+  const resources = app.state.showResources, layers = app.ui.mapToggles().filter((t) => t.on).map((t) => t.id);
   return () => {
     app.siteCard.close();
     app.circuit?.clear();
     app.regions?.mark(null);
     app.stepMarks?.();
     if (app.explore?.split.isOpen) app.explore.split.close();
-    app.setLens(lens);
+    const now = app.state.lens;
+    if (!own || !now || now.id === app.stepLens) app.setLens(lens);
     app.ui.setMapLayers(layers);
     app.setShowResources(resources);
     app.hash.update();

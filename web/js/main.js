@@ -685,7 +685,7 @@ async function main() {
 
   /** The open district's card once more, whose head has the figures of the lenses that are on. */
   function redrawDistrict() {
-    if (state.selectedDistrict == null || !reopenPanel || panelEl.hidden) return;
+    if ((state.selectedDistrict == null && state.selectedState == null) || !reopenPanel || panelEl.hidden) return;
     const top = panelEl.scrollTop;
     reopenPanel();
     panelEl.scrollTop = top;
@@ -818,7 +818,7 @@ async function main() {
         beside: { state: states?.[idx], india: nation.nation, peers: peersOf(app.data?.counties, w.raw.states[idx]?.abbr), all: peersOf(app.data?.counties, null) }, districtNames2011: app.data?.counties?.census_2011_names,
         smallDistricts: smallDistricts(idx, cell).filter((s) => s.k !== state.selectedDistrict),
         onDistrict: (j) => selectState(w.raw.states.findIndex((s) => s.code === w.raw.counties[j].state), { district: j, fly: true }) };
-      if (!d) return app.panels.state(idx, ctx);
+      if (!d) return app.panels.state(idx, { ...ctx, lens: state.lens, lensOfState: (i) => Promise.all([extensionsIn, loadData("counties")]).then(() => (l) => app.explore?.table.ofState(typeof l === "string" ? lensById.get(l) : l, i) || null) });
       const kd = state.selectedDistrict, name = w.raw.counties[kd].name, lens = state.lens;
       const mine = new Set(districtCells(kd, d)); // of the small districts, those on this district's own hexes
       const at = Number.isInteger(d.cell) ? d.cell : districtCells(kd, d)[0]; // a hex near its middle

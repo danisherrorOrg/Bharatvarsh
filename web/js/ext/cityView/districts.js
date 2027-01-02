@@ -127,7 +127,7 @@ function topTable(row, ddata) {
 </div>`;
     }).join("")}
   </div>
-  <p class="muted cv-note">Work done at home (household industry) is left out here. The other tabs count it, so their number for an industry can be a little higher.</p>`;
+  <p class="muted cv-note">Work done at home or in a family workshop (household industry) has rows of its own here, where it stands out. The other tabs add it to its industry, so their number for an industry can be a little higher.</p>`;
 }
 
 /** The Districts section body. ddata: districts.json (undefined while loading, null when missing). */

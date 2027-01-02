@@ -52,7 +52,7 @@ class SearchJs(unittest.TestCase):
             # a district with its word, an everyday word, regions, topics, old names, and words that no single thing has
             "गया जिला": "district:Gaya", "कुपोषण": "lens:Stunting", "थार": "region:Thar Desert", "siachen": "region:Siachen Glacier", "baga beach": "beach:Baga Beach",
             "ganges": "river:Ganga", "cauvery": "river:Kaveri", "gdp": "topic:GDP and income", "unesco": "topic:World Heritage Sites", "bharat": "topic:India",
-            "kerala": "state:Keralam", "gurgaon": "city:Gurugram", "literacy rate bihar": "lens:Literacy", "train from delhi to agra": "city:Delhi",
+            "kerala": "state:Keralam", "gurgaon": "city:Gurugram", "literacy rate bihar": "both:Literacy, Bihar", "train from delhi to agra": "city:Delhi",
             # places, peoples and soils without borders, circuits in Hindi, and the great river before the district named after it
             "beach": "beach:Mandarmani Beach", "समुद्र तट": "beach:Mandarmani Beach", "bodh gaya": "buddhist:Mahabodhi Temple", "बोधगया": "buddhist:Mahabodhi Temple", "gaya": "city:Gaya",
             "चार धाम": "circuit:Char Dham", "kshipra": "river:Shipra", "longest river": "river:Ganga", "narmada": "river:Narmada", "haora": "district:Haora",

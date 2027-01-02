@@ -36,11 +36,13 @@ export function statRow(ic, fallback, label, v, nv, fmt, higherIsGood) {
   let cmp = "";
   if (v != null && nv != null && nv !== 0) {
     const ratio = v / nv;
-    const cls = Math.abs(ratio - 1) < 0.03 || higherIsGood == null ? "" : (higherIsGood ? ratio >= 1 : ratio <= 1) ? "good" : "bad";
-    // Within 3% of the India value reads as level: words, no arrow and no colour (the colour uses the same band).
+    // The same means the same: within half a point of a share (and a twentieth of a small one), else within half a per cent (921 females per 1,000 males is not India's 943).
+    const same = Math.abs(v) <= 1 && Math.abs(nv) <= 1 ? Math.abs(v - nv) < 0.005 && Math.abs(ratio - 1) < 0.05 : Math.abs(ratio - 1) < 0.005;
+    const cls = same || higherIsGood == null ? "" : (higherIsGood ? ratio >= 1 : ratio <= 1) ? "good" : "bad";
+    // Then it is said in words, no arrow and no colour (the colour uses the same band).
     const arrow = ratio > 1 ? "▲" : "▼";
     // ("≈" is kept for estimates, so a level value is said in words)
-    cmp = `<span class="cmp ${cls}">${Math.abs(ratio - 1) < 0.03 ? `about the same as India (${fmt(nv)})` : `${arrow} India ${fmt(nv)}`}</span>`;
+    cmp = `<span class="cmp ${cls}">${same ? `about the same as India (${fmt(nv)})` : `${arrow} India ${fmt(nv)}`}</span>`;
   }
   return `<div class="stat-row"><span class="sl">${icon(ic, fallback, { size: 14 })}${esc(label)}</span><span><b>${fmt(v)}</b>${cmp}</span></div>`;
 }
