@@ -1,4 +1,4 @@
-import { withMoreNames, withTruePlaces } from "./corrections.js";
+import { withMoreNames, withTruePlaces, withTrueRows } from "./corrections.js";
 import { patternLayer, patternTile, patternsOn } from "./ui/patterns.js";
 import { initMapHints } from "./ui/mapHints.js";
 import { initRecovery } from "./render/recover.js";
@@ -1767,6 +1767,7 @@ async function main() {
       }));
       dataLoads.set(name, get().then((d) => {
         if (name === "wonders") d = withTruePlaces(d);
+        if (name === "search") d = withTrueRows(d);
         if (name === "names_hi") d = withMoreNames(d);
         if (name === "counties") d = withClimateColumns(withNearestColumns(withMoreColumns(withMoreColumns(withSurvey6Columns(withFloodColumn(withFloodColumn(d, landslides), floods), survey6), more), newer), nearest), lensById, w.raw);
         app.data[name] = d ?? null;

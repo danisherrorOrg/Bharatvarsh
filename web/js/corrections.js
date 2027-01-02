@@ -1,4 +1,4 @@
-// Corrections to two files of web/data that cannot be built again until their sources can be read (UNESCO's and GeoNames' sites): they are
+// Corrections to files of web/data that cannot be built again until their sources can be read (UNESCO's and GeoNames' sites): they are
 // laid over the file as it loads (main.js loadData). When wonders.json or names_hi.json is next built, move these into the builder.
 // No DOM, so the tests and the page builder can read it.
 
@@ -145,4 +145,7 @@ export const NAMES_HI = {
 };
 
 export const withTruePlaces = (d) => d && { ...d, wonders: d.wonders.map((x) => (TRUE_PLACES[x.id] ? { ...x, x: TRUE_PLACES[x.id][0], y: TRUE_PLACES[x.id][1] } : x)) };
+/** The same for search.json, whose rows are [kind, id, name, state, city, x, y, …]. Fatehpur Sikri then lies where its own row as a fort does, so one row is enough. */
+export const TWICE = ["whc-255"];
+export const withTrueRows = (d) => d && { ...d, rows: d.rows.filter((r) => !TWICE.includes(r[1])).map((r) => (TRUE_PLACES[r[1]] ? [...r.slice(0, 5), ...TRUE_PLACES[r[1]], ...r.slice(7)] : r)) };
 export const withMoreNames = (d) => d && { ...d, rivers: { ...d.rivers, ...NAMES_HI.rivers }, places: { ...d.places, ...NAMES_HI.places } };

@@ -62,8 +62,9 @@ console.log(JSON.stringify(out));"""], cwd=ROOT, capture_output=True, text=True)
 
 
     def test_places_keep_their_true_position(self):
-        w = {x["id"]: x for x in read("wonders")["wonders"]}
-        self.assertLess(abs(w["whc-232"]["x"] - 1346.0) + abs(w["whc-232"]["y"] - 1096.5), 1)  # 28.593 N, 77.251 E, south of the middle of Delhi
+        text = (ROOT / "web" / "js" / "corrections.js").read_text(encoding="utf-8")  # laid over wonders.json as it loads
+        x, y = json.loads(re.search(r"TRUE_PLACES = (\{.*?\});", text, re.S)[1])["whc-232"]
+        self.assertLess(abs(x - 1346.0) + abs(y - 1096.5), 1)  # 28.593 N, 77.251 E, south of the middle of Delhi
         moved = [i for i in read("resources")["items"] if "at" in i]
         self.assertGreater(len(moved), 30)
         self.assertEqual([i["name"] for i in moved if i["at"] == [i["x"], i["y"]]], [])
@@ -81,7 +82,7 @@ console.log(JSON.stringify(out));"""], cwd=ROOT, capture_output=True, text=True)
     def test_world_heritage_sites_found_once_are_still_named_as_such(self):
         """around.js LISTED_AS: the sites that the search file holds only under their heritage entry."""
         f = read("heritage")
-        here, rows = {}, {r[1] for r in read("search")["rows"] if r[0] == "world_heritage"}
+        here, rows = {}, {r[1] for r in read("search")["rows"] if r[0] == "world_heritage"} - {"whc-255"}  # corrections.js TWICE
         for s in f["sites"]:
             here.setdefault(s[1].lower(), s[0])
         want = {here[x["name"].lower()] for x in read("wonders")["wonders"] if x["rule"] == "world_heritage" and x["id"] not in rows}

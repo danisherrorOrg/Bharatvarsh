@@ -63,7 +63,7 @@ const FAMOUS = new Set(["Golconda Fort"]);
 const SEE = ["world_heritage", "fort", "palace", "tomb", "monument", ...FAITH];
 /** What everybody comes to a city to see: the best known sights within `max` km of (x, y), the best first, not the nearest. [entry + km] */
 export function worthSeeing(entries, x, y, { max = 35, n = 6, city = "" } = {}) {
-  const near = entries.filter((e) => e.x != null && SEE.includes(e.kind) && !NAMELESS.test(e.name) && !WHOLE.test(e.name) && e.name !== city).map((e) => ({ ...e, km: Math.hypot(e.x - x, e.y - y) })).filter((e) => e.km <= max);
+  const near = entries.filter((e) => e.x != null && SEE.includes(e.kind) && !unnamed(e.name) && !WHOLE.test(e.name) && e.name !== city).map((e) => ({ ...e, km: Math.hypot(e.x - x, e.y - y) })).filter((e) => e.km <= max);
   // A site with a sentence of its own here (`noted`) is one of the famous. What lies outside the city has to be better known to come before what is in it.
   const worth = (e) => e.weight + (FAMOUS.has(e.name) ? 0.7 : e.noted ? 0.25 : e.kind === "world_heritage" ? 0.22 : 0) - (0.1 * e.km) / max;
   const best = once(near.sort((a, b) => worth(b) - worth(a)));
