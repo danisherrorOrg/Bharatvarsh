@@ -7,8 +7,8 @@ const FAITH = ["temple", "mosque", "dargah", "gurdwara", "church", "buddhist", "
 const PARKS = ["national_park", "wonder_park", "tiger_reserve", "wildlife_sanctuary"];
 // [name of the group, its kinds, how many are named in a district, and near a place when that is not two]
 export const GROUPS = [
-  ["World Heritage Sites", ["world_heritage"], 3], ["Temples and other sacred places", FAITH, 4, 4], ["Forts, palaces and monuments", ["fort", "palace", "tomb", "monument"], 4],
-  ["Parks and sanctuaries", PARKS, 3], ["Waterfalls", ["waterfall"], 3], ["Rivers", ["river"], 3, 3], ["Lakes and reservoirs", ["lake", "lagoon", "reservoir"], 3], ["Dams", ["dam"], 3],
+  ["World Heritage Sites", ["world_heritage"], 3], ["Temples and other sacred places", FAITH, 4, 4], ["Forts, palaces and monuments", ["fort", "palace", "tomb", "monument"], 4, 4],
+  ["Parks and sanctuaries", PARKS, 3, 3], ["Waterfalls", ["waterfall"], 3], ["Rivers", ["river"], 3, 3], ["Lakes and reservoirs", ["lake", "lagoon", "reservoir"], 3], ["Dams", ["dam"], 3],
   ["Railway stations", ["station"], 3], ["Airports", ["airport"], 2], ["Cities and towns", ["city", "town"], 8, 3],
 ];
 // Named in a district's card and brief only, not among what is near a place.

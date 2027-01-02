@@ -8,7 +8,7 @@ import { textScale } from "../../ui/bigText.js";
 import { drawn, lang, pick, placeOf } from "../../i18n/index.js";
 import { LABEL_FONT } from "../../world.js";
 import { strokeSegs } from "../../render/art/water.js";
-import { beside, closeButton, frameBox, isTouch, onWipe } from "./touch.js";
+import { beside, closeButton, comeHome, frameBox, isTouch, onWipe } from "./touch.js";
 import { keepMap } from "./showStep.js";
 
 export const COLORS = ["#d1495b", "#3f88e0", "#2fa36b", "#a566d6", "#f0913a", "#1fb0bd", "#e070b0", "#a9b63a", "#9aa7b8", "#c98a5a"];
@@ -75,6 +75,7 @@ export function setup(app, { opened }) {
   function frame() {
     const w = app.w.raw, foot = app.isMobile() ? 0 : strip.offsetHeight;
     frameBox(app, el, [350, 60, w.width - 420, w.height - 260], { ms: still.matches ? 1 : 900, ...(foot ? { padBottom: foot + 24, padLeft: beside(app, el) + 24 } : { padLeft: 4, padRight: 4, padTop: 4 }) });
+    comeHome(app, el);
   }
 
   // --- on the map -----------------------------------------------------------------------------------------------------

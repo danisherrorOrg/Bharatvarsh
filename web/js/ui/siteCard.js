@@ -14,6 +14,7 @@ import { esc } from "../format.js";
 import { placeFacts } from "../app/placeFacts.js";
 import { factContext } from "../app/didYouKnow.js";
 import { icon } from "./icon.js";
+import { SITE_FACTS } from "../ext/heritage/siteFacts.js";
 import { refocus } from "./infoPanel.js";
 import { drawn, pick, placeName } from "../i18n/index.js";
 import { pickPlace } from "../app/searchIndex.js";
@@ -113,8 +114,8 @@ export function initSiteCard(app, { visibleArea, flyTo, openDistrict, near, maps
       // On a phone the list opens below the edge of the card, where nobody would see it.
       el.scrollTo({ top: el.scrollTop + box.getBoundingClientRect().top - el.getBoundingClientRect().top - 44, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     } });
-    if (!info.list && app.explore?.rain) actions.push({ label: pick("Drop rain here", "यहां बारिश गिराएं"), icon: "l-rain", run: () => app.explore.rain.open([info.x, info.y]) });
-    if (cite) actions.push({ label: "Cite this", icon: "pedia", run: () => cite() });
+    if (!info.list && app.explore?.rain) actions.push({ label: pick("Drop rain here", "यहां बारिश गिराएं"), icon: "l-rain", minor: true, run: () => app.explore.rain.open([info.x, info.y]) });
+    if (cite) actions.push({ label: "Cite this", icon: "pedia", minor: true, run: () => cite() });
     const place = !info.list && openDistrict.at(info.x, info.y, info.district);
     if (place) actions.push({ label: place.label.replace(/ District district$/, " District"), icon: "hills", run: place.open });
     // The tooltip's hint to click says nothing once the card is open.
@@ -128,8 +129,8 @@ export function initSiteCard(app, { visibleArea, flyTo, openDistrict, near, maps
     el.innerHTML = `<div class="cp-bar"><span class="cp-bar-name" aria-hidden="true"></span><button type="button" class="icon-btn sc-close" aria-label="${matchMedia("(pointer: coarse)").matches ? "Close the card" : "Close the card (Esc)"}">${icon("close", "✕", { size: 12 })}</button></div>
       ${behind ? `<button type="button" class="btn sc-back" data-en><span aria-hidden="true">‹</span> ${esc(pick(`Back to ${placeName(behind)}`, `${placeName(behind)} पर लौटें`))}</button>` : ""}
       <div class="sc-text">${main ? text.replace("<br>", () => `<div class="sc-row sc-main">${main}</div>`) : text}</div>${info.list?.length ? `<div class="here sc-list">${info.list.map((m, k) => `<button type="button" class="chip" data-m="${k}">${esc(m.label)}</button>`).join("")}${info.more ? ` <span class="muted">${pick(`and ${info.more} more on the map`, `और ${info.more} नक्शे पर`)}</span>` : ""}</div>` : ""}
-      <div class="sc-row">${actions.filter((a) => !a.main).map(act).join("")}
-        ${links.map(link).join("")}</div><div class="sc-near" hidden></div><div class="sc-facts" hidden></div>`;
+      <p class="sc-lead" hidden></p><div class="sc-row">${actions.filter((a) => !a.main && !a.minor).map(act).join("")}
+        ${links.slice(0, 1).map(link).join("")}</div><details class="sc-more"><summary>${pick("More", "और")}</summary><div class="sc-row">${actions.filter((a) => a.minor).map(act).join("")}${links.slice(1).map(link).join("")}</div></details><div class="sc-near" hidden></div><div class="sc-facts" hidden></div>`;
     el.querySelectorAll("[data-a]").forEach((b) => (b.onclick = () => actions[+b.dataset.a].run(b)));
     el.querySelectorAll("[data-m]").forEach((b) => (b.onclick = () => info.list[+b.dataset.m].run()));
     el.querySelector(".sc-close").onclick = () => close();
@@ -177,9 +178,13 @@ export function initSiteCard(app, { visibleArea, flyTo, openDistrict, near, maps
     // A river known to be one is drawn in pieces ("river:Indus:4"); its written facts are under the first ("river:Indus").
     const id = item.kind === "river" && item.data.full ? String(info.id).replace(/:\d+$/, "") : info.id, w = written?.[`${layer}:${id}`];
     const worked = placeFacts(layer, item, factContext(app));
+    // The first written fact stands before the buttons: why the place is worth a look. A site with a sentence of its own has that there already.
+    const lead = el.querySelector(".sc-lead"), first = w && !(layer === "heritage" && SITE_FACTS[item.data?.id ?? item.id]);
+    lead.hidden = !first;
+    lead.textContent = first ? pick(w.en, w.hi)[0] : "";
     const list = (l) => `<ul>${l.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>`;
     box.hidden = !w && !worked.length;
-    box.innerHTML = `${w ? `<h3>${pick("Did you know?", "क्या आप जानते हैं?")}</h3>${list(pick(w.en, w.hi))}<a class="sc-src" href="${esc(w.url)}" target="_blank" rel="noopener">${pick("Source", "स्रोत")}: ${esc(/wikipedia\.org/.test(w.url) ? pick("Wikipedia", "विकिपीडिया") : new URL(w.url).hostname.replace(/^www\./, ""))} <span aria-hidden="true">↗</span></a>` : ""}${
+    box.innerHTML = `${w ? `<h3>${pick("Did you know?", "क्या आप जानते हैं?")}</h3>${list(pick(w.en, w.hi).slice(first ? 1 : 0))}<a class="sc-src" href="${esc(w.url)}" target="_blank" rel="noopener">${pick("Source", "स्रोत")}: ${esc(/wikipedia\.org/.test(w.url) ? pick("Wikipedia", "विकिपीडिया") : new URL(w.url).hostname.replace(/^www\./, ""))} <span aria-hidden="true">↗</span></a>` : ""}${
       worked.length ? `<h3>${pick("Facts", "तथ्य")}</h3>${list(worked)}` : ""}`;
   }
 

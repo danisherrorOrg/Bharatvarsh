@@ -60,13 +60,13 @@ export const tips = {
     } else {
       lines.push(`${esc(k)} · UNESCO World Heritage Site${mt.inscribed ? ` since ${esc(mt.inscribed)}` : ""}`);
       const bits = [mt.category, mt.components > 1 ? `${int(mt.components)} components` : null,
-        mt.area_ha ? `${int(mt.area_ha / 100)} km²` : null].filter(Boolean);
+        mt.area_ha ? `${mt.area_ha < 1000 ? (mt.area_ha / 100).toFixed(mt.area_ha < 100 ? 2 : 1) : int(mt.area_ha / 100)} km²` : null].filter(Boolean);
       if (bits.length) lines.push(esc(bits.join(" · ")));
       if (mt.in_danger) lines.push("<b>On the List of World Heritage in Danger</b>");
       if (Array.isArray(mt.transboundary)) lines.push(muted(`Shared with ${esc(mt.transboundary.filter((c) => c !== "India").join(", "))}`));
     }
     if (animals.length) lines.push(muted("Animals seen or known here:"), animals.map((a) => `${a.sign} ${esc(a.name)}`).join("<br>"));
-    if (rule?.text) lines.push(muted(esc(rule.text)));
+    if (rule?.text && x.rule !== "world_heritage") lines.push(muted(esc(rule.text)));
     return lines.join("<br>");
   },
 
