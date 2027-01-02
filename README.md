@@ -74,7 +74,7 @@ the same way.
 - **Wonders.** 81 wonders, each chosen by a published rule: all 45 World Heritage Sites, the largest national parks and the top 20
   institutions of the NIRF ranking.
 - **Lenses.** Colour every district by literacy, poverty, density, growth, religion, health, household amenities, land cover,
-  floods, landslides, cyclones, earthquakes, the six physical divisions, main language, main crop, rainfall, the monsoon, heat and cold, how rain and temperature have changed since 1961–1990, how child health has changed since 2019–21, schooling, vaccination, household size, life expectancy, groundwater, how far the nearest hospital, station, airport and seaport are, night lights, unemployment, women at work, the people of 2025 and more: 82 in all. The legend is a histogram you can brush, and it states the caveats.
+  floods, landslides, cyclones, earthquakes, the six physical divisions, main language, main crop, rainfall, the monsoon, heat and cold, how rain and temperature have changed since 1961–1990, how child health has changed since 2019–21, schooling, vaccination, household size, life expectancy, groundwater, how far the nearest hospital, station, airport and seaport are, night lights, unemployment, women at work, graduates, visits by tourists, the people of 2025 and more: 85 in all. The legend is a histogram you can brush, and it states the caveats.
 - **Mountains.** 391 named peaks and 102 passes (Khardung La, Nathu La, the ghats of the Western Ghats) with their heights, and
   the names of the ranges and plateaus written along them. Turn them on and off from the **Map** menu. Click a peak's triangle for
   its facts, and "See it in 3D" there for the ground within 18 km of it: a block you can turn and tilt, at true scale or with the heights stretched ×2 or ×3,
@@ -109,6 +109,7 @@ the same way.
   - **A lens as a table**: every district by the lens that is on, sorted, searched and saved as CSV (`#lens=literacy&list=1`). The legend marks India's
     figure and names the highest and the lowest places.
   - **Leave it running**: for a classroom or an exhibition, the map goes by itself from lens to district to city; who touches it has it to themselves (`#running=1`).
+  - **Age pyramid**: men and women of each age in India, a state or a district, in 2011, with India's own drawn over it (`#ages=KL`).
   - **India in the world**: India's rank, figure and share on ten measures (people, GDP, life expectancy, harvest and more), beside the highest, the
     average and the lowest country. Press a measure for all the countries in order. Also in the top bar's reports and in Study (`#world=gdp`).
   - **Sail down a river.** Press a river: it glows and its card opens. "Sail this river" puts a boat on it that follows the river's real course
@@ -353,7 +354,7 @@ since the published data was built.
 
 ## Data sources
 
-All are public and none needs an API key: 77 sources in all. The Almanac (open it from the top bar) lists the exact
+All are public and none needs an API key: 79 sources in all. The Almanac (open it from the top bar) lists the exact
 files, URLs, checksums and caveats.
 
 | Source | Publisher | Used for |
@@ -385,8 +386,10 @@ files, URLs, checksums and caveats.
 | NFHS-6 (2023–24, provisional) fact sheets | IIPS; district sheets as CSV by [Nabin Kumar Patra](https://github.com/nabinpatra007/nfhs6-district-data-india), Puducherry by [Sravan Pallapothu](https://github.com/sravanpallapothu/nfhs-public-dashboard) | Stunting, births in hospital and their change since 2019–21; age, schooling, internet, insurance, vaccination, women in paid work |
 | Census 2011 houselisting abstract, copied by [pigshell/india-census-2011](https://github.com/pigshell/india-census-2011) | Registrar General of India | One-room homes, rented homes, internet at home |
 | Handbook of Statistics on Indian States, tables 4, 7, 54, 56 and 107 | Reserve Bank of India, from SRS, the Ministry of Agriculture and CGWB | Infant deaths, life expectancy, irrigated farmland, groundwater |
+| Census 2011, table C-14, from a copy on GitHub | Registrar General of India | Age pyramids |
+| RBI Handbook 2025-26, tables 13 and 178 | Reserve Bank of India, from the Ministry of Tourism | Visits by tourists by state, 2024 |
 | GHS-POP R2023A, 2025 (a modelled estimate) | European Commission, Joint Research Centre | People of 2025 by district (≈) |
-| Periodic Labour Force Survey, annual report 2025 | National Statistics Office, MoSPI | Unemployment, people at work, women at work, workers on farms, by state |
+| Periodic Labour Force Survey, annual report 2025 | National Statistics Office, MoSPI | Unemployment, people at work, women at work, workers on farms, graduates, by state |
 | NFHS-5 (2019–21) state fact sheets | IIPS; CSV by [Pratap Vardhan and Bhanu K](https://github.com/pratapvardhan/NFHS-5) | Health figures of the states |
 | Multidimensional Poverty Index 2023 | NITI Aayog | Poverty lens |
 | Local Government Directory (LGD) district codes | Ministry of Panchayati Raj, copy by India Data Portal | District codes in the CSV files |

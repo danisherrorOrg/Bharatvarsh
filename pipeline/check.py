@@ -89,7 +89,7 @@ PROJECTION_TOLERANCE = 20_000  # the table is in thousands, rounded per state
 AREA_TOLERANCE = 0.005  # Indian land hexes vs the official area (0.07% off); 25 hexes
 
 REQUIRED = ["world.json", "cities.json", "states.json", "nation.json", "lenses.json", "sources.json"]
-OPTIONAL = ["resources.json", "counties.json", "floods.json", "nfhs6.json", "more_lenses.json", "newer.json", "landslides.json"]
+OPTIONAL = ["resources.json", "counties.json", "floods.json", "nfhs6.json", "more_lenses.json", "newer.json", "landslides.json", "ages.json"]
 
 WATER_IDS = range(0, 4)
 RELIEF_IDS = range(0, 4)
@@ -1272,6 +1272,28 @@ def check_floods(r: Report, doc, ctx: dict | None, source_ids: set | None, count
         r.ok(f"floods.json: {sum(v is not None for v in values)} of {len(values)} districts, and the floods lens ({doc['license']})")
 
 
+def check_ages(r: Report, doc, counties) -> None:
+    """ages.json: every list is men and then women of the same groups, and the districts of 2011 and the states of today both add up to India."""
+    name = "ages.json"
+    if not need_keys(r, name, doc, ["vintage", "license", "groups", "unknown", "states", "districts"]):
+        return
+    before, size = r.count("FAIL"), 2 * len(doc["groups"])
+    lists = {**doc["states"], **doc["districts"]}
+    if bad := [k for k, v in lists.items() if len(v) != size or not all(isinstance(x, int) and x >= 0 for x in v)]:
+        r.fail(f"{name}: needs {size} whole numbers for {bad[:5]}")
+        return
+    india = doc["states"].get("IN")
+    for what in ("states", "districts"):
+        if [sum(v[i] for k, v in doc[what].items() if k != "IN") for i in range(size)] != india:
+            r.fail(f"{name}: the {what} do not add up to India")
+    if isinstance(counties, dict):
+        at = counties["columns"].index("census_2011")
+        if lost := {p for row in counties["rows"] for p in (row[at] or "").split(";") if p} - set(doc["districts"]):
+            r.fail(f"{name}: no figures for the 2011 districts {sorted(lost)[:5]}")
+    if r.count("FAIL") == before:
+        r.ok(f"{name}: {len(doc['states']) - 1} states and {len(doc['districts'])} districts of 2011, both add up to India")
+
+
 def check_landslides(r: Report, doc, ctx: dict | None, source_ids: set | None, counties) -> None:
     """landslides.json: like floods.json, with the 147 ranks of the atlas."""
     name = "landslides.json"
@@ -1497,6 +1519,8 @@ def run(web_dir: Path = WEB_DATA, interim_dir: Path = INTERIM, quiet: bool = Fal
                ("population_2025",), 2e7, ("CC BY 4.0", "National Statistics"))
     if docs["landslides.json"] is not None:
         _guard(r, "landslides.json", check_landslides, docs["landslides.json"], ctx, source_ids, docs["counties.json"])
+    if docs["ages.json"] is not None:
+        _guard(r, "ages.json", check_ages, docs["ages.json"], docs["counties.json"])
     if docs["floods.json"] is not None:
         _guard(r, "floods.json", check_floods, docs["floods.json"], ctx, source_ids, docs["counties.json"], india)
     _guard(r, "growth", check_growth, docs)

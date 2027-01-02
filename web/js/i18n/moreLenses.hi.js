@@ -48,6 +48,22 @@ export const MORE_LENSES_HI = {
   [`Net irrigated area as a share of the net sown area: the fields that get water from canals, wells or tanks at least once a year (Ministry of Agriculture, in the ${RBI25}, tables 56 and 54).`]: `शुद्ध बोए क्षेत्र में शुद्ध सिंचित क्षेत्र का हिस्सा: वे खेत जिन्हें साल में कम से कम एक बार नहर, कुएं या तालाब से पानी मिलता है (कृषि मंत्रालय, ${RBI25H}, तालिकाएं 56 और 54)।`,
   "Groundwater pumped out in a year, as a share of what can be taken out without the store shrinking.": "साल भर में निकाला गया भूजल, उस मात्रा के हिस्से के रूप में जो भंडार घटाए बिना निकाली जा सकती है।",
   [`Over 100, more is pumped than rain gives back (Central Ground Water Board, in the ${RBI25}, table 107).`]: `100 से ऊपर, बारिश जितना लौटाती है उससे ज़्यादा निकाला जाता है (केंद्रीय भूजल बोर्ड, ${RBI25H}, तालिका 107)।`,
+  // tourism
+  "2024, as each state counted them in its own way, so compare with care.": "2024, जैसा हर राज्य ने अपने तरीके से गिना, इसलिए तुलना सावधानी से करें।",
+  "A person who goes to three states counts three times.": "जो तीन राज्यों में जाए वह तीन बार गिना जाता है।", "Delhi and Maharashtra are estimates.": "दिल्ली और महाराष्ट्र के आंकड़े अनुमान हैं।",
+  "Visits by people who live in India, pilgrims included (Ministry of Tourism, in the RBI Handbook of Statistics on Indian States 2025-26, table 13).": "भारत में रहने वालों की यात्राएं, तीर्थयात्री भी शामिल (पर्यटन मंत्रालय, RBI की राज्यों की सांख्यिकी पुस्तिका 2025-26, तालिका 13)।",
+  "Visits by people who live abroad (Ministry of Tourism, in the RBI Handbook of Statistics on Indian States 2025-26, table 178).": "विदेश में रहने वालों की यात्राएं (पर्यटन मंत्रालय, RBI की राज्यों की सांख्यिकी पुस्तिका 2025-26, तालिका 178)।",
+  "RBI Handbook of Statistics on Indian States: visits of tourists from India and from abroad": "RBI की राज्यों की सांख्यिकी पुस्तिका: भारत और विदेश के पर्यटकों की यात्राएं",
+  "RBI Handbook of Statistics on Indian States, edition 2025-26 (visits of 2024)": "RBI की राज्यों की सांख्यिकी पुस्तिका, संस्करण 2025-26 (2024 की यात्राएं)",
+  "Reserve Bank of India, from the Ministry of Tourism (India Tourism Statistics)": "भारतीय रिज़र्व बैंक; आंकड़े पर्यटन मंत्रालय (भारत पर्यटन सांख्यिकी) के",
+  "Visits of tourists from India (table 13) and from abroad (table 178) to each state and union territory in 2024, edition 2025-26.": "2024 में हर राज्य और केंद्र शासित प्रदेश में भारत (तालिका 13) और विदेश (तालिका 178) के पर्यटकों की यात्राएं, संस्करण 2025-26।",
+  "The states count in their own ways.": "हर राज्य अपने तरीके से गिनता है।",
+  // ages.json
+  "Census of India 2011: people by age and sex (table C-14)": "भारत की जनगणना 2011: उम्र और लिंग के हिसाब से लोग (तालिका C-14)", "Census of India 2011, table C-14": "भारत की जनगणना 2011, तालिका C-14",
+  "Office of the Registrar General & Census Commissioner, India (Ministry of Home Affairs); copied from its site by the project mihirs16/Census-of-India-2011-Dataset": "भारत के महापंजीयक और जनगणना आयुक्त का कार्यालय (गृह मंत्रालय); इसकी साइट से mihirs16/Census-of-India-2011-Dataset परियोजना ने उतारा",
+  "Men and women in groups of five years of age, in each of the 640 districts of 2011.": "2011 के 640 ज़िलों में पांच-पांच साल के आयु वर्गों में पुरुष और महिलाएं।",
+  "The districts add up to the state's figures, and the states to India's, to the last person.": "ज़िलों का जोड़ राज्य के आंकड़े के और राज्यों का जोड़ भारत के आंकड़े के ठीक बराबर है, एक व्यक्ति का भी फ़र्क़ नहीं।",
+  "Many people round their age to one that ends in 0 or 5.": "कई लोग अपनी उम्र 0 या 5 पर ख़त्म होने वाली बताते हैं।",
   // landslides.json
   "An order, not a forecast: rank 2 is not half as exposed as rank 1.": "यह क्रम है, भविष्यवाणी नहीं: क्रमांक 2 पर ख़तरा क्रमांक 1 का आधा नहीं है।",
   "Only hill districts are ranked.": "केवल पहाड़ी ज़िलों का क्रमांक है।", "Data for educational and non-profit use only (NRSC/ISRO).": "आंकड़े केवल पढ़ाई और बिना मुनाफ़े के उपयोग के लिए (NRSC/ISRO)।",

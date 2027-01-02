@@ -167,6 +167,15 @@ the PDF's text layer, and each was read twice with different questions; both rea
 * `groundwater_2024.csv`: edition 2024-25, table 107 (Central Ground Water Board), billion cubic metres and per cent. https://rbi.org.in/Scripts/PublicationsView.aspx?id=23556
   The states add up to the All India row (406.19 and 245.63), and each percentage is the one amount over the other, within rounding.
 * `nfhs6_women_paid.csv`: see `nfhs6_2024/` above.
+* `tourist_visits_2024.csv`: edition 2025-26, tables 13 (visits from India, million) and 178 (from abroad, lakh), Ministry of Tourism. Read 2 January 2027. The states
+  add up to 2,948.21 and 208.2; the printed All India figures are 2,948.19 and 208.228. The addresses are in `pipeline/sources/tourist_visits.py`.
+
+## `census_ages/`: men and women by age in the 640 districts of 2011 (issue 25)
+
+* `districts.csv`: Census 2011, table C-14, made on 2 January 2027 from `censusindia.gov.in/census_age.csv` of https://github.com/mihirs16/Census-of-India-2011-Dataset, a copy of
+  the Census's tables (the Census's own site dropped our connections). Only the rows of whole districts were kept.
+- Checked before the villages and towns were left out: men and women add up to persons, villages and towns to the total, the ages to all ages, and the districts to
+  their state and to India (1,210,854,977), all exactly. `pipeline/build/ages.py` also compares the 556 unchanged districts with the population in `counties.json`.
 
 ## `metal_mines/`: major metal-mining centres
 
@@ -404,8 +413,8 @@ Service (CC0). Labels not in Devanagari are left out, and so are words in bracke
 - `states.csv`: percentages from the annual report of the Periodic Labour Force Survey, January to December 2025 (National Statistics Office, read
   1 January 2027; the address of the PDF is in `pipeline/sources/plfs.py`). Usual status (principal and subsidiary), villages and towns together.
   Taken from the PDF's text layer with `pdftotext -layout`: table 16.0 (labour force), 17.0 (people at work) and 18.0 (unemployment) for ages 15 and
-  over, 18.0 for ages 15 to 29, and table 27 (industry of the people at work: farming, forestry and fishing; factories).
-- Checked: the shares of table 27 add up to 100 in every state, and unemployment is 1 − people at work ÷ labour force within the rounding of the
+  over, 18.0 for ages 15 to 29, table 8 (schooling: graduates and higher, ages 15 and over, read 2 January 2027), and table 27 (industry of the people at work: farming, forestry and fishing; factories).
+- Checked: the shares of tables 8 and 27 add up to 100 in every state, and unemployment is 1 − people at work ÷ labour force within the rounding of the
   tables. `pipeline/sources/plfs.py` repeats the second check on every run.
 
 ## `eras/`: India's history in sixteen eras

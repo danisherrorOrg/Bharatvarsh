@@ -7,7 +7,7 @@ export const MORE_COLUMNS = Object.fromEntries(["age_under15", "age_over60", "ho
 /** The year of each source's figures, and its name on a shared picture (app/share.js). */
 export const MORE_YEARS = { nfhs6_more: "2023–24", nfhs5_anaemia: "2019–21", census2011_houses: "2010", night_lights: "2024" };
 export const MORE_CREDITS = { nfhs6_more: "NFHS-6, 2023–24, provisional (IIPS)", nfhs6_women_paid: "NFHS-6, 2023–24, provisional (IIPS)", nfhs5_anaemia: "NFHS-5, 2019–21 (IIPS)",
-  census2011_houses: "Census of India 2011", night_lights: "VIIRS night lights 2024 (Earth Observation Group)", rbi_social: "RBI Handbook of Statistics on Indian States", rbi_gsdp: "RBI Handbook of Statistics on Indian States" };
+  census2011_houses: "Census of India 2011", night_lights: "VIIRS night lights 2024 (Earth Observation Group)", rbi_social: "RBI Handbook of Statistics on Indian States", tourist_visits: "RBI Handbook of Statistics on Indian States, from the Ministry of Tourism", rbi_gsdp: "RBI Handbook of Statistics on Indian States" };
 
 /** lenses.json with these lenses and their groups. raw: world.json. The file has the figures of India's hexes only, in the order of the
  *  hexes, and for a lens with one figure for a state the states' figures; here each gets its value for every hex. */

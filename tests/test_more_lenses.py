@@ -51,6 +51,9 @@ class BuiltFile(unittest.TestCase):
         cls.rows = {tuple(c[i] for i in at): dict(zip(cls.doc["columns"], r)) for c, r in zip(counties["rows"], cls.doc["rows"])}
         cls.states = {lens["id"]: lens["states"] for lens in cls.doc["lenses"] if "states" in lens}
 
+    def test_tourists(self):
+        self.assertEqual((self.states["indian_visits"]["UP"], self.states["foreign_visits"]["MH"]), (646_810_000, 3_705_000))
+
     def test_places_without_a_figure(self):
         none = lambda k: {s for (s, _), r in self.rows.items() if r[k] is None}  # noqa: E731
         self.assertEqual(none("women_school10"), {"MN", "LA", "JK"})  # the last two: Gilgit-Baltistan and PoK
@@ -88,7 +91,7 @@ class MoreLensesJs(unittest.TestCase):
 
     def test_lenses(self):
         d = self.got
-        self.assertEqual(len(d["ids"]), 18)
+        self.assertEqual(len(d["ids"]), 20)
         self.assertEqual(d["lengths"], [d["hexes"]])
         self.assertFalse(d["sea"])
         self.assertTrue(d["land"] and d["without"] and d["twice"])

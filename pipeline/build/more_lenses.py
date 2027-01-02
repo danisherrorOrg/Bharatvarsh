@@ -1,8 +1,8 @@
-"""Eighteen more lenses (issue 25) in a file of their own: more_lenses.json.
+"""Twenty more lenses (issue 25) in a file of their own: more_lenses.json.
 
 Twelve have a figure for each district: age, schooling, internet, insurance, vaccination (NFHS-6), anaemia (NFHS-5), and household size,
-one-room homes, rented homes and internet at home (Census 2011), and night lights (satellite, 2024). Six have one figure for a whole state: income per person, women in paid
-work, infant deaths, life expectancy, irrigated farmland and groundwater. web/js/moreLenses.js puts them among the other lenses and
+one-room homes, rented homes and internet at home (Census 2011), and night lights (satellite, 2024). Eight have one figure for a whole state: income per person, women in paid
+work, infant deaths, life expectancy, irrigated farmland, groundwater, and visits by tourists from India and from abroad. web/js/moreLenses.js puts them among the other lenses and
 the district figures among those of counties.json; without the file the map has the lenses it had.
 
 To stay small the file holds the hex values of India's land only (`land`, in the order of the hexes of world.json with an owner), and for a
@@ -25,7 +25,7 @@ from . import district_names
 from .health import match_nfhs
 from .lenses import APPROX, CENSUS_NOTE, DOMAIN_NOTE, HL_NOTE, NFHS_NOTE, SPREAD, percentile_domain, spread_mean, spread_population
 
-REQUIRES = ["_world", "india_boundaries", "nfhs6_more", "nfhs5_anaemia", "census2011_houses", "night_lights", "rbi_social", "nfhs6_women_paid",
+REQUIRES = ["_world", "india_boundaries", "nfhs6_more", "nfhs5_anaemia", "census2011_houses", "night_lights", "rbi_social", "nfhs6_women_paid", "tourist_visits",
             "counties.json", "states.json"]
 PRODUCES = ["more_lenses.json"]
 
@@ -48,7 +48,11 @@ REDS = ["#fbe6c5", "#f5ba98", "#ee8a82", "#dc7176", "#a8577e", "#5e3c63"]  # the
 GREYS = ["#121218", "#2c2c3c", "#4b4b66", "#727294", "#a3a3c2", "#e2e2f0"]
 
 LIGHTS = ["#05070f", "#14203f", "#3b3f6b", "#a0703a", "#f2b73c", "#fff6c8"]  # a dark land with its lamps
-LOG_NOTE = " Each step of the colours is a multiple of the last." + DOMAIN_NOTE
+LOG_STEP = " Each step of the colours is a multiple of the last."
+LOG_NOTE = LOG_STEP + DOMAIN_NOTE
+
+
+TOURISTS = "2024, as each state counted them in its own way, so compare with care. A person who goes to three states counts three times. Delhi and Maharashtra are estimates."
 
 
 def _lens(id, group, name, icon, emoji, unit, fmt, higher_is, source, note, ramp, description):
@@ -121,6 +125,12 @@ STATE_LENSES = [
           "Assessment of 2024. A state's mean hides districts that are far better or worse off.", REDS,
           "Groundwater pumped out in a year, as a share of what can be taken out without the store shrinking. Over 100, more is pumped than "
           "rain gives back (Central Ground Water Board, in the RBI Handbook of Statistics on Indian States 2024-25, table 107)." + STATE),
+    _lens("indian_visits", "work", "Visits by Indian tourists", "y-culture", "🧳", "visits in 2024", "int", "neutral", "tourist_visits", TOURISTS, BLUES,
+          "Visits by people who live in India, pilgrims included (Ministry of Tourism, in the RBI Handbook of Statistics on Indian States 2025-26, table 13)." + STATE
+          + LOG_STEP) | {"scale": "log"},
+    _lens("foreign_visits", "work", "Visits by foreign tourists", "y-culture", "🛬", "visits in 2024", "int", "neutral", "tourist_visits", TOURISTS, PURPLES,
+          "Visits by people who live abroad (Ministry of Tourism, in the RBI Handbook of Statistics on Indian States 2025-26, table 178)." + STATE
+          + LOG_STEP) | {"scale": "log"},
 ]
 CARVED = " A district made after the survey has the figure of the district it was carved from, ≈."
 GROUP_NAMES = {"people": "People", "knowledge": "Knowledge", "health": "Health", "homes": "Homes"}
@@ -225,13 +235,15 @@ def build() -> None:
     by_state = {k: {c.removeprefix("IN-"): v for c, v in social[k].items()} for k in ("infant_deaths", "life_expectancy", "irrigated", "groundwater")}
     by_state["life_expectancy"]["LA"] = by_state["life_expectancy"]["JK"]
     by_state["women_paid"] = {c.removeprefix("IN-"): v for c, v in load_interim("nfhs6_women_paid")["women_paid"].items()}
+    visits = load_interim("tourist_visits")
+    by_state |= {k: {c.removeprefix("IN-"): v for c, v in visits[k].items()} for k in ("indian_visits", "foreign_visits")}
     by_state["income_per_person"] = {s["abbr"]: s["pc_nsdp"] for s in states}
     for lens in STATE_LENSES:
         have = by_state[lens["id"]]
         vals = [have.get(s["abbr"]) for s in states]
         if all(v is None for v in vals):
             continue  # nothing to draw
-        lenses.append({**lens, "domain": percentile_domain(vals, False), "states": {s["abbr"]: v for s, v in zip(states, vals)}})
+        lenses.append({**lens, "domain": percentile_domain(vals, lens["scale"] == "log"), "states": {s["abbr"]: v for s, v in zip(states, vals)}})
     write_web("more_lenses.json", {
         "vintage": "NFHS-6 (2023–24, provisional), NFHS-5 (2019–21), Census of India 2011, VIIRS night lights (2024), RBI Handbook of Statistics on Indian States",
         "terms": "NFHS-6: International Institute for Population Sciences (IIPS), 2023–24, provisional results, reproduced under IIPS's "

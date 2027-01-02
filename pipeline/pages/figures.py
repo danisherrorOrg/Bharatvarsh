@@ -64,7 +64,7 @@ def percent(v, lang):
 YEAR = {
     "census2011_pca": "2011", "census2011_c16": "2011", "census2011_cities": "2011", "census2011_b04": "2011", "census2011_hl": "2010", "census2011_houses": "2010", "census2011_a02": "2001–11",
     "nfhs5_districts": "2019–21", "nfhs5_anaemia": "2019–21", "nfhs6_districts": "2023–24", "nfhs6_more": "2023–24", "nfhs6_women_paid": "2023–24", "niti_mpi": "2019–21",
-    "worldcover": "2021", "india_boundaries": "2021", "population_projections": "2026", "ghs_pop": "2025", "plfs_2025": "2025", "city_growth": "2001",
+    "worldcover": "2021", "india_boundaries": "2021", "population_projections": "2026", "ghs_pop": "2025", "plfs_2025": "2025", "tourist_visits": "2024", "city_growth": "2001",
     "osm_hospitals": "2026", "wikidata_all_stations": "2027", "flight_airports": "2026", "osm_transport": "2026",
 }
 PROVISIONAL = ("nfhs6_districts", "nfhs6_more", "nfhs6_women_paid")
@@ -157,13 +157,15 @@ STATE = [
         ("population", "People", "लोग", whole, "census2011_pca", False), ("population_2026", "People in 2026, projected", "2026 में लोग, अनुमानित", whole, "population_projections", False),
         ("density", "People per km²", "प्रति वर्ग किमी लोग", whole, "census2011_pca", True),
         ("urban_share", "Living in towns", "शहरों में रहने वाले", pct, "census2011_pca", True), ("sex_ratio", "Females per 1,000 males", "प्रति 1,000 पुरुषों पर महिलाएं", whole, "census2011_pca", True),
-        ("literacy", "Literacy, age 7 and over", "साक्षरता, आयु 7 और अधिक", pct, "census2011_pca", True), ("sc_share", "Scheduled Castes", "अनुसूचित जाति", pct, "census2011_pca", True),
+        ("literacy", "Literacy, age 7 and over", "साक्षरता, आयु 7 और अधिक", pct, "census2011_pca", True),
+        ("graduates", "Graduates, age 15 and over", "स्नातक, आयु 15 और अधिक", pct, "plfs_2025", True), ("sc_share", "Scheduled Castes", "अनुसूचित जाति", pct, "census2011_pca", True),
         ("st_share", "Scheduled Tribes", "अनुसूचित जनजाति", pct, "census2011_pca", True)]),
     ("Work and income", "काम और आय", [
         ("gdp", "Output of the state (GSDP)", "राज्य का उत्पादन (जीएसडीपी)", money, "rbi_gsdp", False), ("pc_nsdp", "Income per person (NSDP)", "प्रति व्यक्ति आय (एनएसडीपी)", rupees, "rbi_gsdp", False),
         ("at_work", "People at work, age 15 and over", "काम करने वाले, आयु 15 और अधिक", pct, "plfs_2025", True), ("women_at_work", "Women at work, age 15 and over", "काम करने वाली महिलाएं, आयु 15 और अधिक", pct, "plfs_2025", True),
         ("unemployment", "Unemployment", "बेरोज़गारी", pct, "plfs_2025", True), ("youth_unemployment", "Unemployment, ages 15 to 29", "बेरोज़गारी, आयु 15 से 29", pct, "plfs_2025", True),
-        ("farm_workers", "Workers on farms", "खेतों में काम करने वाले", pct, "plfs_2025", True), ("women_paid", "Women of 15 to 49 in paid work", "पैसे वाला काम करने वाली महिलाएं, आयु 15 से 49", pct, "nfhs6_women_paid", False)]),
+        ("farm_workers", "Workers on farms", "खेतों में काम करने वाले", pct, "plfs_2025", True), ("women_paid", "Women of 15 to 49 in paid work", "पैसे वाला काम करने वाली महिलाएं, आयु 15 से 49", pct, "nfhs6_women_paid", False),
+        ("indian_visits", "Visits by Indian tourists", "भारतीय पर्यटकों की यात्राएं", whole, "tourist_visits", False), ("foreign_visits", "Visits by foreign tourists", "विदेशी पर्यटकों की यात्राएं", whole, "tourist_visits", False)]),
     ("Homes", "घर", [
         ("mpi_poor", "Multidimensionally poor people", "बहुआयामी ग़रीब लोग", pct, "niti_mpi", True), ("tap_water", "Homes with tap water", "नल के पानी वाले घर", pct, "census2011_hl", True),
         ("latrine", "Homes with a latrine", "शौचालय वाले घर", pct, "census2011_hl", True), ("sanitation", "People with improved sanitation", "बेहतर शौचालय वाले लोग", pct, "nfhs5_districts", True),

@@ -19,14 +19,14 @@ CODES = STATES | {"andamanandnisland": "IN-AN", "delhi": "IN-DL", "jammuandkashm
 class Plfs2025(Source):
     info = SourceInfo(
         id="plfs_2025",
-        title="Periodic Labour Force Survey (PLFS): annual report 2025, tables 16 to 18 and 27",
+        title="Periodic Labour Force Survey (PLFS): annual report 2025, tables 8, 16 to 18 and 27",
         publisher="National Statistics Office, Ministry of Statistics and Programme Implementation (MoSPI)",
         homepage="https://www.mospi.gov.in/",
         license="Government of India publication, used with attribution: National Statistics Office, PLFS 2025",
-        description="Labour force, people at work, unemployment and farm work of each state and union territory, January to December 2025, from "
+        description="Labour force, people at work, unemployment, farm work and schooling of each state and union territory, January to December 2025, from "
         "interviews in 2,70,472 homes. Usual status: what a person did for most of the year before, and side work of 30 days or more. Estimates "
         "from a sample, uncertain in the small territories. Not to be compared with the reports before 2025: the survey's design changed.",
-        used_for=["State lenses of work and unemployment", "Work figures on the states' cards"],
+        used_for=["State lenses of work, unemployment and graduates", "Work figures on the states' cards"],
     )
 
     def fetch(self, force=False):

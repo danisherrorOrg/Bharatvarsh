@@ -3,7 +3,7 @@
 * People of 2025 in each district and hex, from the cells of GHS-POP (about 900 m). Each cell is cut by the districts' outlines: three lines of
   latitude through it, each with the exact part of the cell's width that lies in a district. People of cells on the coast that lie partly outside the
   outlines are lost (the build prints how many it finds in all). The people of a hex are those of the cells whose middle it holds.
-* Work and unemployment of each state, from the labour force survey of 2025.
+* Work, unemployment and graduates of each state, from the labour force survey of 2025.
 
 The file is shaped like more_lenses.json, and web/js/newer.js puts it among the other data; without it the map has what it had.
 """
@@ -55,6 +55,9 @@ STATE_LENSES = [
            + " Cooking, cleaning and care at home do not count as work here. 'Women in paid work' has those who were paid in cash." + STATE), "wpr_female"),
     (_lens("farm_workers", "work", "Workers on farms", "y-food", "🌾", "of people at work", "pct", "neutral", "plfs_2025", WORK_NOTE, GREENS,
            "People at work in farming, forestry and fishing, as a share of all people at work" + TABLE.format(27) + STATE), "farm_share"),
+    (_lens("graduates", "knowledge", "Graduates", "l-degrees", "🎓", "of people aged 15 and over", "pct", "good", "plfs_2025", WORK_NOTE, PURPLES,
+           "People of 15 and over who have finished a degree, a bachelor's or higher" + TABLE.format(8) + " Diplomas below a degree are not counted. Those of 15 to 20, "
+           "who are too young for a degree, are in the total." + STATE), "graduate"),
 ]
 FIELDS = [
     {"key": "density_2025", "label": "Density 2025 ≈", "format": "int", "unit": "people / km²", "higher_is": "neutral", "source": "ghs_pop", "group": "People",

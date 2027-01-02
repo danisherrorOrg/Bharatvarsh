@@ -732,6 +732,7 @@ async function main() {
     onPlace: (x, y) => flyToVisible(x, y, Math.max(cam.scale, 4)),
     onRank: () => rankDistricts(),
     onRanks: (abbr) => app.explore?.mystate.show(abbr),
+    onAges: () => extensionsIn.then(() => app.explore?.ages.open()),
     since1901: (el, place) => extensionsIn.then(() => app.explore?.people.card(el, place)), // ext/moving/people.js
     onBrief: () => showBrief(),
     onPoster: () => extensionsIn.then(() => app.explore?.picture.open("poster")),
@@ -1029,7 +1030,7 @@ async function main() {
   const failures = new Map(); // what failed → how to try again
   const FILE_WORDS = { counties: "the district figures", cities: "the cities", nation: "India's totals", states: "the state figures", lenses: "the lenses", resources: "the mines and plants",
     sources: "the list of sources", floods: "the flood figures", landslides: "the landslide figures", nfhs6: "the newest health figures", more_lenses: "some of the lenses", newer: "the figures of 2025", nearest: "the distances", waters: "the rivers and lakes", mountains: "the mountains", nature: "the forests and parks", transport: "the stations and ports",
-    towns: "the towns", heritage: "the temples and forts", infrastructure: "the roads and railways", wonders: "the World Heritage Sites", search: "the names for the search box", names_hi: "the Hindi names", outlines: "the exact borders", relief: "the heights of the ground", place_facts: "the facts of the places", cyclones: "the cyclones", climate_2050: "the climate figures", built_up: "the built-up ground", voices: "the recordings", trains: "the trains", eras: "the eras of history" };
+    towns: "the towns", heritage: "the temples and forts", infrastructure: "the roads and railways", wonders: "the World Heritage Sites", search: "the names for the search box", names_hi: "the Hindi names", outlines: "the exact borders", relief: "the heights of the ground", place_facts: "the facts of the places", cyclones: "the cyclones", climate_2050: "the climate figures", ages: "the ages", built_up: "the built-up ground", voices: "the recordings", trains: "the trains", eras: "the eras of history" };
   function loadFailed(what, retry) {
     failures.set(what, retry);
     clearTimeout(toastTimer);

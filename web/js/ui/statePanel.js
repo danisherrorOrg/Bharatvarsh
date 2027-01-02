@@ -22,7 +22,7 @@ const factRow = (r, state = "") => `<div class="stat-row" title="${esc([r.about,
 /**
  * Opens the card of a district (d: a counties.json row object): the lens that is on, its figures, what is there.
  * ctx, beside openStatePanel's: {stateIdx, lens, lensValue ({value, own, hexes} or null), lens2 and lensValue2 (the second of two side by side), places (() → promise of [{group, total, items}]),
- *       standout (app/standout.js: what stands out and the districts like it), onState(idx), rain(el) (fills it with the forecast) or null, onPlaceEntry(entry), onRank(), onBrief(), cite()}
+ *       standout (app/standout.js: what stands out and the districts like it), onState(idx), rain(el) (fills it with the forecast) or null, onPlaceEntry(entry), onRank(), onAges(), onBrief(), cite()}
  */
 export function openDistrictPanel(d, ctx) {
   const { w, nation, districtNames2011: names2011 } = ctx;
@@ -69,7 +69,7 @@ export function openDistrictPanel(d, ctx) {
       { title: "What is here", html: `<div data-here><p class="muted">Looking through the places on the map…</p></div>` },
       section(NEAREST_TITLE, nearestHtml(d)),
       ctx.standout?.like,
-      section("People", rows("People", (k) => !isCaste(k))),
+      section("People", rows("People", (k) => !isCaste(k)) + (ctx.onAges ? `<div class="city-list">${moreButton("ages", AGES)}</div>` : "")),
       SINCE,
       { title: "Work", html: `<div class="yield-grid four">${yields}</div>${rows("Work and farming", (k) => k !== "top_crops")}<p class="muted">${how}</p>` },
       section("Homes and health", rows("Homes and health", () => true)),
@@ -86,7 +86,7 @@ export function openDistrictPanel(d, ctx) {
       ctx.standout?.wire(panel);
       wireSince(panel, ctx, d.code);
       panel.querySelector("[data-state]").onclick = () => ctx.onState(ctx.stateIdx);
-      const run = { state: () => ctx.onState(ctx.stateIdx), rank: ctx.onRank, brief: ctx.onBrief, poster: ctx.onPoster, cite: ctx.onCite };
+      const run = { ages: ctx.onAges, state: () => ctx.onState(ctx.stateIdx), rank: ctx.onRank, brief: ctx.onBrief, poster: ctx.onPoster, cite: ctx.onCite };
       panel.querySelectorAll("[data-more]").forEach((b) => { b.onclick = () => run[b.dataset.more]?.(); });
       const rain = panel.querySelector("[data-rain]");
       whenSeen(rain, () => ctx.rain(rain));
@@ -103,6 +103,7 @@ export function openDistrictPanel(d, ctx) {
     },
   });
 }
+const AGES = pick("Age pyramid: men and women of each age", "आयु पिरामिड: हर उम्र के पुरुष और महिलाएं");
 // The people of the twelve censuses since 1901, filled when it comes into view.
 const SINCE = { title: pick("People since 1901", "1901 से अब तक लोग"), html: `<div data-since><p class="muted">${pick("Loading…", "लोड हो रहा है…")}</p></div>` };
 const wireSince = (panel, ctx, place) => { const el = panel.querySelector("[data-since]"); whenSeen(el, () => ctx.since1901(el, place)); };
@@ -149,7 +150,7 @@ function capitalRows(caps) {
  * Opens the panel for state `idx` (index into world.json states / states.json).
  * ctx: {w, nation, states (states.json or null), cities, onClose, onPedia, onCity(city),
  *       districtFields, districtNames2011 (2011 district code → name), smallDistricts [{k, name}] (districts too small to own a hex), onDistrict(k), onPlace(x, y) (fly to a map point),
- *       onRank(), onBrief(), onCite()}
+ *       onRank(), onAges(), onBrief(), onCite()}
  */
 export function openStatePanel(idx, ctx) {
   const { w, nation } = ctx;
@@ -199,7 +200,7 @@ export function openStatePanel(idx, ctx) {
       installedIn(abbr) && { title: "Power", html: statePower(abbr) },
       st.jobs && { title: "Top industries · main workers, 2011", html: industries(st, nation, 8) },
       { title: "Biggest cities", html: cityRows },
-      { title: "More", html: `<div class="city-list">${moreButton("rank", `Rank the districts of ${name}`)}${moreButton("brief", "One-page brief to print")}${moreButton("cite", "Cite these figures")}${pageRow("state", name)}</div>` },
+      { title: "More", html: `<div class="city-list">${ctx.onAges ? moreButton("ages", AGES) : ""}${moreButton("rank", `Rank the districts of ${name}`)}${moreButton("brief", "One-page brief to print")}${moreButton("cite", "Cite these figures")}${pageRow("state", name)}</div>` },
       !hasEcon && { title: "Data", html: `<p class="muted">State statistics are not in this data build (states.json is missing).</p>` },
     ],
     foot: `Source: ${esc(nation.vintage)} (on the borders of 2021)${nation.gdp_vintage ? `; GSDP: ${esc(nation.gdp_vintage)}` : ""}${
@@ -223,7 +224,7 @@ export function openStatePanel(idx, ctx) {
       }));
       const dug = panel.querySelector("[data-mines]");
       whenSeen(dug, () => ctx.entries().then((list) => dug.isConnected && fillPlaces(dug, minerals(list, ctx.resources, (it) => minedIn(it, abbr, name)), ctx.onRegion)));
-      const run = { ranks: () => ctx.onRanks(abbr), rank: ctx.onRank, brief: ctx.onBrief, cite: ctx.onCite };
+      const run = { ages: ctx.onAges, ranks: () => ctx.onRanks(abbr), rank: ctx.onRank, brief: ctx.onBrief, cite: ctx.onCite };
       panel.querySelectorAll("[data-more]").forEach((b) => { b.onclick = () => run[b.dataset.more]?.(); });
       panel.querySelectorAll("[data-capital]").forEach((b) => {
         const c = caps[+b.dataset.capital];

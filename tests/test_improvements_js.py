@@ -9,7 +9,7 @@ import unittest
 from pathlib import Path
 
 SCRIPT = Path(__file__).parent / "js" / "improvements_cases.mjs"
-NO_MIDDLE = {"religion", "language", "main_crop", "cyclones", "earthquakes", "infant_deaths", "irrigated", "groundwater"}
+NO_MIDDLE = {"religion", "language", "main_crop", "cyclones", "earthquakes", "infant_deaths", "irrigated", "groundwater", "indian_visits", "foreign_visits"}
 
 
 @unittest.skipUnless(shutil.which("node"), "Node is not installed")
