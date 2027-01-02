@@ -30,7 +30,7 @@ LINES = 3  # lines of latitude through each cell
 KM_PER_DEGREE = 111.195  # of latitude, on a sphere of 6371 km
 
 PEOPLE_NOTE = ("A modelled estimate for 2025, not a count: India's last census was in 2011. It carries that census forward and shares people out over the "
-               "buildings that satellites see. For Keralam it is a quarter above the official projection.")
+               "buildings that satellites see. The official projection for 2026 is made another way and is often lower: do not compare the two.")
 WORK_NOTE = ("Labour force survey of January to December 2025: an estimate from a sample, uncertain in the small states and territories. Not to be compared "
              "with the surveys before 2025, whose design was different.")
 TABLE = " (PLFS annual report 2025, National Statistics Office, table {})."

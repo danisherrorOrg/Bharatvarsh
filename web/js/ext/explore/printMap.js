@@ -47,13 +47,15 @@ export function setup(app, { opened }) {
         Bharatvarsh. geoBoundaries (CC BY 2.5 India), Natural Earth, © OpenStreetMap contributors.</p></footer>`;
   }
 
-  async function open() {
+  /** wanted: a state's code, or null for the one whose card is open. */
+  async function open(wanted = null) {
     file ??= await app.loadData("outlines");
     if (!file) return app.ui.toast?.(pick("The outlines could not be loaded. Try again.", "रेखाएं लोड नहीं हुईं। फिर कोशिश करें।"));
     opened();
     const check = (id, label) => `<label><input type="checkbox" data-show="${id}"${show[id] ? " checked" : ""}> ${label}</label>`;
     // The state whose card is open is the likely one.
-    state = printable(w).includes(app.state.selectedState) ? app.state.selectedState : null;
+    const want = typeof wanted === "string" ? states.findIndex((s) => s.abbr === wanted) : app.state.selectedState;
+    state = printable(w).includes(want) ? want : null;
     show.names = show.key = true;
     show.rivers = show.only = false;
     const list = printable(w).map((i) => [placeName(states[i].name), i]).sort((a, b) => a[0].localeCompare(b[0]));

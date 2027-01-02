@@ -6,6 +6,7 @@ import { lang, pick, placeName, toHindi } from "../../i18n/index.js";
 import { norm } from "../../app/search.js";
 import { saveFile } from "../../app/share.js";
 import { bars, beside, compareCsv, findPlaces, known, MAX, neighbour, rowsOf, sharedOut, startFrom, stateFromDistricts, twice } from "./compareModel.js";
+import { NOT_TOGETHER } from "../../newer.js";
 import { printPage } from "../../ui/brief.js";
 import { AS_ON, CEA, FUELS, installedIn } from "../advisors/core/installed.js";
 import { closeButton, frameBox, isTouch } from "./touch.js";
@@ -139,15 +140,17 @@ export function setup(app, { opened }) {
   function figures(list) {
     const made = moreRows(list), keys = new Set(made.map((r) => r.key));
     // GSDP is published for states: for a city or a district it would only be the state's, shared out by people. The years stand by the crops.
-    const rows = rowsOf(list).filter((r) => !keys.has(r.key) && r.key !== "crops_year" && !/^cea/.test(r.key)).map((r) => {
+    const rows = rowsOf(list).filter((r) => !keys.has(r.key) && r.key !== "crops_year" && !/^cea/.test(r.key) && !NOT_TOGETHER.keys.includes(r.key)).map((r) => {
       const cells = r.values.map((value, k) => {
         const p = list[k], f = r.fields[k];
+        if (r.key === "population_2026" && p.kind === "c") return { value: null, year: "", why: null }; // only its state's growth: no figure of the city's (ui/cityPanel.js)
         if (value == null || (r.key === "gdp" && p.kind !== "s")) return { value: null, year: "", why: null };
         return f ? { value, year: prov.yearOf(f, p.row, data.nat.gdp_year), why: prov.approxOf(f, p.row) }
           : { value, year: r.f.source === "des_apy" ? p.cropYears : prov.yearOf(r.f, null, null), why: p.kind === "s" ? ADDED : null };
       });
       const f = r.key === "energy_mw" ? { ...r.f, label: "Power plants on the map" }
         : r.key === "y_production" ? { ...r.f, group: "Economy", label: "Industry workers, with construction" } // beside "Factories, workshops and mines", which leaves it out
+        : r.key === "population_2026" ? r.fields.find((x, k) => x && list[k].kind === "d") || r.f // it says that the state's growth stands in
         : r.f.group === "Yields" ? { ...r.f, group: "Economy" } : r.f;
       return { key: r.key, f, cells, values: cells.map((c) => c.value) };
     });

@@ -11,7 +11,7 @@ import { HI_NAMES } from "../i18n/names.hi.js";
 import { UI_HI } from "../i18n/ui.hi.js";
 import { lang, toHindi } from "../i18n/index.js";
 import { aliasOf, HILL_CITIES, HILL_WORDS, hindiAliasOf } from "./aliases.js";
-import { noDataOn, withoutNoData } from "./topics.js";
+import { hintOn, noDataOn, withoutNoData } from "./topics.js";
 
 // Hindi is written with a half nasal letter or a dot (इन्दौर, इंदौर; मुम्बई, मुंबई): both are read as the dot. Long and
 // short i and u are one letter too, since people mix them (सीहोर, सिहोर; नंदुरबार, नंदूरबार).
@@ -194,7 +194,51 @@ export function initSearch(opts) {
   let raw = "";
   const spelt = (e) => (raw && e.kind === "place" && e.hiLabel?.includes(raw) ? 1 : 0);
 
+  // The small words of a question: "which states grow rice", "सबसे ज़्यादा साक्षरता कहां है". They block a match only where the whole text finds nothing.
+  const SMALL = wordSet("which what where who whose how much many is are was were do does did has have had there here the a an of in on at for to from by with and or most least more less highest lowest top biggest largest best worst show me tell find list all state states district districts place places city cities india indian grow grows grown growing produce produces rate figure figures number percentage share कौन कौनसा कौनसे कौनसी सा से सी कहां कहाँ किस किन कितना कितने कितनी की के का को में पर है हैं था थे सबसे ज़्यादा ज्यादा अधिक कम राज्य राज्यों ज़िला ज़िले ज़िलों जगह शहर शहरों भारत उगता उगाता उगते उगाते उगती होता होती होते दिखाओ बताओ");
+  const coreOf = (q) => q.split(" ").filter((t) => !SMALL.has(t)).join(" ");
+  // "which states …": the lens then opens with its states in order.
+  const ofStates = (text) => /\b(which|what|top|best) (\S+ )?states?\b|\bstates? (that|which|with|grow|by)\b|(कौन|किस|किन)\S*( से| सा)? राज्य/.test(text.toLowerCase());
+  const topic = (name) => entries.find((e) => e.place?.kind === "topic" && e.name === name);
+  const stateIn = (q) => entries.find((e) => e.kind === "state" && [...e.exact].some((n) => n.length > 2 && ` ${q} `.includes(` ${n} `)));
+
+  // "outline map of Maharashtra": Map to print, set to that state.
+  function printOf(q) {
+    const map = /\b(outline|blank|printable|print)\b|छापने|रेखा मानचित्र|खाली नक्शा/.test(q) && topic("Map to print"), state = map && stateIn(q);
+    if (!state) return [];
+    const abbr = state.abbr.toUpperCase(), go = (app) => app.explore?.print.open(abbr);
+    return [{ ...map, label: `${map.name}: ${state.name}`, hiLabel: `${map.hiLabel}: ${state.hiLabel || state.name}`, place: { ...map.place, pick: go } }, state];
+  }
+  // "electricity Bihar": the lens with the place's card beside it.
+  function together(parts) {
+    const lens = parts.find((e) => e.kind === "lens"), at = parts.find((e) => ["state", "district", "city"].includes(e.kind));
+    if (!lens || !at || !parts.slice(0, 2).includes(lens)) return [];
+    const go = (app) => { app.setLens(lens.lens); at.kind === "city" ? app.selectCity(at.city, { fly: true }) : at.kind === "state" ? app.selectState(at.index, { fly: true }) : app.selectState(at.index >= 0 ? app.w.raw.counties[at.index].state : null, { district: at.index, fly: true }); };
+    return [{ kind: "place", name: `${lens.name}, ${at.name}`, label: `${lens.name}: ${at.label}`, hiLabel: `${lens.hiLabel || lens.name}: ${at.hiLabel || at.name}`, sub: "The lens, with the card of the place", icon: lens.icon, pop: 0, exact: new Set(), place: { kind: "both", name: `${lens.name}: ${at.name}`, pick: go } }];
+  }
+
   function query(text) {
+    const out = answer(text), hint = loading ? null : hintOn(text.toLowerCase());
+    if (!hint) return out;
+    const first = hint.first.map((id) => entries.find((e) => e.lens?.id === id) || topic(id)).filter(Boolean);
+    const q = norm(text), rest = guessed === true ? [] : out.filter((e) => !first.includes(e) && (e.kind !== "place" || ["topic", "both"].includes(e.place.kind) || e.exact.has(q)));
+    guessed = false;
+    return [...first, ...rest].slice(0, MAX);
+  }
+  function answer(text) {
+    const q = norm(text), core = coreOf(q), print = printOf(q);
+    pair = null;
+    if (print.length) { guessed = nearest = false; return print; }
+    const out = exactly(text);
+    if (loading || guessed === false || guessed === "pair" || !core || core === q) return out;
+    const said = guessed, again = exactly(core);
+    if (again.length && guessed !== true) return ofStates(text) ? again.map((e) => (e.kind === "lens" && !isLive(e.lens) ? { ...e, sub: "Lens, with the states in order", table: "states" } : e)) : again;
+    guessed = said;
+    return out;
+  }
+  const isLive = (l) => l.live;
+
+  function exactly(text) {
     raw = isHindi(text) ? text.trim().split(/\s+/)[0] : "";
     const q = norm(text);
     pair = loading ? null : twoPlaces(text);
@@ -207,7 +251,7 @@ export function initSearch(opts) {
     if (loading) return out;
     if (!rest || rest === q) {
       const parts = byWord(q);
-      if (parts.length) { guessed = "parts"; return parts; }
+      if (parts.length) return inParts(parts);
       guessed = out.length > 0;
       return out;
     }
@@ -216,7 +260,7 @@ export function initSearch(opts) {
     if (more.length && !near) return more;
     // "literacy rate bihar", "train from Delhi to Agra": nothing has all the words, so what each of them names.
     const parts = byWord(q);
-    if (parts.length) { guessed = "parts"; return parts; }
+    if (parts.length) return inParts(parts);
     guessed = more.length > 0 || out.length > 0;
     return out.length ? out : more;
   }
@@ -230,6 +274,11 @@ export function initSearch(opts) {
   }
 
   const FILLER = wordSet("rate rates map of the in from to for and by near nearby where is are what which how many much best top list all train trains bus flight route road distance between with on at a an show me my का की के में से तक और कहां क्या है दर नक्शा सबसे");
+  function inParts(parts) {
+    const both = together(parts);
+    guessed = both.length ? "both" : "parts";
+    return [...both, ...parts].slice(0, MAX);
+  }
   function byWord(q) {
     const words = q.split(" ").filter((t) => (t.length > 2 || entries.some((e) => e.abbr === t)) && !FILLER.has(t));
     if (q.split(" ").length < 2) return [];
@@ -293,6 +342,7 @@ export function initSearch(opts) {
     return say(`${name(a)} to ${name(b)}: about ${km} km in a straight line, not by road.`, `${name(a)} से ${name(b)}: सीधी रेखा में लगभग ${km} किमी, सड़क से नहीं।`)
       + (middle(a) || middle(b) ? say(` Measured to the middle of ${name(middle(a) ? a : b)}${middle(a) && middle(b) ? ` and ${name(b)}` : ""}.`, ` ${name(middle(a) ? a : b)}${middle(a) && middle(b) ? ` और ${name(b)}` : ""} के बीच के बिंदु से नापी गई।`) : "");
   }
+  const hintNote = () => { const n = hintOn(input.value.toLowerCase()); return n && say(...n.text); };
   const noNote = () => { const n = noDataOn(input.value.toLowerCase()); return n && say(n[0], n[1]); };
   function render() {
     if (!results.length && loading && input.value.trim()) {
@@ -310,9 +360,9 @@ export function initSearch(opts) {
       if (!box.hidden) position();
       return;
     }
-    const none = noNote();
+    const none = hintNote() || noNote();
     const gone = GONE.test(norm(input.value)) ? `<div class="sr-guess" role="note">${say(NO_DROUGHT[0], NO_DROUGHT[1])}</div>` : none ? `<div class="sr-guess" role="note">${none}</div>` : "";
-    box.innerHTML = gone + (guessed === "pair" ? `<div class="sr-guess" role="note">${distanceText()}</div>` : guessed === "parts" ? `<div class="sr-guess" role="presentation">${say("Nothing has all these words. What each one finds:", "इन सब शब्दों वाला कुछ नहीं है। हर शब्द से यह मिलता है:")}</div>` : guessed ? `<div class="sr-guess" role="presentation">${say(`Nothing is spelled “${typed()}”. Did you mean:`, `“${typed()}” नाम का कुछ नहीं मिला। क्या आप यह खोज रहे हैं:`)}</div>` : "") + results
+    box.innerHTML = gone + (guessed === "pair" ? `<div class="sr-guess" role="note">${distanceText()}</div>` : guessed === "parts" ? `<div class="sr-guess" role="presentation">${say("Nothing has all these words. What each one finds:", "इन सब शब्दों वाला कुछ नहीं है। हर शब्द से यह मिलता है:")}</div>` : guessed === "both" ? "" : guessed ? `<div class="sr-guess" role="presentation">${say(`Nothing is spelled “${typed()}”. Did you mean:`, `“${typed()}” नाम का कुछ नहीं मिला। क्या आप यह खोज रहे हैं:`)}</div>` : "") + results
       .map((e, i) => `<div class="sr-item ${i === sel ? "sel" : ""}" role="option" id="sr-${i}" aria-selected="${i === sel}" data-i="${i}">
         <span class="sr-ic">${e.kind !== "city" ? icon(e.icon || "terrain", "🗺️", { size: 16 }) : icon("pop", "🏙️", { size: 16 })}</span>
         <span class="sr-main"><b>${esc(labelOf(e))}</b><span class="sr-sub">${subOf(e)}</span></span>
@@ -331,7 +381,7 @@ export function initSearch(opts) {
     close();
     input.value = "";
     input.blur();
-    if (e.kind === "place" || e.kind === "lens") opts.onPick(e);
+    if (e.kind === "place" || e.kind === "lens") opts.onPick(e); // (a lens with `table`: its table opens, too)
     else opts.onPick(e.kind === "city" ? { kind: "city", city: e.city } : { kind: e.kind, index: e.index });
   }
 

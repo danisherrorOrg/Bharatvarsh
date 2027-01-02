@@ -286,6 +286,7 @@ export function initPedia(data) {
   const show = (name) => {
     if (!pages[name]) name = "About this map";
     page = name;
+    data.onPage?.();
     body.innerHTML = pages[name]();
     body.scrollTop = 0;
     const missing = (NEEDS[name] || []).filter((n) => !data[n]?.());
@@ -312,6 +313,7 @@ export function initPedia(data) {
   const close = () => {
     if (modal.hidden) return;
     modal.hidden = true;
+    data.onPage?.();
     if (restoreFocus && document.contains(restoreFocus)) restoreFocus.focus();
     restoreFocus = null;
   };
@@ -330,11 +332,15 @@ export function initPedia(data) {
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   });
 
+  // A page's name in a link: #pedia=sources, #pedia=hard-words.
+  const slug = (name) => name.toLowerCase().replace(/[^a-z]+/g, "-");
   return {
+    get address() { return modal.hidden ? null : slug(page); },
+    openAt(text) { this.open(Object.keys(pages).find((p) => slug(p).startsWith(slug(String(text))))); },
     open(page = "About this map") {
       if (modal.hidden) restoreFocus = document.activeElement;
-      show(page);
       modal.hidden = false;
+      show(page);
       (nav.querySelector("button.active") || card.querySelector("[data-close]"))?.focus();
     },
     close,

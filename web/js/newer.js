@@ -44,4 +44,8 @@ export const NEWER_WORDS = {
 /** The short names of the buttons on a phone (ui/lenses.js). */
 export const NEWER_SHORT = { density_2025: ["2025", "2025"], unemployment: ["Jobless", "बेरोज़गार"], youth_unemployment: ["Youth", "युवा"], at_work: ["Work", "काम"], women_at_work: ["Women", "महिलाएं"], farm_workers: ["Farms", "खेती"], graduates: ["Degrees", "स्नातक"] };
 /** Why the people of 2025 are marked ≈. */
-export const modelled = () => pick("a modelled estimate, not a count", "मॉडल से निकाला अनुमान, गिनती नहीं");
+export const NOT_TOGETHER = {
+  keys: ["population_2025", "density_2025"],
+  text: () => pick("People of 2025 and of 2026 come from two different methods: a model that shares people out over the buildings satellites see, and the official projection of each state. Do not compare them: a lower figure for 2026 does not mean that a place shrank.",
+    "2025 और 2026 के लोग दो अलग तरीक़ों से निकाले गए हैं: एक मॉडल, जो लोगों को सैटेलाइट से दिखने वाली इमारतों पर बांटता है, और हर राज्य का सरकारी अनुमान। दोनों की तुलना न करें: 2026 का कम आंकड़ा यह नहीं कहता कि जगह की आबादी घटी।"),
+};

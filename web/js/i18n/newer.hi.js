@@ -4,7 +4,7 @@ const T = (n) => `(PLFS annual report 2025, National Statistics Office, table ${
 export const NEWER_HI = {
   "A modelled estimate for 2025, not a count: India's last census was in 2011.": "2025 का मॉडल से निकाला अनुमान, गिनती नहीं: भारत की पिछली जनगणना 2011 में हुई थी।",
   "It carries that census forward and shares people out over the buildings that satellites see.": "यह उसी जनगणना को आगे बढ़ाता है और लोगों को उपग्रह से दिखने वाली इमारतों में बांटता है।",
-  "For Keralam it is a quarter above the official projection.": "केरलम के लिए यह सरकारी अनुमान से एक चौथाई ज़्यादा है।",
+  "The official projection for 2026 is made another way and is often lower: do not compare the two.": "2026 का सरकारी अनुमान दूसरे तरीक़े से बना है और अक्सर इससे कम होता है: दोनों की तुलना न करें।",
   [`People per km² of land in 2025, estimated in cells of about 900 m and added up for each hex ${GHS}`]: `2025 में ज़मीन के हर किमी² पर लोग, करीब 900 मी के खानों में अनुमानित और हर षट्भुज के लिए जोड़े गए ${GHSH}`,
   "Unlike the census lenses it also has figures for Gilgit-Baltistan and Pakistan-occupied Kashmir.": "जनगणना वाले लेंसों से अलग, इसमें गिलगित-बाल्टिस्तान और पाकिस्तान अधिकृत कश्मीर के आंकड़े भी हैं।",
   "Labour force survey of January to December 2025: an estimate from a sample, uncertain in the small states and territories.": "जनवरी से दिसंबर 2025 का श्रम बल सर्वेक्षण: कुछ घरों के नमूने से अनुमान, जो छोटे राज्यों और केंद्र शासित प्रदेशों में अनिश्चित है।",

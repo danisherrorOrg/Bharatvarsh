@@ -1,6 +1,7 @@
 // Keyboard & mouse cheat-sheet.
 import { icon } from "../ui/icon.js";
 import { bigTextButton } from "../ui/bigText.js";
+import { millionsShown } from "../format.js";
 import { lang, pick } from "../i18n/index.js";
 
 const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || "");
@@ -44,7 +45,7 @@ export function initHelp() {
   card.innerHTML = `
     <button class="icon-btn help-close" data-close aria-label="Close help">${icon("close", "✕", { size: 13 })}</button>
     <h2 id="help-title">${icon("help", "?", { size: 22 })}<span>Controls</span></h2>
-    <p class="help-big">${bigTextButton()}</p>
+    <p class="help-big">${bigTextButton()}${lang() === "en" ? ` <button type="button" class="btn" data-millions aria-pressed="${millionsShown()}">${millionsShown() ? "Count in lakh and crore" : "Count in millions"}</button>` : ""}</p>
     <div class="help-cols">${ROWS.map(([title, rows]) => `
       <section><h3>${title}</h3>${rows.map(([keys, what]) => `
         <div class="help-row"><span class="keys">${keys.map((k) => `<kbd>${k}</kbd>`).join("")}</span><span>${what}</span></div>`).join("")}
@@ -70,6 +71,7 @@ export function initHelp() {
     restore = null;
   };
   modal.addEventListener("click", (e) => {
+    if (e.target.closest("[data-millions]")) return window.__app?.switchMillions(); // reloads the page, where it is
     if (e.target === modal || e.target.closest("[data-close]")) close();
   });
   modal.addEventListener("keydown", (e) => {

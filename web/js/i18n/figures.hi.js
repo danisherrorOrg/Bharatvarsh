@@ -1,0 +1,7 @@
+// Hindi for the figures' own words: labels of cards, of the Explorer and of Compare, keyed by the English text (i18n/index.js).
+export const FIGURES_HI = {
+  "People, if it grew as its state": "लोग, अगर राज्य जितना बढ़ा हो", "People 2026 if growing as its state": "लोग 2026, अगर राज्य जितना बढ़ें",
+  "the official projection is for the state: this is the district's count of 2011 with its state's growth": "सरकारी अनुमान राज्य का है: यह ज़िले की 2011 की गिनती है, उसके राज्य की वृद्धि के साथ",
+  "≈ 2011 population × its state's projected growth to 2026 (NCP/MoHFW projections).": "≈ 2011 की आबादी × उसके राज्य की 2026 तक की अनुमानित वृद्धि (NCP/MoHFW के अनुमान)।",
+  "There is no projection for the city itself, and many cities grow faster than their state.": "शहर का अपना अनुमान नहीं है, और कई शहर अपने राज्य से तेज़ बढ़ते हैं।",
+};

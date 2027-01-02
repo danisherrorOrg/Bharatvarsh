@@ -45,6 +45,7 @@ import { withDivisions } from "./app/physio.js";
 import { initHelp } from "./app/help.js";
 import { initWelcome } from "./app/welcome.js";
 import "./app/offline/install.js"; // the browser offers to install the site before the extensions are there
+import { millionsShown, setMillions } from "./format.js";
 import { addNames, addPlaceNames, drawn, initI18n, lang, pick, placeName, setLang } from "./i18n/index.js";
 import { pickPlace } from "./app/searchIndex.js";
 import { aliasOf } from "./app/aliases.js";
@@ -199,7 +200,7 @@ async function main() {
     fitBounds(x0, y0, x1, y1, { padLeft: 0, padRight: 0, padTop: 0, padBottom: 0, ms: 500 });
     url.schedule();
   });
-  const pedia = initPedia({ world, nation, lenses: lensFile, sources: sources || [], w, resources, states, waters: () => app.waters, mountains: () => app.mountains,
+  const pedia = initPedia({ onPage: () => url?.schedule(), world, nation, lenses: lensFile, sources: sources || [], w, resources, states, waters: () => app.waters, mountains: () => app.mountains,
     nature: () => app.nature, heritage: () => app.heritage,
     // The lists of the layers' things need the layers' files, which load only when wanted.
     counties: () => app.data.counties, onLens: (id) => app.setLens(id),
@@ -978,7 +979,7 @@ async function main() {
     },
     onPick(r) {
       welcome.close();
-      if (r.kind === "lens") { setLens(r.lens); dock.remember(r.lens.id); showLensHere(); return; }
+      if (r.kind === "lens") { setLens(r.lens); dock.remember(r.lens.id); r.table ? app.explore?.table.open({ by: r.table }) : showLensHere(); return; }
       // The card or panel of the last place goes first: it says nothing about the new one.
       siteCard.close();
       app.explore?.leave(); // a story or the animals speak of the last place, too
@@ -1268,6 +1269,7 @@ async function main() {
     cleanBtn.innerHTML = `${icon("clean", "🗺️", { size: 15 })}<span>Clean map</span>`;
     cleanBtn.onclick = () => setClean(!state.clean);
   }
+  url.register("pedia", { get: () => pedia.address, set: (v) => { if (!v) pedia.close(); else if (v !== pedia.address) pedia.openAt(v); } });
   url.register("clean", { get: () => (state.clean ? "1" : null), set: (v) => { if ((v === "1") !== state.clean) setClean(v === "1"); } });
   const mmBtn = document.getElementById("btn-minimap");
   if (mmBtn) {
@@ -1804,6 +1806,8 @@ async function main() {
       const idx = stateIndex(w, ref);
       return idx >= 0 ? selectState(idx, { fly, district }) : clearSelection();
     },
+    /** Lakh and crore, or millions: every panel formats its own numbers, so the page loads again with the same view. */
+    switchMillions(on = !millionsShown()) { setMillions(on); url.flush(); location.reload(); },
     clearSelection,
     setLens(ref, { remember = true } = {}) { // remember: false leaves the row of recent lenses alone
       const lens = ref == null ? null : typeof ref === "string" ? lensById.get(ref) || null : ref;

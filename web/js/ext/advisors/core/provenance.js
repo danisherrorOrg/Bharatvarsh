@@ -2,7 +2,7 @@
 // Used by the Explorer, Compare and the briefs. No DOM, so Node can test it.
 
 import { MORE_COLUMNS, MORE_YEARS } from "../../../moreLenses.js";
-import { NEWER_COLUMNS, NEWER_YEARS } from "../../../newer.js";
+import { NEWER_COLUMNS, NEWER_YEARS, NOT_TOGETHER } from "../../../newer.js";
 
 // counties.json column → the lenses.json lens that maps it (pipeline/build/lenses.py: most lenses share their column's key).
 export const DISTRICT_LENS = {
@@ -92,5 +92,5 @@ export function toCsv(level, rows, keys, { gdpYear = null, stateName = (s) => s,
     if (!one && years.size) cols.push({ head: `${f.label}: year`, of: (r) => (level.value(r, k) == null ? null : yearOf(f, r, gdpYear)) });
     if (rows.some((r) => approxOf(f, r))) cols.push({ head: `${f.label}: estimate`, of: (r) => approxOf(f, r) });
   }
-  return csvOf(cols.map((c) => c.head), rows.map((r) => cols.map((c) => c.of(r))), about.length ? [["Column", "Unit", "Year", "Source"], ...about] : []);
+  return csvOf(cols.map((c) => c.head), rows.map((r) => cols.map((c) => c.of(r))), about.length ? [["Column", "Unit", "Year", "Source"], ...about, ...(keys.some((k) => NOT_TOGETHER.keys.includes(k)) ? [["Note", NOT_TOGETHER.text()]] : [])] : []);
 }

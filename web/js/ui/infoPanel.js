@@ -55,7 +55,8 @@ export function people(o, n) {
     statRow("l-sc", "🪪", "Scheduled Castes", o.sc_share, n.sc_share, (x) => pct(x), null),
     statRow("l-st", "🪪", "Scheduled Tribes", o.st_share, n.st_share, (x) => pct(x), null),
   ];
-  if (o.population_2026 != null) {
+  // Not for a city: its 2026 figure is only the count of 2011 with the state's growth, and cities grow otherwise (Bengaluru: +49% in 2001–11, its state +16%).
+  if (o.population_2026 != null && !o.kind) {
     rows.push(statRow("pop", "👥", "Population 2026 ≈ (projected)", o.population_2026, null, int, null));
   }
   if (o.pc_nsdp != null) {

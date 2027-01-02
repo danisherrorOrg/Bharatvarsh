@@ -11,6 +11,7 @@ import { approxOf, otherYear, yearOf, toCsv } from "../core/provenance.js";
 import { relation, relationText } from "../core/relation.js";
 import { firstOf, questionsFor, questionText } from "../core/questions.js";
 import { saveFile } from "../../../app/share.js";
+import { NOT_TOGETHER } from "../../../newer.js";
 import { drawn, lang, pick, placeName } from "../../../i18n/index.js";
 
 const DEFAULT_COLS = {
@@ -160,8 +161,8 @@ export async function mount(ctx) {
   const selRow = document.createElement("div");
   selRow.className = "cn-row";
   tBody.appendChild(selRow);
-  const tableHost = document.createElement("div");
-  tBody.appendChild(tableHost);
+  const tableHost = document.createElement("div"), tableNote = document.createElement("div");
+  tBody.append(tableHost, tableNote);
   let table = null;
   const csvBtn = document.createElement("button");
   csvBtn.type = "button";
@@ -210,6 +211,7 @@ export async function mount(ctx) {
     return [...(withNone ? [{ value: "", label: "None" }] : []), ...fs.map((f) => ({ value: f.key, label: f.label, group: f.group }))];
   };
   const numeric = (f) => f && f.format !== "text";
+  const twoMethods = (fields) => fields.some((f) => f && NOT_TOGETHER.keys.includes(f.key));
   const isState = (k) => k === "state" || k === "states"; // a code in the row; the reader picks or types a name
   const val = (r, k) => r.v[k] ?? null;
   const fmtF = (f, v) => fmtValue(f.format, v, f.unit);
@@ -497,7 +499,7 @@ export async function mount(ctx) {
       lensRow.appendChild(b);
     }
     if (!lensFields.length) lensRow.innerHTML = `<span class="cn-note">No map lens for these columns: point at a dot, or draw a box round several, to see them on the map.</span>`;
-    fieldInfo.innerHTML = [fx, fy, fs, fc].filter((f, i, a) => f && a.indexOf(f) === i).map((f) => `<p><b>${esc(withYear(f))}</b>${f.unit ? ` <span class="sub">${esc(f.unit)}</span>` : ""}: ${esc(f.description || "")}</p>`).join("");
+    fieldInfo.innerHTML = (twoMethods([fx, fy, fs, fc]) ? methodNote() : "") + [fx, fy, fs, fc].filter((f, i, a) => f && a.indexOf(f) === i).map((f) => `<p><b>${esc(withYear(f))}</b>${f.unit ? ` <span class="sub">${esc(f.unit)}</span>` : ""}: ${esc(f.description || "")}</p>`).join("");
     const srcIds = [fx, fy, fs, fc].filter(Boolean).map((f) => f.source).filter(Boolean);
     srcEl.innerHTML = sourcesHtml(data, srcIds, [
       "Columns marked ≈ are estimates or projections; pick one to read how it is made.",
@@ -527,8 +529,10 @@ export async function mount(ctx) {
     return rowsHighlight(L(), rows, { dim: true, ringMax: 12 });
   }
 
+  const methodNote = () => `<p class="cn-note" data-en lang="${lang()}">${esc(NOT_TOGETHER.text())}</p>`;
   function refreshRows() {
     if (!table) return;
+    tableNote.innerHTML = twoMethods(st.cols[st.level].map((k) => L().field(k))) ? methodNote() : "";
     let rows = filtered();
     if (st.onlySel && st.sel) rows = rows.filter((r) => st.sel.has(r.key));
     table.setRows(rows);
