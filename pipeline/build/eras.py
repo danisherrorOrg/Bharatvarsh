@@ -117,7 +117,8 @@ def build() -> None:
         lost += gone
         eras.append({**{k: e[k] for k in ("id", "name", "when", "shown", "years", "text")},
                      "src": ["https://en.wikipedia.org/wiki/" + s for s in e["src"]], "powers": powers,
-                     "places": [[n, *flat([proj(*q)])] for n, *q in e["places"]], "sites": sites})
+                     "places": [[n, *flat([proj(*q)])] for n, *q in e["places"]], "sites": sites,
+                     **({"edicts": [[n, *flat([proj(lon, lat)]), kind] for n, lon, lat, kind, _ in e["edicts"]]} if "edicts" in e else {})})
     print(f"    {len(eras)} eras, {sum(len(e['powers']) for e in eras)} realms, {sum(len(e['sites']) for e in eras)} sites"
           + (f"; not on the map: {lost}" if lost else ""))
     write_web("eras.json", {"version": 1, "sources": ["wikidata_heritage", "unesco_whc"], "eras": eras}, ascii=False)
@@ -134,7 +135,7 @@ def check(web_dir: Path) -> list[tuple[str, str]]:
               and e["src"] and all(u.startswith("https://") for u in e["src"])
               and all(both(p["name"]) and p["sure"] in SURE and (p["area"] or p["states"]) and all(len(a) >= 6 and len(a) % 2 == 0 for a in p["area"])
                       for p in e["powers"])
-              and all(both(n) for n, _, _ in e["places"]) and len({s[1] for s in e["sites"]}) == len(e["sites"]))
+              and all(both(n) for n, _, _ in e["places"]) and all(both(n) and kind in ("rock", "pillar") for n, _, _, kind in e.get("edicts", [])) and len({s[1] for s in e["sites"]}) == len(e["sites"]))
         if not ok:
             bad.append(e["id"])
     if any(a["years"][1] >= b["years"][0] for a, b in zip(eras, eras[1:])) or len({e["id"] for e in eras}) != len(eras):

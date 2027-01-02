@@ -3,7 +3,7 @@
 import { esc } from "../../format.js";
 import { lang, pick } from "../../i18n/index.js";
 import { drawBoat } from "./boat.js";
-import { ERAS, LIVES, sources, spanText, stopAt, toStory, wayAt, yearText } from "./livesData.js";
+import { ERAS, LIVES, ageOn, sources, spanText, stopAt, toStory, wayAt, yearText } from "./livesData.js";
 
 const say = (pair) => pair[lang() === "hi" ? 1 : 0];
 const WALK = 1900; // ms from one stop to the next: a little longer than the flight of the map (showStep.js)
@@ -86,7 +86,12 @@ export function createLives(app) {
   if (!document.getElementById("lives-css")) document.head.append(Object.assign(document.createElement("link"), { id: "lives-css", rel: "stylesheet", href: new URL("../../../css/lives.css", import.meta.url).href }));
   const stories = LIVES.map((l) => toStory(l, app.w.raw.projection)), walker = installTraveller(app);
   /** "1893 · 23 or 24 years old"; no age where the year of birth is an estimate. */
-  const yearLine = (life, year) => `${say(yearText(year))}${life.stops[0].unsure || life.ageless || year <= life.from + 1 ? "" : pick(` · ${year - life.from - 1} or ${year - life.from} years old`, ` · उम्र ${year - life.from - 1} या ${year - life.from} साल`)}`;
+  const yearLine = (life, year) => {
+    const first = life.stops[0], here = life.stops.filter((x) => x.year === year), t = say(yearText(year));
+    if (first.unsure || life.ageless || year <= life.from + 1) return t;
+    const ages = new Set(here.map((x) => ageOn(first.when?.[0], x.when?.[0]))), age = ages.size === 1 ? [...ages][0] : null; // the day of the stop is known: the exact age
+    return `${t}${age != null ? pick(` · ${age} years old`, ` · उम्र ${age} साल`) : pick(` · ${year - life.from - 1} or ${year - life.from} years old`, ` · उम्र ${year - life.from - 1} या ${year - life.from} साल`)}`;
+  };
   const api = {
     stories, walker,
     eras: ERAS.map((e) => ({ t: e.t, stories: e.lives.map((l) => stories[LIVES.indexOf(l)]) })),

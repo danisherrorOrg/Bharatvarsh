@@ -99,7 +99,7 @@ export function entriesFrom(index, { stateName = (a) => a, resourceType = () => 
       code: kind === "station" ? also : kind === "airport" ? get("id") : null, district: get("district") == null ? "" : districtName(get("district")),
       hiName: kind === "circuit" ? CIRCUITS_HI[get("id")] : range ? RANGES[get("name")]?.[0] : kind === "ramsar" ? String(also).split(", ")[0] : null,
       label: k.label, words: k.words || "", state: get("state") ? stateName(get("state")) : "",
-      sub: [k.label, get("state") ? stateName(get("state")) : null, size != null && k.text ? k.text(size) : range && RANGES[get("name")]?.[2] ? km(RANGES[get("name")][2]) : null,
+      sub: [k.label, AREAS.has(kind) && also ? also.split(" ").map(stateName).join(", ") : get("state") ? stateName(get("state")) : null, size != null && k.text ? k.text(size) : range && RANGES[get("name")]?.[2] ? km(RANGES[get("name")][2]) : null,
         kind === "animal" ? also : null].filter(Boolean).join(" · "),
     });
   }

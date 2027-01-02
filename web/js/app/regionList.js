@@ -2,7 +2,9 @@
 // and beaches. Positions of the regions and beaches are those of their Wikipedia articles and the sizes by eye: the ring says
 // "roughly". The sentences say what the article on each card's Wikipedia link does, in plain words.
 // [name, Hindi, what and where, other names, lon, lat, km from the middle to the edge, a sentence, in Hindi, English Wikipedia article]
+import { MORE_REGIONS } from "./regionMore.js";
 export const REGIONS = [
+  ...MORE_REGIONS,
   ["Siachen Glacier", "सियाचिन हिमनद", "Glacier · Ladakh", "siachen, सियाचिन", 77.11, 35.42, 38, "The longest glacier of the Karakoram, and the source of the Nubra river.", "काराकोरम का सबसे लंबा हिमनद, नुब्रा नदी यहीं से निकलती है।", "Siachen_Glacier"],
   ["Gangotri Glacier", "गंगोत्री हिमनद", "Glacier · Uttarakhand", "gomukh, गोमुख", 79.08, 30.92, 15, "The glacier the Bhagirathi, a head stream of the Ganga, flows from, at Gomukh.", "इसी हिमनद से, गोमुख पर, गंगा की शीर्ष धारा भागीरथी निकलती है।", "Gangotri_Glacier"],
   ["Thar Desert", "थार मरुस्थल", "Desert · Rajasthan", "thar, great indian desert, marusthal, थार, मरुस्थल, रेगिस्तान, desert", 71.5, 27, 240, "India's largest desert, of sand dunes and thorn scrub, between the Aravalli hills and the Indus plain.", "भारत का सबसे बड़ा मरुस्थल: रेत के टीले और कंटीली झाड़ियां, अरावली और सिंधु के मैदान के बीच।", "Thar_Desert"],
