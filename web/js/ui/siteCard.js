@@ -30,7 +30,7 @@ let ruler = null;
 const nameWidth = (name) => { ruler ??= document.createElement("canvas").getContext("2d"); ruler.font = `600 15px ${LABEL_FONT}`; return ruler.measureText(name).width; };
 const isQ = (q) => /^Q\d+$/.test(q || "");
 
-export function initSiteCard(app, { visibleArea, flyTo, openDistrict, near, mapsUrl, cite }) {
+export function initSiteCard(app, { visibleArea, flyTo, openDistrict, near, mapsUrl, cite, panelName }) {
   const el = document.createElement("section");
   el.id = "site-card";
   el.className = "panel site-card";
@@ -123,14 +123,18 @@ export function initSiteCard(app, { visibleArea, flyTo, openDistrict, near, maps
     const act = (a) => `<button type="button" class="btn sc-btn${a.main ? " st-main" : ""}" data-a="${actions.indexOf(a)}">${icon(a.icon, "•", { size: 14 })}${esc(a.label)}</button>`;
     const main = actions.filter((a) => a.main).map(act).join("");
     if (!open) restore = document.activeElement;
+    const behind = panelName?.(); // on a phone this card stands in front of the city's or the state's, which comes back after it (style.css)
     open = { layer: layer.id, item, info, name: "", labelW: 0, src: layer };
     el.innerHTML = `<div class="cp-bar"><span class="cp-bar-name" aria-hidden="true"></span><button type="button" class="icon-btn sc-close" aria-label="${matchMedia("(pointer: coarse)").matches ? "Close the card" : "Close the card (Esc)"}">${icon("close", "✕", { size: 12 })}</button></div>
+      ${behind ? `<button type="button" class="btn sc-back" data-en><span aria-hidden="true">‹</span> ${esc(pick(`Back to ${placeName(behind)}`, `${placeName(behind)} पर लौटें`))}</button>` : ""}
       <div class="sc-text">${main ? text.replace("<br>", () => `<div class="sc-row sc-main">${main}</div>`) : text}</div>${info.list?.length ? `<div class="here sc-list">${info.list.map((m, k) => `<button type="button" class="chip" data-m="${k}">${esc(m.label)}</button>`).join("")}${info.more ? ` <span class="muted">${pick(`and ${info.more} more on the map`, `और ${info.more} नक्शे पर`)}</span>` : ""}</div>` : ""}
       <div class="sc-row">${actions.filter((a) => !a.main).map(act).join("")}
         ${links.map(link).join("")}</div><div class="sc-near" hidden></div><div class="sc-facts" hidden></div>`;
     el.querySelectorAll("[data-a]").forEach((b) => (b.onclick = () => actions[+b.dataset.a].run(b)));
     el.querySelectorAll("[data-m]").forEach((b) => (b.onclick = () => info.list[+b.dataset.m].run()));
     el.querySelector(".sc-close").onclick = () => close();
+    const back = el.querySelector(".sc-back");
+    if (back) back.onclick = () => close();
     showFacts();
     const said = el.querySelector(".sc-text b")?.textContent || "Place", name = drawn(placeName(said)); // the pin's name is painted, where i18n cannot reach it
     open.name = name;

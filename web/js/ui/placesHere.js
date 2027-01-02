@@ -30,7 +30,7 @@ export function once(list) {
     return !seen.some((s) => (e.id != null && s.id === e.id) || ((s.k.includes(k) || (s.k.trim().includes(" ") && (k.startsWith(s.k) || (e.kind === "world_heritage" && k.includes(s.k))))) && close(s))) && seen.push({ k, id: e.id, x: e.x, y: e.y });
   });
 }
-const group = (name, all, n) => ({ group: name, total: all.length, items: all.slice(0, n), all });
+const group = (name, all, n = 6) => ({ group: name, total: all.length, items: all.slice(0, n), all });
 
 /** A region's states are written after " · ": "A people · Jharkhand, West Bengal and Odisha". */
 const inState = ({ sub }, state) => { const where = sub.slice(sub.indexOf(" · ") + 3); return where === state || where.split(/, | and /).includes(state); };
@@ -41,10 +41,10 @@ export function toVisit(entries, regions, state, cities = []) {
   const here = entries.filter((e) => e.state === state).sort(byWeight), of = (...kinds) => once(here.filter((e) => kinds.includes(e.kind)));
   const near = regions.filter((r) => inState(r, state));
   return [
-    group("Famous sights", once([...of("world_heritage").slice(0, 5), ...of(...SIGHTS).slice(0, 40)]), 8),
-    group("Hill stations", once([...cities, ...of("town")].filter((e) => CENSUS_HILLS.has(e.name)).concat(near.filter((r) => /^Hill station/.test(r.sub)))).sort((a, b) => placeIn(HILLS, a) - placeIn(HILLS, b)), 8),
-    group("Beaches", near.filter((r) => r.beach), 6),
-    group("Parks and tiger reserves", of("wonder_park", "national_park", "tiger_reserve"), 6),
+    group("Famous sights", once([...of("world_heritage").slice(0, 5), ...of(...SIGHTS).slice(0, 40)])),
+    group("Hill stations", once([...cities, ...of("town")].filter((e) => CENSUS_HILLS.has(e.name)).concat(near.filter((r) => /^Hill station/.test(r.sub)))).sort((a, b) => placeIn(HILLS, a) - placeIn(HILLS, b))),
+    group("Beaches", near.filter((r) => r.beach)),
+    group("Parks and tiger reserves", of("wonder_park", "national_park", "tiger_reserve")),
     group("Biggest station and airport", [of("station")[0], of("airport")[0]].filter(Boolean), 2),
   ].filter((g) => g.total);
 }
@@ -54,10 +54,10 @@ export function landAndPeople(entries, regions, state) {
   const here = entries.filter((e) => e.state === state).sort(byWeight);
   const near = regions.filter((r) => inState(r, state));
   return [
-    group("Ramsar wetlands", here.filter((e) => e.kind === "ramsar"), 20),
+    group("Ramsar wetlands", here.filter((e) => e.kind === "ramsar")),
     group("Passes", once([...here.filter((e) => e.kind === "pass"), ...near.filter((r) => /^Pass/.test(r.sub))])
-      .sort((a, b) => placeIn(PASSES, a) - placeIn(PASSES, b) || !!passFact(b) - !!passFact(a)), 8),
-    group("Peoples", near.filter((r) => /^A (group of )?peoples? /.test(r.sub)), 12),
+      .sort((a, b) => placeIn(PASSES, a) - placeIn(PASSES, b) || !!passFact(b) - !!passFact(a))),
+    group("Peoples", near.filter((r) => /^A (group of )?peoples? /.test(r.sub))),
   ].filter((g) => g.total);
 }
 
@@ -65,7 +65,7 @@ const MINED = [["Coalfields", ["coal_mine"]], ["Mines", ["iron", "bauxite", "man
 /** What is dug and pumped where want(item) is true: groups of resources.json items as search entries; a coalfield shared by two states is in both. */
 export function minerals(entries, items, want) {
   const by = new Map(entries.filter((e) => e.resource).map((e) => [String(e.id), e]));
-  return MINED.map(([name, types]) => group(name, (items || []).map((it, k) => [it, by.get(String(k))]).filter(([it, e]) => e && types.includes(it.type) && want(it)).map(([, e]) => e).sort(byWeight), 8)).filter((g) => g.total);
+  return MINED.map(([name, types]) => group(name, (items || []).map((it, k) => [it, by.get(String(k))]).filter(([it, e]) => e && types.includes(it.type) && want(it)).map(([, e]) => e).sort(byWeight))).filter((g) => g.total);
 }
 /** Is a mine in the state? The detail of a shared field names its states: "Across West Bengal and Jharkhand (…)". */
 export const minedIn = (it, abbr, name) => it.state === abbr || (/^Across ([^(]+)/.exec(it.detail || "")?.[1].split(/, | and /).some((s) => s.trim() === name) ?? false);

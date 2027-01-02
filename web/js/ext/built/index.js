@@ -290,12 +290,12 @@ export function setup(app, { opened }) {
     if (!head || head.querySelector(".bu-open")) return;
     const b = document.createElement("button");
     b.type = "button";
-    b.className = "cv-open bu-open";
+    b.className = "cv-open bu-open second";
     b.dataset.en = "";
     b.innerHTML = `<span class="cv-open-ic" aria-hidden="true">${icon("l-developed", "▦", { size: 15 })}</span><span>${pick("Growth since 1975", "1975 से बढ़त")}</span><span class="cv-open-go" aria-hidden="true">›</span>`;
     b.title = pick("Watch the city spread, seen by satellites", "उपग्रहों की नज़र से शहर को फैलते देखें");
     b.onclick = () => open(place);
-    const map = head.querySelector(".cm-entry");
+    const map = head.querySelector(":scope > .cv-open") || head.querySelector(".cm-entry");
     map ? map.after(b) : head.append(b);
   }
   const onCard = (c) => { const card = app.panels.element; if (card && !card.hidden && card.dataset.kind === "city") addButton(card.querySelector(".cp-head"), c.id); };

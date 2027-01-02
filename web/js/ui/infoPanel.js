@@ -45,6 +45,9 @@ export function statRow(ic, fallback, label, v, nv, fmt, higherIsGood) {
   return `<div class="stat-row"><span class="sl">${icon(ic, fallback, { size: 14 })}${esc(label)}</span><span><b>${fmt(v)}</b>${cmp}</span></div>`;
 }
 
+/** The key facts at the head of a card, two by two: [{label, value, beside}]; those without a value are left out. */
+export const keyFacts = (list) => `<div class="cp-facts" data-en>${list.filter((f) => f && f.value != null && f.value !== "–").map((f) => `<div><small>${esc(f.label)}</small><b>${esc(f.value)}</b>${f.beside ? `<small>${esc(f.beside)}</small>` : ""}</div>`).join("")}</div>`;
+
 // Census-of-India profile rows (people, not money): literacy, sex ratio, urban share, SC/ST, projected population.
 export function people(o, n) {
   const ratio = (x) => (x == null ? "–" : Math.round(x).toLocaleString("en-IN"));
@@ -117,7 +120,7 @@ export const popLine = (o, extra = "") =>
 
 /**
  * Fill and show the panel.
- * spec: {kind: "city"|"state", stripe, title, sub, headExtra, sections: [{title, html}], foot, onClose, onPedia, wire(panel)}
+ * spec: {kind: "city"|"state", stripe, title, sub, headExtra, sections: [{title, html, fold: true to stand closed under its heading}], foot, onClose, onPedia, wire(panel)}
  */
 export function showPanel(spec) {
   const panel = panelEl();
@@ -134,8 +137,10 @@ export function showPanel(spec) {
       ${spec.sub ? `<div class="cp-full">${spec.sub}</div>` : ""}
       ${spec.headExtra || ""}
     </div>
-    ${spec.sections.filter(Boolean).map((s) => `<section class="cp-section"><h3>${s.title}</h3>${s.html}</section>`).join("")}
+    ${spec.sections.filter(Boolean).map((s) => (s.fold ? `<details class="cp-section cp-fold"${unfolded.has(s.title) ? " open" : ""} data-fold="${esc(s.title)}"><summary><h3>${s.title}</h3></summary>${s.html}</details>`
+      : s.bare ? `<section class="cp-section">${s.html}</section>` : `<section class="cp-section"><h3>${s.title}</h3>${s.html}</section>`)).join("")}
     <div class="cp-foot">${spec.foot || ""} <a href="#" data-pedia>Almanac ›</a></div>`;
+  panel.querySelectorAll("[data-fold]").forEach((d) => d.addEventListener("toggle", () => (d.open ? unfolded.add(d.dataset.fold) : unfolded.delete(d.dataset.fold))));
   if (panel.hidden) opener = document.activeElement;
   panel.hidden = false;
   panel.scrollTop = 0;
@@ -157,6 +162,7 @@ export function showPanel(spec) {
   }
 }
 
+const unfolded = new Set(); // the headings the visitor opened stay open on the next card
 let opener = null; // what had the focus when the panel opened
 
 export function hidePanel() {
