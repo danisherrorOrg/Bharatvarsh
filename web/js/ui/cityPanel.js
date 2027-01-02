@@ -1,12 +1,13 @@
 import { css } from "../color.js";
-import { esc, popShort } from "../format.js";
+import { esc, int, pct, popShort } from "../format.js";
 import { pageRow } from "../app/placePage.js";
 import { isCapital } from "../world.js";
 import { whenSeen } from "./lazySection.js";
+import { worthSeeing } from "../app/around.js";
 import { fillNear } from "./nearHtml.js";
 import { fillPlaces, hasMines, minerals } from "./placesHere.js";
 import { lang, pick, placeName } from "../i18n/index.js";
-import { yieldGrid, people, industries, gdpRow, popLine, showPanel, hidePanel } from "./infoPanel.js";
+import { yieldGrid, people, industries, gdpRow, keyFacts, popLine, showPanel, hidePanel } from "./infoPanel.js";
 
 /** What is known of a city's people after 2011: nothing official, so what its state's growth would make is said as just that. */
 const since2011 = (c) => (c.population_2026 == null ? "" : `<p class="muted" data-en lang="${lang()}">${pick(
@@ -43,12 +44,18 @@ export function openCityPanel(city, ctx) {
     sub: `${esc(city.full || "")}${states ? `<div class="chips">${states}</div>` : ""}`,
     headExtra: popLine(city, growth) + (ctx.honours?.("city", city) || ""),
     sections: [
-      { title: "People", html: people(city, n) + gdpRow(city) + since2011(city) },
+      ctx.entries && { title: pick("Worth seeing", "देखने लायक"), html: `<div data-see><p class="muted">Looking through the places on the map…</p></div>` },
+      // Castes and the other rows of the census stand closed below, as on a state's card.
+      { title: "People", html: keyFacts([
+        { label: pick("Literacy, 2011", "साक्षरता, 2011"), value: pct(city.literacy), beside: pick(`India ${pct(n.literacy)}`, `भारत ${pct(n.literacy)}`) },
+        { label: pick("Women per 1,000 men, 2011", "1,000 पुरुषों पर महिलाएं, 2011"), value: int(city.sex_ratio), beside: pick(`India ${int(n.sex_ratio)}`, `भारत ${int(n.sex_ratio)}`) },
+      ]) + gdpRow(city) + since2011(city) + `<i data-weather hidden></i>` }, // the live weather goes under this (ext/live)
       ctx.near && { title: "Near this place", html: `<div data-near><p class="muted">Looking through the places on the map…</p></div>` },
-      ctx.entries && hasMines(ctx.resources, dug) && { title: "Minerals and mines", html: `<div data-mines></div>` },
-      { title: `Industries · main workers, 2011${city.jobs_estimated ? " ≈" : ""}`, html: industries(city, nation) + `<i data-weather hidden></i>` }, // the live weather goes under this (ext/live)
-      { title: "Yields", html: `<div class="yield-grid">${yieldGrid(nation, city.yields, null, 0, 0, city.gdp_estimated)}</div>` },
-      city.towns?.length > 1 && { title: "Member towns", html: `<p class="muted">${esc(city.towns.slice(0, 12).join(", "))}${city.towns.length > 12 ? ` and ${city.towns.length - 12} more` : ""}</p>` },
+      people(city, n, true) && { fold: true, title: "Scheduled Castes and Tribes", html: people(city, n, true) },
+      ctx.entries && hasMines(ctx.resources, dug) && { fold: true, title: "Minerals and mines", html: `<div data-mines></div>` },
+      { fold: true, title: `Industries · main workers, 2011${city.jobs_estimated ? " ≈" : ""}`, html: industries(city, nation) },
+      { fold: true, title: "Yields", html: `<div class="yield-grid">${yieldGrid(nation, city.yields, null, 0, 0, city.gdp_estimated)}</div>` },
+      city.towns?.length > 1 && { fold: true, title: "Member towns", html: `<p class="muted">${esc(city.towns.slice(0, 12).join(", "))}${city.towns.length > 12 ? ` and ${city.towns.length - 12} more` : ""}</p>` },
       ctx.onCite && { title: "More", html: `<div class="city-list"><button type="button" class="city-row" data-more="cite"><span class="cr-name">Cite these figures</span><span class="cr-go" aria-hidden="true">›</span></button>${home ? pageRow("city", home.name, city.name) : ""}</div>` },
     ],
     foot: `Source: ${esc(nation.vintage)}, urban agglomerations and towns of 1 lakh+${nation.gdp_vintage ? `; GDP ≈ its state's GSDP × the city's share of the state's people (${esc(nation.gdp_vintage)})` : ""}.
@@ -59,6 +66,13 @@ export function openCityPanel(city, ctx) {
     wire(panel) {
       panel.querySelectorAll("[data-state]").forEach((b) => (b.onclick = () => ctx.onState(+b.dataset.state)));
       panel.querySelector("[data-more=cite]")?.addEventListener("click", () => ctx.onCite());
+      const see = panel.querySelector("[data-see]");
+      whenSeen(see, () => ctx.entries().then((list) => {
+        if (!see.isConnected) return;
+        const items = worthSeeing(list, city.x, city.y, { city: city.name });
+        if (items.length) fillPlaces(see, [{ group: "", total: items.length, items, all: items }], ctx.onPlaceEntry);
+        else see.closest(".cp-section").hidden = true;
+      }));
       const near = panel.querySelector("[data-near]");
       whenSeen(near, () => ctx.near(city.x, city.y, null).then((g) => near.isConnected && fillNear(near, g, ctx.onPlaceEntry, true)));
       const mines = panel.querySelector("[data-mines]");

@@ -839,6 +839,8 @@ async function main() {
           await extensionsIn; // a link may open the card before the live weather is there
           if (el.isConnected) app.paintRain?.(el, w.grid.cx(at), w.grid.cy(at), pick("in the middle of the district", "ज़िले के बीच में"));
         },
+        cityMap: () => extensionsIn.then(() => { const c = cities.find((x) => x.id === d.city); return c && app.cityMap?.button(c.id, c.name); }),
+        women: () => extensionsIn.then(() => (id) => app.explore?.table.ofDistrict(lensById.get(id), kd, idx) || null),
         places: () => allPlaces().then((list) => inDistrict(list, name, w.raw.states[idx].name)) });
     };
     reopenPanel = open;

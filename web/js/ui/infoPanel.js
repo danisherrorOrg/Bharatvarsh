@@ -51,8 +51,9 @@ export function statRow(ic, fallback, label, v, nv, fmt, higherIsGood) {
 export const keyFacts = (list) => `<div class="cp-facts" data-en>${list.filter((f) => f && f.value != null && f.value !== "–").map((f) => `<div><small>${esc(f.label)}</small><b>${esc(f.value)}</b>${f.beside ? `<small>${esc(f.beside)}</small>` : ""}</div>`).join("")}</div>`;
 
 // Census-of-India profile rows (people, not money): literacy, sex ratio, urban share, SC/ST, projected population.
-export function people(o, n) {
+export function people(o, n, castes = false) { // castes: only these two (a city's card, folded)
   const ratio = (x) => (x == null ? "–" : Math.round(x).toLocaleString("en-IN"));
+  if (castes) return o.sc_share == null && o.st_share == null ? "" : statRow("l-sc", "🪪", "Scheduled Castes", o.sc_share, n.sc_share, (x) => pct(x), null) + statRow("l-st", "🪪", "Scheduled Tribes", o.st_share, n.st_share, (x) => pct(x), null);
   const rows = [
     statRow("l-literacy", "📖", "Literacy (age 7+)", o.literacy, n.literacy, (x) => pct(x), true),
     statRow("l-sex-ratio", "⚖️", "Females per 1,000 males", o.sex_ratio, n.sex_ratio, ratio, null),

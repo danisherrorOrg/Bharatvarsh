@@ -114,14 +114,14 @@ const ITEMS = [
 ];
 
 // The menu: six good places to start, each with a line of its own, and under them everything else by name only (what it is stands in its title), in
-// columns. On a phone the headings fold, all closed at first. What is in ITEMS and not here (the people since 1901, the growing cities, the
+// columns. On a phone the headings fold, all closed at first. What is in ITEMS and not here (the people since 1901, the
 // cyclones, the boat, the raindrop) is in the menu of "Things that move", and the search box finds it.
 const STARTS = { // id: the line under its name
   citymaps: pick("Every city as a drawn picture.", "हर शहर एक चित्र के रूप में।"), stories: pick("The Ganga, freedom, the monsoon.", "गंगा, आज़ादी, मानसून।"), "3d": pick("The land as a model to turn.", "ज़मीन का मॉडल, जिसे घुमा सकते हैं।"),
   games: pick("Quizzes, animals, battle cards.", "प्रश्नोत्तरी, जानवर, तुरुप के पत्ते।"), compare: pick("States, districts or cities, side by side.", "राज्य, ज़िले या शहर, साथ-साथ।"), ask: pick("Rank, filter and chart any number.", "किसी भी आंकड़े का क्रम, छंटाई और चार्ट।"),
 };
 const COLUMNS = [
-  [[pick("Learn", "सीखें"), ["tour", "study", "lives", "eras", "drift", "moving", "hear"]]],
+  [[pick("Learn", "सीखें"), ["tour", "study", "lives", "eras", "drift", "moving", "grow", "hear"]]],
   [[pick("India in figures", "आंकड़ों में"), ["figures", "world", "ages", "size", "split", "two", "table"]]],
   [[pick("For you", "आपके लिए"), ["today", "surprise", "mine", "mystate", "suit", "future"]]],
   [[pick("Games", "खेल"), ["quiz", "mystery", "animals"]], [pick("Take it with you", "साथ ले जाएं"), ["print", "picture", "offline", "kiosk"]]],

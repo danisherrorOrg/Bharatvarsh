@@ -229,6 +229,12 @@ export function setup(app, { opened }) {
   if (app.state.lens) app.redrawLegend();
   return {
     open, close, get isOpen() { return isOpen; },
+    /** What the lens says of district k, with its state's and India's figure: {value, state, india, year, approx, say}, or null. */
+    ofDistrict(lens, k, idx) {
+      const m = canTable(lens) && madeOf(lens), r = m && !lens.states && m.rows[k];
+      if (!r || r.value == null) return null;
+      return { value: r.value, state: m.states?.[idx]?.value ?? null, india: m.india?.value ?? null, year: r.year, approx: r.approx, say: say(lens) };
+    },
     /** What the lens says of a state, for the head of its card: {value, text, approx} or null. */
     ofState(lens, idx) {
       const m = canTable(lens) && madeOf(lens), r = m && (lens.states ? m.rows : m.states)?.[idx];

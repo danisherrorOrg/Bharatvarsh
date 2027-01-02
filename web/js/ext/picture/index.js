@@ -49,7 +49,7 @@ export function setup(app) {
     await new Promise((r) => setTimeout(r, 30)); // let the words paint
     let got = null;
     try {
-      if (mine === turn && el) got = shape === "poster" ? await poster(district) : shape === "wide" ? composeImage(app.shareInfo()) : composeShape(app.shareInfo(), shape);
+      if (mine === turn && el) got = shape === "poster" ? await poster(district) : app.explore?.grow.picture(shape) || (shape === "wide" ? composeImage(app.shareInfo()) : composeShape(app.shareInfo(), shape));
     } catch (err) { console.warn("picture", err); }
     if (mine !== turn || !el) return;
     if (!got) return say(pick("The picture could not be made. Try again.", "चित्र नहीं बन सका। फिर कोशिश करें।"));

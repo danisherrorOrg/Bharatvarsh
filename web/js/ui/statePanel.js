@@ -75,6 +75,7 @@ export function openDistrictPanel(d, ctx) {
       folded(section(NEAREST_TITLE, nearestHtml(d))),
       folded(ctx.standout?.like),
       folded(section("People", rows("People", (k) => !isCaste(k)) + (ctx.onAges ? `<div class="city-list">${moreButton("ages", AGES)}</div>` : ""))),
+      ctx.women && folded({ title: WOMEN_TITLE, html: `<div data-women><p class="muted">${pick("Loading…", "लोड हो रहा है…")}</p></div>` }),
       folded(SINCE),
       folded({ title: "Work", html: `<div class="yield-grid four">${yields}</div>${rows("Work and farming", (k) => k !== "top_crops")}<p class="muted">${how}</p>` }),
       folded(section("Homes and health", rows("Homes and health", () => true) + oldNote(facts["Homes and health"] || []))),
@@ -86,12 +87,16 @@ export function openDistrictPanel(d, ctx) {
     onClose: ctx.onClose,
     onPedia: ctx.onPedia,
     wire(panel) {
+      const lensAt = panel.querySelector(".cp-head").firstElementChild; // still this card when a promise comes back?
       wireDistricts(panel, ctx);
       ctx.standout?.wire(panel);
       wireSince(panel, ctx, d.code);
       panel.querySelector("[data-state]").onclick = () => ctx.onState(ctx.stateIdx);
       const run = { ages: ctx.onAges, state: () => ctx.onState(ctx.stateIdx), rank: ctx.onRank, brief: ctx.onBrief, poster: ctx.onPoster, cite: ctx.onCite };
       panel.querySelectorAll("[data-more]").forEach((b) => { b.onclick = () => run[b.dataset.more]?.(); });
+      if (d.city) ctx.cityMap?.().then((el) => { const head = panel.querySelector(".cp-head"); if (el && lensAt === head?.firstElementChild) head.append(el); });
+      const women = panel.querySelector("[data-women]");
+      whenSeen(women, () => ctx.women().then((of) => { if (women.isConnected) fillWomen(women, of, state.name); }));
       const rain = panel.querySelector("[data-rain]");
       whenSeen(rain, () => ctx.rain(rain));
       const rivers = panel.querySelector("[data-rivers]");
@@ -106,6 +111,18 @@ export function openDistrictPanel(d, ctx) {
       }));
     },
   });
+}
+// Women: what the surveys and the census say of them in one place, the newest first, each beside the state's and India's.
+const WOMEN_TITLE = pick("Women", "महिलाएं");
+const WOMEN = [["women_school10", pick("Women with 10 or more years of school", "10 या ज़्यादा साल पढ़ी महिलाएं")], ["women_internet", pick("Women who have used the internet", "इंटरनेट इस्तेमाल कर चुकी महिलाएं")],
+  ["anaemia_women", pick("Women with anaemia", "ख़ून की कमी (एनीमिया) वाली महिलाएं")], ["sex_ratio", pick("Women and girls per 1,000 men and boys", "1,000 पुरुषों पर महिलाएं")]];
+function fillWomen(el, of, state) {
+  const rows = WOMEN.map(([id, label]) => [label, of(id)]).filter(([, r]) => r).sort((a, b) => String(b[1].year).localeCompare(String(a[1].year)));
+  el.dataset.en = "";
+  el.innerHTML = rows.map(([label, r]) => `<div class="stat-row"><span class="sl">${esc(label)} <small class="yr">${esc(r.year)}</small></span><span><b>${r.approx ? "≈ " : ""}${esc(r.say(r.value))}</b><small class="beside">${
+    [r.state != null && `${placeName(state)}: ${r.say(r.state)}`, r.india != null && `${pick("India", "भारत")}: ${r.say(r.india)}`].filter(Boolean).map((t) => `<span>${esc(t)}</span>`).join(" · ")}</small></span></div>`).join("")
+    || `<p class="muted">${pick("No figures for this district.", "इस ज़िले के आंकड़े नहीं हैं।")}</p>`;
+  if (rows.length) el.insertAdjacentHTML("beforeend", `<p class="muted">${pick("The state's and India's figures are the means of their districts, by their people, where no own figure is published here.", "जहां राज्य और भारत का अपना आंकड़ा यहां नहीं है, वहां यह ज़िलों का औसत है, लोगों के हिसाब से।")}</p>`);
 }
 const AGES = pick("Age pyramid: men and women of each age", "आयु पिरामिड: हर उम्र के पुरुष और महिलाएं");
 // The people of the twelve censuses since 1901, filled when it comes into view.

@@ -102,7 +102,24 @@ export function createView(app, { onClose, onChange }) {
   /** The part of the screen that no panel covers. */
   function free() {
     const top = $(".cm-head").offsetHeight;
-    return phone() ? { l: 0, r: W, t: top, b: H - 58 } : { l: side.offsetLeft + side.offsetWidth + 10, r: W, t: top, b: H - 22 };
+    return phone() ? { l: 0, r: W, t: top, b: covered?.t ?? H - 58 } : { l: side.offsetLeft + side.offsetWidth + 10, r: covered?.l ?? W, t: top, b: H - 22 };
+  }
+  // The open card takes its part of the screen, as the list does: on a phone the lower one. On a wide screen it
+  // is small, and the picture goes on beside it: only where a place cannot be moved from under it in another way is the whole right side kept free. What is in the middle stays where it is.
+  let covered = null; // {t} or {l}
+  const wide = () => card.offsetLeft - 8 > side.offsetLeft + side.offsetWidth + 260;
+  function cover(right = false) {
+    const was = corner();
+    covered = card.hidden ? null : phone() ? { t: Math.max($(".cm-head").offsetHeight + 120, card.offsetTop - 8) } : right && wide() ? { l: card.offsetLeft - 8 } : null;
+    const f = free();
+    at.x = was.x0 + (f.l + f.r) / 2 / at.s;
+    at.y = was.y0 + (f.t + f.b) / 2 / at.s;
+  }
+  /** Does the card lie on a place's drawing or on its name? */
+  function underCard(s, m, v = at) {
+    if (card.hidden) return false;
+    const { x0, y0 } = corner(v), x = (s.x - x0) * v.s, y = (s.y - y0) * v.s, half = Math.max((s.place.size * v.s) / 2, m?.w || 40), c = card;
+    return x + half > c.offsetLeft - 6 && x - half < c.offsetLeft + c.offsetWidth + 6 && y + 18 > c.offsetTop - 6 && y - (s.y - s.top) * v.s < c.offsetTop + c.offsetHeight + 6;
   }
   const least = () => { const f = free(); return Math.min((f.r - f.l) / scene.W, (f.b - f.t) / scene.height); };
   /** The usual view: the whole picture, or a little closer where that fills the screen; on a tall phone the whole height, on the first place. */
@@ -181,14 +198,18 @@ export function createView(app, { onClose, onChange }) {
     const taken = [], order = spots.map((s, i) => i).sort((a, b) => (spots[b].place.id === state.place) - (spots[a].place.id === state.place) || a - b);
     const boxes = spots.map((s) => { const x = (s.x - x0) * at.s, y = (s.y - y0) * at.s; return [x - 13, y - 13, x + 13, y + 13]; });
     const hits = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+    const box = { l: card.offsetLeft - 4, r: card.offsetLeft + card.offsetWidth + 4, t: card.offsetTop - 4, b: card.offsetTop + card.offsetHeight + 4 };
     for (const i of order) { // a name shows, to the right or else to the left, where it covers no other name or number
       const m = marks[i], [l, t, r, b] = boxes[i];
       const clear = (box) => box[0] > 0 && box[2] < W && !taken.some((o) => hits(box, o)) && !boxes.some((o, j) => j !== i && hits(box, o));
       const right = [l, t, l + m.w, b], left = [r - m.w, t, r, b], on = clear(right) ? "right" : clear(left) ? "left" : "bare";
       if (on !== "bare") taken.push(on === "left" ? left : right);
-      if (m.on !== on) { m.on = on; m.n.classList.toggle("bare", on === "bare"); m.n.classList.toggle("left", on === "left" || (on === "bare" && l + m.w > W && r - m.w > 0)); }
+      if (m.on !== on) { m.on = on; m.n.classList.toggle("bare", on === "bare"); }
+      m.n.classList.toggle("left", on === "left" || (on === "bare" && l + m.w > W && r - m.w > 0)); // also where the map only moved
       m.n.style.transform = m.n.classList.contains("left") ? `translate(${r.toFixed(1)}px, ${t.toFixed(1)}px) translateX(-100%)` : `translate(${l.toFixed(1)}px, ${t.toFixed(1)}px)`;
-      m.n.style.visibility = l < -m.w || l > W || t < -30 || t > H ? "hidden" : "";
+      // No number or name half under the card.
+      const ends = m.n.classList.contains("left") ? [r - m.w, r] : [l, l + (on === "bare" ? 26 : m.w)], behind = !card.hidden && ends[1] > box.l && ends[0] < box.r && b > box.t && t < box.b;
+      m.n.style.visibility = behind || l < -m.w || l > W || t < -30 || t > H ? "hidden" : "";
     }
   }
 
@@ -204,7 +225,7 @@ export function createView(app, { onClose, onChange }) {
     $(".cm-pick b").textContent = name;
     $(".cm-list").innerHTML = spots.map((s, i) => `<li><button type="button" data-place="${s.place.id}"><i aria-hidden="true">${i + 1}</i><span>${esc(nameOf(s.place))}</span></button></li>`).join("");
     el.querySelectorAll("[data-city]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.city === state.slug)));
-    $(`.cm-cities [data-city="${state.slug}"]`)?.scrollIntoView({ block: "nearest", inline: "center" });
+    $(`.cm-cities [data-city="${state.slug}"]`)?.scrollIntoView({ block: "nearest", inline: "nearest" });
   }
 
   // ---------------------------------------------------------------- choosing a city
@@ -212,6 +233,16 @@ export function createView(app, { onClose, onChange }) {
   const stateOf = (abbr) => { const name = app.w.raw.states.find((x) => x.abbr === abbr)?.name || abbr; return pick(name, placeName(name)); };
   const words = (c) => `${aliasOf(c.en, stateOf(c.state))} ${hindiAliasOf(c.en)} ${app.cityById?.get(c.city)?.full || ""} ${app.w.raw.states.find((x) => x.abbr === c.state)?.name || ""} ${stateOf(c.state)}`;
   const chip = (c) => `<button type="button" class="chip" data-city="${c.slug}" aria-pressed="${c.slug === state.slug}">${esc(nameOf(c))}</button>`;
+  /** The quick row: this city and the one before it, the four nearest, then those drawn one by one. */
+  function fillCities(c) {
+    if (!c) return void ($(".cm-cities").innerHTML = index.filter((x) => x.own).map(chip).join(""));
+    const spot = (x) => app.cityById?.get(x.city), here = spot(c), km = (x) => { const p = spot(x); return p ? Math.hypot(p.x - here.x, p.y - here.y) : Infinity; };
+    const near = here ? index.filter((x) => x !== c).map((x) => [km(x), x]).sort((a, b) => a[0] - b[0]).slice(0, 4).map(([, x]) => x) : [];
+    const before = c !== came ? came : null;
+    $(".cm-cities").innerHTML = [...new Set([c, before, ...near, ...index.filter((x) => x.own)].filter(Boolean))].map(chip).join("");
+    came = c;
+  }
+  let came = null;
   function fillPicker() {
     const typed = field.value.trim(), got = findCities(index, typed, words);
     if (typed) found.innerHTML = got.length ? `<p>${pick(`${got.length} of ${index.length} cities`, `${index.length} में से ${got.length} शहर`)}</p><div>${got.slice(0, 60).map(chip).join("")}</div>` : `<p>${pick("No city on this list has that name.", "इस सूची में इस नाम का कोई शहर नहीं है।")}</p>`;
@@ -239,7 +270,10 @@ export function createView(app, { onClose, onChange }) {
     card.hidden = !s;
     onChange();
     request();
-    if (!s) return;
+    if (!s) {
+      if (covered) { cover(); if (scene && whole) fly({ ...at }, 300); }
+      return;
+    }
     fold(false);
     const p = s.place, from = !p.source ? "" : /wikipedia\.org/.test(p.source) ? pick("Wikipedia", "विकिपीडिया") : /wikidata\.org/.test(p.source) ? pick("Wikidata", "विकिडेटा") : pick("Source", "स्रोत");
     const kind = KIND_NAMES[p.kind], text = [kind && `${pick(...kind)}.`, p.fact_en && pick(p.fact_en, p.fact_hi)].filter(Boolean).join(" ");
@@ -249,10 +283,16 @@ export function createView(app, { onClose, onChange }) {
       <div class="cm-row">${p.source ? `<a href="${esc(p.source)}" target="_blank" rel="noopener">${from} ↗</a>` : "<span></span>"}
         <span><button type="button" class="btn" data-step="-1" aria-label="${pick("Previous place", "पिछली जगह")}">‹</button> <button type="button" class="btn" data-step="1" aria-label="${pick("Next place", "अगली जगह")}">›</button></span></div>`;
     if (focus) card.querySelector("h3").focus({ preventScroll: true });
-    if (move) {
+    cover();
+    if (move || underCard(s, marks[i])) {
       const s1 = Math.max(at.s, Math.min(FINEST, (phone() ? 150 : 230) / Math.max(150, p.size)));
-      const lift = phone() ? card.offsetHeight / 2 / s1 : 0; // the card covers the lower part
-      fly({ x: s.x, y: (s.top + s.y) / 2 + lift, s: s1 });
+      const to = { x: s.x, y: (s.top + s.y) / 2, s: move ? s1 : at.s };
+      if (!phone() && wide() && underCard(s, marks[i], limit({ ...to }))) { // beside the card, else with the right side kept free
+        // (a little closer, where the picture ends and can be moved no further)
+        const f = free(), beside = [1, 1.25, 1.5, 1.9, 2.4].map((k) => ({ x: s.x + (f.r - card.offsetLeft) / 2 / (to.s * k), y: to.y, s: to.s * k })).find((v) => v.s <= FINEST && !underCard(s, marks[i], limit({ ...v })));
+        beside ? Object.assign(to, beside) : cover(true);
+      }
+      fly(to);
     }
   }
   const step = (n) => { const i = spots.findIndex((s) => s.place.id === state.place); choose(spots[(i + n + spots.length) % spots.length].place.id, { focus: false }); };
@@ -268,13 +308,14 @@ export function createView(app, { onClose, onChange }) {
       return;
     }
     if (mine !== turn || !alive) return;
-    if (!$(".cm-cities").childElementCount) $(".cm-cities").innerHTML = index.filter((x) => x.own).map(chip).join("");
+    if (!$(".cm-cities").childElementCount) fillCities(c);
     if (!c) { say(pick("There is no illustrated map with this address. Choose a city above.", "इस पते का कोई चित्रों वाला नक्शा नहीं है। ऊपर से शहर चुनें।")); return choosing(true); }
     slug = c.slug;
     if (slug === state.slug && scene) { if (place !== state.place) choose(place); return; }
     state.slug = slug; state.place = place;
     scene = null; whole = sharp = null; flight = null;
-    pins.innerHTML = ""; card.hidden = true; marks = [];
+    pins.innerHTML = ""; card.hidden = true; covered = null; marks = [];
+    fillCities(c);
     el.classList.remove("cm-ready", "cm-picked");
     say(pick(`Drawing ${c.en}…`, `${nameOf(c)} का चित्र बन रहा है…`));
     onChange();
@@ -303,7 +344,7 @@ export function createView(app, { onClose, onChange }) {
     W = el.clientWidth; H = el.clientHeight; dpr = Math.min(2, devicePixelRatio || 1);
     canvas.width = W * dpr; canvas.height = H * dpr;
     for (const m of marks) { m.n.classList.remove("bare"); m.w = m.n.offsetWidth; m.on = null; }
-    if (again && scene && whole) { Object.assign(at, limit({ ...at })); sharp = null; moved(); }
+    if (again && scene && whole) { cover(Boolean(covered?.l)); Object.assign(at, limit({ ...at })); sharp = null; moved(); }
   }
 
   function save() {

@@ -2,6 +2,7 @@
 // in Node. Distances are straight lines on the map, not by road.
 import { placeOf } from "../i18n/index.js";
 import { unproject } from "../ext/live/model.js";
+import { once } from "../ui/placesHere.js";
 
 const FAITH = ["temple", "mosque", "dargah", "gurdwara", "church", "buddhist", "ashram", "shared", "jain", "synagogue", "place"];
 const PARKS = ["national_park", "wonder_park", "tiger_reserve", "wildlife_sanctuary"];
@@ -48,6 +49,20 @@ export function nearby(entries, x, y, { max = 100, self = null, each = 2 } = {})
       .sort((a, b) => a.km - b.km);
     return { group, items };
   }).filter((g) => g.items.length);
+}
+
+// World Heritage Sites that are a whole town or many places of a region: its own sights say more on a city's card.
+const WHOLE = /^(Hill Forts of|Sacred Ensembles of|Jaipur City|Victorian Gothic)/;
+// Known to everybody, but with an item in Wikidata that few languages link to, so that its weight is low.
+const FAMOUS = new Set(["Golconda Fort"]);
+const SEE = ["world_heritage", "fort", "palace", "tomb", "monument", ...FAITH];
+/** What everybody comes to a city to see: the best known sights within `max` km of (x, y), the best first, not the nearest. [entry + km] */
+export function worthSeeing(entries, x, y, { max = 35, n = 6, city = "" } = {}) {
+  const near = entries.filter((e) => e.x != null && SEE.includes(e.kind) && !NAMELESS.test(e.name) && !WHOLE.test(e.name) && e.name !== city).map((e) => ({ ...e, km: Math.hypot(e.x - x, e.y - y) })).filter((e) => e.km <= max);
+  // A site with a sentence of its own here (`noted`) is one of the famous. What lies outside the city has to be better known to come before what is in it.
+  const worth = (e) => e.weight + (FAMOUS.has(e.name) ? 0.7 : e.noted ? 0.25 : e.kind === "world_heritage" ? 0.22 : 0) - (0.1 * e.km) / max;
+  const best = once(near.sort((a, b) => worth(b) - worth(a)));
+  return best.filter((e, k) => k < 4 || worth(e) > 0.45).slice(0, n).map(named);
 }
 
 /** The middle of a state or district (index into world.json): the mean of its hexes, {x, y} in map km, or null when it has none. */
