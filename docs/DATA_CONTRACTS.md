@@ -152,6 +152,7 @@ UA** of 1 lakh (100,000) people or more, 298 + 170 = 468 cities (`pipeline/build
   "districts_2011": ["517", "518", "519"],           // Census 2011 district codes the UA lies in (a member town
                                                      // spanning districts, code "000" in the Census, is split
                                                      // over them: census2011.SPLIT_000)
+  "district": "76128533B...",                        // the district its main town stands in, by the town's own position
   "counties": ["76128533B..."],                      // world.json district codes under the footprint, sorted
   "footprint": [12135],                              // land cells of the city, sorted (see below)
   "pop_series": null,                                // no yearly series for Indian cities: null
@@ -266,6 +267,7 @@ interims (`ibtracs_ni`, `usgs_earthquakes`).
     "ramp": ["#..", "..."], "higher_is": "good|bad|neutral",
     "source": "census2011_pca", "description": "...",
     "note": "...",                 // required: the caveat the legend always shows (year of the data, what it does not measure)
+    "flat": true,                  // only where every hex shows its district's own figure: the map then draws it without hill shading
     "values": [number|null]        // per cell; null off India's land and where there is no data (never 0 for missing)
   }]
 }
@@ -279,9 +281,9 @@ of this.
 
 **How a hex gets its value.** Each Indian hex has 7 sample points (world.py). A district's 2011 population is spread
 over its hexes by its share of sample points; a district no point hits is placed whole on its counties.json `cell`, so
-the density lens conserves the census total exactly (`check`: "density conservation"). A district lens is the mean of
-the districts in the hex weighted by those people. Crop lenses weigh the districts by land instead (how many of the
-hex's sample points fall in each), since crops grow on land, not where people live. Climate lenses are the mean of the CRU grid cells (10′) under the
+the density lens conserves the census total exactly (`check`: "density conservation"). A district lens (`flat`) gives each
+hex the figure of the district that holds most of it (world.json `county`), never a mean of neighbours, so that a district
+is one colour and the legend is true for it. Climate lenses are the mean of the CRU grid cells (10′) under the
 hex's 7 sample points. Land lenses are the hex's own WorldCover shares; hazard lenses count
 events within 100 km of the hex centre (0 is a real zero on land).
 
@@ -295,7 +297,7 @@ the yield reports and the advisors' `DISTRICT_LENS`). Each comes from the counti
 | `urban`, `sc`, `st` | people | `pct` | `census2011_pca` | urban, Scheduled Caste, Scheduled Tribe share of people |
 | `sex_ratio` | people | `int` | `census2011_pca` | females per 1,000 males |
 | `literacy` | knowledge | `pct` | `census2011_pca` | literates among people aged 7+ |
-| `religion` | faith | `category`: `hindu, muslim, christian, sikh, buddhist, jain, other_religions` | `census2011_c01` | the religion with most people summed over the hex's district parts ("not stated" never wins) |
+| `religion` | faith | `category`: `hindu, muslim, christian, sikh, buddhist, jain, other_religions` | `census2011_c01` | the religion with most people in the district ("not stated" never wins) |
 | `hindu`, `muslim`, `christian`, `sikh`, `buddhist` | faith | `pct` | `census2011_c01` | share of people |
 | `language` | language | `category`: the languages largest in ≥ 15 hexes or of the Eighth Schedule, then `other_languages` (always last) | `census2011_c16` | the language with most speakers summed over the hex's district parts |
 | `other_language` | language | `pct` | `census2011_c16` | share of people whose language is not their district's main one |
@@ -443,6 +445,9 @@ one site), `steel`, `car`, `cement` and `textile` (a hand-placed list like the m
 (both summed per hex; a named solar park spread over hexes within 60 km is one item, in its biggest hex). Power-plant capacities are WRI GPPD v1.3, i.e. the Central Electricity Authority's figures for
 2019 (wind and solar: as the database lists them): the descriptions say so. Oil and gas items are PPAC's producing areas (an onshore state, a coal-bed methane state
 or an offshore area), each shown at its main field; offshore areas sit on the nearest Indian coast hex (up to 12 hexes).
+
+An item whose point is not in its `cell` (an offshore field, a site by a border, the middle of a cluster) is drawn at that hex's centre, `x`/`y`, and
+keeps its true position in `"at"`: `[x, y]`; the card, its distances and its pin use `at`. Items without `at` stand at their true position.
 
 Each item also has `"state"` (a world.json state/UT abbr: the state the source files the site under, e.g. a coalfield's
 largest part or an offshore area's coast state, else the state whose official outline (geoBoundaries ADM1) holds the
@@ -772,8 +777,8 @@ About 31 kB.
   (`wonders.CAMPUS`, from Wikipedia/Wikidata coordinates) or else at the most populous GeoNames place of their city's
   name; either must lie in NIRF's state (a build error otherwise).
 * `cell` is Indian land (`owner >= 0`). If the hex at the point belongs to a state other than the one whose official
-  outline holds the point (a 16 km hex at Delhi's edge can be Uttar Pradesh's), the site moves to the nearest adjacent
-  hex of its own state, and x/y to that hex's centre. `state`, `county` and `cbsa` come from the cell, as in
+  outline holds the point (a 16 km hex at Delhi's edge can be Uttar Pradesh's), `cell` is the nearest adjacent
+  hex of its own state; x/y stay the true position, where the pin stands. `state`, `county` and `cbsa` come from the cell, as in
   resources.json. Ranks are distinct within a rule. `check` fails on an unknown rule, a kind the rule does not allow,
   a non-land cell, an unknown state, district or city, or x/y more than 3 hexes from the cell.
 * Front end: `ext/layers/model.js` `WONDER_MOTIF_BY_ID` picks each site's sprite by id; `ext/layers/tips.js` writes
@@ -884,6 +889,9 @@ and drawn by `web/js/ext/nature/`. They change no hex: a hex's land cover (and t
   "sources": ["osm_nature", "gbif_wildlife"],
   "unit": 0.05,                    // km per whole step of every coordinate list, as in waters.json
   "rules": {"areas": "…", "forests": "…", "animals": "…", "zoos": "…"},
+  "area_states": {"w155466998": ["MP", "MH"]},       // areas that lie in two states or more: every state, the main one first
+  "parks": [{"name": "Pench National Park", "hi": "पेंच राष्ट्रीय उद्यान", "states": ["MP", "MH"], "area": "w155466998", // id in areas, or null
+             "x": 1423.0, "y": 1813.2, "source": "https://…"}],   // the published list of national parks; x, y null without a position
   "area_columns": ["id", "name", "kind", "area_km2", "state", "x", "y", "district", "wikidata", "animals", "rings"],
   "areas": [["r1234", "Kanha Tiger Reserve", "tiger_reserve", 2051.8, "MP", 1371.2, 1702.5, "Q…", ["tiger", "leopard"], [[…], …]]],
                                    // largest first
@@ -1035,6 +1043,10 @@ What climate models say of each city and district (`pipeline/build/climate_2050.
 
 Sixteen eras of India's history (`pipeline/build/eras.py`), from `data/manual/eras/eras.json` (texts, and outlines drawn by hand in longitude and latitude), heritage.json and
 wonders.json. Shown by `web/js/ext/explore/eras.js`.
+
+An era may carry `edicts`: `[[name_en, name_hi], x, y, "rock" | "pillar"]`, the best-known places where a king's words are
+cut in stone (the Mauryas: Ashoka's edicts). In search.json a national park that lies in two states names the second one
+in `also`.
 
 ```jsonc
 {"version": 1, "sources": ["wikidata_heritage", "unesco_whc"],
@@ -1347,7 +1359,7 @@ circuit list in `data/manual/heritage/`) and drawn by `web/js/ext/heritage/` (sw
   "version": 1, "vintage": "Wikidata and Wikipedia, December 2026", "sources": ["wikidata_heritage"],
   "columns": ["id", "name", "kind", "sitelinks", "state", "x", "y", "asi", "whs", "circuits", "listed", "district", "note"],
   "kinds": {"temple": {"label": "Temple", "group": "hindu"}, …},   // group: hindu, muslim, sikh, christian, buddhist,
-                                                                   // jain, jewish, or heritage (fort, palace, tomb, monument, shared)
+                                                                   // jain, jewish, or heritage (fort, palace, tomb, monument, museum, shared)
   "circuits": [{"id": "jyotirlinga", "name": "The twelve Jyotirlingas", "faith": "Hindu",
                 "source": "https://en.wikipedia.org/wiki/Jyotirlinga",
                 "unmapped": [{"name": "Bhavishya Badri", "why": "no published position"}]}, …],   // 18 circuits
@@ -1490,7 +1502,7 @@ const off = app.registerStaticLayer({
   click(item, ev) { return true; },             // optional; true consumes the click (see below)
   warm(ctx, vp, w, o) {},      // optional; paint sprites for vp's zoom in idle time (stamps may land anywhere)
   snapshot: true,              // default true: drawn into share images too
-  keepClean: false,            // true: still drawn on the clean map (C), which hides every other layer; only for the
+  keepClean: false,            // true: still drawn with the labels hidden (C), which hides every other layer; only for the
                                // land itself (lakes, forests), never names, icons or routes
 });
 off();   // or app.unregisterStaticLayer("roads" | layer)
@@ -1520,7 +1532,7 @@ first (true consumes it), then the `"mapclick"` handlers, then the default (sele
 (City View, advisors) the `"mapclick"` handlers go first and the layer's `click` only after them.
 
 **Map toggles.** `app.ui.addMapToggle({id, label, icon, get() → bool, set(on), title?, default?}) → remove()`: a switch
-in the "Map" menu next to the Resources toggle in the lens dock (one button + a small menu, so it fits phones). `set` is
+in the "Layers" menu of the lens dock, under its first two rows, Resources and Hide labels (one button + a small menu, so it fits phones). `set` is
 yours (flip the state your layer's `visible()` reads); main redraws. **Every switch starts off** (`set(false)` when it is
 added; `default` is ignored), so the first view is a clean map. The hash key `layers` lists the switches that are on
 (`#layers=roads,rail,wonders`, `layers=none`) and is written only while some switch is on; switches

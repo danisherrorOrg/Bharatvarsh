@@ -55,6 +55,14 @@ export function classText(a, b, k) {
 }
 export const districtsText = (n) => pick(`${n} district${n === 1 ? "" : "s"}`, `${n} ${n === 1 ? "ज़िला" : "ज़िले"}`);
 
+/** What to say where a measure is one figure for a whole state: its districts were not measured one by one. "" when both have districts' figures. */
+export function statesNote(a, b) {
+  const of = [a, b].filter((l) => l.states).map((l) => drawn(l.name));
+  if (!of.length) return "";
+  if (of.length === 2) return pick("Both measures have one figure for the whole state: each district is drawn and counted with its state's figures, though districts differ.", "दोनों आंकड़े पूरे राज्य के हैं: हर ज़िला अपने राज्य के आंकड़ों के साथ दिखाया और गिना गया है, हालांकि ज़िलों में फ़र्क होता है।");
+  return pick(`${of[0]} is one figure for the whole state: each district is drawn and counted with its state's figure, though districts differ.`, `${of[0]}: यह पूरे राज्य का एक ही आंकड़ा है। हर ज़िला अपने राज्य के आंकड़े के साथ दिखाया और गिना गया है, हालांकि ज़िलों में फ़र्क होता है।`);
+}
+
 /** Only class k on the map, in the units of a lens's colours (app.setBand). */
 export const bandOf = (k) => [k === 0 ? -Infinity : (k - 0.5) / 8, k === 8 ? Infinity : (k + 0.5) / 8];
 
@@ -63,7 +71,7 @@ export const bandOf = (k) => [k === 0 ? -Infinity : (k - 0.5) / 8, k === 8 ? Inf
 export function pairLens(a, b, classes, county) {
   return {
     id: `${a.id}-and-${b.id}`, pair: [a, b], ofDistrict: classes.of, classes,
-    name: `${drawn(a.name)} × ${drawn(b.name)}`, icon: "nine", emoji: "▦", format: "category", scale: "linear", domain: [0, 8], higher_is: "neutral",
+    name: `${drawn(a.name)} × ${drawn(b.name)}`, icon: "nine", emoji: "▦", flat: true, format: "category", scale: "linear", domain: [0, 8], higher_is: "neutral",
     unit: pick("each in thirds of the districts", "हर एक ज़िलों की तिहाइयों में"), description: "", ramp: NINE,
     categories: NINE.map((color, k) => ({ id: String(k), name: classText(a, b, k), color })),
     values: county.map((d) => (d >= 0 ? classes.of[d] : null)),

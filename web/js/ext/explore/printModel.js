@@ -85,9 +85,10 @@ export function printable(w) {
 /**
  * The stretches of long rivers inside the page's land, and where each river's number stands: on its line, away from the other
  * numbers and names. rivers: [{name, parts}] (quizModel.js bigRivers); inside(x, y) → bool; taken: [{x, y}]; gap: km that count as
- * far enough; min: km of river that a page must show for it to be drawn; max: how many at most, the longest here; step: km, finer than the paper shows. → {path (SVG), marks: [{name, x, y, number}]}, longest first.
+ * far enough; min: km of river that a page must show for it to be drawn; max: how many at most, the longest here; step: km, finer than the paper shows; first: names that
+ * come before all others, however short. → {path (SVG), marks: [{name, x, y, number}]}, longest first.
  */
-export function riverMap(rivers, inside, { taken = [], gap = 120, min = 60, max = Infinity, step = 4 } = {}) {
+export function riverMap(rivers, inside, { taken = [], gap = 120, min = 60, max = Infinity, step = 4, first = [] } = {}) {
   const found = [];
   for (const r of rivers) {
     let km = 0, path = "";
@@ -105,9 +106,9 @@ export function riverMap(rivers, inside, { taken = [], gap = 120, min = 60, max 
         last = now;
       });
     }
-    if (km >= min) found.push({ name: r.name, km, points, path });
+    if (km >= min || (km > 0 && first.includes(r.name))) found.push({ name: r.name, km, points, path });
   }
-  const marks = [], shown = found.sort((a, b) => b.km - a.km).slice(0, max);
+  const marks = [], shown = found.sort((a, b) => first.includes(b.name) - first.includes(a.name) || b.km - a.km).slice(0, max);
   for (const r of shown) {
     const others = [...taken, ...marks], n = r.points.length;
     // Far from the others first (as far as `gap`), then near the middle of its course.

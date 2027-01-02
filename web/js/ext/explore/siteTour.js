@@ -27,10 +27,10 @@ const STEPS = [
     text: pick("A lens colours the whole map by one subject: literacy, rain, crops, religion. “Lenses” has all of them.", "लेंस पूरे नक्शे को एक विषय से रंगता है: साक्षरता, बारिश, फ़सलें, धर्म। “लेंस” में सब हैं।"),
     ask: pick("Press “Literacy”.", "“साक्षरता” दबाएं।"), did: (app) => Boolean(app.state.lens) },
   { t: pick("Put things on it", "नक्शे पर चीज़ें रखें"), on: "#btn-maplayers", low: true,
-    text: pick("“Map” switches on mountains, rivers, temples, railway stations, wildlife and more.", "“परतें” से पहाड़, नदियां, मंदिर, रेलवे स्टेशन, वन्यजीव और बहुत कुछ दिखता है।"),
+    text: pick("“Layers” switches on mountains, rivers, temples, railway stations, wildlife and more.", "“परतें” से पहाड़, नदियां, मंदिर, रेलवे स्टेशन, वन्यजीव और बहुत कुछ दिखता है।"),
     ask: pick("Open it and switch one on.", "इसे खोलकर एक चीज़ चालू करें।"), did: (app) => app.ui.mapToggles().some((t) => t.on) },
   { t: pick("Where to next?", "अब कहां?"), on: "#btn-explore", last: true,
-    text: pick("Stories, quizzes, city pictures and more are always under “Explore”, and lessons under “Study”.", "कहानियां, प्रश्नोत्तरी, शहरों के चित्र और बहुत कुछ हमेशा “खोजबीन” में है, और पाठ “पढ़ाई” में।") },
+    text: pick("Stories, games, city pictures and more are always under “Explore”, and lessons under “Study”. The star at the top brings back the whole map.", "कहानियां, खेल, शहरों के चित्र और बहुत कुछ हमेशा “खोजबीन” में है, और पाठ “पढ़ाई” में। ऊपर का तारा पूरा नक्शा वापस लाता है।") },
 ];
 export const TOUR_LENGTH = STEPS.length;
 
@@ -63,7 +63,7 @@ export function setup(app, { opened }) {
     const btn = (attrs, text, cls = "btn") => `<button type="button" class="${cls}" ${attrs}>${text}</button>`;
     el.innerHTML = `${shut}<div class="gd-kind">${pick("Show me around", "साइट की सैर")} · ${k + 1} / ${STEPS.length}</div><h2 tabindex="-1">${s.t}</h2><p>${s.text}</p>
       ${s.ask ? `<p class="tour-ask" role="status">${s.ask}</p>` : ""}
-      ${s.last ? `<div class="wl-pair">${[["stories", pick("Follow a story", "कहानी के साथ चलें")], ["citymaps", pick("Illustrated city maps", "चित्रों वाले शहर के नक्शे")], ["quiz", pick("Play a quiz", "प्रश्नोत्तरी खेलें")], ["study", pick("Study", "पढ़ाई")]].map(([id, t]) => btn(`data-open="${id}"`, t)).join("")}</div>` : ""}
+      ${s.last ? `<div class="wl-pair">${[["stories", pick("Follow a story", "कहानी के साथ चलें")], ["citymaps", pick("Illustrated city maps", "चित्रों वाले शहर के नक्शे")], ["games", pick("Play", "खेलें")], ["study", pick("Study", "पढ़ाई")]].map(([id, t]) => btn(`data-open="${id}"`, t)).join("")}</div>` : ""}
       <div class="sc-row gd-nav">${k ? btn('data-go="-1"', pick("Back", "पीछे")) : ""}${s.last ? btn("data-close", pick("Look around by myself", "बाक़ी ख़ुद देखें"), "btn st-main") : btn('data-go="1"', pick("Next", "आगे"), "btn st-main")}</div>`;
     el.classList.toggle("high", Boolean(s.low));
     app.home();

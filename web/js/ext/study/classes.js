@@ -68,7 +68,7 @@ export const CLASSES = [
     src: ["https://ciet.ncert.gov.in/audio-book/134", `${DELHI}8/8_SOCIALSCIENCE_SYLLABUS_2026_27_EM.pdf`, "https://www.esaral.com/ncert-class-8-social-science-book-pdf/", "https://smartachievers.online/ncert-books/class-8-social-science"] },
   { n: 9, left: SOCIAL, quiz: ["rivers", "peaks", "parks", "higher_peaks"],
     books: [{ name: UNDERSTANDING, part: 1, chapters: [
-      [2, "Shaping of the Earth’s Surface", [L("physical"), M("earthquakes"), M("landslides"), DRIFT, HILLS]],
+      [2, "Shaping of the Earth’s Surface", [L("physical"), L("rivers"), M("earthquakes"), M("landslides"), DRIFT, HILLS]],
       [3, "Atmosphere and Climate", [L("climate"), M("rainfall"), M("monsoon"), M("temperature")]]] },
     { name: UNDERSTANDING, part: 2, chapters: [
       [1, "Oceans and Life", [L("location", 5), PORTS, M("cyclones"), CYCLONES]],

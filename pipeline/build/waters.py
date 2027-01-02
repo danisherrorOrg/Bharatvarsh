@@ -24,7 +24,8 @@ PRODUCES = ["waters.json"]
 UNIT_KM = 0.05  # coordinates are whole steps of 50 m: a third of a pixel at the closest zoom
 KINDS = ("reservoir", "lake", "lagoon", "unknown")
 # A dam on the line between two districts, which the outline puts in the wrong one: Wikidata id → district code. Mahi Bajaj Sagar is in
-# Banswara (https://en.wikipedia.org/wiki/Mahi_Bajaj_Sagar_Dam), whose outline ends some hundred metres short of it.
+# Banswara (https://en.wikipedia.org/wiki/Mahi_Bajaj_Sagar_Dam), whose outline ends some hundred metres short of it. The others are in
+# data/manual/water_bodies/dam_fixes.csv, by name.
 DAM_DISTRICTS = {"Q15991653": "76128533B96584288929219"}
 LAKE_COLUMNS = ["id", "name", "kind", "area_km2", "volume_mcm", "depth_m", "elev_m", "state", "x", "y", "district", "rings"]
 # River ranks (as in world.json: 3 the greatest) by mapped length in km. The front end shows more ranks the closer it gets.
@@ -127,6 +128,20 @@ def readable(name: str) -> bool:
     return any(c.isalpha() and (c < "\u0250" or "\u0900" <= c <= "\u0dff") for c in name)
 
 
+def lake_at(lakes: list[list], name: str, x: float, y: float) -> list | None:
+    """The reservoir of a dam that was added by hand: the one that has the dam's name and comes within 5 km of it."""
+    first = name.split()[0]
+    return next((r for r in lakes if r[1] and r[1].split()[0] == first and r[2] == "reservoir"
+                 and min(math.dist((x, y), (a * UNIT_KM, b * UNIT_KM)) for ring in r[11] for a, b in _points(ring)) <= 5), None)
+
+
+def _points(ring: list[int]):
+    x = y = 0
+    for dx, dy in zip(ring[::2], ring[1::2]):
+        x, y = x + dx, y + dy
+        yield x, y
+
+
 def build() -> None:
     sites = Sites(load_interim("_world"), cities=[])
     proj = sites.proj
@@ -150,15 +165,18 @@ def build() -> None:
 
     held = {r[0]: r for r in lakes}
     dams, dam_src = [], load_interim_payload("dams")
+    by_name = {(c["name"], c["state"]): k for k, c in enumerate(world["counties"])}
+    codes = [s["code"] for s in world["states"]]
     for d in dam_src["data"]["dams"]:
         x, y = proj(d["lon"], d["lat"])
-        k = sites.state_of(x, y)
+        k = sites.abbrs.index(d["state"]) if d.get("state") in sites.abbrs else sites.state_of(x, y)
         if k < 0:
             continue
-        lake = held.get(d["lake"])
+        lake = held.get(d["lake"]) or (lake_at(lakes, d["name"], x, y) if d["lake"] is None and d.get("name") else None)
+        own = by_name.get((d.get("district"), codes[k]))
         dams.append({"id": d["id"], "name": d["name"], "x": round(x, 2), "y": round(y, 2), "state": sites.abbrs[k], "height_m": d["height_m"],
                      "length_m": d["length_m"], "opened": d["opened"], "river": d["river"], "building": d["building"], "lake": lake and lake[0],
-                     "district": sites.codes.index(DAM_DISTRICTS[d["id"]]) if DAM_DISTRICTS.get(d["id"]) in sites.codes else sites.district_of(x, y, sites.abbrs[k])})
+                     "district": own if own is not None else sites.codes.index(DAM_DISTRICTS[d["id"]]) if DAM_DISTRICTS.get(d["id"]) in sites.codes else sites.district_of(x, y, sites.abbrs[k])})
     dams.sort(key=lambda d: (-weight(d["height_m"], held[d["lake"]][3] if d["lake"] else 0), d["id"]))
 
     rivers, lines = [], []

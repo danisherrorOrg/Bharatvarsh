@@ -3,6 +3,8 @@
 // thing it does have. No DOM, so tests/test_search_js.py reads the lists in Node.
 import { HILL_WORDS } from "./aliases.js";
 import { GLOSSARY_WORDS } from "./glossary.js";
+import { HISTORY_TOPICS } from "./historyTopics.js";
+import { LIST_TOPICS } from "./listTopics.js";
 import { regionItems } from "./regionCards.js";
 
 const advisor = (id) => (app) => app.setMode("advisor", { id });
@@ -12,6 +14,8 @@ const study = (id) => (app) => app.explore?.study.open(id);
 
 // [name, Hindi, what it is, other words with commas between them, what it does]
 const TOPICS = [
+  ...LIST_TOPICS,
+  ...HISTORY_TOPICS,
   ["GDP and income", "GDP और आय", "Economy advisor", "gdp, gsdp, income, per capita income, economy, richest state, अर्थव्यवस्था, जीडीपी, आय, आमदनी", advisor("economy")],
   ["Jobs and work", "काम और रोज़गार", "Economy advisor", "jobs, work, employment, workers, occupation, software, startup, startups, it jobs, it sector, it industry, सॉफ्टवेयर, स्टार्टअप, रोज़गार, नौकरी, काम", advisor("economy")],
   ["Power and electricity", "बिजली", "Energy advisor", "power, energy, power plants, installed capacity, installed capacity by state, power sites by state, sites, solar, wind power, thermal power, बिजलीघर, ऊर्जा, सौर ऊर्जा", advisor("energy")],
@@ -29,7 +33,7 @@ const TOPICS = [
   ["Trade, ports and airports", "व्यापार, बंदरगाह और हवाई अड्डे", "Commerce advisor", "trade, commerce, exports, ports, airports, व्यापार, निर्यात", advisor("commerce")],
   ["Districts doing better than expected", "उम्मीद से बेहतर ज़िले", "Advisors", "better than expected, beyond expectation, strengths, positive deviance, success stories, outliers, surprising districts, उम्मीद से बेहतर, कामयाब ज़िले", advisor("beyond")],
   ["Rank and filter every number", "हर संख्या का क्रम और छंटाई", "Explorer advisor", "table, tables, data, ranking, rank, statistics, data table, आंकड़े, तालिका", advisor("explorer")],
-  ["The highest mountains", "सबसे ऊंचे पहाड़", "A guided story", "mountain, mountains, highest mountain, highest peak, himalaya, himalayas, पहाड़, हिमालय, सबसे ऊंचा पहाड़", (app) => app.explore?.stories.open("peaks")],
+  ["The highest mountains", "सबसे ऊंचे पहाड़", "A guided story", "mountain, mountains, highest mountain, himalaya, himalayas, पहाड़, हिमालय, सबसे ऊंचा पहाड़", (app) => app.explore?.stories.open("peaks")],
   // What school books call things: each opens its chapter of Study.
   ["Illustrated city maps", "चित्रों वाले शहर के नक्शे", "Explore", "illustrated map, city map, city maps, picture map, tourist map, old city, walled city, blue city, pink city, चित्र नक्शा, शहर का नक्शा, पुराना शहर, नीली नगरी, गुलाबी नगरी", (app) => app.cityMap?.open()],
   ["Study: lessons on the map", "पढ़ाई: नक्शे पर पाठ", "Explore", "study, learn, lesson, lessons, geography, ncert, syllabus, revision, flashcards, memory cards, exam, पढ़ाई, पाठ, भूगोल, सीखें, परीक्षा, पाठ्यक्रम", study()],
@@ -74,9 +78,17 @@ const TOPICS = [
   ["Cyclones year by year", "साल-दर-साल चक्रवात", "Explore", "cyclone, cyclones, storm, storms, hurricane, typhoon, super cyclone, phailin, amphan, fani, hudhud, tauktae, biparjoy, cyclone tracks, animation, चक्रवात, तूफ़ान, तूफान", explore("cyclones")],
   ["India through the ages", "युगों में भारत", "Explore", "history, era, eras, ages, timeline, empire, empires, dynasty, kingdom, ancient india, medieval, indus valley, harappa, maurya, ashoka, gupta, chola, delhi sultanate, vijayanagara, mughal, maratha, british raj, princely states, इतिहास, युग, साम्राज्य, राजवंश, सिंधु घाटी, मौर्य, अशोक, गुप्त, चोल, मुग़ल, मुगल, मराठा, ब्रिटिश राज", explore("eras")],
   ["Find the animals", "जानवर खोजें", "Explore", "animals, animal, wildlife, जानवर, पशु, वन्यजीव", explore("animals")],
+  ["Play", "खेलें", "Every game and quiz", "play, games, game, fun, kids, children, quiz, quizzes, battle cards, खेल, खेलें, बच्चे, बच्चों के खेल", explore("games")],
+  ["India in numbers", "आंकड़ों में भारत", "People, output, literacy: each with its ranking", "india in numbers, india in figures, national figures, key figures, population of india, totals, भारत के आंकड़े, देश के आंकड़े, भारत की जनसंख्या", (app) => app.reports.open("population")],
   ["Map to print", "छापने का नक्शा", "Explore", "print, outline map, blank map, worksheet, map to print, outline, छापना, प्रिंट", explore("print")],
   ["My district poster", "मेरे ज़िले का पोस्टर", "Explore", "poster, my district, share, picture, image, whatsapp, instagram, status, qr code, पोस्टर, मेरा ज़िला, चित्र, तस्वीर, फ़ोटो", (app) => app.explore?.picture.open("poster")],
   ["Cricket grounds", "क्रिकेट मैदान", "Explore", "cricket, cricket stadium, stadium, stadiums, sports, क्रिकेट, स्टेडियम, खेल", (app) => { app.ui.setMapToggle("cricket", true); app.home(); }],
+  ["Roads and highways", "सड़कें और राजमार्ग", "On the map, seen from close by", "road map, highway map, national highways, सड़कों का नक्शा, राष्ट्रीय राजमार्ग", (app) => {
+    app.ui.setMapToggle("roads", true);
+    const { x, y, scale } = app.cam;
+    app.flyTo(x, y, Math.max(scale, 1.2)); // from far away the roads are not drawn
+  }],
+  ["Counts in millions", "गिनती मिलियन में", "Switch between lakh, crore and million, billion", "million, millions, billion, billions, western numbers, international numbers", (app) => app.switchMillions?.()],
   ["Almanac", "ज्ञानकोश", "What every number means and where it comes from", "almanac, sources, data sources, help, about, licence, स्रोत, मदद", (app) => app.pedia?.open()],
   ["Hard words", "कठिन शब्द", "Almanac", GLOSSARY_WORDS, (app) => app.pedia?.open("Hard words")],
   ["A lens as a table", "लेंस की तालिका", "Explore", "table, csv, download, download data, spreadsheet, excel, list of districts, all districts, तालिका, सूची, डाउनलोड", explore("table")],
@@ -91,14 +103,11 @@ const TOPICS = [
 
 // Asked for, and not here: what the nearest thing is. The words are matched whole, anywhere in what was typed.
 const NO_DATA = [
-  [/\b(elections?|votes?|voting|politics|political|party|parties|mp|mla|chief minister|parliament|constituency)\b|चुनाव|राजनीति|मुख्यमंत्री|सांसद|विधायक/, "elections and politics", "People and Economy, in Advisors, are the nearest.", "चुनाव और राजनीति", "सलाहकारों में लोग और अर्थव्यवस्था सबसे पास हैं।"],
+  [/\b(elections?|votes?|voting|politics|political|party|parties|mp|mla|chief minister|parliament|constituency)\b|चुनाव|राजनीति|मुख्यमंत्री|सांसद|विधायक/, "elections and politics", "The People and Economy advisors have who lives in each place and what they work at.", "चुनाव और राजनीति", "लोग और अर्थव्यवस्था सलाहकार बताते हैं कि हर जगह कौन रहता है और क्या काम करता है।"],
   [/\b(crimes?|murders?|theft|safety|police)\b|अपराध|पुलिस|सुरक्षा/, "crime", "A place's card has its people, homes and schools.", "अपराध", "जगह के कार्ड में लोग, घर और शिक्षा के आंकड़े हैं।"],
-  [/\b(hospitals?|doctors?|clinics?|medical)\b|अस्पताल|डॉक्टर/, "hospitals", "The nearest lenses are Institutional births, Stunting and Improved sanitation.", "अस्पताल", "सबसे पास के लेंस संस्थागत प्रसव, ठिगनापन और बेहतर शौचालय हैं।"],
   [/\b(rents?|salary|salaries|wages?|house prices?|property|cost of living)\b|किराया|वेतन|तनख़?्वाह/, "rents or wages", "Compare two places shows what the open data has on cities.", "किराया या वेतन", "दो जगहों की तुलना में शहरों के उपलब्ध आंकड़े हैं।"],
-  [/\b(festivals?|food|cuisine|recipes?|dance|music|hotels?|restaurants?)\b|त्योहार|त्यौहार|खाना|नृत्य|संगीत|होटल/, "festivals, food or hotels", "The Culture advisor and Guided stories are the nearest.", "त्योहार, खाना या होटल", "संस्कृति सलाहकार और कहानियां सबसे पास हैं।"],
+  [/\b(food|cuisine|recipes?|dishes|dance|music|hotels?|restaurants?)\b|खाना|भोजन|व्यंजन|नृत्य|संगीत|होटल/, "dishes, music or hotels", "The crop lenses show which food grows where, and A year of festivals is a guided story.", "व्यंजन, संगीत या होटल", "फ़सल के लेंस दिखाते हैं कि कौन सा अनाज कहां उगता है, और त्योहारों का साल एक कहानी है।"],
   [/^(schools?|school list|school near me|स्कूल|विद्यालय)$/, "single schools", "Literacy is a lens, and the Knowledge advisor says how far people studied.", "अलग-अलग स्कूलों", "साक्षरता एक लेंस है, और लोग कहां तक पढ़े, यह ज्ञान सलाहकार में है।"],
-  [/\b(irrigation|irrigated|tube ?wells?)\b|सिंचाई|नलकूप/, "irrigated land", "Canals, dams and reservoirs are on the map, under Waters and Dams.", "सिंचित ज़मीन", "नहरें, बांध और जलाशय नक्शे पर हैं।"],
-  [/\b(ground ?water|water table|borewells?)\b|भूजल|भू-जल|जलस्तर/, "groundwater", "The Rainfall and Tap water lenses are the nearest.", "भूजल", "वर्षा और नल के पानी के लेंस सबसे पास हैं।"],
   [/\b(mandi (price|rate|bhav|bhaav)s?|crop prices?|msp|market prices?)\b|मंडी (के )?(भाव|दाम|रेट)|(^| )(भाव|दाम|मंडी रेट|समर्थन मूल्य)( |$)|^मंडी$|^मंडियां$|\b(wheat|rice|paddy|onion|tomato|soybean|cotton) (price|rate|bhav)s?\b/, "crop prices", "What grows where is in the crop lenses and the Land advisor.", "फसलों के भाव", "कहां क्या उगता है, यह फसल के लेंस और भूमि सलाहकार में है।"],
   [/\b(yields?|crop production|productivity)\b|उपज|पैदावार/, "crop yields", "The crop lenses show how much of the land each crop takes.", "उपज", "फसल के लेंस दिखाते हैं कि कितनी ज़मीन पर कौन सी फसल है।"],
   [/\b(fertili[sz]ers?|urea|dap|manure)\b|(^| )(खाद|यूरिया|उर्वरक|डीएपी)( |$)/, "fertiliser", "What grows where is in the crop lenses and the Land advisor.", "खाद", "कहां क्या उगता है, यह फसल के लेंस और भूमि सलाहकार में है।"],
@@ -121,13 +130,34 @@ export function noDataOn(q) {
   return hit ? [`There is no data on ${hit[1]} here. ${hit[2]}`, `यहां ${hit[3]} के आंकड़े नहीं हैं। ${hit[4]}`] : null;
 }
 
+// Asked for in words that the map answers in another way: [words, in English, in Hindi, what comes first: lenses by id, topics by name].
+const HINTS = [
+  [/\b(hospitals?|doctors?|clinics?|medical)\b|अस्पताल|डॉक्टर|क्लिनिक/, "Single hospitals and doctors are not on the map. The lens Nearest hospital shows how far away the nearest hospital is.",
+    "अलग-अलग अस्पताल और डॉक्टर नक्शे पर नहीं हैं। सबसे पास का अस्पताल कितनी दूर है, यह लेंस दिखाता है।", ["near_hospital", "institutional_births"]],
+  [/\b(wasting|wasted|underweight)\b|दुबलापन|कम वज़न|कम वजन/, "Wasting (too thin) and underweight are not here yet. The nearest is Stunting: children too short for their age.",
+    "दुबलापन और कम वज़न के आंकड़े अभी यहां नहीं हैं। सबसे पास का लेंस ठिगनापन है: उम्र के हिसाब से छोटा क़द।", ["stunting", "stunting_change"]],
+  [/\b(child(ren)?('s)?|kids?|bab(y|ies)|infants?) an?a?emi[ac]\b|\ban?a?emi[ac] (in |of |among )?(child(ren)?|kids|babies|infants)\b|बच्चों में (ख़ून|खून) की कमी|बच्चों में एनीमिया/, "Anaemia in children is not here yet. The nearest are Stunting, which is about children, and Anaemia in women.",
+    "बच्चों में ख़ून की कमी के आंकड़े अभी यहां नहीं हैं। सबसे पास के लेंस ठिगनापन (बच्चों का) और महिलाओं में ख़ून की कमी हैं।", ["stunting", "anaemia_women"]],
+  [/^(annual |yearly )?(rain|rainfall|monsoon)( data| figures| history)?,? (by|for|of|in|every|each|per) (each |every |the |all )?(years?|(19|20)\d\d)$|^(year[- ]?(wise|ly)|(19|20)\d\d) (rain|rainfall|monsoon)$|^(rain|rainfall|monsoon) (19|20)\d\d$|(हर साल|साल दर साल|सालाना) (की |के )?(बारिश|वर्षा)|^(बारिश|वर्षा) (19|20)\d\d/,
+    "Rain for single years is not here: the open rainfall data is too coarse for it and misses about two dry years in three. The averages of 1961–1990 and 1991–2020 are, and the change between them.",
+    "अलग-अलग सालों की बारिश यहां नहीं है: खुले वर्षा आंकड़े इसके लिए बहुत मोटे हैं और तीन में से लगभग दो सूखे साल नहीं पकड़ते। 1961–1990 और 1991–2020 के औसत और उनके बीच का बदलाव यहां हैं।", ["rainfall", "rainfall_recent", "rainfall_change"]],
+  [/^(the )?(roads?|highways?|expressways?|motorways?|road network|सड़क|सड़कें|राजमार्ग|हाईवे|एक्सप्रेसवे)( map)?( (in|of) .+)?$/, "The map draws the main roads and highways when you come close. It has no figures on roads and plans no routes.",
+    "पास जाने पर नक्शा मुख्य सड़कें और राजमार्ग दिखाता है। सड़कों के आंकड़े या रास्ते यहां नहीं हैं।", ["Roads and highways", "near_station", "near_airport"]],
+  [/^(in )?(millions?|billions?|lakhs?( to millions?)?|crores?( to millions?)?|मिलियन|बिलियन)$/, "1 million = 10 lakh. 1 billion = 100 crore.", "1 मिलियन = 10 लाख। 1 बिलियन = 100 करोड़।", ["Counts in millions"]],
+];
+/** {text: [English, Hindi], first: [lens ids and topic names]} for such words, or null. `q`: what was typed, in lower case. */
+export function hintOn(q) {
+  const hit = HINTS.find(([re]) => re.test(q.trim()));
+  return hit ? { text: [hit[1], hit[2]], first: hit[3] } : null;
+}
+
 /** What was typed without the words the map has no data on: "crime rate bihar" → "rate bihar". */
 export const withoutNoData = (q) => NO_DATA.reduce((s, [re]) => s.replace(new RegExp(re, "g"), " "), q).replace(/\s+/g, " ").trim();
 
 /** Search entries for initSearch().add(). `projection`: world.json's. */
 export function topicEntries(projection) {
   return [
-    ...TOPICS.map(([name, hi, sub, also, pick]) => ({ kind: "topic", name, hiName: hi, sub, otherNames: also, asks: name === "Minerals and mines" ? MINES : "", icon: "pedia", size: 0.9, pick })),
+    ...TOPICS.map(([name, hi, sub, also, pick]) => ({ kind: "topic", name, hiName: hi, sub, otherNames: also, asks: name === "Minerals and mines" ? MINES : LIST_TOPICS.indexOf(TOPICS.find((t) => t[0] === name)) >= 0 && !/ (in|of) (?!India)/.test(name) ? also : "", icon: "pedia", size: 0.9, pick })),
     ...regionItems(projection).map((r) => ({ kind: r.beach ? "beach" : r.town ? "town" : "region", name: r.name, hiName: r.hi, sub: r.sub, otherNames: r.also, icon: r.beach ? "r-hydro" : "terrain", size: r.town ? 0.9 : 0.5, x: r.x, y: r.y,
       label: r.beach ? "Beach" : null, asks: asksOf(r), pick: (app) => app.openSite("regions", r.id, { fly: true, focus: true }) })),
   ];

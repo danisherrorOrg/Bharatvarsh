@@ -27,12 +27,12 @@ export function setup(app, { opened }) {
     else await app.openSite(p.layer, p.id, { fly: true, focus: true });
   };
   /** Write today's place into the button whenever its box is opened: it may have been open since yesterday. */
-  const fill = (box, button, html) => {
+  const fill = (box, button, html, put = (p) => { button.innerHTML = html(p); }) => {
     if (!box || !button) return;
     const write = async () => {
       if (box.hidden) return;
       const p = await today();
-      if (p) { button.innerHTML = html(p); button.disabled = false; }
+      if (p) { put(p); button.disabled = false; }
       else if (button.closest("#welcome")) button.hidden = true; // the file did not come
     };
     new MutationObserver(write).observe(box, { attributes: true, attributeFilter: ["hidden"] });
@@ -41,12 +41,12 @@ export function setup(app, { opened }) {
   const state = (p) => placeName(app.w.raw.states.find((s) => s.abbr === p.state)?.name || "");
   const title = pick("Place of the day", "आज की जगह");
   const card = document.getElementById("welcome"), slot = card?.querySelector("[data-today]");
-  fill(card, slot, (p) => `<small>${title} · ${WORD[p.kind]}</small><b>${esc(nameOf(p))}</b><small>${esc(state(p))}</small><span>${esc(pick(p.fact, p.fact_hi))}</span>`);
+  fill(card, slot, (p) => `<small>${title} · ${WORD[p.kind]}</small><b>${esc(nameOf(p))}</b> <small class="wl-in">${esc(state(p))}</small><span>${esc(pick(p.fact, p.fact_hi))}</span>`);
   slot?.addEventListener("click", show);
   // The menu is made after its parts.
   queueMicrotask(() => {
-    const pop = document.getElementById("explore-pop"), text = pop?.querySelector('[data-go="today"] > span:last-child');
-    fill(pop, text, (p) => `<b>${title}</b><small>${esc(nameOf(p))}: ${esc(pick(p.fact, p.fact_hi))}</small>`);
+    const pop = document.getElementById("explore-pop"), row = pop?.querySelector('[data-go="today"]');
+    fill(pop, row, null, (p) => { row.title = `${nameOf(p)}: ${pick(p.fact, p.fact_hi)}`; row.setAttribute("aria-description", row.title); });
   });
   return { open: show, close() {}, isOpen: false };
 }

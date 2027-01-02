@@ -6,6 +6,8 @@ import { esc } from "../../format.js";
 import { icon } from "../../ui/icon.js";
 import { LABEL_FONT } from "../../world.js";
 import { drawn, pick, placeName } from "../../i18n/index.js";
+import { emblem, saveFile, siteLabel } from "../../app/share.js";
+import { DIM, frame, GOLD, ground, linesOf, rule, SANS, SERIF, SHAPES, write as put } from "../picture/shapes.js";
 import { frameIndia } from "../explore/touch.js";
 import { barKm, builtLens, COLORS, formatView, grown, km2, listOf, paintSteps, parseView, SINCE, spreadMost, timesText } from "./model.js";
 
@@ -22,6 +24,7 @@ export function setup(app, { opened }) {
   let doc = null, list = null;
   let on = false; // while it is open or on its way
   let view = null; // {place: city id or null, step}, once the figures are here
+  let from = null; // the city whose card opened this
   let lens = null, had = null, root = null, box = null, timer = 0;
   const last = () => doc.years.length - 1;
 
@@ -152,23 +155,33 @@ export function setup(app, { opened }) {
         <button type="button" class="icon-btn" data-close aria-label="${pick("Close", "बंद करें")}">${icon("close", "✕", { size: 12 })}</button></header>
       <div class="bu-stage"><canvas role="img"></canvas><b class="bu-year" aria-hidden="true"></b><span class="bu-wait muted"></span></div>
       ${bars()}<p class="bu-says" aria-live="polite"></p>
-      <div class="bu-foot"><button type="button" class="chip" data-india>${pick("All India on the map", "नक्शे पर पूरा भारत")}</button></div>${how()}`;
+      <div class="bu-foot"><button type="button" class="chip" data-save>${icon("share", "↓", { size: 13 })} ${pick("Save a picture", "चित्र सहेजें")}</button> <button type="button" class="chip" data-india>${pick("All India on the map", "नक्शे पर पूरा भारत")}</button></div>${how()}`;
     document.body.appendChild(el);
     const canvas = el.querySelector("canvas"), ctx = canvas.getContext("2d"), wait = el.querySelector(".bu-wait"), stage = el.querySelector(".bu-stage");
     let grey = null, sheet = null, id = null;
     const ends = () => { el.remove(); box = null; ro.disconnect(); document.removeEventListener("keydown", key, true); };
     const key = (e) => { // Escape closes this, and not the card behind it
-      if (e.key !== "Escape") return;
+      if (e.key !== "Escape" || document.getElementById("picture")) return; // "Make a picture" stands over it
       e.preventDefault();
       e.stopPropagation();
       leave();
     };
     /** Back to India, when that was open before; else to the map. */
-    const leave = () => { if (lens) go({ place: null, step: last() }); else close(); back?.isConnected && back.focus?.({ preventScroll: true }); };
+    const leave = () => {
+      if (from) { // opened on a city's card: back to it
+        const c = from;
+        close();
+        if (state.selectedCity !== c) app.selectCity(c, { fly: false });
+        return void (document.querySelector("#city-panel .bu-open") || back)?.focus?.({ preventScroll: true });
+      }
+      if (lens) go({ place: null, step: last() }); else close();
+      back?.isConnected && back.focus?.({ preventScroll: true });
+    };
     document.addEventListener("keydown", key, true);
     el.addEventListener("click", (e) => {
       const b = pressed(e);
       if (b && "close" in b.dataset) leave();
+      else if (b && "save" in b.dataset) save();
       else if (b && "india" in b.dataset) go({ place: null, step: last() });
     });
     el.querySelector("select").addEventListener("change", (e) => e.target.value && go({ place: e.target.value, step: last() }));
@@ -213,6 +226,11 @@ export function setup(app, { opened }) {
       canvas.width = canvas.height = Math.round(size * k);
       canvas.style.width = canvas.style.height = `${size}px`;
       ctx.setTransform(k, 0, 0, k, 0, 0);
+      draw(ctx, size);
+    }
+    /** The picture of the city as it is now, size × size px from the corner of ctx. */
+    function draw(ctx, size) {
+      const c = doc.cities[id];
       ctx.imageSmoothingQuality = "high";
       ctx.drawImage(sheet, 0, 0, size, size); // the picture's pixels are narrower than high, as degrees are
       const mid = size / 2, per = mid / c.km;
@@ -241,16 +259,62 @@ export function setup(app, { opened }) {
       ctx.fillRect(size - long - 12, size - 12, long, 2);
       ctx.fillText(pick(`${bar} km`, `${bar} किमी`), size - 12 - long / 2, size - 16);
     }
+    /** The open view as a picture to keep, in one of the shapes of ext/picture; null until the city's file is here. */
+    function picture(shape = "square") {
+      if (!grey) return null;
+      const [W, H] = SHAPES[shape] || SHAPES.square, M = 48, wide = W > H, cv = document.createElement("canvas"), g = cv.getContext("2d"), c = doc.cities[id], year = doc.years[view.step];
+      cv.width = W; cv.height = H;
+      ground(g, 0, 0, W, H);
+      const name = placeName(app.data.cities.find((x) => x.id === id).name), head = H > W ? 230 : 128, foot = 96;
+      put(g, pick(`${name}: growth to ${year}`, `${name}: ${year} तक का फैलाव`), M, head / 2 + 2, { size: 46, max: W - 2 * M });
+      put(g, TITLE, M, head / 2 + 44, { size: 25, font: SANS, color: DIM, max: W - 2 * M });
+      rule(g, 0, head - 4, W);
+      // The city, and beside it (below it, where the picture is no wider than high) the ten bars with the colours.
+      const room = H - head - foot, side = wide ? room - 24 : Math.min(W - 2 * M, room - 245), x = wide ? M : (W - side) / 2, y = head + 12 + (wide ? 0 : Math.max(0, (room - 245 - side) / 2));
+      g.save();
+      g.translate(x, y);
+      g.fillStyle = "#131c27";
+      g.fillRect(0, 0, side, side);
+      g.beginPath(); g.rect(0, 0, side, side); g.clip();
+      g.scale(side / 480, side / 480);
+      draw(g, 480);
+      g.restore();
+      const bx = wide ? x + side + 44 : M, bw = W - M - bx, base = wide ? head + room - 150 : y + side + 118, high = wide ? 300 : 92, each = bw / doc.years.length, most = c.built_km2.at(-1);
+      doc.years.forEach((yr, i) => {
+        const h = Math.max(3, (c.built_km2[i] / most) * high);
+        g.globalAlpha = i > view.step ? 0.3 : 1;
+        g.fillStyle = COLORS[i];
+        g.fillRect(bx + i * each + 4, base - h, each - 8, h);
+        g.globalAlpha = 1;
+        put(g, String(yr), bx + (i + 0.5) * each, base + 28, { size: 20, font: SANS, color: i === view.step ? GOLD : DIM, align: "center", max: each });
+      });
+      const says = `${pick(`Within ${c.km} km of the middle:`, `केंद्र से ${c.km} किमी के भीतर:`)} ${grown(c.built_km2, view.step, doc.years)}.`;
+      g.font = `25px ${SANS}`;
+      linesOf(g, says, bw).slice(0, 3).forEach((l, i) => put(g, l, bx, base + 64 + i * 32, { size: 25, font: SANS, max: bw }));
+      rule(g, 0, H - foot, W);
+      emblem(g, M + 20, H - foot + 42, 20);
+      put(g, siteLabel(), M + 52, H - foot + 50, { size: 28, weight: "bold", color: GOLD, font: SERIF });
+      put(g, `${pick("Data:", "आंकड़े:")} GHS-BUILT-S R2023A, European Commission, JRC (CC BY 4.0)`, M, H - 18, { size: 18, font: SANS, color: DIM, max: W - 2 * M });
+      frame(g, W, H);
+      return cv;
+    }
+    function save() {
+      picture()?.toBlob((blob) => {
+        if (!blob) return app.ui.toast?.(pick("The picture could not be made on this device.", "इस डिवाइस पर चित्र नहीं बन सका।"));
+        saveFile(blob, `bharatvarsh-growth-${formatView(view, doc.years).replace(/[^\w-]+/g, "-")}.png`);
+        app.ui.toast?.(pick("Picture saved", "चित्र सेव हो गया"));
+      }, "image/png");
+    }
     const ro = new ResizeObserver(() => { if (view?.place && id) paint(); });
     ro.observe(stage);
-    return { load, paint, close: ends };
+    return { load, paint, picture, close: ends };
   }
 
   function forget() {
     stop();
     box?.close();
     on = false;
-    view = lens = had = null;
+    view = lens = had = from = null;
     app.hash.update();
   }
   function close() {
@@ -290,12 +354,12 @@ export function setup(app, { opened }) {
     if (!head || head.querySelector(".bu-open")) return;
     const b = document.createElement("button");
     b.type = "button";
-    b.className = "cv-open bu-open";
+    b.className = "cv-open bu-open second";
     b.dataset.en = "";
     b.innerHTML = `<span class="cv-open-ic" aria-hidden="true">${icon("l-developed", "▦", { size: 15 })}</span><span>${pick("Growth since 1975", "1975 से बढ़त")}</span><span class="cv-open-go" aria-hidden="true">›</span>`;
     b.title = pick("Watch the city spread, seen by satellites", "उपग्रहों की नज़र से शहर को फैलते देखें");
-    b.onclick = () => open(place);
-    const map = head.querySelector(".cm-entry");
+    b.onclick = () => { const c = app.data.cities.find((x) => x.id === place); open(place); from = c; };
+    const map = head.querySelector(":scope > .cv-open") || head.querySelector(".cm-entry");
     map ? map.after(b) : head.append(b);
   }
   const onCard = (c) => { const card = app.panels.element; if (card && !card.hidden && card.dataset.kind === "city") addButton(card.querySelector(".cp-head"), c.id); };
@@ -306,5 +370,5 @@ export function setup(app, { opened }) {
     onCard(state.selectedCity);
     addButton(document.querySelector(".cv-head"), state.selectedCity.id);
   }
-  return { open, close, get isOpen() { return on; } };
+  return { open, close, get isOpen() { return on; }, /** The open city as a picture (ext/picture), or null. */ picture: (shape) => (view?.place && box?.picture(shape)) || null };
 }

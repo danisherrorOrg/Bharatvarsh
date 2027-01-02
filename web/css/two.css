@@ -40,3 +40,9 @@
   /* Under the top bar, while a card covers the bottom: the square and its words only. */
   .legend-top .two :is(.two-pick, .two-foot, .two-more, .two-info) { display: none; }
 }
+/* Bigger text on a phone: the words under the square, where they have the whole width. */
+@media (max-width: 700px) { html.big-text .two-main { flex-direction: column; align-items: stretch; } html.big-text .two-sq { justify-content: start; } }
+
+/* A measure that is one figure for a whole state. */
+.two-rel { margin: 6px 0; font-size: 12px; line-height: 1.4; color: var(--ink); }
+.two-states { margin: 6px 0; padding: 4px 8px; border-left: 2px solid var(--gold); font-size: 12px; line-height: 1.4; color: var(--ink); }

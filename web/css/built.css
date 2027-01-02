@@ -51,3 +51,4 @@
   /* Under the top bar, while a card covers the bottom: the colours only. */
   .legend-top .bu > :not(.lg-head, .bu-key) { display: none; }
 }
+.bu-foot { display: flex; flex-wrap: wrap; gap: 6px; }

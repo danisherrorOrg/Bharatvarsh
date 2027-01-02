@@ -29,6 +29,9 @@ UNIT_KM = 0.05
 RAMSAR = MANUAL / "ramsar" / "sites.csv"  # by hand: data/manual/README.md
 RAMSAR_RULE = ("India's wetlands of international importance under the Ramsar Convention that have a published position, as Wikipedia lists them; "
                "16 of the newest have none and are not here. Positions: the Ramsar Sites Information Service, else the place's own outline on this map.")
+# By hand: data/manual/README.md. The country's national parks with the states each lies in, and what OpenStreetMap has wrong.
+PARKS = MANUAL / "national_parks" / "list.csv"
+AREA_FIXES = MANUAL / "nature" / "area_fixes.csv"
 CELL_KM = 10.0
 AREA_KINDS = ("tiger_reserve", "national_park", "wildlife_sanctuary", "biosphere_reserve", "elephant_reserve",
               "conservation_reserve", "community_reserve")
@@ -59,6 +62,25 @@ def ramsar_sites(proj, district_of, abbrs) -> list[dict]:
     return sorted(out, key=lambda r: -(r["area_km2"] or 0))
 
 
+def _rows(path: Path) -> list[dict]:
+    with path.open(encoding="utf-8", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def national_parks(rows: list[dict], areas: list[list], proj, abbrs) -> list[dict]:
+    """The published list of national parks, each with its outline on this map (`area`: an id of `areas`, or None) and a place."""
+    at = {a[0]: (a[5], a[6]) for a in areas}
+    out = []
+    for r in rows:
+        states = [s for s in r["states"].split() if s in abbrs]
+        if not states:  # a part of India (the tests)
+            continue
+        xy = at.get(r["map_id"]) or (proj(float(r["lon"]), float(r["lat"])) if r["lon"] else (None, None))
+        out.append({"name": r["name"], "hi": r["hi"], "states": states, "area": r["map_id"] if r["map_id"] in at else None,
+                    "x": xy[0] and round(xy[0], 1), "y": xy[1] and round(xy[1], 1), "source": r["source"]})
+    return out
+
+
 def build() -> None:
     sites = Sites(load_interim("_world"), cities=[])
     proj = sites.proj
@@ -72,6 +94,9 @@ def build() -> None:
     for sp, x, y, n in seen:
         near[int(x // CELL_KM), int(y // CELL_KM)].append((sp, x, y, n))
 
+    fixes = {r["id"]: r for r in _rows(AREA_FIXES)}
+    park_rows = _rows(PARKS)
+    told = {r["map_id"]: r["states"].split() for r in park_rows if r["map_id"]} | {k: r["states"].split() for k, r in fixes.items() if r["states"]}
     areas, in_areas = [], defaultdict(int)
     for a in sorted(osm["data"]["areas"], key=lambda a: (-a["area_km2"], a["id"])):
         rings = [[proj(*p) for p in r] for r in a["rings"]]
@@ -90,7 +115,10 @@ def build() -> None:
         for sp in animals:
             in_areas[sp] += 1
         x, y, abbr = where
-        areas.append([a["id"], a["name"], a["kind"], a["area_km2"], abbr, round(x, 1), round(y, 1),
+        fix = fixes.get(a["id"], {})
+        if a["id"] in told and abbr not in told[a["id"]] and told[a["id"]][0] in sites.abbrs:
+            abbr = told[a["id"]][0]  # its middle lies just across the border
+        areas.append([a["id"], fix.get("name") or a["name"], fix.get("kind") or a["kind"], a["area_km2"], abbr, round(x, 1), round(y, 1),
                       sites.district_of(x, y, abbr), a["wikidata"], animals, packed])
 
     forests = []
@@ -150,6 +178,8 @@ def build() -> None:
                        "lies inside its outline. A missing record does not mean that an animal is absent.",
             "zoos": "Zoos and safari parks, botanical gardens and named city parks of 5 hectares or more in OpenStreetMap.",
             "ramsar": RAMSAR_RULE},
+        "area_states": {a[0]: told[a[0]] for a in areas if len(told.get(a[0], ())) > 1 and set(told[a[0]]) <= set(sites.abbrs)},
+        "parks": national_parks(park_rows, areas, proj, sites.abbrs),
         "area_columns": AREA_COLUMNS, "areas": areas, "forest_columns": FOREST_COLUMNS, "forests": forests,
         "animals": animals, "zoos": zoos, "ramsar": ramsar_sites(proj, sites.district_of, sites.abbrs)})
 
@@ -193,6 +223,12 @@ def check(web_dir: Path) -> list[tuple[str, str]]:
            and district_ok(z.get("district", -1), z["state"], w))]
     out.append(("FAIL", f"nature.json: {len(bad)} malformed zoos ({bad[:5]})") if bad
                else ("PASS", f"nature.json: {len(d.get('zoos') or [])} zoos, gardens and parks well formed"))
+    ids = {r[0]: r[2] for r in d.get("areas") or []}
+    bad = [p.get("name") for p in d.get("parks") or [] if not (p.get("name") and p.get("hi") and p.get("states") and set(p["states"]) <= abbrs
+           and (p["area"] is None or p["area"] in ids) and p["source"].startswith("https://") and ((p["x"] is None) == (p["y"] is None)))]
+    bad += [k for k, v in (d.get("area_states") or {}).items() if k not in ids or len(v) < 2 or not set(v) <= abbrs]
+    out.append(("FAIL", f"nature.json: malformed national parks {bad[:5]}") if bad
+               else ("PASS", f"nature.json: {len(d.get('parks') or [])} national parks of the published list, {sum(1 for p in d.get('parks') or [] if p['area'])} with an outline"))
     bad = [r.get("id") for r in d.get("ramsar") or [] if not (r.get("name") and r.get("hi") and r.get("state") in abbrs and on_map(r["x"], r["y"])
            and (r["area_km2"] is None or r["area_km2"] > 0) and 1971 <= r["year"] <= 2100 and district_ok(r.get("district", -1), r["state"], w))]
     out.append(("FAIL", f"nature.json: malformed Ramsar sites {bad[:5]}") if bad else ("PASS", f"nature.json: {len(d.get('ramsar') or [])} Ramsar sites well formed"))

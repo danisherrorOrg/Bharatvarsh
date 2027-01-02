@@ -8,7 +8,7 @@ import { textScale } from "../../ui/bigText.js";
 import { drawn, lang, pick, placeOf } from "../../i18n/index.js";
 import { LABEL_FONT } from "../../world.js";
 import { strokeSegs } from "../../render/art/water.js";
-import { beside, closeButton, frameBox, isTouch, onWipe } from "./touch.js";
+import { beside, closeButton, comeHome, frameBox, isTouch, onWipe } from "./touch.js";
 import { keepMap } from "./showStep.js";
 
 export const COLORS = ["#d1495b", "#3f88e0", "#2fa36b", "#a566d6", "#f0913a", "#1fb0bd", "#e070b0", "#a9b63a", "#9aa7b8", "#c98a5a"];
@@ -54,7 +54,8 @@ export function setup(app, { opened }) {
       <h3>${pick("To see from this time", "इस समय की देखने लायक़ जगहें")} <small>${int(e.sites.length)}</small></h3>
       <div class="er-sites">${sites.map((s, i) => `<button type="button" data-site="${i}"><i></i>${esc(nameOf(s))}${s[6] ? ` <small>${esc(yearText(s[6]))}</small>` : ""}</button>`).join("")}</div>
       ${sites.length < e.sites.length ? `<button type="button" class="btn" data-all>${pick(`Show all ${e.sites.length}`, `सभी ${e.sites.length} दिखाएं`)}</button>` : ""}
-      <p class="muted er-src">${pick("Dates of sites: Wikidata, as far as it has them. Read more", "जगहों की तारीख़ें: विकिडेटा, जहां उपलब्ध हैं। और पढ़ें (अंग्रेज़ी में)")}: ${e.src.map((u) => `<a href="${esc(u)}" target="_blank" rel="noopener" data-en>${esc(decodeURIComponent(u.split("/").pop()).replace(/_/g, " "))}</a>`).join(", ")}</p>
+      ${e.edicts ? `<h3>${pick("Ashoka's edicts", "अशोक के अभिलेख")} <small>${int(e.edicts.length)}</small></h3><p>${pick("The white marks: a square is a rock, a tall bar a pillar.", "सफ़ेद निशान: चौकोर चट्टान है, खड़ी पट्टी स्तंभ।")} ${e.edicts.map((d) => esc(d[0][L])).join(", ")}${pick(". These are the best known in India; others stand in Nepal, Pakistan and Afghanistan.", "। ये भारत के सबसे जाने-माने अभिलेख हैं; कुछ और नेपाल, पाकिस्तान और अफ़ग़ानिस्तान में हैं।")}</p>` : ""}
+      <p class="muted er-src">${pick("Dates of sites: Wikidata and Wikipedia, as far as they have them. Read more", "जगहों की तारीख़ें: विकिडेटा और विकिपीडिया, जहां उपलब्ध हैं। और पढ़ें (अंग्रेज़ी में)")}: ${e.src.map((u) => `<a href="${esc(u)}" target="_blank" rel="noopener" data-en>${esc(decodeURIComponent(u.split("/").pop()).replace(/_/g, " "))}</a>`).join(", ")}</p>
       <div class="sc-row gd-nav er-nav">${step(-1, "‹", pick("The era before", "पिछला युग"))}${step(1, `${pick("Next era", "अगला युग")} ›`, pick("The next era", "अगला युग"))}</div>`;
   }
   function choose(i, { focus = false } = {}) {
@@ -74,6 +75,7 @@ export function setup(app, { opened }) {
   function frame() {
     const w = app.w.raw, foot = app.isMobile() ? 0 : strip.offsetHeight;
     frameBox(app, el, [350, 60, w.width - 420, w.height - 260], { ms: still.matches ? 1 : 900, ...(foot ? { padBottom: foot + 24, padLeft: beside(app, el) + 24 } : { padLeft: 4, padRight: 4, padTop: 4 }) });
+    comeHome(app, el);
   }
 
   // --- on the map -----------------------------------------------------------------------------------------------------
@@ -152,7 +154,7 @@ export function setup(app, { opened }) {
       const write = (text, x, y, size, fill, { weight = 600, r = 0, must = false } = {}) => {
         ctx.font = `${weight} ${size * z}px ${LABEL_FONT}`;
         const w = ctx.measureText(text).width, h = size * z * 0.62;
-        const spots = r ? [[x + r, y], [x - r - w, y], [x - w / 2, y - r - h], [x - w / 2, y + r + h]] : [[x - w / 2, y], [x - w / 2, y + 2 * h], [x - w / 2, y - 2 * h], [x - w / 2, y + 4 * h]];
+        const spots = r ? [[x + r, y], [x - r - w, y], [x - w / 2, y - r - h], [x - w / 2, y + r + h]] : [[0, 0], [0, 2], [0, -2], [0, 4], [0, -4], [0.5, 2], [-0.5, 2], [0.5, -2], [-0.5, -2], [0, 6], [0, -6], [0.7, 4], [-0.7, 4]].map(([a, b]) => [x - w / 2 + a * w, y + b * h]);
         const free = spots.find(([a, b]) => !put.some((p) => a < p[2] && a + w > p[0] && b - h < p[3] && b + h > p[1])) || (must ? spots[0] : null);
         if (!free) return;
         put.push([free[0] - 3, free[1] - h, free[0] + w + 3, free[1] + h]);
@@ -175,10 +177,16 @@ export function setup(app, { opened }) {
         ctx.closePath(); ctx.lineWidth = 3; ctx.strokeStyle = "rgba(14,14,20,.9)"; ctx.stroke(); ctx.fillStyle = "#fff"; ctx.fill();
         put.push([x - 9, y - 9, x + 9, y + 9]);
       }
+      const edicts = (e.edicts || []).map(([n, x, y, kind]) => [n[L], ...cam.toScreen(x, y), kind]);
+      for (const [, x, y, kind] of edicts) { // Ashoka's words: a square for a rock, a tall bar for a pillar
+        const [w, h] = kind === "pillar" ? [4, 13] : [8, 8];
+        ctx.lineWidth = 2.6; ctx.strokeStyle = "rgba(14,14,20,.9)"; ctx.strokeRect(x - w / 2, y - h / 2, w, h); ctx.fillStyle = "#fff"; ctx.fillRect(x - w / 2, y - h / 2, w, h);
+      }
       const small = W < 700, named = [...caps, ...places].map(([n]) => n);
       for (const p of e.powers) if (!p.quiet) write(drawn((p.short || p.name)[L].replace(/ \(.*/, "")), ...cam.toScreen(...p.at), small ? 14 : 18, "#ffefc2", { weight: 700, must: true });
       for (const [n, x, y] of caps) write(drawn(n), x, y, small ? 12 : 13.5, "#fff", { r: 12, weight: 700 });
       for (const [n, x, y] of places) write(drawn(n), x, y, small ? 11 : 12.5, "#f3ead6", { r: 8 });
+      for (const [n, x, y] of edicts) if (!named.some((m) => m.includes(n))) write(drawn(n.replace(/ \(.*/, "")), x, y, small ? 10.5 : 11.5, "#fff", { r: 9 });
       for (const [s, x, y] of sites.slice(0, app.w.grid.R * cam.scale > 9 ? 200 : 6)) {
         const text = nameOf(s).replace(/ \(.*/, "");
         if (x > 0 && x < W && text.length < 34 && !named.some((n) => text.startsWith(n))) write(drawn(text), x, y, 11.5, SITE, { r: 9 });

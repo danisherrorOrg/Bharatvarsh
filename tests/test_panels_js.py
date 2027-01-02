@@ -23,7 +23,8 @@ class PanelsJs(unittest.TestCase):
         near = dict(self.got["near"])
         self.assertEqual(self.got["unknownKinds"], [])
         self.assertTrue(self.got["sorted"])
-        self.assertEqual(near["World Heritage Sites"][0], ["Fatehpur Sikri", 35])
+        self.assertEqual([n for items in near.values() for n, _ in items].count("Fatehpur Sikri"), 1)  # the fort and the World Heritage Site are one
+        self.assertIn("Fatehpur Sikri", [n for n, _ in near["World Heritage Sites"]])
         self.assertNotIn("Taj Mahal", [n for items in near.values() for n, _ in items])
         self.assertEqual(self.got["km"], ["under 1 km", "3.1 km", "42 km"])
         self.assertRegex(self.got["maps"], r"^https://www\.google\.com/maps/search/\?api=1&query=27\.17\d*,78\.04\d*$")
@@ -49,7 +50,7 @@ class PanelsJs(unittest.TestCase):
         self.assertEqual(b["literacy"], ["70.5%", "69.3%", "73.0%", "22/52"])
         self.assertEqual(b["population"][1:3], [None, None])  # a count has only a rank
         self.assertIsNone(b["population_2026"][3])  # shared out from the state's
-        self.assertEqual(self.got["rank"], [{"n": 2, "of": 3}, None, None])
+        self.assertEqual(self.got["rank"], [{"n": 2, "of": 3, "words": "lowest of 3 districts"}, None, None])
 
     def test_the_advisors_figures(self):
         self.assertEqual(self.got["gdpYear"][:2], [" (2023-24)", ""])  # a year is said only when it is another

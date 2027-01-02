@@ -75,8 +75,7 @@ function header(m) {
       </div>
     </div>
     <div class="cv-headline">
-      <div class="cv-big"><span class="lbl">${icon("pop", "👥", { size: 13 })} Population</span><b>${int(c.population)}</b><span class="cv-sub">${c.census_year ? `Census ${c.census_year}` : ""}${
-        c.population_2026 != null ? ` · ≈ ${popShort(c.population_2026)} in 2026` : ""}</span></div>
+      <div class="cv-big"><span class="lbl">${icon("pop", "👥", { size: 13 })} Population</span><b>${int(c.population)}</b><span class="cv-sub">${c.census_year ? `Census ${c.census_year}` : ""}</span></div>
       <div class="cv-big"><span class="lbl">${icon("y-production", "⚙️", { size: 13 })} Main workers</span><b>${int(c.employed)}</b>${
         c.employed != null && c.population ? `<span class="cv-sub">${pct(c.employed / c.population)} of residents</span>` : ""}</div>
     </div>

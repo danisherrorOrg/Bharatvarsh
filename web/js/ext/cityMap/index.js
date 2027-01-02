@@ -5,7 +5,7 @@
 //   view.js     the screen                      poster.js  the picture to keep, with its list of places
 // The files behind view.js load when a map is first opened. Address: #citymap=jodhpur, #citymap=jodhpur.clock-tower.
 // For other features: app.cityMap.open(slug or city id, place), .close(), .isOpen, .button(city id) → the city's written fact and the button.
-import { pick } from "../../i18n/index.js";
+import { pick, placeName } from "../../i18n/index.js";
 import { icon } from "../../ui/icon.js";
 import { esc } from "../../format.js";
 import { readAddress, writeAddress } from "./content.js";
@@ -36,7 +36,8 @@ export function install(app) {
   }
   function close() { wanted = null; view?.close(); }
 
-  function button(id) {
+  /** name: of the city, where the card is not the city's own (its district's): no fact then. */
+  function button(id, name = "") {
     const box = document.createElement("div"), b = document.createElement("button"), fact = document.createElement("p");
     box.className = "cm-entry";
     box.dataset.en = ""; // in both languages already
@@ -44,11 +45,11 @@ export function install(app) {
     fact.hidden = true;
     b.type = "button";
     b.className = "cv-open cm-open";
-    b.innerHTML = `<span class="cv-open-ic" aria-hidden="true">${icon("map", "▦", { size: 15 })}</span><span>${pick("Illustrated map", "चित्रों वाला नक्शा")}</span><span class="cv-open-go" aria-hidden="true">›</span>`;
+    b.innerHTML = `<span class="cv-open-ic" aria-hidden="true">${icon("map", "▦", { size: 15 })}</span><span>${esc(name ? pick(`Illustrated map of ${name}`, `${placeName(name)}: चित्रों वाला नक्शा`) : pick("Illustrated map", "चित्रों वाला नक्शा"))}</span><span class="cv-open-go" aria-hidden="true">›</span>`;
     b.title = pick("The city as a drawn picture map, with its places", "शहर चित्रों वाले नक्शे में, उसकी जगहों के साथ");
     b.onclick = () => open(String(id));
     box.append(fact, b);
-    app.loadData("place_facts").then((d) => {
+    if (!name) app.loadData("place_facts").then((d) => {
       const w = d?.facts?.[`cities:${id}`];
       if (!w) return;
       fact.innerHTML = `${esc(pick(w.en, w.hi)[0])} <a href="${esc(w.url)}" target="_blank" rel="noopener">${pick("Wikipedia", "विकिपीडिया")} ↗</a>`;

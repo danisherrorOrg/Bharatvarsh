@@ -248,7 +248,7 @@ export function setup(app, { opened }) {
 
   function show() {
     opened();
-    if (!isOpen) before = keepMap(app);
+    if (!isOpen) before = keepMap(app, { own: true });
     isOpen = true;
     el.hidden = false;
     document.body.classList.add("guide-on");

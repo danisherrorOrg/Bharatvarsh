@@ -1995,3 +1995,25 @@ Asked for in https://github.com/danisherrorOrg/Bharatvarsh/issues/24, after the 
 - [ ] The titles of the Hindi editions: the page shows the English ones in Hindi, too, because the Hindi lists were not compared.
 
 **Done when:** a teacher has looked at the matching and the lists are those of the running school year.
+
+---
+
+## Fresh visitors, January 2027
+
+Two rounds of 12 new simulated visitors (played by Claude, not real people), before and after the fixes: 7.2 and 7.25 of 10, with crowding down from
+3.6 to 3.0 of 5. The aim of 9 was not reached. Report: `docs/feedback/2027-01-02-two-rounds.md`.
+
+- [x] A calmer first screen, phone header, welcome, Explore menu and one panel at a time.
+- [x] Faults in facts: dates of monuments, districts of cities, dams, true positions, lists of sights by age.
+- [x] Plain questions in search, "Worth seeing", women's figures, lists to remember, a history chapter, blank river map.
+- [ ] Score the fixes of the second round: nobody has tested them yet.
+- [ ] Move `web/js/corrections.js` into the builders when GeoNames and UNESCO can be read: `wonders.json` and `names_hi.json` cannot be built from
+      the cloud. `cities.json` was corrected with the builder's own functions for the same reason.
+- [ ] Build these once more from their sources: counties, lenses, floods, landslides, more_lenses, towns, transport, newer, survey6. The code of their
+      builders changed and their mark in `stamps.json` was renewed without a full build.
+- [ ] One crop alone, women's literacy, newer electricity figures, yields and prices: no open data by district found yet.
+
+**Noted for the next two steps.** Phones: the first screen asks for 305 files, about 2.2 MB compressed, of which 1.2 MB is code in many small files (measured on a local copy, 2 January 2027; no timing on a real phone).
+Search engines: the visitors came by link, so nothing was learned there.
+
+**Done when:** a new round has scored the site as it is now, and the files above have been built from their sources.

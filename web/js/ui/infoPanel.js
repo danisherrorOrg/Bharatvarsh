@@ -36,18 +36,24 @@ export function statRow(ic, fallback, label, v, nv, fmt, higherIsGood) {
   let cmp = "";
   if (v != null && nv != null && nv !== 0) {
     const ratio = v / nv;
-    const cls = Math.abs(ratio - 1) < 0.03 || higherIsGood == null ? "" : (higherIsGood ? ratio >= 1 : ratio <= 1) ? "good" : "bad";
-    // Within 3% of the India value reads as level: words, no arrow and no colour (the colour uses the same band).
+    // The same means the same: within half a point of a share (and a twentieth of a small one), else within half a per cent (921 females per 1,000 males is not India's 943).
+    const same = Math.abs(v) <= 1 && Math.abs(nv) <= 1 ? Math.abs(v - nv) < 0.005 && Math.abs(ratio - 1) < 0.05 : Math.abs(ratio - 1) < 0.005;
+    const cls = same || higherIsGood == null ? "" : (higherIsGood ? ratio >= 1 : ratio <= 1) ? "good" : "bad";
+    // Then it is said in words, no arrow and no colour (the colour uses the same band).
     const arrow = ratio > 1 ? "▲" : "▼";
     // ("≈" is kept for estimates, so a level value is said in words)
-    cmp = `<span class="cmp ${cls}">${Math.abs(ratio - 1) < 0.03 ? `about the same as India (${fmt(nv)})` : `${arrow} India ${fmt(nv)}`}</span>`;
+    cmp = `<span class="cmp ${cls}">${same ? `about the same as India (${fmt(nv)})` : `<span aria-hidden="true">${arrow}</span><span class="sr-only">${ratio > 1 ? pick("higher than", "भारत से ज़्यादा,") : pick("lower than", "भारत से कम,")}</span> <span>${pick("India", "भारत")} ${fmt(nv)}</span>`}</span>`;
   }
   return `<div class="stat-row"><span class="sl">${icon(ic, fallback, { size: 14 })}${esc(label)}</span><span><b>${fmt(v)}</b>${cmp}</span></div>`;
 }
 
+/** The key facts at the head of a card, two by two: [{label, value, beside}]; those without a value are left out. */
+export const keyFacts = (list) => `<div class="cp-facts" data-en>${list.filter((f) => f && f.value != null && f.value !== "–").map((f) => `<div><small>${esc(f.label)}</small><b>${esc(f.value)}</b>${f.beside ? `<small>${esc(f.beside)}</small>` : ""}</div>`).join("")}</div>`;
+
 // Census-of-India profile rows (people, not money): literacy, sex ratio, urban share, SC/ST, projected population.
-export function people(o, n) {
+export function people(o, n, castes = false) { // castes: only these two (a city's card, folded)
   const ratio = (x) => (x == null ? "–" : Math.round(x).toLocaleString("en-IN"));
+  if (castes) return o.sc_share == null && o.st_share == null ? "" : statRow("l-sc", "🪪", "Scheduled Castes", o.sc_share, n.sc_share, (x) => pct(x), null) + statRow("l-st", "🪪", "Scheduled Tribes", o.st_share, n.st_share, (x) => pct(x), null);
   const rows = [
     statRow("l-literacy", "📖", "Literacy (age 7+)", o.literacy, n.literacy, (x) => pct(x), true),
     statRow("l-sex-ratio", "⚖️", "Females per 1,000 males", o.sex_ratio, n.sex_ratio, ratio, null),
@@ -55,7 +61,8 @@ export function people(o, n) {
     statRow("l-sc", "🪪", "Scheduled Castes", o.sc_share, n.sc_share, (x) => pct(x), null),
     statRow("l-st", "🪪", "Scheduled Tribes", o.st_share, n.st_share, (x) => pct(x), null),
   ];
-  if (o.population_2026 != null) {
+  // Not for a city: its 2026 figure is only the count of 2011 with the state's growth, and cities grow otherwise (Bengaluru: +49% in 2001–11, its state +16%).
+  if (o.population_2026 != null && !o.kind) {
     rows.push(statRow("pop", "👥", "Population 2026 ≈ (projected)", o.population_2026, null, int, null));
   }
   if (o.pc_nsdp != null) {
@@ -117,7 +124,7 @@ export const popLine = (o, extra = "") =>
 
 /**
  * Fill and show the panel.
- * spec: {kind: "city"|"state", stripe, title, sub, headExtra, sections: [{title, html}], foot, onClose, onPedia, wire(panel)}
+ * spec: {kind: "city"|"state", stripe, title, sub, headExtra, sections: [{title, html, fold: true to stand closed under its heading}], foot, onClose, onPedia, wire(panel)}
  */
 export function showPanel(spec) {
   const panel = panelEl();
@@ -134,11 +141,13 @@ export function showPanel(spec) {
       ${spec.sub ? `<div class="cp-full">${spec.sub}</div>` : ""}
       ${spec.headExtra || ""}
     </div>
-    ${spec.sections.filter(Boolean).map((s) => `<section class="cp-section"><h3>${s.title}</h3>${s.html}</section>`).join("")}
+    ${spec.sections.filter(Boolean).map((s) => (s.fold ? `<details class="cp-section cp-fold"${unfolded.has(s.title) ? " open" : ""} data-fold="${esc(s.title)}"><summary><h3>${s.title}</h3></summary>${s.html}</details>`
+      : s.bare ? `<section class="cp-section">${s.html}</section>` : `<section class="cp-section"><h3>${s.title}</h3>${s.html}</section>`)).join("")}
     <div class="cp-foot">${spec.foot || ""} <a href="#" data-pedia>Almanac ›</a></div>`;
+  panel.querySelectorAll("[data-fold]").forEach((d) => d.addEventListener("toggle", () => (d.open ? unfolded.add(d.dataset.fold) : unfolded.delete(d.dataset.fold))));
   if (panel.hidden) opener = document.activeElement;
   panel.hidden = false;
-  panel.scrollTop = 0;
+  panel.scrollTo({ top: 0, behavior: "instant" });
   // Scrolled, the bar with the close button gets a ground and the name, so it covers no figure.
   panel.onscroll = () => panel.classList.toggle("scrolled", panel.scrollTop > 30);
   panel.classList.remove("scrolled");
@@ -157,6 +166,7 @@ export function showPanel(spec) {
   }
 }
 
+const unfolded = new Set(); // the headings the visitor opened stay open on the next card
 let opener = null; // what had the focus when the panel opened
 
 export function hidePanel() {

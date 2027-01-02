@@ -68,7 +68,7 @@ function damTip(d, stateName) {
   if (d.river) lines.push(pick(`On the ${esc(d.river)}`, `${esc(placeName(d.river))} नदी पर`));
   // The same area as on the reservoir's own card: the published one where the outline is too small.
   const wide = d.water && areaText(d.water.figures?.area_km2 ?? d.water.area);
-  if (d.water) lines.push(pick(`Holds back ${d.water.name ? esc(d.water.name) : "a reservoir"} (${wide})`, `${d.water.name ? esc(d.water.name.replace(/ Reservoir$/, "") === d.name.replace(/ (Dam|Barrage)$/, "") && placeOf(d.id, d.name) !== d.name ? `${placeOf(d.id, d.name).replace(/ (बांध|बाँध|बैराज)$/, "")} जलाशय` : placeOf(d.water.id, d.water.name)) : "एक जलाशय"} का पानी रोकता है (${toHindi(wide) || wide})`));
+  if (d.water) lines.push(pick(`Holds back ${d.water.name ? esc(d.water.name) : "a reservoir"} (${wide})`, `${d.water.name ? esc(d.water.name.replace(/ Reservoir$/, "") === d.name.replace(/ (Dam|Barrage)$/, "") && placeOf(d.id, d.name) !== d.name ? `${placeOf(d.id, d.name).replace(/ (बांध|बाँध|बैराज|जलाशय)$/, "")} जलाशय` : placeOf(d.water.id, d.water.name)) : "एक जलाशय"} का पानी रोकता है (${toHindi(wide) || wide})`));
   if (d.opened) lines.push(pick(`Opened in ${esc(d.opened)}`, `${esc(d.opened)} में बना`));
   if (stateName) lines.push(esc(stateName));
   lines.push(muted(d.id.startsWith("osm") ? "© OpenStreetMap contributors" : "Wikidata"));
@@ -288,6 +288,7 @@ export function install(app) {
   });
   for (const l of layers) app.registerStaticLayer(l);
   for (const l of makeCanalLayers(() => canals, () => on, (abbr) => w.raw.states.find((s) => s.abbr === abbr)?.name || "")) {
+    if (l.id === "canals") { const shown = l.visible; l.visible = () => !app.state.noCanals && shown(); } // a lesson on rivers hides them
     l.R = w.grid.R;
     app.registerStaticLayer(l);
   }

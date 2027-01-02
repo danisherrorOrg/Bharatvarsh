@@ -28,7 +28,8 @@ export function fmtValue(format, v, unit) {
     case "years": return `${v.toFixed(1)} ${pick("yrs", "साल")}`;
     case "km2": return `${int(v)} ${KM2}`;
     case "mw": return mw(v);
-    case "float": return Math.abs(v) >= 100 ? int(v) : Math.abs(v) >= 10 ? v.toFixed(1) : v.toFixed(2);
+    case "float": if (unit === "km") return `${Math.abs(v) >= 10 ? int(v) : +v.toFixed(1)} ${pick("km", "किमी")}`;
+      return Math.abs(v) >= 100 ? int(v) : Math.abs(v) >= 10 ? v.toFixed(1) : v.toFixed(2);
     default:
       if (unit === "MW") return mw(v);
       return Math.abs(v) >= 1e4 ? count3(v) : Math.abs(v) >= 100 ? int(v) : v.toFixed(2);

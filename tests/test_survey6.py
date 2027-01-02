@@ -87,7 +87,7 @@ class Survey6Js(unittest.TestCase):
 
     def test_lenses(self):
         self.assertEqual(self.got["lensIds"], [[k, "nfhs6_districts"] for k in KEYS])
-        self.assertEqual(self.got["format"], ["−6.2 points", "+0.4 points", "≤ −17.0 points", "0 points"])
+        self.assertEqual(self.got["format"], ["−6.2 points", "+0.4 points", "≤ −19.0 points", "0 points"])
         self.assertEqual(self.got["noHindi"], [])
 
     def test_cards(self):

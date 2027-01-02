@@ -279,6 +279,12 @@ export function setup(app, { css, opened, menu }) {
       app.requestDraw();
     } else if (e.target.matches("[data-find]")) { text = e.target.value; el.querySelector(".mv-list").innerHTML = found(); }
   });
+  // Enter opens the first train found.
+  el.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" || !data || !e.target.matches("[data-find]")) return;
+    e.preventDefault();
+    el.querySelector(".mv-list [data-train]")?.click();
+  });
   el.addEventListener("change", (e) => { if (data && e.target.matches("[data-known]") && e.target.value) select(trainBy(e.target.value)); });
   document.addEventListener("visibilitychange", () => { if (document.hidden) pause(); });
 

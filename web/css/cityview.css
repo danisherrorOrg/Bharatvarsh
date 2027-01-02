@@ -9,6 +9,7 @@
   border: 1px solid #120d06; border-radius: 4px;
   box-shadow: inset 0 1px 0 rgba(255,250,230,.7), inset 0 -1px 0 rgba(80,55,15,.6), 0 2px 6px rgba(0,0,0,.45);
 }
+.cv-open.second { margin-top: 7px; padding: 5px 10px; letter-spacing: .06em; text-transform: none; color: var(--gold-bright); background: linear-gradient(180deg, #2d4157, #1e2d3d); border-color: rgba(201,164,92,.55); box-shadow: none; }
 .cv-open:hover { filter: brightness(1.08); }
 .cv-open:active { transform: translateY(1px); }
 .cv-open .cv-open-ic { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #24384f; color: #f8f0d8; box-shadow: 0 0 0 1px #120d06; }

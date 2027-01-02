@@ -184,6 +184,7 @@ export const TOWNS_HI = {
 };
 
 export const SITES_HI = {
+  "Golconda Fort": "गोलकुंडा क़िला",
   "Kudankulam": "कुडनकुलम", "Tarapur": "तारापुर", "Rajasthan Atomic Power Station": "राजस्थान परमाणु बिजलीघर", "Kaiga": "कैगा", "Kakrapar": "काकरापार",
   "Madras Atomic Power Station": "मद्रास परमाणु बिजलीघर", "Narora Atomic Power Station": "नरोरा परमाणु बिजलीघर",
   "Jaduguda uranium mines": "जादूगोड़ा यूरेनियम खानें", "Tummalapalle uranium mines": "तुम्मलपल्ली यूरेनियम खानें", "Hutti gold mines": "हट्टी सोने की खानें",
@@ -303,6 +304,7 @@ export const SITES_HI = {
   "Papikonda National Park": "पापीकोंडा राष्ट्रीय उद्यान", "Bandipur National Park": "बांदीपुर राष्ट्रीय उद्यान", "Kanha National Park": "कान्हा राष्ट्रीय उद्यान",
   "Great Himalayan National Park": "ग्रेट हिमालयन राष्ट्रीय उद्यान", "Simlipal National Park": "सिमलीपाल राष्ट्रीय उद्यान",
   "Shah Jahan": "शाहजहां", "Akbar": "अकबर", "Vijayanagara Empire": "विजयनगर साम्राज्य", "Rajaraja I": "राजराज प्रथम",
+  "Quli Qutb Shah": "क़ुली क़ुतुब शाह", "Mohammed Adil Shah": "मोहम्मद आदिल शाह", "Asif Khan": "आसिफ़ ख़ान", "Hyder Ali": "हैदर अली", "Sardar Singh": "सरदार सिंह", "Jayajirao Scindia": "जयाजीराव सिंधिया", "Radha Kishore Manikya": "राधा किशोर माणिक्य",
   "Muhammad Quli Qutb Shah": "मुहम्मद क़ुली क़ुतुब शाह", "Rashtrakuta dynasty": "राष्ट्रकूट वंश", "Kumbha of Mewar": "मेवाड़ के राणा कुंभा", "Dharmapala": "धर्मपाल",
   "Rani Rashmoni": "रानी रासमणि", "Rajaraja II": "राजराज द्वितीय", "Guru Hargobind": "गुरु हरगोबिंद", "Vishnuvardhana": "विष्णुवर्धन", "Asaf-ud-Daula": "आसफ़ुद्दौला",
   "Ghanshyam Das Birla": "घनश्याम दास बिड़ला", "Narasimhavarman II": "नरसिंहवर्मन द्वितीय", "Jai Singh II": "जय सिंह द्वितीय", "Aga Khan III": "आग़ा ख़ान तृतीय",

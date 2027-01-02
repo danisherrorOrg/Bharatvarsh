@@ -15,29 +15,37 @@ const nameYear = (s) => {
   const v = s.vintage || s.title, head = v.split(/, (?![^(]*\))/)[0]; // a comma in brackets ends nothing
   return /\d{4}/.test(head) ? head : v;
 };
-/** The short version, for a caption or a post: what, whose figures of which year (the first two sources), where and when. */
-export function shortCitation({ what, sources = [], url, date = new Date() }) {
-  const name = what.length > 90 ? `${what.slice(0, 88).replace(/\s+\S*$/, "")} …` : what, from = [...new Set(sources.map(nameYear))];
-  const data = from.length ? `data: ${from.slice(0, 2).join("; ")}${from.length > 2 ? ` and ${from.length - 2} more` : ""}; map: ` : "";
-  return `${name} (${data}Bharatvarsh, ${date.getFullYear()}), ${url}`;
+// Who made the figures, as short as a caption has room for: [the start of a source's id, its name]. The rest: the publisher and the year.
+const NAMES = [["niti_mpi", "NITI Aayog, National MPI 2023 (NFHS-5, 2019–21)"], ["census2011", "Census of India 2011"], ["nfhs5", "IIPS, NFHS-5 (2019–21)"], ["nfhs6", "IIPS, NFHS-6 (2023–24, provisional)"],
+  ["rbi_", "Reserve Bank of India, Handbook of Statistics on Indian States 2025-26"], ["plfs_2025", "National Statistics Office, PLFS 2025"], ["worldcover", "ESA, WorldCover 2021"]];
+const makerYear = (s) => NAMES.find(([id]) => String(s.id || "").startsWith(id))?.[1] || [String(s.publisher || "").split(/[(;,]/)[0].trim(), nameYear(s)].filter((t, i, a) => t && !(i === 0 && a[1].includes(t))).join(", ");
+/** The short version, for a caption or a post: whose figures of which year first (at most two), then "via Bharatvarsh", what (`brief`: without the
+ *  filters and columns of a table) and where. */
+export function shortCitation({ what, brief = null, sources = [], url, date = new Date() }) {
+  if (sources.length) {
+    const from = [...new Set(sources.map(makerYear))], about = brief || what;
+    return `${from.slice(0, 2).join("; ")}${from.length > 2 ? ` and ${from.length - 2} more` : ""}, via Bharatvarsh (${date.getFullYear()}): ${about.length > 70 ? `${about.slice(0, 68).replace(/\s+\S*$/, "")} …` : about}, ${url}`;
+  }
+  const name = what.length > 90 ? `${what.slice(0, 88).replace(/\s+\S*$/, "")} …` : what;
+  return `${name} (Bharatvarsh, ${date.getFullYear()}), ${url}`;
 }
 
-/** Both versions in a small box, each with its own Copy. copy(text) → a promise of true when it is on the clipboard. */
-export function showCitation(full, short, { copy, toast }) {
+/** Both versions in a small box, each with its own Copy; `all`: the text with every source of the open card (`count` of them), folded away. copy(text) → a promise of true when it is on the clipboard. */
+export function showCitation(full, short, { copy, toast, all = null, count = 0 }) {
   document.getElementById("cite-box")?.close();
   const box = document.createElement("dialog"), back = document.activeElement;
   box.id = "cite-box";
   box.className = "panel cite-box";
   box.setAttribute("aria-label", pick("Cite this", "हवाला दें"));
-  const part = (id, name, text) => `<section><h3>${name}</h3><p data-en tabindex="0">${esc(text)}</p><button type="button" class="btn" data-copy="${id}">${pick("Copy", "कॉपी करें")}</button></section>`;
-  box.innerHTML = `<h2>${pick("Cite this", "हवाला दें")}</h2>${part("short", pick("Short", "छोटा"), short)}${part("full", pick("With its sources", "स्रोतों के साथ"), full)}
+  const part = (id, name, text) => `<section><h3>${name}</h3><p data-en tabindex="0">${esc(text)}</p><button type="button" class="btn" data-copy="${id}">${pick("Copy", "कॉपी करें")}</button></section>`, texts = { short, full, all };
+  box.innerHTML = `<h2>${pick("Cite this", "हवाला दें")}</h2>${part("short", pick("Short", "छोटा"), short)}${part("full", pick("With its source", "स्रोत के साथ"), full)}${all ? `<details class="cite-all"><summary>${pick(`All ${count} sources of what is open`, `जो खुला है उसके सभी ${count} स्रोत`)}</summary>${part("all", pick("With all sources", "सभी स्रोतों के साथ"), all)}</details>` : ""}
     <button type="button" class="btn" data-close>${pick("Close", "बंद करें")}</button>`;
   document.body.appendChild(box);
   box.addEventListener("click", async (e) => {
     const b = e.target.closest("button");
     if (!b) return void (e.target === box && box.close()); // beside the box
     if ("close" in b.dataset) return box.close();
-    if (!await copy(b.dataset.copy === "full" ? full : short)) return getSelection().selectAllChildren(b.previousElementSibling); // no clipboard: ready for Ctrl+C
+    if (!await copy(texts[b.dataset.copy])) return getSelection().selectAllChildren(b.previousElementSibling); // no clipboard: ready for Ctrl+C
     b.textContent = pick("Copied", "कॉपी हो गया");
     toast(pick("Citation copied", "हवाला कॉपी हो गया"));
   });

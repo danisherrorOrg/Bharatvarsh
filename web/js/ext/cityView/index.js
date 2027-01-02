@@ -59,9 +59,9 @@ export async function install(app) {
     b.innerHTML = `<span class="cv-open-ic" aria-hidden="true">${icon("layers", "▦", { size: 15 })}</span><span>Open City View</span><span class="cv-open-go" aria-hidden="true">›</span>`;
     b.title = `Open ${city.name} in the City View: its hexes on the map, citizens, economy, workforce, resources and peers`;
     b.onclick = () => openCityView(city);
+    const drawn = app.cityMap?.button(city.id); // the illustrated map comes first: it is what most people like best
+    if (drawn) { head.appendChild(drawn); b.classList.add("second"); }
     head.appendChild(b);
-    const drawn = app.cityMap?.button(city.id); // the cities with an illustrated map
-    if (drawn) head.appendChild(drawn);
     addDistrictsLink(panel, city);
   }
 

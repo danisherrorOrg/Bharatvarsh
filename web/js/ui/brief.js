@@ -1,4 +1,5 @@
 // One page on a district or a state to print or save as PDF: every line has its year and its source, and ≈ marks an estimate.
+import { shortRank } from "../app/rankWords.js";
 import { esc, int } from "../format.js";
 import { pick, placeName } from "../i18n/index.js";
 import { icon } from "./icon.js";
@@ -53,14 +54,14 @@ export function openBrief(spec) {
   const cells = (r) => {
     const wide = extra && r.state == null && r.india == null && !r.rank, v = `${r.approx ? "≈ " : ""}${esc(r.value)}`;
     return wide && !/^[\d₹]/.test(r.value) ? `<td class="v" colspan="${extra + 1}">${v}</td>`
-      : `<td class="v">${v}</td>${state ? `<td class="c">${esc(r.state ?? "")}</td>` : ""}${india ? `<td class="c">${esc(r.india ?? "")}</td>` : ""}${rank ? `<td class="c">${r.rank ? `${r.rank.n} / ${r.rank.of}` : ""}</td>` : ""}`;
+      : `<td class="v">${v}</td>${state ? `<td class="c">${esc(r.state ?? "")}</td>` : ""}${india ? `<td class="c">${esc(r.india ?? "")}</td>` : ""}${rank ? `<td class="c">${r.rank ? esc(r.rank.of === of ? shortRank(r.rank.words) : r.rank.words) : ""}</td>` : ""}`;
   };
   // The same columns in every section, each under its own heads.
   const cols = `<colgroup><col class="w-l"><col class="w-v">${state ? "<col>" : ""}${india ? "<col>" : ""}${rank ? "<col>" : ""}<col class="w-s"></colgroup>`;
   const near = spec.neighbours?.rows.length > 1 ? `<section><h2>${pick("Beside its neighbours", "पड़ोसी ज़िलों के साथ")}</h2><table class="br-near"><thead><tr><th></th>${spec.neighbours.heads.map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead>
     <tbody>${spec.neighbours.rows.map((r, i) => `<tr><th scope="row">${i ? "" : "<b>"}${esc(placeName(r.name))}${i ? "" : "</b>"}</th>${r.cells.map((c) => `<td class="c">${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></section>` : "";
   const today = new Date().toLocaleDateString(pick("en-IN", "hi-IN-u-nu-latn"), { day: "numeric", month: "long", year: "numeric" });
-  const rankNote = rank ? `<p>${pick(`Rank: among the ${of} districts of ${spec.state}; 1 is the highest figure, not always the best.`, `स्थान: ${placeName(spec.state)} के ${of} ज़िलों में; 1 सबसे बड़ा आंकड़ा है, हमेशा सबसे अच्छा नहीं।`)}</p>` : "";
+  const rankNote = rank ? `<p>${pick(`Rank: among the ${of} districts of ${spec.state}; in the same words as on its card. “Best” is the good end: for poverty, the lowest figure.`, `स्थान: ${placeName(spec.state)} के ${of} ज़िलों में; कार्ड वाले ही शब्दों में। “सबसे अच्छा” यानी अच्छा सिरा: ग़रीबी में सबसे कम आंकड़ा।`)}</p>` : "";
   printPage(pick(`Brief: ${spec.name}`, `एक पन्ना: ${placeName(spec.name)}`), `<article class="br-page"><header><small>${title}</small><h1>${esc(placeName(spec.name))}</h1>${spec.state ? `<p>${esc(placeName(spec.state))}</p>` : ""}<p class="br-date">${pick(`Made on ${today}`, `बनाने की तारीख़: ${today}`)}</p></header>
     <div class="br-cols">${spec.facts.map((g) => `<section><h2>${esc(g.group)}</h2><table class="br-even">${cols}${extra ? head : ""}<tbody>${g.rows.map((r) => `<tr><th scope="row">${esc(r.label)}</th>
       ${cells(r)}<td class="s">${esc([r.year, SHORT[r.from || r.source] || r.source].filter(Boolean).join(", "))}</td></tr>`).join("")}</tbody></table></section>`).join("")}

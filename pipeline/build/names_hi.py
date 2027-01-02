@@ -7,12 +7,13 @@ district), a city's or town's by its GeoNames place, everything else by its Wiki
 
 from __future__ import annotations
 
+import csv
 import json
 import re
 from pathlib import Path
 
 from ..core.geo import MapProjection
-from ..core.paths import WEB_DATA
+from ..core.paths import MANUAL, WEB_DATA
 from ..core.store import load_interim, load_interim_payload, write_web
 from .district_names import match
 from .official_names import DISTRICTS as RENAMED
@@ -20,6 +21,7 @@ from .health import norm
 
 REQUIRES = ["_world", "wikidata_hindi_names", "geonames_cities", "osm_nature", "osm_canals_falls", "cities.json", "search.json"]
 PRODUCES = ["names_hi.json"]
+PARKS = MANUAL / "national_parks" / "list.csv"  # the national parks' names in Hindi, for their outlines
 
 # Districts Wikidata names in another way, or not in Hindi: (name on the map, state) → its Hindi name, written by hand.
 BY_HAND = {
@@ -39,6 +41,7 @@ BY_HAND = {
 }
 BY_HAND.update({(name, state): hi for (state, _), (name, hi) in RENAMED.items()})
 # Wikidata gives the caves near Vidisha the Hindi name of the caves near Bhubaneswar, and those only half of theirs.
+RESERVES = {"r13414729", "r11278141", "r9466981"}  # outlines of a whole tiger reserve, which is more than its national park
 PLACES_BY_HAND = {
     "Q4250472": "उदयगिरि गुफाएं, विदिशा",  # https://en.wikipedia.org/wiki/Udayagiri_Caves
     "Q3536413": "उदयगिरि और खंडगिरि गुफाएं",  # https://en.wikipedia.org/wiki/Udayagiri_and_Khandagiri_Caves
@@ -77,7 +80,6 @@ PLACES_BY_HAND = {
     # Kanchenjunga is spelt as its national park is; the search box knows Wikidata's कंचनजंघा too (web/js/app/aliases.js). Dams, peaks, passes
     # and falls with written facts that have no Hindi label.
     "Q1940209": "हीराकुंड बांध", "Q7227766": "पौंग बांध", "Q5092629": "चेरुतोनी बांध", "Q7641875": "सूपा बांध", "Q26797712": "श्रीराम सागर बांध",
-    "osm135955950": "पोचमपाडु बांध", "Q3444765": "अलमट्टी बांध", "Q14772349": "मेट्टूर बांध", "Q3536409": "लिंगनमक्की बांध",
     "Q4900535": "भद्रा बांध", "Q16136767": "कुलमावु बांध", "Q56234945": "कक्की बांध", "Q5987627": "इडमलयार बांध", "Q7828341": "तोतलाडोह बांध",
     "Q6078930": "इसापुर बांध", "Q107802607": "काबिनी बांध", "Q97276962": "पानम बांध", "Q7290656": "राणा प्रताप सागर बांध",
     "Q1872594": "सुबनसिरी लोअर बांध", "Q7898997": "ऊपरी वर्धा बांध", "Q4901532": "भवानीसागर बांध", "Q109974875": "चांडिल बांध",
@@ -123,18 +125,81 @@ PLACES_BY_HAND = {
     "PGH": "पंतनगर हवाई अड्डा",
     # Lakes, by their id in waters.json.
     "15304": "टिहरी जलाशय", "15510": "लोकटक झील", "1498": "तवा जलाशय", "177895": "तवा जलाशय", "1500": "सरदार सरोवर", "-38562": "वेंबनाड झील", "-8492954": "वेंबनाड झील",
+    # Well-known places that Wikidata has no Hindi label for: their own name, written in Hindi.
+    "Q26809085": "सुकवां-ढुकवां बांध", "Q6433784": "कोटा बैराज", "Q7292982": "रानी महल, झांसी", "Q97100874": "रानी महल", "Q97946013": "रानी महल",
+    "10400291": "रोसड़ा", "Q23808412": "खुदनेश्वर स्थान, मोरवा", "Q130751207": "कोडयार-1 बांध", "Q130751204": "पिल्लूर बांध",
+    "Q130751206": "ऊपरी अलियार बांध", "Q130751198": "ऊपरी भवानी बांध", "Q7037490": "निलवंडे बांध", "Q7292620": "रंगानदी बांध",
+    "Q7966994": "वान बांध, अकोला", "Q130600384": "चक्रा बांध", "Q7227882": "पोनमुडी बांध", "Q5986057": "इचाड़ी बांध", "Q61372507": "पंबा बांध",
+    "Q7530696": "सिरुवानी बांध", "Q7461442": "शहानूर बांध", "Q7021500": "नेय्यार बांध", "Q124757979": "पायकारा बांध", "Q5102364": "चित्री बांध",
+    "Q48728488": "सेर्वालार बांध", "Q4740201": "अमरावती बांध", "Q4761692": "अनेर बांध", "Q13111293": "कुंडला बांध", "Q33267449": "पेचिपारै बांध",
+    "Q11024729": "धरोई बांध", "Q31367984": "मणिमुथार बांध", "Q7261329": "पूर्णा बांध", "Q7426132": "सातनूर बांध", "Q5071317": "चंद्रभागा बांध",
+    "Q124747111": "अलियार बांध", "Q13111065": "कल्लारकुट्टी बांध", "Q7229110": "पोपटखेड़ बांध", "Q15232178": "कद्रा बांध", "Q4682459": "आढ़ला बांध",
+    "Q6786153": "माताटीला बांध", "Q7289490": "रामगंगा बांध (कालागढ़)", "1506": "चिल्का झील", "-2810519": "इंदिरा सागर", "-1624070": "पुलिकट झील",
+    "1524": "श्रीशैलम जलाशय", "1484": "गांधी सागर", "1502": "हीराकुंड जलाशय", "1487": "गोविंद बल्लभ पंत सागर", "1488": "बाणसागर जलाशय",
+    "1504": "उकाई जलाशय", "1526": "तुंगभद्रा जलाशय", "1509": "श्रीराम सागर", "1503": "रेंगाली जलाशय", "1400": "पैंगोंग त्सो",
+    "1507": "नाथ सागर जलाशय", "-22825270": "सांभर झील", "1513": "उजनी जलाशय", "1519": "नागार्जुन सागर", "1423": "महाराणा प्रताप सागर",
+    "14989": "वुलर झील", "1521": "अलमट्टी जलाशय", "1408": "मंगला जलाशय", "1481": "राणा प्रताप सागर", "15194": "गोबिंद सागर", "1373": "अक्साई चिन झील",
+    "1496": "बरगी जलाशय", "1413": "त्सो मोरीरी", "1534": "लिंगनमक्की जलाशय", "-8974910": "कडाणा जलाशय", "1542": "स्टेनली जलाशय",
+    "-1583399": "नल सरोवर", "1511": "निज़ाम सागर", "1512": "बालीमेला जलाशय", "1508": "इंद्रावती जलाशय", "1515": "सिंगूर झील",
+    "1497": "हसदेव बांगो जलाशय", "15761": "भद्रा जलाशय", "15715": "बसव सागर", "15736": "सूपा जलाशय", "15692": "कोयना जलाशय",
+    "Q733577": "सैन थोम बेसिलिका", "Q542756": "हाजी अली दरगाह", "Q2942482": "से कैथेड्रल", "Q2942478": "सांता क्रूज़ बेसिलिका",
+    "Q2032778": "सीदी सैयद मस्जिद", "Q2983384": "हज़रत निज़ामुद्दीन दरगाह", "Q2031965": "जामिया मस्जिद", "Q3043543": "लेह महल",
+    "Q1267941": "मट्टनचेरी महल", "Q1436463": "सेंट फ़िलोमेना कैथेड्रल", "Q4812686": "अटाला मस्जिद, जौनपुर", "Q4879428": "बेडसे गुफाएं",
+    "Q3814353": "बीदर क़िला", "Q2090440": "शांति स्तूप", "Q2669049": "सीदी बशीर मस्जिद", "Q2758009": "जामा मस्जिद, अहमदाबाद",
+    "Q4179295": "मोती मस्जिद", "Q1061529": "चामुंडेश्वरी मंदिर", "Q3380670": "चौमहल्ला महल", "Q6362859": "कांगड़ा क़िला, हिमाचल प्रदेश",
+    "Q6732703": "महाबत मक़बरा", "Q6912006": "मयूरेश्वर मंदिर, मोरगांव", "Q2292183": "नामग्याल मठ", "Q4362303": "संभाजीनगर गुफाएं",
+    "Q7461608": "शाही पुल, जौनपुर", "Q867066": "थिकसे मठ", "Q2705908": "अलची मठ", "Q5686078": "हयात बख़्शी मस्जिद", "Q6214734": "जोगेश्वरी गुफाएं",
+    "Q6353337": "कालका मंदिर", "Q3595830": "मालिक दीनार मस्जिद", "Q19894140": "मूरिश मस्जिद, कपूरथला", "Q12069185": "सीरी क़िला",
+    "Q3485360": "शिशुपालगढ़", "Q4704598": "सेंट जोसेफ़ कैथेड्रल", "Q16900897": "सुनहरी मस्जिद", "Q2088516": "दिस्कित मठ",
+    "Q6123161": "जहांगीर महल, ओरछा", "Q6480027": "लाल बंगला", "Q24882966": "मदीना मस्जिद, शिलांग", "Q24931006": "रुक्मिणी देवी मंदिर",
+    "Q3535254": "थाउज़ेंड लाइट्स मस्जिद", "Q7825964": "तोरणा क़िला", "Q7935940": "विशालाक्षी मंदिर", "Q7962402": "वालकेश्वर मंदिर",
+    "Q17560898": "आली मस्जिद", "Q13110298": "अलुवा महादेव मंदिर", "Q11914956": "बड़ा गुंबद", "1265973": "कोटकपूरा", "11184435": "श्रीरामपुर",
+    "1268775": "झुमरी तिलैया", "1271949": "फ़रीदकोट", "1260390": "परलाखेमुंडी", "1270417": "हांसी", "10209444": "सारणी", "7302847": "पालवंचा",
+    "9408449": "श्रीकालहस्ती", "1266966": "खड़कवासला", "11184442": "सावरकुंडला", "10400284": "बेनीपुर", "8223970": "विरुधाचलम", "7279597": "बड़बिल",
+    "6990539": "बीना", "1274496": "चौमूं", "1271558": "गढ़चिरौली", "1263859": "मंडी डबवाली", "1253251": "वेंकटगिरि", "9072827": "तोडुपुझा",
+    "8741053": "राजगांगपुर", "11184474": "रामपुरा फूल", "1261910": "नंजनगुड", "8741024": "सुनाबेड़ा", "n838576797": "होगेनक्कल जलप्रपात",
+    "n2362286107": "गिरा जलप्रपात",
 }
 # Rivers without a Hindi label: https://www.gktoday.in/hindi/तवा-नदी/ (Denwa), https://studyhub.net.in/mp-gk/study-of-the-drainage-system-of-narmada-river-in-madhya-pradesh/
 # (Dudhi), https://www.indianemployees.com/news/details/मुख्यमंत्री-श्री-चौहान-ने-मोरण्ड-गंजाल-सिंचाई-परियोजना-को-दी-स्वीकृति (Morand, Ganjal), https://hi.wikipedia.org/wiki/कोसी_नदी
-RIVERS_BY_HAND = {"Denwa": "देनवा", "Dudhi": "दूधी", "Morand": "मोरंड", "Ganjal": "गंजाल", "Koshi": "कोसी", "Kosi": "कोसी"}
+RIVERS_BY_HAND = {
+    "Sharavati": "शरावती", "Idamalayar": "इडमलयार", "Cheruthony": "चेरुतोनी", "Kakki": "कक्की", "Pykara": "पायकारा", "Machkund": "मचकुंड",
+    "Kolab": "कोलाब",
+    "Gandak": "गंडक", "Kaveri": "कावेरी", "Manjira": "मांजरा", "Tapi": "तापी", "Tapti": "ताप्ती", "Penganga": "पैनगंगा", "Ramganga": "रामगंगा",
+    "Rapti": "राप्ती", "Yarlung Tsangpo": "यारलुंग त्सांगपो", "Kunwari": "क्वारी", "Ghaggar": "घग्गर", "Bagmati": "बागमती", "Purna": "पूर्णा",
+    "Sengur": "सेंगुर", "Rind": "रिंद", "Sina": "सीना", "Ghataprabha": "घटप्रभा", "Vedavati": "वेदवती", "Watrak": "वात्रक", "Gopat": "गोपद",
+    "Disang": "दिसांग", "Kundu": "कुंदू", "Dudhana": "दुधना", "Meshwa": "मेश्वो", "Gundlakamma": "गुंडलकम्मा", "Bharathapuzha": "भारतपुझा",
+    "Nagavali": "नागावली", "Adan": "अडाण", "Chandrabhaga": "चंद्रभागा", "Chitravati": "चित्रावती", "Shaksgam": "शक्सगाम", "Pandu": "पांडु",
+    "Maneru": "मानेरु", "Tavi": "तवी", "Dwarakeshwar": "द्वारकेश्वर", "Sonar": "सोनार", "Ong": "ओंग", "Suru": "सुरू", "Koel": "कोयल",
+    "Spiti": "स्पीति", "Baghain": "बागैन", "Jam": "जाम", "Arpa": "अरपा", "Salandi": "सालंदी", "Anas": "अनास", "Manipur": "मणिपुर",
+    "Bearma": "ब्यारमा", "Karwan": "करवन", "Manar": "मन्याड", "Burhner": "बुढ़नेर", "Panzara": "पांझरा", "Baniar": "बंजर", "Umiam": "उमियम",
+    "Chhoti Kali Sindh": "छोटी काली सिंध", "Warna": "वारणा", "Kollidam": "कोल्लिडम", "Nayar": "नयार", "Thoubal": "थौबल", "Achenkovil": "अचनकोविल",
+    "Kothari": "कोठारी", "Lakshmanatirtha": "लक्ष्मणतीर्थ", "Bandia": "बांडिया", "Kharun": "खारुन", "Amaravathi": "अमरावती", "Doyang": "दोयांग",
+    "Mindhola": "मिंढोला", "Morel": "मोरेल", "Narangi": "नारंगी", "Atrai": "आत्रेयी", "Morhar": "मोरहर", "Suk Tel": "सुकतेल", "Asan": "आसन",
+    "Manu": "मनु", "Chandra": "चंद्रा", "Kayadhu": "कयाधु", "Terna": "तेरणा", "Jamuna": "जमुना", "Mashi": "माशी", "Dehing": "दिहिंग", "Dikhu": "दिखू",
+    "Ken": "केन", "Sindh": "सिंध",
+    "Denwa": "देनवा", "Dudhi": "दूधी", "Morand": "मोरंड", "Ganjal": "गंजाल", "Koshi": "कोसी", "Kosi": "कोसी"}
 CITY_KM = 15.0  # a GeoNames place of the city's name this near it is the city
 # Known names: `check` fails when one is lost or wrong. (list, key: a district and its state, else the id or the name)
 KNOWN = [("districts", ("Vidisha", "IN-MP"), "विदिशा"), ("rivers", "Betwa", "बेतवा"), ("places", "Q9141", "ताजमहल")]
 
 
+# Spellings that Wikidata's labels have wrong, and the right ones.
+SLIPS = [("उद्दान", "उद्यान"), ("अभ्यारण्य", "अभयारण्य"), ("अभ्यारण", "अभयारण्य"), ("बहूद्देशीय", "बहुउद्देशीय"), ("राष्ट्रिय", "राष्ट्रीय"), ("बाँध", "बांध"),
+         ("बांधवगढ ", "बांधवगढ़ ")]
+
+
+def tidy(label: str) -> str:
+    """A label without the known slips, and without a word or a name said twice: "झांसी, झांसी"."""
+    for wrong, right in SLIPS:
+        label = label.replace(wrong, right)
+    label = re.sub(r"^(.+), \1$", r"\1", label.strip())
+    return re.sub(r"(जलाशय|बांध|मंदिर|झील|नदी|उद्यान|किला) \1(?=\s|$)", r"\1", label)
+
+
 def of_the_place(label: str) -> str:
     """Wikidata's item of a town is now and then that of its district: "विजयपुर जिला" is the town of विजयपुर."""
-    return re.sub(r"\s+(?:जिला|ज़िला)$", "", label)
+    return tidy(re.sub(r"\s+(?:जिला|ज़िला)$", "", label))
 
 
 def district_labels(rows: list[dict], counties: list[dict]) -> list[str | None]:
@@ -162,6 +227,11 @@ def city_labels(cities: list[dict], geo: list[dict], places: dict[str, str], pro
     return out
 
 
+def park_names() -> dict[str, str]:
+    with PARKS.open(encoding="utf-8", newline="") as f:
+        return {r["map_id"]: r["hi"] for r in csv.DictReader(f) if r["map_id"] and r["map_id"] not in RESERVES}
+
+
 def build() -> None:
     payload = load_interim_payload("wikidata_hindi_names")
     data, world = payload["data"], load_interim("_world")
@@ -173,13 +243,13 @@ def build() -> None:
     wikidata = {r["id"]: r["wikidata"] for rows in (*(v for v in nature.values() if isinstance(v, list)), falls)
                 for r in rows if isinstance(r, dict) and r.get("wikidata")}
     col = {c: k for k, c in enumerate(search["columns"])}
-    ids, rivers = {}, {}
+    ids, rivers, by_hand = {}, {}, {**park_names(), **PLACES_BY_HAND}
     for r in search["rows"]:
         i, name = r[col["id"]], r[col["name"]]
         if r[col["kind"]] in ("river", "canal") and (name in data["rivers"] or name in RIVERS_BY_HAND):
-            rivers[name] = data["rivers"].get(name) or RIVERS_BY_HAND[name]
+            rivers[name] = tidy(RIVERS_BY_HAND.get(name) or data["rivers"][name])
         elif i is not None and not r[col["kind"]].startswith("r:"):
-            hi = PLACES_BY_HAND.get(str(i)) or places.get(str(i)) or places.get(wikidata.get(i))
+            hi = by_hand.get(str(i)) or places.get(str(i)) or places.get(wikidata.get(i))
             if hi:
                 ids[str(i)] = of_the_place(hi)
     out = {"version": 1, "vintage": payload["vintage"], "sources": ["wikidata_hindi_names"], "districts": district_labels(data["districts"], counties),

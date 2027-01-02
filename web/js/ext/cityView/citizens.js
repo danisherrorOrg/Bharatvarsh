@@ -9,6 +9,7 @@
 // is said so, never drawn as zeros.
 import { esc, int, pct } from "../../format.js";
 import { compact } from "./fmt.js";
+import { pick } from "../../i18n/index.js";
 import { CATEGORY_COLOR, figureCanvas, loadPainter } from "./figures.js";
 
 const ROWS = [
@@ -152,7 +153,7 @@ export function citizensHtml(m, data) {
     const legend = keys.map((k) => {
       const sh = row.shares?.[k], us = nat[rd.id]?.shares?.[k];
       const sp = specs.get(`${rd.id}|${k}`);
-      const chev = sp ? `<em class="${sp.ratio >= 1 ? "up" : "down"}" title="${sp.ratio.toFixed(1)}× ${NAT}'s share">${sp.ratio >= 1 ? "▲" : "▼"}</em>` : "";
+      const chev = sp ? `<em class="${sp.ratio >= 1 ? "up" : "down"}" title="${sp.ratio.toFixed(1)}× ${NAT}'s share"><span aria-hidden="true">${sp.ratio >= 1 ? "▲" : "▼"}</span><span class="sr-only">${sp.ratio >= 1 ? pick("higher than India", "भारत से ज़्यादा") : pick("lower than India", "भारत से कम")}</span></em>` : "";
       return `<span class="cv-cz-k${figs[k] ? "" : " zero"}" data-k="${esc(k)}" title="${esc(label[rd.id]?.[k] || k)}: ${sh != null ? pct(sh, 1) : "–"}${us != null ? ` (${NAT} ${pct(us, 1)})` : ""}${figs[k] ? "" : ". Rounds to no figure."}"><i style="background:${esc(CATEGORY_COLOR[rd.id]?.[k] || "#888")}"></i>${esc(SHORT[rd.id]?.[k] || k)} <small>${sh != null ? pct(sh, 0) : "–"}</small>${chev}</span>`;
     }).join("");
     // Urban India comparison bar (shares), aligned with the figures' order.

@@ -8,7 +8,7 @@ import { textScale } from "../../ui/bigText.js";
 import { drawn, lang, pick, placeName } from "../../i18n/index.js";
 import { LABEL_FONT } from "../../world.js";
 import { byYear, clockOf, dateText, distanceTo, GRADES, gradeOf, kmh, nameOf, readStorms, spanText, stormAt, trackUntil } from "./cyclonesModel.js";
-import { closeButton, frameBox, onWipe } from "./touch.js";
+import { closeButton, comeHome, frameBox, onWipe } from "./touch.js";
 import { keepMap } from "./showStep.js";
 
 const SPEEDS = [1, 2, 5];
@@ -164,7 +164,7 @@ export function setup(app, { opened }) {
     frameBox(app, el, [Math.max(-900, Math.min(...xs) - pad), Math.max(0, Math.min(...ys) - pad), Math.min(app.w.raw.width, Math.max(...xs) + pad), Math.min(app.w.raw.height, Math.max(...ys) + pad)], { maxScale: 1.1, ms: still.matches ? 1 : 900 });
     if (run && !still.matches) { hour = 0; play(); }
   }
-  const frameSeas = () => frameBox(app, el, SEAS, { maxScale: 1.4, ms: still.matches ? 1 : 1200 });
+  const frameSeas = () => { frameBox(app, el, SEAS, { maxScale: 1.4, ms: still.matches ? 1 : 1200 }); comeHome(app, el); };
 
   // --- on the map ------------------------------------------------------------------------------------------------------
   const past = []; // the year's place → a Path2D of its ways, map km

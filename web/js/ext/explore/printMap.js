@@ -5,6 +5,7 @@ import { pick, placeName } from "../../i18n/index.js";
 import { printPage } from "../../ui/brief.js";
 import { MARK, outlineMap, printable, riverMap } from "./printModel.js";
 import { bigRivers } from "./quizModel.js";
+import { LESSON_RIVERS } from "../study/riverNames.js";
 
 export function setup(app, { opened }) {
   let el = null;
@@ -19,7 +20,7 @@ export function setup(app, { opened }) {
     const m = outlineMap(w, file, state), { k } = m, only = show.only && rivers;
     if (only) { m.borders = ""; m.places = []; }
     const near = 6 * k, inside = (x, y) => m.inside(x, y, near); // a river that is the border stays in one piece
-    const course = (min) => riverMap(rivers[state == null ? "india" : "state"], inside, { taken: m.places, gap: 130 * k, step: 4 * k, min, max: state == null ? Infinity : 12 });
+    const course = (min) => riverMap(rivers[state == null ? "india" : "state"], inside, { taken: m.places, gap: 130 * k, step: 4 * k, min, max: state == null ? 40 : 12, first: state == null ? LESSON_RIVERS : [] });
     let water = { path: "", marks: [] };
     if (show.rivers && rivers) {
       water = course(state == null ? 100 : 40);
@@ -31,7 +32,7 @@ export function setup(app, { opened }) {
       : `<text x="${p.x}" y="${p.y}" font-size="${fontSize(p)}">${lines(placeName(p.name)).map((l, i, a) => `<tspan x="${p.x}" dy="${i ? "1.05em" : `${-0.5 * (a.length - 1) + 0.3}em`}">${esc(l)}</tspan>`).join("")}</text>`);
     const square = (p) => mark(p, `<rect x="${(p.x - 25 * k).toFixed(2)}" y="${(p.y - 25 * k).toFixed(2)}" width="${px(50)}" height="${px(50)}" fill="#e3f1fc" stroke="#1d5f9c" stroke-width="${px(3)}"/>`);
     const numbered = m.places.filter((p) => p.number != null), name = state == null ? null : placeName(states[state].name);
-    const key = (title, cls, list) => (list.length ? `<section class="pm-key ${cls}"><h2>${title}</h2><ol>${list.map((p) => `<li>${esc(placeName(p.name))}</li>`).join("")}</ol></section>` : "");
+    const key = (title, cls, list) => (list.length ? `<section class="pm-key ${cls}"><h2>${title}</h2><ol>${list.map((p) => `<li>${esc(p.name === "Koshi" ? pick("Kosi", "कोसी") : placeName(p.name))}</li>`).join("")}</ol></section>` : "");
     return `<header><h1>${only ? pick(`${name == null ? "India" : esc(name)}: rivers`, `${name == null ? "भारत" : esc(name)}: नदियां`) : name == null ? pick("India: states and union territories", "भारत: राज्य और केंद्र शासित प्रदेश") : pick(`${esc(name)}: districts`, `${esc(name)}: ज़िले`)}</h1>
         <p class="pm-fill">${["Name: ______________________", "Class: __________", "Date: __________"].map((t, i) => `<span>${pick(t, ["नाम: ______________________", "कक्षा: __________", "तारीख: __________"][i])}</span>`).join(" ")}</p></header>
       <svg viewBox="${m.box.map((v) => v.toFixed(1)).join(" ")}" style="--k:${k.toFixed(3)}" role="img" aria-label="${name == null ? pick("Outline map of India", "भारत का रेखा मानचित्र") : pick(`Outline map of ${esc(name)}`, `${esc(name)} का रेखा मानचित्र`)}">
@@ -47,15 +48,19 @@ export function setup(app, { opened }) {
         Bharatvarsh. geoBoundaries (CC BY 2.5 India), Natural Earth, © OpenStreetMap contributors.</p></footer>`;
   }
 
-  async function open() {
+  /** wanted: a state's code, or null for the one whose card is open. */
+  async function open(wanted = null) {
     file ??= await app.loadData("outlines");
     if (!file) return app.ui.toast?.(pick("The outlines could not be loaded. Try again.", "रेखाएं लोड नहीं हुईं। फिर कोशिश करें।"));
-    opened();
+    if (wanted !== "rivers") opened(); // the lesson stays open behind its map
     const check = (id, label) => `<label><input type="checkbox" data-show="${id}"${show[id] ? " checked" : ""}> ${label}</label>`;
     // The state whose card is open is the likely one.
-    state = printable(w).includes(app.state.selectedState) ? app.state.selectedState : null;
+    const want = typeof wanted === "string" ? states.findIndex((s) => s.abbr === wanted) : app.state.selectedState;
+    state = printable(w).includes(want) ? want : null;
     show.names = show.key = true;
     show.rivers = show.only = false;
+    const blankRivers = wanted === "rivers"; // from the lesson on rivers: the rivers alone, their names left off
+    if (blankRivers) { state = null; show.key = false; }
     const list = printable(w).map((i) => [placeName(states[i].name), i]).sort((a, b) => a[0].localeCompare(b[0]));
     el = printPage(pick("Map to print", "छापने का नक्शा"), `<article class="br-page pm-page"></article>`,
       `<select aria-label="${pick("What to print", "क्या छापना है")}"><option value="">${pick("India", "भारत")}</option>${list.map(([n, i]) => `<option value="${i}"${i === state ? " selected" : ""}>${esc(n)}</option>`).join("")}</select>`
@@ -76,13 +81,14 @@ export function setup(app, { opened }) {
         if (show.rivers && c.checked && !rivers) {
           // From the same file as the map's own rivers.
           const file = await app.loadData("waters");
-          if (file) rivers = { india: bigRivers(file), state: bigRivers(file, 60) }; // a state's own rivers are shorter: the Periyar, the Pamba
+          if (file) rivers = { india: bigRivers(file, undefined, LESSON_RIVERS), state: bigRivers(file, 60) }; // a state's own rivers are shorter: the Periyar, the Pamba
           else { if (show.only) show.names = true; show.rivers = show.only = false; app.ui.toast?.(pick("The rivers could not be loaded. Try again.", "नदियां लोड नहीं हुईं। फिर कोशिश करें।")); }
         }
         el.querySelectorAll("[data-show]").forEach((x) => { x.checked = show[x.dataset.show]; });
         draw();
       };
     });
+    if (blankRivers) el.querySelector('[data-show="only"]').click();
   }
   return { open, close: () => el?.querySelector("[data-close]")?.click(), get isOpen() { return Boolean(el?.isConnected); } };
 }

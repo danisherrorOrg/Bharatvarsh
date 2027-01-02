@@ -1,10 +1,11 @@
-// "Games": battle cards against the computer, guess the topic of the map, guess the number, and the shortest round trip. This file is their
-// menu, their panel and their marks on the map; each game has a file of its own (gameCards.js, gameTopic.js, gameNumber.js, gameTrip.js),
+// "Play": battle cards against the computer, guess the topic of the map, guess the number, and the shortest round trip; the menu also leads to
+// the quizzes, the animals and the mystery district. This file is the menu of all that, the panel of the four games and their marks on the map; each game has a file of its own (gameCards.js, gameTopic.js, gameNumber.js, gameTrip.js),
 // and the rules are in gamesModel.js. The results stay in this browser (localStorage).
 // Address: #game=menu, cards, topic, number or trip. It stands still while a game is on, so that it never names an answer.
 import { refocus } from "../../ui/infoPanel.js";
 import { textScale } from "../../ui/bigText.js";
 import { esc } from "../../format.js";
+import { icon } from "../../ui/icon.js";
 import { pick } from "../../i18n/index.js";
 import { readResults, NUMBER_ROUNDS, TOPIC_ROUNDS } from "./gamesModel.js";
 import { keepMap } from "./showStep.js";
@@ -74,23 +75,33 @@ export function setup(app, { opened }) {
       return null;
     },
     /** The last row of buttons of a game that is over. */
-    end: (again = "") => `<div class="sc-row">${again}<button type="button" class="btn" data-game="menu">${pick("Other games", "दूसरे खेल")}</button></div>`,
+    end: (again = "") => `<div class="sc-row">${again}<button type="button" class="btn" data-game="menu">${pick("All games", "सब खेल")}</button></div>`,
     close: () => close(),
   };
   const GAMES = [
-    { id: "cards", name: pick("Battle cards", "तुरुप के पत्ते"), text: pick("You and the computer hold ten cards each: pick a figure, and the higher one takes the card.", "आपके और कंप्यूटर के पास दस-दस पत्ते: एक आंकड़ा चुनें, बड़ा आंकड़ा पत्ता जीतता है।"),
+    { id: "cards", icon: "podium", name: pick("Battle cards", "तुरुप के पत्ते"), text: pick("You and the computer hold ten cards each: pick a figure, and the higher one takes the card.", "आपके और कंप्यूटर के पास दस-दस पत्ते: एक आंकड़ा चुनें, बड़ा आंकड़ा पत्ता जीतता है।"),
       badge: (r) => r.cardsPlayed && pick(`Won ${r.cardsWon} of ${r.cardsPlayed}`, `${r.cardsPlayed} में ${r.cardsWon} जीत`), mod: cards },
-    { id: "topic", name: pick("Guess the topic", "विषय पहचानें"), text: pick("The map is coloured: what does it show?", "नक्शा रंगा हुआ है: यह क्या दिखाता है?"), badge: (r) => r.topic && `${pick("Best", "सर्वश्रेष्ठ")} ${r.topic}/${TOPIC_ROUNDS}`, mod: topic },
-    { id: "number", name: pick("Guess the number", "आंकड़ा पहचानें"), text: pick("Move a slider to the figure; the closer, the more points.", "स्लाइडर को आंकड़े तक ले जाएं; जितना पास, उतने ज़्यादा अंक।"), badge: (r) => r.number && `${pick("Best", "सर्वश्रेष्ठ")} ${r.number}/${NUMBER_ROUNDS * 100}`, mod: number },
-    { id: "trip", name: pick("Shortest round trip", "सबसे छोटा चक्कर"), text: pick("Eight cities and back to the start: in which order is the way shortest?", "आठ शहर और वापस शुरुआत पर: किस क्रम में रास्ता सबसे छोटा है?"),
+    { id: "topic", icon: "layers", name: pick("Guess the topic", "विषय पहचानें"), text: pick("The map is coloured: what does it show?", "नक्शा रंगा हुआ है: यह क्या दिखाता है?"), badge: (r) => r.topic && `${pick("Best", "सर्वश्रेष्ठ")} ${r.topic}/${TOPIC_ROUNDS}`, mod: topic },
+    { id: "number", icon: "sliders", name: pick("Guess the number", "आंकड़ा पहचानें"), text: pick("Move a slider to the figure; the closer, the more points.", "स्लाइडर को आंकड़े तक ले जाएं; जितना पास, उतने ज़्यादा अंक।"), badge: (r) => r.number && `${pick("Best", "सर्वश्रेष्ठ")} ${r.number}/${NUMBER_ROUNDS * 100}`, mod: number },
+    { id: "trip", icon: "t-road", name: pick("Shortest round trip", "सबसे छोटा चक्कर"), text: pick("Eight cities and back to the start: in which order is the way shortest?", "आठ शहर और वापस शुरुआत पर: किस क्रम में रास्ता सबसे छोटा है?"),
       badge: (r) => r.tripPlayed && pick(`Found ${r.tripFound} of ${r.tripPlayed}`, `${r.tripPlayed} में ${r.tripFound} मिले`), mod: trip },
   ].map((g) => ({ ...g, play: g.mod.setup(app, ui) }));
   const game = () => GAMES.find((g) => g.id === current)?.play;
 
+  /** Everything playful on the site, in one place: the other parts of Explore open from here, too. */
   function menu() {
     const r = results();
-    ui.show(pick("Games", "खेल"), `<h2>${pick("Play with the map", "नक्शे से खेलें")}</h2>${GAMES.map((g) => `<button type="button" class="wl-step" data-game="${g.id}"><span><b>${g.name}</b><small>${g.text}</small></span>${
-      g.badge(r) ? `<span class="qz-best">${g.badge(r)}</span>` : ""}</button>`).join("")}
+    const tile = (attr, sign, name, badge = "", about = "") => `<button type="button" class="wl-step pl-tile" ${attr}${about ? ` title="${esc(about)}" aria-description="${esc(about)}"` : ""}><span class="wl-ic" aria-hidden="true">${sign}</span><span><b>${name}</b>${badge ? `<small>${badge}</small>` : ""}</span></button>`;
+    const pic = (id) => icon(id, "•", { size: 18 });
+    ui.show(pick("Play", "खेलें"), `<h2>${pick("What shall we play?", "क्या खेलें?")}</h2>
+      <h3>${pick("For children", "बच्चों के लिए")}</h3>
+      <div class="pl-grid">${tile('data-quiz="whoami"', pic("help"), pick("Which animal am I?", "मैं कौन-सा जानवर हूं?"))}${tile("data-animals", pic("paw"), pick("Find the animals", "जानवर खोजें"))}
+        ${tile('data-quiz="animals"', pic("l-forest"), pick("Where do they live?", "वे कहां रहते हैं?"))}${tile('data-quiz="rivers_easy"', pic("boat"), pick("The great rivers", "बड़ी नदियां"))}${tile('data-quiz="cities_easy"', pic("gate"), pick("The famous cities", "मशहूर शहर"))}</div>
+      <h3>${pick("New every day", "हर दिन नया")}</h3>
+      <div class="pl-grid">${tile('data-quiz="daily"', pic("check"), pick("Today's ten", "आज के दस सवाल"))}${tile("data-mystery", pic("search"), pick("Mystery district", "रहस्यमय ज़िला"), app.explore.mystery.today().text)}</div>
+      <h3>${pick("Quiz and games", "प्रश्नोत्तरी और खेल")}</h3>
+      <div class="pl-grid">${tile("data-quiz", pic("map"), pick("Find the place", "जगह खोजें"), "", pick("States, cities, rivers, peaks: ten questions a round.", "राज्य, शहर, नदियां, चोटियां: एक दौर में दस सवाल।"))}${
+        GAMES.map((g) => tile(`data-game="${g.id}"`, pic(g.icon), g.name, g.badge(r) || "", g.text)).join("")}</div>
       <p class="muted">${pick("The results are kept on this device only.", "परिणाम केवल इसी डिवाइस पर रहते हैं।")}</p>`);
     frameIndia(app, el);
   }
@@ -113,6 +124,9 @@ export function setup(app, { opened }) {
     if (!b) return;
     if ("close" in b.dataset) close();
     else if (b.dataset.game) play(b.dataset.game);
+    else if ("quiz" in b.dataset) app.explore.quiz.open(b.dataset.quiz || null);
+    else if ("mystery" in b.dataset) app.explore.mystery.open();
+    else if ("animals" in b.dataset) app.explore.animals.open();
     else game()?.press(b);
   });
   el.addEventListener("input", (e) => game()?.input?.(e.target));
@@ -192,7 +206,7 @@ export function setup(app, { opened }) {
     },
   });
   /** The row in the quiz's menu. */
-  const row = () => `<button type="button" class="wl-step" data-games><span><b>${pick("More games", "और खेल")}</b><small>${esc(GAMES.map((g) => g.name).join(" · "))}</small></span></button>`;
+  const row = () => `<button type="button" class="wl-step" data-games><span><b>${pick("All games", "सब खेल")}</b><small>${esc(GAMES.map((g) => g.name).join(" · "))}</small></span></button>`;
   return { open, close, row, get isOpen() { return isOpen; }, get inStory() { return isOpen; } };
 }
 

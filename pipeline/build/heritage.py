@@ -12,16 +12,20 @@ marked `whs` and is not a second wonder.
 
 from __future__ import annotations
 
+import csv
 import json
 import re
 from pathlib import Path
 
+from ..core.paths import ROOT
 from ..core.store import load_interim, write_web
+from .official_names import district_name
 from .sites import Sites, district_ok
 
 REQUIRES = ["_world", "india_boundaries", "wikidata_heritage"]
 PRODUCES = ["heritage.json"]
 
+DISTRICTS = ROOT / "data" / "manual" / "heritage" / "districts.csv"
 COLUMNS = ["id", "name", "kind", "sitelinks", "state", "x", "y", "asi", "whs", "circuits", "listed", "district", "note"]
 # kind → (label, group). Groups: the faith of a place of worship, or "heritage" for a fort, palace, tomb or monument.
 KINDS = {
@@ -29,13 +33,49 @@ KINDS = {
     "gurdwara": ("Gurdwara", "sikh"), "church": ("Church", "christian"), "buddhist": ("Buddhist site", "buddhist"),
     "ashram": ("Ashram", "hindu"), "jain": ("Jain site", "jain"), "synagogue": ("Synagogue", "jewish"), "fort": ("Fort", "heritage"),
     "place": ("Sacred place", "hindu"), "palace": ("Palace", "heritage"), "tomb": ("Tomb", "heritage"), "monument": ("Monument", "heritage"),
-    "shared": ("Site of several faiths", "heritage"),
+    "museum": ("Museum", "heritage"), "shared": ("Site of several faiths", "heritage"),
 }
+
+
+# A date or a style that cannot be: no mosque or dargah standing in the north of India is older than 1190 (the first of Delhi was begun in
+# 1192: https://en.wikipedia.org/wiki/Quwwat-ul-Islam_Mosque), the first Sikh Guru was born in 1469, the Portuguese came in 1498, and the first
+# Mughal emperor in 1526. A round hundred before 700 is a guess ("300" for Tirumala). Older traditions are told in words, never as a year.
+EARLIEST = {"mosque": 1190, "dargah": 1190, "gurdwara": 1469, "church": 1498}
+
+
+def doubtful(kind: str, built: list) -> str | None:
+    """What is wrong with a site's [when, styles, founders], or None."""
+    when, styles, _ = built
+    if not when:
+        return None
+    c = re.fullmatch(r"c(\d+)", when)
+    year = int(c[1]) * 100 if c else int(when.rstrip("s"))  # of a century its last year
+    if year < EARLIEST.get(kind, 0):
+        return f"a {kind} of {when}"
+    if "Mughal architecture" in styles and year < 1526:
+        return f"Mughal architecture in {when}"
+    if not c and year < 700 and year % 100 == 0:
+        return f"a round year, {when}"
+    return None
+
+
+def read_districts(sites: Sites) -> dict[str, dict]:
+    """districts.csv: {site: {state: district index}}. The district outlines (geoBoundaries) are a kilometre or two off in places, so a site
+    by a border can fall on its wrong side (Old Fort in Narmadapuram, across the river from Sehore); there Wikidata's own district counts."""
+    index, at = {c: k for k, c in enumerate(sites.codes)}, {}
+    for d in load_interim("india_boundaries")["districts"]:
+        at.setdefault(district_name(d["state_code"], d["name"]), {})[sites.abbrs[sites.state_codes.index(d["state_code"])]] = index[d["code"]]
+    with open(DISTRICTS, encoding="utf-8", newline="") as f:
+        rows = list(csv.DictReader(f))
+    return {r["id"]: at.get(r["district"]) for r in rows}  # None: no such district, which stops the build when the site is on the map
 
 
 def build() -> None:
     sites = Sites(load_interim("_world"), cities=[])
+    by_hand = read_districts(sites)
     src = load_interim("wikidata_heritage")
+    if wrong := [s["name"] for s in src["sites"] if s["id"] in by_hand and not by_hand[s["id"]]]:
+        raise ValueError(f"districts.csv: no such district for: {wrong}")
     rows, off = [], []
     for s in src["sites"]:
         x, y = sites.proj(s["lon"], s["lat"])
@@ -47,7 +87,7 @@ def build() -> None:
                 continue
             k = sites.owner[cell]
         rows.append([s["id"], s["name"], s["kind"], s["sitelinks"], sites.abbrs[k], round(x, 2), round(y, 2), s["asi"],
-                     s["whs"], s["circuits"], s["listed"], sites.district_of(x, y, sites.abbrs[k]), s.get("note")])
+                     s["whs"], s["circuits"], s["listed"], by_hand[s["id"]][sites.abbrs[k]] if s["id"] in by_hand else sites.district_of(x, y, sites.abbrs[k]), s.get("note")])
     built = {s["id"]: s["built"] for s in src["sites"] if s.get("built")}
     rows.sort(key=lambda r: (-r[3], r[1], r[0]))
     count = {k: sum(1 for r in rows if r[2] == k) for k in KINDS}
@@ -98,6 +138,10 @@ def check(web_dir: Path) -> list[tuple[str, str]]:
            if q not in ids or len(v) != 3 or not any(v) or (v[0] is not None and not re.fullmatch(r"\d{3,4}s?|c\d{1,2}", v[0]))]
     if odd:
         return [("FAIL", f"heritage.json: malformed or unknown `built` entries {odd[:5]}")]
+    kind = {r[0]: r[2] for r in rows}
+    odd = [f"{q}: {why}" for q, v in (d.get("built") or {}).items() if (why := doubtful(kind[q], v))]
+    if odd:
+        return [("FAIL", f"heritage.json: {len(odd)} dates that cannot be right ({odd[:5]}); correct them in data/manual/heritage/dates.csv")]
     links = [r[3] for r in rows if len(r) > 3]
     if links != sorted(links, reverse=True):  # the front end draws the first ones first
         bad.append("(not most Wikipedias first)")

@@ -14,6 +14,7 @@ import { esc } from "../format.js";
 import { placeFacts } from "../app/placeFacts.js";
 import { factContext } from "../app/didYouKnow.js";
 import { icon } from "./icon.js";
+import { SITE_FACTS } from "../ext/heritage/siteFacts.js";
 import { refocus } from "./infoPanel.js";
 import { drawn, pick, placeName } from "../i18n/index.js";
 import { pickPlace } from "../app/searchIndex.js";
@@ -30,7 +31,7 @@ let ruler = null;
 const nameWidth = (name) => { ruler ??= document.createElement("canvas").getContext("2d"); ruler.font = `600 15px ${LABEL_FONT}`; return ruler.measureText(name).width; };
 const isQ = (q) => /^Q\d+$/.test(q || "");
 
-export function initSiteCard(app, { visibleArea, flyTo, openDistrict, near, mapsUrl, cite }) {
+export function initSiteCard(app, { visibleArea, flyTo, openDistrict, near, mapsUrl, cite, panelName }) {
   const el = document.createElement("section");
   el.id = "site-card";
   el.className = "panel site-card";
@@ -39,6 +40,9 @@ export function initSiteCard(app, { visibleArea, flyTo, openDistrict, near, maps
   document.body.appendChild(el);
   el.addEventListener("scroll", () => el.classList.toggle("scrolled", el.scrollTop > 24), { passive: true });
   let open = null; // {layer, item, info, name, src: the layer itself}
+  let moved = false; // did the visitor scroll this card? Text that comes later leaves it where it is then
+  for (const type of ["wheel", "touchmove", "keydown"]) el.addEventListener(type, () => (moved = true), { passive: true });
+  const top = () => { moved = false; el.scrollTo({ top: 0, behavior: "instant" }); };
   const regions = installRegions(app);
   let restore = null;
 
@@ -85,6 +89,16 @@ export function initSiteCard(app, { visibleArea, flyTo, openDistrict, near, maps
   const inEnglish = (l) => /^https:\/\/en\.wikipedia\.org/.test(l.url) && pick("", " (अंग्रेज़ी)");
   const link = (l) => `<a class="btn sc-btn" href="${esc(l.url)}"${l.title ? ` title="${esc(l.title)}"` : ""} target="_blank" rel="noopener">${esc(inEnglish(l) ? `विकिपीडिया${inEnglish(l)}` : l.label)} <span aria-hidden="true">↗</span></a>`;
 
+  /** Said where the pin and the land of the map do not meet: the map is made of hexes some 30 km wide. */
+  function offMap(info) {
+    if (info.list || info.ring) return "";
+    const k = app.w.grid.cellAt(info.x, info.y);
+    if (k >= 0 && app.w.raw.owner[k] >= 0) return "";
+    if (info.district == null || info.district < 0) return "";
+    return pick("The map is drawn in hexes about 30 km wide, too coarse for this island or coast. The pin stands at the true place, so it looks as if it were outside the land.",
+      "नक़्शा लगभग 30 किमी चौड़े षट्भुजों से बना है, जो इस द्वीप या तट के लिए बहुत मोटे हैं। पिन असली जगह पर है, इसलिए वह ज़मीन से बाहर दिखता है।");
+  }
+
   function show(layer, item, { focus = false } = {}) {
     let info = null, html = null;
     try {
@@ -110,11 +124,12 @@ export function initSiteCard(app, { visibleArea, flyTo, openDistrict, near, maps
       const groups = await near(info.x, info.y, info.id);
       if (open !== was) return;
       fillNear(box, groups, (e) => { close(); pickPlace(app, e); });
+      moved = true;
       // On a phone the list opens below the edge of the card, where nobody would see it.
       el.scrollTo({ top: el.scrollTop + box.getBoundingClientRect().top - el.getBoundingClientRect().top - 44, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     } });
-    if (!info.list && app.explore?.rain) actions.push({ label: pick("Drop rain here", "यहां बारिश गिराएं"), icon: "l-rain", run: () => app.explore.rain.open([info.x, info.y]) });
-    if (cite) actions.push({ label: "Cite this", icon: "pedia", run: () => cite() });
+    if (!info.list && app.explore?.rain) actions.push({ label: pick("Drop rain here", "यहां बारिश गिराएं"), icon: "l-rain", minor: true, run: () => app.explore.rain.open([info.x, info.y]) });
+    if (cite) actions.push({ label: "Cite this", icon: "pedia", minor: true, run: () => cite() });
     const place = !info.list && openDistrict.at(info.x, info.y, info.district);
     if (place) actions.push({ label: place.label.replace(/ District district$/, " District"), icon: "hills", run: place.open });
     // The tooltip's hint to click says nothing once the card is open.
@@ -123,23 +138,29 @@ export function initSiteCard(app, { visibleArea, flyTo, openDistrict, near, maps
     const act = (a) => `<button type="button" class="btn sc-btn${a.main ? " st-main" : ""}" data-a="${actions.indexOf(a)}">${icon(a.icon, "•", { size: 14 })}${esc(a.label)}</button>`;
     const main = actions.filter((a) => a.main).map(act).join("");
     if (!open) restore = document.activeElement;
+    const behind = panelName?.(); // on a phone this card stands in front of the city's or the state's, which comes back after it (style.css)
     open = { layer: layer.id, item, info, name: "", labelW: 0, src: layer };
     el.innerHTML = `<div class="cp-bar"><span class="cp-bar-name" aria-hidden="true"></span><button type="button" class="icon-btn sc-close" aria-label="${matchMedia("(pointer: coarse)").matches ? "Close the card" : "Close the card (Esc)"}">${icon("close", "✕", { size: 12 })}</button></div>
+      ${behind ? `<button type="button" class="btn sc-back" data-en><span aria-hidden="true">‹</span> ${esc(pick(`Back to ${placeName(behind)}`, `${placeName(behind)} पर लौटें`))}</button>` : ""}
       <div class="sc-text">${main ? text.replace("<br>", () => `<div class="sc-row sc-main">${main}</div>`) : text}</div>${info.list?.length ? `<div class="here sc-list">${info.list.map((m, k) => `<button type="button" class="chip" data-m="${k}">${esc(m.label)}</button>`).join("")}${info.more ? ` <span class="muted">${pick(`and ${info.more} more on the map`, `और ${info.more} नक्शे पर`)}</span>` : ""}</div>` : ""}
-      <div class="sc-row">${actions.filter((a) => !a.main).map(act).join("")}
-        ${links.map(link).join("")}</div><div class="sc-near" hidden></div><div class="sc-facts" hidden></div>`;
+      ${offMap(info) ? `<p class="muted sc-off">${esc(offMap(info))}</p>` : ""}<p class="sc-lead" hidden></p><div class="sc-row">${actions.filter((a) => !a.main && !a.minor).map(act).join("")}
+        ${links.slice(0, 1).map(link).join("")}</div><details class="sc-more"><summary>${pick("More", "और")}</summary><div class="sc-row">${actions.filter((a) => a.minor).map(act).join("")}${links.slice(1).map(link).join("")}</div></details><div class="sc-near" hidden></div><div class="sc-facts" hidden></div>`;
     el.querySelectorAll("[data-a]").forEach((b) => (b.onclick = () => actions[+b.dataset.a].run(b)));
     el.querySelectorAll("[data-m]").forEach((b) => (b.onclick = () => info.list[+b.dataset.m].run()));
     el.querySelector(".sc-close").onclick = () => close();
+    const back = el.querySelector(".sc-back");
+    if (back) back.onclick = () => close();
     showFacts();
     const said = el.querySelector(".sc-text b")?.textContent || "Place", name = drawn(placeName(said)); // the pin's name is painted, where i18n cannot reach it
     open.name = name;
     open.labelW = nameWidth(name);
     el.querySelector(".cp-bar-name").textContent = name;
-    el.scrollTop = 0;
     el.classList.remove("scrolled");
     el.setAttribute("aria-label", name);
     el.hidden = false;
+    // Only now: a hidden box cannot be scrolled, and the browser gives it its old place back (also in the middle of a smooth scroll).
+    top();
+    requestAnimationFrame(() => { if (open?.item === item) top(); });
     document.body.classList.add("site-open");
     if (focus) { // the name, so that a screen reader says what opened, not "Close"
       const head = el.querySelector(".sc-text b") || el.querySelector(".sc-text");
@@ -168,14 +189,18 @@ export function initSiteCard(app, { visibleArea, flyTo, openDistrict, near, maps
     const box = el.querySelector(".sc-facts"), { layer, item, info } = open;
     if (!asked) {
       asked = true;
-      app.loadData("place_facts").then((d) => { written = d?.facts || {}; if (open) showFacts(); }, () => { asked = false; });
+      app.loadData("place_facts").then((d) => { written = d?.facts || {}; if (open) { showFacts(); if (!moved) top(); } }, () => { asked = false; });
     }
     // A river known to be one is drawn in pieces ("river:Indus:4"); its written facts are under the first ("river:Indus").
     const id = item.kind === "river" && item.data.full ? String(info.id).replace(/:\d+$/, "") : info.id, w = written?.[`${layer}:${id}`];
     const worked = placeFacts(layer, item, factContext(app));
+    // The first written fact stands before the buttons: why the place is worth a look. A site with a sentence of its own has that there already.
+    const lead = el.querySelector(".sc-lead"), first = w && !(layer === "heritage" && SITE_FACTS[item.data?.id ?? item.id]);
+    lead.hidden = !first;
+    lead.textContent = first ? pick(w.en, w.hi)[0] : "";
     const list = (l) => `<ul>${l.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>`;
     box.hidden = !w && !worked.length;
-    box.innerHTML = `${w ? `<h3>${pick("Did you know?", "क्या आप जानते हैं?")}</h3>${list(pick(w.en, w.hi))}<a class="sc-src" href="${esc(w.url)}" target="_blank" rel="noopener">${pick("Source", "स्रोत")}: ${esc(/wikipedia\.org/.test(w.url) ? pick("Wikipedia", "विकिपीडिया") : new URL(w.url).hostname.replace(/^www\./, ""))} <span aria-hidden="true">↗</span></a>` : ""}${
+    box.innerHTML = `${w ? `<h3>${pick("Did you know?", "क्या आप जानते हैं?")}</h3>${list(pick(w.en, w.hi).slice(first ? 1 : 0))}<a class="sc-src" href="${esc(w.url)}" target="_blank" rel="noopener">${pick("Source", "स्रोत")}: ${esc(/wikipedia\.org/.test(w.url) ? pick("Wikipedia", "विकिपीडिया") : new URL(w.url).hostname.replace(/^www\./, ""))} <span aria-hidden="true">↗</span></a>` : ""}${
       worked.length ? `<h3>${pick("Facts", "तथ्य")}</h3>${list(worked)}` : ""}`;
   }
 
@@ -205,7 +230,7 @@ export function initSiteCard(app, { visibleArea, flyTo, openDistrict, near, maps
   const resourceLayer = {
     id: "resources",
     find: (id) => items[+id] || null,
-    card: (it) => ({ id: items.indexOf(it), x: it.x, y: it.y, district: it.district }),
+    card: (it) => ({ id: items.indexOf(it), x: it.at?.[0] ?? it.x, y: it.at?.[1] ?? it.y, district: it.district }),
     tooltip(it) {
       const t = types.get(it.type) || {}, state = app.w.raw.states.find((s) => s.abbr === it.state)?.name;
       return [`<b>${esc(it.name || t.name)}</b>`, `<span class="muted">${esc(t.name || "")}</span>`,

@@ -198,5 +198,6 @@ export function install(app) {
   document.addEventListener("pointerdown", (e) => {
     if (!pop.hidden && !pop.contains(e.target) && !btn?.contains(e.target)) close();
   });
+  app.on("startagain", close); // the star in the top bar
   addEventListener("resize", () => { if (!pop.hidden) place(); });
 }

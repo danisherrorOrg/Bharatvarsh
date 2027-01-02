@@ -16,15 +16,15 @@ const CATEGORY = { energy: "Energy", mineral: "Minerals", agri: "Agriculture", i
 
 // The Almanac's list of water bodies, from waters.json (ext/waters model).
 function watersPage(m) {
-  const big = m.lakes.filter((l) => l.name).slice(0, 12), long = m.rivers.filter((r) => r.name && r.length).slice(0, 12);
+  const big = m.lakes.filter((l) => l.name).slice(0, 12), long = [...new Map(m.rivers.filter((r) => r.full).map((r) => [r.name, r])).values()].sort((a, b) => b.full - a.full).slice(0, 12);
   const tall = m.dams.filter((d) => d.name && d.height_m).sort((a, b) => b.height_m - a.height_m).slice(0, 12);
   const area = m.lakes.reduce((a, l) => a + l.area, 0);
   const list = (title, rows) => `<table><tr><th colspan="2">${title}</th></tr>${rows.map(([a, b]) => `<tr><td><b>${esc(a)}</b></td><td>${esc(b)}</td></tr>`).join("")}</table>`;
   return `<p>Over the hexes the map draws ${int(m.lakes.length)} lakes, tanks and reservoirs of 10 hectares or more in their real outlines
       (${int(area)} km² together), and ${int(m.rivers.filter((r) => r.name).length)} named rivers. Smaller ones appear as you zoom in. They change no
-      hex. Most lake outlines date from about 2000, and river lengths are those mapped by OpenStreetMap's volunteers.</p>
+      hex. Most lake outlines date from about 2000, and the lengths below are the published ones of the whole river, also where it runs outside India.</p>
       ${list("Largest named lakes and reservoirs", big.map((l) => [l.name, `${int(l.area)} km²`]))}
-      ${list("Longest rivers, as mapped in India", long.map((r) => [r.name, `about ${int(r.length)} km`]))}
+      ${list("Longest rivers, source to mouth", long.map((r) => [r.name, `${int(r.full)} km`]))}
       <p>${int(m.dams.length)} dams and barrages are marked, the most prominent first. This is what volunteers have recorded in Wikidata and
       OpenStreetMap, not a full register: India has several thousand large dams.</p>
       ${list("Tallest dams, of those with a known height", tall.map((d) => [d.name, `${int(d.height_m)} m${d.building ? " (under construction)" : ""}`]))}`;
@@ -119,7 +119,7 @@ export function initPedia(data) {
   const pages = {
     "About this map": () => `
       ${h2("pedia", "📖", "About this map")}
-      <p>This is the real India, drawn like a strategy game. Nothing is invented: every tile, city and
+      <p>This is the real India, drawn like a game map. Nothing is invented: every tile, city and
       number comes from public data, listed under <i>Sources</i>.</p>
       <h4>How it's built</h4>
       <p>India, within its official boundary, is projected (Albers equal-area) and cut into ${data.world.grid.cols}×${data.world.grid.rows}
@@ -286,6 +286,7 @@ export function initPedia(data) {
   const show = (name) => {
     if (!pages[name]) name = "About this map";
     page = name;
+    data.onPage?.();
     body.innerHTML = pages[name]();
     body.scrollTop = 0;
     const missing = (NEEDS[name] || []).filter((n) => !data[n]?.());
@@ -312,6 +313,7 @@ export function initPedia(data) {
   const close = () => {
     if (modal.hidden) return;
     modal.hidden = true;
+    data.onPage?.();
     if (restoreFocus && document.contains(restoreFocus)) restoreFocus.focus();
     restoreFocus = null;
   };
@@ -330,11 +332,15 @@ export function initPedia(data) {
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   });
 
+  // A page's name in a link: #pedia=sources, #pedia=hard-words.
+  const slug = (name) => name.toLowerCase().replace(/[^a-z]+/g, "-");
   return {
+    get address() { return modal.hidden ? null : slug(page); },
+    openAt(text) { this.open(Object.keys(pages).find((p) => slug(p).startsWith(slug(String(text))))); },
     open(page = "About this map") {
       if (modal.hidden) restoreFocus = document.activeElement;
-      show(page);
       modal.hidden = false;
+      show(page);
       (nav.querySelector("button.active") || card.querySelector("[data-close]"))?.focus();
     },
     close,

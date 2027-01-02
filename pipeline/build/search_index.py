@@ -151,7 +151,8 @@ def rows_of(files: dict) -> list[list]:
 
     u = nature["unit"]
     for a in table(nature["areas"], nature["area_columns"]):
-        out.append(row(a["kind"], a["id"], a["name"], a["state"], a["area_km2"], 0, 0, boxes(a["rings"], u), district=a["district"]))
+        out.append(row(a["kind"], a["id"], a["name"], a["state"], a["area_km2"], 0, 0, boxes(a["rings"], u),
+                       " ".join((nature.get("area_states") or {}).get(a["id"], ())) or None, district=a["district"]))
     for f in table(nature["forests"], nature["forest_columns"]):
         out.append(row("reserved_forest" if f["reserved"] else "forest", f["id"], f["name"], f["state"], f["area_km2"], 0, 0, boxes(f["rings"], u), district=f["district"]))
     for z in nature["zoos"]:

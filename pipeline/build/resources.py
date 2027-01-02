@@ -404,7 +404,11 @@ def build() -> None:
         it["state"] = filed if filed in sites.abbrs else where["state"]
         it["county"], it["cbsa"] = where["county"], where["cbsa"]
         it["district"] = sites.district_of(it["x"], it["y"], it["state"])  # the place's own; `county` is its hex's
+    true = [[round(it["x"], 1), round(it["y"], 1)] for it in items]
     moved = sites.settle(items)
+    for it, at in zip(items, true, strict=True):
+        if [it["x"], it["y"]] != at:  # drawn on the nearest hex of land: its card and its pin keep the true position
+            it["at"] = at
     present = {it["type"] for it in items}
     types = [dict(t) for t in TYPES if t["id"] in present]
     for t in types:

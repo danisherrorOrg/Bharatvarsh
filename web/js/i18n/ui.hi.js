@@ -1,14 +1,39 @@
 // Hindi for the interface, keyed by the English text exactly as the page shows it (i18n/index.js). Written by hand. The longer
 // texts and names are in lenses.hi.js, notes.hi.js, pedia.hi.js and places.hi.js. What is in none of them stays English.
 import { MORE_NAMES_HI } from "./moreNames.hi.js";
+import { FIGURES_HI, FIGURES_PATTERNS_HI } from "./figures.hi.js";
 import { NEWER_NAMES_HI } from "./newerNames.hi.js";
 
 export const UI_HI = {
-  ...MORE_NAMES_HI, ...NEWER_NAMES_HI,
+  // the climate columns, the toilets and the rows of Compare
+  "Rain in a year, 1961–90 (mm)": "साल की बारिश, 1961–90 (मिमी)",
+  "1961–90 to 1991–2020": "1961–90 से 1991–2020",
+  "Rain in a year, 1991–2020 (mm)": "साल की बारिश, 1991–2020 (मिमी)",
+  "Rain in a year (mm)": "साल की बारिश (मिमी)",
+  "Monsoon share of the rain": "बारिश में मानसून का हिस्सा",
+  "Mean temperature, 1961–90 (°C)": "औसत तापमान, 1961–90 (°से)",
+  "Mean temperature, 1991–2020 (°C)": "औसत तापमान, 1991–2020 (°से)",
+  "Mean temperature (°C)": "औसत तापमान (°से)",
+  "Warming (°C)": "तापमान में बढ़त (°से)",
+  "Hottest month, by day (°C)": "सबसे गर्म महीना, दिन में (°से)",
+  "Coldest month, by night (°C)": "सबसे ठंडा महीना, रात में (°से)",
+  "The mean of the district's hexes, from a coarse grid between weather stations.": "ज़िले के षट्भुजों का औसत, मौसम केंद्रों के बीच के मोटे ग्रिड से।",
+  "Improved toilet, not shared": "बेहतर शौचालय, साझा नहीं",
+  "Babies who die in their first year, of 1,000": "पहले साल में मरने वाले शिशु, 1,000 में से",
+  "Life expectancy": "औसत आयु",
+  "Women with anaemia": "ख़ून की कमी वाली महिलाएं",
+  "Ground under buildings": "इमारतों से ढकी ज़मीन",
+  "Growth of the built-up ground": "इमारतों वाली ज़मीन की बढ़त",
+  "Seen by satellite around the city's middle (Cities growing since 1975). It is the ground that buildings stand on, not the whole of the town": "सैटेलाइट से, शहर के केंद्र के आसपास (1975 से बढ़ते शहर)। यह वह ज़मीन है जिस पर इमारतें खड़ी हैं, पूरा शहर नहीं",
+  "The same area, 45 years later": "वही इलाक़ा, 45 साल बाद",
+  "How much more ground is under buildings than in 1975": "1975 से कितनी ज़्यादा ज़मीन पर इमारतें हैं",
+  "Side by side, every figure": "साथ-साथ, हर आंकड़ा",
+  "The ground under buildings, year by year": "इमारतों से ढकी ज़मीन, साल दर साल",
+  ...MORE_NAMES_HI, ...NEWER_NAMES_HI, ...FIGURES_HI,
   // top bar
   "farm workers": "खेती में कामगार", "industry workers": "उद्योग में कामगार", "GDP of the states": "राज्यों की GDP",
   "IT & finance workers": "IT और वित्त में कामगार", "arts & service workers": "कला और सेवा में कामगार", "literate, age 7+": "साक्षर, आयु 7+", "yearly output": "सालाना उत्पादन",
-  Search: "खोजें", "Search places": "जगहें खोजें", "Search cities, districts, rivers": "शहर, ज़िले, नदियां खोजें",
+  Search: "खोजें", "Search places": "जगहें खोजें", "Search a place or a topic": "जगह या विषय खोजें", "Whole map, start again": "पूरा नक्शा, फिर से शुरू",
   Advisors: "सलाहकार", "States & UTs": "राज्य और UT", Explore: "खोजबीन", Share: "साझा करें", Almanac: "ज्ञानकोश",
   "Stories, a quiz, and ways to compare": "कहानियां, प्रश्नोत्तरी और तुलना", "Share: copy a link or download an image": "साझा करें: लिंक कॉपी करें या चित्र डाउनलोड करें",
   "What every number means and where it comes from": "हर संख्या का अर्थ और स्रोत", "Share this view": "यह दृश्य साझा करें", "Copy link": "लिंक कॉपी करें", "Download image": "चित्र डाउनलोड करें",
@@ -52,7 +77,7 @@ export const UI_HI = {
   "Loading the figures…": "आंकड़े आ रहे हैं…",
 
   // dock, legend, layers
-  Resources: "संसाधन", Map: "परतें", "Clean map": "साफ़ नक्शा", Terrain: "भूभाग", Lenses: "लेंस", "Choose a lens": "लेंस चुनें", "Base map": "मूल नक्शा",
+  Resources: "संसाधन", Layers: "परतें", "Hide labels": "नाम छिपाएं", Terrain: "भूभाग", Lenses: "लेंस", "Choose a lens": "लेंस चुनें", "Base map": "मूल नक्शा",
   "Map layers": "नक्शे की परतें", "Turn all off": "सब बंद करें", Pilgrimage: "तीर्थयात्रा", Travel: "यात्रा", "Mountains and rivers": "पहाड़ और नदियां",
   Places: "जगहें", Transport: "परिवहन", Water: "जल", Nature: "प्रकृति", Energy: "ऊर्जा", Other: "अन्य",
   Capitals: "राजधानियां", Towns: "कस्बे", Heritage: "धरोहर", Wonders: "अजूबे", Roads: "सड़कें", Railways: "रेलमार्ग", Stations: "स्टेशन", Metro: "मेट्रो", Airports: "हवाई अड्डे",
@@ -84,7 +109,7 @@ export const UI_HI = {
 
   // panels
   State: "राज्य", "Union territory": "केंद्र शासित प्रदेश", City: "शहर", District: "ज़िला", Capital: "राजधानी", "Summer capital": "ग्रीष्मकालीन राजधानी", "Winter capital": "शीतकालीन राजधानी",
-  "Joint capital": "संयुक्त राजधानी", Legislature: "विधानमंडल", "Small districts": "छोटे ज़िले", "Biggest cities": "सबसे बड़े शहर", "Member towns": "सदस्य कस्बे",
+  "Joint capital": "संयुक्त राजधानी", Legislature: "विधानमंडल", "Small districts": "छोटे ज़िले", "Biggest cities": "सबसे बड़े शहर", "Capital and biggest cities": "राजधानी और सबसे बड़े शहर", "Member towns": "सदस्य कस्बे",
   "People & income": "लोग और आय", Yields: "उपज", "Yields · rank among 36 states & UTs": "उपज · 36 राज्यों और UT में स्थान", "Top industries · main workers, 2011": "प्रमुख उद्योग · मुख्य कामगार, 2011",
   Food: "खाद्य", Production: "उत्पादन", Gold: "स्वर्ण", Science: "विज्ञान", Culture: "संस्कृति",
   "People (2011)": "लोग (2011)", "People 2026 ≈ (projected)": "लोग 2026 ≈ (अनुमानित)", "Population 2026 ≈ (projected)": "जनसंख्या 2026 ≈ (अनुमानित)", "People per km²": "प्रति वर्ग किमी लोग",
@@ -109,7 +134,7 @@ export const UI_HI = {
   "Lens: colours the map": "लेंस: नक्शे को रंगता है", "Looking through the places on the map…": "नक्शे की जगहें देखी जा रही हैं…",
 
   // welcome and help
-  "India, as a strategy game": "भारत, एक रणनीति खेल की तरह", "This is a map to explore, not a game to win. Every number on it is real and comes from public data.": "यह घूमने का नक्शा है, जीतने का खेल नहीं। इसकी हर संख्या असली है और सार्वजनिक आंकड़ों से आती है।",
+  "The real India, drawn like a game map": "असली भारत, खेल के नक्शे जैसा", "This is a map to explore, not a game to win. Every number on it is real and comes from public data.": "यह घूमने का नक्शा है, जीतने का खेल नहीं। इसकी हर संख्या असली है और सार्वजनिक आंकड़ों से आती है।",
   "Start here": "यहां से शुरू करें", "Open a city": "एक शहर खोलें", "See Mumbai's people, work and industries. Or click any city or place.": "मुंबई के लोग, काम और उद्योग देखें। या किसी भी शहर या जगह पर क्लिक करें।",
   "Colour the map": "नक्शे को रंगें", "Show literacy by district. More maps are under Lenses.": "ज़िलों की साक्षरता देखें। और नक्शे लेंस में हैं।", "Follow a story": "एक कहानी देखें",
   "Travel down the Ganga, step by step. More under Explore.": "कदम-कदम गंगा के साथ चलें। और कहानियां खोजबीन में।",
@@ -118,7 +143,7 @@ export const UI_HI = {
   "Languages (census groups)": "भाषाएं (जनगणना के समूह)", "Biggest single mother tongue": "सबसे बड़ी एक मातृभाषा",
   "1 lakh = 1,00,000 and 1 crore (cr) = 1,00,00,000. People and workers are from the 2011 census, the newest. ≈ marks an estimate.": "लोगों और कामगारों के आंकड़े 2011 की जनगणना के हैं, जो सबसे नई है। ≈ अनुमान का चिह्न है।",
   Controls: "नियंत्रण", Move: "चलें", Panels: "पैनल", "Pan the map": "नक्शा खिसकाएं", "Zoom in and out": "पास और दूर", "Zoom in on a spot": "एक जगह को पास से देखें", "Show the welcome card": "स्वागत कार्ड दिखाएं",
-  Compass: "कंपास", "Stories, a quiz, two places or two lenses side by side": "कहानियां, प्रश्नोत्तरी, दो जगहें या दो लेंस साथ-साथ",
+  Compass: "कंपास", "The star at the top: close everything and start again": "ऊपर का तारा: सब बंद करके फिर से शुरू करें", "Stories, games, two places or two lenses side by side": "कहानियां, खेल, दो जगहें या दो लेंस साथ-साथ",
   "The interface in Hindi, and back (on a phone: in the compass menu)": "इंटरफ़ेस हिन्दी में, और वापस (फ़ोन पर: कंपास के मेनू में)",
   "Click city": "शहर पर क्लिक", "Click land": "ज़मीन पर क्लिक", "Click a site": "स्थल पर क्लिक", "Open the city screen": "शहर का पृष्ठ खोलें", "Open that district and its state": "वह ज़िला और उसका राज्य खोलें",
   "Open its card, with links to read more": "उसका कार्ड खोलें, और पढ़ने के लिंक के साथ", "Next / previous lens": "अगला / पिछला लेंस", "Show or hide resources": "संसाधन दिखाएं या छिपाएं", "This help": "यह सहायता",
@@ -330,6 +355,7 @@ export const UI_HI = {
   "Beach town": "समुद्र तट का कस्बा", "Tourist town": "पर्यटन नगर", "Village on the backwaters": "बैकवाटर का गांव", "Mountain town": "पहाड़ी कस्बा", "Hill town": "पहाड़ी कस्बा", "Border town": "सीमा का कस्बा",
   "Volcano and island": "ज्वालामुखी और द्वीप", "Diamond mine": "हीरे की खान", Rivers: "नदियां", "Cities and towns": "शहर और कस्बे",
   "Pass and town": "दर्रा और कस्बा", "A people": "एक जनजाति", "A group of peoples": "जनजातियों का समूह", "Northern plains and the river deltas of the east coast": "उत्तरी मैदान और पूर्वी तट के डेल्टा",
+  "Lists to remember": "याद रखने की सूचियां", "An era of history": "इतिहास का एक युग", "A life, from place to place": "एक जीवन, जगह-जगह", "Spaceport": "अंतरिक्ष बंदरगाह", "Spaceport under construction": "बन रहा अंतरिक्ष बंदरगाह", "Rocket station": "रॉकेट केंद्र", "Space centre": "अंतरिक्ष केंद्र", "Space agency": "अंतरिक्ष एजेंसी", "Cattle fair": "पशु मेला", "Camel fair": "ऊंट मेला", "Festival": "त्योहार",
   "East and south of the Deccan": "दक्कन का पूर्व और दक्षिण", "Beach": "समुद्र तट", "Railway line": "रेल लाइन", "Mountain railway": "पर्वतीय रेल", "Seen here:": "यहां देखे गए:", "Guided story": "कहानी", "10 million+ passengers a year": "साल में 1 करोड़ से ज़्यादा यात्री", "1–10 million passengers a year": "साल में 10 लाख से 1 करोड़ यात्री", "100,000–1 million passengers a year": "साल में 1 से 10 लाख यात्री",
   "Airports Authority of India traffic: domestic + international, arriving and departing.": "भारतीय विमानपत्तन प्राधिकरण के आंकड़े: घरेलू + अंतरराष्ट्रीय, आने और जाने वाले।", "Road tunnel": "सड़क सुरंग", "Ghat on the Ganga": "गंगा का घाट", "Line at 23.4° N": "23.4° उत्तर की रेखा", "A chapter of Study": "पढ़ाई का एक अध्याय", "Line at 82.5° E": "82.5° पूर्व की रेखा",
   "Biosphere reserve": "जैवमंडल आरक्षित क्षेत्र", "Conservation reserve": "संरक्षण आरक्षित क्षेत्र", "Community reserve": "सामुदायिक आरक्षित क्षेत्र", "Forest": "वन",
@@ -418,6 +444,7 @@ Object.assign(UI_HI, {
 });
 
 export const PATTERNS_HI = [
+  ...FIGURES_PATTERNS_HI,
   // the top bar and its reports
   [/^(.+): (.+)\. Open the report$/, (m, name, hi) => hi(m[1]) && `${hi(m[1])}: ${m[2]}। रिपोर्ट खोलें`],
   [/^([^:]+): (.+) Click for the report\.$/, (m, name, hi) => hi(m[1]) && hi(m[2]) && `${hi(m[1])}: ${hi(m[2])} रिपोर्ट के लिए क्लिक करें।`],

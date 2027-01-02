@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Bharatvarsh — India as a strategy game</title>
-  <meta name="description" content="Real India drawn like a 4X strategy map: hex terrain, states and districts, cities with yields, lenses and resources, all from public data.">
+  <title>Bharatvarsh: The real India, drawn like a game map</title>
+  <meta name="description" content="The real India, drawn like a game map: hex terrain, states and districts, cities with yields, lenses and resources, all from public data.">
   <meta name="theme-color" content="#131e2a">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='31' fill='%23120d06'/%3E%3Ccircle cx='32' cy='32' r='29' fill='%23c9a45c'/%3E%3Ccircle cx='32' cy='32' r='24' fill='%232a4d8f'/%3E%3Cpath fill='%23f8f0d8' d='M32 14l4.9 11.3 12.2 1.1-9.3 8.1 2.8 12-10.6-6.4-10.6 6.4 2.8-12-9.3-8.1 12.2-1.1z'/%3E%3C/svg%3E">
   <link rel="manifest" href="manifest.webmanifest">
@@ -16,31 +16,32 @@
   <meta property="og:url" content="https://bharatvarsh-seven.vercel.app/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Bharatvarsh">
-  <meta property="og:title" content="Bharatvarsh: India as a strategy-game map">
-  <meta property="og:description" content="Real India drawn like a 4X strategy map: hex terrain, states and districts, cities with yields, lenses and resources, all from public data.">
+  <meta property="og:title" content="Bharatvarsh: The real India, drawn like a game map">
+  <meta property="og:description" content="The real India, drawn like a game map: hex terrain, states and districts, cities with yields, lenses and resources, all from public data.">
   <meta property="og:image" content="https://bharatvarsh-seven.vercel.app/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Hex map of India with city banners, in the style of a strategy game">
+  <meta property="og:image:alt" content="Hex map of India with city banners, drawn like a game map">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Bharatvarsh: India as a strategy-game map">
-  <meta name="twitter:description" content="Real India drawn like a 4X strategy map, from public data.">
+  <meta name="twitter:title" content="Bharatvarsh: The real India, drawn like a game map">
+  <meta name="twitter:description" content="The real India, drawn like a game map, from public data.">
   <meta name="twitter:image" content="https://bharatvarsh-seven.vercel.app/og-image.png">
-  <meta name="twitter:image:alt" content="Hex map of India with city banners, in the style of a strategy game">
+  <meta name="twitter:image:alt" content="Hex map of India with city banners, drawn like a game map">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/extras.css">
 </head>
 <body>
   <a class="skip" href="#map" data-skip="map">Skip to the map</a>
   <a class="skip" href="#search-input" data-skip="search-input">Skip to the search</a>
+  <button type="button" class="skip" data-bigtext aria-pressed="false">Bigger text</button>
   <a class="skip" href="places/index.html">Plain pages of every place, without the map</a>
   <header id="topbar">
-    <div class="brand" title="Bharatvarsh"><span class="brand-emblem" aria-hidden="true">★</span><span class="brand-text">Bharatvarsh</span></div>
+    <button type="button" id="btn-home" class="brand" aria-label="Whole map, start again" title="Whole map, start again"><span class="brand-emblem" aria-hidden="true">★</span><span class="brand-text" aria-hidden="true">Bharatvarsh</span></button>
     <div id="yields" class="yields" aria-label="National yields"></div>
     <div class="spacer"></div>
     <div class="search" role="search">
       <span class="search-ic" aria-hidden="true"></span>
-      <input id="search-input" type="search" placeholder="Search" autocomplete="off" spellcheck="false"
+      <input id="search-input" type="search" placeholder="Search a place or a topic" autocomplete="off" spellcheck="false"
         role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="search-results" aria-label="Search every place on the map and the lenses (/ or Ctrl K)">
       <kbd class="search-kbd" aria-hidden="true">/</kbd>
     </div>
@@ -64,12 +65,16 @@
 
   <div id="lens-area">
     <div id="lens-picker" class="panel lens-picker" hidden role="dialog" aria-label="Choose a lens"></div>
-    <div id="legend" class="panel legend" hidden role="group" aria-label="Lens legend"></div>
     <div id="lens-dock" class="panel lens-dock" role="toolbar" aria-label="Map lenses">
-      <button id="btn-res" class="lens-btn res-toggle" aria-pressed="true" aria-label="Resources on tiles (R)" title="Show or hide resources on tiles (R)" hidden></button>
-      <button id="btn-clean" class="lens-btn res-toggle" aria-pressed="false" aria-label="Clean map (C)" title="Hide every marking (names, banners, icons, roads) to see the land itself (C)"></button>
       <div id="lens-quick" class="lens-quick"></div>
       <button id="btn-lenses" class="lens-btn lens-more" aria-haspopup="dialog" aria-expanded="false" aria-controls="lens-picker"></button>
+    </div>
+    <!-- after the lens buttons for the Tab key; on the screen it stands above them (style.css) -->
+    <div id="legend" class="panel legend" hidden role="group" aria-label="Lens legend"></div>
+    <!-- the first rows of the layers menu, which app/api.js takes in -->
+    <div id="ml-first" class="ml-first" hidden>
+      <button type="button" id="btn-res" class="ml-row" role="menuitemcheckbox" aria-checked="true" aria-label="Resources on tiles (R)" title="Show or hide resources on tiles (R)" hidden></button>
+      <button type="button" id="btn-clean" class="ml-row" role="menuitemcheckbox" aria-checked="false" aria-label="Hide labels (C)" title="Hide every marking (names, banners, icons, roads) to see the land itself (C)"></button>
     </div>
   </div>
 

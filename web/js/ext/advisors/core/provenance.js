@@ -1,8 +1,9 @@
 // Where a number is from: the year it describes, whether it is an estimate and why, and a table as CSV with both.
 // Used by the Explorer, Compare and the briefs. No DOM, so Node can test it.
 
+import { CLIMATE_YEARS } from "../../../climateColumns.js";
 import { MORE_COLUMNS, MORE_YEARS } from "../../../moreLenses.js";
-import { NEWER_COLUMNS, NEWER_YEARS } from "../../../newer.js";
+import { NEWER_COLUMNS, NEWER_YEARS, NOT_TOGETHER } from "../../../newer.js";
 
 // counties.json column → the lenses.json lens that maps it (pipeline/build/lenses.py: most lenses share their column's key).
 export const DISTRICT_LENS = {
@@ -19,14 +20,18 @@ export const DISTRICT_LENS = {
 
 const YEAR = {
   census2011_pca: "2011", census2011_b04: "2011", census2011_c01: "2011", census2011_c16: "2011", census2011_cities: "2011",
-  census2011_hl: "2010", census2011_a02: "2001–11", nfhs5_districts: "2019–21", nfhs6_districts: "2023–24", niti_mpi: "2019–21", worldcover: "2021",
+  census2011_hl: "2010", census2011_a02: "2001–11", city_growth: "2001–11", nfhs5_districts: "2019–21", nfhs6_districts: "2023–24", niti_mpi: "2019–21", worldcover: "2021",
   india_boundaries: "2021", wri_gppd: "2019", flood_severity: "1967–2023", cea_installed: "2026", ...MORE_YEARS, ...NEWER_YEARS,
   wikidata_all_stations: "2027", flight_airports: "2026", osm_transport: "2026", osm_hospitals: "2026",
 };
 
+/** The newest health survey's results are provisional, and every note and CSV says so. */
+export const PROVISIONAL = (source) => (/^nfhs6/.test(source || "") ? " (provisional)" : "");
+
 /** The year(s) a field describes, "" when it has none (names). `row` gives the year of figures that differ by district. */
 export function yearOf(field, row = null, gdpYear = null) {
   if (!field || field.group === "Name") return "";
+  if (CLIMATE_YEARS[field.key]) return CLIMATE_YEARS[field.key];
   if (field.source === "des_apy") return row ? row.v.crops_year || "" : "2017–23";
   if (field.source === "rbi_gsdp") return row?.o?.gdp_year || gdpYear || "";
   if (field.source === "population_projections") return field.key === "growth" ? "2011–26" : "2026";
@@ -87,10 +92,10 @@ export function toCsv(level, rows, keys, { gdpYear = null, stateName = (s) => s,
     const years = new Set(rows.map((r) => yearOf(f, r, gdpYear)).filter(Boolean));
     const one = years.size <= 1 ? [...years][0] : null;
     cols.push({ head: f.label, of: (r) => level.value(r, k) });
-    about.push([f.label, unit || "", one || (years.size ? "see the year column" : ""), f.source ? sourceTitle(f.source) : ""]);
+    about.push([f.label, unit || "", one || (years.size ? "see the year column" : ""), f.source ? `${sourceTitle(f.source)}${PROVISIONAL(f.source)}` : ""]);
     // No year where there is no figure: it would read as a year without data.
     if (!one && years.size) cols.push({ head: `${f.label}: year`, of: (r) => (level.value(r, k) == null ? null : yearOf(f, r, gdpYear)) });
     if (rows.some((r) => approxOf(f, r))) cols.push({ head: `${f.label}: estimate`, of: (r) => approxOf(f, r) });
   }
-  return csvOf(cols.map((c) => c.head), rows.map((r) => cols.map((c) => c.of(r))), about.length ? [["Column", "Unit", "Year", "Source"], ...about] : []);
+  return csvOf(cols.map((c) => c.head), rows.map((r) => cols.map((c) => c.of(r))), about.length ? [["Column", "Unit", "Year", "Source"], ...about, ...(keys.some((k) => NOT_TOGETHER.keys.includes(k)) ? [["Note", NOT_TOGETHER.text()]] : [])] : []);
 }

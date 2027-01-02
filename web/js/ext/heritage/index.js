@@ -43,7 +43,7 @@ export function drawSite(ctx, x, y, size, kind, group, ring = false) {
     ctx.lineTo(x + r, y - r);
     ctx.lineTo(x + r, y + r);
     ctx.closePath();
-  } else if (kind === "palace" || kind === "tomb") {
+  } else if (kind === "palace" || kind === "tomb" || kind === "museum") {
     ctx.moveTo(x - r, y + r);
     ctx.lineTo(x - r, y + r * 0.1);
     ctx.arc(x, y + r * 0.1, r, Math.PI, 0);
@@ -83,14 +83,14 @@ export function drawSite(ctx, x, y, size, kind, group, ring = false) {
 
 function tip(s, stateName, circuitName) {
   const lines = [`<b>${esc(placeOf(s.id, s.name))}</b> ${muted(esc(s.label))}`];
-  if (stateName) lines.push(esc(stateName));
   if (SITE_FACTS[s.id]) lines.push(esc(pick(...SITE_FACTS[s.id])));
+  if (stateName) lines.push(esc(stateName));
   for (const c of s.circuits) lines.push(`<b>${esc(circuitName(c))}</b>`);
   if (s.built) lines.push(`${esc(builtText(s.built))} ${muted("(Wikidata)")}`);
   if (s.note) lines.push(esc(s.note));
   if (s.asi) lines.push("Protected monument (Archaeological Survey of India)");
   if (s.whs) lines.push("World Heritage Site, or part of one");
-  lines.push(muted(`Wikidata · ${s.sitelinks === 1 ? "1 Wikipedia has" : `${int(s.sitelinks)} Wikipedias have`} an article`));
+  lines.push(muted(s.sitelinks ? pick(`Wikidata · ${s.sitelinks === 1 ? "1 Wikipedia has" : `${int(s.sitelinks)} Wikipedias have`} an article`, `विकिडेटा · ${int(s.sitelinks)} भाषाओं के विकिपीडिया में लेख`) : pick("Wikidata", "विकिडेटा")));
   return lines.join("<br>");
 }
 

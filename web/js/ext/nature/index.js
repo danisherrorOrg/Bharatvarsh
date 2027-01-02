@@ -67,9 +67,10 @@ function drawSign(ctx, text, x, y, size) {
   return wide + r * 0.7;
 }
 
-function areaTip(a, stateName) {
+function areaTip(a, states) {
+  const where = states.map((s) => esc(placeName(s))).join(pick(" and ", " और "));
   const lines = [`<b>${esc(placeOf(a.id, a.name))}</b> ${muted(esc(AREA_KIND[a.kind] || "Protected area"))}`];
-  lines.push(pick(`${areaText(a.area)} as mapped${stateName ? ` · ${esc(stateName)}` : ""}`, `नक्शे के अनुसार ${toHindi(areaText(a.area)) || areaText(a.area)}${stateName ? ` · ${esc(placeName(stateName))}` : ""}`));
+  lines.push(pick(`${areaText(a.area)} as mapped${where ? ` · ${where}` : ""}`, `नक्शे के अनुसार ${toHindi(areaText(a.area)) || areaText(a.area)}${where ? ` · ${where}` : ""}`));
   const tr = tigerReserveOf(a.name);
   if (tr) lines.push(esc(pick(`Part of the ${tr[0]} Tiger Reserve, one of India's ${RESERVES}, since ${tr[1]}.`, `${tr[1]} से ${RESERVES_HI[tr[0]]} बाघ अभयारण्य का हिस्सा, जो भारत के ${RESERVES} में से एक है।`)));
   if (a.animals.length) {
@@ -222,7 +223,7 @@ export function makeNatureLayers(m, on, animal = () => null, stateName = () => "
       const size = signSize(Rpx), a = m().nearest(m().signsAt(Rpx, wildlife.R, size), x, y, (size * 1.2 * wildlife.R) / Rpx);
       return a && { kind: "protected_area", data: a };
     },
-    tooltip: (it) => areaTip(it.data, stateName(it.data.state)),
+    tooltip: (it) => areaTip(it.data, it.data.states.map(stateName).filter(Boolean)),
     find: (id) => { const a = m()?.areas.find((x) => x.id === id); return a ? { kind: "protected_area", data: a } : null; },
     card: (it) => ({ id: it.data.id, x: it.at?.[0] ?? it.data.x, y: it.at?.[1] ?? it.data.y, district: it.data.district, box: it.data.bbox, wikidata: it.data.wikidata }),
     R: 16,

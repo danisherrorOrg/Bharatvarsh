@@ -85,7 +85,9 @@ const ITEMS = [
   { id: "surprise", icon: "die", name: pick("Surprise me", "चौंकाइए"), text: pick("Jump to a district that stands out, and see why.", "किसी ख़ास ज़िले पर पहुंचिए और देखिए कि वह ख़ास क्यों है।"), mod: surprise },
   { id: "quiz", icon: "help", name: "Quiz: find the place", text: "Ten questions on states, cities, rivers, peaks and more.", mod: quiz },
   { id: "mystery", icon: "search", name: pick("Mystery district of the day", "आज का रहस्यमय ज़िला"), text: pick("One hidden district, six guesses, a clue after each miss.", "एक छिपा ज़िला, छह कोशिशें, हर चूक पर एक सुराग।"), mod: mystery },
-  { id: "games", icon: "play", name: pick("Games", "खेल"), text: pick("Battle cards, guess the topic, guess the number, the shortest round trip.", "तुरुप के पत्ते, विषय पहचानें, आंकड़ा पहचानें, सबसे छोटा चक्कर।"), mod: games },
+  { id: "games", icon: "play", name: pick("Play", "खेलें"), text: pick("Quizzes, animals, battle cards and a mystery district.", "प्रश्नोत्तरी, जानवर, तुरुप के पत्ते और एक रहस्यमय ज़िला।"), mod: games },
+  { id: "ask", icon: "table", name: pick("Ask the figures", "आंकड़ों से पूछें"), text: pick("Rank, filter and chart any number.", "किसी भी आंकड़े का क्रम, छंटाई और चार्ट।"), mod: { setup: (app) => ({ open: () => app.setMode("advisor", { id: "explorer" }), close() {}, isOpen: false }) } }, // ext/advisors
+  { id: "figures", icon: "pop", name: pick("India in numbers", "आंकड़ों में भारत"), text: pick("People, output, literacy and more: each with its ranking.", "लोग, उत्पादन, साक्षरता और बहुत कुछ: हर एक का क्रम।"), mod: { setup: (app) => ({ open: () => app.reports.open("population"), close() {}, isOpen: false }) } }, // ui/yieldReport.js
   { id: "compare", icon: "l-sex-ratio", name: "Compare places", text: "Two to four states, districts or cities, side by side.", mod: compare },
   { id: "size", icon: "overlap", name: pick("True size", "असली आकार"), text: pick("Lay your state over another state or a country.", "अपने राज्य को किसी दूसरे राज्य या देश के ऊपर रखकर देखें।"), mod: trueSize },
   { id: "mystate", icon: "podium", name: pick("My state's ranks", "मेरे राज्य के स्थान"), text: pick("Choose your state and see where it stands on everything.", "अपना राज्य चुनें और देखें कि वह हर बात में कहां खड़ा है।"), mod: mystate },
@@ -111,15 +113,18 @@ const ITEMS = [
   { id: "offline", icon: "l-phone", name: pick("Use without internet", "बिना इंटरनेट के"), text: pick("Put the map on your home screen and keep it on this device.", "नक्शा होम स्क्रीन पर लगाएं और इसी डिवाइस पर रखें।"), mod: offline },
 ];
 
-// The menu: three columns of two headings each on a wide screen; on a phone the headings fold, one open at a time. What is in ITEMS and not here
-// (the people since 1901, the growing cities, the cyclones, the boat, the raindrop) is in the menu of "Things that move", and the search box finds it.
+// The menu: six good places to start, each with a line of its own, and under them everything else by name only (what it is stands in its title), in
+// columns. On a phone the headings fold, all closed at first. What is in ITEMS and not here (the people since 1901, the
+// cyclones, the boat, the raindrop) is in the menu of "Things that move", and the search box finds it.
+const STARTS = { // id: the line under its name
+  citymaps: pick("Every city as a drawn picture.", "हर शहर एक चित्र के रूप में।"), stories: pick("The Ganga, freedom, the monsoon.", "गंगा, आज़ादी, मानसून।"), "3d": pick("The land as a model to turn.", "ज़मीन का मॉडल, जिसे घुमा सकते हैं।"),
+  games: pick("Quizzes, animals, battle cards.", "प्रश्नोत्तरी, जानवर, तुरुप के पत्ते।"), compare: pick("States, districts or cities, side by side.", "राज्य, ज़िले या शहर, साथ-साथ।"), ask: pick("Rank, filter and chart any number.", "किसी भी आंकड़े का क्रम, छंटाई और चार्ट।"),
+};
 const COLUMNS = [
-  [[pick("Learn", "सीखें"), ["tour", "study", "stories", "lives", "eras", "drift"]],
-    [pick("See and hear", "देखें और सुनें"), ["moving", "3d", "citymaps", "hear"]]],
-  [[pick("Play", "खेलें"), ["quiz", "mystery", "games", "animals"]],
-    [pick("For you", "आपके लिए"), ["today", "surprise", "mine", "mystate", "suit", "future"]]],
-  [[pick("Compare", "तुलना करें"), ["compare", "size", "world", "ages", "split", "two", "table"]],
-    [pick("Take it with you", "साथ ले जाएं"), ["print", "picture", "offline", "kiosk"]]],
+  [[pick("Learn", "सीखें"), ["tour", "study", "lives", "eras", "drift", "moving", "grow", "hear"]]],
+  [[pick("India in figures", "आंकड़ों में"), ["figures", "world", "ages", "size", "split", "two", "table"]]],
+  [[pick("For you", "आपके लिए"), ["today", "surprise", "mine", "mystate", "suit", "future"]]],
+  [[pick("Games", "खेल"), ["quiz", "mystery", "animals"]], [pick("Take it with you", "साथ ले जाएं"), ["print", "picture", "offline", "kiosk"]]],
 ];
 
 export function install(app) {
@@ -132,7 +137,23 @@ export function install(app) {
   }
   const parts = new Map();
   const closeOthers = (id) => { for (const [k, p] of parts) if (k !== id && p.isOpen) p.close(true); };
-  for (const it of ITEMS) parts.set(it.id, it.mod.setup(app, { opened: () => { hide(); closeOthers(it.id); } }));
+  // One thing at a time, the newest in front: a part that opens ends the advisors and the City View, and a city's card does not stay in the way
+  // of two lenses or of a comparison. These start from the whole of India, unless the map is on a state that was opened.
+  const FROM_INDIA = ["split", "two", "compare"], PANELS = ["compare", "mystate", "world", "ages", "table"]; // the second: where a city's or a state's card stands, too
+  const opened = (id) => {
+    hide();
+    closeOthers(id);
+    if (app.mode) app.setMode(null);
+    if (!FROM_INDIA.includes(id) || parts.get(id).isOpen) return;
+    const framed = app.state.selectedState != null;
+    app.siteCard?.close();
+    app.clearSelection();
+    if (!framed) app.home();
+  };
+  for (const it of ITEMS) parts.set(it.id, it.mod.setup(app, { opened: () => opened(it.id) }));
+  app.on("viewed", () => {
+    if (app.state.selectedCity || app.state.selectedState != null) for (const id of PANELS) if (parts.get(id).isOpen) parts.get(id).close(true);
+  });
 
   const pop = document.createElement("div");
   pop.id = "explore-pop";
@@ -140,15 +161,18 @@ export function install(app) {
   pop.hidden = true;
   pop.setAttribute("role", "dialog");
   pop.setAttribute("aria-label", "Explore");
-  const row = (it) => `<button type="button" class="wl-step" data-go="${it.id}"><span class="wl-ic">${icon(it.icon, "•", { size: 18 })}</span>
-    <span><b>${esc(it.name)}</b><small>${esc(it.text)}</small></span></button>`;
+  const item = (id) => ITEMS.find((it) => it.id === id);
+  const start = (it) => `<button type="button" class="wl-step ex-start" data-go="${it.id}"><span class="wl-ic">${icon(it.icon, "•", { size: 24 })}</span>
+    <span><b>${esc(it.name)}</b><small>${esc(STARTS[it.id])}</small></span></button>`;
+  const row = (it) => `<button type="button" class="ex-item" data-go="${it.id}" title="${esc(it.text)}" aria-description="${esc(it.text)}">${icon(it.icon, "•", { size: 16 })}<span>${esc(it.name)}</span></button>`;
   const group = ([name, ids]) => `<section class="ex-group"><h3 data-en><button type="button" data-fold>${esc(name)}</button></h3>
-    <div class="ex-items">${ids.map((id) => row(ITEMS.find((it) => it.id === id))).join("")}</div></section>`;
-  pop.innerHTML = `<div class="ex-cols">${COLUMNS.map((c) => `<div>${c.map(group).join("")}</div>`).join("")}</div>
-    <div class="ex-foot"><button type="button" class="wl-step ex-set" data-big aria-pressed="${bigText()}"><span><b>Bigger text</b></span></button>` +
-    `<button type="button" class="wl-step ex-lang" data-lang data-en><span><b>${lang() === "hi" ? "English" : "हिन्दी में देखें"}</b></span></button></div>`;
+    <div class="ex-items">${ids.map((id) => row(item(id))).join("")}</div></section>`;
+  pop.innerHTML = `<h2 data-en>${pick("Good places to start", "यहां से शुरू करें")}</h2><div class="ex-starts">${Object.keys(STARTS).map((id) => start(item(id))).join("")}</div>
+    <div class="ex-cols">${COLUMNS.map((c) => `<div>${c.map(group).join("")}</div>`).join("")}</div>
+    <div class="ex-foot"><button type="button" class="ex-set" data-big aria-pressed="${bigText()}"><span aria-hidden="true">A<b>A</b></span><span>Bigger text</span></button>` +
+    `<button type="button" class="ex-set ex-lang" data-lang data-en>${lang() === "hi" ? "English" : "हिन्दी में देखें"}</button></div>`;
   const narrow = matchMedia("(max-width: 720px)"), groups = [...pop.querySelectorAll(".ex-group")];
-  let unfolded = groups[0];
+  let unfolded = null;
   const fold = () => {
     for (const g of groups) {
       const head = g.querySelector("[data-fold]"), on = !narrow.matches || g === unfolded;
@@ -167,6 +191,8 @@ export function install(app) {
   btn?.setAttribute("aria-haspopup", "dialog");
   btn?.setAttribute("aria-expanded", "false");
   function show() {
+    unfolded = null;
+    fold();
     pop.hidden = false;
     btn?.setAttribute("aria-expanded", "true");
     const b = btn?.getBoundingClientRect();
@@ -202,6 +228,13 @@ export function install(app) {
   window.addEventListener("hashchange", () => { if (parts.get("quiz").isOpen) parts.get("quiz").close(); });
   app.on("mode", ({ name }) => { if (name) closeOthers(null); }); // the City View and the advisors take the screen
   app.explore = Object.fromEntries(parts);
+  app.on("startagain", () => { // the star in the top bar (main.js)
+    hide();
+    for (let v, n = 0; n < 9 && (v = app.explore.loose()[0]); n++) v.close(true);
+    closeOthers(null);
+    app.india3d?.close();
+    app.cityMap?.close();
+  });
   /** Something else was picked in the search box: what speaks of the last place closes. */
   app.explore.leave = () => { for (const id of ["stories", "sail", "rain", "cyclones", "hear", "eras", "moving", "animals", "games"]) if (parts.get(id).isOpen) parts.get(id).close(); };
   /** The open panels that the address does not name: Back closes them (app/api.js). */

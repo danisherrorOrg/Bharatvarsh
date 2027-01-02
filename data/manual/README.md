@@ -422,7 +422,7 @@ Service (CC0). Labels not in Devanagari are left out, and so are words in bracke
 * `eras.json`: the texts in English and Hindi, in our own words, and the realms of each era with outlines in longitude and latitude. The outlines were
   drawn by hand on 1 January 2027 from what the Wikipedia pages named in `src` (and the page of each realm) say of its extent: rivers, towns and neighbours. No map was
   traced, and the historical-basemaps data (GPL-3.0) was not used. `sure` says how well an outline is known. `sites` are ids of heritage.json and
-  wonders.json that belong to the era but have no date in Wikidata. `pipeline/build/eras.py` turns it into `eras.json`.
+  wonders.json that belong to the era but have no date in Wikidata. `site_eras.csv` names the era of dated sites that the date alone would file wrongly. `pipeline/build/eras.py` turns it into `eras.json`.
 
 ## `place_facts/`: written facts about the best known places
 
@@ -453,3 +453,14 @@ Service (CC0). Labels not in Devanagari are left out, and so are words in bracke
   to India's count in 1971, 1991, 2001 and 2011, and the states in every census from 1941. The tables of 37 districts in the English Wikipedia, which cite the
   Census, have 419 counts: 417 are the same, and Nadia and Murshidabad differ by about 1,000 in 1941.
 * The states add up to 21,599 people fewer than India in 1901, 70,744 fewer in 1911, 16,456 more in 1921 and 8,240 more in 1931; the reason is not known.
+
+## Corrections made by hand (January 2027)
+
+Each row has the page it was checked against in `source`.
+
+* `dates.csv` in `heritage/`: dates and builders of monuments that Wikidata has wrong ("-" empties a field, an empty field leaves it).
+* `districts.csv` in `heritage/`: the district of sites by a border that the district outlines put on the wrong side, from the site's own Wikidata item or article.
+* `dam_fixes.csv` in `water_bodies/`: dams whose river, state, district, position or height was wrong, dams that were missing, and doubles to leave out.
+* `area_fixes.csv` in `nature/`: protected areas with a wrong name, kind or state.
+* `list.csv` in `national_parks/`: the national parks of https://en.wikipedia.org/wiki/List_of_national_parks_of_India with their states, the
+  outline on this map (`map_id`, OpenStreetMap) or else a position (Wikidata, CC0). Pench is one row with two states; India counts it twice.

@@ -1,4 +1,11 @@
 /* The games (js/ext/explore/games.js), in the panel of the quiz (explore.css .guide). */
+.games h3 { margin: 12px 0 5px; font: normal 12px var(--serif); letter-spacing: .1em; text-transform: uppercase; color: var(--gold); }
+.games h2 + h3 { margin-top: 4px; }
+.pl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+.pl-grid > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+.pl-tile { margin: 0; padding: 7px; gap: 7px; min-height: 38px; }
+@media (min-width: 701px) { .pl-tile b { font-size: 13.5px; } }
+.pl-tile b { line-height: 1.2; }
 body.games-on :is(#lens-area, #minimap-wrap, .minimap-toggle) { display: none; }
 body.games-on .guide { width: 340px; max-height: calc(100vh - var(--topbar-h) - 24px); }
 .games .chip { min-height: 32px; }
@@ -34,3 +41,7 @@ button.gm-row:is(:hover, :focus-visible) { border-color: var(--gold-bright); bac
   .gm-back { font-size: 26px; line-height: 34px; }
   .games .chip { min-height: 38px; }
 }
+.gm-cheer { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.gm-cheer i { position: absolute; left: var(--x); top: -14px; width: 9px; height: 13px; border-radius: 2px; background: var(--c); opacity: 0; transform: rotate(var(--r)); animation: gm-fall 1.9s var(--d) ease-in 1 both; }
+@keyframes gm-fall { 0% { opacity: 1; transform: translateY(0) rotate(var(--r)); } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(340px) rotate(calc(var(--r) + 400deg)); } }
+@media (prefers-reduced-motion: reduce) { .gm-cheer { display: none; } }
