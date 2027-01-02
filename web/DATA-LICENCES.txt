@@ -108,8 +108,25 @@ None of these publishers endorses Bharatvarsh.
                               Thrasher et al. 2022, https://doi.org/10.1038/s41597-022-01393-4). We acknowledge the World Climate
                               Research Programme and the climate modelling groups of CMIP6. Changed: India's squares only, means
                               by city and district, rounded; the twin cities are ours.
+   [built_up]                 "Cities growing since 1975": Pesaresi, M., Politis, P. (2023): GHS-BUILT-S R2023A, GHS built-up surface grid,
+                              derived from Sentinel-2 composite and Landsat, multitemporal (1975-2030). European Commission, Joint
+                              Research Centre, https://doi.org/10.2905/9F06F36F-4B11-47EC-ABB0-4F8B7B1D72EA. CC BY 4.0.
+                              Changed: India only, 1975 to 2020; pictures of the year a spot was first built over; sums by city and hex.
    [city_growth]              The people of cities in 2001: Thomas Brinkhoff: City Population, https://www.citypopulation.de/en/india/cities/,
                               from the Census of India. CC BY 3.0. Changed: cities with new borders are left out.
+   [people_1901]              "People since 1901": Census of India 2011, table A-2, https://censusindia.gov.in/nada/index.php/catalog/43333,
+                              read from the copy in India Civ, https://github.com/0xanto/india-civ, MIT licence, Copyright (c) 2026 0xAnto:
+                              Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
+                              documentation files (the "Software"), to deal in the Software without restriction, including without
+                              limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+                              the Software, and to permit persons to whom the Software is furnished to do so, subject to the following
+                              conditions: The above copyright notice and this permission notice shall be included in all copies or
+                              substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+                              EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+                              PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR
+                              ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+                              OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+                              Changed: estimates, marked, where a district has no count of its own.
    [world_bank]               "India in the world": The World Bank, World Development Indicators,
                               https://datacatalog.worldbank.org/search/dataset/0037712. CC BY 4.0.
                               Changed: one year for each measure, rounded to six figures; ranks and averages are ours.

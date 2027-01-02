@@ -73,8 +73,8 @@ def _version(files: list[Path]) -> str:
     return h.hexdigest()[:12]
 
 
-# Too many to fetch at once (33 MB): a copy of the site keeps those that were opened.
-ONCE_OPENED = ("data/citymaps/", "data/terrain3d/")
+# Too many to fetch at once (36 MB): a copy of the site keeps those that were opened.
+ONCE_OPENED = ("data/built/", "data/citymaps/", "data/terrain3d/")
 
 
 def offline_list(folder: Path, root: list[str]) -> dict:

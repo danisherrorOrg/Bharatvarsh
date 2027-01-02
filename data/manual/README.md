@@ -188,6 +188,13 @@ the PDF's text layer, and each was read twice with different questions; both rea
 `grid.json.gz`, made on 2027-01-01 by `make_grid.py` (in the folder; its docstring has the addresses and the licences) from 86 files of the World
 Bank's Climate Change Knowledge Portal: for each 0.25-degree square under the map's land, hot days, warm nights, temperatures and rain.
 
+## `built_up/`: the ground under buildings, 1975 to 2020 (CC BY 4.0)
+
+Made on 2027-01-02 by `make_extract.py` (in the folder; its docstring has the addresses, the licence and the method) from ten files of the European
+Commission's Global Human Settlement Layer, 30 GB, read in pieces over the net in under a minute. `cities.zip`: a picture of each city, in which
+step of five years each spot was first built over. `india.json.gz`: the km² of each year around each city and in each hex. Run it again when
+cities.json gets a new city, or the hex grid changes.
+
 ## `cru_ts/`: each year's rainfall and temperature over India, 1901-2025 (CRU TS 4.10, ODbL)
 
 Made on 2026-12-22 by `make_rain.py` (in the folder; its docstring gives the file's layout and the checks) from the 210 MB
@@ -437,3 +444,12 @@ Service (CC0). Labels not in Devanagari are left out, and so are words in bracke
 * `cities_2001.csv`: read on 2027-01-01 from the tables of City Population (CC BY 3.0, https://www.citypopulation.de/en/help/termsofuse/), one page for
   each state, which give the census counts of 1991, 2001 and 2011 (the page is on each row). Only rows whose count of 2011 equals `population` in
   cities.json to the last person were taken. Not there: Ranchi and Chandigarh (another count of 2011), Vasai-Virar and Greater Noida (none of 2001).
+
+## `people_1901/`: people of districts and states since 1901
+
+* `districts.csv` (640 districts of 2011) and `states.csv` (India, 36 states and territories): the twelve censuses from 1901 to 2011, made on 2027-01-02 by
+  `make_tables.py` (in the folder; its docstring has the addresses) from a copy of the Census of India's table A-2. An empty field is "N.A." in the table.
+* Checks: the 556 districts that are the same today have the people of 2011 and the growth since 2001 of our own Census tables, every one. The districts add up
+  to India's count in 1971, 1991, 2001 and 2011, and the states in every census from 1941. The tables of 37 districts in the English Wikipedia, which cite the
+  Census, have 419 counts: 417 are the same, and Nadia and Murshidabad differ by about 1,000 in 1941.
+* The states add up to 21,599 people fewer than India in 1901, 70,744 fewer in 1911, 16,456 more in 1921 and 8,240 more in 1931; the reason is not known.

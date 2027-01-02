@@ -70,6 +70,7 @@ export function openDistrictPanel(d, ctx) {
       section(NEAREST_TITLE, nearestHtml(d)),
       ctx.standout?.like,
       section("People", rows("People", (k) => !isCaste(k)) + (ctx.onAges ? `<div class="city-list">${moreButton("ages", AGES)}</div>` : "")),
+      SINCE,
       { title: "Work", html: `<div class="yield-grid four">${yields}</div>${rows("Work and farming", (k) => k !== "top_crops")}<p class="muted">${how}</p>` },
       section("Homes and health", rows("Homes and health", () => true)),
       section("Scheduled Castes and Tribes", rows("People", isCaste)),
@@ -83,6 +84,7 @@ export function openDistrictPanel(d, ctx) {
     wire(panel) {
       wireDistricts(panel, ctx);
       ctx.standout?.wire(panel);
+      wireSince(panel, ctx, d.code);
       panel.querySelector("[data-state]").onclick = () => ctx.onState(ctx.stateIdx);
       const run = { ages: ctx.onAges, state: () => ctx.onState(ctx.stateIdx), rank: ctx.onRank, brief: ctx.onBrief, poster: ctx.onPoster, cite: ctx.onCite };
       panel.querySelectorAll("[data-more]").forEach((b) => { b.onclick = () => run[b.dataset.more]?.(); });
@@ -102,6 +104,9 @@ export function openDistrictPanel(d, ctx) {
   });
 }
 const AGES = pick("Age pyramid: men and women of each age", "आयु पिरामिड: हर उम्र के पुरुष और महिलाएं");
+// The people of the twelve censuses since 1901, filled when it comes into view.
+const SINCE = { title: pick("People since 1901", "1901 से अब तक लोग"), html: `<div data-since><p class="muted">${pick("Loading…", "लोड हो रहा है…")}</p></div>` };
+const wireSince = (panel, ctx, place) => { const el = panel.querySelector("[data-since]"); whenSeen(el, () => ctx.since1901(el, place)); };
 const moreButton = (id, label) => `<button type="button" class="city-row" data-more="${id}"><span class="cr-name">${esc(label)}</span><span class="cr-go" aria-hidden="true">›</span></button>`;
 const smallHtml = (list) => (list?.length
   ? `<p class="muted">Too small for a hex of their own on this map:</p><div class="city-list">${list
@@ -189,6 +194,7 @@ export function openStatePanel(idx, ctx) {
       ctx.entries && { title: "Rivers, wetlands, passes and peoples", html: `<div data-land><p class="muted">Looking through the places on the map…</p></div>` },
       ctx.entries && mines && { title: "Minerals and mines", html: `<div data-mines></div>` },
       hasEcon && { title: "People &amp; income", html: people(st, n) + gdpRow(st) + [projectionNote(abbr), borderNote(abbr)].filter(Boolean).map((t) => `<p class="muted">${t}</p>`).join("") },
+      hasEcon && SINCE,
       stateHomes(st, n) && { title: "Poverty and homes", html: stateHomes(st, n) },
       st.at_work != null && { title: WORK_TITLE, html: workHtml(st, n, statRow, pct) },
       installedIn(abbr) && { title: "Power", html: statePower(abbr) },
@@ -203,6 +209,7 @@ export function openStatePanel(idx, ctx) {
     onPedia: ctx.onPedia,
     wire(panel) {
       wireDistricts(panel, ctx);
+      wireSince(panel, ctx, abbr);
       const visit = panel.querySelector("[data-visit]"), land = panel.querySelector("[data-land]");
       const none = `<p class="muted">None on the map's lists.</p>`;
       whenSeen(visit, () => ctx.entries().then((list) => {

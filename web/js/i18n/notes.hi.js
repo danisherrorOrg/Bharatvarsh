@@ -747,6 +747,12 @@ export const SOURCES_HI = {
   "Railway stations of India with an Indian Railways station code (Wikidata)": "भारतीय रेल के स्टेशन कोड वाले भारत के रेलवे स्टेशन (विकिडेटा)",
   "Wikidata contributors": "विकिडेटा के योगदानकर्ता",
   "Every railway station that has an Indian Railways station code (NDLS, HWH, CSMT …), a position and an article in the English Wikipedia, inside India's official boundary; queried in December 2026. The map shows first the stations that the most Wikipedias (in any language) have an article on, as a stand-in for how important a station is: Indian Railways' own station categories (NSG-1 to NSG-6) are published only zone by zone, as PDFs.": "भारत की आधिकारिक सीमा के भीतर हर रेलवे स्टेशन जिसका भारतीय रेल का कोड (NDLS, HWH, CSMT …), स्थिति और अंग्रेज़ी विकिपीडिया में लेख है; दिसंबर 2026 में लिया गया। नक्शा पहले वे स्टेशन दिखाता है जिन पर सबसे ज़्यादा विकिपीडिया (किसी भी भाषा में) में लेख है, स्टेशन के महत्व के मोटे माप के रूप में: भारतीय रेल की अपनी श्रेणियां (NSG-1 से NSG-6) केवल ज़ोन के अनुसार PDF में छपती हैं।",
+  // built_up
+  "GHS-BUILT-S R2023A, built-up surface 1975-2020 (Global Human Settlement Layer)": "GHS-BUILT-S R2023A, निर्मित सतह 1975–2020 (वैश्विक मानव बस्ती परत, GHSL)",
+  "European Commission, Joint Research Centre": "यूरोपीय आयोग, संयुक्त अनुसंधान केंद्र",
+  "R2023A, 1975 to 2020": "R2023A, 1975 से 2020",
+  "The ground that stands under buildings, every five years, seen by satellites: Landsat around 1975, 1990, 2000 and 2014, and Sentinel-2 in 2018. The years between, and 2020, were worked out from these by the publisher. In this data ground that is built over stays so. The projections for 2025 and 2030 are left out.": "इमारतों के नीचे की ज़मीन, हर पांच साल पर, उपग्रहों की नज़र से: 1975, 1990, 2000 और 2014 के आसपास Landsat से, और 2018 में Sentinel-2 से। बीच के साल और 2020 प्रकाशक ने इन्हीं से निकाले हैं। इन आंकड़ों में एक बार बनी ज़मीन बनी ही रहती है। 2025 और 2030 के अनुमान छोड़ दिए गए हैं।",
+  "Cities growing since 1975": "1975 से बढ़ते शहर",
   // city_growth
   "People of Indian cities in the censuses of 2001 and 2011": "2001 और 2011 की जनगणनाओं में भारत के शहरों के लोग",
   "Thomas Brinkhoff: City Population, from the Census of India": "थॉमस ब्रिंकहॉफ़: City Population, भारत की जनगणना से",
@@ -759,6 +765,12 @@ export const SOURCES_HI = {
   "World Development Indicators, updated 2026-12-16": "विश्व विकास संकेतक, 2026-12-16 तक",
   "Ten figures of every country: population, life expectancy, GDP, GDP per person, exports, imports, science articles, internet users, land area and cereal harvest. The World Bank collects them from the United Nations, the FAO, the ITU, the US National Science Foundation and the countries' own statistics offices.": "हर देश के दस आंकड़े: जनसंख्या, जीवन प्रत्याशा, GDP, प्रति व्यक्ति GDP, निर्यात, आयात, विज्ञान के लेख, इंटरनेट इस्तेमाल करने वाले, भूमि क्षेत्रफल और अनाज की उपज। विश्व बैंक इन्हें संयुक्त राष्ट्र, FAO, ITU, अमेरिका के नेशनल साइंस फ़ाउंडेशन और देशों के अपने सांख्यिकी कार्यालयों से जुटाता है।",
   "India in the world": "दुनिया में भारत",
+  // people_1901
+  "Decadal variation in population since 1901 (Census of India 2011, table A-2)": "1901 से जनसंख्या में दशकवार बदलाव (भारत की जनगणना 2011, तालिका A-2)",
+  "Office of the Registrar General and Census Commissioner, India; copied by the project India Civ": "भारत के महारजिस्ट्रार और जनगणना आयुक्त का कार्यालय; प्रति: India Civ परियोजना",
+  "The people of each district and state in the twelve censuses from 1901 to 2011. The Census worked the older counts out again on the borders of 2011. It has no count of its own for 69 districts in some of the early censuses. No census was held in Jammu and Kashmir in 1951 and 1991 or in Assam in 1981: for the states the Census put in figures between the counts before and after.": "1901 से 2011 तक की बारह जनगणनाओं में हर ज़िले और राज्य के लोग। जनगणना ने पुरानी गिनती को 2011 की सीमाओं पर फिर से निकाला है। कुछ शुरुआती जनगणनाओं में 69 ज़िलों की अलग गिनती नहीं है। 1951 और 1991 में जम्मू और कश्मीर में और 1981 में असम में जनगणना नहीं हुई: राज्यों के लिए जनगणना ने पहले और बाद की गिनती के बीच के आंकड़े रखे हैं।",
+  "Censuses of 1901 to 2011, on the borders of 2011": "1901 से 2011 की जनगणनाएं, 2011 की सीमाओं पर",
+  "People since 1901": "1901 से अब तक लोग",
   // climate_2050
   "Projected climate data, CMIP6 0.25-degree (Climate Change Knowledge Portal)": "अनुमानित जलवायु आंकड़े, CMIP6, 0.25 अंश (विश्व बैंक का जलवायु परिवर्तन ज्ञान पोर्टल)",
   "The World Bank, Climate Change Knowledge Portal; from NASA's NEX-GDDP-CMIP6": "विश्व बैंक, जलवायु परिवर्तन ज्ञान पोर्टल; नासा के NEX-GDDP-CMIP6 से",

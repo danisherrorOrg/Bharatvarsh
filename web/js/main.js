@@ -247,7 +247,7 @@ async function main() {
     const pin = pinAt(at), z = textScale();
     // The opened pin writes its own name (ui/siteCard.js): the layer does not write it once more.
     const named = pin ? [{ x: pin[0] - 12, y: pin[1] - 40 * z, w: pin[2] + 26, h: 40 * z, city: { name: siteCard.current.item?.data?.name ?? siteCard.current.item?.name ?? "" } }] : [];
-    return [...named, ...drawBanners(ctx, at, w, { ...state, ...(stepBack(vp.s) && { cities: [] }), hoverCell: -1, bannerBounds: null, pin }, nation.yields, nation, { layoutOnly: true })];
+    return [...named, ...drawBanners(ctx, at, w, { ...state, ...((stepBack(vp.s) || state.lens?.past) && { cities: [] }), hoverCell: -1, bannerBounds: null, pin }, nation.yields, nation, { layoutOnly: true })];
   }
 
   // lead: [-1|0|1, -1|0|1], the direction a pan ran off the cache; the new cache reaches further that way (and less
@@ -363,7 +363,7 @@ async function main() {
     const d = isMobile() ? null : dockState();
     state.bannerBounds = d && d.open ? { x0: d.l, x1: cam.w - d.r } : null;
     state.pin = pinAt(cam);
-    hits = state.clean ? [] : drawBanners(ctx, cam, w, stepBack(s) ? { ...state, cities: [] } : state, nation.yields, nation);
+    hits = state.clean ? [] : drawBanners(ctx, cam, w, stepBack(s) || state.lens?.past ? { ...state, cities: [] } : state, nation.yields, nation);
     if (overlays.length) drawOverlays(ctx, cam, overlays, app, { dpr, zMin: 100 });
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     minimap.draw();
@@ -733,6 +733,7 @@ async function main() {
     onRank: () => rankDistricts(),
     onRanks: (abbr) => app.explore?.mystate.show(abbr),
     onAges: () => extensionsIn.then(() => app.explore?.ages.open()),
+    since1901: (el, place) => extensionsIn.then(() => app.explore?.people.card(el, place)), // ext/moving/people.js
     onBrief: () => showBrief(),
     onPoster: () => extensionsIn.then(() => app.explore?.picture.open("poster")),
     onCite: () => citeView(),
@@ -1029,7 +1030,7 @@ async function main() {
   const failures = new Map(); // what failed → how to try again
   const FILE_WORDS = { counties: "the district figures", cities: "the cities", nation: "India's totals", states: "the state figures", lenses: "the lenses", resources: "the mines and plants",
     sources: "the list of sources", floods: "the flood figures", landslides: "the landslide figures", nfhs6: "the newest health figures", more_lenses: "some of the lenses", newer: "the figures of 2025", nearest: "the distances", waters: "the rivers and lakes", mountains: "the mountains", nature: "the forests and parks", transport: "the stations and ports",
-    towns: "the towns", heritage: "the temples and forts", infrastructure: "the roads and railways", wonders: "the World Heritage Sites", search: "the names for the search box", names_hi: "the Hindi names", outlines: "the exact borders", relief: "the heights of the ground", place_facts: "the facts of the places", cyclones: "the cyclones", climate_2050: "the climate figures", ages: "the ages", voices: "the recordings", trains: "the trains", eras: "the eras of history" };
+    towns: "the towns", heritage: "the temples and forts", infrastructure: "the roads and railways", wonders: "the World Heritage Sites", search: "the names for the search box", names_hi: "the Hindi names", outlines: "the exact borders", relief: "the heights of the ground", place_facts: "the facts of the places", cyclones: "the cyclones", climate_2050: "the climate figures", ages: "the ages", built_up: "the built-up ground", voices: "the recordings", trains: "the trains", eras: "the eras of history" };
   function loadFailed(what, retry) {
     failures.set(what, retry);
     clearTimeout(toastTimer);
@@ -1110,7 +1111,7 @@ async function main() {
     c.setTransform(1, 0, 0, 1, 0, 0);
     shareVignette(c, W, H, snap, k);
     c.setTransform(k, 0, 0, k, 0, 0);
-    if (!state.clean) drawBanners(c, snap, w, shot, nation.yields, nation);
+    if (!state.clean) drawBanners(c, snap, w, state.lens?.past ? { ...shot, cities: [] } : shot, nation.yields, nation);
     c.setTransform(1, 0, 0, 1, 0, 0);
     return true;
   }
