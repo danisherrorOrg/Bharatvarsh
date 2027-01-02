@@ -36,11 +36,13 @@ export function statRow(ic, fallback, label, v, nv, fmt, higherIsGood) {
   let cmp = "";
   if (v != null && nv != null && nv !== 0) {
     const ratio = v / nv;
-    const cls = Math.abs(ratio - 1) < 0.03 || higherIsGood == null ? "" : (higherIsGood ? ratio >= 1 : ratio <= 1) ? "good" : "bad";
-    // Within 3% of the India value reads as level: words, no arrow and no colour (the colour uses the same band).
+    // The same means the same: within half a point of a share (and a twentieth of a small one), else within half a per cent (921 females per 1,000 males is not India's 943).
+    const same = Math.abs(v) <= 1 && Math.abs(nv) <= 1 ? Math.abs(v - nv) < 0.005 && Math.abs(ratio - 1) < 0.05 : Math.abs(ratio - 1) < 0.005;
+    const cls = same || higherIsGood == null ? "" : (higherIsGood ? ratio >= 1 : ratio <= 1) ? "good" : "bad";
+    // Then it is said in words, no arrow and no colour (the colour uses the same band).
     const arrow = ratio > 1 ? "▲" : "▼";
     // ("≈" is kept for estimates, so a level value is said in words)
-    cmp = `<span class="cmp ${cls}">${Math.abs(ratio - 1) < 0.03 ? `about the same as India (${fmt(nv)})` : `${arrow} India ${fmt(nv)}`}</span>`;
+    cmp = `<span class="cmp ${cls}">${same ? `about the same as India (${fmt(nv)})` : `${arrow} India ${fmt(nv)}`}</span>`;
   }
   return `<div class="stat-row"><span class="sl">${icon(ic, fallback, { size: 14 })}${esc(label)}</span><span><b>${fmt(v)}</b>${cmp}</span></div>`;
 }
@@ -58,7 +60,8 @@ export function people(o, n) {
     statRow("l-sc", "🪪", "Scheduled Castes", o.sc_share, n.sc_share, (x) => pct(x), null),
     statRow("l-st", "🪪", "Scheduled Tribes", o.st_share, n.st_share, (x) => pct(x), null),
   ];
-  if (o.population_2026 != null) {
+  // Not for a city: its 2026 figure is only the count of 2011 with the state's growth, and cities grow otherwise (Bengaluru: +49% in 2001–11, its state +16%).
+  if (o.population_2026 != null && !o.kind) {
     rows.push(statRow("pop", "👥", "Population 2026 ≈ (projected)", o.population_2026, null, int, null));
   }
   if (o.pc_nsdp != null) {

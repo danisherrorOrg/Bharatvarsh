@@ -13,6 +13,7 @@ import { WORK, workFields } from "../../../newer.js";
 import { CEA, FUELS, installedIn } from "./installed.js";
 import { aliasOf } from "../../../app/aliases.js";
 import { yieldCounts } from "../../../format.js";
+import { grownOf } from "../../growth/model.js";
 
 // District shares rolled up to states: Σ share × weight ÷ Σ weight. Census shares are weighted by the very count they
 // are a share of (2011 households or people), so the state's figure is exact. The surveys' shares (NFHS-5, MPI) are
@@ -83,8 +84,8 @@ export function buildData(app) {
   // Fields states and cities share. City GSDP and industry counts are estimates; the label says so (≈).
   const commonFields = (city) => [
     F("population", "People (2011)", "int", { unit: "people", source: PCA, group: "People", description: `Residents counted on 1 March 2011 (${vintage}).`, lens: "density" }),
-    F("population_2026", "People 2026 ≈", "int", { unit: "people, projected", source: "population_projections", group: "People", description: city
-      ? "≈ 2011 population × its state's projected growth to 2026 (NCP/MoHFW projections): there is no projection for the city itself."
+    F("population_2026", city ? "People 2026 if growing as its state ≈" : "People 2026 ≈", "int", { unit: "people, projected", source: "population_projections", group: "People", description: city
+      ? "≈ 2011 population × its state's projected growth to 2026 (NCP/MoHFW projections). There is no projection for the city itself, and many cities grow faster than their state."
       : "Projected population on 1 March 2026 (NCP/MoHFW Population Projections 2011–2036)." }),
     F("households", "Households", "int", { unit: "households", source: PCA, group: "People", description: `Households, 2011 (${vintage}).` }),
     F("literacy", "Literacy", "pct", { unit: "of people aged 7+", higher_is: "good", source: PCA, group: "Knowledge", description: "Literates among people aged 7 and over, 2011.", lens: "literacy" }),
@@ -240,7 +241,7 @@ export function buildData(app) {
     // Districts smaller than a hex own no cell: counties.json `cell` (the hex nearest the district's centre) stands in.
     const cellsOf = (r) => districtCells.get(r.ref) || (Number.isInteger(r.v.cell) ? [r.v.cell] : []);
     const skip = new Set(["code", "cell", "census_2011", "lgd", "people_match", "nfhs_match", "nfhs_district", "nfhs6_match", "mpi_match", "crops_match"]);
-    const relabel = { city: "City", crop: "Cropland", gold: "GSDP ≈", ...WORKERS };
+    const relabel = { population_2026: "People 2026 if growing as its state ≈", city: "City", crop: "Cropland", gold: "GSDP ≈", ...WORKERS };
     const fields = districtFile.fields.filter((f) => !skip.has(f.key)).map((f) => F(f.key, relabel[f.key] || f.label, f.format, {
       unit: f.unit, higher_is: f.higher_is, source: f.source, lens: DISTRICT_LENS[f.key], group: f.group || groupOf(f.key),
       description: f.key === "city" ? "The city that holds most of the district's people, or whose tiles reach it, if it is on the map." : f.description,
@@ -340,11 +341,20 @@ export async function extendData(data, names) {
     try {
       if (n === "districts") extendDistricts(data, files[n]);
       if (n === "citizens") extendCitizens(data, files[n]);
+      if (n === "city_growth") extendGrowth(data, files[n]);
     } catch (err) {
       console.error(`advisors: could not add the ${n} columns`, err);
     }
   }
   return files;
+}
+
+// How each city grew between two censuses: under the districts' key, so that Compare puts both in one row.
+function extendGrowth(data, file) {
+  const { cities } = data.levels;
+  cities.addFields([F4("decadal_growth", "Growth 2001–11", "signed", { unit: "change in people", source: "city_growth", group: "People",
+    description: "People counted in the city in 2011 against 2001. Each census counted the city within its borders of that year, so a big change can also be new borders. Blank where the two counts are of different areas." })]);
+  for (const r of cities.rows) r.v.decadal_growth = grownOf(file, r.ref);
 }
 
 function extendDistricts(data, d) {

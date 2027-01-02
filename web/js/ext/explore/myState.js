@@ -6,6 +6,7 @@ import { refocus } from "../../ui/infoPanel.js";
 import { lang, pick, placeName } from "../../i18n/index.js";
 import { markMyState, myState, setMyState } from "../../app/myState.js";
 import { ends, extremes, isLast, ordered, standing, standings } from "./myStateModel.js";
+import { rankWords } from "../../app/rankWords.js";
 import { closeButton, frameBox } from "./touch.js";
 
 const SORTS = [["topic", "By topic", "विषय के हिसाब से"], ["high", "Highest places first", "सबसे ऊपर के स्थान पहले"], ["low", "Lowest places first", "सबसे नीचे के स्थान पहले"]];
@@ -46,6 +47,8 @@ export function setup(app, { opened }) {
   const yearOf = (f, row) => (f.added && f.source === "des_apy" ? (row && data.years.get(row.key)) || "2017–23" : prov.yearOf(f, row, gdpYear));
   const names = (list) => `${esc(placeName(list[0].row.name))}${list.length > 1 ? pick(` and ${list.length - 1} more`, ` और ${list.length - 1} दूसरे`) : ""}`;
   const placeText = (m, x) => pick(`${x.n} of ${m.list.length}`, `${m.list.length} में ${x.n}`);
+  /** "worst of 36", "3rd best of 36": for the measures of which one end is the good one. */
+  const standsText = (m, x) => (["good", "bad"].includes(m.f.higher_is) ? rankWords(x.value, m.list.map((s) => s.value), { better: m.f.higher_is, change: m.f.key.endsWith("_change"), what: "states" }) : "");
   const shared = (x) => (x.tied ? `<small>${pick(`shared with ${x.tied}`, `${x.tied} के साथ बराबर`)}</small>` : "");
 
   function render() {
@@ -63,8 +66,10 @@ export function setup(app, { opened }) {
 
   function summary() {
     const { first, last } = extremes(data.all, shown), n = esc(nameOf(shown));
-    const say = (list) => `${list.slice(0, 6).map((m) => labelOf(m.f)).join(", ")}${list.length > 6 ? pick(` and ${list.length - 6} more`, ` और ${list.length - 6} दूसरे`) : ""}`;
-    const line = (list, en, hi) => (list.length ? `<p class="ms-say"><b>${pick(`${n} has the ${en} figure of all in ${list.length}:`, `${list.length} बातों में ${n} का आंकड़ा ${hi} है:`)}</b> ${say(list)}</p>` : "");
+    // The highest figure is not always good news: "Multidimensionally poor (the worst)".
+    const end = (m, top) => (m.f.higher_is === "good" || m.f.higher_is === "bad" ? ` (${top === (m.f.higher_is === "good") ? pick("the best", "सबसे अच्छा") : pick("the worst", "सबसे पीछे")})` : "");
+    const say = (list, top) => `${list.slice(0, 6).map((m) => labelOf(m.f) + end(m, top)).join(", ")}${list.length > 6 ? pick(` and ${list.length - 6} more`, ` और ${list.length - 6} दूसरे`) : ""}`;
+    const line = (list, en, hi) => (list.length ? `<p class="ms-say"><b>${pick(`${n} has the ${en} figure of all in ${list.length}:`, `${list.length} बातों में ${n} का आंकड़ा ${hi} है:`)}</b> ${say(list, list === first)}</p>` : "");
     return line(first, "highest", "सबसे ऊंचा") + line(last, "lowest", "सबसे नीचा");
   }
 
@@ -75,7 +80,7 @@ export function setup(app, { opened }) {
       const end = (l, k) => `<td role="cell" class="ms-end" data-h="${heads[k]}"><b>${approx(f)}${text(f, l[0].value)}</b> <small>${names(l)}</small></td>`;
       return `<tr role="row"${x?.n === 1 ? ' class="first"' : x && isLast(m, x) ? ' class="last"' : ""}><th role="rowheader" scope="row"><button type="button" data-measure="${m.key}" title="${esc(f.description)}">${labelOf(f)}</button>${
         year && !f.label.includes(year) ? ` <small>${esc(year)}</small>` : ""}${f.higher_is === "bad" ? ` <small>${pick("lower is better", "कम होना अच्छा")}</small>` : ""}</th>${
-        x ? `<td role="cell" class="ms-rank"><b>${placeText(m, x)}</b>${shared(x)}</td><td role="cell" class="ms-val"><b>${approx(f)}${text(f, x.value)}</b></td>`
+        x ? `<td role="cell" class="ms-rank"><b>${placeText(m, x)}</b>${standsText(m, x) ? `<small class="ms-side">${esc(standsText(m, x))}</small>` : ""}${shared(x)}</td><td role="cell" class="ms-val"><b>${approx(f)}${text(f, x.value)}</b></td>`
           : `<td role="cell" class="ms-rank">–</td><td role="cell" class="ms-val"><small>${pick("no figure", "आंकड़ा नहीं")}</small></td>`}${
         end(hi, 3)}<td role="cell" class="ms-end" data-h="${heads[4]}"><b>${approx(f)}${text(f, m.mean)}</b></td>${end(lo, 5)}</tr>`;
     };

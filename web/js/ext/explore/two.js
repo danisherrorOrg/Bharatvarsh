@@ -6,7 +6,7 @@ import { formatLensValue } from "../../ui/lenses.js";
 import { patternsOn, setPatterns, swatch } from "../../ui/patterns.js";
 import { luminance, parseHex } from "../../color.js";
 import { drawn, pick, placeName } from "../../i18n/index.js";
-import { bandOf, canCut, classText, CORNERS, districtsText, districtValues, NINE, nine, pairLens } from "./twoModel.js";
+import { bandOf, canCut, classText, CORNERS, districtsText, districtValues, NINE, nine, pairLens, statesNote } from "./twoModel.js";
 
 const START = ["literacy", "sex_ratio", "mpi_poor"]; // the pair a first visit opens on, and what stands in for one that is taken
 const INK = NINE.map((c) => (luminance(parseHex(c)) > 0.2 ? "#14110b" : "#fff"));
@@ -87,6 +87,7 @@ export function setup(app, { opened }) {
         <button type="button" class="icon-btn" data-close aria-label="${pick("Back to one measure", "एक ही आंकड़े पर लौटें")}">${icon("close", "✕", { size: 11 })}</button></div>
       <div class="two-pick">${select("a", pick("First measure", "पहला आंकड़ा"), a.id)}
         <button type="button" class="icon-btn" data-swap title="${pick("Swap the two", "दोनों की अदला-बदली")}" aria-label="${pick("Swap the two", "दोनों की अदला-बदली")}">⇄</button>${select("b", pick("Second measure", "दूसरा आंकड़ा"), b.id)}</div>
+      ${statesNote(a, b) ? `<p class="two-states">${esc(statesNote(a, b))}</p>` : ""}
       <div class="two-main"><div class="two-sq">
           <span class="two-y" aria-hidden="true">${esc(drawn(b.name))} →</span>
           <div class="two-grid" role="group" aria-label="${pick("Nine colours with their number of districts: press one to see only it", "नौ रंग और उनके ज़िलों की संख्या: केवल उसे देखने के लिए एक दबाएं")}">${[6, 7, 8, 3, 4, 5, 0, 1, 2].map(cell).join("")}</div>
@@ -135,7 +136,7 @@ export function setup(app, { opened }) {
     id: "two",
     tooltip: (cell) => {
       const d = lens ? w.raw.county[cell] : -1;
-      return d >= 0 && w.raw.owner[cell] >= 0 ? lens.pair.map((l) => `${glyph(l, 13)} ${esc(drawn(l.name))}: <b>${esc(formatLensValue(l, valuesOf(l)[d]))}</b>`).join("<br>") : "";
+      return d >= 0 && w.raw.owner[cell] >= 0 ? lens.pair.map((l) => `${glyph(l, 13)} ${esc(drawn(l.name))}: <b>${esc(formatLensValue(l, valuesOf(l)[d]))}</b>${l.states ? ` <small>${pick("the whole state's", "पूरे राज्य का")}</small>` : ""}`).join("<br>") : "";
     },
   });
   app.hash.register("two", {

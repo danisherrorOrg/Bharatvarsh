@@ -103,11 +103,18 @@ export function createPlaceActions({ app, w, state, states, nation, resources, f
     if (!site && !table) for (const id of cardSources()) ids.add(id);
     if (state.selectedDistrict != null && !state.selectedCity && !site && !table && districtRow(state.selectedDistrict)?.method === "estimate") parts[0] += ` (${ESTIMATED(districtRow(state.selectedDistrict)).replace(/\.$/, "")})`;
     const lenses = [state.lens, state.lens2].filter(Boolean).flatMap((l) => l.pair || l); // two with "Two lenses side by side" or "Two measures in one map"
-    for (const l of lenses) { parts.push(`${l.name}, ${l.unit || "map"}`); ids.add(l.source); }
+    const names = lenses.map((l) => `${l.name}, ${l.unit || "map"}`), card = new Set(ids);
+    // A lens on view is what is cited, with its own source alone; the open card then says where. Without one a card is cited by the figures
+    // at its head. The sources of everything else on the card stand behind "All sources".
+    const first = lenses.length && !table ? lenses.map((l) => l.source) : site || table ? [...card] : ["census2011_pca", "population_projections"].filter((id) => card.has(id));
+    parts[table ? "push" : "unshift"](...names);
+    for (const l of lenses) ids.add(l.source);
+    if (table) first.push(...lenses.map((l) => l.source));
     flushUrl();
     const live = lenses.filter((l) => l.source_label).map((l) => ({ title: l.source_label }));
-    const view = { what: parts.join("; ") || "Map of India", sources: [...[...ids].map(by).filter(Boolean), ...live], url: location.href };
-    showCitation(citation(view), shortCitation({ ...view, sources: [...lenses.map((l) => by(l.source)).filter(Boolean), ...view.sources] }), { copy: copyText, toast });
+    const view = { what: parts.join("; ") || "Map of India", sources: [...[...new Set(first)].map(by).filter(Boolean), ...live], url: location.href };
+    const all = [...new Set([...first, ...ids])].map(by).filter(Boolean);
+    showCitation(citation(view), shortCitation(view), { copy: copyText, toast, all: all.length + live.length > view.sources.length ? citation({ ...view, sources: [...all, ...live] }) : null, count: all.length + live.length });
   }
   return { allPlaces, nearPlaces, rankDistricts, showBrief, citeView };
 }

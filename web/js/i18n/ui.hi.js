@@ -1,10 +1,11 @@
 // Hindi for the interface, keyed by the English text exactly as the page shows it (i18n/index.js). Written by hand. The longer
 // texts and names are in lenses.hi.js, notes.hi.js, pedia.hi.js and places.hi.js. What is in none of them stays English.
 import { MORE_NAMES_HI } from "./moreNames.hi.js";
+import { FIGURES_HI, FIGURES_PATTERNS_HI } from "./figures.hi.js";
 import { NEWER_NAMES_HI } from "./newerNames.hi.js";
 
 export const UI_HI = {
-  ...MORE_NAMES_HI, ...NEWER_NAMES_HI,
+  ...MORE_NAMES_HI, ...NEWER_NAMES_HI, ...FIGURES_HI,
   // top bar
   "farm workers": "खेती में कामगार", "industry workers": "उद्योग में कामगार", "GDP of the states": "राज्यों की GDP",
   "IT & finance workers": "IT और वित्त में कामगार", "arts & service workers": "कला और सेवा में कामगार", "literate, age 7+": "साक्षर, आयु 7+", "yearly output": "सालाना उत्पादन",
@@ -418,6 +419,7 @@ Object.assign(UI_HI, {
 });
 
 export const PATTERNS_HI = [
+  ...FIGURES_PATTERNS_HI,
   // the top bar and its reports
   [/^(.+): (.+)\. Open the report$/, (m, name, hi) => hi(m[1]) && `${hi(m[1])}: ${m[2]}। रिपोर्ट खोलें`],
   [/^([^:]+): (.+) Click for the report\.$/, (m, name, hi) => hi(m[1]) && hi(m[2]) && `${hi(m[1])}: ${hi(m[2])} रिपोर्ट के लिए क्लिक करें।`],

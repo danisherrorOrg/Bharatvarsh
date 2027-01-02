@@ -79,6 +79,12 @@ const TOPICS = [
   ["Map to print", "छापने का नक्शा", "Explore", "print, outline map, blank map, worksheet, map to print, outline, छापना, प्रिंट", explore("print")],
   ["My district poster", "मेरे ज़िले का पोस्टर", "Explore", "poster, my district, share, picture, image, whatsapp, instagram, status, qr code, पोस्टर, मेरा ज़िला, चित्र, तस्वीर, फ़ोटो", (app) => app.explore?.picture.open("poster")],
   ["Cricket grounds", "क्रिकेट मैदान", "Explore", "cricket, cricket stadium, stadium, stadiums, sports, क्रिकेट, स्टेडियम, खेल", (app) => { app.ui.setMapToggle("cricket", true); app.home(); }],
+  ["Roads and highways", "सड़कें और राजमार्ग", "On the map, seen from close by", "road map, highway map, national highways, सड़कों का नक्शा, राष्ट्रीय राजमार्ग", (app) => {
+    app.ui.setMapToggle("roads", true);
+    const { x, y, scale } = app.cam;
+    app.flyTo(x, y, Math.max(scale, 1.2)); // from far away the roads are not drawn
+  }],
+  ["Counts in millions", "गिनती मिलियन में", "Switch between lakh, crore and million, billion", "million, millions, billion, billions, western numbers, international numbers", (app) => app.switchMillions?.()],
   ["Almanac", "ज्ञानकोश", "What every number means and where it comes from", "almanac, sources, data sources, help, about, licence, स्रोत, मदद", (app) => app.pedia?.open()],
   ["Hard words", "कठिन शब्द", "Almanac", GLOSSARY_WORDS, (app) => app.pedia?.open("Hard words")],
   ["A lens as a table", "लेंस की तालिका", "Explore", "table, csv, download, download data, spreadsheet, excel, list of districts, all districts, तालिका, सूची, डाउनलोड", explore("table")],
@@ -95,7 +101,6 @@ const TOPICS = [
 const NO_DATA = [
   [/\b(elections?|votes?|voting|politics|political|party|parties|mp|mla|chief minister|parliament|constituency)\b|चुनाव|राजनीति|मुख्यमंत्री|सांसद|विधायक/, "elections and politics", "People and Economy, in Advisors, are the nearest.", "चुनाव और राजनीति", "सलाहकारों में लोग और अर्थव्यवस्था सबसे पास हैं।"],
   [/\b(crimes?|murders?|theft|safety|police)\b|अपराध|पुलिस|सुरक्षा/, "crime", "A place's card has its people, homes and schools.", "अपराध", "जगह के कार्ड में लोग, घर और शिक्षा के आंकड़े हैं।"],
-  [/\b(hospitals?|doctors?|clinics?|medical)\b|अस्पताल|डॉक्टर/, "hospitals", "The nearest lenses are Institutional births, Stunting and Improved sanitation.", "अस्पताल", "सबसे पास के लेंस संस्थागत प्रसव, ठिगनापन और बेहतर शौचालय हैं।"],
   [/\b(rents?|salary|salaries|wages?|house prices?|property|cost of living)\b|किराया|वेतन|तनख़?्वाह/, "rents or wages", "Compare two places shows what the open data has on cities.", "किराया या वेतन", "दो जगहों की तुलना में शहरों के उपलब्ध आंकड़े हैं।"],
   [/\b(festivals?|food|cuisine|recipes?|dance|music|hotels?|restaurants?)\b|त्योहार|त्यौहार|खाना|नृत्य|संगीत|होटल/, "festivals, food or hotels", "The Culture advisor and Guided stories are the nearest.", "त्योहार, खाना या होटल", "संस्कृति सलाहकार और कहानियां सबसे पास हैं।"],
   [/^(schools?|school list|school near me|स्कूल|विद्यालय)$/, "single schools", "Literacy is a lens, and the Knowledge advisor says how far people studied.", "अलग-अलग स्कूलों", "साक्षरता एक लेंस है, और लोग कहां तक पढ़े, यह ज्ञान सलाहकार में है।"],
@@ -121,6 +126,24 @@ const asksOf = (r) => (r.beach ? "बीच, समुद्र तट, सम�
 export function noDataOn(q) {
   const hit = NO_DATA.find(([re]) => re.test(q));
   return hit ? [`There is no data on ${hit[1]} here. ${hit[2]}`, `यहां ${hit[3]} के आंकड़े नहीं हैं। ${hit[4]}`] : null;
+}
+
+// Asked for in words that the map answers in another way: [words, in English, in Hindi, what comes first: lenses by id, topics by name].
+const HINTS = [
+  [/\b(hospitals?|doctors?|clinics?|medical)\b|अस्पताल|डॉक्टर|क्लिनिक/, "Single hospitals and doctors are not on the map. The lens Nearest hospital shows how far away the nearest hospital is.",
+    "अलग-अलग अस्पताल और डॉक्टर नक्शे पर नहीं हैं। सबसे पास का अस्पताल कितनी दूर है, यह लेंस दिखाता है।", ["near_hospital", "institutional_births"]],
+  [/\b(wasting|wasted|underweight)\b|दुबलापन|कम वज़न|कम वजन/, "Wasting (too thin) and underweight are not here yet. The nearest is Stunting: children too short for their age.",
+    "दुबलापन और कम वज़न के आंकड़े अभी यहां नहीं हैं। सबसे पास का लेंस ठिगनापन है: उम्र के हिसाब से छोटा क़द।", ["stunting", "stunting_change"]],
+  [/\b(child(ren)?('s)?|kids?|bab(y|ies)|infants?) an?a?emi[ac]\b|\ban?a?emi[ac] (in |of |among )?(child(ren)?|kids|babies|infants)\b|बच्चों में (ख़ून|खून) की कमी|बच्चों में एनीमिया/, "Anaemia in children is not here yet. The nearest are Stunting, which is about children, and Anaemia in women.",
+    "बच्चों में ख़ून की कमी के आंकड़े अभी यहां नहीं हैं। सबसे पास के लेंस ठिगनापन (बच्चों का) और महिलाओं में ख़ून की कमी हैं।", ["stunting", "anaemia_women"]],
+  [/^(the )?(roads?|highways?|expressways?|motorways?|road network|सड़क|सड़कें|राजमार्ग|हाईवे|एक्सप्रेसवे)( map)?( (in|of) .+)?$/, "The map draws the main roads and highways when you come close. It has no figures on roads and plans no routes.",
+    "पास जाने पर नक्शा मुख्य सड़कें और राजमार्ग दिखाता है। सड़कों के आंकड़े या रास्ते यहां नहीं हैं।", ["Roads and highways", "near_station", "near_airport"]],
+  [/^(in )?(millions?|billions?|lakhs?( to millions?)?|crores?( to millions?)?|मिलियन|बिलियन)$/, "1 million = 10 lakh. 1 billion = 100 crore.", "1 मिलियन = 10 लाख। 1 बिलियन = 100 करोड़।", ["Counts in millions"]],
+];
+/** {text: [English, Hindi], first: [lens ids and topic names]} for such words, or null. `q`: what was typed, in lower case. */
+export function hintOn(q) {
+  const hit = HINTS.find(([re]) => re.test(q.trim()));
+  return hit ? { text: [hit[1], hit[2]], first: hit[3] } : null;
 }
 
 /** What was typed without the words the map has no data on: "crime rate bihar" → "rate bihar". */

@@ -49,7 +49,7 @@ class PanelsJs(unittest.TestCase):
         self.assertEqual(b["literacy"], ["70.5%", "69.3%", "73.0%", "22/52"])
         self.assertEqual(b["population"][1:3], [None, None])  # a count has only a rank
         self.assertIsNone(b["population_2026"][3])  # shared out from the state's
-        self.assertEqual(self.got["rank"], [{"n": 2, "of": 3}, None, None])
+        self.assertEqual(self.got["rank"], [{"n": 2, "of": 3, "words": "lowest of 3 districts"}, None, None])
 
     def test_the_advisors_figures(self):
         self.assertEqual(self.got["gdpYear"][:2], [" (2023-24)", ""])  # a year is said only when it is another

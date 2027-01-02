@@ -71,8 +71,10 @@ class Improvements(unittest.TestCase):
 
     def test_the_csv_has_numbers_and_says_where_they_are_from(self):
         rows = list(csv.reader(io.StringIO(self.got["csv"].lstrip("\ufeff"))))
-        self.assertEqual(rows[0][:4], ["Code", "District", "State", "Literacy"])
-        self.assertTrue(0 < float(rows[1][3]) < 1)
+        self.assertEqual(rows[0][:4], ["Code", "District", "State", "Literacy, %"])
+        raw = rows[0].index("Literacy, share 0 to 1")
+        self.assertTrue(0 < float(rows[1][raw]) < 1)
+        self.assertAlmostEqual(float(rows[1][3]), float(rows[1][raw]) * 100, delta=0.06)  # as the table shows it, and as it is
         self.assertIn(["Source", "Census"], rows)
         self.assertIn(["India", "0.73", "as published"], rows)
 
@@ -94,7 +96,7 @@ class Improvements(unittest.TestCase):
             with self.subTest(name):
                 self.assertTrue(one, "answered by the chart or by the table, not both")
                 if level == "districts":
-                    self.assertEqual([c for c in columns if c not in self.got["districtColumns"]], [])
+                    self.assertEqual([c for c in columns if c not in [*self.got["districtColumns"], "strength"]], [])  # strength: worked out from three of them (questions.js addStrength)
 
     def test_hard_words_are_in_both_languages_with_lenses_that_exist(self):
         words = self.got["glossary"]

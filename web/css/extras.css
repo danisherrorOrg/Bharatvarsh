@@ -92,3 +92,24 @@ body.ki-paused .ki-panel { bottom: auto; top: calc(var(--topbar-h) + 10px); left
 .src-status span { display: block; }
 .src-status .k-out b, .src-status .k-due b { color: #f2b56b; }
 body.study-on #legend:not(.expanded) .lg-ends { display: none; }
+
+/* the lens table: districts or states, the sentence to copy, the rank within a state above the one in India */
+.lt-by { display: flex; gap: 6px; margin-bottom: 8px; }
+.lt-by .chip { padding: 4px 12px; font: 13px var(--sans); cursor: pointer; }
+.lt-by .chip[aria-pressed="true"] { color: #14202c; background: var(--gold-bright); }
+.lt-note, .lt-top { font-size: 13px; line-height: 1.45; }
+.lt-top { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 8px; padding: 8px 10px; border: 1px solid rgba(201,164,92,.4); border-radius: 6px; }
+.lt-top .btn { flex: none; }
+.lt-panel .n small { display: block; font-weight: 400; font-size: 11px; color: var(--ink-dim); }
+.lt-panel td.v small { display: block; font-weight: 400; color: var(--ink-dim); }
+@media (max-width: 700px) { .lt-by .chip { min-height: 40px; padding: 4px 18px; } }
+@media (max-width: 700px) { .lt-note, .lt-top { font-size: 12.5px; } .lt-panel { overflow: auto; } .lt-body { flex: none; overflow: visible; } .lt-panel thead th { top: -12px; } }
+.lt-panel td.v { white-space: nowrap; }
+
+/* the year of a lens beside its name, and that it is not today's */
+.lg-year { display: inline-block; margin-left: 4px; padding: 0 6px; font: 600 15px/1.35 var(--sans); color: var(--gold-bright); border: 1px solid rgba(201,164,92,.6); border-radius: 4px; }
+.lg-old { margin: 4px 0; font-size: 12.5px; font-weight: 600; color: #ffd9a0; }
+.ms-rank .ms-side { color: var(--ink); }
+
+.cite-all { margin-top: 12px; }
+.cite-all summary { padding: 6px 0; cursor: pointer; color: var(--gold-bright); }

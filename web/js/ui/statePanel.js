@@ -1,6 +1,8 @@
 import { pick, placeName } from "../i18n/index.js";
 import { css } from "../color.js";
-import { compact, esc, int, money, pct, popShort, yieldCounts } from "../format.js";
+import { compact, esc, int, money, pct, points, popShort, yieldCounts } from "../format.js";
+import { oldNote } from "../app/oldFigures.js";
+import { rankWords } from "../app/rankWords.js";
 import { isCapital } from "../world.js";
 import { icon, glyph } from "./icon.js";
 import { pageRow } from "../app/placePage.js";
@@ -15,7 +17,7 @@ import { whenSeen } from "./lazySection.js";
 import { yieldGrid, people, industries, gdpRow, keyFacts, popLine, growthSpan, showPanel, statRow } from "./infoPanel.js";
 
 // The state's figure, India's, and the district's rank, under its own.
-const besideText = (r, state) => [r.state != null && `${state}: ${r.state}`, r.india != null && `India: ${r.india}`, r.rank && (r.rank.n === 1 ? `highest of ${r.rank.of} districts` : r.rank.n === r.rank.of ? `lowest of ${r.rank.of} districts` : `rank ${r.rank.n} of ${r.rank.of} districts`)].filter(Boolean);
+const besideText = (r, state) => [r.state != null && `${state}: ${r.state}`, r.india != null && `India: ${r.india}`, r.rank?.words].filter(Boolean);
 const factRow = (r, state = "") => `<div class="stat-row" title="${esc([r.about, r.approx ? `≈ ${r.approx}` : ""].filter(Boolean).join(" "))}"><span class="sl">${esc(r.label)}${
   r.year ? ` <small class="yr">${esc(r.year)}</small>` : ""}</span><span><b>${r.approx ? "≈ " : ""}${esc(r.value)}</b>${besideText(r, state).length ? `<small class="beside">${besideText(r, state).map((t) => `<span>${esc(t)}</span>`).join(" · ")}</small>` : ""}</span></div>`;
 
@@ -75,7 +77,7 @@ export function openDistrictPanel(d, ctx) {
       folded(section("People", rows("People", (k) => !isCaste(k)) + (ctx.onAges ? `<div class="city-list">${moreButton("ages", AGES)}</div>` : ""))),
       folded(SINCE),
       folded({ title: "Work", html: `<div class="yield-grid four">${yields}</div>${rows("Work and farming", (k) => k !== "top_crops")}<p class="muted">${how}</p>` }),
-      folded(section("Homes and health", rows("Homes and health", () => true))),
+      folded(section("Homes and health", rows("Homes and health", () => true) + oldNote(facts["Homes and health"] || []))),
       folded(section("Scheduled Castes and Tribes", rows("People", isCaste))),
       stateMoney && folded({ title: "State income", html: `${stateMoney}<p class="muted">These are the state's own figures. None is published for a district.</p>` }),
       { title: "More", html: `<div class="city-list">${moreButton("state", `All of ${state.name}`)}${moreButton("rank", `Rank the districts of ${state.name}`)}${moreButton("brief", "One-page brief to print")}${moreButton("poster", pick("Poster to send", "भेजने लायक पोस्टर"))}${moreButton("cite", "Cite these figures")}${pageRow("district", state.name, d.name)}</div>` },
@@ -122,7 +124,20 @@ const stateHomes = (o, n) => [
   o.mpi_poor != null && statRow("l-poverty", "🥣", "Multidimensionally poor (2019–21)", o.mpi_poor, n.mpi_poor, pct, false),
   o.tap_water != null && statRow("l-tap-water", "🚰", "Homes with tap water (2010)", o.tap_water, n.tap_water, pct, true),
   o.latrine != null && statRow("l-latrine", "🚻", "Homes with a latrine (2010)", o.latrine, n.latrine, pct, true),
-].filter(Boolean).join("");
+].filter(Boolean).join("") + (o.tap_water != null || o.latrine != null ? oldNote([{ year: "2010" }]) : "");
+
+// The health surveys' figures beside India's; what comes with the lenses (anaemia, infant deaths) is filled in when they are there.
+const HEALTH = [["stunting", "l-stunting", pick("Children too short for their age (stunting)", "उम्र के हिसाब से कम कद वाले बच्चे (बौनापन)"), false], ["institutional_births", "l-births", pick("Births in hospital", "अस्पताल में जन्म"), true]];
+const MORE_HEALTH = [["anaemia_women", pick("Women with anaemia (2019–21)", "ख़ून की कमी (एनीमिया) वाली महिलाएं (2019–21)"), false], ["infant_deaths", pick("Babies who die in their first year, of 1,000 (2024)", "पहले साल में मरने वाले शिशु, 1,000 में से (2024)"), false], ["life_expectancy", pick("Years a child born now would live (2019–23)", "आज जन्मे बच्चे की औसत उम्र, साल (2019–23)"), true]];
+function stateHealth(o, n, all) {
+  const year = o.health_year || "2019–21";
+  return HEALTH.filter(([k]) => o[k] != null).map(([k, ic, label, good]) => {
+    const change = o[`${k}_change`], words = change == null ? "" : rankWords(change, (all || []).map((s) => s[`${k}_change`]), { change: true, what: "states" });
+    return statRow(ic, "", `${label} (${year})`, o[k], n[k] ?? null, pct, good) + (change == null ? "" : `<div class="stat-row"><span class="sl">${pick("Change since 2019–21", "2019–21 से बदलाव")}</span><span><b>${points(change)}</b>${words ? `<small class="beside"><span>${esc(words)}</span></small>` : ""}</span></div>`);
+  }).join("");
+}
+/** rows of app.explore.table.ofState: [{label, value, india, text}] */
+const moreHealth = (el, of) => { el.innerHTML = MORE_HEALTH.map(([id, label, good]) => { const r = of(id); return r ? statRow("l-births", "", label, r.value, r.india, (v) => (Math.abs(v) <= 1 ? pct(v) : v.toFixed(1).replace(/\.0$/, "")), good).replace("<b>", r.approx ? "<b>≈ " : "<b>") : ""; }).join(""); };
 
 // What the state can draw on, by fuel (Central Electricity Authority).
 function statePower(abbr) {
@@ -189,7 +204,7 @@ export function openStatePanel(idx, ctx) {
     stripe: css(w.stateColor[idx] || [190, 190, 190]),
     title: name,
     sub: caps.length ? capitalLine(caps) : esc(geo.code || st.code || abbr),
-    headExtra: hasEcon ? ctx.honours?.("state", st) || "" : "",
+    headExtra: hasEcon ? (ctx.honours?.("state", st) || "") + `<div data-lens-state></div>` : "",
     sections: [
       hasEcon && { bare: true, html: keyFacts([
         { label: pick("People, 2011", "लोग, 2011"), value: compact(st.population), beside: n.population ? pick(`${pct(st.population / n.population)} of India`, `भारत का ${pct(st.population / n.population)}`) : "" },
@@ -206,6 +221,7 @@ export function openStatePanel(idx, ctx) {
       ctx.entries && mines && folded({ title: "Minerals and mines", html: `<div data-mines></div>` }),
       hasEcon && folded(SINCE),
       stateHomes(st, n) && folded({ title: "Poverty and homes", html: stateHomes(st, n) }),
+      hasEcon && folded({ title: pick("Health", "स्वास्थ्य"), html: `${stateHealth(st, n, ctx.states)}<div data-health></div>` }),
       st.at_work != null && folded({ title: WORK_TITLE, html: workHtml(st, n, statRow, pct) }),
       installedIn(abbr) && folded({ title: "Power", html: statePower(abbr) }),
       st.jobs && folded({ title: "Top industries · main workers, 2011", html: industries(st, nation, 8) }),
@@ -219,6 +235,13 @@ export function openStatePanel(idx, ctx) {
     wire(panel) {
       wireDistricts(panel, ctx);
       wireSince(panel, ctx, abbr);
+      const health = panel.querySelector("[data-health]");
+      if (health) ctx.lensOfState?.(idx).then((of) => { if (health.isConnected) moreHealth(health, of); });
+      const lensLine = panel.querySelector("[data-lens-state]");
+      if (ctx.lens && lensLine) ctx.lensOfState?.(idx).then((of) => { // the lens that is on, as on a district's card
+        const r = lensLine.isConnected && of(ctx.lens);
+        if (r) lensLine.innerHTML = `<div class="cp-lens" title="${esc(ctx.lens.description || "")}">${glyph(ctx.lens, 16)}<span>${esc(ctx.lens.name)}${r.year ? ` ${esc(r.year)}` : ""}</span><b>${r.approx ? "≈ " : ""}${esc(r.text)}</b>${r.approx ? `<small>${esc(r.approx)}</small>` : ""}</div>`;
+      });
       const visit = panel.querySelector("[data-visit]"), land = panel.querySelector("[data-land]");
       const none = `<p class="muted">None on the map's lists.</p>`;
       whenSeen(visit, () => ctx.entries().then((list) => {

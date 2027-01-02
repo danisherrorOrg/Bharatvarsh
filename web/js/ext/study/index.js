@@ -258,7 +258,7 @@ export function setup(app, { opened }) {
 
   function show() {
     opened();
-    if (!isOpen) restore = keepMap(app);
+    if (!isOpen) restore = keepMap(app, { own: true });
     isOpen = true;
     el.hidden = false;
     document.body.classList.add("guide-on", "study-on");

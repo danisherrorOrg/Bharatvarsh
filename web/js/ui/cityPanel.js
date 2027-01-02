@@ -1,12 +1,17 @@
 import { css } from "../color.js";
-import { esc } from "../format.js";
+import { esc, popShort } from "../format.js";
 import { pageRow } from "../app/placePage.js";
 import { isCapital } from "../world.js";
 import { whenSeen } from "./lazySection.js";
 import { fillNear } from "./nearHtml.js";
 import { fillPlaces, hasMines, minerals } from "./placesHere.js";
-import { pick, placeName } from "../i18n/index.js";
+import { lang, pick, placeName } from "../i18n/index.js";
 import { yieldGrid, people, industries, gdpRow, popLine, showPanel, hidePanel } from "./infoPanel.js";
+
+/** What is known of a city's people after 2011: nothing official, so what its state's growth would make is said as just that. */
+const since2011 = (c) => (c.population_2026 == null ? "" : `<p class="muted" data-en lang="${lang()}">${pick(
+  `This city was last counted in 2011. Had it grown only as fast as its state, it would have about ${popShort(c.population_2026)} people in 2026; many cities grow faster.`,
+  `इस शहर की पिछली गिनती 2011 में हुई थी। अगर यह अपने राज्य जितनी ही तेज़ी से बढ़ा होता, तो 2026 में यहां करीब ${popShort(c.population_2026)} लोग होते; कई शहर इससे तेज़ बढ़ते हैं।`)}</p>`);
 
 /**
  * ctx: {w, nation, onClose, onPedia, onState(stateIndex)}
@@ -38,7 +43,7 @@ export function openCityPanel(city, ctx) {
     sub: `${esc(city.full || "")}${states ? `<div class="chips">${states}</div>` : ""}`,
     headExtra: popLine(city, growth) + (ctx.honours?.("city", city) || ""),
     sections: [
-      { title: "People", html: people(city, n) + gdpRow(city) },
+      { title: "People", html: people(city, n) + gdpRow(city) + since2011(city) },
       ctx.near && { title: "Near this place", html: `<div data-near><p class="muted">Looking through the places on the map…</p></div>` },
       ctx.entries && hasMines(ctx.resources, dug) && { title: "Minerals and mines", html: `<div data-mines></div>` },
       { title: `Industries · main workers, 2011${city.jobs_estimated ? " ≈" : ""}`, html: industries(city, nation) + `<i data-weather hidden></i>` }, // the live weather goes under this (ext/live)

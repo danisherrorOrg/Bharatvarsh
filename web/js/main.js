@@ -45,6 +45,7 @@ import { withDivisions } from "./app/physio.js";
 import { initHelp } from "./app/help.js";
 import { initWelcome } from "./app/welcome.js";
 import "./app/offline/install.js"; // the browser offers to install the site before the extensions are there
+import { millionsShown, setMillions } from "./format.js";
 import { addNames, addPlaceNames, drawn, initI18n, lang, pick, placeName, setLang } from "./i18n/index.js";
 import { pickPlace } from "./app/searchIndex.js";
 import { aliasOf } from "./app/aliases.js";
@@ -199,7 +200,7 @@ async function main() {
     fitBounds(x0, y0, x1, y1, { padLeft: 0, padRight: 0, padTop: 0, padBottom: 0, ms: 500 });
     url.schedule();
   });
-  const pedia = initPedia({ world, nation, lenses: lensFile, sources: sources || [], w, resources, states, waters: () => app.waters, mountains: () => app.mountains,
+  const pedia = initPedia({ onPage: () => url?.schedule(), world, nation, lenses: lensFile, sources: sources || [], w, resources, states, waters: () => app.waters, mountains: () => app.mountains,
     nature: () => app.nature, heritage: () => app.heritage,
     // The lists of the layers' things need the layers' files, which load only when wanted.
     counties: () => app.data.counties, onLens: (id) => app.setLens(id),
@@ -684,7 +685,7 @@ async function main() {
 
   /** The open district's card once more, whose head has the figures of the lenses that are on. */
   function redrawDistrict() {
-    if (state.selectedDistrict == null || !reopenPanel || panelEl.hidden) return;
+    if ((state.selectedDistrict == null && state.selectedState == null) || !reopenPanel || panelEl.hidden) return;
     const top = panelEl.scrollTop;
     reopenPanel();
     panelEl.scrollTop = top;
@@ -825,7 +826,7 @@ async function main() {
         beside: { state: states?.[idx], india: nation.nation, peers: peersOf(app.data?.counties, w.raw.states[idx]?.abbr), all: peersOf(app.data?.counties, null) }, districtNames2011: app.data?.counties?.census_2011_names,
         smallDistricts: smallDistricts(idx, cell).filter((s) => s.k !== state.selectedDistrict),
         onDistrict: (j) => selectState(w.raw.states.findIndex((s) => s.code === w.raw.counties[j].state), { district: j, fly: true }) };
-      if (!d) return app.panels.state(idx, ctx);
+      if (!d) return app.panels.state(idx, { ...ctx, lens: state.lens, lensOfState: (i) => Promise.all([extensionsIn, loadData("counties")]).then(() => (l) => app.explore?.table.ofState(typeof l === "string" ? lensById.get(l) : l, i) || null) });
       const kd = state.selectedDistrict, name = w.raw.counties[kd].name, lens = state.lens;
       const mine = new Set(districtCells(kd, d)); // of the small districts, those on this district's own hexes
       const at = Number.isInteger(d.cell) ? d.cell : districtCells(kd, d)[0]; // a hex near its middle
@@ -986,7 +987,7 @@ async function main() {
     },
     onPick(r) {
       welcome.close();
-      if (r.kind === "lens") { setLens(r.lens); dock.remember(r.lens.id); showLensHere(); return; }
+      if (r.kind === "lens") { setLens(r.lens); dock.remember(r.lens.id); r.table ? app.explore?.table.open({ by: r.table }) : showLensHere(); return; }
       // The card or panel of the last place goes first: it says nothing about the new one.
       siteCard.close();
       app.explore?.leave(); // a story or the animals speak of the last place, too
@@ -1275,6 +1276,7 @@ async function main() {
   };
   cleanBtn.onclick = () => setClean(!state.clean);
   syncRows();
+  url.register("pedia", { get: () => pedia.address, set: (v) => { if (!v) pedia.close(); else if (v !== pedia.address) pedia.openAt(v); } });
   url.register("clean", { get: () => (state.clean ? "1" : null), set: (v) => { if ((v === "1") !== state.clean) setClean(v === "1"); } });
   const mmBtn = document.getElementById("btn-minimap");
   if (mmBtn) {
@@ -1846,6 +1848,8 @@ async function main() {
       const idx = stateIndex(w, ref);
       return idx >= 0 ? selectState(idx, { fly, district }) : clearSelection();
     },
+    /** Lakh and crore, or millions: every panel formats its own numbers, so the page loads again with the same view. */
+    switchMillions(on = !millionsShown()) { setMillions(on); url.flush(); location.reload(); },
     clearSelection,
     setLens(ref, { remember = true } = {}) { // remember: false leaves the row of recent lenses alone
       const lens = ref == null ? null : typeof ref === "string" ? lensById.get(ref) || null : ref;

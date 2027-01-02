@@ -1,9 +1,22 @@
 // Number formatting, Indian style: lakh (1,00,000) and crore (1,00,00,000), Indian digit grouping, rupees.
 // One convention everywhere: counts of people and workers in lakh/crore, money in ₹ (lakh crore for GDP).
 
-import { pick } from "./i18n/index.js";
+import { lang, pick } from "./i18n/index.js";
 
-const IN = "en-IN"; // 12,34,567 grouping
+// The millions switch, for readers who do not count in lakh and crore: million, billion and trillion, with 1,234,567 grouping, in counts and in
+// rupees. English only, and off until somebody asks for it. The units are chosen once, as the page loads: after setMillions() reload it
+// (main.js app.switchMillions does).
+const MILLIONS_KEY = "bharatvarsh.millions";
+let millionsOn = false;
+try { millionsOn = lang() === "en" && globalThis.localStorage?.getItem(MILLIONS_KEY) === "1"; } catch { /* storage blocked: lakh and crore */ }
+const WEST = millionsOn;
+export const millionsShown = () => millionsOn;
+export function setMillions(on) {
+  millionsOn = !!on;
+  try { globalThis.localStorage?.setItem(MILLIONS_KEY, millionsOn ? "1" : "0"); } catch { /* lasts for this page only */ }
+}
+
+const IN = WEST ? "en-US" : "en-IN"; // 1,234,567 or 12,34,567 grouping
 const CR = pick("cr", "करोड़"), LAKH = pick("lakh", "लाख"), LAKH_CR = `${LAKH} ${CR}`;
 
 // toFixed without trailing zeros: 2.50 → "2.5", 3.00 → "3".
@@ -35,17 +48,19 @@ function scaled(n, steps, prefix = "") {
   }
 }
 
-const COMPACT = [
+const sig3 = (base) => (a) => (a / base >= 100 ? 0 : a / base >= 10 ? 1 : 2);
+const MILLIONS = [[1e12, "trillion"], [1e9, "billion"], [1e6, "million"]].map(([base, unit]) => [base, unit, (a) => (a / base >= 100 ? 0 : 1)]);
+const COMPACT = WEST ? MILLIONS : [
   [1e12, LAKH_CR, (a) => (a >= 1e14 ? 0 : 1)],
   [1e7, CR, (a) => (a >= 1e9 ? 0 : a >= 1e8 ? 1 : 2)],
   [1e5, LAKH, (a) => (a >= 1e6 ? 0 : 1)],
 ];
-const MONEY = [
+const MONEY = WEST ? MILLIONS : [
   [1e12, LAKH_CR, (a) => (a >= 1e14 ? 0 : 1)],
   [1e7, CR, (a) => (a >= 1e9 ? 0 : 1)],
   [1e5, LAKH, () => 1],
 ];
-const POP = [
+const POP = WEST ? MILLIONS : [
   [1e7, CR, (a) => (a >= 1e8 ? 1 : 2)],
   [1e5, LAKH, (a) => (a >= 1e6 ? 0 : 1)],
 ];
@@ -92,8 +107,7 @@ export const int = (n) => (n == null ? "–" : Math.round(n).toLocaleString(IN))
 export const pct = (x, d = 1) => (x == null ? "–" : (x * 100).toFixed(d) + "%");
 
 // Counts to three significant figures, for rankings: "8.34 lakh" next to "8.29 lakh" rather than "8.3 lakh" twice.
-const sig3 = (base) => (a) => (a / base >= 100 ? 0 : a / base >= 10 ? 1 : 2);
-const COUNT3 = [[1e12, LAKH_CR, sig3(1e12)], [1e7, CR, sig3(1e7)], [1e5, LAKH, sig3(1e5)]];
+const COUNT3 = WEST ? MILLIONS.map(([base, unit]) => [base, unit, sig3(base)]) : [[1e12, LAKH_CR, sig3(1e12)], [1e7, CR, sig3(1e7)], [1e5, LAKH, sig3(1e5)]];
 export const count3 = (n) => (Number.isFinite(n) ? scaled(n, COUNT3) : "–");
 
 // What each yield counts, in plain words, shown beside its game name. The industries behind each are in nation.json.

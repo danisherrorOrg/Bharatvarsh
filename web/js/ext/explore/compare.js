@@ -6,6 +6,7 @@ import { lang, pick, placeName, toHindi } from "../../i18n/index.js";
 import { norm } from "../../app/search.js";
 import { saveFile } from "../../app/share.js";
 import { bars, beside, compareCsv, findPlaces, known, MAX, neighbour, rowsOf, sharedOut, startFrom, stateFromDistricts, twice } from "./compareModel.js";
+import { NOT_TOGETHER } from "../../newer.js";
 import { printPage } from "../../ui/brief.js";
 import { AS_ON, CEA, FUELS, installedIn } from "../advisors/core/installed.js";
 import { closeButton, frameBox, frameIndia, isTouch } from "./touch.js";
@@ -18,8 +19,11 @@ const CITIES = ["Delhi", "Mumbai"], STATES = ["s:MH", "s:TN"];
 const DISTRICT = "the mix of work of the district the city is in";
 const ITS_STATE = "its state's figure", ADDED = "added up from its districts";
 // What people ask of a city first, above the rest of its figures.
-const CITY_FIRST = ["population", "top_languages", "pc_nsdp", "it", "finance", "maker", "trader", "graduates", "literacy", "airport"];
-const GROUPS = ["At a glance", "People", "Economy", "Prosperity", "Knowledge", "Homes", "Health", "Farming", "Land", "Energy", "Hazards", "Religion", "Language", "Other"];
+const CITY_FIRST = ["population", "decadal_growth", "top_languages", "pc_nsdp", "it", "finance", "maker", "trader", "graduates", "literacy", "airport"];
+// Figures a city has none of its own of: those of the district it is in, in a group that says so.
+const ITS_DISTRICT = "Its district (the city has no figure of its own)";
+const HOME = [["car", "Homes with a car"], ["internet_home", "Homes with internet"], ["mpi_poor", "Multidimensionally poor"]];
+const GROUPS = ["At a glance", ITS_DISTRICT, "People", "Economy", "Prosperity", "Knowledge", "Homes", "Health", "Farming", "Land", "Energy", "Hazards", "Religion", "Language", "Other"];
 
 const listed = (a) => `${a.slice(0, -1).join(", ")} and ${a.at(-1)}`;
 
@@ -51,6 +55,7 @@ export function setup(app, { opened }) {
     prov = p;
     places = [];
     const model = m.buildData(app);
+    await m.extendData(model, ["city_growth"]);
     const file = app.data.counties, districts = (file?.rows || []).map((x) => Object.fromEntries(file.columns.map((c, i) => [c, x[i]])));
     byCode = new Map(districts.map((d) => [d.code, d]));
     for (const [kind, id] of Object.entries(LEVEL)) {
@@ -120,7 +125,14 @@ export function setup(app, { opened }) {
       const c = p.kind === "s" ? installedIn(p.row.key) : null;
       return c ? { value: part ? c.parts[part] : c.total, note: c.withLadakh ? pick("with Ladakh", "लद्दाख सहित") : "" } : null;
     };
+    // Only among cities: beside a district its own figure stands in the row.
+    const home = (key) => (p) => {
+      const d = byCode.get(p.row.o.counties?.[0]), r = d && data.levels.districts?.byKey.get(d.code), f = r && data.levels.districts.field(key);
+      return d?.[key] == null ? null : { value: d[key], year: f ? prov.yearOf(f, r, null) : "", why: "its district's", note: p.row.o.counties.length > 1 ? pick(`${placeName(d.name)} district, one of several it covers`, `${placeName(d.name)} ज़िला, उसके कई ज़िलों में से एक`) : pick(`${placeName(d.name)} district`, `${placeName(d.name)} ज़िला`) };
+    };
+    const field = (key) => data.levels.districts?.field(key);
     return [
+      ...(list.every((p) => p.kind === "c") ? HOME.filter(([key]) => field(key)).map(([key, label]) => own(`home_${key}`, label, ITS_DISTRICT, "pct", field(key).source, home(key), field(key).description)) : []),
       own("top_languages", "Biggest languages", "Language", "text", "census2011_c16", spoken, "The languages with the most speakers, by mother tongue"),
       own("pc_nsdp", "State income per person", "Prosperity", "money", "rbi_gsdp", income, "Net State Domestic Product per person, current prices. An average of output, not what a typical person earns. A city or district has no figure of its own"),
       own("median_age", "Median age", "People", "float", "census2011_cities", (p) => one(p).age?.median, "Half of the people are younger than this"),
@@ -139,15 +151,17 @@ export function setup(app, { opened }) {
   function figures(list) {
     const made = moreRows(list), keys = new Set(made.map((r) => r.key));
     // GSDP is published for states: for a city or a district it would only be the state's, shared out by people. The years stand by the crops.
-    const rows = rowsOf(list).filter((r) => !keys.has(r.key) && r.key !== "crops_year" && !/^cea/.test(r.key)).map((r) => {
+    const rows = rowsOf(list).filter((r) => !keys.has(r.key) && r.key !== "crops_year" && !/^cea/.test(r.key) && !NOT_TOGETHER.keys.includes(r.key)).map((r) => {
       const cells = r.values.map((value, k) => {
         const p = list[k], f = r.fields[k];
+        if (r.key === "population_2026" && p.kind === "c") return { value: null, year: "", why: null }; // only its state's growth: no figure of the city's (ui/cityPanel.js)
         if (value == null || (r.key === "gdp" && p.kind !== "s")) return { value: null, year: "", why: null };
         return f ? { value, year: prov.yearOf(f, p.row, data.nat.gdp_year), why: prov.approxOf(f, p.row) }
           : { value, year: r.f.source === "des_apy" ? p.cropYears : prov.yearOf(r.f, null, null), why: p.kind === "s" ? ADDED : null };
       });
       const f = r.key === "energy_mw" ? { ...r.f, label: "Power plants on the map" }
         : r.key === "y_production" ? { ...r.f, group: "Economy", label: "Industry workers, with construction" } // beside "Factories, workshops and mines", which leaves it out
+        : r.key === "population_2026" ? r.fields.find((x, k) => x && list[k].kind === "d") || r.f // it says that the state's growth stands in
         : r.f.group === "Yields" ? { ...r.f, group: "Economy" } : r.f;
       return { key: r.key, f, cells, values: cells.map((c) => c.value) };
     });
@@ -214,6 +228,8 @@ export function setup(app, { opened }) {
     body.innerHTML = `${besideNote(list)}${table(list, rows)}
       <p class="muted">${pick("Bars compare the values of a row with each other. ≈ marks an estimate. The small year is when it was measured.", "पट्टियां एक पंक्ति के मानों की आपस में तुलना करती हैं। ≈ अनुमान है। छोटा साल बताता है कि माप कब का है।")} ${
         isTouch() ? pick("Tap a row for what it measures, or “What the rows mean” for all.", "क्या मापा गया, यह जानने के लिए पंक्ति पर टैप करें, या सबके लिए “पंक्तियों का मतलब”।") : pick("Point at a row for what it measures, or press “What the rows mean” for all.", "क्या मापा गया, यह जानने के लिए माउस पंक्ति पर ले जाएं, या सबके लिए “पंक्तियों का मतलब” दबाएं।")}${
+        rows.some((r) => r.key.startsWith("near_")) ? pick(" Distances are straight lines, averaged over all the land of the district, not from its main town.", " दूरियां सीधी रेखा में हैं, ज़िले की पूरी ज़मीन का औसत, उसके मुख्य शहर से नहीं।") : ""}${
+        rows.some((r) => r.key === "airport") ? pick(" The km beside an airport are a straight line from the city's centre.", " हवाई अड्डे के पास लिखे किमी शहर के केंद्र से सीधी रेखा में हैं।") : ""}${
         shared ? pick(" No income is published for a city or a district: the figure is its whole state's, so it has no bar.", " शहर या ज़िले की आय प्रकाशित नहीं होती: यह पूरे राज्य का आंकड़ा है, इसलिए इसकी पट्टी नहीं है।") : ""}</p>
       <p class="sc-row"><button type="button" class="btn" data-print>${pick("Print the table", "तालिका छापें")}</button><button type="button" class="btn" data-csv>${pick("Download CSV", "CSV डाउनलोड करें")}</button>${list.some((p) => p.kind === "s") ? `<button type="button" class="btn" data-size>${pick("True size", "असली आकार")}</button>` : ""}</p>
       <p class="muted cmp-src"><b>${pick("Sources", "स्रोत")}:</b> ${sourcesOf(rows).map((id) => `<span>${esc(sourceTitle(id))}</span>`).join("; ")}.</p>`;

@@ -3,12 +3,12 @@
 //
 // The first half is pure data (statDefs, buildReport): plain objects from nation.json, states.json, cities.json and
 // lenses.json, no DOM, so it is easy to check from the console (`window.__app.reports`). The second half renders.
-import { compact, count3, esc, int, money, moneyCell, pct, rupees, setUsdShown, usd, usdShown, USD_RATE, yieldCounts } from "../format.js";
+import { compact, count3, esc, int, millionsShown, money, moneyCell, pct, rupees, setMillions, setUsdShown, usd, usdShown, USD_RATE, yieldCounts } from "../format.js";
 import { hasIcon } from "../icons.js";
 import { icon, glyph } from "./icon.js";
 import { DISTRICT_ICON } from "./infoPanel.js";
 import { myState } from "../app/myState.js";
-import { pick } from "../i18n/index.js";
+import { lang, pick } from "../i18n/index.js";
 
 export const CITY_MIN = 250000; // cities in the specialisation and literacy rankings
 const TOP = 8;
@@ -386,7 +386,7 @@ export function initYieldReports(opts) {
         ${rep.context.length ? `<ul class="yr-ctx">${rep.context.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>` : ""}</div>
       ${rep.definition ? `<p class="yr-def">${esc(rep.definition)}</p>` : ""}
       ${rep.source ? `<div class="yr-src">Source: ${esc(rep.source)}</div>` : ""}
-      ${isMoney(def) ? usdSwitchHtml() : ""}
+      ${isMoney(def) ? usdSwitchHtml() : ""}${millionsHtml()}
       ${rep.breakdown ? `<section class="yr-sec"><h3>${esc(rep.breakdown.title)}</h3>
         ${rep.breakdown.note ? `<p class="yr-note">${esc(rep.breakdown.note)}</p>` : ""}
         <div class="yr-bars">${barsHtml(rep.breakdown, expanded)}</div></section>` : ""}
@@ -411,9 +411,11 @@ export function initYieldReports(opts) {
   // (the address bar keeps the view) and main.js opens this report again.
   const usdSwitchHtml = () => `<label class="yr-usd"><input type="checkbox" data-usd${usdShown() ? " checked" : ""}> <span>Show US$ beside ₹ in panels and reports
     <small>US$1 = ₹${USD_RATE.inr.toFixed(2)}, <a href="${esc(USD_RATE.url)}" target="_blank" rel="noopener">${esc(USD_RATE.source)}</a>, ${esc(USD_RATE.date)}. The same rate is used for every year. The top bar, map, tables and charts stay in ₹.</small></span></label>`;
+  const millionsHtml = () => (lang() === "en" ? `<label class="yr-usd"><input type="checkbox" data-millions${millionsShown() ? " checked" : ""}> <span>Count in millions and billions, not lakh and crore
+    <small>1 million = 10 lakh, 1 billion = 100 crore.</small></span></label>` : "");
   pop.addEventListener("change", (e) => {
-    if (!e.target.matches("[data-usd]")) return;
-    setUsdShown(e.target.checked);
+    if (!e.target.matches("[data-usd], [data-millions]")) return;
+    "usd" in e.target.dataset ? setUsdShown(e.target.checked) : setMillions(e.target.checked);
     opts.onUsd?.(current.key);
   });
 
