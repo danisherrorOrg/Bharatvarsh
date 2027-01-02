@@ -1,6 +1,7 @@
 // "Study": the map as a school book. A list of chapters (chapters.js); in each a lesson step by step on the map, memory cards that come back
 // when they are due (cards.js), five or so questions, and a page of notes to print. What was learnt is kept in this browser (app/studyLog.js).
-// The address: #study=physical (the chapter), physical.3 (the third step), physical.check.
+// classPage.js: "Pick your class", the chapters of the school books with what the map has for each.
+// The address: #study=physical (the chapter), physical.3 (the third step), physical.check, class9.
 import { esc } from "../../format.js";
 import { icon } from "../../ui/icon.js";
 import { printPage } from "../../ui/brief.js";
@@ -14,6 +15,8 @@ import { helpers } from "../explore/storyData.js";
 import { SEEN } from "../explore/stories.js";
 import { cards, mixed } from "./cards.js";
 import { CHAPTERS } from "./chapters.js";
+import { classOf } from "./classes.js";
+import { classPage, myClass, nameOf, picker, thingAt } from "./classPage.js";
 
 const READ = "bharatvarsh.read"; // {chapter id: the furthest step seen}
 const say = (pair) => pair[lang() === "hi" ? 1 : 0];
@@ -39,7 +42,7 @@ export function setup(app, { opened }) {
   el.setAttribute("aria-label", pick("Study", "पढ़ाई"));
   document.body.appendChild(el);
   const h = helpers(app), shut = closeButton(["Close Study", "पढ़ाई बंद करें"]);
-  let isOpen = false, chapter = null, page = "home", k = 0, restore = null, token = 0, run = null, showing = () => {}, listening = false;
+  let isOpen = false, grade = null, chapter = null, page = "home", k = 0, restore = null, token = 0, run = null, showing = () => {}, listening = false;
   const textOf = (s) => say(typeof s.text === "function" ? s.text(h) : s.text);
   const btn = (attrs, text, cls = "btn") => `<button type="button" class="${cls}" ${attrs}>${text}</button>`;
   const back = (to, text) => `<button type="button" class="st-back" data-page="${to}">‹ ${esc(text)}</button>`;
@@ -55,7 +58,7 @@ export function setup(app, { opened }) {
 
   // --- the list of chapters ----------------------------------------------------------------------------------------
   function home() {
-    page = "home"; chapter = null; token++;
+    page = "home"; chapter = grade = null; token++;
     const all = CHAPTERS.flatMap(cardIds), wait = cards.waiting(all), miss = studyLog.misses().length, st = studyLog.stats(), read = reads();
     const row = (c) => {
       const n = c.steps.length, seen = Math.min(n, read[c.id] || 0), s = st.byKind[logKind(c)];
@@ -66,16 +69,37 @@ export function setup(app, { opened }) {
     fill(`<div class="gd-kind">${pick("The map as a school book", "नक्शा, किताब की तरह")}</div><h2>${pick("Study", "पढ़ाई")}</h2>
       ${st.days || wait || miss ? `<div class="st-today">${st.days ? `<span><b>${st.days}</b> ${st.days === 1 ? pick("day of study", "दिन की पढ़ाई") : pick("days in a row", "दिन लगातार")}</span>` : ""}
         ${wait ? btn("data-cards", `${pick("Cards due today", "आज के कार्ड")}: <b>${wait}</b>`) : ""}${miss ? btn("data-mistakes", `${pick("My mistakes", "मेरी ग़लतियां")}: <b>${miss}</b>`) : ""}</div>` : ""}
+      ${picker()}
       ${CHAPTERS.map(row).join("")}
       <button type="button" class="wl-step st-ch" data-drift><span class="wl-ic">${icon("drift", "•", { size: 18 })}</span><span><b>${pick("From Gondwana to the Himalaya", "गोंडवाना से हिमालय तक")}</b><small>${pick("A globe to turn: India crosses the ocean and meets Asia, in nine steps.", "घुमाने वाला ग्लोब: भारत समुद्र पार कर एशिया से मिलता है, नौ क़दमों में।")}</small></span></button>
-      <p class="st-note muted">${pick("Your progress stays in this browser. Nothing is sent.", "आपकी प्रगति इसी ब्राउज़र में रहती है। कुछ भेजा नहीं जाता।")}${st.today || Object.keys(read).length ? ` <button type="button" class="st-link" data-forget>${pick("Forget it", "मिटाएं")}</button>` : ""}</p>`);
+      <p class="st-note muted">${pick("Your progress stays in this browser. Nothing is sent.", "आपकी प्रगति इसी ब्राउज़र में रहती है। कुछ भेजा नहीं जाता।")}${st.today || Object.keys(read).length || myClass.get() ? ` <button type="button" class="st-link" data-forget>${pick("Forget it", "मिटाएं")}</button>` : ""}</p>`);
+  }
+
+  // --- a class: the chapters of its school books -------------------------------------------------------------------
+  function openClass(c) {
+    grade = c; chapter = null; page = "class"; token++;
+    myClass.set(c);
+    fill(classPage(app, c, back("home", pick("All chapters", "सभी अध्याय"))));
+  }
+  function thing(b) {
+    const x = thingAt(grade, b.dataset.thing);
+    if (x.kind === "lesson") { chapter = CHAPTERS.find((c) => c.id === x.id); return x.step ? step(x.step - 1) : open1(chapter); }
+    if (x.part === "moving") return app.explore.moving.trains.open();
+    if (x.kind === "open") return x.part === "3d" ? app.india3d?.open({ mode: "land" }) : app.explore[x.part].open(x.what);
+    const on = b.getAttribute("aria-pressed") !== "true", me = ++token; // a lens or layers: on, and off with a second press
+    el.querySelectorAll("[data-thing][aria-pressed]").forEach((o) => o.setAttribute("aria-pressed", String(on && o === b)));
+    el.querySelector(".st-colours")?.remove();
+    if (on && x.kind === "lens") b.closest("li").insertAdjacentHTML("beforeend", lensKey(app.lensById.get(x.id)));
+    el.querySelector(".st-colours")?.scrollIntoView({ block: "nearest" }); // a phone shows the colours here
+    showing = () => showStep(app, el, { home: true, resources: false, ...(on && (x.kind === "lens" ? { lens: x.id } : { layers: x.layers })) }, () => me === token && isOpen);
+    showing();
   }
 
   // --- a chapter ---------------------------------------------------------------------------------------------------
   function open1(c) {
     chapter = c; page = "chapter"; token++;
     const seen = Math.min(c.steps.length, reads()[c.id] || 0), s = studyLog.stats().byKind[logKind(c)], wait = cards.due(cardIds(c), 99).length;
-    fill(`${back("home", pick("All chapters", "सभी अध्याय"))}<h2>${esc(say(c.t))}</h2><p>${esc(say(c.about))}</p>
+    fill(`${grade ? back("class", nameOf(grade)) : back("home", pick("All chapters", "सभी अध्याय"))}<h2>${esc(say(c.t))}</h2><p>${esc(say(c.about))}</p>
       ${btn("data-learn", seen && seen < c.steps.length ? pick(`Go on with step ${seen + 1}`, `क़दम ${seen + 1} से आगे पढ़ें`) : pick("Start the lesson", "पाठ शुरू करें"), "btn st-main")}
       <ol class="st-toc">${c.steps.map((x, i) => `<li>${btn(`data-step="${i}"`, `${esc(say(x.t))}${i < seen ? ` <span class="st-ok" aria-hidden="true">✓</span><span class="sr-only">, ${pick("read", "पढ़ा")}</span>` : ""}`, "st-link")}</li>`).join("")}</ol>
       <div class="sc-row">${btn("data-cards", `${pick("Memory cards", "याद करने के कार्ड")} (${wait || c.terms.length})`)}${btn("data-check", pick("Check yourself", "ख़ुद को जांचें"))}${btn("data-print", pick("Notes to print", "छापने के नोट"))}</div>
@@ -196,7 +220,11 @@ export function setup(app, { opened }) {
     if (!b) return;
     const d = b.dataset;
     if ("close" in d) close();
-    else if (d.page) d.page === "home" ? home() : open1(chapter);
+    else if (d.page) d.page === "home" ? home() : d.page === "class" ? openClass(grade) : open1(chapter);
+    else if (d.class) openClass(classOf(d.class));
+    else if (d.thing) thing(b);
+    else if (d.quiz) app.explore.quiz.open(d.quiz);
+    else if ("run" in d) app.explore.kiosk.open(`class${grade.n}`);
     else if (d.chapter) open1(CHAPTERS.find((c) => c.id === d.chapter));
     else if ("learn" in d) { const seen = reads()[chapter.id] || 0; step(seen < chapter.steps.length ? seen : 0); }
     else if (d.step) step(+d.step);
@@ -217,7 +245,7 @@ export function setup(app, { opened }) {
     else if ("places" in d) app.explore.quiz.open("practice");
     else if ("forget" in d) {
       if (!d.sure) { d.sure = "1"; b.textContent = pick("Press again to forget all progress", "सारी प्रगति मिटाने को फिर दबाएं"); return; }
-      studyLog.clear(); cards.clear();
+      studyLog.clear(); cards.clear(); myClass.clear();
       try { localStorage.removeItem(READ); localStorage.removeItem(SEEN); } catch { /* storage blocked */ }
       home();
     }
@@ -236,11 +264,13 @@ export function setup(app, { opened }) {
     document.body.classList.add("guide-on", "study-on");
     app.clearSelection();
   }
-  /** open() the list, open("physical") a chapter, open("physical.3") a step of it, open("physical.check") its questions. */
+  /** open() the list, open("physical") a chapter, open("physical.3") a step of it, open("physical.check") its questions, open("class9") a class. */
   function open(where = "") {
     const [id, n] = String(where).split("."), c = CHAPTERS.find((x) => x.id === id);
     show();
+    if (/^class/.test(id) && classOf(id)) return openClass(classOf(id));
     if (!c) return home();
+    grade = null;
     chapter = c;
     n === "check" ? check() : +n ? step(+n - 1) : open1(c);
   }
@@ -255,7 +285,7 @@ export function setup(app, { opened }) {
     restore();
     if (had) refocus(document.getElementById("btn-study"));
   }
-  const address = () => (!isOpen ? null : page === "home" || !chapter ? "all" : page === "step" ? `${chapter.id}.${k + 1}` : page === "check" ? `${chapter.id}.check` : chapter.id);
+  const address = () => (!isOpen ? null : page === "class" ? `class${grade.n}` : page === "home" || !chapter ? "all" : page === "step" ? `${chapter.id}.${k + 1}` : page === "check" ? `${chapter.id}.check` : chapter.id);
   app.hash.register("study", {
     get: address,
     set: (v) => {

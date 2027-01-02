@@ -1,12 +1,14 @@
 // "Leave it running": for the screen of a classroom or an exhibition (issue 43). The map goes by itself from a lens to a district that
 // stands out to a city with a fact, each with a large caption. Who touches the map has it to themselves; it goes on a minute after the
 // last touch. The screen is kept awake where the browser can.   #running=1
+// #running=class9: only the lenses that go with the school books of a class (../study/classes.js).
 import { standouts } from "../../app/standout.js";
 import { esc } from "../../format.js";
 import { drawn, lang, pick, placeName } from "../../i18n/index.js";
 import { endsOf, indiaOf, lensRows, nameOfLens } from "../../app/lensTable.js";
 import { formatLensValue } from "../../ui/lenses.js";
 import { peersOf } from "../../ui/facts.js";
+import { classOf, lensesOf } from "../study/classes.js";
 
 const LENSES = ["rainfall", "literacy", "density", "forest", "sex_ratio", "hottest", "urban", "crop_rice", "household_size", "near_station", "irrigated", "life_expectancy"];
 export const STAY = 14000, IDLE = 60000; // how long a scene stays, and how long the map waits for a visitor who stopped
@@ -23,7 +25,7 @@ export function setup(app, { opened }) {
     ${btn("pause", "Pause", "रोकें")}${btn("next", "Next", "अगला")}${document.fullscreenEnabled ? btn("full", "Full screen", "पूरी स्क्रीन") : ""}${btn("stop", "Stop", "बंद करें")}</div>`;
   document.body.append(el);
   const say = el.querySelector(".ki-say"), note = el.querySelector(".ki-note"), bar = el.querySelector(".ki-time i"), pauseBtn = el.querySelector("[data-do=pause]");
-  let isOpen = false, paused = false, timer = null, turn = 0, n = 0, lit = null, awake = null, before = null, districts = null;
+  let isOpen = false, paused = false, timer = null, turn = 0, n = 0, lit = null, awake = null, before = null, districts = null, grade = null;
   const seen = new Set(), told = new Set();
 
   const light = (h) => { if (app.state.highlight === lit || h) app.setHighlight(h); lit = h; };
@@ -41,7 +43,7 @@ export function setup(app, { opened }) {
   const look = ([x0, y0, x1, y1], opts) => requestAnimationFrame(() => { if (isOpen && !paused) app.fitBounds(x0, y0, x1, y1, { padTop: 16, padLeft: 12, padRight: 12, padBottom: innerHeight - el.getBoundingClientRect().top + 8, ms: 1500, ...opts }); });
 
   function lensScene(i) {
-    const list = LENSES.map((id) => app.lensById.get(id)).filter(Boolean), lens = list[i % list.length];
+    const list = (grade ? lensesOf(grade) : LENSES).map((id) => app.lensById.get(id)).filter((l) => l && l.format !== "category"), lens = list[i % list.length];
     light(null);
     app.setLens(lens, { remember: false });
     look(india(), { maxScale: 4 });
@@ -49,7 +51,7 @@ export function setup(app, { opened }) {
     const people = Object.fromEntries((app.data.states || []).map((s) => [s.abbr, s.population_2026 ?? s.population]));
     const own = indiaOf(lens, rows, { nation: app.data.nation.nation, districts, people, owner: raw.owner }), v = words(lens), ends = endsOf(lens, rows, v, 1);
     const one = (e) => (e.more ? null : `${placeName(e.rows[0].name)}, ${v(e.rows[0].value)}`);
-    caption(pick("The map coloured by", "नक्शे का रंग"), nameOfLens(lens), [lens.unit && drawn(lens.unit), own && `${pick("India", "भारत")}: ${own.own ? "" : "≈ "}${v(own.value)}`,
+    caption(`${grade ? `${pick(`Class ${grade.n}`, `कक्षा ${grade.n}`)} · ` : ""}${pick("The map coloured by", "नक्शे का रंग")}`, nameOfLens(lens), [lens.unit && drawn(lens.unit), own && `${pick("India", "भारत")}: ${own.own ? "" : "≈ "}${v(own.value)}`,
       ends && one(ends.high) && `${pick("Highest", "सबसे ऊपर")}: ${one(ends.high)}`, ends && one(ends.low) && `${pick("Lowest", "सबसे नीचे")}: ${one(ends.low)}`]);
   }
   function districtScene() {
@@ -84,7 +86,7 @@ export function setup(app, { opened }) {
     if (!isOpen) return;
     app.clearSelection();
     const k = n++;
-    try { [() => lensScene(Math.floor(k / 3)), districtScene, cityScene][k % 3](); } catch (err) { console.warn("kiosk", err); }
+    try { grade ? lensScene(k) : [() => lensScene(Math.floor(k / 3)), districtScene, cityScene][k % 3](); } catch (err) { console.warn("kiosk", err); }
     run();
   }
   /** Stop for a visitor (idle: it goes on by itself) or for good, until Go on is pressed. */
@@ -122,8 +124,12 @@ export function setup(app, { opened }) {
     else if (what === "full") (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {});
   });
 
-  async function open() {
-    if (isOpen) return;
+  /** open() runs through everything, open("class9") through the lenses of a class. */
+  async function open(want) {
+    const of = /^class/.test(want) ? classOf(want) : null;
+    if (isOpen && of === grade) return;
+    if (isOpen) close();
+    grade = of;
     opened();
     const mine = ++turn;
     isOpen = true;
@@ -161,6 +167,6 @@ export function setup(app, { opened }) {
     if (had) document.getElementById("btn-explore")?.focus();
     app.hash.update();
   }
-  app.hash.register("running", { get: () => (isOpen ? "1" : null), set: (v) => { v ? open() : close(); } });
+  app.hash.register("running", { get: () => (isOpen ? (grade ? `class${grade.n}` : "1") : null), set: (v) => { v ? open(v) : close(); } });
   return { open, close, next, get isOpen() { return isOpen; } };
 }
