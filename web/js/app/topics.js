@@ -3,6 +3,8 @@
 // thing it does have. No DOM, so tests/test_search_js.py reads the lists in Node.
 import { HILL_WORDS } from "./aliases.js";
 import { GLOSSARY_WORDS } from "./glossary.js";
+import { HISTORY_TOPICS } from "./historyTopics.js";
+import { LIST_TOPICS } from "./listTopics.js";
 import { regionItems } from "./regionCards.js";
 
 const advisor = (id) => (app) => app.setMode("advisor", { id });
@@ -12,6 +14,8 @@ const study = (id) => (app) => app.explore?.study.open(id);
 
 // [name, Hindi, what it is, other words with commas between them, what it does]
 const TOPICS = [
+  ...LIST_TOPICS,
+  ...HISTORY_TOPICS,
   ["GDP and income", "GDP और आय", "Economy advisor", "gdp, gsdp, income, per capita income, economy, richest state, अर्थव्यवस्था, जीडीपी, आय, आमदनी", advisor("economy")],
   ["Jobs and work", "काम और रोज़गार", "Economy advisor", "jobs, work, employment, workers, occupation, software, startup, startups, it jobs, it sector, it industry, सॉफ्टवेयर, स्टार्टअप, रोज़गार, नौकरी, काम", advisor("economy")],
   ["Power and electricity", "बिजली", "Energy advisor", "power, energy, power plants, installed capacity, installed capacity by state, power sites by state, sites, solar, wind power, thermal power, बिजलीघर, ऊर्जा, सौर ऊर्जा", advisor("energy")],
@@ -29,7 +33,7 @@ const TOPICS = [
   ["Trade, ports and airports", "व्यापार, बंदरगाह और हवाई अड्डे", "Commerce advisor", "trade, commerce, exports, ports, airports, व्यापार, निर्यात", advisor("commerce")],
   ["Districts doing better than expected", "उम्मीद से बेहतर ज़िले", "Advisors", "better than expected, beyond expectation, strengths, positive deviance, success stories, outliers, surprising districts, उम्मीद से बेहतर, कामयाब ज़िले", advisor("beyond")],
   ["Rank and filter every number", "हर संख्या का क्रम और छंटाई", "Explorer advisor", "table, tables, data, ranking, rank, statistics, data table, आंकड़े, तालिका", advisor("explorer")],
-  ["The highest mountains", "सबसे ऊंचे पहाड़", "A guided story", "mountain, mountains, highest mountain, highest peak, himalaya, himalayas, पहाड़, हिमालय, सबसे ऊंचा पहाड़", (app) => app.explore?.stories.open("peaks")],
+  ["The highest mountains", "सबसे ऊंचे पहाड़", "A guided story", "mountain, mountains, highest mountain, himalaya, himalayas, पहाड़, हिमालय, सबसे ऊंचा पहाड़", (app) => app.explore?.stories.open("peaks")],
   // What school books call things: each opens its chapter of Study.
   ["Illustrated city maps", "चित्रों वाले शहर के नक्शे", "Explore", "illustrated map, city map, city maps, picture map, tourist map, old city, walled city, blue city, pink city, चित्र नक्शा, शहर का नक्शा, पुराना शहर, नीली नगरी, गुलाबी नगरी", (app) => app.cityMap?.open()],
   ["Study: lessons on the map", "पढ़ाई: नक्शे पर पाठ", "Explore", "study, learn, lesson, lessons, geography, ncert, syllabus, revision, flashcards, memory cards, exam, पढ़ाई, पाठ, भूगोल, सीखें, परीक्षा, पाठ्यक्रम", study()],
@@ -102,7 +106,7 @@ const NO_DATA = [
   [/\b(elections?|votes?|voting|politics|political|party|parties|mp|mla|chief minister|parliament|constituency)\b|चुनाव|राजनीति|मुख्यमंत्री|सांसद|विधायक/, "elections and politics", "People and Economy, in Advisors, are the nearest.", "चुनाव और राजनीति", "सलाहकारों में लोग और अर्थव्यवस्था सबसे पास हैं।"],
   [/\b(crimes?|murders?|theft|safety|police)\b|अपराध|पुलिस|सुरक्षा/, "crime", "A place's card has its people, homes and schools.", "अपराध", "जगह के कार्ड में लोग, घर और शिक्षा के आंकड़े हैं।"],
   [/\b(rents?|salary|salaries|wages?|house prices?|property|cost of living)\b|किराया|वेतन|तनख़?्वाह/, "rents or wages", "Compare two places shows what the open data has on cities.", "किराया या वेतन", "दो जगहों की तुलना में शहरों के उपलब्ध आंकड़े हैं।"],
-  [/\b(festivals?|food|cuisine|recipes?|dance|music|hotels?|restaurants?)\b|त्योहार|त्यौहार|खाना|नृत्य|संगीत|होटल/, "festivals, food or hotels", "The Culture advisor and Guided stories are the nearest.", "त्योहार, खाना या होटल", "संस्कृति सलाहकार और कहानियां सबसे पास हैं।"],
+  [/\b(food|cuisine|recipes?|dance|music|hotels?|restaurants?)\b|खाना|नृत्य|संगीत|होटल/, "food or hotels", "The Culture advisor and Guided stories are the nearest.", "त्योहार, खाना या होटल", "संस्कृति सलाहकार और कहानियां सबसे पास हैं।"],
   [/^(schools?|school list|school near me|स्कूल|विद्यालय)$/, "single schools", "Literacy is a lens, and the Knowledge advisor says how far people studied.", "अलग-अलग स्कूलों", "साक्षरता एक लेंस है, और लोग कहां तक पढ़े, यह ज्ञान सलाहकार में है।"],
   [/\b(irrigation|irrigated|tube ?wells?)\b|सिंचाई|नलकूप/, "irrigated land", "Canals, dams and reservoirs are on the map, under Waters and Dams.", "सिंचित ज़मीन", "नहरें, बांध और जलाशय नक्शे पर हैं।"],
   [/\b(ground ?water|water table|borewells?)\b|भूजल|भू-जल|जलस्तर/, "groundwater", "The Rainfall and Tap water lenses are the nearest.", "भूजल", "वर्षा और नल के पानी के लेंस सबसे पास हैं।"],
@@ -152,7 +156,7 @@ export const withoutNoData = (q) => NO_DATA.reduce((s, [re]) => s.replace(new Re
 /** Search entries for initSearch().add(). `projection`: world.json's. */
 export function topicEntries(projection) {
   return [
-    ...TOPICS.map(([name, hi, sub, also, pick]) => ({ kind: "topic", name, hiName: hi, sub, otherNames: also, asks: name === "Minerals and mines" ? MINES : "", icon: "pedia", size: 0.9, pick })),
+    ...TOPICS.map(([name, hi, sub, also, pick]) => ({ kind: "topic", name, hiName: hi, sub, otherNames: also, asks: name === "Minerals and mines" ? MINES : LIST_TOPICS.indexOf(TOPICS.find((t) => t[0] === name)) >= 0 && !/ (in|of) (?!India)/.test(name) ? also : "", icon: "pedia", size: 0.9, pick })),
     ...regionItems(projection).map((r) => ({ kind: r.beach ? "beach" : r.town ? "town" : "region", name: r.name, hiName: r.hi, sub: r.sub, otherNames: r.also, icon: r.beach ? "r-hydro" : "terrain", size: r.town ? 0.9 : 0.5, x: r.x, y: r.y,
       label: r.beach ? "Beach" : null, asks: asksOf(r), pick: (app) => app.openSite("regions", r.id, { fly: true, focus: true }) })),
   ];

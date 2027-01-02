@@ -33,6 +33,28 @@ KINDS = {
 }
 
 
+# A date or a style that cannot be: no mosque or dargah standing in the north of India is older than 1190 (the first of Delhi was begun in
+# 1192: https://en.wikipedia.org/wiki/Quwwat-ul-Islam_Mosque), the first Sikh Guru was born in 1469, the Portuguese came in 1498, and the first
+# Mughal emperor in 1526. A round hundred before 700 is a guess ("300" for Tirumala). Older traditions are told in words, never as a year.
+EARLIEST = {"mosque": 1190, "dargah": 1190, "gurdwara": 1469, "church": 1498}
+
+
+def doubtful(kind: str, built: list) -> str | None:
+    """What is wrong with a site's [when, styles, founders], or None."""
+    when, styles, _ = built
+    if not when:
+        return None
+    c = re.fullmatch(r"c(\d+)", when)
+    year = int(c[1]) * 100 if c else int(when.rstrip("s"))  # of a century its last year
+    if year < EARLIEST.get(kind, 0):
+        return f"a {kind} of {when}"
+    if "Mughal architecture" in styles and year < 1526:
+        return f"Mughal architecture in {when}"
+    if not c and year < 700 and year % 100 == 0:
+        return f"a round year, {when}"
+    return None
+
+
 def build() -> None:
     sites = Sites(load_interim("_world"), cities=[])
     src = load_interim("wikidata_heritage")
@@ -98,6 +120,10 @@ def check(web_dir: Path) -> list[tuple[str, str]]:
            if q not in ids or len(v) != 3 or not any(v) or (v[0] is not None and not re.fullmatch(r"\d{3,4}s?|c\d{1,2}", v[0]))]
     if odd:
         return [("FAIL", f"heritage.json: malformed or unknown `built` entries {odd[:5]}")]
+    kind = {r[0]: r[2] for r in rows}
+    odd = [f"{q}: {why}" for q, v in (d.get("built") or {}).items() if (why := doubtful(kind[q], v))]
+    if odd:
+        return [("FAIL", f"heritage.json: {len(odd)} dates that cannot be right ({odd[:5]}); correct them in data/manual/heritage/dates.csv")]
     links = [r[3] for r in rows if len(r) > 3]
     if links != sorted(links, reverse=True):  # the front end draws the first ones first
         bad.append("(not most Wikipedias first)")

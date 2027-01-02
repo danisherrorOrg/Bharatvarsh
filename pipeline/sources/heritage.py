@@ -8,6 +8,9 @@ divya_desams.csv is the table of the Divya Desam article; unmapped.csv names the
 corrections.csv, by hand, sets the kind of well-known sites Wikidata files wrongly (Ajanta as a temple), moves a wrong
 point, leaves out a duplicate, and gives a `note` for the card where tradition names a rival place; `built` is
 the right year where Wikidata's contradicts the founder it names, or "-" where the sources disagree. Each row has its source.
+dates.csv, by hand (January 2027): every dated site of built.csv was held against its own Wikipedia article, and where the two differ
+this has the date the article gives, or "-" where it gives none, only a tradition or only a king's reign. A wrong date on a mosque or
+a temple does harm, so a doubtful one is left out. `style` and `by` replace Wikidata's in the same way.
 """
 
 from __future__ import annotations
@@ -19,7 +22,7 @@ from ..core.source import Source, SourceInfo
 from ._manual import copy_manual
 
 FOLDER = "heritage"
-FILES = ["sites.csv", "circuits.csv", "pilgrimage.csv", "divya_desams.csv", "unmapped.csv", "corrections.csv", "built.csv"]
+FILES = ["sites.csv", "circuits.csv", "pilgrimage.csv", "divya_desams.csv", "unmapped.csv", "corrections.csv", "built.csv", "dates.csv"]
 # A temple or monument whose name says it is Jain or Buddhist is one, unless the name has a Hindu shrine in it too.
 NAME_KIND = [("jain", re.compile(r"(?i)\bjaina?\b|\bbasadi\b|\btirthankara?\b|\bdigambar\b")),
              ("buddhist", re.compile(r"(?i)\bbuddh(a|ist|istic)\b|\bstupas?\b"))]
@@ -61,6 +64,20 @@ def _corrected(sites: list[dict], corrections: list[dict]) -> list[dict]:
     return out
 
 
+def correct_dates(built: dict[str, list], fixes: list[dict]) -> None:
+    """dates.csv onto `built` ({id: [when, styles, founders]}), in place: "" leaves a field, "-" empties it."""
+    unknown = {f["id"] for f in fixes} - set(built)
+    if unknown:
+        raise ValueError(f"dates.csv names sites that are not in built.csv: {sorted(unknown)}")
+    for f in fixes:
+        b = built[f["id"]]
+        if f["when"]:
+            b[0] = None if f["when"] == "-" else f["when"]
+        for k, key in ((1, "style"), (2, "by")):
+            if f[key]:
+                b[k] = [] if f[key] == "-" else [x for x in f[key].split("; ") if x]
+
+
 class Heritage(Source):
     info = SourceInfo(
         id="wikidata_heritage",
@@ -83,7 +100,7 @@ class Heritage(Source):
     def fetch(self, force=False):
         sparql, wiki = "https://query.wikidata.org/sparql", "https://en.wikipedia.org/"
         copy_manual(self, FOLDER, {"sites.csv": sparql, "circuits.csv": wiki, "pilgrimage.csv": wiki,
-                                   "divya_desams.csv": "https://en.wikipedia.org/wiki/Divya_Desam", "unmapped.csv": wiki, "corrections.csv": wiki, "built.csv": sparql},
+                                   "divya_desams.csv": "https://en.wikipedia.org/wiki/Divya_Desam", "unmapped.csv": wiki, "corrections.csv": wiki, "built.csv": sparql, "dates.csv": wiki},
                     force, transcribed_from="extract (make_heritage.py); circuits and the pilgrimage list by hand from Wikipedia")
 
     def process(self):
@@ -98,6 +115,7 @@ class Heritage(Source):
         for c in _read(self.raw_dir / "corrections.csv"):
             if c.get("built") and c["id"] in built:
                 built[c["id"]][0] = None if c["built"] == "-" else c["built"]
+        correct_dates(built, _read(self.raw_dir / "dates.csv"))
         for s in sites:
             s["built"] = b if any(b := built.get(s["id"]) or []) else None
         ids = {c["id"] for c in circuits}

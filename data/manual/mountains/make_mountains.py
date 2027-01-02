@@ -55,6 +55,10 @@ FIX = {
 # Bhor Ghat's for Tamhini). Khambatki Ghat is left out: Wikidata and Wikipedia both give it Amba Ghat's position, far from Khandala tehsil, where it is.
 
 
+# Positions that Wikidata has wrong, by hand in peaks.csv: Rajmahal Hills (Q3418009), which it puts in Bihar (87.0, 25.0);
+# https://en.wikipedia.org/wiki/Rajmahal_Hills has 25.132 N, 87.617 E in Jharkhand.
+
+
 def query(cls: str, country: str, cache: Path) -> list[dict]:
     saved = cache / f"{cls}-{country}.csv"
     if saved.exists():

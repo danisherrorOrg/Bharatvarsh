@@ -91,6 +91,24 @@ class OsmRivers(Source):
         return {"vintage": "OpenStreetMap, 1 January 2021 (Geofabrik)", "_files": ["rivers.csv"], "rivers": rivers}
 
 
+def corrected_dams(dams: list[dict], fixes: list[dict]) -> list[dict]:
+    """dam_fixes.csv onto the dams: by hand from each dam's own Wikipedia article (`source`), January 2027. An empty field leaves what is
+    there, "-" empties it; a dam that is not in the list yet is added (well-known ones that Wikidata has without a position); `leave_out`
+    drops a second entry of the same dam. `state` and `district` are for a dam on a border, whose point lies on the wrong bank."""
+    out = {d["id"]: dict(d) for d in dams}
+    for f in fixes:
+        if f["leave_out"]:
+            del out[f["id"]]
+            continue
+        d = out.setdefault(f["id"], {"id": f["id"], "length_m": None, "height_m": None, "opened": None, "river": None, "building": False, "lake": None})
+        for k, kind in (("name", str), ("lon", float), ("lat", float), ("height_m", float), ("opened", int), ("river", str), ("state", str), ("district", str)):
+            if f[k]:
+                d[k] = None if f[k] == "-" else kind(f[k])
+        if f["building"]:
+            d["building"] = f["building"] == "1"
+    return list(out.values())
+
+
 class Dams(Source):
     info = SourceInfo(
         id="dams",
@@ -105,15 +123,17 @@ class Dams(Source):
     )
 
     def fetch(self, force=False):
-        copy_manual(self, FOLDER, {"dams.csv": "https://query.wikidata.org/sparql"}, force, transcribed_from="extract (make_water_bodies.py)")
+        copy_manual(self, FOLDER, {"dams.csv": "https://query.wikidata.org/sparql", "dam_fixes.csv": "https://en.wikipedia.org/"}, force,
+                    transcribed_from="extract (make_water_bodies.py); corrections by hand from Wikipedia")
 
     def process(self):
-        with open(self.raw_dir / "dams.csv", encoding="utf-8", newline="") as f:
-            dams = [{"id": r["id"], "name": r["name"] or None, "lon": float(r["lon"]), "lat": float(r["lat"]), "height_m": number(r["height_m"]),
-                     "length_m": number(r["length_m"]), "opened": int(r["opened"]) if r["opened"] else None, "river": r["river"] or None,
-                     "building": r["building"] == "1", "lake": int(r["lake"]) if r["lake"] else None} for r in csv.DictReader(f)]
+        read = lambda name: csv.DictReader(open(self.raw_dir / name, encoding="utf-8", newline=""))  # noqa: E731
+        dams = [{"id": r["id"], "name": r["name"] or None, "lon": float(r["lon"]), "lat": float(r["lat"]), "height_m": number(r["height_m"]),
+                 "length_m": number(r["length_m"]), "opened": int(r["opened"]) if r["opened"] else None, "river": r["river"] or None,
+                 "building": r["building"] == "1", "lake": int(r["lake"]) if r["lake"] else None} for r in read("dams.csv")]
+        dams = corrected_dams(dams, list(read("dam_fixes.csv")))
         print(f"    {len(dams)} dams")
-        return {"vintage": "Wikidata, December 2026; OpenStreetMap, 1 January 2021", "_files": ["dams.csv"], "dams": dams}
+        return {"vintage": "Wikidata, December 2026; OpenStreetMap, 1 January 2021", "_files": ["dams.csv", "dam_fixes.csv"], "dams": dams}
 
 
 class OsmCanalsFalls(Source):

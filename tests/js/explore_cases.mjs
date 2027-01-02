@@ -17,6 +17,9 @@ import { UI_HI } from "../../web/js/i18n/ui.hi.js";
 import { makeGrid } from "../../web/js/hex.js";
 import { LANDMARKS, drawLandmark, landmarkOf } from "../../web/js/render/art/landmarks.js";
 
+import { MORE_REGIONS } from "../../web/js/app/regionMore.js";
+import { slug } from "../../web/js/app/regionCards.js";
+
 const read = (f) => JSON.parse(readFileSync(new URL(`../../web/data/${f}.json`, import.meta.url)));
 const raw = read("world"), cities = read("cities"), states = read("states"), search = read("search");
 const lensFile = read("lenses"), lenses = lensFile.lenses || lensFile;
@@ -27,7 +30,8 @@ const bad = [];
 for (const s of STORIES) for (const st of s.steps) {
   const at = `${s.id}: ${st.t[0]}`;
   if (st.site) {
-    const row = search.rows.find((r) => r[1] === st.site[1]);
+    const more = st.site[0] === "regions" && MORE_REGIONS.find((r) => slug(r[0]) === st.site[1]), to = more && project(raw.projection, more[2], more[3]);
+    const row = more ? [, , , , , to.x, to.y] : search.rows.find((r) => r[1] === st.site[1]);
     if (!row) bad.push(`${at}: no site ${st.site[1]}`);
     else if (Math.hypot(row[5] - st.at[0], row[6] - st.at[1]) > 5) bad.push(`${at}: the map goes elsewhere`);
   }

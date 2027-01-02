@@ -16,15 +16,15 @@ const CATEGORY = { energy: "Energy", mineral: "Minerals", agri: "Agriculture", i
 
 // The Almanac's list of water bodies, from waters.json (ext/waters model).
 function watersPage(m) {
-  const big = m.lakes.filter((l) => l.name).slice(0, 12), long = m.rivers.filter((r) => r.name && r.length).slice(0, 12);
+  const big = m.lakes.filter((l) => l.name).slice(0, 12), long = [...new Map(m.rivers.filter((r) => r.full).map((r) => [r.name, r])).values()].sort((a, b) => b.full - a.full).slice(0, 12);
   const tall = m.dams.filter((d) => d.name && d.height_m).sort((a, b) => b.height_m - a.height_m).slice(0, 12);
   const area = m.lakes.reduce((a, l) => a + l.area, 0);
   const list = (title, rows) => `<table><tr><th colspan="2">${title}</th></tr>${rows.map(([a, b]) => `<tr><td><b>${esc(a)}</b></td><td>${esc(b)}</td></tr>`).join("")}</table>`;
   return `<p>Over the hexes the map draws ${int(m.lakes.length)} lakes, tanks and reservoirs of 10 hectares or more in their real outlines
       (${int(area)} km² together), and ${int(m.rivers.filter((r) => r.name).length)} named rivers. Smaller ones appear as you zoom in. They change no
-      hex. Most lake outlines date from about 2000, and river lengths are those mapped by OpenStreetMap's volunteers.</p>
+      hex. Most lake outlines date from about 2000, and the lengths below are the published ones of the whole river, also where it runs outside India.</p>
       ${list("Largest named lakes and reservoirs", big.map((l) => [l.name, `${int(l.area)} km²`]))}
-      ${list("Longest rivers, as mapped in India", long.map((r) => [r.name, `about ${int(r.length)} km`]))}
+      ${list("Longest rivers, source to mouth", long.map((r) => [r.name, `${int(r.full)} km`]))}
       <p>${int(m.dams.length)} dams and barrages are marked, the most prominent first. This is what volunteers have recorded in Wikidata and
       OpenStreetMap, not a full register: India has several thousand large dams.</p>
       ${list("Tallest dams, of those with a known height", tall.map((d) => [d.name, `${int(d.height_m)} m${d.building ? " (under construction)" : ""}`]))}`;

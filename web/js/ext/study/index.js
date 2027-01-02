@@ -6,7 +6,8 @@ import { esc } from "../../format.js";
 import { icon } from "../../ui/icon.js";
 import { printPage } from "../../ui/brief.js";
 import { refocus } from "../../ui/infoPanel.js";
-import { lang, pick } from "../../i18n/index.js";
+import { lang, pick, placeName } from "../../i18n/index.js";
+import { unproject } from "../live/model.js";
 import { canSpeak, hush, onVoices, speak } from "../../ui/voice.js";
 import { studyLog } from "../../app/studyLog.js";
 import { closeButton, onWipe } from "../explore/touch.js";
@@ -16,11 +17,12 @@ import { SEEN } from "../explore/stories.js";
 import { cards, mixed } from "./cards.js";
 import { CHAPTERS } from "./chapters.js";
 import { classOf } from "./classes.js";
+import { LISTS, asChapter, listOf, rowsOf } from "./lists.js";
 import { classPage, myClass, nameOf, picker, thingAt } from "./classPage.js";
 
 const READ = "bharatvarsh.read"; // {chapter id: the furthest step seen}
 const say = (pair) => pair[lang() === "hi" ? 1 : 0];
-const cardIds = (c) => c.terms.map((_, i) => `${c.id}.${i}`);
+const cardIds = (c) => c.terms.map((t, i) => `${c.id}.${t.id ?? i}`);
 const logKind = (c) => `study:${c.id}`;
 const reads = () => { try { return JSON.parse(localStorage.getItem(READ)) || {}; } catch { return {}; } };
 
@@ -71,6 +73,7 @@ export function setup(app, { opened }) {
         ${wait ? btn("data-cards", `${pick("Cards due today", "आज के कार्ड")}: <b>${wait}</b>`) : ""}${miss ? btn("data-mistakes", `${pick("My mistakes", "मेरी ग़लतियां")}: <b>${miss}</b>`) : ""}</div>` : ""}
       ${picker()}
       ${CHAPTERS.map(row).join("")}
+      <button type="button" class="wl-step st-ch" data-lists><span class="wl-ic">${icon("pedia", "•", { size: 18 })}</span><span><b>${pick("Lists to remember", "याद रखने की सूचियां")}</b><small>${pick("National parks, peaks, rivers, dams, passes and tiger reserves, state by state.", "राष्ट्रीय उद्यान, चोटियां, नदियां, बांध, दर्रे और बाघ अभयारण्य, राज्य के अनुसार।")}</small></span></button>
       <button type="button" class="wl-step st-ch" data-drift><span class="wl-ic">${icon("drift", "•", { size: 18 })}</span><span><b>${pick("From Gondwana to the Himalaya", "गोंडवाना से हिमालय तक")}</b><small>${pick("A globe to turn: India crosses the ocean and meets Asia, in nine steps.", "घुमाने वाला ग्लोब: भारत समुद्र पार कर एशिया से मिलता है, नौ क़दमों में।")}</small></span></button>
       <p class="st-note muted">${pick("Your progress stays in this browser. Nothing is sent.", "आपकी प्रगति इसी ब्राउज़र में रहती है। कुछ भेजा नहीं जाता।")}${st.today || Object.keys(read).length || myClass.get() ? ` <button type="button" class="st-link" data-forget>${pick("Forget it", "मिटाएं")}</button>` : ""}</p>`);
   }
@@ -94,6 +97,42 @@ export function setup(app, { opened }) {
     showing = () => showStep(app, el, { home: true, resources: false, ...(on && (x.kind === "lens" ? { lens: x.id } : { layers: x.layers })) }, () => me === token && isOpen);
     showing();
   }
+
+  // --- lists to remember (lists.js): a list is a chapter without a lesson, made of the rows on the screen -----------------
+  let list = null, region = "", all = [];
+  const nameOfState = (abbr) => app.w.raw.states.find((s) => s.abbr === abbr)?.name || abbr;
+  function lists() {
+    page = "lists"; chapter = grade = list = null; token++;
+    fill(`${back("home", pick("All chapters", "सभी अध्याय"))}<h2>${pick("Lists to remember", "याद रखने की सूचियां")}</h2><p>${pick("Choose a list, then a state. Press a row to see it on the map.", "सूची चुनें, फिर राज्य। नक्शे पर देखने के लिए पंक्ति दबाएं।")}</p>
+      ${LISTS.map((l) => `<button type="button" class="wl-step st-ch" data-list="${l.id}"><span class="wl-ic">${icon(l.icon, "•", { size: 18 })}</span><span><b>${esc(say(l.t))}</b><small>${esc(say(l.about))}</small></span></button>`).join("")}`);
+  }
+  async function openList(l, state = "") {
+    const me = ++token;
+    page = "list"; grade = null; list = l; region = state; chapter = { id: l.id, t: l.t, list: l, terms: [], ask: [] };
+    const file = await app.loadData(l.file).catch(() => null);
+    if (me !== token || !isOpen) return;
+    if (!file) return fill(`${back("lists", pick("All lists", "सभी सूचियां"))}<h2>${esc(say(l.t))}</h2><p>${pick("The list did not load. Check your connection and try again.", "सूची नहीं खुली। कनेक्शन देखकर फिर कोशिश करें।")}</p>${btn(`data-list="${l.id}"`, pick("Try again", "फिर कोशिश करें"))}`);
+    all = l.rows(file);
+    const states = [...new Set(all.flatMap((r) => r.states))].map((s) => [s, nameOfState(s)]).sort((a, b) => placeName(a[1]).localeCompare(placeName(b[1]), lang()));
+    if (region && !states.some(([s]) => s === region)) region = "";
+    const rows = rowsOf(l, all, region);
+    chapter = asChapter(l, rows, all, nameOfState);
+    fill(`${back("lists", pick("All lists", "सभी सूचियां"))}<h2>${esc(say(l.t))}</h2><label class="st-state-pick">${pick("State", "राज्य")} <select data-region><option value="">${pick("All of India", "पूरा भारत")}</option>${states.map(([s, n]) => `<option value="${s}"${s === region ? " selected" : ""}>${esc(placeName(n))}</option>`).join("")}</select></label>
+      <div class="sc-row">${btn("data-check", pick("Ask me", "मुझसे पूछें"), "btn st-main")}${btn("data-cards", `${pick("Memory cards", "याद करने के कार्ड")} (${chapter.terms.length})`)}</div>
+      ${l.fact ? `<p class="st-note">${esc(say(l.fact))}</p>` : ""}
+      <ol class="st-list">${rows.map((r, i) => `<li><button type="button" class="st-row" data-row="${i}" ${r.x == null ? "disabled" : ""}><b>${esc(say(r.name))}</b>${r.value ? `<span>${esc(say(r.value))}</span>` : ""}<small>${[r.states.map((s) => esc(placeName(nameOfState(s)))).join(", "), r.note ? esc(say(r.note)) : ""].filter(Boolean).join(" · ")}</small></button></li>`).join("")}</ol>
+      ${!region && l.first && all.length > rows.length ? `<p class="st-note muted">${pick(`The first ${rows.length} of ${all.length}. Choose a state for more.`, `${all.length} में से पहली ${rows.length}। और देखने के लिए राज्य चुनें।`)}</p>` : ""}
+      <p class="st-src muted">${pick("Read more", "और पढ़ें (अंग्रेज़ी में)")}: ${l.src.map((u) => `<a href="${esc(u)}" target="_blank" rel="noopener" data-en>${esc(sourceName(u))}</a>`).join(", ")}</p>`);
+  }
+  /** A row on the map: its place with its name on it, and the switch of its kind on. */
+  function seeRow(b) {
+    const r = rowsOf(list, all, region)[+b.dataset.row], me = ++token, { lon, lat } = unproject(app.w.raw.projection, r.x, r.y);
+    el.querySelectorAll(".st-row[aria-current]").forEach((x) => x.removeAttribute("aria-current"));
+    b.setAttribute("aria-current", "true");
+    showing = () => showStep(app, el, { at: [r.x, r.y, list.id === "list-rivers" ? 0.9 : 2.2], layers: list.layers, names: [[...r.name, lon, lat, true]], resources: false }, () => me === token && isOpen);
+    showing();
+  }
+  const upTo = () => (chapter?.list ? back("list", say(chapter.t)) : chapter ? back("chapter", say(chapter.t)) : back("home", pick("All chapters", "सभी अध्याय")));
 
   // --- a chapter ---------------------------------------------------------------------------------------------------
   function open1(c) {
@@ -135,7 +174,7 @@ export function setup(app, { opened }) {
 
   // --- memory cards ------------------------------------------------------------------------------------------------
   function startCards(list) {
-    const of = new Map(list.flatMap((c) => c.terms.map((t, i) => [`${c.id}.${i}`, { ...t, c }])));
+    const of = new Map(list.flatMap((c) => c.terms.map((t, i) => [`${c.id}.${t.id ?? i}`, { ...t, c }])));
     run = { of, queue: cards.due([...of.keys()], chapter ? 99 : 0), n: 0, knew: 0 };
     if (!run.queue.length) run.queue = [...of.keys()]; // none is due: all of them once more
     run.total = run.queue.length;
@@ -143,10 +182,10 @@ export function setup(app, { opened }) {
     card(false);
   }
   function card(turned) {
-    const id = run.queue[0], c = run.of.get(id), out = chapter ? back("chapter", say(chapter.t)) : back("home", pick("All chapters", "सभी अध्याय"));
+    const id = run.queue[0], c = run.of.get(id), out = upTo();
     if (!c) {
       return fill(`${out}<h2>${pick("Done for today", "आज के लिए बस")}</h2><p>${pick(`You knew ${run.knew} of ${run.total} at the first look. Those come back in some days; the others come back today.`,
-        `${run.total} में से ${run.knew} आपको पहली बार में याद थे। वे कुछ दिन बाद लौटेंगे; बाक़ी आज ही।`)}</p><div class="sc-row">${btn(chapter ? 'data-page="chapter"' : 'data-page="home"', pick("Go on", "आगे"), "btn st-main")}</div>`);
+        `${run.total} में से ${run.knew} आपको पहली बार में याद थे। वे कुछ दिन बाद लौटेंगे; बाक़ी आज ही।`)}</p><div class="sc-row">${btn(chapter?.list ? 'data-page="list"' : chapter ? 'data-page="chapter"' : 'data-page="home"', pick("Go on", "आगे"), "btn st-main")}</div>`);
     }
     fill(`${out}<div class="gd-kind">${pick("Memory cards", "याद करने के कार्ड")} · ${pick(`${run.queue.length} left`, `${run.queue.length} बाक़ी`)}</div>
       <div class="st-card${turned ? " turned" : ""}"><h2>${esc(say(c.t))}</h2>${turned ? `<p>${esc(say(c.d))}</p>` : `<p class="muted">${pick("What is it? Say it to yourself, then turn the card.", "यह क्या है? मन में बोलें, फिर कार्ड पलटें।")}</p>`}</div>
@@ -178,9 +217,9 @@ export function setup(app, { opened }) {
     ask();
   }
   function ask() {
-    const q = run.list[run.at]?.q, out = chapter ? back("chapter", say(chapter.t)) : back("home", pick("All chapters", "सभी अध्याय"));
+    const q = run.list[run.at]?.q, out = upTo();
     if (!q) {
-      const n = run.list.length, next = chapter && CHAPTERS[CHAPTERS.indexOf(chapter) + 1], left = places();
+      const n = run.list.length, next = chapter && !chapter.list && CHAPTERS[CHAPTERS.indexOf(chapter) + 1], left = places();
       return fill(`${out}<h2 class="${run.right === n ? "good" : ""}">${pick(`${run.right} of ${n} right`, `${n} में से ${run.right} सही`)}</h2>
         ${run.wrong.length ? `<p>${pick("Look at these again:", "इन्हें फिर देखें:")}</p><ul class="st-wrong">${run.wrong.map((x) => `<li>${esc(say(x.q))} <b>${esc(say(x.a[0]))}</b></li>`).join("")}</ul>` : `<p>${pick("All of them. Well done!", "सभी सही। शाबाश!")}</p>`}
         <div class="sc-row">${chapter ? btn("data-check", pick("Once more", "एक बार और")) : left ? btn("data-places", `${pick("Places I missed", "छूटी हुई जगहें")} (${left})`) : ""}${next ? btn(`data-chapter="${next.id}"`, `${pick("Next chapter", "अगला अध्याय")}: ${esc(say(next.t))}`, "btn st-main") : btn('data-page="home"', pick("All chapters", "सभी अध्याय"), "btn st-main")}</div>`);
@@ -192,7 +231,7 @@ export function setup(app, { opened }) {
   function answer(i) {
     const { q, c, i: nr } = run.list[run.at], ok = run.answers[i].right;
     ok ? run.right++ : run.wrong.push(q);
-    studyLog.record({ kind: logKind(c), key: `${c.id}.${nr}`, name: q.q[0], ok });
+    if (!c.list) studyLog.record({ kind: logKind(c), key: `${c.id}.${nr}`, name: q.q[0], ok });
     el.querySelectorAll(".st-answer").forEach((b, j) => {
       b.disabled = true;
       if (run.answers[j].right) { b.classList.add("right"); b.insertAdjacentHTML("beforeend", ` <span aria-hidden="true">✓</span>`); } else if (j === i) { b.classList.add("wrong"); b.insertAdjacentHTML("beforeend", ` <span aria-hidden="true">✕</span>`); }
@@ -220,11 +259,14 @@ export function setup(app, { opened }) {
     if (!b) return;
     const d = b.dataset;
     if ("close" in d) close();
-    else if (d.page) d.page === "home" ? home() : d.page === "class" ? openClass(grade) : open1(chapter);
+    else if (d.page) d.page === "home" ? home() : d.page === "lists" ? lists() : d.page === "list" ? openList(list, region) : d.page === "class" ? openClass(grade) : open1(chapter);
     else if (d.class) openClass(classOf(d.class));
     else if (d.thing) thing(b);
     else if (d.quiz) app.explore.quiz.open(d.quiz);
     else if ("run" in d) app.explore.kiosk.open(`class${grade.n}`);
+    else if ("lists" in d) lists();
+    else if (d.list) openList(listOf(d.list));
+    else if (d.row) seeRow(b);
     else if (d.chapter) open1(CHAPTERS.find((c) => c.id === d.chapter));
     else if ("learn" in d) { const seen = reads()[chapter.id] || 0; step(seen < chapter.steps.length ? seen : 0); }
     else if (d.step) step(+d.step);
@@ -237,7 +279,7 @@ export function setup(app, { opened }) {
     else if ("cards" in d) startCards(chapter ? [chapter] : CHAPTERS);
     else if ("turn" in d) card(true);
     else if (d.knew) knew(d.knew === "1");
-    else if ("check" in d) check();
+    else if ("check" in d) { if (chapter.list) chapter = asChapter(list, rowsOf(list, all, region), all, nameOfState); check(); }
     else if (d.answer) answer(+d.answer);
     else if ("next" in d) ask();
     else if ("print" in d) print();
@@ -250,6 +292,7 @@ export function setup(app, { opened }) {
       home();
     }
   });
+  el.addEventListener("change", (e) => { if (e.target.matches("[data-region]")) openList(list, e.target.value); });
   el.addEventListener("keydown", (e) => {
     const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
     if (d && page === "step") { e.preventDefault(); if (k + d >= 0 && k + d < chapter.steps.length) step(k + d); }
@@ -268,6 +311,8 @@ export function setup(app, { opened }) {
   function open(where = "") {
     const [id, n] = String(where).split("."), c = CHAPTERS.find((x) => x.id === id);
     show();
+    if (id === "lists") return lists();
+    if (listOf(id)) return openList(listOf(id), n && /^[A-Z]{2}$/.test(n) ? n : "");
     if (/^class/.test(id) && classOf(id)) return openClass(classOf(id));
     if (!c) return home();
     grade = null;
@@ -285,7 +330,7 @@ export function setup(app, { opened }) {
     restore();
     if (had) refocus(document.getElementById("btn-study"));
   }
-  const address = () => (!isOpen ? null : page === "class" ? `class${grade.n}` : page === "home" || !chapter ? "all" : page === "step" ? `${chapter.id}.${k + 1}` : page === "check" ? `${chapter.id}.check` : chapter.id);
+  const address = () => (!isOpen ? null : page === "class" ? `class${grade.n}` : page === "lists" ? "lists" : chapter?.list ? `${chapter.id}${region ? `.${region}` : ""}` : page === "home" || !chapter ? "all" : page === "step" ? `${chapter.id}.${k + 1}` : page === "check" ? `${chapter.id}.check` : chapter.id);
   app.hash.register("study", {
     get: address,
     set: (v) => {

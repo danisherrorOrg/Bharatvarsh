@@ -71,3 +71,14 @@ body.study-on .site-card { left: 364px; }
 .st-chip.st-lesson { border-color: var(--gold); }
 .st-chip[aria-pressed="true"] { border-color: var(--gold-bright); background: linear-gradient(180deg, #5a4a24, #3a2f15); }
 .st-book li .st-colours { margin-left: 26px; }
+/* "Lists to remember" (lists.js): a state to choose, and rows that show their place on the map. */
+.st-state-pick { display: flex; align-items: center; gap: 8px; margin: 6px 0 10px; }
+.st-state-pick select { flex: 1; min-height: 36px; padding: 4px 8px; color: inherit; background: #1f1a10; border: 1px solid var(--gold); border-radius: 5px; font: inherit; }
+.st-list { margin: 10px 0 0; padding-left: 26px; }
+.st-list li { border-bottom: 1px solid rgba(201,164,92,.18); }
+.st-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 10px; width: 100%; min-height: 40px; padding: 6px 4px; text-align: left; color: inherit; background: none; border: 0; cursor: pointer; font: inherit; }
+.st-row b { flex: 1; min-width: 0; font-weight: 600; }
+.st-row span { font-variant-numeric: tabular-nums; }
+.st-row small { flex: 1 0 100%; color: var(--ink-dim); line-height: 1.4; }
+.st-row:hover:not([disabled]), .st-row[aria-current] { background: rgba(201,164,92,.16); }
+.st-row[disabled] { cursor: default; }

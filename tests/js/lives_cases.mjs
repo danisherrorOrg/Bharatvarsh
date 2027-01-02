@@ -36,7 +36,7 @@ for (const l of LIVES) {
 const gandhi = LIVES.find((l) => l.id === "gandhi").stops, names = (k) => gandhi[k].t[0];
 console.log(JSON.stringify({
   bad, size, ids: LIVES.map((l) => l.id), abroad: [...new Set(abroad)].sort(),
-  at: [names(stopAt(gandhi, 1869)), names(stopAt(gandhi, 1900)), names(stopAt(gandhi, 1930, 5)), names(stopAt(gandhi, 1930)), names(stopAt(gandhi, 1948))],
+  at: [names(stopAt(gandhi, 1869)), names(stopAt(gandhi, 1900)), names(stopAt(gandhi, 1930, gandhi.findIndex((x) => x.t[0] === "Sabarmati Ashram"))), names(stopAt(gandhi, 1930)), names(stopAt(gandhi, 1948))],
   way: [wayAt(gandhi, 1869).f, wayAt(gandhi, 1882), wayAt(gandhi, 1948)],
   when: [whenText({ year: -563, unsure: true }), whenText({ year: 1869, when: ["2 October 1869", "x"] })[0]], span: spanText({ from: -563, to: -483 }),
   url: sources("Siege of Chittorgarh (1567–1568)")[0].url,

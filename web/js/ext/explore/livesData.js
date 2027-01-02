@@ -25,6 +25,15 @@ export function whenText(s) {
   const t = s.when || yearText(s.year);
   return s.unsure ? p(`about ${t[0]}`, `लगभग ${t[1]}`) : t;
 }
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+/** "12 March 1930" → [1930, 3, 12], "April 1917" → [1917, 4, null]; null for anything else. */
+const dateOf = (s) => { const m = /^(?:(\d{1,2}) )?([A-Z][a-z]+) (\d{4})$/.exec(s || ""), k = m ? MONTHS.indexOf(m[2]) : -1; return k < 0 ? null : [+m[3], k + 1, m[1] ? +m[1] : null]; };
+/** The age on a date, both in words as the stops have them; null when one of them is not exact enough. */
+export function ageOn(born, date) {
+  const b = dateOf(born), d = dateOf(date);
+  if (!b || !d || b[2] == null || (b[1] === d[1] && d[2] == null)) return null;
+  return d[0] - b[0] - (d[1] < b[1] || (d[1] === b[1] && d[2] < b[2]) ? 1 : 0);
+}
 /** [{name, url}] of a source: a page of the English Wikipedia by its title, or an address. */
 export const sources = (src) => [src].flat().map((s) => (/^https:/.test(s) ? { name: new URL(s).hostname.replace(/^www\./, ""), url: s }
   : { name: `Wikipedia, ${s}`, url: `https://en.wikipedia.org/wiki/${encodeURIComponent(s.replaceAll(" ", "_")).replaceAll("%2C", ",").replaceAll("%3A", ":")}` }));
