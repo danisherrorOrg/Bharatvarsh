@@ -39,6 +39,7 @@ const LIST = {
   ghs_pop: ["districts", "", { ...CENSUS, en: "It is worked out from the census of 2011; the people counted for Census 2027 will replace it.", hi: "यह 2011 की जनगणना से निकाला गया है; जनगणना 2027 की गिनती इसकी जगह लेगी।" }],
   plfs_2025: ["All 36 states and territories", "सभी 36 राज्य और केंद्र शासित प्रदेश", YEARLY],
   city_growth: ["Cities whose area stayed the same between the two censuses", "वे शहर जिनका इलाक़ा दोनों जनगणनाओं में एक ही रहा", CENSUS],
+  people_1901: ["The 640 districts of 2011; 68 to 69 of them have no count of their own before 1951", "2011 के 640 ज़िले; 1951 से पहले इनमें 68 से 69 की अलग गिनती नहीं है", CENSUS],
   climate_2050: ["All of India, in squares of about 28 km", "पूरा भारत, लगभग 28 किमी के चौकोर में", FIXED],
   language_voices: ["Languages in which a volunteer has given a recording", "वे भाषाएं जिनमें किसी स्वयंसेवक ने रिकॉर्डिंग दी है", LIVING],
   osm_hospitals: ["42,823 hospitals drawn by volunteers; the list is not complete", "स्वयंसेवकों के दर्ज किए 42,823 अस्पताल; सूची पूरी नहीं है", LIVING],

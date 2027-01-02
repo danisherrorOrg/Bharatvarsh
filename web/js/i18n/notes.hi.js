@@ -759,6 +759,12 @@ export const SOURCES_HI = {
   "World Development Indicators, updated 2026-12-16": "विश्व विकास संकेतक, 2026-12-16 तक",
   "Ten figures of every country: population, life expectancy, GDP, GDP per person, exports, imports, science articles, internet users, land area and cereal harvest. The World Bank collects them from the United Nations, the FAO, the ITU, the US National Science Foundation and the countries' own statistics offices.": "हर देश के दस आंकड़े: जनसंख्या, जीवन प्रत्याशा, GDP, प्रति व्यक्ति GDP, निर्यात, आयात, विज्ञान के लेख, इंटरनेट इस्तेमाल करने वाले, भूमि क्षेत्रफल और अनाज की उपज। विश्व बैंक इन्हें संयुक्त राष्ट्र, FAO, ITU, अमेरिका के नेशनल साइंस फ़ाउंडेशन और देशों के अपने सांख्यिकी कार्यालयों से जुटाता है।",
   "India in the world": "दुनिया में भारत",
+  // people_1901
+  "Decadal variation in population since 1901 (Census of India 2011, table A-2)": "1901 से जनसंख्या में दशकवार बदलाव (भारत की जनगणना 2011, तालिका A-2)",
+  "Office of the Registrar General and Census Commissioner, India; copied by the project India Civ": "भारत के महारजिस्ट्रार और जनगणना आयुक्त का कार्यालय; प्रति: India Civ परियोजना",
+  "The people of each district and state in the twelve censuses from 1901 to 2011. The Census worked the older counts out again on the borders of 2011. It has no count of its own for 69 districts in some of the early censuses. No census was held in Jammu and Kashmir in 1951 and 1991 or in Assam in 1981: for the states the Census put in figures between the counts before and after.": "1901 से 2011 तक की बारह जनगणनाओं में हर ज़िले और राज्य के लोग। जनगणना ने पुरानी गिनती को 2011 की सीमाओं पर फिर से निकाला है। कुछ शुरुआती जनगणनाओं में 69 ज़िलों की अलग गिनती नहीं है। 1951 और 1991 में जम्मू और कश्मीर में और 1981 में असम में जनगणना नहीं हुई: राज्यों के लिए जनगणना ने पहले और बाद की गिनती के बीच के आंकड़े रखे हैं।",
+  "Censuses of 1901 to 2011, on the borders of 2011": "1901 से 2011 की जनगणनाएं, 2011 की सीमाओं पर",
+  "People since 1901": "1901 से अब तक लोग",
   // climate_2050
   "Projected climate data, CMIP6 0.25-degree (Climate Change Knowledge Portal)": "अनुमानित जलवायु आंकड़े, CMIP6, 0.25 अंश (विश्व बैंक का जलवायु परिवर्तन ज्ञान पोर्टल)",
   "The World Bank, Climate Change Knowledge Portal; from NASA's NEX-GDDP-CMIP6": "विश्व बैंक, जलवायु परिवर्तन ज्ञान पोर्टल; नासा के NEX-GDDP-CMIP6 से",
