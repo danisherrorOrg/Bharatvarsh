@@ -2,6 +2,7 @@
 // river, temple, station … (its rank, a comparison, what stands on it, how far the next city is), after what was written down
 // about the best known ones (web/data/place_facts.json, each with its source). A figure the data does not have gives no fact.
 // No DOM, so tests/test_place_facts_js.py runs it in Node.
+import { newerDistrict } from "./newerDistricts.js";
 import { int, compact } from "../format.js";
 import { pick, placeName, placeOf, toHindi } from "../i18n/index.js";
 import { unproject } from "../ext/live/model.js";
@@ -172,6 +173,7 @@ export function placeFacts(layer, item, c) {
   if (!LINES.has(layer) && !it.parts && it.x != null) {
     out.push(fromCity(c.cities, c.projection, it.x, it.y));
     const { lat, lon } = unproject(c.projection, it.x, it.y);
+    out.push(newerDistrict(lat, lon));
     out.push(pick(`Position: ${lat.toFixed(2)}° N, ${lon.toFixed(2)}° E.`, `स्थिति: ${lat.toFixed(2)}° उ, ${lon.toFixed(2)}° पू।`));
   }
   return out.filter(Boolean);

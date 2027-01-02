@@ -998,10 +998,11 @@ async function main() {
 
   // A lens picked in the search box: the card of a place says nothing of it and its zoom shows a few hexes. The district of
   // that place opens instead, whose head has the lens's figure, with its whole state in view.
+  const districtOfCity = (c) => { const k = w.raw.counties.findIndex((d) => d.code === c.district); return k >= 0 ? k : w.raw.county[c.cell]; };
   function showLensHere() {
     const site = siteCard.current?.info, city = state.selectedCity;
     // (a card that lists several places, such as a pilgrimage circuit, has no district of its own: the country stays)
-    let k = site ? (site.list ? null : site.district ?? w.raw.county[w.grid.cellAt(site.x, site.y)]) : city ? w.raw.county[city.cell] : state.selectedDistrict;
+    let k = site ? (site.list ? null : site.district ?? w.raw.county[w.grid.cellAt(site.x, site.y)]) : city ? districtOfCity(city) : state.selectedDistrict;
     siteCard.close();
     dropLent();
     app.explore?.leave();

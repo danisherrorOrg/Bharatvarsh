@@ -38,7 +38,7 @@ const inState = ({ sub }, state) => { const where = sub.slice(sub.indexOf(" · "
 /** What to see in a state: [{group, total, items (the first few), all}]. entries: search entries (app/searchIndex.js); regions: regionItems(); cities:
  *  the state's cities as entries. */
 export function toVisit(entries, regions, state, cities = []) {
-  const here = entries.filter((e) => e.state === state).sort(byWeight), of = (...kinds) => once(here.filter((e) => kinds.includes(e.kind)));
+  const here = entries.filter((e) => e.state === state || e.states?.includes(state)).sort(byWeight), of = (...kinds) => once(here.filter((e) => kinds.includes(e.kind)));
   const near = regions.filter((r) => inState(r, state));
   return [
     group("Famous sights", once([...of("world_heritage").slice(0, 5), ...of(...SIGHTS).slice(0, 40)]), 8),

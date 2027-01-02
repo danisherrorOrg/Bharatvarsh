@@ -113,7 +113,7 @@ export function setup(app, { opened }) {
       return { value, year: s?.row.o.gdp_year || "", ...(p.kind === "s" || value == null ? {} : { why: ITS_STATE, lent: true, note: pick(`all of ${nameOf(s)}`, `पूरा ${nameOf(s)}`) }) };
     };
     const spoken = (p) => {
-      const d = p.kind === "d" ? p.row.v : p.kind === "c" ? byCode.get(p.row.o.counties?.[0]) : null;
+      const d = p.kind === "d" ? p.row.v : p.kind === "c" ? byCode.get(p.row.o.district ?? p.row.o.counties?.[0]) : null;
       return d?.top_languages ? { value: d.top_languages, ...(p.kind === "c" ? { why: "its district's", note: pick(`${placeName(d.name)} district`, `${placeName(d.name)} ज़िला`) } : {}) } : null;
     };
     const cea = (part) => (p) => {

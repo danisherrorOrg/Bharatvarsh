@@ -3,6 +3,7 @@
 // thing it does have. No DOM, so tests/test_search_js.py reads the lists in Node.
 import { HILL_WORDS } from "./aliases.js";
 import { GLOSSARY_WORDS } from "./glossary.js";
+import { LIST_TOPICS } from "./listTopics.js";
 import { regionItems } from "./regionCards.js";
 
 const advisor = (id) => (app) => app.setMode("advisor", { id });
@@ -12,6 +13,7 @@ const study = (id) => (app) => app.explore?.study.open(id);
 
 // [name, Hindi, what it is, other words with commas between them, what it does]
 const TOPICS = [
+  ...LIST_TOPICS,
   ["GDP and income", "GDP और आय", "Economy advisor", "gdp, gsdp, income, per capita income, economy, richest state, अर्थव्यवस्था, जीडीपी, आय, आमदनी", advisor("economy")],
   ["Jobs and work", "काम और रोज़गार", "Economy advisor", "jobs, work, employment, workers, occupation, software, startup, startups, it jobs, it sector, it industry, सॉफ्टवेयर, स्टार्टअप, रोज़गार, नौकरी, काम", advisor("economy")],
   ["Power and electricity", "बिजली", "Energy advisor", "power, energy, power plants, installed capacity, installed capacity by state, power sites by state, sites, solar, wind power, thermal power, बिजलीघर, ऊर्जा, सौर ऊर्जा", advisor("energy")],
@@ -29,7 +31,7 @@ const TOPICS = [
   ["Trade, ports and airports", "व्यापार, बंदरगाह और हवाई अड्डे", "Commerce advisor", "trade, commerce, exports, ports, airports, व्यापार, निर्यात", advisor("commerce")],
   ["Districts doing better than expected", "उम्मीद से बेहतर ज़िले", "Advisors", "better than expected, beyond expectation, strengths, positive deviance, success stories, outliers, surprising districts, उम्मीद से बेहतर, कामयाब ज़िले", advisor("beyond")],
   ["Rank and filter every number", "हर संख्या का क्रम और छंटाई", "Explorer advisor", "table, tables, data, ranking, rank, statistics, data table, आंकड़े, तालिका", advisor("explorer")],
-  ["The highest mountains", "सबसे ऊंचे पहाड़", "A guided story", "mountain, mountains, highest mountain, highest peak, himalaya, himalayas, पहाड़, हिमालय, सबसे ऊंचा पहाड़", (app) => app.explore?.stories.open("peaks")],
+  ["The highest mountains", "सबसे ऊंचे पहाड़", "A guided story", "mountain, mountains, highest mountain, himalaya, himalayas, पहाड़, हिमालय, सबसे ऊंचा पहाड़", (app) => app.explore?.stories.open("peaks")],
   // What school books call things: each opens its chapter of Study.
   ["Illustrated city maps", "चित्रों वाले शहर के नक्शे", "Explore", "illustrated map, city map, city maps, picture map, tourist map, old city, walled city, blue city, pink city, चित्र नक्शा, शहर का नक्शा, पुराना शहर, नीली नगरी, गुलाबी नगरी", (app) => app.cityMap?.open()],
   ["Study: lessons on the map", "पढ़ाई: नक्शे पर पाठ", "Explore", "study, learn, lesson, lessons, geography, ncert, syllabus, revision, flashcards, memory cards, exam, पढ़ाई, पाठ, भूगोल, सीखें, परीक्षा, पाठ्यक्रम", study()],

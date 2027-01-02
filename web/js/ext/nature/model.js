@@ -61,7 +61,9 @@ export function createNature(data) {
       return { ...make((c) => r[col[c]]), rings, bbox: boxOf(rings) };
     });
   };
+  const both = data.area_states || {}; // a park on a border lies in two states or more
   const areas = rows(data.area_columns, data.areas, (g) => ({
+    states: both[g("id")] || [g("state")],
     id: g("id"), name: g("name"), kind: g("kind"), area: g("area_km2"), state: g("state"), x: g("x"), y: g("y"), district: g("district"),
     wikidata: g("wikidata"), animals: g("animals").map((id) => animalById.get(id)).filter(Boolean),
     home: knownFor(g("name")).map((id) => animalById.get(id)).filter(Boolean),

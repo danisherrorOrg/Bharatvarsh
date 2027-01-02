@@ -152,6 +152,7 @@ UA** of 1 lakh (100,000) people or more, 298 + 170 = 468 cities (`pipeline/build
   "districts_2011": ["517", "518", "519"],           // Census 2011 district codes the UA lies in (a member town
                                                      // spanning districts, code "000" in the Census, is split
                                                      // over them: census2011.SPLIT_000)
+  "district": "76128533B...",                        // the district its main town stands in, by the town's own position
   "counties": ["76128533B..."],                      // world.json district codes under the footprint, sorted
   "footprint": [12135],                              // land cells of the city, sorted (see below)
   "pop_series": null,                                // no yearly series for Indian cities: null
@@ -884,6 +885,9 @@ and drawn by `web/js/ext/nature/`. They change no hex: a hex's land cover (and t
   "sources": ["osm_nature", "gbif_wildlife"],
   "unit": 0.05,                    // km per whole step of every coordinate list, as in waters.json
   "rules": {"areas": "…", "forests": "…", "animals": "…", "zoos": "…"},
+  "area_states": {"w155466998": ["MP", "MH"]},       // areas that lie in two states or more: every state, the main one first
+  "parks": [{"name": "Pench National Park", "hi": "पेंच राष्ट्रीय उद्यान", "states": ["MP", "MH"], "area": "w155466998", // id in areas, or null
+             "x": 1423.0, "y": 1813.2, "source": "https://…"}],   // the published list of national parks; x, y null without a position
   "area_columns": ["id", "name", "kind", "area_km2", "state", "x", "y", "district", "wikidata", "animals", "rings"],
   "areas": [["r1234", "Kanha Tiger Reserve", "tiger_reserve", 2051.8, "MP", 1371.2, 1702.5, "Q…", ["tiger", "leopard"], [[…], …]]],
                                    // largest first

@@ -21,7 +21,7 @@ export function setup(app) {
 
   /** The district whose card is open, or that of the open city. */
   function current() {
-    const s = app.state, k = s.selectedCity ? app.w.raw.county[s.selectedCity.cell] : s.selectedDistrict;
+    const s = app.state, c = s.selectedCity, own = c ? counties.findIndex((d) => d.code === c.district) : -1, k = c ? (own >= 0 ? own : app.w.raw.county[c.cell]) : s.selectedDistrict;
     return counties[k ?? -1] ? k : null;
   }
 

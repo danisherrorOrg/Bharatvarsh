@@ -453,3 +453,13 @@ Service (CC0). Labels not in Devanagari are left out, and so are words in bracke
   to India's count in 1971, 1991, 2001 and 2011, and the states in every census from 1941. The tables of 37 districts in the English Wikipedia, which cite the
   Census, have 419 counts: 417 are the same, and Nadia and Murshidabad differ by about 1,000 in 1941.
 * The states add up to 21,599 people fewer than India in 1901, 70,744 fewer in 1911, 16,456 more in 1921 and 8,240 more in 1931; the reason is not known.
+
+## Corrections made by hand (January 2027)
+
+Each row has the page it was checked against in `source`.
+
+* `heritage/dates.csv`: dates and builders of monuments that Wikidata has wrong ("-" empties a field, an empty field leaves it).
+* `water_bodies/dam_fixes.csv`: dams whose river, state, district, position or height was wrong, dams that were missing, and doubles to leave out.
+* `nature/area_fixes.csv`: protected areas with a wrong name, kind or state.
+* `national_parks/list.csv`: the national parks of https://en.wikipedia.org/wiki/List_of_national_parks_of_India with their states, the
+  outline on this map (`map_id`, OpenStreetMap) or else a position (Wikidata, CC0). Pench is one row with two states; India counts it twice.

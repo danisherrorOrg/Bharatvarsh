@@ -30,6 +30,7 @@ from ..core.paths import WEB_DATA
 from ..core.store import load_interim, load_interim_payload, write_web
 from .census_districts import STATES_2011
 from .economy import INDUSTRIES, YIELDS, census_state_pop, homes, jobs_from_b04, latest_gsdp, newest_common_year, profile, share_gold
+from .sites import Sites
 from .states import add_records, projected
 
 REQUIRES = ["_world", "_census_districts", "census2011_pca", "census2011_b04", "geonames_cities", "rbi_gsdp",
@@ -208,6 +209,14 @@ def locate(ua: dict, by_name: dict[str, list[dict]], allowed_states: set[str], s
     return None, ""
 
 
+def add_districts(cities: list[dict], sites, counties: list[dict]) -> None:
+    """Give every city `district`: the code of today's district its main town stands in, by the town's own position. Its hex
+    (`counties`) is 16 km wide and can belong to the district across the river (Tezpur's is Nagaon's)."""
+    for c in cities:
+        here = next((k for a in c["states"] if (k := sites.district_of(c["x"], c["y"], a)) is not None), None)
+        c["district"] = counties[here]["code"] if here is not None else None
+
+
 def build() -> None:
     world = load_interim("_world")
     pca_payload = load_interim_payload("census2011_pca")
@@ -330,6 +339,7 @@ def build() -> None:
                 cells.add(n)
         c["footprint"] = sorted(cells)
         c["counties"] = sorted({county_code[world["county"][k]] for k in cells if world["county"][k] >= 0})
+    add_districts(cities, Sites(load_interim("_world"), cities=[]), meta["counties"])
     add_ranks(cities)
 
     print(f"    {len(cities)} cities ({sum(c['kind'] == 'ua' for c in cities)} UAs, "

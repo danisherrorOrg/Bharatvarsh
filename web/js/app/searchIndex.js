@@ -76,6 +76,7 @@ const canalId = (name, seen) => { const n = (seen.get(name) || 0) + 1; seen.set(
  * index: search.json; opts: {stateName(abbr) → name, resourceType(id) → resources.json type or null, districtName(index into world.json counties) → name}
  * → [{name, icon, sub, also, weight (0..1), kind, id, x, y, box, layer, toggle, picker, resource, scale, code, district}]
  */
+const AREAS = new Set(["national_park", "tiger_reserve", "wildlife_sanctuary"]);
 export function entriesFrom(index, { stateName = (a) => a, resourceType = () => null, districtName = () => "" } = {}) {
   const col = Object.fromEntries((index?.columns || []).map((c, k) => [c, k]));
   const out = [], canals = new Map(); // two canals of one name: "Main Canal", "Main Canal:2", as in ext/waters/canals.js
@@ -91,6 +92,7 @@ export function entriesFrom(index, { stateName = (a) => a, resourceType = () => 
     out.push({
       kind, id: range ? slug(get("name")) : kind === "canal" ? canalId(get("name"), canals) : get("id"), name: kind === "station" && also ? `${get("name")} (${also})` : get("name"), icon: k.icon, also: OTHER.has(kind) ? null : also, otherNames: other, asks: [k.asks, kind === "town" && isHillTown(get("id")) ? HILL_WORDS : null, k.toggle === "protected" && tigerReserveOf(get("name")) ? "tiger reserve, tiger reserves, बाघ अभयारण्य, बाघ रिज़र्व, टाइगर रिज़र्व" : null].filter(Boolean).join(", "), weight, x, y,
       noted: k.layer === "heritage" && !!SITE_FACTS[get("id")], // a site with a sentence of its own is one of the famous
+      states: also && AREAS.has(kind) ? also.split(" ").map(stateName) : null, // a park in two states or more
       through: kind === "river" && also ? also.split(" ") : null, // the states it runs through
       box: w != null ? [x - w / 2, y - h / 2, x + w / 2, y + h / 2] : null,
       layer: k.layer || null, toggle: k.toggle || null, picker: k.picker || null, resource: !!res, scale: k.scale || 4,
