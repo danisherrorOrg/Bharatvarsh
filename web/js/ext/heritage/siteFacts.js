@@ -3,7 +3,9 @@
 // https://en.wikipedia.org/wiki/Char_Dham, https://en.wikipedia.org/wiki/Panch_Kedar and https://en.wikipedia.org/wiki/Shakta_pithas
 // for the sites of those pilgrimages, https://en.wikipedia.org/wiki/List_of_World_Heritage_Sites_in_India for World Heritage
 // (read 2026-12-23). Heritage id → [English, Hindi]
+import { MORE_SITE_FACTS } from "./siteFactsMore.js";
 export const SITE_FACTS = {
+  ...MORE_SITE_FACTS,
   Q180422: ["The holiest place of the Sikhs. Building began in 1581 under Guru Arjan.", "सिखों का सबसे पवित्र स्थान। निर्माण 1581 में गुरु अर्जन के समय शुरू हुआ।"],
   Q752091: ["A temple of the sun god Surya in the shape of a chariot with 24 stone wheels, built about 1250 by King Narasingha Deva I.", "सूर्य देव का मंदिर, 24 पत्थर के पहियों वाले रथ के आकार में। राजा नरसिंह देव प्रथम ने इसे लगभग 1250 में बनवाया।"],
   Q1424358: ["Dedicated to Meenakshi, a form of Parvati, and to Shiva. Its tallest gate tower, 52 m high, is from the late 16th century.", "पार्वती के रूप मीनाक्षी और शिव का मंदिर। सबसे ऊंचा गोपुरम, 52 मी, 16वीं सदी के अंत का है।"],
@@ -71,7 +73,6 @@ export const SITE_FACTS = {
   Q864862: ["An arch on the waterfront, finished in 1924, in memory of the landing of King George V in 1911.", "समुद्र किनारे का मेहराबी द्वार, 1924 में पूरा हुआ। यह 1911 में राजा जॉर्ज पंचम के यहां उतरने की याद में बना।"],
   Q543419: ["An iron pillar 7.21 m high from the time of Chandragupta II. Its metal resists rust.", "चंद्रगुप्त द्वितीय के समय का 7.21 मी ऊंचा लोहे का स्तंभ। इसकी धातु में ज़ंग बहुत कम लगती है।"],
   Q2273412: ["One of the deepest and largest stepwells in India: 3,500 steps, 13 storeys down. It is dated to the 8th or 9th century.", "भारत की सबसे गहरी और बड़ी बावड़ियों में से एक: 3,500 सीढ़ियां, 13 मंज़िल नीचे तक। इसे 8वीं या 9वीं सदी का माना जाता है।"],
-  Q192295: ["The tomb of Mohammad Adil Shah, seventh ruler of Bijapur. Work stopped in 1656.", "बीजापुर के सातवें सुल्तान मोहम्मद आदिल शाह का मक़बरा। इसका काम 1656 में रुक गया।"],
   Q1246283: ["A fort of the 15th century by Rana Kumbha. Its wall is 36 km long.", "राणा कुंभा का 15वीं सदी का क़िला। इसकी दीवार 36 किमी लंबी है।"],
   Q416646: ["The tomb of the emperor Akbar, built by his son Jahangir between 1605 and 1613.", "बादशाह अकबर का मक़बरा, जिसे उनके बेटे जहांगीर ने 1605 से 1613 के बीच बनवाया।"],
   Q856259: ["Prince Azam Shah ordered this tomb in 1660 for his mother, Dilras Banu Begum. It looks so much like the Taj Mahal that it is called the Taj of the Deccan.", "शाहज़ादे आज़म शाह ने 1660 में अपनी मां दिलरस बानो बेगम के लिए यह मक़बरा बनवाया। ताज महल से इतना मिलता है कि इसे दक्कन का ताज कहते हैं।"],

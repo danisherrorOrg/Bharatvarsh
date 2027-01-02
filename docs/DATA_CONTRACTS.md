@@ -446,6 +446,9 @@ one site), `steel`, `car`, `cement` and `textile` (a hand-placed list like the m
 2019 (wind and solar: as the database lists them): the descriptions say so. Oil and gas items are PPAC's producing areas (an onshore state, a coal-bed methane state
 or an offshore area), each shown at its main field; offshore areas sit on the nearest Indian coast hex (up to 12 hexes).
 
+An item whose point is not in its `cell` (an offshore field, a site by a border, the middle of a cluster) is drawn at that hex's centre, `x`/`y`, and
+keeps its true position in `"at"`: `[x, y]`; the card, its distances and its pin use `at`. Items without `at` stand at their true position.
+
 Each item also has `"state"` (a world.json state/UT abbr: the state the source files the site under, e.g. a coalfield's
 largest part or an offshore area's coast state, else the state whose official outline (geoBoundaries ADM1) holds the
 site's point, else the state owning its `cell`). When the hex at the point belongs to another state, the site moves to
@@ -774,8 +777,8 @@ About 31 kB.
   (`wonders.CAMPUS`, from Wikipedia/Wikidata coordinates) or else at the most populous GeoNames place of their city's
   name; either must lie in NIRF's state (a build error otherwise).
 * `cell` is Indian land (`owner >= 0`). If the hex at the point belongs to a state other than the one whose official
-  outline holds the point (a 16 km hex at Delhi's edge can be Uttar Pradesh's), the site moves to the nearest adjacent
-  hex of its own state, and x/y to that hex's centre. `state`, `county` and `cbsa` come from the cell, as in
+  outline holds the point (a 16 km hex at Delhi's edge can be Uttar Pradesh's), `cell` is the nearest adjacent
+  hex of its own state; x/y stay the true position, where the pin stands. `state`, `county` and `cbsa` come from the cell, as in
   resources.json. Ranks are distinct within a rule. `check` fails on an unknown rule, a kind the rule does not allow,
   a non-land cell, an unknown state, district or city, or x/y more than 3 hexes from the cell.
 * Front end: `ext/layers/model.js` `WONDER_MOTIF_BY_ID` picks each site's sprite by id; `ext/layers/tips.js` writes
@@ -1356,7 +1359,7 @@ circuit list in `data/manual/heritage/`) and drawn by `web/js/ext/heritage/` (sw
   "version": 1, "vintage": "Wikidata and Wikipedia, December 2026", "sources": ["wikidata_heritage"],
   "columns": ["id", "name", "kind", "sitelinks", "state", "x", "y", "asi", "whs", "circuits", "listed", "district", "note"],
   "kinds": {"temple": {"label": "Temple", "group": "hindu"}, …},   // group: hindu, muslim, sikh, christian, buddhist,
-                                                                   // jain, jewish, or heritage (fort, palace, tomb, monument, shared)
+                                                                   // jain, jewish, or heritage (fort, palace, tomb, monument, museum, shared)
   "circuits": [{"id": "jyotirlinga", "name": "The twelve Jyotirlingas", "faith": "Hindu",
                 "source": "https://en.wikipedia.org/wiki/Jyotirlinga",
                 "unmapped": [{"name": "Bhavishya Badri", "why": "no published position"}]}, …],   // 18 circuits

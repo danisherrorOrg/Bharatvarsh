@@ -5,6 +5,7 @@
 import { esc, int } from "../format.js";
 import { drawn, pick, placeOf } from "../i18n/index.js";
 import { decodeLine } from "../ext/waters/model.js";
+import { withNames } from "../app/nameless.js";
 import { passFact } from "../ext/mountains/passFacts.js";
 
 // The passes people ask for, first in their state's list: its other passes with a known road or border follow, then the highest.
@@ -16,7 +17,7 @@ const HILLS = ["Shimla", "Manali", "Dharamshala", "McLeod Ganj", "Dalhousie", "M
 const CENSUS_HILLS = new Set(["Shimla", "Mussoorie", "Almora", "Udhagamandalam", "Kodaikānāl", "Munnar", "Madikeri", "Mahabaleshwar", "Darjiling", "Gangtok", "Shillong"]);
 const placeIn = (list, e) => { const k = list.indexOf(e.name); return k < 0 ? list.length : k; };
 
-const SIGHTS = ["temple", "mosque", "dargah", "gurdwara", "church", "buddhist", "ashram", "shared", "jain", "synagogue", "place", "fort", "palace", "tomb", "monument"];
+const SIGHTS = ["temple", "mosque", "dargah", "gurdwara", "church", "buddhist", "ashram", "shared", "jain", "synagogue", "place", "fort", "palace", "tomb", "monument", "museum"];
 const byWeight = (a, b) => b.weight - a.weight;
 // One place under two names is named once, the better known one: "The Jantar Mantar, Jaipur" and "Jantar Mantar", "Rani-ki-Vav (the
 // Queen's Stepwell)" and "Rani ki Vav", "Periyar National Park" and "Periyar National Park & Tiger Reserve".
@@ -41,7 +42,7 @@ export function toVisit(entries, regions, state, cities = []) {
   const here = entries.filter((e) => e.state === state || e.states?.includes(state)).sort(byWeight), of = (...kinds) => once(here.filter((e) => kinds.includes(e.kind)));
   const near = regions.filter((r) => inState(r, state));
   return [
-    group("Famous sights", once([...of("world_heritage").slice(0, 5), ...of(...SIGHTS).slice(0, 40)])),
+    group("Famous sights", once([...of("world_heritage").slice(0, 5), ...withNames(of(...SIGHTS)).slice(0, 40)])),
     group("Hill stations", once([...cities, ...of("town")].filter((e) => CENSUS_HILLS.has(e.name)).concat(near.filter((r) => /^Hill station/.test(r.sub)))).sort((a, b) => placeIn(HILLS, a) - placeIn(HILLS, b))),
     group("Beaches", near.filter((r) => r.beach)),
     group("Parks and tiger reserves", of("wonder_park", "national_park", "tiger_reserve")),

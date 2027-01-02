@@ -21,6 +21,8 @@ OSM_URL = "https://download.geofabrik.de/asia/india/india-210101-free.shp.zip"
 SCALE = 1e-4  # degrees per step in the extracts
 OSM_2026_URL = "https://download.geofabrik.de/asia/india/india-261221.osm.pbf"
 # A waterfall's name that is only a description ("10m falls", "small Waterfall", "5 No. Pond"): not drawn.
+# Works beside the water that OpenStreetMap's name was taken from, not the name of a lake.
+WORKS = re.compile(r"pump ?house|water plant|purified water", re.I)
 NOT_A_NAME = re.compile(r"^\d|\bpond\b|^(small|big|mini|seasonal|the)?\s*(water ?falls?|falls?)$", re.I)
 
 
@@ -59,7 +61,7 @@ class HydroLakes(Source):
     def process(self):
         csv.field_size_limit(sys.maxsize)
         with open(self.raw_dir / "lakes.csv", encoding="utf-8", newline="") as f:
-            lakes = [{"id": int(r["id"]), "name": r["name"] or None, "name_source": r["name_source"] or None, "kind": r["kind"],
+            lakes = [{"id": int(r["id"]), "name": None if WORKS.search(r["name"]) else r["name"] or None, "name_source": r["name_source"] or None, "kind": r["kind"],
                       "area_km2": float(r["area_km2"]), "volume_mcm": number(r["volume_mcm"]), "depth_m": number(r["depth_m"]),
                       "elev_m": number(r["elev_m"]), "rings": [decode(t) for t in r["rings"].split("|")]} for r in csv.DictReader(f)]
         print(f"    {len(lakes)} lakes, {sum(1 for x in lakes if x['name'])} with a name")

@@ -8,6 +8,7 @@ The browser draws them (web/js/ext/explore/eras.js). Contract: docs/DATA_CONTRAC
 
 from __future__ import annotations
 
+import csv
 import json
 import re
 from pathlib import Path
@@ -20,14 +21,21 @@ from ..core.store import write_web
 REQUIRES = ["world.json", "heritage.json", "wonders.json"]
 PRODUCES = ["eras.json"]
 DRAWN = ROOT / "data" / "manual" / "eras" / "eras.json"
+SITE_ERAS = DRAWN.with_name("site_eras.csv")  # the era of sites whose date alone does not tell it, by hand
 SURE = ("finds", "guess", "rough", "fair")  # how well an outline is known
 STEP_KM = 8  # the spacing of the points where a line is tested for land
 
 
-def year_of(when: str) -> int:
-    """The first year of Wikidata's "1631", "1650s" or "c13" (the 13th century)."""
+def era_of(when: str, eras: list[dict]) -> str | None:
+    """The id of the era in which something of Wikidata's "1631", "1650s" or "c13" (the 13th century) was begun. A century goes to the era
+    that has at least two thirds of its years, or to none: the 8th century may be before or after 750."""
     c = re.fullmatch(r"c(\d+)", when)
-    return (int(c[1]) - 1) * 100 + 1 if c else int(when.rstrip("s"))
+    first, n = ((int(c[1]) - 1) * 100 + 1, 100) if c else (int(when.rstrip("s")), 10 if when.endswith("s") else 1)
+    for e in eras:
+        shared = min(first + n - 1, e["years"][1]) - max(first, e["years"][0]) + 1
+        if shared >= n * 2 / 3:
+            return e["id"]
+    return None
 
 
 def rounded(ring: list, times: int = 2) -> list:
@@ -65,26 +73,32 @@ def flat(points) -> list[int]:
     return [round(v) for p in points for v in p]
 
 
-def sites_of(era: dict, heritage: dict, wonders: dict) -> tuple[list, list]:
-    """[layer, id, name, x, y, state, when]: those named by hand first, then the dated ones, the best known first. And the ids not found."""
+def sites_of(era: dict, eras: list[dict], heritage: dict, wonders: dict, fixes: dict) -> tuple[list, list]:
+    """[layer, id, name, x, y, state, when]: those named by hand first, then the dated ones, the best known first. And the ids not found.
+    A dated site stands in one era, that of its first year; site_eras.csv names the era where the century alone, or the year it was
+    finished, would put it under the wrong rulers. What is on the list as a World Heritage Site is not listed a second time."""
     col = {c: k for k, c in enumerate(heritage["columns"])}
     built = heritage.get("built", {})
     rows = {r[col["id"]]: r for r in heritage["sites"]}
-    of_h = lambda r, when: ["heritage", r[col["id"]], r[col["name"]], round(r[col["x"]]), round(r[col["y"]]), r[col["state"]], when]
+    when_of = lambda i: (fixes.get(i) or {}).get("when") or (built.get(i) or [None])[0]
+    of_h = lambda i: ["heritage", i, rows[i][col["name"]], round(rows[i][col["x"]]), round(rows[i][col["y"]]), rows[i][col["state"]], when_of(i)]
     out, lost = [], []
     for i in era["sites"]:
         w = wonders.get(i)
         if w:
             out.append(["wonders", i, w.get("short") or w["name"], round(w["x"]), round(w["y"]), w["state"], None])
         elif i in rows:
-            out.append(of_h(rows[i], (built.get(i) or [None])[0]))
+            out.append(of_h(i))
         else:
             lost.append(i)
-    first, last = era["years"]
+    by_hand = {i for e in eras for i in e["sites"]}
+    plain = lambda name: re.sub(r"^the | complex$|,.*$", "", name.lower())
+    world = {(plain(s[2]), s[5]) for s in out if s[0] == "wonders"}
     for i, r in rows.items():  # heritage.json has them in this order
-        when = (built.get(i) or [None])[0]
-        if when and first <= year_of(when) <= last and i not in era["sites"]:
-            out.append(of_h(r, when))
+        when = when_of(i)
+        its = fixes[i]["era"] if i in fixes else era_of(when, eras) if when else None
+        if its == era["id"] and i not in by_hand and not (r[col["whs"]] and (plain(r[col["name"]]), r[col["state"]]) in world):
+            out.append(of_h(i))
     return out, lost
 
 
@@ -94,8 +108,12 @@ def build() -> None:
     grid, owner = HexGrid(**world["grid"]), world["owner"]
     abbr = [s["abbr"] for s in world["states"]]
     wonder = {w["id"]: w for w in wonders["wonders"]}
-    eras, lost = [], []
-    for e in json.loads(DRAWN.read_text(encoding="utf-8")):
+    eras, lost, drawn = [], [], json.loads(DRAWN.read_text(encoding="utf-8"))
+    with open(SITE_ERAS, encoding="utf-8", newline="") as f:
+        fixes = {r["id"]: r for r in csv.DictReader(f)}
+    if wrong := {r["era"] for r in fixes.values()} - {e["id"] for e in drawn}:
+        raise ValueError(f"site_eras.csv: no such eras: {sorted(wrong)}")
+    for e in drawn:
         powers = []
         for p in e["powers"]:
             states = [a for a in abbr if a in p.get("states", abbr if p.get("india") else []) and a not in p.get("without", [])]
@@ -113,7 +131,7 @@ def build() -> None:
             one.update({k: p[k] for k in ("short", "over", "quiet") if k in p})
             if one["area"] or states:  # the small India of the tests has not every state
                 powers.append(one)
-        sites, gone = sites_of(e, heritage, wonder)
+        sites, gone = sites_of(e, drawn, heritage, wonder, fixes)
         lost += gone
         eras.append({**{k: e[k] for k in ("id", "name", "when", "shown", "years", "text")},
                      "src": ["https://en.wikipedia.org/wiki/" + s for s in e["src"]], "powers": powers,

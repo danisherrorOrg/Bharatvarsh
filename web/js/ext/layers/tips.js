@@ -58,9 +58,9 @@ export const tips = {
       lines.push(`National park${mt.notified ? ` since ${esc(mt.notified)}` : ""} · ${int(mt.area_km2)} km²`);
       lines.push(`#${esc(x.rank)} by notified area`);
     } else {
-      lines.push(`${esc(k)} · UNESCO World Heritage Site${mt.inscribed ? ` since ${esc(mt.inscribed)}` : ""}`);
-      const bits = [mt.category, mt.components > 1 ? `${int(mt.components)} components` : null,
-        mt.area_ha ? `${mt.area_ha < 1000 ? (mt.area_ha / 100).toFixed(mt.area_ha < 100 ? 2 : 1) : int(mt.area_ha / 100)} km²` : null].filter(Boolean);
+      lines.push(pick(`${esc(k)} · UNESCO World Heritage Site${mt.inscribed ? ` since ${esc(mt.inscribed)}` : ""}`, `यूनेस्को विश्व धरोहर${mt.inscribed ? `, ${esc(mt.inscribed)} से` : ""}`));
+      const bits = [pick(mt.category, { Cultural: "सांस्कृतिक", Natural: "प्राकृतिक", Mixed: "मिश्रित" }[mt.category] || mt.category), mt.components > 1 ? pick(`${int(mt.components)} components`, `${int(mt.components)} हिस्से`) : null,
+        mt.area_ha ? `${mt.area_ha < 1000 ? (mt.area_ha / 100).toFixed(mt.area_ha < 100 ? 2 : 1) : int(mt.area_ha / 100)} ${pick("km²", "वर्ग किमी")}` : null].filter(Boolean);
       if (bits.length) lines.push(esc(bits.join(" · ")));
       if (mt.in_danger) lines.push("<b>On the List of World Heritage in Danger</b>");
       if (Array.isArray(mt.transboundary)) lines.push(muted(`Shared with ${esc(mt.transboundary.filter((c) => c !== "India").join(", "))}`));

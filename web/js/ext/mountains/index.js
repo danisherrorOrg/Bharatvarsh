@@ -5,9 +5,9 @@ import { esc, int } from "../../format.js";
 import { LABEL_FONT } from "../../world.js";
 import { PRIO, weight } from "../../render/labels.js";
 import { RANGES, slug } from "../../app/regionCards.js";
-import { lang, pick, placeOf } from "../../i18n/index.js";
+import { lang, pick, placeName, placeOf } from "../../i18n/index.js";
 import { lazyData } from "../lazy.js";
-import { passFact } from "./passFacts.js";
+import { passFact, passStates } from "./passFacts.js";
 import { createMountains } from "./model.js";
 import * as view3d from "./view3d.js";
 
@@ -153,7 +153,7 @@ export function makeMountainLayers(m, on, stateName = () => "", has3d = () => fa
       const p = m().at(x, y, Rpx, marks.R, markSize(Rpx));
       return p && { kind: p.kind, data: p };
     },
-    tooltip: (it) => tip(it.data, stateName(it.data.state), it.kind === "peak" && has3d(it.data)),
+    tooltip: (it) => tip(it.data, it.kind === "pass" || it.data.kind === "pass" ? passStates(it.data).map((s) => placeName(stateName(s))).join(", ") : stateName(it.data.state), it.kind === "peak" && has3d(it.data)),
     find: (id) => { const p = m() && [...m().peaks, ...m().passes].find((x) => x.id === id); return p ? { kind: p.kind, data: p } : null; },
     card: (it) => ({ id: it.data.id, x: it.data.x, y: it.data.y, district: it.data.district, wikidata: it.data.id, wikipedia: true, // rules in mountains.json
       actions: it.kind === "peak" && open3d && has3d(it.data) ? [{ label: "See it in 3D", icon: "hills", run: () => open3d(it.data) }] : [] }),

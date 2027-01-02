@@ -2,7 +2,7 @@
 // and with memory cards and questions of its own (index.js runs those as it does a chapter's). No DOM: tests/test_facts_js.py runs it in Node.
 import { int } from "../../format.js";
 import { pick, placeName, placeOf } from "../../i18n/index.js";
-import { passFact } from "../mountains/passFacts.js";
+import { passFact, passStates } from "../mountains/passFacts.js";
 
 const W = "https://en.wikipedia.org/wiki/";
 const p = (en, hi) => [en, hi];
@@ -33,6 +33,10 @@ const columns = (cols, rows) => { const at = Object.fromEntries(cols.map((c, k) 
 
 // A list: {id, icon, t, about, file: what app.loadData() fetches, layers: the switches of its rows, sort: a word for the order, src, rows(data) → [row], ask: how a row
 // is asked}. A row: {id, name: [en, hi], states: [abbr], value: [en, hi] (beside the name), note: [en, hi] (below it), x, y (null: not on the map), size: for "which is the …"}.
+// Niti Pass and Jelep La have no height or article of their own in Wikidata's list: they are places of app/regionList.js.
+// Heights: https://en.wikipedia.org/wiki/List_of_mountain_passes_of_India (Jelep La, 14,300 ft); none is given for Niti.
+const BORDER_PASSES = (d) => d.passes.some((x) => x.name === "Jelep La") ? [] : [
+  { id: "jelep-la", name: "Jelep La", hi: "जेलेप ला", state: "SK", elev_m: 4400, x: 2482.5, y: 1222 }, { id: "niti-pass", name: "Niti Pass", hi: "नीति दर्रा", state: "UK", elev_m: null, x: 1584, y: 845 }];
 export const LISTS = [
   { id: "list-parks", icon: "l-forest", file: "nature", layers: ["protected"], t: p("National parks by state", "राज्यों के राष्ट्रीय उद्यान"), about: p("All the national parks of India and their states.", "भारत के सभी राष्ट्रीय उद्यान और उनके राज्य।"),
     src: [`${W}List_of_national_parks_of_India`], ask: "state", fact: p("Pench lies in two states, and the country's count has it twice.", "पेंच दो राज्यों में है, और देश की गिनती में यह दो बार आता है।"),
@@ -53,16 +57,16 @@ export const LISTS = [
         return { id: r.name, name: [r.name, placeName(r.name)], states: f.states, value: km(r.full_km), note: p(`From ${f.source[0]}. Ends: ${f.ends[0]}.`, `उद्गम: ${f.source[1]}। अंत: ${f.ends[1]}।`), source: f.source, x: x * d.unit, y: y * d.unit, size: r.full_km };
       }).sort((a, b) => b.size - a.size);
     } },
-  { id: "list-dams", icon: "t-dam", file: "waters", layers: ["waters", "dams"], t: p("Big dams and their rivers", "बड़े बांध और उनकी नदियां"), about: p("The highest dams and those with the biggest reservoirs, with river and state.", "सबसे ऊंचे बांध और सबसे बड़े जलाशय वाले बांध, नदी और राज्य के साथ।"), src: [`${W}List_of_dams_and_reservoirs_in_India`], ask: "river",
+  { id: "list-dams", icon: "t-dam", file: "waters", layers: ["waters", "dams"], t: p("Big dams and their rivers", "बड़े बांध और उनकी नदियां"), about: p("The highest dams and those with the biggest reservoirs, with river and state.", "सबसे ऊंचे बांध और सबसे बड़े जलाशय वाले बांध, नदी और राज्य के साथ।"), src: [`${W}List_of_dams_and_reservoirs_in_India`], ask: "river", fact: p("The dams at the end of the list have no height in our sources: that does not make them the lowest.", "सूची के अंत वाले बांधों की ऊंचाई हमारे स्रोतों में नहीं है: इसका मतलब यह नहीं कि वे सबसे नीचे हैं।"),
     rows(d) {
       const held = new Map(columns(d.lake_columns, d.lakes).map((g) => [g("id"), g("volume_mcm")]));
       const all = d.dams.filter((x) => x.name && x.river && !x.building && x.state), water = (x) => held.get(x.lake) ?? 0;
       const big = new Set([...all].sort((a, b) => water(b) - water(a)).slice(0, 60));
-      return all.filter((x) => x.height_m >= 75 || big.has(x)).map((x) => ({ id: x.id, name: own(x.id, x.name), states: [x.state], value: x.height_m ? m(x.height_m) : null, note: p(`River: ${x.river}`, `नदी: ${placeName(x.river)}`), river: [x.river, placeName(x.river)], x: x.x, y: x.y, size: x.height_m ?? 0 }))
+      return all.filter((x) => x.height_m >= 75 || big.has(x)).map((x) => ({ id: x.id, name: own(x.id, x.name), states: [x.state], value: x.height_m ? m(x.height_m) : p("height not recorded", "ऊंचाई दर्ज नहीं"), note: p(`River: ${x.river}`, `नदी: ${placeName(x.river)}`), river: [x.river, placeName(x.river)], x: x.x, y: x.y, size: x.height_m ?? 0 }))
         .sort((a, b) => b.size - a.size);
     } },
   { id: "list-passes", icon: "terrain", file: "mountains", layers: ["mountains", "passes"], t: p("Mountain passes", "पहाड़ी दर्रे"), about: p("The best-known passes, what they join and their height.", "सबसे जाने-माने दर्रे, वे किसे जोड़ते हैं और उनकी ऊंचाई।"), src: [`${W}List_of_mountain_passes_of_India`], ask: "state",
-    rows: (d) => d.passes.filter((x) => passFact(x)).map((x) => ({ id: x.id, name: own(x.id, x.name), states: [x.state], value: x.elev_m ? m(x.elev_m) : null, note: passFact(x), x: x.x, y: x.y, size: x.elev_m ?? 0 })).sort((a, b) => b.size - a.size) },
+    rows: (d) => [...d.passes, ...BORDER_PASSES(d)].filter((x) => passFact(x)).map((x) => ({ id: x.id, name: x.hi ? [x.name, x.hi] : own(x.id, x.name), states: passStates(x), value: x.elev_m ? m(x.elev_m) : null, note: passFact(x), x: x.x, y: x.y, size: x.elev_m ?? 0 })).sort((a, b) => b.size - a.size) },
   { id: "list-tigers", icon: "l-forest", file: "nature", layers: ["protected"], t: p("Tiger reserves", "बाघ अभयारण्य"), about: p("All 58 tiger reserves, their state and first year.", "सभी 58 बाघ अभयारण्य, उनका राज्य और पहला साल।"), src: [`${W}Tiger_reserves_of_India`], ask: "state",
     rows(d) {
       const at = new Map(columns(d.area_columns, d.areas).map((g) => [g("name"), g]));

@@ -10,6 +10,7 @@ import { drawRoads, drawRail, drawPort, drawAirport, ROAD_MIN_RPX } from "../../
 import { drawProtected, drawWonder, drawPlaque } from "../../render/art/sites.js";
 import { visibleSites, siteSize, hitSites } from "./model.js";
 import { esc } from "../../format.js";
+import { pick, placeName } from "../../i18n/index.js";
 
 const inVp = (it, vp, padKm) => it.x > vp.x0 - padKm && it.x < vp.x1 + padKm && it.y > vp.y0 - padKm && it.y < vp.y1 + padKm;
 
@@ -31,9 +32,9 @@ export function makeLayers(model, on, { tips = {}, app = null } = {}) {
   // A site moved off its city tile says so under its tooltip (the numbers are always the true site's).
   const moved = (it, html) => {
     if (!html || !it.nudged || typeof html !== "string") return html;
-    const city = m.w.cityByCell.get(it.cell);
-    const where = city ? `${esc(city.name)}'s city hex` : "a city hex";
-    return `${html}<br><span class="muted">Drawn on the next hex so it stays visible; its true location falls in ${where}.</span>`;
+    const city = m.w.cityByCell.get(it.cell), by = city ? placeName(city.name) : "";
+    return `${html}<br><span class="muted">${city ? pick(`Its picture is drawn on the next hex, to keep ${esc(by)} clear; the pin stands at the true place.`, `इसका चित्र बगल के षट्भुज पर है, ताकि ${esc(by)} न ढके; पिन असली जगह पर है।`)
+      : pick("Its picture is drawn on the next hex; the pin stands at the true place.", "इसका चित्र बगल के षट्भुज पर है; पिन असली जगह पर है।")}</span>`;
   };
   const ver = () => `v${m.version}`;
   const grid = () => m.w.grid;
@@ -83,7 +84,7 @@ export function makeLayers(model, on, { tips = {}, app = null } = {}) {
     hit: (x, y, Rpx) => hitSites(hubs.list(Rpx), x, y, Rpx, grid()),
     tooltip: (it) => moved(it, (it.kind === "port" ? tips.port?.(it.data, m) : tips.airport?.(it.data, m)) ?? null),
     find: (id) => { const it = [...m.ports, ...m.airports].find((x) => x.data.id === id); return it ? { ...it } : null; },
-    card: (it) => ({ id: it.data.id, x: it.x, y: it.y, district: it.data.district }),
+    card: (it) => ({ id: it.data.id, x: it.data.x ?? it.x, y: it.data.y ?? it.y, district: it.data.district }),
   };
   // A World Heritage park (Kaziranga) has the animals of the protected areas of its name.
   const animalsOf = (x) => {
@@ -105,7 +106,7 @@ export function makeLayers(model, on, { tips = {}, app = null } = {}) {
     hit: (x, y, Rpx) => hitSites(wonders.list(Rpx), x, y, Rpx, grid()),
     tooltip: (it) => moved(it, tips.wonder?.(it.data, m, animalsOf(it.data)) ?? null),
     find: (id) => { const it = m.wonders.find((x) => x.data.id === id); return it ? { ...it } : null; },
-    card: (it) => ({ id: it.data.id, x: it.x, y: it.y, district: it.data.district, links: /^whc-\d+$/.test(it.data.id)
+    card: (it) => ({ id: it.data.id, x: it.data.x ?? it.x, y: it.data.y ?? it.y, district: it.data.district, links: /^whc-\d+$/.test(it.data.id)
       ? [{ label: "UNESCO page", url: `https://whc.unesco.org/en/list/${it.data.id.slice(4)}` }] : [] }),
   };
   // Name plates under the wonders, laid out together in one pass (by

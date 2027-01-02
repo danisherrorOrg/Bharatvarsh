@@ -10,6 +10,7 @@ import { esc, int } from "../../format.js";
 import { placeName } from "../../i18n/index.js";
 import { MORE } from "./storyDataMore.js";
 import { NEW } from "./storyDataNew.js";
+import { DINO } from "./storyDataDino.js";
 
 const p = (en, hi) => [en, hi];
 export const GROUPS = { trips: p("Trips", "यात्राएं"), nature: p("Rivers, rain and mountains", "नदियां, बारिश और पहाड़"), people: p("History and people", "इतिहास और लोग") };
@@ -184,6 +185,7 @@ export const STORIES = [
   },
   ...MORE,
   ...NEW,
+  ...DINO,
 ];
 
 /** Figures for the texts, from the data on the map. Exported for the tests. */
