@@ -288,6 +288,7 @@ export function install(app) {
   });
   for (const l of layers) app.registerStaticLayer(l);
   for (const l of makeCanalLayers(() => canals, () => on, (abbr) => w.raw.states.find((s) => s.abbr === abbr)?.name || "")) {
+    if (l.id === "canals") { const shown = l.visible; l.visible = () => !app.state.noCanals && shown(); } // a lesson on rivers hides them
     l.R = w.grid.R;
     app.registerStaticLayer(l);
   }

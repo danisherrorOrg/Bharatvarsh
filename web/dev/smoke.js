@@ -89,7 +89,7 @@ const TESTS = {
   async "work in 2025: the unemployment lens, and the state's card beside India"() {
     const p = await open("?lang=en", "#lens=unemployment&state=IN-KL");
     await until("the legend", () => /Unemployment/.test(p.text("#legend")));
-    await until("the card", () => /Unemployment\s*4\.4%\s*▲ India 3\.1%/.test(wordsOnCard(p)));
+    await until("the card", () => /Unemployment\s*4\.4%\s*▲\s*higher than\s*India 3\.1%/.test(wordsOnCard(p)));
     return p;
   },
   async "every advisor opens with something in it"() {

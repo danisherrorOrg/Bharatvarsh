@@ -42,7 +42,7 @@ export function statRow(ic, fallback, label, v, nv, fmt, higherIsGood) {
     // Then it is said in words, no arrow and no colour (the colour uses the same band).
     const arrow = ratio > 1 ? "▲" : "▼";
     // ("≈" is kept for estimates, so a level value is said in words)
-    cmp = `<span class="cmp ${cls}">${same ? `about the same as India (${fmt(nv)})` : `<span aria-hidden="true">${arrow}</span><span class="sr-only">${ratio > 1 ? pick("higher than", "ज़्यादा; तुलना में") : pick("lower than", "कम; तुलना में")}</span> <span>${pick("India", "भारत")} ${fmt(nv)}</span>`}</span>`;
+    cmp = `<span class="cmp ${cls}">${same ? `about the same as India (${fmt(nv)})` : `<span aria-hidden="true">${arrow}</span><span class="sr-only">${ratio > 1 ? pick("higher than", "भारत से ज़्यादा,") : pick("lower than", "भारत से कम,")}</span> <span>${pick("India", "भारत")} ${fmt(nv)}</span>`}</span>`;
   }
   return `<div class="stat-row"><span class="sl">${icon(ic, fallback, { size: 14 })}${esc(label)}</span><span><b>${fmt(v)}</b>${cmp}</span></div>`;
 }

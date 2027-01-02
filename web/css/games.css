@@ -41,3 +41,7 @@ button.gm-row:is(:hover, :focus-visible) { border-color: var(--gold-bright); bac
   .gm-back { font-size: 26px; line-height: 34px; }
   .games .chip { min-height: 38px; }
 }
+.gm-cheer { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.gm-cheer i { position: absolute; left: var(--x); top: -14px; width: 9px; height: 13px; border-radius: 2px; background: var(--c); opacity: 0; transform: rotate(var(--r)); animation: gm-fall 1.9s var(--d) ease-in 1 both; }
+@keyframes gm-fall { 0% { opacity: 1; transform: translateY(0) rotate(var(--r)); } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(340px) rotate(calc(var(--r) + 400deg)); } }
+@media (prefers-reduced-motion: reduce) { .gm-cheer { display: none; } }

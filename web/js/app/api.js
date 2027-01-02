@@ -8,6 +8,7 @@
 //   createMapToggles(opts)     app.ui.addMapToggle / mapToggles: switches for map layers, kept in the hash (layers=)
 //
 // main.js assembles the full `app` (see its "extension API" section); the exact surface is documented there.
+import { touchWords } from "../ui/touchWords.js";
 import { parseHash, formatHash } from "./urlstate.js";
 import { icon } from "../ui/icon.js";
 import { hasIcon } from "../icons.js";
@@ -415,6 +416,7 @@ export function createUi(app, { toast, onLayout }) {
     if (!el) {
       el = document.createElement("aside");
       el.className = `panel app-dock app-dock-${side}`;
+      touchWords(el);
       el.dataset.side = side;
       el.setAttribute("role", "region");
       document.body.appendChild(el);

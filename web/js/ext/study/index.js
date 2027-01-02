@@ -44,6 +44,7 @@ export function setup(app, { opened }) {
   el.setAttribute("aria-label", pick("Study", "पढ़ाई"));
   document.body.appendChild(el);
   const h = helpers(app), shut = closeButton(["Close Study", "पढ़ाई बंद करें"]);
+  let onStep = false; // a step of a lesson is on the map
   let isOpen = false, grade = null, chapter = null, page = "home", k = 0, restore = null, token = 0, run = null, showing = () => {}, listening = false;
   const textOf = (s) => say(typeof s.text === "function" ? s.text(h) : s.text);
   const btn = (attrs, text, cls = "btn") => `<button type="button" class="${cls}" ${attrs}>${text}</button>`;
@@ -51,6 +52,12 @@ export function setup(app, { opened }) {
   /** Fill the panel, and put the focus on its heading so that a screen reader begins there. */
   function fill(html, focus = "h2") {
     hush();
+    if (page !== "step" && onStep) { // what the step opened and drew goes with it
+      app.siteCard.close();
+      app.regions?.mark(null);
+      app.stepMarks?.();
+    }
+    onStep = page === "step";
     el.innerHTML = shut + html;
     el.scrollTop = 0;
     el.querySelector("h2")?.setAttribute("tabindex", "-1");
@@ -141,7 +148,7 @@ export function setup(app, { opened }) {
     fill(`${grade ? back("class", nameOf(grade)) : back("home", pick("All chapters", "सभी अध्याय"))}<h2>${esc(say(c.t))}</h2><p>${esc(say(c.about))}</p>
       ${btn("data-learn", seen && seen < c.steps.length ? pick(`Go on with step ${seen + 1}`, `क़दम ${seen + 1} से आगे पढ़ें`) : pick("Start the lesson", "पाठ शुरू करें"), "btn st-main")}
       <ol class="st-toc">${c.steps.map((x, i) => `<li>${btn(`data-step="${i}"`, `${esc(say(x.t))}${i < seen ? ` <span class="st-ok" aria-hidden="true">✓</span><span class="sr-only">, ${pick("read", "पढ़ा")}</span>` : ""}`, "st-link")}</li>`).join("")}</ol>
-      <div class="sc-row">${btn("data-cards", `${pick("Memory cards", "याद करने के कार्ड")} (${wait || c.terms.length})`)}${btn("data-check", pick("Check yourself", "ख़ुद को जांचें"))}${btn("data-print", pick("Notes to print", "छापने के नोट"))}</div>
+      <div class="sc-row">${btn("data-cards", `${pick("Memory cards", "याद करने के कार्ड")} (${wait || c.terms.length})`)}${btn("data-check", pick("Check yourself", "ख़ुद को जांचें"))}${btn("data-print", pick("Notes to print", "छापने के नोट"))}${c.id === "rivers" ? btn("data-blank", pick("Print the blank river map", "नदियों का ख़ाली नक्शा छापें")) : ""}</div>
       ${s ? `<p class="st-note muted">${pick(`Answers so far: ${s.right} of ${s.seen} right.`, `अब तक के जवाब: ${s.seen} में से ${s.right} सही।`)}</p>` : ""}`);
   }
 
@@ -283,6 +290,7 @@ export function setup(app, { opened }) {
     else if (d.answer) answer(+d.answer);
     else if ("next" in d) ask();
     else if ("print" in d) print();
+    else if ("blank" in d) app.explore.print.open("rivers");
     else if ("mistakes" in d) mistakes();
     else if ("places" in d) app.explore.quiz.open("practice");
     else if ("forget" in d) {

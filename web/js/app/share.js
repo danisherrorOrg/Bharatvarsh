@@ -179,7 +179,7 @@ export function composeImage(info, { height = IMG_H } = {}) {
   spaced(ctx, 0);
   ctx.fillStyle = "#b9ab88";
   ctx.font = `italic 17px ${SERIF}`;
-  ctx.fillText(pick("A strategy-map atlas of the real India", "असली भारत का एटलस, खेल के नक्शे जैसा"), 114, cy + 28);
+  ctx.fillText(pick("The real India, drawn like a game map", "असली भारत का एटलस, खेल के नक्शे जैसा"), 114, cy + 28);
 
   // Lens + legend ramp
   const mx = 640;

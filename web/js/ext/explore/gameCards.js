@@ -14,8 +14,8 @@ export function setup(app, ui) {
   function start() {
     g = null;
     ui.show(pick("Battle cards", "तुरुप के पत्ते"), `<h2>${pick("Which cards?", "कौन-से पत्ते?")}</h2>
-      <p>${pick("You and the computer get ten cards each. On your turn, pick the figure you think is higher on your card. The higher one takes both cards. You take turns to pick, and you begin. After ten rounds, the side with more cards wins.",
-        "आपको और कंप्यूटर को दस-दस पत्ते मिलते हैं। अपनी बारी पर वह आंकड़ा चुनें, जो आपके पत्ते पर बड़ा लगे। बड़ा आंकड़ा दोनों पत्ते जीतता है। चुनने की बारी एक-एक करके आती है, पहली आपकी। दस दौर के बाद जिसके पास ज़्यादा पत्ते, वह जीता।")}</p>
+      <p>${pick("You and the computer get ten cards each. On your turn, pick the figure you think is higher on your card. The higher one takes both cards. You take turns to pick, and you begin. After ten rounds, the side with more cards wins; if it is equal, one more card decides.",
+        "आपको और कंप्यूटर को दस-दस पत्ते मिलते हैं। अपनी बारी पर वह आंकड़ा चुनें, जो आपके पत्ते पर बड़ा लगे। बड़ा आंकड़ा दोनों पत्ते जीतता है। चुनने की बारी एक-एक करके आती है, पहली आपकी। दस दौर के बाद जिसके पास ज़्यादा पत्ते, वह जीता। बराबरी होने पर एक और पत्ता फ़ैसला करता है।")}</p>
       <div class="qz-opts">${Object.keys(NAMES).map((d) => `<button type="button" class="qz-opt" data-deck="${d}">${pick(...NAMES[d])}</button>`).join("")}</div>${ui.end()}`);
     ui.frameIndia();
   }
@@ -40,7 +40,7 @@ export function setup(app, ui) {
     const d = c.cells.map((k) => `M${grid.corners.map(([a, b]) => `${(grid.cx(k) + a).toFixed(0)} ${(grid.cy(k) + b).toFixed(0)}`).join("L")}Z`).join("");
     return `<svg viewBox="${x} ${y} ${Math.max(...xs) + r - x} ${Math.max(...ys) + r - y}" aria-hidden="true"><path d="${d}" fill="${color}" stroke="${color}" stroke-width="2"/></svg>`;
   }
-  const head = () => `${pick("Round", "दौर")} ${g.i + 1} / ${ROUNDS} · ${pick("You", "आप")} ${g.won[0]} : ${g.won[1]} ${pick("Computer", "कंप्यूटर")}`;
+  const head = () => `${g.i < ROUNDS ? `${pick("Round", "दौर")} ${g.i + 1} / ${ROUNDS}` : pick("Tie-breaker", "निर्णायक दौर")} · ${pick("You", "आप")} ${g.won[0]} : ${g.won[1]} ${pick("Computer", "कंप्यूटर")}`;
   /** The two cards in one table: mine, the measure, theirs (face down until the cards are turned). */
   function table(choosing) {
     const a = g.mine[g.i], b = g.theirs[g.i];
@@ -68,14 +68,26 @@ export function setup(app, ui) {
     g.result = duel(m, a, b);
     if (g.result) { g.won[g.result > 0 ? 0 : 1] += pot; g.table = 0; } else g.table = pot;
     const title = g.result > 0 ? pick(`You take ${pot} cards`, `आपने ${pot} पत्ते जीते`) : g.result ? pick(`The computer takes ${pot} cards`, `कंप्यूटर ने ${pot} पत्ते जीते`) : pick("Equal: the cards stay on the table", "बराबर: पत्ते मेज़ पर रहते हैं");
-    ui.show(head(), `<h2 class="${g.result > 0 ? "good" : g.result ? "bad" : ""}">${title}</h2><div class="sc-row sc-main"><button type="button" class="btn" data-next>${g.i + 1 === ROUNDS ? pick("See who won", "देखें कौन जीता") : pick("Next cards", "अगले पत्ते")}</button></div>${table(false)}<p class="muted">${pick(...m.name)}: ${pick(...m.note)}</p>`, "[data-next]");
+    ui.show(head(), `<h2 class="${g.result > 0 ? "good" : g.result ? "bad" : ""}">${title}</h2><div class="sc-row sc-main"><button type="button" class="btn" data-next>${g.i + 1 >= ROUNDS ? pick("See who won", "देखें कौन जीता") : pick("Next cards", "अगले पत्ते")}</button></div>${table(false)}<p class="muted">${pick(...m.name)}: ${pick(...m.note)}</p>`, "[data-next]");
     ui.mark([{ cells: a.cells, color: MINE }, { cells: b.cells, color: THEIRS }], [tag(a, MINE), tag(b, THEIRS)]);
     ui.frame();
   }
+  /** Equal at the end: one more card each, of those not dealt, until one side is ahead. */
+  function tieBreak() {
+    const used = new Set([...g.mine, ...g.theirs]), rest = g.cards.filter((c) => !used.has(c));
+    if (rest.length < 2) return false;
+    for (const side of [g.mine, g.theirs]) side.push(rest.splice(Math.floor(Math.random() * rest.length), 1)[0]);
+    g.i = g.mine.length - 1;
+    turn();
+    return true;
+  }
+  /** Paper stars over the panel for two seconds; none where the visitor wants less motion (games.css). */
+  const cheer = () => `<div class="gm-cheer" aria-hidden="true">${Array.from({ length: 22 }, (_, i) => `<i style="--x:${(i * 37) % 100}%;--d:${(i % 7) * 90}ms;--r:${(i * 73) % 360}deg;--c:${[MINE, "#ffd84d", "#8ff07c", "#ff8ad8"][i % 4]}"></i>`).join("")}</div>`;
   function finish() {
+    if (g.won[0] === g.won[1] && tieBreak()) return;
     const [me, it] = g.won, r = ui.results(), word = me > it ? pick("You won!", "आप जीत गए!") : me < it ? pick("The computer won", "कंप्यूटर जीत गया") : pick("A draw", "बराबरी");
     ui.keep({ cardsPlayed: r.cardsPlayed + 1, cardsWon: r.cardsWon + (me > it ? 1 : 0) });
-    ui.show(pick("Battle cards", "तुरुप के पत्ते"), `<h2 class="${me > it ? "good" : ""}">${word}</h2><p>${pick(`You have <b>${me}</b> cards, the computer <b>${it}</b>.`, `आपके पास <b>${me}</b> पत्ते हैं, कंप्यूटर के पास <b>${it}</b>।`)} ${
+    ui.show(pick("Battle cards", "तुरुप के पत्ते"), `${me > it ? cheer() : ""}<h2 class="${me > it ? "good" : ""}">${word}</h2><p>${pick(`You have <b>${me}</b> cards, the computer <b>${it}</b>.`, `आपके पास <b>${me}</b> पत्ते हैं, कंप्यूटर के पास <b>${it}</b>।`)} ${
       g.table ? pick(`${g.table} stayed on the table.`, `${g.table} मेज़ पर रह गए।`) : ""}</p><p>${pick("It sees only its own card and picks what that is good at, as you do. One time in three it takes the second best.", "वह केवल अपना पत्ता देखता है और उसका सबसे मज़बूत आंकड़ा चुनता है, जैसे आप। तीन में से एक बार वह दूसरा सबसे मज़बूत लेता है।")}</p>
       ${ui.end(`<button type="button" class="btn" data-deck="${g.deck}">${pick("Deal again", "फिर से बांटें")}</button><button type="button" class="btn" data-game="cards">${pick("Other cards", "दूसरे पत्ते")}</button>`)}`);
     ui.mark();

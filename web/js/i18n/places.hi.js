@@ -184,6 +184,7 @@ export const TOWNS_HI = {
 };
 
 export const SITES_HI = {
+  "Golconda Fort": "गोलकुंडा क़िला",
   "Kudankulam": "कुडनकुलम", "Tarapur": "तारापुर", "Rajasthan Atomic Power Station": "राजस्थान परमाणु बिजलीघर", "Kaiga": "कैगा", "Kakrapar": "काकरापार",
   "Madras Atomic Power Station": "मद्रास परमाणु बिजलीघर", "Narora Atomic Power Station": "नरोरा परमाणु बिजलीघर",
   "Jaduguda uranium mines": "जादूगोड़ा यूरेनियम खानें", "Tummalapalle uranium mines": "तुम्मलपल्ली यूरेनियम खानें", "Hutti gold mines": "हट्टी सोने की खानें",

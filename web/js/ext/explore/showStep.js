@@ -36,7 +36,7 @@ export async function showStep(app, el, s, live) {
     if (live()) frameIndia(app, el); // its own frame would put the southern temples under the card on a phone
   }
   // The pin and the card come when the flight has landed (the card itself waits for its layer's file).
-  if (s.site) { await new Promise((r) => setTimeout(r, 1500)); if (live()) app.openSite(...s.site); }
+  if (s.site) { await new Promise((r) => setTimeout(r, 1500)); if (live()) { await app.openSite(...s.site); if (!live()) app.siteCard.close(); } } // its file may have come after the step had ended
 }
 
 /** The colours of a step's lens in short: on a phone the map's legend has no room beside the panel (study.css shows it there only). */

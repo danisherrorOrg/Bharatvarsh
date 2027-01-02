@@ -53,11 +53,11 @@ function placesOf(kind, file) {
 
 const JOIN_KM = 70; // the pieces of one river are at most a long reservoir apart; a namesake is much farther away
 /** The long rivers: [{name, parts: [[[x, y], …], …]}]. Small rivers elsewhere that share a name (four Kaveris in Gujarat) are not part of it. */
-export function bigRivers(file, min = RIVER_MIN) {
+export function bigRivers(file, min = RIVER_MIN, also = []) { // also: names taken at any length
   const named = new Map();
   for (const r of file.rivers) if (r.name) named.has(r.name) ? named.get(r.name).push(r) : named.set(r.name, [r]);
   const lines = (r) => r.parts.map((a) => { const p = decodeLine(a, file.unit), out = []; for (let i = 0; i < p.length; i += 2) out.push([p[i], p[i + 1]]); return out; });
-  return [...named].filter(([, l]) => l.some((r) => r.length_km >= min)).map(([name, l]) => {
+  return [...named].filter(([name, l]) => also.includes(name) || l.some((r) => r.length_km >= min)).map(([name, l]) => {
     const [main, ...rest] = [...l].sort((a, b) => (b.length_km || 0) - (a.length_km || 0)).map(lines);
     const parts = [...main];
     const thin = (list) => list.flatMap((p) => p.filter((_, i) => i % 4 === 0 || i === p.length - 1));
